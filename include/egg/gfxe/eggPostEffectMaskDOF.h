@@ -25,6 +25,7 @@ private:
     u8 unk20; // at 0x20
     u32 unk24; // at 0x24
     CpuTexture* unk28; // at 0x28
+    u32 unk2C;         // at 0x2C
     CpuTexture* unk30; // at 0x30
     f32 unk34; // at 0x34
     f32 unk38; // at 0x38

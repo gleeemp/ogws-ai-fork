@@ -11,7 +11,7 @@
 [discord]: https://discord.gg/hKx3FJJgrV
 
 <!-- markdownlint-disable MD033 -->
-[<img src="docs/progress/units.svg" width="512" height="256" alt="Units by code size: green linked, blue partly matched, grey not started">][Progress]
+[<img src="docs/progress/units.svg" width="512" height="256" alt="Units by code size, decomp.dev style: green fully matched, blue partly matched, grey not started">][Progress]
 <!-- markdownlint-enable MD033 -->
 
 A work-in-progress decompilation of Wii Sports.
@@ -21,9 +21,24 @@ A work-in-progress decompilation of Wii Sports.
 > Most of the code added here was written by AI coding agents and checked only by the build (every merge still
 > rebuilds a byte-identical `main.dol`). It is published as a reference for the upstream project, which decides
 > for itself what is usable under its [AI/LLM policy](#aillm-policy); nothing here has been or will be sent
-> upstream as a pull request. The Code and Data badges and the unit map above are this fork's own (matched %, linked % in brackets; green
-> units are linked, blue partly matched, grey not started); the build and Discord badges are upstream's. This fork's progress, method and findings:
+> upstream as a pull request. The Code and Data badges and the unit map above are this fork's own (matched %, linked % in brackets; the map
+> uses decomp.dev's layout and colours: green fully matched, blue partly matched, grey not started); the build and
+> Discord badges are upstream's. This fork's progress, method and findings:
 > [docs/fork-notes.md](docs/fork-notes.md).
+
+## Progress compared with upstream
+
+Both maps use upstream's units in the same layout, so each rectangle is the same code in both: left is upstream
+as reported by [decomp.dev](https://decomp.dev/doldecomp/ogws), right is this fork's functions at the same
+addresses (green when every function in the unit matches).
+
+<!-- markdownlint-disable MD033 -->
+| Upstream | This fork |
+| --- | --- |
+| <img src="docs/progress/upstream-units.svg" width="400" alt="Upstream progress by unit"> | <img src="docs/progress/fork-on-upstream-units.svg" width="400" alt="This fork's progress on upstream's units"> |
+
+<img src="docs/progress/compare.svg" width="720" alt="Bar chart: upstream and this fork, overall and by category">
+<!-- markdownlint-enable MD033 -->
 
 > [!IMPORTANT]
 > This repository does **not** contain any game assets or assembly whatsoever.

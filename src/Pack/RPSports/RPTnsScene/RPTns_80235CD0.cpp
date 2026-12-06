@@ -55,21 +55,17 @@ extern "C" void fn_8023758C(void) {
 
 extern "C" void fn_80237888(void) {
     u8* pBase = lbl_804BF768;
-    u8* pObj = *(u8**)(pBase + 0x24);
     u8* p18 = *(u8**)(pBase + 0x18);
+    u8* pObj = *(u8**)(pBase + 0x24);
     u8* p178 = *(u8**)(pObj + 0x178);
-    u8* pIter;
-    int i;
 
     fn_802209F4(p18, 1);
     fn_80227F3C(p178);
     fn_80231E30(*(void**)(pBase + 0x14), fn_802340D4(pObj));
 
-    pIter = p18 + 0xC;
-    for (i = 3; i >= 0; i--) {
+    for (int i = 3; i >= 0; i--) {
         fn_80220BB0(p18, i, NULL);
-        fn_8021D2D0(*(void**)(pIter + 4));
-        pIter -= 4;
+        fn_8021D2D0(((void**)p18)[i + 1]);
     }
 
     lbl_804BDDD0 = lbl_803C39D8;
@@ -145,32 +141,32 @@ extern "C" void fn_802375B0(void) {
         fn_80240074(p8);
         fn_80240074(pC);
         fn_80240074(p28);
-        fn_8024B234(*(void**)(*(u8**)(lbl_804BF768 + 0x28) + 0x48), 1);
+        fn_8024B234(*(void**)(*(u8**)(pBase + 0x28) + 0x48), 1);
     }
 
     if (*(s32*)(p178 + 4) != 1) {
-        fn_80243970(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x14));
+        fn_80243970(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
         fn_80240FE0(p8);
         fn_80242E60(p10);
         fn_802499F8(p28);
-        fn_802479EC(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x24));
+        fn_802479EC(*(void**)(*(u8**)(pBase + 0x30) + 0x24));
         fn_80234128(*(void**)(lbl_804BF768 + 0x24), 9);
         return;
     }
 
     if (pObj != NULL && *(s32*)(pObj + 0x1C4) == 1) {
-        fn_80243970(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x14));
+        fn_80243970(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
         fn_80240FE0(p8);
         fn_80242E60(p10);
         fn_802499F8(p28);
-        fn_802479EC(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x24));
+        fn_802479EC(*(void**)(*(u8**)(pBase + 0x30) + 0x24));
     } else {
-        fn_80243980(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x14));
+        fn_80243980(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
         int index = fn_80216D84(p178);
 
-        fn_80241044(p8, *(void**)(*(u8**)(lbl_804BF768 + 0x18) + index * 4 + 4), 0);
+        fn_80241044(p8, *(void**)(*(u8**)(pBase + 0x18) + index * 4 + 4), 0);
         fn_80242E88(p10);
-        if (fn_802479CC(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x24))) {
+        if (fn_802479CC(*(void**)(*(u8**)(pBase + 0x30) + 0x24))) {
             fn_80249A28(p28);
         }
     }

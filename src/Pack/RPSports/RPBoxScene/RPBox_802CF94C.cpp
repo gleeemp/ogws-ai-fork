@@ -1,9 +1,22 @@
 #include <types.h>
 
+#include <Pack/RPUtility.h>
+#include <nw4r/math.h>
+#include <revolution/MTX.h>
+
 // Declarations of data defined in this unit
+extern "C" const s8 lbl_804C4E08;
+extern "C" const f32 lbl_804C4E40;
+extern "C" const f32 lbl_804C4E5C;
+extern "C" const f32 lbl_804C4E60;
 extern "C" f32 lbl_804C4E10;
 extern "C" f32 lbl_804C4E14;
 extern "C" f32 lbl_804C4E18;
+extern "C" f32 lbl_804C4E1C;
+extern "C" f32 lbl_804C4E20;
+extern "C" f32 lbl_804C4E4C;
+extern "C" f32 lbl_804C4E50;
+extern "C" f32 lbl_804C4E54;
 extern "C" f32 lbl_804BDC2C;
 extern "C" f32 lbl_804BDC30;
 
@@ -218,3 +231,128 @@ extern "C" void* fn_802D03C4(void* pMem, int freeFlag) {
     return pMem;
 }
 
+/**
+ * @brief Object at 0x154 used by fn_802D0C84
+ */
+struct Unk802D0C84Sub {
+    u8 m0;          // at 0x0
+    u8 pad1[0x3];   // at 0x1
+    u32 m4;         // at 0x4
+    u8 pad8[0xC];   // at 0x8
+    f32 m14;        // at 0x14
+    f32 m18;        // at 0x18
+    f32 m1C;        // at 0x1C
+    u8 pad20[0x24]; // at 0x20
+    f32 m44;        // at 0x44
+};
+
+/**
+ * @brief Updates the object at 0x154 from the current state
+ */
+extern "C" void fn_802D0C84(Unk802CF94C* pObj, int kind) {
+    switch (kind) {
+    case 0: {
+        Unk802D0C84Sub* pSub;
+        s32 state = *(s32*)((u8*)pObj + 0x4D4);
+        f32 scale;
+        f32 value = lbl_804C4E14;
+
+        if (state == 8) {
+            value = lbl_804C4E4C;
+        } else if (state == 1) {
+            f32 cube;
+
+            scale = *(f32*)((u8*)pObj->mpUnk0 + 0x10C);
+            cube = scale * scale;
+
+            cube = scale * cube;
+            cube = scale * cube;
+            value = lbl_804C4E1C * (lbl_804C4E20 * cube + value);
+        }
+
+        pSub = (Unk802D0C84Sub*)pObj->mpUnk154;
+        pSub->m4 = 1;
+        pSub->m44 = value;
+
+        if (!(pSub->m0 & 1)) {
+            pSub->m1C = value;
+            pSub->m18 = value;
+            pSub->m14 = value;
+        }
+        return;
+    }
+    case 1: {
+        Unk802D0C84Sub* pSub;
+        f32 value;
+
+        if ((*(u16*)((u8*)pObj->mpUnk0 + 0x1E) & 0x80) == 0) {
+            value = lbl_804C4E50;
+        } else {
+            value = lbl_804C4E1C;
+        }
+
+        if (*(s32*)((u8*)pObj + 0x4D4) == 8) {
+            value = lbl_804C4E54;
+        }
+
+        pSub = (Unk802D0C84Sub*)pObj->mpUnk154;
+        pSub->m4 = 1;
+        pSub->m44 = value;
+
+        if (!(pSub->m0 & 1)) {
+            pSub->m1C = value;
+            pSub->m18 = value;
+            pSub->m14 = value;
+        }
+        return;
+    }
+    }
+}
+
+/**
+ * @brief Sets one local axis of a matrix from a base vector
+ */
+static void MTX34SetBaseInline(nw4r::math::MTX34* pMtx, int axis,
+                               const nw4r::math::VEC3* pBase) {
+    if (pBase != NULL) {
+        pMtx->m[0][axis] = pBase->x;
+        pMtx->m[1][axis] = pBase->y;
+        pMtx->m[2][axis] = pBase->z;
+    }
+}
+
+/**
+ * @brief Builds a rotation matrix from an axis vector and this object's angle
+ */
+extern "C" void fn_802D1A30(Unk802CF94C* pObj, nw4r::math::MTX34* pOut,
+                           const nw4r::math::VEC3* pVec) {
+    nw4r::math::VEC3 v0;
+    v0.x = 0.0f;
+    nw4r::math::SinCosFIdx(&v0.z, &v0.y,
+                           lbl_804C4E60 * (lbl_804C4E5C * pVec->x));
+
+    nw4r::math::VEC3 v1;
+    f32 scale = (f32)(&lbl_804C4E08)[pObj->mUnk148];
+    f32 zero = 0.0f;
+    v1.z = zero;
+    nw4r::math::SinCosFIdx(
+        &v1.y, &v1.x, lbl_804C4E60 * (lbl_804C4E5C * (pVec->z * scale)));
+
+    nw4r::math::VEC3Normalize(&v1, &v1);
+
+    MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_X, &v1);
+    MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_Y, &v0);
+    MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_Z, &RPUtlDohMath::AXIS_ZP);
+    RPUtlDohMath::MTX34Normalize(pOut, pOut, RPUtlDohMath::AxisOrder_YX);
+
+    f32 angle = lbl_804C4E5C * ((f32)(&lbl_804C4E08)[pObj->mUnk148] * pVec->y);
+    f32 zero2 = 0.0f;
+
+    pOut->_23 = zero2;
+    pOut->_13 = zero2;
+    pOut->_03 = zero2;
+
+    nw4r::math::MTX34 rot;
+    PSMTXRotRad(rot.mtx, 'z', angle);
+    PSMTXConcat(pOut->mtx, rot.mtx, pOut->mtx);
+}

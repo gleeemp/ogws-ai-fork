@@ -37,7 +37,7 @@ extern "C" void fn_80323D04(void) {
     fn_801C3AB8();
 }
 
-extern "C" void fn_80323D08(void) {
+extern "C" void fn_80323D08(f32, f32, f32) {
     fn_801C3ABC();
 }
 
@@ -445,7 +445,11 @@ struct VEC3 {
     VEC3();
     VEC3(f32 a, f32 b, f32 c);
     VEC3& operator=(const VEC3& rOther);
+    VEC3 operator+(const VEC3& rOther) const;
+    VEC3 operator-(const VEC3& rOther) const;
 };
+void VEC3Cross(VEC3* pOut, const VEC3* pA, const VEC3* pB);
+f32 VEC3Dot(const VEC3* pA, const VEC3* pB);
 } // namespace math
 } // namespace nw4r
 
@@ -614,6 +618,677 @@ extern "C" void fn_80327054(u8* pSrc, u8* pDst) {
     fn_803250BC((F32x3*)(pDst + 0xD8), (F32x3*)(pSrc + 0x4C));
     *(f32*)(pDst + 0xE4) = *(f32*)(pSrc + 0x58);
 }
+
+// ---------------------------------------------------------------------------
+// Sound actor constructors. The shape of the classes is the one the retail
+// unit uses (Pack/RPAudio/RPSndObject.h); the specialization and the one
+// forced template keep the constructors in this unit, where retail has them.
+// ---------------------------------------------------------------------------
+
+namespace nw4r {
+namespace ut {
+class List {
+public:
+    void* mpFirst;
+    void* mpLast;
+    u32 mCount;
+};
+void List_Append(List* pList, void* p);
+} // namespace ut
+
+namespace snd {
+class SoundArchivePlayer {};
+class Sound3DManager {};
+
+class SoundHandle {
+public:
+    SoundHandle();
+    ~SoundHandle();
+    void* mpSound;
+};
+
+class Sound3DActor {
+public:
+    Sound3DActor(SoundArchivePlayer& rPlayer, Sound3DManager& rManager);
+    u8 pad[0xC4];
+};
+} // namespace snd
+} // namespace nw4r
+
+namespace EGG {
+class Disposer {
+public:
+    Disposer();
+    virtual ~Disposer();
+
+private:
+    void* mContainHeap;
+
+public:
+    void* mpPrev;
+    void* mpNext;
+};
+
+template <int N> class AudioSoundActorBaseWithCamera {
+public:
+    static nw4r::snd::Sound3DManager* smCommon3DManager[N];
+};
+} // namespace EGG
+
+void* operator new(u32 size);
+
+extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
+
+class RPSndMoveValueF32 {
+public:
+    RPSndMoveValueF32();
+    virtual bool update();
+    void (*mpCallback)(f32, void*);
+    void* mpUserData;
+    u32 mFrame;
+    f32 mTarget;
+    f32 mValue;
+    f32 mDelta;
+};
+
+class RPSndAudioActorBase : public EGG::Disposer {
+public:
+    RPSndAudioActorBase(int arg0);
+    virtual ~RPSndAudioActorBase();
+    virtual void stopSound(u32 id, int frames) = 0;
+    virtual void stopSound(unsigned int id, int frames) = 0;
+    virtual void stopSound(const char* pName, int frames) = 0;
+    virtual void stopAllSound(int frames) = 0;
+    virtual void setActorVolume(f32 volume, int frames) = 0;
+    virtual void update() = 0;
+
+protected:
+    bool mIsSilenced; // at 0x10
+    u32 WORD_0x14;    // at 0x14
+
+public:
+    void* mpPrev; // at 0x18
+    void* mpNext; // at 0x1C
+    static nw4r::ut::List sActorList;
+
+private:
+    RPSndMoveValueF32 mVolume; // at 0x20
+};
+
+template <int N> class TRPSndAudioHandles {
+public:
+    TRPSndAudioHandles() {
+        mHandleCount = N;
+        unkC = N;
+    }
+
+    ~TRPSndAudioHandles() {}
+
+    virtual f32 getOuterVolume() {
+        return 1.0f;
+    }
+    virtual f32 getOuterPitch() {
+        return 1.0f;
+    }
+
+protected:
+    s32 mHandleCount;
+    s32 unkC;
+    nw4r::snd::SoundHandle mSoundHandles[N];
+};
+
+template <> class TRPSndAudioHandles<8> {
+public:
+    TRPSndAudioHandles();
+    ~TRPSndAudioHandles();
+    virtual f32 getOuterVolume();
+    virtual f32 getOuterPitch();
+
+protected:
+    s32 mHandleCount;
+    s32 unkC;
+    nw4r::snd::SoundHandle mSoundHandles[8];
+};
+
+template <int N1, int N2>
+class TRPSndAudioActorBaseWithHandles : public RPSndAudioActorBase,
+                                       public TRPSndAudioHandles<N1 + N2> {
+public:
+    TRPSndAudioActorBaseWithHandles(int arg0) : RPSndAudioActorBase(arg0) {}
+    virtual ~TRPSndAudioActorBaseWithHandles();
+    virtual const nw4r::math::VEC3* get3DPosition(int) {
+        return NULL;
+    }
+};
+
+template <> class TRPSndAudioActorBaseWithHandles<4, 4>
+    : public RPSndAudioActorBase,
+      public TRPSndAudioHandles<8> {
+public:
+    TRPSndAudioActorBaseWithHandles(int arg0);
+    virtual ~TRPSndAudioActorBaseWithHandles();
+    virtual const nw4r::math::VEC3* get3DPosition(int);
+};
+
+template <int N>
+class TRPSndAudio3DActor : public EGG::AudioSoundActorBaseWithCamera<N> {
+public:
+    TRPSndAudio3DActor(nw4r::snd::SoundArchivePlayer& rPlayer) {
+        for (int i = 0; i < N; i++) {
+            if (!(smCommon3DManager[i])) {
+                system_halt("RPSndObject.h", 375, "smCommon3DManager[i]");
+            }
+            mSound3DActors[i] =
+                new nw4r::snd::Sound3DActor(rPlayer, *smCommon3DManager[i]);
+        }
+    }
+
+protected:
+    nw4r::snd::Sound3DActor* mSound3DActors[N];
+};
+
+RPSndAudioActorBase::RPSndAudioActorBase(int arg0) {
+    mIsSilenced = false;
+    WORD_0x14 = arg0;
+    nw4r::ut::List_Append(&sActorList, this);
+}
+
+TRPSndAudioHandles<8>::TRPSndAudioHandles() {
+    mHandleCount = 8;
+    unkC = 8;
+}
+
+TRPSndAudioActorBaseWithHandles<4, 4>::TRPSndAudioActorBaseWithHandles(int arg0)
+    : RPSndAudioActorBase(arg0), TRPSndAudioHandles<8>() {}
+
+void Force3D(nw4r::snd::SoundArchivePlayer& rPlayer) {
+    TRPSndAudio3DActor<4> actor(rPlayer);
+}
+
+extern "C" f32 lbl_804C5F50;
+extern "C" f32 lbl_804C6048;
+
+struct F36 {
+    f32 v[36];
+};
+
+struct BowBox {
+    nw4r::math::VEC3 v0;
+    nw4r::math::VEC3 v1;
+    nw4r::math::VEC3 v2;
+    nw4r::math::VEC3 n;
+    nw4r::math::VEC3 n2;
+    nw4r::math::VEC3 n3;
+    nw4r::math::VEC3 n4;
+    f32 d;
+};
+
+extern "C" f32 lbl_804C5EF8;
+extern "C" u8 lbl_80392A80[];
+
+extern "C" void fn_80323790(void) {
+    F36 tmp = *(F36*)lbl_80392A80;
+    f32 scale = lbl_804C5EF8 * *(f32*)(gBowlingPhysicsData__7Bowling + 0x14);
+    f32 nscale = -scale;
+    f32* p = tmp.v;
+
+    p[0] = nscale;                                    // 0x68
+    p[1] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C8);  // 0x6C
+    p[2] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C0);  // 0x70
+    p[3] = scale;                                     // 0x74
+    p[5] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2BC);  // 0x7C
+    p[6] = nscale;                                    // 0x80
+    p[8] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2BC);  // 0x88
+    p[9] = scale;                                     // 0x8C
+    p[11] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2BC); // 0x94
+    p[12] = nscale;                                   // 0x98
+    p[13] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C8); // 0x9C
+    p[14] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C0); // 0xA0
+    p[15] = scale;                                    // 0xA4
+    p[16] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C8); // 0xA8
+    p[17] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C0); // 0xAC
+    p[18] = nscale;                                   // 0xB0
+    p[19] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2CC); // 0xB4
+    p[20] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C4); // 0xB8
+    p[21] = scale;                                    // 0xBC
+    p[22] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C8); // 0xC0
+    p[23] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C0); // 0xC4
+    p[24] = nscale;                                   // 0xC8
+    p[25] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C8); // 0xCC
+    p[26] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C0); // 0xD0
+    p[27] = scale;                                    // 0xD4
+    p[28] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C8); // 0xD8
+    p[29] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C0); // 0xDC
+    p[30] = nscale;                                   // 0xE0
+    p[31] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2CC); // 0xE4
+    p[32] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C4); // 0xE8
+    p[33] = scale;                                    // 0xEC
+    p[34] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2CC); // 0xF0
+    p[35] = *(f32*)(gBowlingPhysicsData__7Bowling + 0x2C4); // 0xF4
+
+    BowBox* o = (BowBox*)lbl_804AA0B8;
+    for (s32 i = 0; i < 4; i++) {
+        o->v0 = nw4r::math::VEC3(p[0], p[1], p[2]);
+        o->v1 = nw4r::math::VEC3(p[3], p[4], p[5]);
+        o->v2 = nw4r::math::VEC3(p[6], p[7], p[8]);
+        nw4r::math::VEC3 e1 = o->v1 - o->v0;
+        nw4r::math::VEC3 e2 = o->v2 - o->v0;
+        nw4r::math::VEC3 e3 = o->v2 - o->v1;
+        nw4r::math::VEC3 e4 = o->v0 - o->v2;
+        nw4r::math::VEC3Cross(&o->n, &e1, &e2);
+        fn_80323A00((u8*)&o->n, (f32*)&o->n);
+        nw4r::math::VEC3Cross(&o->n2, &e1, &o->n);
+        nw4r::math::VEC3Cross(&o->n3, &e3, &o->n);
+        nw4r::math::VEC3Cross(&o->n4, &e4, &o->n);
+        fn_80323A00((u8*)&o->n2, (f32*)&o->n2);
+        fn_80323A00((u8*)&o->n3, (f32*)&o->n3);
+        fn_80323A00((u8*)&o->n4, (f32*)&o->n4);
+        nw4r::math::VEC3 t = o->v0 - o->v1;
+        o->d = -nw4r::math::VEC3Dot(&t, &o->n3);
+        p += 9;
+        o++;
+    }
+}
+
+extern "C" f32 lbl_804C5F00;
+extern "C" f32 lbl_804C5F04;
+extern "C" f32 lbl_804C5F0C;
+extern "C" f32 lbl_804C5F08;
+extern "C" f32 lbl_804C5F10;
+extern "C" f32 lbl_804C5F14;
+extern "C" f32 lbl_804C5F18;
+extern "C" void fn_801C3AD0(u32 color, s32 a, s32 b);
+
+extern "C" f32 lbl_804BF9C0;
+extern "C" f32 lbl_804BF9C4;
+extern "C" f32 lbl_804BF9C8;
+extern "C" f32 lbl_804BF9CC;
+extern "C" f32 lbl_804C5EFC;
+extern "C" f32 lbl_804C5F0C;
+extern "C" f32 lbl_804C5F10;
+extern "C" f32 lbl_804C5F14;
+extern "C" f32 lbl_804C5F18;
+extern "C" f32 lbl_804C5F28;
+extern "C" f32 lbl_804C5F30;
+extern "C" f32 lbl_804C5F34;
+extern "C" f32 lbl_804C5F38;
+extern "C" f32 lbl_804C5F3C;
+extern "C" f32 lbl_804C5F40;
+extern "C" f32 lbl_804C5F44;
+extern "C" f32 lbl_804C5F48;
+extern "C" f32 lbl_804C5F4C;
+extern "C" f32 lbl_804C5F50;
+extern "C" f32 lbl_804C5F54;
+extern "C" f32 lbl_804C5F58;
+extern "C" f32 lbl_804C5F5C;
+extern "C" f32 lbl_804C5F60;
+extern "C" f32 lbl_804C5F64;
+extern "C" f32 lbl_804C5F68;
+extern "C" f32 lbl_804C5F6C;
+extern "C" f32 lbl_804C5F70;
+extern "C" f32 lbl_804C5F74;
+extern "C" f32 lbl_804C5F78;
+extern "C" f32 lbl_804C5F7C;
+extern "C" f32 lbl_804C5F80;
+extern "C" f32 lbl_804C5F84;
+extern "C" f32 lbl_804C5F88;
+extern "C" f32 lbl_804C5F8C;
+extern "C" f32 lbl_804C5F90;
+extern "C" f32 lbl_804C5F94;
+extern "C" f32 lbl_804C5F98;
+extern "C" f32 lbl_804C5F9C;
+extern "C" f32 lbl_804C5FA0;
+extern "C" f32 lbl_804C5FA4;
+extern "C" f32 lbl_804C5FA8;
+extern "C" f32 lbl_804C5FAC;
+extern "C" f32 lbl_804C5FB0;
+extern "C" f32 lbl_804C5FB4;
+extern "C" f32 lbl_804C5FB8;
+extern "C" f32 lbl_804C5FBC;
+extern "C" f32 lbl_804C5FC0;
+extern "C" f32 lbl_804C5FC4;
+extern "C" f32 lbl_804C5FC8;
+extern "C" f32 lbl_804C5FCC;
+extern "C" f32 lbl_804C5FD0;
+extern "C" f32 lbl_804C5FD4;
+extern "C" f32 lbl_804C5FD8;
+extern "C" f32 lbl_804C5FDC;
+extern "C" f32 lbl_804C5FE0;
+extern "C" f32 lbl_804C5FE4;
+extern "C" f32 lbl_804C5FE8;
+extern "C" f32 lbl_804C5FEC;
+extern "C" f32 lbl_804C5FF0;
+extern "C" f32 lbl_804C5FF4;
+extern "C" f32 lbl_804C5FF8;
+extern "C" f32 lbl_804C5FFC;
+extern "C" f32 lbl_804C6000;
+extern "C" f32 lbl_804C6004;
+extern "C" f32 lbl_804C6008;
+extern "C" f32 lbl_804C600C;
+extern "C" f32 lbl_804C6010;
+extern "C" f32 lbl_804C6014;
+extern "C" f32 lbl_804C6018;
+extern "C" f32 lbl_804C601C;
+extern "C" f32 lbl_804C6020;
+extern "C" f32 lbl_804C6024;
+extern "C" f32 lbl_804C6028;
+extern "C" f32 lbl_804C602C;
+extern "C" f32 lbl_804C6030;
+extern "C" f32 lbl_804C6034;
+extern "C" f32 lbl_804C6038;
+extern "C" f32 lbl_804C603C;
+extern "C" f32 lbl_804C6040;
+extern "C" f32 lbl_804C6044;
+
+extern "C" void* memset(void* pDst, int value, u32 size);
+
+class RPBowCall {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v18(s32, s32, u8*, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+};
+
+extern "C" void fn_80323F30(u8* arg0) {
+    memset(gBowlingPhysicsData__7Bowling, 0, 0x2D0);
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x14) = lbl_804C5F80;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x18) = lbl_804C5F84;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1c) = lbl_804C5F88;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x28) = lbl_804C5F90;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x30) = lbl_804C5F98;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x40) = lbl_804C5F9C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x44) = lbl_804C5FA0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x48) = lbl_804C5FA4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x4c) = lbl_804C5FA8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x50) = lbl_804C5FAC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x54) = lbl_804C5F10;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x58) = lbl_804C5FB0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x108) = lbl_804C5F30;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x10c) = lbl_804C5F34;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x114) = lbl_804C5F38;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x118) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x11c) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x124) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x128) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x12c) = lbl_804C5F40;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x120) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x70) = lbl_804C5F44;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x60) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x64) = lbl_804C5F48;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x68) = lbl_804C5F4C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x6c) = lbl_804C5F50;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x74) = lbl_804C5F54;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x78) = lbl_804C5F58;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x80) = lbl_804C5F5C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x84) = lbl_804C5F60;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x88) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x94) = lbl_804C5F64;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x110) = lbl_804C5F68;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x8c) = lbl_804C5F6C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x90) = lbl_804C5F70;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x7c) = lbl_804C5F18;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x8) = lbl_804C5F74;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xc) = lbl_804C5F78;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x10) = lbl_804C5F28;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x5c) = lbl_804C5F7C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x20) = lbl_804C5F8C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x24) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2c) = lbl_804C5F94;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x34) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x38) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x3c) = lbl_804C5F48;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x158) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x15c) = lbl_804C5FB4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x160) = lbl_804C5FB8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x164) = lbl_804C5FBC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x168) = lbl_804C5FC0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x16c) = lbl_804C5F50;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x170) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x174) = lbl_804C5FC4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x178) = lbl_804C5FC8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x17c) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x180) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x184) = lbl_804C5FC8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x188) = lbl_804C5FBC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x18c) = lbl_804C5FCC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x190) = lbl_804C5FB8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x194) = lbl_804C5FC8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x198) = lbl_804C5FD0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x19c) = lbl_804C5FD4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1a0) = lbl_804C5FD8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1c4) = lbl_804C5FD8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1c8) = lbl_804C5FDC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1cc) = lbl_804C5FB4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1d0) = lbl_804C5FB4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1d4) = lbl_804C5FDC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1d8) = lbl_804C5FDC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1dc) = lbl_804C5FD8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1e0) = lbl_804C5FD8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1e4) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1e8) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1ec) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1f0) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1f4) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1f8) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1fc) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x200) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xf8) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x98) = lbl_804C5FE0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x9c) = lbl_804C5F8C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xa0) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xa4) = lbl_804C5F8C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xe8) = lbl_804C5F40;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xec) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xe0) = lbl_804C5F50;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xf0) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xdc) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xd0) = lbl_804C5FD8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xd4) = lbl_804C5FD8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xd8) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xfc) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x100) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xe4) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xbc) = lbl_804C5FC8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xa8) = lbl_804C5FE4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xac) = lbl_804C5FE8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xb8) = lbl_804C5FEC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x104) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xb0) = lbl_804C5F40;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xb4) = lbl_804C5F40;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xc0) = lbl_804C5FF4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xc4) = lbl_804C5F50;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xc8) = lbl_804C5F50;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xf4) = lbl_804C5F50;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0xcc) = lbl_804C5F48;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x154) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x204) = lbl_804C5FF8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x20c) = lbl_804C5FF8 / lbl_804C5FFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x208) = lbl_804C6000;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x210) = lbl_804C6000 / lbl_804C5FFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x214) = lbl_804C6004;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x218) = lbl_804C6008;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x21c) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x220) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x224) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x228) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x22c) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x230) = lbl_804C5F0C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x234) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x238) = lbl_804C5F3C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x23c) = lbl_804C5F48;
+    *(u8*)(gBowlingPhysicsData__7Bowling + 0x244) = 1;
+    *(u8*)(gBowlingPhysicsData__7Bowling + 0x245) = 1;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x26c) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x294) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x270) = lbl_804C5EFC;
+    *(u8*)(gBowlingPhysicsData__7Bowling + 0x246) = 1;
+    *(u8*)(gBowlingPhysicsData__7Bowling + 0x247) = 1;
+    *(u32*)(gBowlingPhysicsData__7Bowling + 0x240) = 60;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x280) = lbl_804C600C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2a8) = lbl_804C600C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x284) = lbl_804C6010;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2ac) = lbl_804C6010;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x288) = lbl_804C6010;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2b0) = lbl_804C6010;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x28c) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2b4) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x290) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2b8) = lbl_804C5FF0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x26c) = lbl_804C6014;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x294) = lbl_804C6014;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x270) = lbl_804C6014;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x298) = lbl_804C6014;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x274) = lbl_804C6014;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x29c) = lbl_804C6014;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x278) = lbl_804C6018;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2a0) = lbl_804C6018;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x27c) = lbl_804C601C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2a4) = lbl_804C601C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1a0) = lbl_804C6020;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x130) = lbl_804C6024;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x134) = lbl_804C6028;
+    *(u32*)(gBowlingPhysicsData__7Bowling + 0x138) = 24;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1a8) = lbl_804C5FBC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1ac) = lbl_804C5FCC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1b0) = lbl_804C5FB8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1b4) = lbl_804C5FC8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1b8) = lbl_804C5FD0;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1bc) = lbl_804C5FD4;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1a4) = lbl_804C5FB8;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x1c0) = lbl_804C5F40;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x144) = lbl_804C602C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x148) = lbl_804C6028;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x13c) = lbl_804C5F48;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x14c) = lbl_804C602C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x150) = lbl_804C6028;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x140) = lbl_804C6030;
+    lbl_804BF9C8 = lbl_804C5F50;
+    lbl_804BF9C0 = lbl_804C5F4C;
+    lbl_804BF9C4 = lbl_804C5F0C;
+    lbl_804BF9CC = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2bc) = lbl_804C6034;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2c0) = lbl_804C6034;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2c4) = lbl_804C5F94;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2c8) = lbl_804C6038;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x2cc) = lbl_804C5F40;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x248) = lbl_804C603C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x24c) = lbl_804C6040;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x250) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x254) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x258) = lbl_804C603C;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x25c) = lbl_804C6040;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x260) = lbl_804C5F14;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x264) = lbl_804C5EFC;
+    *(f32*)(gBowlingPhysicsData__7Bowling + 0x268) = lbl_804C6044;
+    *(u8*)(gBowlingPhysicsData__7Bowling + 0x6) = 1;
+    ((RPBowCall*)arg0)->v18(0x3C, 1, gBowlingPhysicsData__7Bowling,
+        lbl_804C5F4C, lbl_804C5F48, lbl_804C5F40, lbl_804C5F0C, lbl_804C6044,
+        lbl_804C5EFC, lbl_804C5FF0, lbl_804C6040, lbl_804C603C, lbl_804C5FD4,
+        lbl_804C5FD0, lbl_804C5FCC, lbl_804C5FC8);
+}
+
+extern "C" void fn_80323A60(u8* arg0, u8* arg1) {
+    if (arg1[3] != 0) {
+        f32 max = lbl_804C5EFC;
+        u8* p = arg1;
+        for (s32 i = 0; i < 2; i++) {
+            for (s32 k = 0; k < 5; k++) {
+                f32 v = *(f32*)(p + 0x26C + k * 4);
+                if (v > max) max = v;
+                v = *(f32*)(p + 0x294 + k * 4);
+                if (v > max) max = v;
+            }
+            p += 0x14;
+        }
+        f32 step = lbl_804C5F04;
+        f32 scale = lbl_804C5F00 / max;
+        for (s32 j = 0; j < 0x20; j++) {
+            f32 f2 = *(f32*)(arg1 + 0x10);
+            f32 f28 = (f32)j * step * f2;
+            f32 f27 = (f32)(j + 1) * step * f2;
+            f32 out0;
+            f32 out1;
+            fn_80323D0C(arg0, f28, arg1, &out0, &out1);
+            fn_801C3AD0(((s32)(out0 * scale) << 16) | 0xFF000000, 4, 1);
+            fn_80323D08(lbl_804C5F08, lbl_804C5F0C, f28);
+            fn_80323D08(lbl_804C5F10, lbl_804C5F0C, f28);
+            fn_80323D08(lbl_804C5F08, lbl_804C5F0C, f27);
+            fn_80323D08(lbl_804C5F10, lbl_804C5F0C, f27);
+            fn_80323D04();
+            fn_801C3AD0(((s32)(out1 * scale) << 8) | 0xFF000000, 4, 1);
+            fn_80323D08(lbl_804C5F14, lbl_804C5F0C, f28);
+            fn_80323D08(lbl_804C5F18, lbl_804C5F0C, f28);
+            fn_80323D08(lbl_804C5F14, lbl_804C5F0C, f27);
+            fn_80323D08(lbl_804C5F18, lbl_804C5F0C, f27);
+            fn_80323D04();
+        }
+    }
+}
+
+
+extern "C" void fn_80324584(u8* pLane, u8* p1, u8* p2, f32 f) {
+    nw4r::math::VEC3 v;
+    f32 max = lbl_804C6048;
+    s32 i;
+
+    for (i = 0; i < *(s32*)(pLane + 0x14); i++) {
+        if (fn_803248F0(*(u8**)(*(u8**)(pLane + 4) + i * 4)) != 0 &&
+            max < *(f32*)(fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) + 8)) {
+            max = *(f32*)(fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) + 8);
+        }
+    }
+    for (i = 0; i < *(s32*)(pLane + 0x14); i++) {
+        if (fn_803248F0(*(u8**)(*(u8**)(pLane + 4) + i * 4)) != 0 &&
+            max == *(f32*)(fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) + 8)) {
+            s32 idx = -1;
+            s32 j;
+            s32 n;
+            s32 k;
+            s32 flag;
+
+            for (j = i + 1; j < *(s32*)(pLane + 0x14); j++) {
+                if (fn_803248F0(*(u8**)(*(u8**)(pLane + 4) + j * 4)) != 0 &&
+                    max == *(f32*)(fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + j * 4)) + 8)) {
+                    idx = j;
+                    break;
+                }
+            }
+            n = 0;
+            for (k = i + 1; k < *(s32*)(pLane + 0x14); k++) {
+                if (fn_803248F0(*(u8**)(*(u8**)(pLane + 4) + k * 4)) != 0 &&
+                    max == *(f32*)(fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + k * 4)) + 8)) {
+                    n++;
+                }
+            }
+            flag = 0;
+            if (n == 1 && idx == i + 1) {
+                flag = 1;
+            }
+            if (flag != 0) {
+                nw4r::math::VEC3 sum =
+                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) +
+                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + idx * 4));
+                v = fn_80324878((u8*)&sum, lbl_804C5F50);
+                break;
+            } else if (idx == -1) {
+                v = *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4));
+                break;
+            } else {
+                nw4r::math::VEC3 sum =
+                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) +
+                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + idx * 4));
+                nw4r::math::VEC3 scaled = fn_80324878((u8*)&sum, lbl_804C5F50);
+                if (fn_80324548(pLane, p1, p2, (u8*)&scaled, -f) != 0) {
+                    v = *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4));
+                    break;
+                }
+            }
+        }
+    }
+    fn_80324548(pLane, p1, p2, (u8*)&v, f);
+}
 #pragma dont_inline off
 
 
@@ -634,3 +1309,5 @@ extern "C" void fn_803277B4__7BowlingFPQ27Bowling11LaneContext(u8* pLane) {
     ResetPinSetterState__7BowlingFPQ27Bowling11LaneContextUc(pLane, 0);
     fn_8032781C(pLane);
 }
+
+

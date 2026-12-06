@@ -35,10 +35,16 @@ extern "C" f32 fn_802F089C(void* pObj) {
 
 // Extern Data
 extern u8* spSoundArchivePlayer__12RPSndUtility;
+extern "C" u8* spInstance__13RPSndAudioMgr;
+extern "C" void* spInstance__15RPSndSpeakerMgr;
+extern "C" f32 lbl_804C51E0;
+extern "C" f32 lbl_804C5208;
+extern "C" f64 lbl_804C5210;
 
 // Extern Functions
 extern "C" void*
 GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(void* pPlayer);
+extern "C" void IsAvailable__Q34nw4r3snd18SoundArchivePlayerCFv(void* pPlayer);
 extern "C" u32 ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
     void* pArchive, const char* pLabel);
 extern "C" const char* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
@@ -247,9 +253,11 @@ struct Unk802EEB1CObjVt : public Unk802EEB1CBase {
     virtual void v42();
     virtual void v43();
     virtual void v44();
-    virtual void v45();
+    virtual void v45(Unk802EEB1CHandle** ppHandle, u32 id, void* pArg);
     virtual void v46(Unk802EEB1CHandle** ppHandle, u32 id, void* pArg);
     virtual void v47(Unk802EEB1CHandle** ppHandle, u32 id, void* pArg);
+    virtual void v48();
+    virtual void v49(Unk802EEB1CHandle** ppHandle, u32 id, u32 a, u32 b);
 };
 
 /**
@@ -258,13 +266,47 @@ struct Unk802EEB1CObjVt : public Unk802EEB1CBase {
 struct Unk802EEB1CObj {
     u8 pad_00[0x20];               // at 0x0
     u8 mFlag;                     // at 0x20
-    u8 pad_21[0x2F];               // at 0x21
+    u8 pad_21[0x2F];              // at 0x21
     s32 mCount;                   // at 0x50
     u8 pad_54[0x4];                // at 0x54
     Unk802EEB1CHandle* mpItems[1]; // at 0x58
     u8 pad_5C[0x2C];               // at 0x5C
     Unk802EEB1CVtbl* mpVtbl;       // at 0x88
+    u8 mFlag8C;                   // at 0x8C
 };
+
+/**
+ * @brief Finds the handle slot holding a sound id
+ *
+ * @param pObj Object
+ * @param id Sound id
+ * @return Handle slot, or NULL
+ */
+static inline Unk802EEB1CHandle** Unk802EEB1CFindById(Unk802EEB1CObj* pObj,
+                                                     u32 id) {
+    for (s32 i = 0; i < pObj->mCount; i++) {
+        if (pObj->mpItems[i] != NULL &&
+            (pObj->mpItems[i] ? pObj->mpItems[i]->mId : (u32)-1) == id) {
+            return &pObj->mpItems[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds the first free handle slot
+ *
+ * @param pObj Object
+ * @return Handle slot, or NULL
+ */
+static inline Unk802EEB1CHandle** Unk802EEB1CFindFree(Unk802EEB1CObj* pObj) {
+    for (s32 i = 0; i < pObj->mCount; i++) {
+        if (pObj->mpItems[i] == NULL) {
+            return &pObj->mpItems[i];
+        }
+    }
+    return NULL;
+}
 
 // Extern Data
 extern "C" char lbl_803C96A0[];
@@ -328,6 +370,90 @@ extern "C" void* fn_802EF420(Unk802EEB1CObj* pObj, u32 id, s32 index,
     if (ppHandle != NULL) {
         ((Unk802EEB1CObjVt*)pObj)->v46(ppHandle, id, pArg);
         return ppHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Calls a virtual function of the handle matching a sound label
+ *
+ * @param pObj Object
+ * @param pLabel Label string
+ * @param pArg Argument
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_802EF4E8(Unk802EEB1CObj* pObj, const char* pLabel,
+                            void* pArg) {
+    u32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        pLabel);
+    if (id != (u32)-1) {
+        Unk802EEB1CHandle** ppHandle = Unk802EEB1CFindById(pObj, id);
+        if (ppHandle == NULL) {
+            if (pObj->mFlag) {
+                return NULL;
+            }
+            ppHandle = Unk802EEB1CFindFree(pObj);
+        }
+        if (ppHandle != NULL) {
+            ((Unk802EEB1CObjVt*)pObj)->v46(ppHandle, id, pArg);
+            return ppHandle;
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Calls a virtual function of the handle matching a sound id
+ *
+ * @param pObj Object
+ * @param id Sound id
+ * @param pArg Argument
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_802EF630(Unk802EEB1CObj* pObj, u32 id, void* pArg) {
+    Unk802EEB1CHandle** ppHandle = Unk802EEB1CFindById(pObj, id);
+    if (ppHandle == NULL) {
+        if (pObj->mFlag) {
+            return NULL;
+        }
+        ppHandle = Unk802EEB1CFindFree(pObj);
+    }
+    if (ppHandle != NULL) {
+        ((Unk802EEB1CObjVt*)pObj)->v46(ppHandle, id, pArg);
+        return ppHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Calls a virtual function of the handle matching a sound label
+ *
+ * @param pObj Object
+ * @param pLabel Label string
+ * @param a Argument
+ * @param b Argument
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_802EF740(Unk802EEB1CObj* pObj, const char* pLabel, u32 a,
+                            u32 b) {
+    u32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        pLabel);
+    if (id != (u32)-1) {
+        Unk802EEB1CHandle** ppHandle = Unk802EEB1CFindById(pObj, id);
+        if (ppHandle == NULL) {
+            if (pObj->mFlag) {
+                return NULL;
+            }
+            ppHandle = Unk802EEB1CFindFree(pObj);
+        }
+        if (ppHandle != NULL) {
+            ((Unk802EEB1CObjVt*)pObj)->v49(ppHandle, id, a, b);
+            return ppHandle;
+        }
     }
     return NULL;
 }
@@ -485,8 +611,150 @@ extern "C" void* fn_802EF9B0(Unk802EEB1CObj* pObj, u32 id, u32 a, u32 b) {
 }
 
 /**
- * @brief Virtual table of the sound object
+ * @brief Calls a virtual function of the handle at an index
+ *
+ * @param pObj Object
+ * @param pLabel Label string
+ * @param index Handle index
+ * @param pArg Argument
+ * @return Handle slot, or NULL
  */
+extern "C" void* fn_802EFAC8(Unk802EEB1CObj* pObj, const char* pLabel,
+                            s32 index, void* pArg) {
+    if (pObj->mFlag) {
+        return NULL;
+    }
+    IsAvailable__Q34nw4r3snd18SoundArchivePlayerCFv(
+        *(void**)(spInstance__13RPSndAudioMgr + 0x69C));
+    u32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        pLabel);
+    if (id != (u32)-1) {
+        if (index >= pObj->mCount) {
+            system_halt(lbl_803C96B4, 0x9f, lbl_803C96A0);
+        }
+        Unk802EEB1CHandle** ppHandle;
+        if (index < pObj->mCount) {
+            ppHandle = &pObj->mpItems[index];
+            Unk802EEB1CHandle* pHandle = *ppHandle;
+            if (pHandle != NULL && pHandle != NULL) {
+                pHandle->mUnk18(NULL);
+            }
+        } else {
+            ppHandle = NULL;
+        }
+        if (ppHandle != NULL) {
+            ((Unk802EEB1CObjVt*)pObj)->v45(ppHandle, id, pArg);
+            return ppHandle;
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Calls a virtual function of the handle at an index
+ *
+ * @param pObj Object
+ * @param id Sound id
+ * @param index Handle index
+ * @param pArg Argument
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_802EFBF4(Unk802EEB1CObj* pObj, u32 id, s32 index,
+                            void* pArg) {
+    if (pObj->mFlag) {
+        return NULL;
+    }
+    IsAvailable__Q34nw4r3snd18SoundArchivePlayerCFv(
+        *(void**)(spInstance__13RPSndAudioMgr + 0x69C));
+    if (index >= pObj->mCount) {
+        system_halt(lbl_803C96B4, 0x9f, lbl_803C96A0);
+    }
+    Unk802EEB1CHandle** ppHandle;
+    if (index < pObj->mCount) {
+        ppHandle = &pObj->mpItems[index];
+        Unk802EEB1CHandle* pHandle = *ppHandle;
+        if (pHandle != NULL && pHandle != NULL) {
+            pHandle->mUnk18(NULL);
+        }
+    } else {
+        ppHandle = NULL;
+    }
+    if (ppHandle != NULL) {
+        ((Unk802EEB1CObjVt*)pObj)->v45(ppHandle, id, pArg);
+        return ppHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds the handle with the lowest player priority
+ *
+ * @param pObj Object
+ * @param id Sound id
+ * @return Handle slot, or NULL
+ */
+static inline Unk802EEB1CHandle** Unk802EEB1CFindLowestPriority(
+    Unk802EEB1CObj* pObj, u32 id) {
+    nw4r::snd::SoundArchive::SoundInfo info;
+    s32 minPriority;
+    s32 minIndex;
+    s32 i;
+    nw4r::snd::SoundArchive* pArchive;
+    pArchive = (nw4r::snd::SoundArchive*)
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+    pArchive->ReadSoundInfo(
+        pObj->mpItems[0] != NULL ? pObj->mpItems[0]->mId : (u32)-1, &info);
+    minPriority = info.playerPriority;
+    minIndex = 0;
+    for (i = 1; i < pObj->mCount; i++) {
+        pArchive->ReadSoundInfo(
+            pObj->mpItems[i] != NULL ? pObj->mpItems[i]->mId : (u32)-1, &info);
+        if (minPriority > info.playerPriority) {
+            minPriority = info.playerPriority;
+            minIndex = i;
+        }
+    }
+    pArchive->ReadSoundInfo(id, &info);
+    if (minPriority > info.playerPriority) {
+        return &pObj->mpItems[minIndex];
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds or allocates a handle for a sound id, preferring the
+ * lowest-priority existing handle
+ *
+ * @param pObj Object
+ * @param id Sound id
+ * @param pArg Argument
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_802EFF20(Unk802EEB1CObj* pObj, u32 id, void* pArg) {
+    if (pObj->mFlag) {
+        return NULL;
+    }
+    IsAvailable__Q34nw4r3snd18SoundArchivePlayerCFv(
+        *(void**)(spInstance__13RPSndAudioMgr + 0x69C));
+    Unk802EEB1CHandle** ppHandle = NULL;
+    if (pObj->mFlag8C == 0) {
+        ppHandle = Unk802EEB1CFindById(pObj, id);
+    }
+    if (ppHandle == NULL) {
+        ppHandle = Unk802EEB1CFindFree(pObj);
+    }
+    if (ppHandle == NULL) {
+        ppHandle = Unk802EEB1CFindLowestPriority(pObj, id);
+    }
+    if (ppHandle != NULL) {
+        ((Unk802EEB1CObjVt*)pObj)->v45(ppHandle, id, pArg);
+        return ppHandle;
+    }
+    return NULL;
+}
 
 /**
  * @brief Sound object with a handle array
@@ -655,13 +923,6 @@ extern "C" void fn_802F0758(u8* pObj) {
 }
 // END fn_802F0758
 
-
-// Extern Data
-extern "C" u8* spInstance__13RPSndAudioMgr;
-extern "C" void* spInstance__15RPSndSpeakerMgr;
-extern "C" f32 lbl_804C51E0;
-extern "C" f32 lbl_804C5208;
-extern "C" f64 lbl_804C5210;
 
 // Extern Functions
 extern "C" void detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(

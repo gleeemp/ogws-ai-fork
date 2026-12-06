@@ -230,3 +230,114 @@ extern "C" void fn_801BD7E0(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pA,
     pOut->y = pC->y * w0 + pA->y * w1 + pD->y * w2 + pB->y * w3;
     pOut->z = pC->z * w0 + pA->z * w1 + pD->z * w2 + pB->z * w3;
 }
+
+/**
+ * @brief Interpolates the first two rows of a matrix and orthonormalizes them
+ *
+ * @param pOut Output matrix
+ * @param pA First matrix
+ * @param pB Second matrix
+ * @param t Interpolation factor
+ */
+extern "C" void fn_801BDA58(nw4r::math::MTX33* pOut,
+                           const nw4r::math::MTX33* pA,
+                           const nw4r::math::MTX33* pB, f32 t) {
+    f32 s = 1.0f - t;
+
+    pOut->a[0] = pA->a[0] * s + pB->a[0] * t;
+    pOut->a[1] = pA->a[1] * s + pB->a[1] * t;
+    pOut->a[2] = pA->a[2] * s + pB->a[2] * t;
+    pOut->a[3] = pA->a[3] * s + pB->a[3] * t;
+    pOut->a[4] = pA->a[4] * s + pB->a[4] * t;
+    pOut->a[5] = pA->a[5] * s + pB->a[5] * t;
+
+    nw4r::math::VEC3* pVec = reinterpret_cast<nw4r::math::VEC3*>(pOut);
+
+    if (fn_801BE1A8(&pVec[0], &pVec[0]) == 0) {
+        goto fail;
+    }
+    if (fn_801BE1A8(&pVec[1], &pVec[1]) == 0) {
+        goto fail;
+    }
+
+    nw4r::math::VEC3Cross(&pVec[2], &pVec[0], &pVec[1]);
+    if (fn_801BE1A8(&pVec[2], &pVec[2]) == 0) {
+        goto fail;
+    }
+    nw4r::math::VEC3Cross(&pVec[0], &pVec[1], &pVec[2]);
+    return;
+
+fail:
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
+    pOut->m[0][2] = zero;
+    pOut->m[1][1] = one;
+    pOut->m[0][0] = one;
+    pOut->m[0][1] = zero;
+    pOut->m[1][2] = zero;
+    pOut->m[1][0] = zero;
+    pOut->m[2][1] = zero;
+    pOut->m[2][0] = zero;
+}
+
+/**
+ * @brief Multiplies two 3x3 matrices
+ *
+ * @param pOut Output matrix
+ * @param pA First matrix
+ * @param pB Second matrix
+ */
+extern "C" void fn_801BDC44(nw4r::math::MTX33* pOut,
+                           const nw4r::math::MTX33* pA,
+                           const nw4r::math::MTX34* pB) {
+    nw4r::math::MTX33 tmp;
+
+    tmp.m[0][0] = pA->m[0][0] * pB->m[0][0] + pA->m[0][1] * pB->m[0][1] +
+                  pA->m[0][2] * pB->m[0][2];
+    tmp.m[1][0] = pA->m[1][0] * pB->m[0][0] + pA->m[1][1] * pB->m[0][1] +
+                  pA->m[1][2] * pB->m[0][2];
+    tmp.m[2][0] = pA->m[2][0] * pB->m[0][0] + pA->m[2][1] * pB->m[0][1] +
+                  pA->m[2][2] * pB->m[0][2];
+    tmp.m[0][1] = pA->m[0][0] * pB->m[1][0] + pA->m[0][1] * pB->m[1][1] +
+                  pA->m[0][2] * pB->m[1][2];
+    tmp.m[1][1] = pA->m[1][0] * pB->m[1][0] + pA->m[1][1] * pB->m[1][1] +
+                  pA->m[1][2] * pB->m[1][2];
+    tmp.m[2][1] = pA->m[2][0] * pB->m[1][0] + pA->m[2][1] * pB->m[1][1] +
+                  pA->m[2][2] * pB->m[1][2];
+    tmp.m[0][2] = pA->m[0][0] * pB->m[2][0] + pA->m[0][1] * pB->m[2][1] +
+                  pA->m[0][2] * pB->m[2][2];
+    tmp.m[1][2] = pA->m[1][0] * pB->m[2][0] + pA->m[1][1] * pB->m[2][1] +
+                  pA->m[1][2] * pB->m[2][2];
+    tmp.m[2][2] = pA->m[2][0] * pB->m[2][0] + pA->m[2][1] * pB->m[2][1] +
+                  pA->m[2][2] * pB->m[2][2];
+
+    *pOut = tmp;
+}
+
+/**
+ * @brief Multiplies the transpose of a 3x3 matrix by the rotation of a 3x4
+ * matrix
+ *
+ * @param[out] pOut Output matrix
+ * @param pA First matrix
+ * @param pB Second matrix
+ */
+extern "C" void fn_801BDDE0(nw4r::math::MTX33* pOut,
+                           const nw4r::math::MTX33* pA,
+                           const nw4r::math::MTX34* pB) {
+    nw4r::math::MTX33 tmp;
+
+    tmp._00 = pA->_00 * pB->_00 + pA->_10 * pB->_10 + pA->_20 * pB->_20;
+    tmp._10 = pA->_00 * pB->_01 + pA->_10 * pB->_11 + pA->_20 * pB->_21;
+    tmp._20 = pA->_00 * pB->_02 + pA->_10 * pB->_12 + pA->_20 * pB->_22;
+
+    tmp._01 = pA->_01 * pB->_00 + pA->_11 * pB->_10 + pA->_21 * pB->_20;
+    tmp._11 = pA->_01 * pB->_01 + pA->_11 * pB->_11 + pA->_21 * pB->_21;
+    tmp._21 = pA->_01 * pB->_02 + pA->_11 * pB->_12 + pA->_21 * pB->_22;
+
+    tmp._02 = pA->_02 * pB->_00 + pA->_12 * pB->_10 + pA->_22 * pB->_20;
+    tmp._12 = pA->_02 * pB->_01 + pA->_12 * pB->_11 + pA->_22 * pB->_21;
+    tmp._22 = pA->_02 * pB->_02 + pA->_12 * pB->_12 + pA->_22 * pB->_22;
+
+    *pOut = tmp;
+}

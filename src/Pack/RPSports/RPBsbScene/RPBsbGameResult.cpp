@@ -14,6 +14,15 @@ extern "C" void fn_801C45A0();
 // Extern Data
 extern f32 lbl_804C3E08;
 extern u32 lbl_803C7578[];
+extern "C" void* lbl_804BF818;
+extern "C" u8 lbl_8038DB20[];
+
+// Extern Functions (layout)
+extern "C" void* fn_801C4538(void* pObj, int idx);
+extern "C" void* fn_8027402C(void* pObj);
+extern "C" void* findTextBox__11RPSysLayoutFPCc(void* pLayout, const char* pName);
+extern "C" void setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+    void* pBox, void* pMessage, u32 id, int arg, int arg2, ...);
 
 /**
  * @brief Animation state of the object
@@ -148,4 +157,50 @@ extern "C" void fn_8028AA08() {
  */
 extern "C" void fn_8028AA0C() {
     fn_801C45A0();
+}
+
+/**
+ * @brief Resets the animation frames and sets up the result text boxes
+ *
+ * @param pObj Object holding the layout
+ */
+extern "C" void fn_8028AA10(void* pObj) {
+    u8* pEntry = (u8*)fn_801C4538(pObj, 0);
+    u8* pData = *(u8**)(pEntry + 0x4);
+
+    *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
+    pData[0x5] = 0;
+
+    pEntry = (u8*)fn_801C4538(pObj, 1);
+    pData = *(u8**)(pEntry + 0x4);
+
+    *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
+    pData[0x5] = 0;
+
+    pEntry = (u8*)fn_801C4538(pObj, 2);
+    pData = *(u8**)(pEntry + 0x4);
+
+    *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
+    pData[0x5] = 0;
+
+    void* pMsg = fn_8027402C(lbl_804BF818);
+
+    setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+        findTextBox__11RPSysLayoutFPCc(*(void**)((u8*)pObj + 0x18),
+                                       (const char*)lbl_8038DB20 + 0x2A7),
+        pMsg, 0x5848, 0, 0);
+    setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+        findTextBox__11RPSysLayoutFPCc(*(void**)((u8*)pObj + 0x18),
+                                       (const char*)lbl_8038DB20 + 0x2B1),
+        pMsg, 0x5852, 0, 0);
+    setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+        findTextBox__11RPSysLayoutFPCc(*(void**)((u8*)pObj + 0x18),
+                                       (const char*)lbl_8038DB20 + 0x2BA),
+        pMsg, 0x5854, 0, 0);
+    setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+        findTextBox__11RPSysLayoutFPCc(*(void**)((u8*)pObj + 0x18),
+                                       (const char*)lbl_8038DB20 + 0x2C4),
+        pMsg, 0x5854, 0, 0);
+
+    ((void (*)(void*))fn_801C45A0)(pObj);
 }

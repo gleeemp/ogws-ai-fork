@@ -28,6 +28,8 @@ extern void* lbl_804BF990;
 extern "C" const char* lbl_803C9FC8[];
 extern "C" const char* lbl_803CA000[];
 extern "C" const char* lbl_804BE948[2];
+extern const f32 lbl_804C590C;
+extern "C" u16 lbl_80391CD0[];
 
 /**
  * @brief Object of the functions of this unit
@@ -44,12 +46,244 @@ struct Unk8030A198 {
     u32 unk1C;          // at 0x1C
     u32 unk20;          // at 0x20
     s32 unk24;          // at 0x24
-    u8 pad28[0x2];      // at 0x28
+    u8 unk28;           // at 0x28
+    u8 pad29;           // at 0x29
     u16 unk2A;          // at 0x2A
     u16 unk2C;          // at 0x2C
     u16 unk2E;          // at 0x2E
     f32 unk30;          // at 0x30
 };
+
+/**
+ * @brief Raw frame controller fields of a layout animation object
+ */
+struct LytAnmFields {
+    u8 pad00[0x4];  // at 0x00
+    u8 playMode;    // at 0x04
+    u8 flags;       // at 0x05
+    s16 enabled;    // at 0x06
+    s16 startFrame; // at 0x08
+    s16 endFrame;   // at 0x0A
+    s16 loopFrame;  // at 0x0C
+    u8 pad0E[0x2];  // at 0x0E
+    f32 rate;       // at 0x10
+    f32 frame;      // at 0x14
+};
+
+// ---- retry T2147: fn_803099C8 ----
+/**
+ * @brief Binds the three animation objects of the mode to their panes
+ *
+ * @param pObj Object to update
+ * @param mode Mode to bind, or a negative value
+ */
+extern "C" void fn_803099C8(Unk8030A198* pObj, s32 mode) {
+    pObj->unk28 = mode;
+
+    for (u8 i = 0; i < 3; i++) {
+        u16 index = (u16)i + 4;
+
+        pObj->unk18 = ((LytAnmFields*)pObj->unk08[index])->endFrame -
+                      ((LytAnmFields*)pObj->unk08[index])->startFrame;
+
+        pObj->unk04->unbindAnmObj((RPSysLytAnmObj*)pObj->unk08[index]);
+
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->setRate(lbl_804C590C);
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->restart();
+
+        RPSysLayout::forceBindAnmObjToPane(
+            ((RPSysLytAnmObj**)pObj->unk08)[index],
+            ((nw4r::lyt::Pane**)pObj->unk0C)[index], true);
+    }
+
+    if (mode >= 0 && mode < 3) {
+        pObj->unk18 = ((LytAnmFields*)pObj->unk08[(u16)(mode + 1)])->endFrame -
+                      ((LytAnmFields*)pObj->unk08[(u16)(mode + 1)])->startFrame;
+
+        pObj->unk04->unbindAnmObj(
+            (RPSysLytAnmObj*)pObj->unk08[(u16)(mode + 1)]);
+
+        ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)]->setRate(
+            lbl_804C590C);
+        ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)]->restart();
+
+        RPSysLayout::forceBindAnmObjToPane(
+            ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)],
+            ((nw4r::lyt::Pane**)pObj->unk0C)[(u16)(mode + 4)], true);
+    }
+}
+
+// ---- retry T2147: fn_80309B84 ----
+/**
+ * @brief Rebinds every animation object of the object
+ *
+ * @param pObj Object to update
+ * @param reset Whether to reset the layout state
+ */
+extern "C" void fn_80309B84(Unk8030A198* pObj, s32 reset) {
+    s32 mode = pObj->unk28;
+    pObj->unk28 = mode;
+
+    for (u8 i = 0; i < 3; i++) {
+        u16 index = i + 4;
+
+        pObj->unk18 = ((LytAnmFields*)pObj->unk08[index])->endFrame -
+                      ((LytAnmFields*)pObj->unk08[index])->startFrame;
+
+        pObj->unk04->unbindAnmObj((RPSysLytAnmObj*)pObj->unk08[index]);
+
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->setRate(lbl_804C590C);
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->restart();
+
+        RPSysLayout::forceBindAnmObjToPane(
+            ((RPSysLytAnmObj**)pObj->unk08)[index],
+            ((nw4r::lyt::Pane**)pObj->unk0C)[index], true);
+    }
+
+    if (mode >= 0 && mode < 3) {
+        pObj->unk18 =
+            ((LytAnmFields*)pObj->unk08[(u16)(mode + 1)])->endFrame -
+            ((LytAnmFields*)pObj->unk08[(u16)(mode + 1)])->startFrame;
+
+        pObj->unk04->unbindAnmObj(
+            (RPSysLytAnmObj*)pObj->unk08[(u16)(mode + 1)]);
+
+        ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)]->setRate(
+            lbl_804C590C);
+        ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)]->restart();
+
+        RPSysLayout::forceBindAnmObjToPane(
+            ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode + 1)],
+            ((nw4r::lyt::Pane**)pObj->unk0C)[(u16)(mode + 4)], true);
+    }
+
+    pObj->unk18 = 0;
+    u16 start = lbl_80391CD0[pObj->unk2A];
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[7]);
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[7],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[1], true);
+    {
+        LytAnmFields* pFields = (LytAnmFields*)pObj->unk08[7];
+        pFields->frame = (f32)pFields->startFrame;
+        pFields->flags = 0;
+    }
+    ((RPSysLytAnmObj**)pObj->unk08)[7]->init(
+        start, start, RPSysFrameCtrl::EPlayMode_OneTime);
+    RPSysLayout::forceBindAnmObjToPane(
+        ((RPSysLytAnmObj**)pObj->unk08)[7],
+        ((nw4r::lyt::Pane**)pObj->unk0C)[1], true);
+
+    pObj->unk18 = 0;
+    start = lbl_80391CD0[pObj->unk2C];
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[8]);
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[8],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[2], true);
+    {
+        LytAnmFields* pFields = (LytAnmFields*)pObj->unk08[8];
+        pFields->frame = (f32)pFields->startFrame;
+        pFields->flags = 0;
+    }
+    ((RPSysLytAnmObj**)pObj->unk08)[8]->init(
+        start, start, RPSysFrameCtrl::EPlayMode_OneTime);
+    RPSysLayout::forceBindAnmObjToPane(
+        ((RPSysLytAnmObj**)pObj->unk08)[8],
+        ((nw4r::lyt::Pane**)pObj->unk0C)[2], true);
+
+    pObj->unk18 = 0;
+    start = lbl_80391CD0[pObj->unk2E];
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[9]);
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[9],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[3], true);
+    {
+        LytAnmFields* pFields = (LytAnmFields*)pObj->unk08[9];
+        pFields->frame = (f32)pFields->startFrame;
+        pFields->flags = 0;
+    }
+    ((RPSysLytAnmObj**)pObj->unk08)[9]->init(
+        start, start, RPSysFrameCtrl::EPlayMode_OneTime);
+    RPSysLayout::forceBindAnmObjToPane(
+        ((RPSysLytAnmObj**)pObj->unk08)[9],
+        ((nw4r::lyt::Pane**)pObj->unk0C)[3], true);
+
+    if (reset != 0) {
+        ((nw4r::lyt::Pane**)pObj->unk0C)[0]->SetVisible(true);
+
+        pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[0]);
+        ((RPSysLytAnmObj**)pObj->unk08)[0]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        ((RPSysLytAnmObj**)pObj->unk08)[0]->setRate(lbl_804C590C);
+        ((RPSysLytAnmObj**)pObj->unk08)[0]->restart();
+
+        RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[0],
+                                      ((nw4r::lyt::Pane**)pObj->unk0C)[0],
+                                      true);
+
+        s32 mode2 = pObj->unk28;
+        pObj->unk18 = ((LytAnmFields*)pObj->unk08[0])->endFrame -
+                      ((LytAnmFields*)pObj->unk08[0])->startFrame;
+
+        for (u8 i = 0; i < 3; i++) {
+            u16 index = i + 4;
+
+            pObj->unk18 = ((LytAnmFields*)pObj->unk08[index])->endFrame -
+                          ((LytAnmFields*)pObj->unk08[index])->startFrame;
+
+            pObj->unk04->unbindAnmObj((RPSysLytAnmObj*)pObj->unk08[index]);
+
+            ((RPSysLytAnmObj**)pObj->unk08)[index]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_OneTime);
+            ((RPSysLytAnmObj**)pObj->unk08)[index]->setRate(lbl_804C590C);
+            ((RPSysLytAnmObj**)pObj->unk08)[index]->restart();
+
+            RPSysLayout::forceBindAnmObjToPane(
+                ((RPSysLytAnmObj**)pObj->unk08)[index],
+                ((nw4r::lyt::Pane**)pObj->unk0C)[index], true);
+        }
+
+        if (mode2 >= 0 && mode2 < 3) {
+            pObj->unk18 =
+                ((LytAnmFields*)pObj->unk08[(u16)(mode2 + 1)])->endFrame -
+                ((LytAnmFields*)pObj->unk08[(u16)(mode2 + 1)])->startFrame;
+
+            pObj->unk04->unbindAnmObj(
+                (RPSysLytAnmObj*)pObj->unk08[(u16)(mode2 + 1)]);
+
+            ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode2 + 1)]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_OneTime);
+            ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode2 + 1)]->setRate(
+                lbl_804C590C);
+            ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode2 + 1)]->restart();
+
+            RPSysLayout::forceBindAnmObjToPane(
+                ((RPSysLytAnmObj**)pObj->unk08)[(u16)(mode2 + 1)],
+                ((nw4r::lyt::Pane**)pObj->unk0C)[(u16)(mode2 + 4)], true);
+        }
+
+        pObj->unk14 = 1;
+        return;
+    }
+
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[12]);
+    ((RPSysLytAnmObj**)pObj->unk08)[12]->setPlayMode(
+        RPSysFrameCtrl::EPlayMode_OneTime);
+    ((RPSysLytAnmObj**)pObj->unk08)[12]->setRate(lbl_804C590C);
+    ((RPSysLytAnmObj**)pObj->unk08)[12]->restart();
+
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[12],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[0], true);
+
+    pObj->unk18 = ((LytAnmFields*)pObj->unk08[12])->endFrame -
+                  ((LytAnmFields*)pObj->unk08[12])->startFrame;
+    pObj->unk24 = pObj->unk18;
+}
 
 /**
  * @brief Empty virtual function
@@ -100,6 +334,94 @@ extern "C" void fn_8030A1DC(u8* pObj) {
             fn_801CEFC4(), *(void**)((u8*)*(void**)(pObj + 0xC) + 0x20),
             *(void**)(pObj + 0x20));
     }
+}
+
+// ---- retry T2147: fn_8030A278 ----
+/**
+ * @brief Resets the animation objects of the object
+ *
+ * @param pObj Object to reset
+ */
+extern "C" void fn_8030A278(Unk8030A198* pObj) {
+    ((nw4r::lyt::Pane**)pObj->unk0C)[0]->SetVisible(false);
+
+    pObj->unk1C = 0;
+    pObj->unk20 = 0;
+    pObj->unk24 = 0;
+    pObj->unk28 = 3;
+
+    for (u8 i = 0; i < 3; i++) {
+        u16 index = (u16)i + 4;
+
+        pObj->unk18 = ((LytAnmFields*)pObj->unk08[index])->endFrame -
+                      ((LytAnmFields*)pObj->unk08[index])->startFrame;
+
+        pObj->unk04->unbindAnmObj((RPSysLytAnmObj*)pObj->unk08[index]);
+
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->setRate(lbl_804C590C);
+        ((RPSysLytAnmObj**)pObj->unk08)[index]->restart();
+
+        RPSysLayout::forceBindAnmObjToPane(
+            ((RPSysLytAnmObj**)pObj->unk08)[index],
+            ((nw4r::lyt::Pane**)pObj->unk0C)[index], true);
+    }
+
+    pObj->unk18 = 0;
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[7]);
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[7],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[1], true);
+
+    u16 start = lbl_80391CD0[0];
+
+    {
+        LytAnmFields* pFields = (LytAnmFields*)pObj->unk08[7];
+        pFields->frame = (f32)pFields->startFrame;
+        pFields->flags = 0;
+    }
+    ((RPSysLytAnmObj**)pObj->unk08)[7]->init(
+        start, start, RPSysFrameCtrl::EPlayMode_OneTime);
+    RPSysLayout::forceBindAnmObjToPane(
+        ((RPSysLytAnmObj**)pObj->unk08)[7],
+        ((nw4r::lyt::Pane**)pObj->unk0C)[1], true);
+
+    pObj->unk18 = 0;
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[8]);
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[8],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[2], true);
+
+    {
+        LytAnmFields* pFields = (LytAnmFields*)pObj->unk08[8];
+        pFields->frame = (f32)pFields->startFrame;
+        pFields->flags = 0;
+    }
+    ((RPSysLytAnmObj**)pObj->unk08)[8]->init(
+        start, start, RPSysFrameCtrl::EPlayMode_OneTime);
+    RPSysLayout::forceBindAnmObjToPane(
+        ((RPSysLytAnmObj**)pObj->unk08)[8],
+        ((nw4r::lyt::Pane**)pObj->unk0C)[2], true);
+
+    pObj->unk18 = 0;
+    pObj->unk04->unbindAnmObj(((RPSysLytAnmObj**)pObj->unk08)[9]);
+    RPSysLayout::bindAnmObjToPane(((RPSysLytAnmObj**)pObj->unk08)[9],
+                                  ((nw4r::lyt::Pane**)pObj->unk0C)[3], true);
+
+    {
+        LytAnmFields* pFields = (LytAnmFields*)pObj->unk08[9];
+        pFields->frame = (f32)pFields->startFrame;
+        pFields->flags = 0;
+    }
+    ((RPSysLytAnmObj**)pObj->unk08)[9]->init(
+        start, start, RPSysFrameCtrl::EPlayMode_OneTime);
+    RPSysLayout::forceBindAnmObjToPane(
+        ((RPSysLytAnmObj**)pObj->unk08)[9],
+        ((nw4r::lyt::Pane**)pObj->unk0C)[3], true);
+
+    pObj->unk14 = 0;
+    pObj->unk2E = 10;
+    pObj->unk2C = 10;
+    pObj->unk2A = 10;
 }
 
 /**
@@ -219,25 +541,10 @@ extern "C" void fn_80309884(Unk8030A198* pObj, Unk80309884Arg* pArg) {
 }
 
 // ---- retry T2122: fn_803095AC ----
-extern "C" u16 lbl_80391CD0[];
 extern const f32 lbl_804C58F0;
 extern const f32 lbl_804C58F4;
 extern const f32 lbl_804C58F8;
 
-/**
- * @brief Raw frame controller fields of a layout animation object
- */
-struct LytAnmFields {
-    u8 pad00[0x4];  // at 0x00
-    u8 playMode;    // at 0x04
-    u8 flags;       // at 0x05
-    s16 enabled;    // at 0x06
-    s16 startFrame; // at 0x08
-    s16 endFrame;   // at 0x0A
-    s16 loopFrame;  // at 0x0C
-    u8 pad0E[0x6];  // at 0x0E
-    f32 frame;      // at 0x14
-};
 
 /**
  * @brief Updates the time display of the object

@@ -168,6 +168,75 @@ u32 __TRK_get_MSR(void);
 void __TRK_set_MSR(u32 msr);
 void TRK_ppc_memcpy(void* dest, const void* src, int n, u32 destMsr, u32 srcMsr);
 
+#define SPR_GQR0 912
+#define SPR_HID2 920
+#define SPR_FPECR 1022
+
+// Instruction macros
+#define INSTR_NOP 0x60000000
+#define INSTR_BLR 0x4E800020
+#define INSTR_PSQ_ST(psr, offset, rDest, w, gqr)                                 \
+    (0xF0000000 | (psr << 21) | (rDest << 16) | (w << 15) | (gqr << 12) | offset)
+#define INSTR_PSQ_L(psr, offset, rSrc, w, gqr)                                   \
+    (0xE0000000 | (psr << 21) | (rSrc << 16) | (w << 15) | (gqr << 12) | offset)
+#define INSTR_STW(rSrc, offset, rDest)                                           \
+    (0x90000000 | (rSrc << 21) | (rDest << 16) | offset)
+#define INSTR_LWZ(rDest, offset, rSrc)                                           \
+    (0x80000000 | (rDest << 21) | (rSrc << 16) | offset)
+#define INSTR_STFD(fprSrc, offset, rDest)                                        \
+    (0xD8000000 | (fprSrc << 21) | (rDest << 16) | offset)
+#define INSTR_LFD(fprDest, offset, rSrc)                                         \
+    (0xC8000000 | (fprDest << 21) | (rSrc << 16) | offset)
+#define INSTR_MFSPR(rDest, spr)                                                  \
+    (0x7C000000 | (rDest << 21) | ((spr & 0xFE0) << 6) | ((spr & 0x1F) << 16) | 0x2A6)
+#define INSTR_MTSPR(spr, rSrc)                                                   \
+    (0x7C000000 | (rSrc << 21) | ((spr & 0xFE0) << 6) | ((spr & 0x1F) << 16) | 0x3A6)
+
+void ReadFPSCR(register f64* data);
+void WriteFPSCR(f64* p);
+
+typedef unsigned char u128[16];
+u128 TRKvalue128_temp;
+
+static inline DSError TRKPPCAccessSpecialReg(void* value, u32* access_func, BOOL read) {
+    typedef void (*code_access_type)(void*, void*);
+    code_access_type code_access;
+
+    access_func[9] = INSTR_BLR;
+    code_access = (code_access_type)access_func;
+    TRK_flush_cache((u32)access_func, 0x28);
+    (*code_access)(value, (void*)&TRKvalue128_temp);
+    return 0;
+}
+
+static inline DSError TRKPPCAccessSPR(void* value, u32 spr_register_num, BOOL read) {
+    u32 access_func[10] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+                           INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
+
+    if (read) {
+        access_func[0] = INSTR_MFSPR(4, spr_register_num);
+        access_func[1] = INSTR_STW(4, 0, 3);
+    } else {
+        access_func[0] = INSTR_LWZ(4, 0, 3);
+        access_func[1] = INSTR_MTSPR(spr_register_num, 4);
+    }
+
+    return TRKPPCAccessSpecialReg(value, access_func, read);
+}
+
+static inline DSError TRKPPCAccessPairedSingleRegister(void* srcDestPtr, u32 psr, BOOL read) {
+    u32 access_func[10] = {INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP,
+                           INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP, INSTR_NOP};
+
+    if (read) {
+        access_func[0] = INSTR_PSQ_ST(psr, 0, 3, 0, 0);
+    } else {
+        access_func[0] = INSTR_PSQ_L(psr, 0, 3, 0, 0);
+    }
+
+    return TRKPPCAccessSpecialReg(srcDestPtr, access_func, read);
+}
+
 void ReadFPSCR(register f64* data) {
     register f64 fpscr;
 
@@ -473,6 +542,51 @@ DSError TRKTargetAccessDefault(u32 firstRegister, u32 lastRegister, TRKMessageBu
     }
 
     gTRKExceptionStatus = tempExceptionStatus;
+    return error;
+}
+
+DSError TRKTargetAccessExtended2(u32 firstRegister, u32 lastRegister, TRKMessageBuffer* b,
+                                 size_t* registersLengthPtr, BOOL read) {
+    TRKExceptionStatus tempExceptionStatus;
+    u32 value_buf0[1];
+    u32 value_buf[2];
+    DSError error;
+    u32 current;
+
+    if (lastRegister > 0x1F) {
+        return kInvalidRegister;
+    }
+
+    tempExceptionStatus = gTRKExceptionStatus;
+    gTRKExceptionStatus.exceptionDetected = FALSE;
+
+    TRKPPCAccessSPR(value_buf0, SPR_HID2, TRUE);
+    value_buf0[0] |= 0xA0000000;
+    TRKPPCAccessSPR(value_buf0, SPR_HID2, FALSE);
+    value_buf0[0] = 0;
+    TRKPPCAccessSPR(value_buf0, SPR_GQR0, FALSE);
+
+    *registersLengthPtr = 0;
+    error = kNoError;
+
+    for (current = firstRegister; (current <= lastRegister) && (error == kNoError);
+         current++, *registersLengthPtr += sizeof(u64)) {
+        if (read) {
+            TRKPPCAccessPairedSingleRegister((u64*)value_buf, current, read);
+            error = TRKAppendBuffer1_ui64(b, *(u64*)value_buf);
+        } else {
+            TRKReadBuffer1_ui64(b, (u64*)value_buf);
+            error = TRKPPCAccessPairedSingleRegister((u64*)value_buf, current, read);
+        }
+    }
+
+    if (gTRKExceptionStatus.exceptionDetected) {
+        *registersLengthPtr = 0;
+        error = kCWDSException;
+    }
+
+    gTRKExceptionStatus = tempExceptionStatus;
+
     return error;
 }
 

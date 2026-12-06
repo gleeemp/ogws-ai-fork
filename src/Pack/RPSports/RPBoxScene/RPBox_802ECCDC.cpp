@@ -1,0 +1,204 @@
+#include <Pack/types_pack.h>
+
+// Extern Functions
+extern "C" const char* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+    void* pArchive, u32 label);
+extern "C" s8 fn_802F5AB0(void* pPlayer);
+extern "C" void fn_802E17C4(void* pHolder, int arg, f32 value);
+extern "C" void fn_802E2250(void* pObj, f32 value, int arg, s32 mode);
+
+// Extern Data
+extern u32 lbl_80390878[];
+extern u32 lbl_804C51D8[2];
+extern "C" void* lbl_804BF958;
+extern "C" void* spInstance__13RPSndAudioMgr;
+
+/**
+ * @brief Sound table as seen by this unit
+ */
+struct Unk80390878 {
+    u8 pad_00[0x158];  // at 0x0
+    u32 field_158[10]; // at 0x158
+    u32 field_180[10]; // at 0x180
+    u32 field_1A8[11]; // at 0x1A8
+    u32 field_1D4[11]; // at 0x1D4
+    u8 pad_200[0x88];  // at 0x200
+    u32 field_288[10]; // at 0x288
+};
+
+/**
+ * @brief Audio manager as seen by this unit
+ */
+class UnkRPSndAudioMgr {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43(void* pHandle, u32 id);
+
+    u8 pad_004[0x100 - 0x4];   // offset 0x4
+    void* mpArchive;          // offset 0x100
+    u8 pad_104[0x928 - 0x104]; // offset 0x104
+    u8 mHandleSystemSe[0x48]; // offset 0x928
+    bool mIsDisableFanfare;    // offset 0x970
+};
+
+/**
+ * @brief Starts a system sound effect, skipping BGM while fanfares are disabled
+ */
+extern "C" void fn_802ECF7C(s32, s32 index) {
+    u32 id = lbl_804C51D8[index];
+    UnkRPSndAudioMgr* pMgr = (UnkRPSndAudioMgr*)spInstance__13RPSndAudioMgr;
+    if (pMgr->mIsDisableFanfare) {
+        const char* pName = GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+            pMgr->mpArchive, id);
+        if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+            return;
+        }
+    }
+    pMgr->v43(pMgr->mHandleSystemSe, id);
+}
+
+struct Unk802ECCDCPlayer {
+    u8 pad_00[0xB4]; // at 0x0
+    void* mpUnkB4;   // at 0xB4
+};
+
+struct Unk802ECCDCLocal {
+    u8 pad_00[0x414];               // at 0x0
+    Unk802ECCDCPlayer* mpPlayers[2]; // at 0x414
+};
+
+struct Unk802ECCDCScene {
+    u8 pad_00[0x9C];           // at 0x0
+    Unk802ECCDCLocal* mpLocal; // at 0x9C
+    s32* mpMode;               // at 0xA0
+};
+
+struct Unk802ECCDCHandle {
+    u8 pad_00[0x90]; // at 0x0
+    u32 field_90;    // at 0x90
+};
+
+struct Unk802ECCDCEntry {
+    u8 pad_00[0x8];     // at 0x0
+    void* mpSlots[1];   // at 0x8
+    u8 pad_0C[0x4];     // at 0xC
+    void* mpUnk10;      // at 0x10
+};
+
+struct Unk802ECCDCObj {
+    u8 pad_00[0x70]; // at 0x0
+    s32 field_70;    // at 0x70
+};
+
+/**
+ * @brief Updates one sound parameter of the boxing scene
+ */
+extern "C" void fn_802ECCDC(Unk802ECCDCObj* pObj, s32 index, s32 slot, s32 id,
+                            f32 value) {
+    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
+
+    if (pObj->field_70 != 0) {
+        return;
+    }
+
+    s8 player = fn_802F5AB0(
+        ((Unk802ECCDCScene*)lbl_804BF958)->mpLocal->mpPlayers[(u8)index]->mpUnkB4);
+    u32 sound = (player >= 0) ? pSounds->field_288[player] : 0;
+
+    Unk802ECCDCEntry* pEntry =
+        (Unk802ECCDCEntry*)((u8*)pObj + index * 0x34);
+    ((Unk802ECCDCHandle*)pEntry->mpSlots[(u8)slot])->field_90 = sound;
+    *(u32*)((u8*)pEntry->mpUnk10 + 0x88) = sound;
+
+    if (*((Unk802ECCDCScene*)lbl_804BF958)->mpMode != 4) {
+        fn_802E17C4(pEntry->mpSlots[(u8)slot], pSounds->field_1A8[id], value);
+        fn_802E17C4(pEntry->mpSlots[(u8)slot], pSounds->field_1D4[id], value);
+    } else {
+        s32 mode = 2;
+        if (index == 1) {
+            mode = 1;
+        }
+        fn_802E2250(pEntry->mpUnk10, value, pSounds->field_1A8[id], mode);
+        fn_802E2250(pEntry->mpUnk10, value, pSounds->field_1D4[id], mode);
+    }
+}
+
+extern "C" void fn_802E18F0(void* pHandle, u32 id, f32 value);
+extern "C" void fn_802E240C(void* pObj, u32 id, f32 value, s32 mode);
+
+/**
+ * @brief Updates one sound parameter of the boxing scene
+ */
+extern "C" void fn_802ECE1C(Unk802ECCDCObj* pObj, s32 index, s32 slot, s32 id,
+                            s32 unk, f32 value) {
+    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
+
+    if (pObj->field_70 != 0) {
+        return;
+    }
+
+    s8 player = fn_802F5AB0(
+        ((Unk802ECCDCScene*)lbl_804BF958)->mpLocal->mpPlayers[(u8)index]->mpUnkB4);
+    u32 sound = (player >= 0) ? pSounds->field_288[player] : 0;
+
+    Unk802ECCDCEntry* pEntry =
+        (Unk802ECCDCEntry*)((u8*)pObj + index * 0x34);
+    ((Unk802ECCDCHandle*)pEntry->mpSlots[(u8)slot])->field_90 = sound;
+    *(u32*)((u8*)pEntry->mpUnk10 + 0x88) = sound;
+
+    if (*((Unk802ECCDCScene*)lbl_804BF958)->mpMode != 4) {
+        fn_802E18F0(pEntry->mpSlots[(u8)slot], pSounds->field_158[unk * 5 + slot],
+                    value);
+        fn_802E18F0(pEntry->mpSlots[(u8)slot], pSounds->field_180[unk * 5 + slot],
+                    value);
+    } else {
+        s32 mode = 2;
+        if (index == 0) {
+            mode = 1;
+        }
+        fn_802E240C(pEntry->mpUnk10, pSounds->field_1A8[id], value, mode);
+        fn_802E240C(pEntry->mpUnk10, pSounds->field_1D4[id], value, mode);
+    }
+}

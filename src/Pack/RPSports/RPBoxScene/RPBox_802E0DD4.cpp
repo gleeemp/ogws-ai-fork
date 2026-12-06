@@ -1,6 +1,8 @@
 #include <Pack/RPAudio/RPSndObject.h>
 #include <Pack/RPSports/RPBoxScene.h>
 
+#include <nw4r/snd/snd_SoundHandle.h>
+
 // Extern Data
 extern u32 lbl_804BF960;
 extern u32 lbl_804BF968;
@@ -953,6 +955,323 @@ struct Unk802E1030 {
 extern "C" void fn_802E1030(Unk802E1030* pObj, void* pHandle, u32 id,
                            s32 index) {
     detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+        (void*)pObj->startables[index], pHandle, id, NULL, NULL, NULL);
+
+    void* pMgr = spInstance__13RPSndAudioMgr;
+    u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+        pMgr,
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        id);
+
+    if ((param & 0xFFFF0000) != 0) {
+        f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
+        f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
+        f32 fC = (f32)(param >> 24) / 127.0f;
+        setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+            spInstance__15RPSndSpeakerMgr, pHandle,
+            ((Unk802E1030Start*)pObj)->field_90, fA, fC, fB);
+    }
+}
+
+// Extern Functions
+extern "C" void
+detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+    void* pStartable, void* pHandle, u32 id, void* pAmbient, void* pPlayer,
+    void* pStartInfo);
+
+// Extern Data
+extern u32 lbl_804BE900;
+
+/**
+ * @brief Object of the boxing scene with a random selection state
+ */
+class Unk802E15ACObj : public Unk802EObjectPrefix {
+public:
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+    virtual void v58();
+    virtual Unk802E2738Inner* v5C(int arg, int arg2); // at 0x5C
+
+    u8 pad_8C[0x8]; // at 0x8C
+    u32 field_94;   // at 0x94
+    s32 field_98;   // at 0x98
+    s32 field_9C;   // at 0x9C
+};
+
+/**
+ * @brief Updates the boxing scene sound effect scale
+ *
+ * @param pObj Unknown object
+ * @param arg Unknown argument
+ * @param value Scale value
+ */
+extern "C" void fn_802E15AC(Unk802E15ACObj* pObj, s32 arg, f32 value) {
+    Unk802E2738Inner* pInner = NULL;
+
+    if (value < lbl_804C4F70) {
+        return;
+    }
+
+    u32 rnd = lbl_804BE900 * 0x19660D + 0x3C6EF35F;
+    lbl_804BE900 = rnd;
+    s32 r = (s32)(rnd >> 16) >> 14;
+    s32 sel;
+
+    if ((pObj->field_94 & 1) == 1) {
+        if ((u16)r == 3 && pObj->field_98 == 0 && pObj->field_9C == 0) {
+            sel = 0;
+            pObj->field_98 = 1;
+        } else {
+            sel = 1;
+            pObj->field_98 = 0;
+        }
+    } else {
+        if ((u16)r == 3 && pObj->field_98 == 0 && pObj->field_9C == 0) {
+            sel = 2;
+            pObj->field_9C = 1;
+        } else {
+            sel = 3;
+            pObj->field_9C = 0;
+        }
+    }
+    pObj->field_94++;
+
+    switch (arg) {
+    case 0:
+        pInner = pObj->v5C(sel + 0x44, 0);
+        break;
+    case 1:
+        pInner = pObj->v5C(sel + 0x48, 0);
+        break;
+    }
+
+    if (pInner == NULL) {
+        return;
+    }
+
+    if (lbl_804BF960 == 0) {
+        if (((Unk802E2738InnerInner**)pInner)[0] != NULL) {
+            ((Unk802E2738InnerInner**)pInner)[0]->v3C(lbl_804C4F74);
+        }
+        if (((Unk802E2738InnerInner**)pInner)[0] != NULL) {
+            ((Unk802E2738InnerInner**)pInner)[0]->v38(
+                0, lbl_804C4F78 * (lbl_804C4F80 * value + lbl_804C4F7C));
+        }
+    } else {
+        if (((Unk802E2738InnerInner**)pInner)[0] != NULL) {
+            ((Unk802E2738InnerInner**)pInner)[0]->v3C(lbl_804C4F84);
+        }
+        if (((Unk802E2738InnerInner**)pInner)[0] != NULL) {
+            ((Unk802E2738InnerInner**)pInner)[0]->v38(
+                0, lbl_804C4F80 * value + lbl_804C4F7C);
+        }
+    }
+}
+
+/**
+ * @brief Startable object whose virtual table starts at 0x3C
+ */
+class Unk802E1C08Startable {
+public:
+    virtual f32 v00(); // at 0x8
+    virtual f32 v01(); // at 0xC
+};
+
+/**
+ * @brief Sound handle with setters at vtable offsets 0x38 and 0x3C
+ */
+class Unk802E1C08Sound {
+public:
+    virtual void v00();
+    virtual void v01();
+    virtual void v02();
+    virtual void v03();
+    virtual void v04();
+    virtual void v05();
+    virtual void v06();
+    virtual void v07();
+    virtual void v08();
+    virtual void v09();
+    virtual void v10();
+    virtual void v11();
+    virtual void v38(u32 arg, f32 value); // at 0x38
+    virtual void v3C(f32 value);          // at 0x3C
+
+    u8 pad_04[0x74]; // at 0x4
+    u32 mId;         // at 0x78
+};
+
+/**
+ * @brief Object holding the boxing scene sound list
+ */
+struct Unk802E1C08Obj {
+    u8 pad_00[0x10];                // at 0x0
+    u8 mFlag;                       // at 0x10
+    u8 pad_11[0x2B];                // at 0x11
+    Unk802E1C08Startable mStartable; // at 0x3C
+    s32 mCount;                     // at 0x40
+    u8 pad_44[0x4];                 // at 0x44
+    Unk802E1C08Sound* mpItems[1];   // at 0x48
+};
+
+/**
+ * @brief Finds the first free sound list slot
+ *
+ * @param pObj Object holding the item list
+ * @return The free slot, or NULL
+ */
+static inline Unk802E1C08Sound** Unk802E1C08FindFree(Unk802E1C08Obj* pObj) {
+    for (s32 i = 0; i < pObj->mCount; i++) {
+        if (pObj->mpItems[i] == NULL) {
+            return &pObj->mpItems[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds a sound list entry by id
+ *
+ * @param pObj Object holding the item list
+ * @param id Sound id
+ * @return The found entry, or NULL
+ */
+static inline Unk802E1C08Sound** Unk802E1C08FindById(Unk802E1C08Obj* pObj,
+                                                     u32 id) {
+    for (s32 i = 0; i < pObj->mCount; i++) {
+        if (pObj->mpItems[i] != NULL &&
+            (pObj->mpItems[i] ? pObj->mpItems[i]->mId : (u32)-1) == id) {
+            return &pObj->mpItems[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds a sound list entry by id and starts its sound
+ *
+ * @param pObj Object holding the item list
+ * @param id Sound id
+ * @return The found item entry, or NULL
+ */
+extern "C" Unk802E1C08Sound** fn_802E1C08(Unk802E1C08Obj* pObj, u32 id) {
+    void* pMgr;
+    Unk802E1C08Sound** ppFound = Unk802E1C08FindById(pObj, id);
+
+    if (ppFound == NULL) {
+        if (pObj->mFlag != 0) {
+            return NULL;
+        }
+        ppFound = Unk802E1C08FindFree(pObj);
+    }
+
+    if (ppFound != NULL) {
+        detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppFound,
+            id, NULL, NULL, NULL);
+
+        pMgr = spInstance__13RPSndAudioMgr;
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr,
+            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                spSoundArchivePlayer__12RPSndUtility),
+            id);
+
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
+            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
+            f32 fC = (f32)(param >> 24) / 127.0f;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, ppFound,
+                *(u32*)((u8*)pObj + 0x88), fA, fC, fB);
+        }
+
+        return ppFound;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Starts a sound in the first free handle
+ *
+ * @param pObj Object holding the item list
+ * @param id Sound id
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_802E1DC0(Unk802E1C08Obj* pObj, u32 id) {
+    if (pObj->mFlag != 0) {
+        return NULL;
+    }
+    Unk802E1C08Sound** pHandle = Unk802E1C08FindFree(pObj);
+    if (pHandle != NULL) {
+        detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), pHandle,
+            id, NULL, NULL, NULL);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C4FAC * pObj->mStartable.v00();
+            if (*(void**)pHandle != NULL) {
+                ((Unk802E1C08Sound*)*(void**)pHandle)->v38(0, value);
+            }
+        }
+        if (pHandle != NULL) {
+            f32 value = lbl_804C4FAC * pObj->mStartable.v01();
+            if (*(void**)pHandle != NULL) {
+                ((Unk802E1C08Sound*)*(void**)pHandle)->v3C(value);
+            }
+        }
+        void* pMgr = spInstance__13RPSndAudioMgr;
+        void* pArchive = GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr, pArchive, id);
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
+            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
+            f32 fC = (f32)(param >> 24) / 127.0f;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, pHandle,
+                *(u32*)((u8*)pObj + 0x88), fA, fC, fB);
+        }
+        return pHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Starts a sound of the boxing scene and sends it to the remotes
+ *
+ * @param pObj Object holding the sound startables
+ * @param pHandle Sound handle to fill
+ * @param id Sound id
+ * @param index Index of the startable
+ */
+extern "C" void fn_802E1490(Unk802E1030* pObj,
+                           nw4r::snd::SoundHandle* pHandle, u32 id,
+                           s32 index) {
+    if (pHandle->IsAttachedSound()) {
+        pHandle->Stop(0);
+    }
+
+    detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
         (void*)pObj->startables[index], pHandle, id, NULL, NULL, NULL);
 
     void* pMgr = spInstance__13RPSndAudioMgr;

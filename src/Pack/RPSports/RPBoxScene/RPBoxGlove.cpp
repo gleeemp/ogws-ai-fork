@@ -1841,30 +1841,230 @@ extern "C" void fn_802E4BDC(u8* pThis) {
     }
 }
 
+//! Four-byte color
+struct Color4 {
+    u8 r; // at 0x0
+    u8 g; // at 0x1
+    u8 b; // at 0x2
+    u8 a; // at 0x3
+};
+
+extern "C" void fn_80304A5C(void* pObj, u32 arg1, void* pArg2);
+extern "C" s32 fn_80304930(void* pObj, u32 arg1);
+extern "C" void fn_801FFE90(void* pObj, void* pArg1);
+extern "C" void Clear__16RPGrpModelRecordFv(void* pRecord);
+extern u8 lbl_804C4FD0;
+extern u8 lbl_804C4FD1;
+extern u8 lbl_804C4FD2;
+extern u8 lbl_804C4FD3;
+extern u8 lbl_804C4FD4;
+extern u8 lbl_804C4FD5;
+extern u8 lbl_804C4FD6;
+extern u8 lbl_804C4FD7;
+extern u8 lbl_803C9188[];
+
+//! View of the draw object whose vtable pointer sits at 0x44
+class UnkGloveDrawObj {
+public:
+    u8 pad_00[0x44]; // at 0x0
+
+    virtual void v08();
+    virtual void v09();
+    virtual void v0A();
+    virtual void v0B();
+    virtual void v0C();
+    virtual void v0D();
+    virtual void v0E();
+    virtual void v0F();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v1A();
+    virtual void v1B();
+    virtual u16 v1C(void* pArg);
+};
+
+//! View of the pose object whose vtable pointer sits at 0x68
+class UnkGlovePose {
+public:
+    u8 pad_00[0x68]; // at 0x0
+
+    virtual void v08();
+    virtual void v09();
+    virtual void v0A();
+    virtual void v0B();
+    virtual void v0C();
+    virtual void v0D();
+    virtual void v0E();
+    virtual void v0F();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v13b();
+    virtual void v14(s32 arg0, u16 arg1);
+};
+
 /**
  * @brief Wires the glove's shadow texture into the draw path
  */
 extern "C" void fn_802E51F8(u8* pThis) {
+    u8 tmp[8];
     u8* pPath = GetDrawPathManager__17RPGrpModelManagerCFUc(
         spCurrent__17RPGrpModelManager, 0);
 
     SetTexture__26RPGrpDrawPathShadowTextureFP18RPGrpShadowTexture(
         *(u8**)(pPath + 0x1C), *(u8**)(pThis + 0x20));
 
-    *(u16*)(pThis + 0x32) = -1;
-    *(u16*)(pThis + 0x30) = -1;
+    *(s16*)(pThis + 0x32) = -1;
+    *(s16*)(pThis + 0x30) = -1;
     *(f32*)(pThis + 0x3C) = lbl_804C4FD8;
     *(u16*)(pThis + 0x40) = 0;
     *(f32*)(pThis + 0x34) = lbl_804C5000;
     *(u16*)(pThis + 0x38) = 0;
 
     u8* pSub = *(u8**)(pThis + 4);
-    if (*(s32*)(pSub + 0x14) != 2) {
-        if (*(u8*)(pSub + 0x1C) != 0) {
-            *(u8*)(pThis + 0x28) = fn_802F5A7C(*(u8**)(pSub + 0xB4));
-        } else {
-            *(u8*)(pThis + 0x28) = 4;
+    s32 flag = *(s32*)(pSub + 0x14) != 2;
+    if (!flag) {
+        *(u8*)(pThis + 0x28) = 5;
+    } else if (*(u8*)(pSub + 0x1C) != 0) {
+        *(u8*)(pThis + 0x28) = fn_802F5A7C(*(u8**)(pSub + 0xB4));
+    } else {
+        *(u8*)(pThis + 0x28) = 4;
+    }
+
+    fn_80304A5C(*(u8**)(*(u8**)(*(u8**)&lbl_804BF958 + 0x9C) + 0x438),
+                *(u8*)(pThis + 0x28), pThis + 8);
+    if (fn_80304930(*(u8**)(*(u8**)(*(u8**)&lbl_804BF958 + 0x9C) + 0x438),
+                    *(u8*)(pThis + 0x28)) != 0) {
+        u8* p5 = *(u8**)(pThis + 4);
+        *(u16*)(tmp + 0) = *(u16*)(p5 + 0x1A);
+        *(u16*)(tmp + 2) = *(u16*)(p5 + 0x1C);
+        *(u16*)(tmp + 4) = *(u16*)(p5 + 0x1E) | 0x40;
+        *(u8*)(p5 + 0x1A) = tmp[0];
+        *(u8*)(p5 + 0x1B) = tmp[1];
+        *(u8*)(p5 + 0x1C) = tmp[2];
+        *(u16*)(p5 + 0x1E) = *(u16*)(tmp + 4);
+    }
+
+    fn_801FFE90(*(u8**)(pThis + 0x24), *(u8**)(pThis + 8));
+
+    u8* pKey = lbl_803C9188;
+    u16* pId = (u16*)lbl_804A97A8;
+    for (s32 i = 0; i < 25; i++, pId++, pKey += 4) {
+        u8* pObj;
+        switch (i) {
+        case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+        case 8: case 9: case 10: case 11: case 12: case 13: case 14:
+        case 15: case 16:
+            pObj = *(u8**)(pThis + 0xC);
+            *pId = ((UnkGloveDrawObj*)pObj)->v1C(*(void**)pKey);
+            break;
+        case 17: case 18:
+            if (flag == 0) continue;
+            pObj = *(u8**)(pThis + 0x10);
+            *pId = ((UnkGloveDrawObj*)pObj)->v1C(*(void**)pKey);
+            break;
+        case 19: case 20:
+            if (flag == 0) continue;
+            pObj = *(u8**)(pThis + 0x14);
+            *pId = ((UnkGloveDrawObj*)pObj)->v1C(*(void**)pKey);
+            break;
+        case 21: case 22:
+            if (flag != 0) continue;
+            pObj = *(u8**)(pThis + 0x10);
+            *pId = ((UnkGloveDrawObj*)pObj)->v1C(*(void**)pKey);
+            break;
+        case 23: case 24:
+            if (flag != 0) continue;
+            pObj = *(u8**)(pThis + 0x14);
+            *pId = ((UnkGloveDrawObj*)pObj)->v1C(*(void**)pKey);
+            break;
+        default:
+            continue;
         }
+    }
+
+    *(u8*)(*(u8**)(pThis + 8) + 1) = 0;
+    *(u8*)(*(u8**)(pThis + 0xC) + 1) = 0;
+    *(u8*)(*(u8**)(pThis + 0x10) + 1) = 0;
+    *(u8*)(*(u8**)(pThis + 0x14) + 1) = 0;
+    *(u8*)(*(u8**)(pThis + 0x18) + 1) = 0;
+    *(u8*)(*(u8**)(pThis + 0x1C) + 1) = 0;
+
+    if (flag) {
+        *(u32*)(pThis + 0x44) = 0;
+    } else if (*(s32*)(*(u8**)(*(u8**)&lbl_804BF958 + 0xAC)) == 2) {
+        *(u32*)(pThis + 0x44) = 1;
+    } else {
+        *(u32*)(pThis + 0x44) = 2;
+    }
+
+    if (*(u8**)(pThis + 8) != NULL) {
+        *(u8*)(*(u8**)(pThis + 8) + 3) = 13;
+        *(u8*)(*(u8**)(pThis + 8) + 4) = 12;
+    }
+    if (*(u8**)(pThis + 0xC) != NULL) {
+        *(u8*)(*(u8**)(pThis + 0xC) + 3) = 13;
+        *(u8*)(*(u8**)(pThis + 0xC) + 4) = 12;
+    }
+    u8** pEntry = (u8**)(pThis + 8);
+    for (s32 i = 2; i < 6; i++) {
+        if (pEntry[i] != NULL) {
+            pEntry[i][3] = 13;
+            pEntry[i][4] = 12;
+        }
+    }
+
+    for (s32 i = 0; i < 30; i++) {
+        UnkGlovePose* pPose = (UnkGlovePose*)*(u8**)(*(u8**)(pThis + 0xC) + 0x2C);
+        pPose->v14(0, i);
+    }
+
+    Clear__16RPGrpModelRecordFv(*(u8**)(*(u8**)(pThis + 0xC) + 0x38));
+    u8** pRec = (u8**)(pThis + 8);
+    for (s32 i = 2; i <= 3; i++) {
+        Clear__16RPGrpModelRecordFv(*(u8**)(pRec[i] + 0x38));
+    }
+
+    PSMTXIdentity((f32(*)[4])(pThis + 0x50));
+    *(f32*)(pThis + 0x80) = lbl_804C5000;
+    fn_801FFE88(*(u8**)(pThis + 0x24), 0);
+
+    u16 count = lbl_804C53D0;
+    for (s32 i = 0; i < count; i++) {
+        u8* pBuf = *(u8**)(pThis + 0x2C);
+        pBuf[i] = 0;
+    }
+
+    u8* p4 = *(u8**)(pThis + 4);
+    if ((*(u16*)(p4 + 0x1E) & 0x40) == 0) {
+        u8 color[4];
+        color[0] = lbl_804C4FD0;
+        color[1] = lbl_804C4FD1;
+        color[2] = lbl_804C4FD2;
+        color[3] = lbl_804C4FD3;
+        *(u8*)(pThis + 0x4C) = color[0];
+        *(u8*)(pThis + 0x4D) = color[1];
+        *(u8*)(pThis + 0x4E) = color[2];
+        *(u8*)(pThis + 0x4F) = color[3];
+    } else {
+        u8 color[4];
+        color[0] = lbl_804C4FD4;
+        color[1] = lbl_804C4FD5;
+        color[2] = lbl_804C4FD6;
+        color[3] = lbl_804C4FD7;
+        *(u8*)(pThis + 0x4C) = color[0];
+        *(u8*)(pThis + 0x4D) = color[1];
+        *(u8*)(pThis + 0x4E) = color[2];
+        *(u8*)(pThis + 0x4F) = color[3];
     }
 }
 

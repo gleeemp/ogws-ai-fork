@@ -69,7 +69,61 @@ void LightManager::Calc(nw4r::g3d::ScnRoot* pScnRoot) {
     }
 }
 
-void LightManager::CopyToG3D_World(nw4r::g3d::ScnRoot*) const {}
+void LightManager::CalcView(const nw4r::math::MTX34& rCameraMtx, u8 viewNo,
+                            nw4r::g3d::ScnRoot* pScnRoot) {
+    EGG_ASSERT_LINE(169, viewNo < m_viewNum);
+
+    m_currentView = viewNo;
+    m_flags |= 8;
+
+    _GXLightObj* pLightObj = &m_pGXLightObjSet[viewNo * 8];
+    for (int i = 0; i < GetNum(); i++) {
+        GetLightSet(i)->CalcView(rCameraMtx);
+
+        if (i < 8) {
+            GetLightSet(i)->InitGX(&pLightObj[i]);
+        }
+    }
+
+    DCFlushRange(pLightObj, 0x200);
+
+    if (pScnRoot != NULL) {
+        nw4r::math::MTX34 cameraInv;
+        PSMTXInverse(rCameraMtx, cameraInv);
+        CopyToG3D_View(pScnRoot, cameraInv);
+    }
+}
+
+void LightManager::CopyToG3D_World(nw4r::g3d::ScnRoot* pScnRoot) const {
+    EGG_ASSERT_LINE(424, pScnRoot != NULL);
+
+    nw4r::g3d::LightSetting& rSetting = pScnRoot->GetLightSetting();
+    EGG_ASSERT_LINE(428, rSetting.GetNumLightObj() < m_numLight);
+    EGG_ASSERT_LINE(429, rSetting.GetNumLightSet() < m_numLightObj);
+
+    if (m_flags & 0x10) {
+        EGG_ASSERT_LINE(435, G3DUtility::setUpLightSet(rSetting, m_resAnmScn,
+                                                      m_resIndex));
+    }
+
+    for (int i = 0; i < m_numLightObj; i++) {
+        rSetting.GetAmbLightObjArray()[i] = m_pAmbientSet[i].ambObj;
+    }
+
+    for (int i = 0; i < GetNum(); i++) {
+        m_ppLightSet[i]->CopyToG3D_World(rSetting.GetLightObjArray()[i]);
+    }
+}
+
+void LightManager::CopyToG3D_View(nw4r::g3d::ScnRoot* pScnRoot,
+                                  const nw4r::math::MTX34& rMtx) const {
+    EGG_ASSERT_LINE(459, pScnRoot != NULL);
+
+    for (int i = 0; i < GetNum(); i++) {
+        m_ppLightSet[i]->CopyToG3D_View(
+            pScnRoot->GetLightSetting().GetLightObjArray()[i], rMtx);
+    }
+}
 
 static const GXLightID sLightId[8] = {
     GX_LIGHT0, GX_LIGHT1, GX_LIGHT2, GX_LIGHT3,

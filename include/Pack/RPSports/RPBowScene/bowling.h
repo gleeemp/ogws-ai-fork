@@ -408,9 +408,7 @@ struct NpcLaneDataHolder {
     void* vtable;                // offset 0x0, size 0x4
     void* unkPtr_0x04;           // offset 0x4, size 0x4
     u32 field_0x08;              // offset 0x8, size 0x4
-    float field_0x0C;            // offset 0xC, size 0x4
-    float field_0x10;            // offset 0x10, size 0x4
-    float field_0x14;            // offset 0x14, size 0x4
+    nw4r::math::VEC3 vec_0x0C;   // offset 0xC, size 0xC
     float field_0x18;            // offset 0x18, size 0x4
     float field_0x1C;            // offset 0x1C, size 0x4
     float field_0x20;            // offset 0x20, size 0x4

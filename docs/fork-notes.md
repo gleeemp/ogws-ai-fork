@@ -13,10 +13,10 @@ Snapshot: **2026-12-06**. Numbers will be updated as the work continues.
 
 | | Matched | Linked (complete) |
 | --- | --- | --- |
-| Code | 52.42% (1,820,376 bytes) | 30.31% |
-| Data | 37.92% | 54.71% |
-| Functions | 11,488 / 14,122 (81.35%) | |
-| Units | | 577 / 1,150 |
+| Code | 53.78% (1,867,784 bytes) | 30.55% |
+| Data | 37.94% | 54.73% |
+| Functions | 11,598 / 14,122 (82.13%) | |
+| Units | | 578 / 1,150 |
 
 "Matched" is objdiff's 100% per function. "Linked" means the unit is built as `Matching` in `configure.py` and the
 linked `main.dol` is still byte-identical to retail (`config/RSPE01_01/build.sha1`). Every merge into this fork's
@@ -26,22 +26,22 @@ By category (matched code / linked code / functions matched):
 
 | Category | Matched code | Linked code | Functions |
 | --- | --- | --- | --- |
-| NW4R | 86.35% | 80.44% | 2,182 / 2,250 |
-| EGG | 69.80% | 52.76% | 765 / 851 |
-| RVL SDK | 79.61% | 45.77% | 2,623 / 2,870 |
+| NW4R | 89.43% | 82.08% | 2,210 / 2,250 |
+| EGG | 70.40% | 52.76% | 770 / 851 |
+| RVL SDK | 81.35% | 45.77% | 2,650 / 2,870 |
 | RVLFaceLib | 100% | 100% | 204 / 204 |
 | homeButtonMiniLib | 100% | 100% | 132 / 132 |
 | RPKernel | 64.07% | 40.17% | 485 / 545 |
-| RPSystem | 87.92% | 48.29% | 338 / 353 |
-| RPGraphics | 65.98% | 17.82% | 336 / 369 |
-| RPAudio | 84.43% | 39.62% | 81 / 83 |
-| RPUtility | 29.49% | 2.50% | 324 / 446 |
+| RPSystem | 91.62% | 48.29% | 342 / 353 |
+| RPGraphics | 66.20% | 17.82% | 337 / 369 |
+| RPAudio | 88.05% | 39.62% | 82 / 83 |
+| RPUtility | 31.17% | 2.50% | 327 / 446 |
 | RPSportsCommon | 28.25% | 0% | 846 / 1,197 |
 | Tennis | 24.62% | 0.23% | 705 / 1,045 |
-| Baseball | 26.97% | 0.43% | 887 / 1,270 |
+| Baseball | 28.87% | 0.43% | 900 / 1,270 |
 | Golf | 26.16% | 0.55% | 654 / 994 |
-| Boxing | 14.15% | 0% | 503 / 884 |
-| Bowling | 13.61% | 0% | 423 / 629 |
+| Boxing | 16.26% | 0% | 523 / 884 |
+| Bowling | 14.37% | 0% | 431 / 629 |
 
 What is left is mostly large functions: of the open functions, 412 are under 40 instructions, 1,437 are 40-150,
 738 are 150-500 and 111 are larger. Small functions are 95% matched; functions over 150 instructions about a third.
@@ -111,6 +111,17 @@ function or unit matching once it was applied.
   elsewhere (many trivial destructors). Copying the twin's source first is cheap.
 - [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) drives MWCC under wibo correctly, but its C
   front end rejects the C++ in `src/Pack`, `src/nw4r` and much of `src/egg`, so it only helps the plain-C units.
+  Note that most `.c` units under `src/revolution` and `src/MSL` are built with `-lang=c++` here; only MetroTRK is
+  plain C. A trial on 12 near-miss C functions (about 3 hours on 9 threads, 20k to 76k iterations each) gave one
+  clean match (`__less_dec`); permuter "zero" scores still need an objdiff check, since some only reach 100% by
+  changing behaviour. Worth it on demand for functions under about 40 instructions, not as a standing pass.
+- Other people's public forks of upstream hold unmerged work: 36 branches were checked function by function and
+  35 functions plus one linked unit were taken (credited below). Most branches gave nothing usable here: their
+  matches sat on header rewrites that break other units, on `asm` bodies, or on units this tree does not split.
+- Other Wii decompilations share the libraries. Their decomp.dev reports show 260 functions open here (219 of the
+  229 open Revolution SDK functions, plus NW4R and EGG) matched at the same size in at least one of
+  `ACreTeam/cf-decomp`, `SMGCommunity/Petari`, `SMGCommunity/Garigari`, `doldecomp/forecast`,
+  `yannicksuter/mscharged-decomp`, `koopthekoopa/wii-ipl`, `projectPiki/pik1wii`, `projectPiki/pik2wii` and others. Those are being checked here one by one; what matches is credited below.
 
 ## Using this as a reference
 
@@ -118,3 +129,21 @@ function or unit matching once it was applied.
 - Commit messages name the functions matched and, often, the reason a near miss stayed open.
 - Style follows `docs/contributing.md` where the agents managed it; expect raw offsets, placeholder names
   (`fn_XXXXXXXX`, `lbl_XXXXXXXX`) and thin documentation in game code.
+
+## Credits: work taken from other forks
+
+Functions in this fork that were matched from another person's public fork of the same upstream project, taken with
+adaptation (names, headers and helpers changed to fit this tree). Nothing here is offered upstream.
+
+- **GibHaltmannKill**, `Tokaroy/ogws` branch `nw4r-ef` (`a807c2c2`) and `Luminyx1/ogws` branch `nw4r-ef`
+  (`f8c271e5`, the same commits): 28 functions in `nw4r/ef` — `ef_drawdirectionalstrategy` (24), including
+  `DrawDirectionalBillboard`, `CalcRotate` and `CalcLocalTransform`; `ef_drawbillboardstrategy` (3, `DrawYBillboard`,
+  `DrawDirectionalBillboard`, `DrawNormalBillboard`); `ef_particlemanager::Calc` (1). `ef_particlemanager` is linked
+  as `Matching`; the `ef_drawbillboardstrategy` link was refused (our object still lacks the five `CalcAhead_*`
+  functions retail keeps in that unit).
+- **Chloe**, `akiramusic000/ogws` branch `match-axfx` (`9f02c5c0`): 5 functions — `AXFXReverbHiExp` 9/9,
+  `AXFXReverbHiExpDpl2` 9/9, and `AXFXChorusExpSettings` and `__CalcLFO` in `AXFXChorusExp` (4/7; the fork's
+  `AXFXChorusExpCallback` scored below ours and was not taken).
+- **Texline666**, `Tanline666/ogws` branch `sports-common-misc` (`2359475c`): `RPGrpRenderer::StartDebugDraw`.
+- **GibHaltmannKill**, `Tokaroy/ogws` branch `rp-snd` (`0a8550ae`, the same commit as `Luminyx1/ogws` `rp-snd`):
+  `RPSndAudioMgr::openArchiveRP` (the archive is set up from the read buffer, not from the path).

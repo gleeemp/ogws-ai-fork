@@ -1,7 +1,37 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPGraphics/RPGrpModelMisc.h>
+
+// String table shared by every assert in the EGG binary headers.
+extern "C" char lbl_8038DA40[];
+
+// Out-of-line copy of the inline template member the unit's caller uses.
+// The body is EGG::IBinary<T>::SetBinary with the assert strings taken from
+// the shared table, as retail does.
+template <>
+void EGG::IBinary<RPGrpModelMisc>::SetBinary(const void* bin) {
+    if (bin == NULL) {
+        system_halt(lbl_8038DA40 + 0x9f, 0x56, lbl_8038DA40 + 0xac);
+    }
+    Bin* pBinary = (Bin*)bin;
+
+    if (!(GetBinaryType()[0] == pBinary->magic[0]
+                && GetBinaryType()[1] == pBinary->magic[1]
+                && GetBinaryType()[2] == pBinary->magic[2]
+                && GetBinaryType()[3] == pBinary->magic[3])) {
+        system_halt(lbl_8038DA40 + 0x9f, 0x5d, lbl_8038DA40 + 0xb0);
+    }
+
+    SetBinaryInner(*pBinary);
+}
+
+// Declaration-only: forces this unit to emit the out-of-line
+// EGG::IBinary<RPGrpModelMisc>::SetBinary instantiation its caller uses.
+void (EGG::IBinary<RPGrpModelMisc>::*spSetBinary)(const void*) = &EGG::IBinary<RPGrpModelMisc>::SetBinary;
 
 // Extern Functions
 extern "C" void fn_801BFD20(void* pObj);
+extern "C" void fn_80283AD8(void* pObj);
+extern "C" void fn_80283ACC(void* pObj);
 extern "C" void fn_801C48F4(void* pObj, void* pArg);
 extern "C" void fn_801C4914(void* pObj);
 extern "C" void fn_802839F4(void* pObj);
@@ -14,7 +44,12 @@ extern "C" void* fn_8028533C(void* pObj, int size);
 
 // Extern Data
 extern f32 lbl_804C3D60;
+extern f32 lbl_804C3D70;
 extern f32 lbl_804C3D74;
+extern f32 lbl_804BE644;
+extern f32 lbl_804C3D7C;
+extern u32 lbl_804BE664;
+extern f32 lbl_804C3D78;
 extern u32 lbl_804BE640;
 extern u32 lbl_803C7100[];
 extern u32 lbl_803C7130[];
@@ -107,6 +142,8 @@ extern "C" RPBsbEnvironment* fn_80283F8C(RPBsbEnvironment* pObj) {
     return pObj;
 }
 
+
+
 extern "C" void fn_80284870(u8* pDst, u8* pSrc) {
     *(u8*)(pDst + 0x14) = 0;
     *(u32*)(pDst + 0x0) = 0;
@@ -179,6 +216,7 @@ extern "C" void fn_80283DD4(void* pObj) {
 extern "C" s32 fn_80283DD8() {
     return 0;
 }
+
 
 extern "C" void fn_80283E98(u8* pObj) {
     *(u32*)(pObj + 0x18) = 2;
@@ -255,9 +293,6 @@ extern f32 lbl_804BE644;
 extern f32 lbl_804C3D70;
 extern void* spCurrent__13RPGrpRenderer;
 
-extern "C" void fn_80283AD8(void* pObj);
-extern "C" void fn_80283ACC(void* pObj);
-
 
 
 extern "C" void fn_80283FE0(void* pObj, int arg2, int arg3) {
@@ -279,12 +314,6 @@ extern "C" void fn_80283FE0(void* pObj, int arg2, int arg3) {
     }
 }
 
-// Extern Data
-extern f32 lbl_804C3D7C;
-
-
-
-
 
 // Extern Data
 extern void* spCurrent__17RPGrpModelManager;
@@ -296,7 +325,6 @@ extern u32 lbl_804BE64C;
 extern u32 lbl_804BE650;
 extern u32 lbl_804BE654;
 extern u32 lbl_804BE658;
-extern u8 lbl_8038DA40[];
 extern char lbl_803979AC[];
 extern char lbl_80397998[];
 extern f32 lbl_804C3D90;
@@ -334,10 +362,6 @@ struct RPBsbVObj8 {
 
 
 // Extern Data
-extern u32 lbl_804BE648;
-extern u32 lbl_804BE660;
-extern u32 lbl_804BE664;
-extern f32 lbl_804C3D78;
 extern f64 lbl_804C3D80;
 extern f64 lbl_804C3D88;
 extern u16 sTVModeWidths__Q23EGG6Screen[];
@@ -368,5 +392,43 @@ extern "C" s32 fn_80284D38(u8* pObj) {
     ((BsbObj84D38*)pObj)->v1();
     ((RPGrpCamera*)*(void**)(pObj + 0xb0))->CalcMatrix();
     ((RPGrpCamera*)*(void**)(pObj + 0xb4))->CalcMatrix();
+    return 0;
+}
+
+
+extern "C" s32 fn_80284BC4(u8* pObj) {
+    u8 kind = lbl_804BF615;
+    u8* pView = (u8*)spCurrentView__13RPGrpRenderer;
+    s32 mode = lbl_804BDC0C;
+    u8* pPath = (u8*)GetDrawPathManager__17RPGrpModelManagerCFUc(spCurrent__17RPGrpModelManager, 0);
+    u8* pTbl = lbl_804A4830;
+    if (kind == pTbl[0x10]) {
+        switch (mode) {
+        case 1:
+            if (pObj[0xac] != 0) {
+                ((RPBsbVObj8*)*(void**)(pPath + 0x2c))->v1();
+                ((RPBsbVObj8*)*(void**)(pPath + 0x1c))->v1();
+                ((RPBsbVObj8*)*(void**)(pPath + 0x24))->v1();
+                *(u16*)(pView + 4) |= 0x220;
+            } else {
+                ((RPBsbVObj8*)*(void**)(pPath + 0x2c))->v2();
+                ((RPBsbVObj8*)*(void**)(pPath + 0x1c))->v2();
+                ((RPBsbVObj8*)*(void**)(pPath + 0x24))->v2();
+                *(u16*)(pView + 4) &= ~0x20;
+                *(u16*)(pView + 4) &= ~0x200;
+            }
+            break;
+        }
+    } else if (kind == pTbl[0x11]) {
+        switch (mode) {
+        case 1:
+            ((RPBsbVObj8*)*(void**)(pPath + 0x2c))->v2();
+            ((RPBsbVObj8*)*(void**)(pPath + 0x1c))->v2();
+            ((RPBsbVObj8*)*(void**)(pPath + 0x24))->v2();
+            *(u16*)(pView + 4) &= ~0x20;
+            *(u16*)(pView + 4) &= ~0x200;
+            break;
+        }
+    }
     return 0;
 }

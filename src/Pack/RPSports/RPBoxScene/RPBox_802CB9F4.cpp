@@ -39,6 +39,10 @@ struct Unk802CB9F4 {
     s32 m00;        // at 0x0
     u8 pad04[0x28]; // at 0x4
     f32 m2C;        // at 0x2C
+    u8 pad30[0x9C]; // at 0x30
+    u8 mCC;         // at 0xCC
+    u8 padCD[0x1B]; // at 0xCD
+    u32 mE8;        // at 0xE8
 };
 
 // Extern Functions
@@ -129,5 +133,102 @@ extern "C" void fn_802CB9F4(Unk802CB9F4* pObj, s32 arg1, s32 arg2) {
         copy2.m44 = param2.m44;
 
         fn_80306FB4(lbl_804BF990, &copy2);
+    }
+}
+
+extern "C" void fn_802CBBF0(Unk802CB9F4* pObj, s32 arg1) {
+    Unk80306A48 param;
+    Unk80306A48 param2;
+    Unk80306A48 copy;
+    Unk80306A48 copy2;
+    Unk80306A48 copy3;
+
+    if (arg1 != 0) {
+        if (pObj->mE8 & 1) {
+            return;
+        }
+
+        fn_80306A48(&param);
+        param.m00 = 1;
+        param.m04 = 0;
+
+        copy.m00 = 1;
+        copy.m04 = 0;
+        copy.m08 = param.m08;
+        copy.m0C = param.m0C;
+        copy.m10 = param.m10;
+        copy.m14 = param.m14;
+        copy.m18 = param.m18;
+        copy.m1C = param.m1C;
+        copy.m20 = param.m20;
+        copy.m24 = param.m24;
+        copy.m28 = param.m28;
+        copy.m2C = param.m2C;
+        copy.m30 = param.m30;
+        copy.m34 = param.m34;
+        copy.m38 = param.m38;
+        copy.m3C = param.m3C;
+        copy.m40 = param.m40;
+        copy.m44 = param.m44;
+
+        fn_80306FB4(lbl_804BF990, &copy);
+
+        param.m00 = 1;
+        param.m04 = 1;
+        param.m20 = pObj->mCC;
+
+        copy2.m00 = 1;
+        copy2.m04 = 1;
+        copy2.m08 = param.m08;
+        copy2.m0C = param.m0C;
+        copy2.m10 = param.m10;
+        copy2.m14 = param.m14;
+        copy2.m18 = param.m18;
+        copy2.m1C = param.m1C;
+        copy2.m20 = param.m20;
+        copy2.m24 = param.m24;
+        copy2.m28 = param.m28;
+        copy2.m2C = param.m2C;
+        copy2.m30 = param.m30;
+        copy2.m34 = param.m34;
+        copy2.m38 = param.m38;
+        copy2.m3C = param.m3C;
+        copy2.m40 = param.m40;
+        copy2.m44 = param.m44;
+
+        fn_80306FB4(lbl_804BF990, &copy2);
+
+        pObj->mE8 |= 1;
+    } else {
+        if (!(pObj->mE8 & 1)) {
+            return;
+        }
+
+        fn_80306A48(&param2);
+        param2.m00 = 1;
+        param2.m04 = 3;
+
+        copy3.m00 = 1;
+        copy3.m04 = 3;
+        copy3.m08 = param2.m08;
+        copy3.m0C = param2.m0C;
+        copy3.m10 = param2.m10;
+        copy3.m14 = param2.m14;
+        copy3.m18 = param2.m18;
+        copy3.m1C = param2.m1C;
+        copy3.m20 = param2.m20;
+        copy3.m24 = param2.m24;
+        copy3.m28 = param2.m28;
+        copy3.m2C = param2.m2C;
+        copy3.m30 = param2.m30;
+        copy3.m34 = param2.m34;
+        copy3.m38 = param2.m38;
+        copy3.m3C = param2.m3C;
+        copy3.m40 = param2.m40;
+        copy3.m44 = param2.m44;
+
+        fn_80306FB4(lbl_804BF990, &copy3);
+
+        pObj->mE8 &= ~1;
     }
 }

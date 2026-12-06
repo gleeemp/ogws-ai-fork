@@ -21,10 +21,10 @@ public:
         cBlend_7,
     };
 
-    void BeginDrawQuad(Blend blend);
+    static void BeginDrawQuad(Blend blend);
     void ResetModel();
     void DrawQuad(const nw4r::math::MTX34& rMtx, const GXColor& rColor) const;
-    void SetMaterial(Blend blend);
+    static void SetMaterial(Blend blend);
     void SetUpTextureAndColor(const nw4r::math::MTX34& rMtx,
                               const GXColor& rColor) const;
 
@@ -43,10 +43,13 @@ public:
 
     // private:
     u16 SHORT_0x70;
-    char UNK_0x72[0xE4 - 0x72];
+    char UNK_0x72[0xB4 - 0x72];
+    nw4r::math::MTX34 mTexMtx; // at 0xB4
     // TO-DO: May not be base
     PostEffectBase* POST_EFF_0xE4;
     PostEffectBase* POST_EFF_0xE8;
+    u8 UNK_0xEC[0xFC - 0xEC];
+    u8 UNK_0xFC[33 * 8]; // per-model flags, one byte each, stride 0x8
 };
 } // namespace EGG
 

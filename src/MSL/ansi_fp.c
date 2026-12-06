@@ -431,21 +431,23 @@ int __less_dec(decimal* a, decimal* b) {
     if (a->exp == b->exp) {
         int i;
         int n = a->ndigits;
+        decimal* c = b;
 
         if (n > b->ndigits) {
             n = b->ndigits;
         }
         for (i = 0; i < n; i++) {
+            c = b;
             if (a->digits[i] < b->digits[i]) {
                 return 1;
             }
-            if (b->digits[i] < a->digits[i]) {
+            if (c->digits[i] < a->digits[i]) {
                 return 0;
             }
         }
         if (n == a->ndigits) {
-            for (; i < b->ndigits; i++) {
-                if (b->digits[i] != 0) {
+            for (; i < c->ndigits; i++) {
+                if (c->digits[i] != 0) {
                     return 1;
                 }
             }

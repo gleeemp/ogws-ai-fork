@@ -6,6 +6,13 @@
 
 namespace EGG {
 
+// Forward declarations
+class PostEffectBlur;
+class PostEffectBlurSimple;
+class PostEffectMask;
+class PostEffectMaskDOF;
+class TextureBuffer;
+
 class DrawPathDOF : public DrawPathBase {
     friend class ScnRenderer;
 
@@ -26,13 +33,21 @@ private:
     };
 
 private:
+    void internalDrawLite(u16 step);
+    void internalDrawStandard(u16 step);
+
     char UNK_0x7C[0x80 - 0x7C];
 
 public:
-    u32 unk80; // at 0x80
+    s32 unk80; // at 0x80
 
 private:
-    char UNK_0x84[0xB4 - 0x84];
+    char UNK_0x84[0xA0 - 0x84];
+    PostEffectBlurSimple* mpPostEffectBlurSimple; // at 0xA0
+    PostEffectBlur* mpPostEffectBlur;             // at 0xA4
+    PostEffectMaskDOF* mpPostEffectMaskDOF;       // at 0xA8
+    TextureBuffer* mpTextureBuffer;                // at 0xAC
+    PostEffectMask* mpPostEffectMask;             // at 0xB0
 };
 
 } // namespace EGG

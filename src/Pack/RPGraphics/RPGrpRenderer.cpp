@@ -11,6 +11,20 @@ extern "C" u8 lbl_804BF628;
 
 extern "C" void __dl__FPv(void* pBlock);
 
+void RPGrpRenderer::StartDebugDraw() {
+    EGG::Matrix34f mtx;
+
+    RPGrpScreen clone(RPGrpScreen::GetRootScreen());
+    clone.SetNearZ(0.0f);
+    clone.SetFarZ(1.0f);
+    clone.SetProjectionType(EGG::Frustum::PROJ_ORTHO);
+    clone.SetProjectionGX();
+
+    nw4r::math::MTX34Identity(&mtx);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXLoadNrmMtxImm(mtx, GX_PNMTX0);
+}
+
 extern "C" void* fn_801B01B8(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
         __dl__FPv(pObj);

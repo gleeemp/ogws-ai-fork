@@ -16,6 +16,7 @@ extern f32 lbl_804C6524;
 extern f32 lbl_804C6528;
 extern f32 lbl_804C6548;
 extern Entry0x24 lbl_804BD150[];
+extern nw4r::math::VEC3 lbl_804BD228[];
 
 /**
  * @brief Object operated on by this unit
@@ -101,4 +102,82 @@ extern "C" void fn_8034656C(nw4r::math::VEC3* pOut, Unk8034656C* pObj,
     const nw4r::math::VEC3& rVec = pObj->vec_0x10;
     *pOut = rVec + (*pOut - rVec) * t;
     pOut->x += lbl_80393168[index];
+}
+
+/**
+ * @brief Initializes the lane tables
+ */
+extern "C" void fn_80346C18() {
+    lbl_804BD150[0].v[0].x = -11.8f;
+    lbl_804BD150[0].v[0].y = 0.0f;
+    lbl_804BD150[0].v[0].z = 53.0f;
+    lbl_804BD150[0].v[1].x = -15.0f;
+    lbl_804BD150[0].v[1].y = -1.0f;
+    lbl_804BD150[0].v[1].z = 63.0f;
+    lbl_804BD150[0].v[2].x = -19.0f;
+    lbl_804BD150[0].v[2].y = -1.0f;
+    lbl_804BD150[0].v[2].z = 72.0f;
+    lbl_804BD150[1].v[0].x = 22.0f;
+    lbl_804BD150[1].v[0].y = 0.0f;
+    lbl_804BD150[1].v[0].z = 53.0f;
+    lbl_804BD150[1].v[1].x = 19.0f;
+    lbl_804BD150[1].v[1].y = -1.0f;
+    lbl_804BD150[1].v[1].z = 63.0f;
+    lbl_804BD150[1].v[2].x = 16.0f;
+    lbl_804BD150[1].v[2].y = -1.0f;
+    lbl_804BD150[1].v[2].z = 72.0f;
+    lbl_804BD150[2].v[0].x = -38.0f;
+    lbl_804BD150[2].v[0].y = 0.0f;
+    lbl_804BD150[2].v[0].z = 53.0f;
+    lbl_804BD150[2].v[1].x = -35.0f;
+    lbl_804BD150[2].v[1].y = -1.0f;
+    lbl_804BD150[2].v[1].z = 63.0f;
+    lbl_804BD150[2].v[2].x = -31.0f;
+    lbl_804BD150[2].v[2].y = -1.0f;
+    lbl_804BD150[2].v[2].z = 72.0f;
+    lbl_804BD150[3].v[0].x = 29.0f;
+    lbl_804BD150[3].v[0].y = 0.0f;
+    lbl_804BD150[3].v[0].z = 53.0f;
+    lbl_804BD150[3].v[1].x = 32.0f;
+    lbl_804BD150[3].v[1].y = -1.0f;
+    lbl_804BD150[3].v[1].z = 63.0f;
+    lbl_804BD150[3].v[2].x = 36.0f;
+    lbl_804BD150[3].v[2].y = -1.0f;
+    lbl_804BD150[3].v[2].z = 72.0f;
+    lbl_804BD150[4].v[0].x = -45.3f;
+    lbl_804BD150[4].v[0].y = 0.0f;
+    lbl_804BD150[4].v[0].z = 53.0f;
+    lbl_804BD150[4].v[1].x = -48.0f;
+    lbl_804BD150[4].v[1].y = -1.0f;
+    lbl_804BD150[4].v[1].z = 63.0f;
+    lbl_804BD150[4].v[2].x = -52.0f;
+    lbl_804BD150[4].v[2].y = -1.0f;
+    lbl_804BD150[4].v[2].z = 72.0f;
+    lbl_804BD150[5].v[0].x = 55.7f;
+    lbl_804BD150[5].v[0].y = 0.0f;
+    lbl_804BD150[5].v[0].z = 53.0f;
+    lbl_804BD150[5].v[1].x = 52.0f;
+    lbl_804BD150[5].v[1].y = -1.0f;
+    lbl_804BD150[5].v[1].z = 63.0f;
+    lbl_804BD150[5].v[2].x = 49.0f;
+    lbl_804BD150[5].v[2].y = -1.0f;
+    lbl_804BD150[5].v[2].z = 72.0f;
+    lbl_804BD228[0].x = -21.0f;
+    lbl_804BD228[0].y = 0.0f;
+    lbl_804BD228[0].z = 40.0f;
+    lbl_804BD228[1].x = 12.0f;
+    lbl_804BD228[1].y = 0.0f;
+    lbl_804BD228[1].z = 40.0f;
+    lbl_804BD228[2].x = -29.0f;
+    lbl_804BD228[2].y = 0.0f;
+    lbl_804BD228[2].z = 40.0f;
+    lbl_804BD228[3].x = 38.0f;
+    lbl_804BD228[3].y = 0.0f;
+    lbl_804BD228[3].z = 40.0f;
+    lbl_804BD228[4].x = -55.0f;
+    lbl_804BD228[4].y = 0.0f;
+    lbl_804BD228[4].z = 40.0f;
+    lbl_804BD228[5].x = 47.0f;
+    lbl_804BD228[5].y = 0.0f;
+    lbl_804BD228[5].z = 40.0f;
 }

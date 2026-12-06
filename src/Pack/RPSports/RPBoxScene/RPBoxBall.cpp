@@ -1,6 +1,9 @@
 #include <Pack/types_pack.h>
 #include <nw4r/math/math_types.h>
+#include <Pack/RPKernel/RPSysEffectBase.h>
+#include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPUtility/RPUtlDohMath.h>
+#include <Pack/RPUtility/RPUtlRandom.h>
 #include <revolution/MTX.h>
 
 // Extern Functions
@@ -491,6 +494,287 @@ extern "C" int fn_802FAC40(void* p) {
         p = (u8*)p + 8;
     }
     return 1;
+}
+
+extern "C" void fn_802FA180(void* p, void* pEntry);
+
+struct UnkEntry278 {
+    s16 unk0;  // at 0x0
+    f32 unk4;  // at 0x4
+    u8 unk8;   // at 0x8
+    u8 unk9;   // at 0x9
+    u8 unkA;   // at 0xA
+    u8 unkB;   // at 0xB
+};
+
+static inline bool IsKeepEntry(void* p) {
+    return *(s32*)((u8*)p + 0x24) == 1 || *(s32*)((u8*)p + 0x24) == 2 ||
+           *(s32*)((u8*)p + 0x28) == 1;
+}
+
+/**
+ * @brief Advances the two entry cursors and stores the next entries
+ */
+extern "C" void fn_802FAD10(u8* pObj) {
+    UnkEntry278* pEntry = (UnkEntry278*)(pObj + 0x278);
+    for (s32 i = 0; i < 2; i++, pEntry++) {
+        if (*(s16*)(pObj + i * 0xC + 0x278) != -1) {
+            void* p;
+            s32 idx = *(u16*)(pObj + 0x32E);
+
+            while (IsKeepEntry(p = *(void**)(pObj + idx++ * 4 + 0x24))) {
+                idx %= 0x80;
+            }
+
+            *(u8*)(pObj + i * 0xC + 0x283) = (*(u16*)(pObj + 0x18) % 2) != 0;
+            fn_802FA180(*(void**)(pObj + idx * 4 + 0x20), pEntry);
+            *(void**)(pObj + *(u8*)(pObj + i * 0xC + 0x282) * 4 + 0x290) =
+                *(void**)(pObj + idx * 4 + 0x20);
+
+            *(u16*)(pObj + 0x32E) = idx % 0x80;
+            *(u16*)(pObj + 0x18) += 1;
+        }
+    }
+}
+
+extern "C" void fn_802ED3F8(void* p, s32 id, f32 value, s32 arg);
+extern "C" void fn_802ED628(void* p, s32 arg);
+extern "C" void
+SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
+    void* pScnObj, s32 type, const void* pMtx);
+extern "C" void Calc__10RPGrpModelFv(void* pModel);
+
+extern u8* lbl_804BF958;
+extern u8* lbl_804BF6B8;
+extern u8 lbl_80390FE8[];
+extern s32 lbl_80391228[];
+extern const char* lbl_803C99D0[];
+extern f32 lbl_804C54D8;
+extern f32 lbl_804C54DC;
+extern f32 lbl_804C550C;
+
+struct UnkSix {
+    s32 unk[6];
+};
+
+//! Appends a model to the global model list
+static void AppendModel(u8* pModel) {
+    u8* pList = lbl_804BF6B8;
+    u16 count = *(u16*)(pList + 4);
+    *(u8**)(pList + 8 + count * 4) = pModel;
+    *(u16*)(pList + 4) = count + 1;
+}
+
+/**
+ * @brief Updates the ball's effect and models
+ */
+extern "C" void fn_802FA478(void* pArg) {
+    u8* p = (u8*)pArg;
+    bool keep = *(s32*)(p + 0x24) == 1 || *(s32*)(p + 0x24) == 2 || *(s32*)(p + 0x28) == 1;
+
+    if (keep) {
+        s32 state = *(s32*)(p + 0x58);
+
+        if (state == 0) {
+            if (*(u16*)(p + 0x50) & 1) {
+                f32 f3 = *(f32*)(p + 0x48);
+                UnkSix ids = *(UnkSix*)lbl_80391228;
+                f32 value = lbl_804C550C * (lbl_804C54DC - f3) + lbl_804C54DC * f3;
+
+                fn_802ED3F8(*(void**)((u8*)lbl_804BF958 + 0xA4),
+                            ids.unk[*(s32*)(p + 4)], value, -1);
+                fn_802ED628(*(void**)((u8*)lbl_804BF958 + 0xA4), 1);
+
+                RPSysEffect effect(lbl_803C99D0[*(s32*)(p + 4)], 0, 0);
+                effect.create();
+                effect.setPos(*(nw4r::math::VEC3*)(*(u8**)(p + 0x18) + 0x68));
+                effect.update();
+
+                *(s32*)(p + 0x58) = 1;
+                if (*(s32*)(*(u8**)(p + 0x8) + 0x224) != 5) {
+                    *(u16*)(*(u8**)(p + 0x8) + 0x16) += 1;
+                }
+            }
+        } else if ((*(u16*)(p + 0x50) & 2) && state != 2) {
+            (*(RPSysEffect**)(p + 0x1C))->fade();
+            *(u8*)(p + 0x53) = 0;
+            *(s32*)(p + 0x58) = 2;
+        }
+    }
+
+    if (*(u16*)(p + 0x50) != 0) {
+        *(u8*)(p + 0x54) = 1;
+    }
+
+    if (*(u8*)(p + 0x52) != 0) {
+        Mtx mtx1;
+        Mtx mtx2;
+        void* pObj18 = *(void**)(p + 0x18);
+
+        ((void (*)(void*, Mtx*))(*(void***)((u8*)pObj18 + 0xE4))[6])(pObj18,
+                                                                     &mtx1);
+
+        void* pScnObj = *(void**)(*(u8**)(p + 0x10) + 0x40);
+        pScnObj = *(void**)((u8*)pScnObj + 8);
+        if (pScnObj != NULL) {
+            SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
+                pScnObj, 0, mtx1);
+        }
+
+        PSMTXIdentity(mtx2);
+        mtx2[0][3] = mtx1[0][3];
+        mtx2[1][3] = lbl_804C54D8;
+        mtx2[2][3] = mtx1[2][3];
+
+        Calc__10RPGrpModelFv(*(void**)(p + 0x10));
+        AppendModel(*(u8**)(p + 0x10));
+
+        RPGrpModel* pModel = *(RPGrpModel**)(p + 0x14);
+        f32 scale = ((f32*)lbl_80390FE8)[*(s32*)(p + 4) * 11 + 1];
+        pModel->SetBaseScale(scale, lbl_804C54DC, scale);
+
+        pScnObj = *(void**)(*(u8**)(p + 0x14) + 0x40);
+        pScnObj = *(void**)((u8*)pScnObj + 8);
+        if (pScnObj != NULL) {
+            SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
+                pScnObj, 0, mtx2);
+        }
+
+        Calc__10RPGrpModelFv(*(void**)(p + 0x14));
+        AppendModel(*(u8**)(p + 0x14));
+
+        if (*(u8*)(p + 0x53) != 0) {
+            RPSysEffect* pEffect = *(RPSysEffect**)(p + 0x1C);
+            pEffect->create();
+            pEffect->setPos(*(nw4r::math::VEC3*)(*(u8**)(p + 0x18) + 0x68));
+            pEffect->update();
+        }
+    }
+}
+
+extern u8 lbl_804C4E08[];
+extern f32 lbl_804BDC30;
+extern f32 lbl_804C54D8;
+extern f32 lbl_804C5518;
+extern f32 lbl_804C551C;
+extern f32 lbl_804C5520;
+extern f32 lbl_804C5524;
+extern f32 lbl_804C5528;
+extern f32 lbl_804C552C;
+extern f32 lbl_804C5530;
+extern f32 lbl_804C5534;
+extern f32 lbl_804C5538;
+
+/**
+ * @brief Updates the ball's state machine, position and effect parameters
+ */
+extern "C" void fn_802FA794(void* pArg) {
+    u8* p = (u8*)pArg;
+    f32 delta = lbl_804BDC30;
+    s32 newState = *(s32*)(p + 0x28);
+    f32 time = *(f32*)(p + 0x34);
+
+    *(f32*)(p + 0x38) = time;
+    if (newState != -1) {
+        s32 cur = *(s32*)(p + 0x24);
+        if (newState != cur) {
+            *(s32*)(p + 0x2C) = cur;
+            *(s32*)(p + 0x24) = newState;
+        }
+        *(s32*)(p + 0x28) = -1;
+    }
+
+    if (*(s32*)(p + 0x24) != *(s32*)(p + 0x2C)) {
+        *(s32*)(p + 0x30) = *(s32*)(p + 0x2C);
+        *(f32*)(p + 0x38) = lbl_804C54D8;
+        *(f32*)(p + 0x34) = lbl_804C54D8;
+        *(s32*)(p + 0x3C) = 0;
+    } else {
+        *(f32*)(p + 0x34) = time + delta;
+    }
+
+    s32 state = *(s32*)(p + 0x24);
+    *(s32*)(p + 0x2C) = state;
+    f32 f31 = *(f32*)(p + 0x34);
+
+    switch (state) {
+    case 0:
+        if (lbl_804C54D8 == f31) {
+            (*(RPSysEffect**)(p + 0x1C))->forceKill();
+        }
+        break;
+    case 1: {
+        s8 b = ((s8*)lbl_804C4E08)[*(u8*)(p + 0x4E)];
+        f32 t = ((f32*)lbl_80390FE8)[*(s32*)(p + 4) * 11 + 1];
+        f32 k = lbl_804C5518 * ((f32)(-b) * t);
+        u8* pB = *(u8**)(p + 0x8) + *(u8*)(p + 0x4E) * 0xC;
+        nw4r::math::VEC3 pos;
+
+        pos.x = *(f32*)(pB + 0x310) * k + *(f32*)(pB + 0x2F8);
+        pos.y = *(f32*)(pB + 0x314) * k + *(f32*)(pB + 0x2FC);
+        pos.z = *(f32*)(pB + 0x318) * k + *(f32*)(pB + 0x300);
+        *(nw4r::math::VEC3*)(*(u8**)(p + 0x18) + 0x68) = pos;
+
+        *(u8*)(p + 0x53) = 0;
+        break;
+    }
+    case 2: {
+        if (lbl_804C54D8 != f31) {
+            break;
+        }
+
+        u8* pModel = *(u8**)(p + 0x18);
+        nw4r::math::VEC3 pos;
+
+        pos.x = lbl_804C551C *
+                    (lbl_804C5520 + ((f32)*(u8*)(p + 0x4C) - lbl_804C5524)) +
+                *(f32*)(lbl_80390FE8 + 0x108);
+        pos.y = lbl_804C5528 *
+                    (lbl_804C5520 + ((f32)*(u8*)(p + 0x4D) - lbl_804C5520)) +
+                *(f32*)(lbl_80390FE8 + 0x10C);
+        pos.z = *(f32*)(lbl_80390FE8 + 0x110);
+        *(nw4r::math::VEC3*)(pModel + 0x68) = pos;
+
+        PSMTXMultVec(
+            *(Mtx*)(*(u8**)(lbl_804BF958 + 0x9C) + 0x418 + 0x11C),
+            (Vec*)&pos, (Vec*)&pos);
+
+        *(f32*)(pModel + 0x90) = *(f32*)(lbl_80390FE8 + 0x118);
+
+        f32 t = *(f32*)(p + 0x48);
+        f32 k = lbl_804C552C * t + (lbl_804C54DC - t);
+        *(f32*)(pModel + 0x94) = *(f32*)(lbl_80390FE8 + 0x11C) * k;
+
+        f32 r = RPUtlRandom::getF32() - lbl_804C5520;
+        *(f32*)(pModel + 0x98) = lbl_804C5530 * (*(f32*)(lbl_80390FE8 + 0x120) * r);
+        r = RPUtlRandom::getF32() - lbl_804C5520;
+        *(f32*)(pModel + 0x9C) = lbl_804C5530 * (*(f32*)(lbl_80390FE8 + 0x124) * r);
+        r = RPUtlRandom::getF32() - lbl_804C5520;
+        *(f32*)(pModel + 0xA0) = lbl_804C5530 * (*(f32*)(lbl_80390FE8 + 0x128) * r);
+
+        *(s32*)(p + 0x28) = 2;
+        *(u8*)(p + 0x53) = 1;
+        break;
+    }
+    }
+
+    if (*(s32*)(p + 0x58) == 0) {
+        if (*(f32*)(*(u8**)(p + 0x18) + 0x70) < lbl_804C5534) {
+            *(s32*)(p + 0x58) = 3;
+            u8* p8 = *(u8**)(p + 0x8);
+            if (*(s32*)(p8 + 0x224) != 5 && *(s32*)(p8 + 0x228) != 5) {
+                if (*(u16*)(p8 + 0x336) == 0) {
+                    fn_802ED628(*(void**)((u8*)lbl_804BF958 + 0xA4), 0);
+                }
+                *(u16*)(p8 + 0x14) += 1;
+                *(u16*)(p8 + 0x336) = 2;
+            }
+        }
+    }
+
+    if (*(s32*)(p + 0x58) != 0 && *(u8*)(p + 0x4F) != 0 && f31 >= lbl_804C5538) {
+        *(s32*)(p + 0x28) = 0;
+    }
 }
 
 /**

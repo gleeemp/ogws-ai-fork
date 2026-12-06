@@ -51,6 +51,14 @@ extern "C" void fn_8024F1FC(void* pObj);
 extern "C" void fn_8024F204(void* pObj, s32 arg);
 extern "C" void fn_80274CF0(void* pObj);
 extern "C" void fn_801F5634(void* pObj, s32 a, s32 b, void* pBuf);
+extern "C" void fn_80265108(void* pObj, s32 arg);
+extern "C" void fn_8024F460(void* pObj);
+extern "C" void fn_80274E54(void* pObj);
+extern "C" void fn_80257568(void* pObj, void* pArg);
+extern "C" void fn_8025E2A8(void* pObj, s32 arg);
+extern "C" float lbl_804BE580;
+extern "C" float lbl_804BE58C;
+extern "C" float lbl_804C3CF0;
 
 // Extern Data
 extern "C" float lbl_804BE574;
@@ -563,4 +571,111 @@ extern "C" void fn_80280560(u8* pThis, float f) {
     ((RangeBoardVtObj34*)*(void**)(pThis + 0x11C))->v10(f);
     ((RangeBoardVtObj34*)pThis)->v34(*(void**)(*(u8**)(pThis + 0x118) + 0xEC));
     fn_80268754(*(void**)(pThis + 0x118));
+}
+
+extern "C" void fn_8027E5D4(u8* pThis) {
+    u8* a;
+    u32 state;
+    u8* b;
+    u8* c;
+    u8* d;
+    u8* e;
+    u8* f;
+    u32 flags;
+    u8* p;
+    float value;
+
+    value = *(float*)(pThis + 0x1D8) - *(float*)(pThis + 0x1DC);
+    p = *(u8**)(pThis + 0x1CC);
+    state = *(u32*)(pThis + 0x1D0);
+    a = *(u8**)(p + 0x100);
+    f = *(u8**)(p + 0x118);
+    b = *(u8**)(p + 0x2B0);
+    c = *(u8**)(p + 0x2B4);
+    d = *(u8**)(a);
+    e = *(u8**)(p + 0x280);
+    flags = *(u32*)(f + 0x188);
+    *(float*)(pThis + 0x1D8) = value;
+    switch (state) {
+    case 0:
+        if (value < lbl_804C3CD0) {
+            fn_80265108(b, -1);
+            fn_801C48F4(pThis, pThis + 0x16C);
+        }
+        break;
+    case 1:
+        if (*(u8*)(c + 0x10) != 0) {
+            break;
+        }
+        if ((flags & 0x40000) || (flags & 0x80000)) {
+            fn_8024F460(p);
+            fn_80274E54(e);
+            fn_801C48F4(pThis, pThis + 0x18C);
+        } else {
+            *(u8*)(*(u8**)(p + 0x120) + 0xF4) = 1;
+            fn_80257568(d, *(void**)(p + 0x120));
+            fn_801C48F4(pThis, pThis + 0x16C);
+        }
+        break;
+    }
+}
+
+extern "C" void fn_8027E908(u8* pThis) {
+    u8* a;
+    u8* b;
+    u8* c;
+    u8* e;
+    u8* d;
+    float value;
+    u8* p;
+
+    value = *(float*)(pThis + 0x1D4) - *(float*)(pThis + 0x1DC);
+    p = *(u8**)(pThis + 0x1CC);
+    a = *(u8**)(p + 0x118);
+    e = *(u8**)(p + 0x280);
+    b = *(u8**)(p + 0x2B0);
+    c = *(u8**)(p + 0x104);
+    d = *(u8**)(p + 0x120);
+    *(float*)(pThis + 0x1D4) = value;
+    switch (*(u32*)(pThis + 0x1D0)) {
+    case 0:
+        if (value < lbl_804C3CD0) {
+            fn_80271170(p, 0x56);
+            *(float*)(pThis + 0x1D4) = lbl_804BE580;
+            *(u32*)(pThis + 0x1D0) = 0xA;
+        }
+        break;
+    case 1:
+        if (value < lbl_804C3CD0) {
+            fn_80273F24(c, 0x11, 0);
+            fn_8025E2A8(d, 2);
+            fn_80271170(p, 0x58);
+            *(u32*)(pThis + 0x1D0) = 0xA;
+            *(float*)(pThis + 0x1D4) = lbl_804BE58C;
+        }
+        break;
+    case 0xA:
+        if (value < lbl_804C3CD0) {
+            u32 flags = *(u32*)(a + 0x188);
+            if (flags & 0x40) {
+                fn_8024F460(p);
+                if (flags & 0x20000) {
+                    fn_80274E54(e);
+                    fn_801C48F4(pThis, pThis + 0x18C);
+                } else {
+                    fn_801C48F4(pThis, pThis + 0x12C);
+                }
+            } else {
+                fn_80265108(b, -1);
+                f32 f0;
+                f32 f1;
+                f1 = lbl_804C3CF0;
+                f0 = lbl_804C3CD0;
+                *(float*)(pThis + 0x1D4) = f1;
+                *(float*)(pThis + 0x1D8) = f0;
+                fn_801C48F4(pThis, pThis + 0x1AC);
+            }
+        }
+        break;
+    }
 }

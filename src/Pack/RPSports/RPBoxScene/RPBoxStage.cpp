@@ -406,6 +406,92 @@ extern "C" void fn_802DF11C(Unk802DD558* pObj) {
 }
 
 /**
+ * @brief Object of fn_802DF8D8
+ */
+struct Unk802DF8D8_Sub {
+    u8 pad0[8]; // at 0x0
+    u16 unk8;   // at 0x8
+};
+
+struct Unk802DF8D8_Entry {
+    u8 pad0[8];                  // at 0x0
+    Unk802DF8D8_Sub* unk8;      // at 0x8
+    Unk802DF8D8_Sub* unkC;      // at 0xC
+};
+
+struct Unk802DF8D8 {
+    u8 pad00[0xC];               // at 0x00
+    u16 unkC;                    // at 0x0C
+    u8 pad0E[0xE];               // at 0x0E
+    Unk802DF8D8_Sub* unk1C;      // at 0x1C
+    Unk802DF8D8_Sub* unk20;      // at 0x20
+    Unk802DF8D8_Sub* unk24;      // at 0x24
+    Unk802DF8D8_Sub* unk28;      // at 0x28
+    Unk802DF8D8_Sub* unk2C;      // at 0x2C
+    Unk802DF8D8_Sub* unk30;      // at 0x30
+    u8 pad34[4];                 // at 0x34
+    Unk802DF8D8_Entry* arr[4];   // at 0x38
+    u8 pad48[0x40];              // at 0x48
+    u32 unk88;                   // at 0x88
+    u8 pad8C[0x18];              // at 0x8C
+    void* unkA4;                 // at 0xA4
+};
+
+extern u8 lbl_804BF615;
+extern s32 lbl_804BDC0C;
+extern "C" void Capture__19RPGrpCaptureTextureFi(void* pTexture, s32 format);
+extern "C" void fn_802DF590(Unk802DF8D8* pObj);
+
+/**
+ * @brief Updates the object's entries and captures the texture when needed
+ */
+extern "C" void fn_802DF8D8(Unk802DF8D8* pObj) {
+    if (!(pObj->unkC & 1)) {
+        return;
+    }
+
+    switch (lbl_804BF615) {
+    case 1:
+        if (lbl_804BDC0C == 2 && pObj->unk88 == 0) {
+            Unk802DF8D8_Entry* pEntry;
+
+            pObj->unk1C->unk8 &= 0xFFFE;
+            pObj->unk20->unk8 &= 0xFFFE;
+
+            pEntry = pObj->arr[0];
+            pEntry->unk8->unk8 |= 1;
+            pEntry->unkC->unk8 |= 1;
+            pEntry = pObj->arr[1];
+            pEntry->unk8->unk8 |= 1;
+            pEntry->unkC->unk8 |= 1;
+            pEntry = pObj->arr[2];
+            pEntry->unk8->unk8 |= 1;
+            pEntry->unkC->unk8 |= 1;
+            pEntry = pObj->arr[3];
+            pEntry->unk8->unk8 |= 1;
+            pEntry->unkC->unk8 |= 1;
+
+            pObj->unk24->unk8 |= 1;
+            pObj->unk28->unk8 |= 1;
+            pObj->unk2C->unk8 |= 1;
+            pObj->unk30->unk8 |= 1;
+        }
+
+        if (lbl_804BDC0C == 3) {
+            Capture__19RPGrpCaptureTextureFi(pObj->unkA4, -1);
+        }
+        break;
+    case 2:
+    case 3:
+    case 4:
+        if (lbl_804BDC0C == 2 && pObj->unk88 == 0) {
+            fn_802DF590(pObj);
+        }
+        break;
+    }
+}
+
+/**
  * @brief Tests bit 2 of field 0xA8
  */
 extern "C" u32 fn_802DFA40(Unk802DD558* pObj) {
@@ -550,6 +636,18 @@ extern "C" Unk802DFB30* fn_802DFB30(Unk802DFB30* pObj, u16 id) {
 
     return pObj;
 }
+
+/**
+ * @brief Refreshes the object's models and appends them to the global list
+ */
+
+/**
+ * @brief Applies the cross product and magnitude of the entries' vectors
+ */
+
+/**
+ * @brief Sets the value of the object's ground and of its five entries
+ */
 
 /**
  * @brief Initializes the object and its fields

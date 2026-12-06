@@ -67,8 +67,11 @@ private:
     u16 m_numAmbientSet; // at 0xA
     LightObject** m_ppLightSet; // at 0xC
     struct AmbientData {
-        GXColor color; // at 0x0
-        u32 unk4;      // at 0x4
+        union {
+            GXColor color;                 // at 0x0
+            nw4r::g3d::AmbLightObj ambObj; // at 0x0
+        };
+        u32 unk4; // at 0x4
     };
     AmbientData* m_pAmbientSet; // at 0x10
     GXColor m_ambientColor;     // at 0x14

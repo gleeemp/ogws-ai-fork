@@ -5,6 +5,62 @@
 // Declarations of functions defined in other units
 extern "C" void fn_8031EB18(u32 id);
 extern "C" void fn_80347A2C(u32 id);
+extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
+extern "C" void __dt__Q23EGG8DisposerFv(void* pObj, int freeFlag);
+extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList, void* pObj);
+extern "C" void __dl__FPv(void* pMem);
+extern "C" void __destroy_arr(void* pArray, void* pDtor, int count, int size);
+
+// Extern Data
+extern "C" u8 __vt__19RPSndAudioActorBase[];
+extern "C" u8 sActorList__19RPSndAudioActorBase[];
+
+/**
+ * @brief Destroys and optionally frees the specified sound actor
+ *
+ * @param pObj Object to destroy
+ * @param freeFlag Whether the object should be freed
+ * @return Destroyed object
+ */
+extern "C" void* fn_80323680(void* pObj, int freeFlag) {
+    if (pObj != NULL) {
+        if (pObj != NULL) {
+            if (pObj != NULL) {
+                if ((u8*)pObj + 0x3C != NULL) {
+                    *(u32*)((u8*)pObj + 0x40) = 0;
+                    *(u32*)((u8*)pObj + 0x44) = 0;
+                    __destroy_arr((u8*)pObj + 0x48, (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4,
+                                  8);
+                }
+
+                if (pObj != NULL) {
+                    *(void**)pObj = __vt__19RPSndAudioActorBase;
+                    List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(
+                        sActorList__19RPSndAudioActorBase, pObj);
+                    __dt__Q23EGG8DisposerFv(pObj, 0);
+                }
+            }
+        }
+
+        if (freeFlag > 0) {
+            __dl__FPv(pObj);
+        }
+    }
+
+    return pObj;
+}
+
+/**
+ * @brief Object holding the table fn_80321FB0 interpolates
+ */
+struct Unk804BF9A8 {
+    u8 pad_00[0x4];  // offset 0x0, size 0x4
+    f32* pTable;     // offset 0x4, size 0x4
+};
+
+// Declarations of data defined in other units
+extern "C" Unk804BF9A8* lbl_804BF9A8;
+extern "C" s32 lbl_804C5DC8;
 
 /**
  * @brief Object operated on by this unit
@@ -51,6 +107,78 @@ struct UnkBBoxBounds {
     f32 field_0x54;         // offset 0x54, size 0x4
     f32 field_0x58;         // offset 0x58, size 0x4
 };
+
+extern "C" void fn_80320EFC() {}
+
+/**
+ * @brief Interpolates the table of this object at the given position
+ *
+ * @param a Row selector
+ * @param b Position inside the row
+ * @return Interpolated value
+ */
+extern "C" f32 fn_80321FB0(f32 a, f32 b) {
+    f32 t = a - 1.0f;
+    s32 idx = (s32)t;
+
+    if (idx >= 14) {
+        idx = 14;
+    }
+
+    f32 frac = t - (f32)idx;
+
+    if (idx < 0) {
+        idx = 0;
+        frac = 0.0f;
+    }
+
+    s32 n = lbl_804C5DC8;
+    f32 values[32];
+
+    if (n > 0) {
+        f32* pLoBase = lbl_804BF9A8->pTable;
+        f32* pHiBase = lbl_804BF9A8->pTable;
+
+        for (s32 i = 0; i < n; i++) {
+            s32 i0 = idx < 6 ? idx : 6;
+            s32 i1 = idx + 1 < 6 ? idx + 1 : 6;
+
+            f32 lo = pLoBase[i0 + 0x5ED];
+            f32 hi = pHiBase[i1 + 0x5ED];
+
+            if (lo < 0.0f) {
+                lo = 0.0f;
+            }
+
+            if (hi < 0.0f) {
+                hi = 0.0f;
+            }
+
+            values[i] = frac * (hi - lo) + lo;
+            pLoBase += 16;
+            pHiBase += 16;
+        }
+    }
+
+    s32 j = (s32)b;
+    f32 frac2 = b - (f32)j;
+
+    if (j < 0) {
+        j = 0;
+    }
+
+    if (j >= n - 1) {
+        return values[n - 1];
+    }
+
+    return frac2 * (values[j + 1] - values[j]) + values[j];
+}
+
+extern "C" void fn_8032212C() {}
+
+extern "C" void fn_80322B68() {}
+
+extern "C" void fn_80323228() {}
 
 /**
  * @brief Maps an angle to a value between the two ranges of this object

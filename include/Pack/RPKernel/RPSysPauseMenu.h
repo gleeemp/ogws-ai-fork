@@ -18,40 +18,50 @@ class RPSysLytTextBox;
  */
 
 class RPSysPauseMenu {
-    virtual ~RPSysPauseMenu();
+public:
+    /**
+     * @brief Animation entry of the pause menu
+     */
+    struct Anm {
+        bool mUNK_0x00; // at 0x0
+        bool mUNK_0x01; // at 0x1
+        u8 mPAD_0x02[2];
+        nw4r::lyt::Pane* mPane;          // at 0x4
+        RPSysLytBounding* mBounding;    // at 0x8
+        RPSysLytTextBox* mTextBox;       // at 0xC
+        RPSysLytAnmObj* mAnmObj[2];      // at 0x10
+        void* mUNK_0x18;                // at 0x18
+    };
 
 public:
+    /**
+     * @brief Constructor
+     */
+    RPSysPauseMenu();
+
+    /**
+     * @brief Destructor
+     */
+    ~RPSysPauseMenu();
+
     void draw();
 
 private:
+    u32 mUNK_0x00;        // at 0x0
     RPSysLayout* mLayout; // at 0x4
-    RPSysLytAnmObj* mAnmObj_0x04;
-    RPSysLytAnmObj* mAnmObj_0x08;
-    void* mUNK_0x10;
-    nw4r::lyt::Pane* mPane_0x14;
-    nw4r::lyt::Pane* mPane_0x18;
-    bool mUNK_0x1C;
-    bool mUNK_0x1D;
-    u8 mPAD_0x1E[2];
-    nw4r::lyt::Pane* mPane_0x20;
-    RPSysLytBounding* mBounding; // at 0x24
-    RPSysLytTextBox* mTextBox; // at 0x28
-    bool mUNK_0x2C;
-    bool mUNK_0x2D;
-    u8 mPAD_0x2E[10];
-    bool mUNK_0x38;
-    bool mUNK_0x39;
-    u8 mPAD_0x3A[26];
-    bool mUNK_0x54;
-    bool mUNK_0x55;
-    u8 mPAD_0x56[26];
-    void* mUtlCursor; //! At 0x70. RPUtlLytFrameCursor is not defined yet.
-    u8 mPAD_0x74[4];
-    bool mUNK_0x78;
+    u32 mUNK_0x08;        // at 0x8
+    u32 mUNK_0x0C;        // at 0xC
+    u32 mUNK_0x10;        // at 0x10
+    u32 mUNK_0x14;        // at 0x14
+    u32 mUNK_0x18;        // at 0x18
+    Anm mAnm[3];          // at 0x1C
+    void* mUtlCursor;     //! At 0x70. RPUtlLytFrameCursor is not defined yet.
+    u32 mUNK_0x74;        // at 0x74
+    bool mUNK_0x78;       // at 0x78
     u8 mPAD_0x79[4];
-    bool mUNK_0x7D;
-    bool mUNK_0x7E;
-    bool mUNK_0x7F;
+    bool mUNK_0x7D; // at 0x7D
+    bool mUNK_0x7E; // at 0x7E
+    bool mUNK_0x7F; // at 0x7F
     u8 mPAD_0x80[8];
 };
 

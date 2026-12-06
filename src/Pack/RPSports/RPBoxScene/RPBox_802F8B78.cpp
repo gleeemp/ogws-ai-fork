@@ -1,6 +1,115 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPGraphics/RPGrpModelManager.h>
+#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
+#include <Pack/RPGraphics/RPGrpDrawPathShadowTexture.h>
+
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+
+// Extern Functions
+extern "C" void* __nw__FUl(u32 size);
+extern "C" void* fn_801C1314(void* pObj, s32 arg);
+extern "C" void fn_802FD228(void* pA, void* pB);
+struct Unk802F8D5C;
+extern "C" void fn_802F8D5C(Unk802F8D5C* pObj, void* pArg);
+extern "C" u8 lbl_803C1720[];
+extern "C" u8 lbl_803C4018[];
+extern "C" u8 lbl_803C9920[];
+extern "C" u8 lbl_803C9978[];
+extern "C" f32 lbl_804C5400;
+extern "C" f32 lbl_804C5464;
+extern "C" f32 lbl_804C54B0;
+extern "C" f32 lbl_804C5438;
+extern "C" f32 lbl_804C5414;
+
+/**
+ * @brief Object constructed by fn_802F8B78
+ */
+struct Unk802F8B78 {
+    void* unk0;             // at 0x0
+    void* unk4;             // at 0x4
+    u8 unk8;                // at 0x8
+    u8 pad9[0x3];           // at 0x9
+    void* unkC;             // at 0xC
+    u8 pad10[0x28 - 0x10];   // at 0x10
+    EGG::ShadowTexture* unk28; // at 0x28
+    s32 unk2C;              // at 0x2C
+    s32 unk30;              // at 0x30
+    s32 unk34;              // at 0x34
+    s32 unk38;              // at 0x38
+    f32 unk3C;              // at 0x3C
+    f32 unk40;              // at 0x40
+    s32 unk44;              // at 0x44
+    void* unk48;            // at 0x48
+    void* unk4C[2];         // at 0x4C
+    void* unk54;            // at 0x54
+    u8 pad58[0x88 - 0x58];   // at 0x58
+    void* unk88;            // at 0x88
+};
+
+/**
+ * @brief Constructs the object
+ */
+extern "C" void fn_802F8B78(Unk802F8B78* pObj, void* pArg, u8 arg2) {
+    pObj->unk0 = lbl_803C9920;
+    pObj->unk4 = lbl_803C9920 + 0x1C;
+    pObj->unk8 = arg2;
+    pObj->unkC = pArg;
+    pObj->unk48 = lbl_803C9978;
+    pObj->unk30 = -1;
+    pObj->unk38 = -1;
+    pObj->unk34 = -1;
+    pObj->unk2C = -1;
+    pObj->unk40 = lbl_804C5400;
+    pObj->unk3C = lbl_804C5400;
+    pObj->unk44 = 0;
+
+    void* p = __nw__FUl(0x10C);
+    if (p != NULL) {
+        p = fn_801C1314(p, 4);
+    }
+    pObj->unk88 = p;
+    fn_802F8D5C((Unk802F8D5C*)pObj->unk88, pObj);
+
+    void* q = __nw__FUl(0xE8);
+    if (q != NULL) {
+        *(void**)((u8*)q + 0xE4) = lbl_803C1720;
+    }
+    pObj->unk54 = q;
+
+    for (s32 i = 0; i < 2; i++) {
+        void* r = __nw__FUl(0x64);
+        if (r != NULL) {
+            fn_802FD228(pObj->unk88, pObj->unk54);
+        }
+        pObj->unk4C[i] = r;
+    }
+
+    EGG::ShadowTexture* pTex = new EGG::ShadowTexture(0x40, 1, 4);
+    if (pTex != NULL) {
+        *(void**)((u8*)pTex + 0x14) = lbl_803C4018;
+    }
+    pObj->unk28 = pTex;
+
+    void (*pfn)(void*) = *(void (**)(void*))((u8*)*(void**)((u8*)pTex + 0x14) + 0x18);
+    pfn(pTex);
+
+    pTex = pObj->unk28;
+    *(f32*)((u8*)pTex + 0x78) = lbl_804C5400;
+    *(f32*)((u8*)pTex + 0x7C) = lbl_804C5464;
+    *(f32*)((u8*)pTex + 0x80) = lbl_804C5400;
+    pTex = pObj->unk28;
+    *(u16*)((u8*)pTex + 0x70) |= 2;
+    *(f32*)((u8*)pObj->unk28 + 0x74) = lbl_804C54B0;
+
+    pTex = pObj->unk28;
+    u8 b0 = *(u8*)((u8*)pTex + 0xF0);
+    *(f32*)((u8*)pTex + 0xEC) = lbl_804C5438;
+    *(u8*)((u8*)pTex + 0xF0) = b0;
+    u8 b1 = *(u8*)((u8*)pTex + 0xF8);
+    *(f32*)((u8*)pTex + 0xF4) = lbl_804C5414;
+    *(u8*)((u8*)pTex + 0xF8) = b1;
+}
 
 // Extern Functions
 extern "C" void __dl__FPv(void* pObj);
@@ -84,6 +193,105 @@ extern "C" s32 fn_802F8EC0(Unk802F8EC0* pObj) {
     return pObj->unk38 == 2;
 }
 
+extern "C" void* __nw__FUl(u32 size);
+extern "C" void fn_801C1220(void* pObj, u8 index, f32* pVec, f32 a);
+extern "C" f32 lbl_804C5400;
+extern u8 lbl_803C9958[];
+
+struct Unk802F8D5CVtbl {
+    u8 pad00[0xC];        // at 0x0
+    void (*unk0C)(void*); // at 0xC
+};
+
+/**
+ * @brief Element created by fn_802F8D5C
+ */
+struct Unk802F8D5CSub {
+    u8 unk0;               // at 0x0
+    u8 unk1;               // at 0x1
+    u8 pad02[0x4 - 0x2];   // at 0x2
+    s32 unk4;              // at 0x4
+    f32 unk8;              // at 0x8
+    f32 unkC;              // at 0xC
+    f32 unk10;             // at 0x10
+    f32 unk14;             // at 0x14
+    f32 unk18;             // at 0x18
+    f32 unk1C;             // at 0x1C
+    u8 pad20[0x24 - 0x20];  // at 0x20
+    f32 unk24;             // at 0x24
+    f32 unk28;             // at 0x28
+    f32 unk2C;             // at 0x2C
+    f32 unk30;             // at 0x30
+    f32 unk34;             // at 0x34
+    f32 unk38;             // at 0x38
+    u8 pad3C[0x40 - 0x3C];  // at 0x3C
+    s32 unk40;             // at 0x40
+    u8 pad44[0x5C - 0x44];  // at 0x44
+    Unk802F8D5CVtbl* unk5C; // at 0x5C
+    void* unk60;           // at 0x60
+    void* unk64;           // at 0x64
+    u8 unk68;              // at 0x68
+};
+
+struct Unk802F8D5CSlot {
+    Unk802F8D5CSub* unk0;  // at 0x0
+    u8 pad04[0x3C - 0x04]; // at 0x4
+};
+
+struct Unk802F8D5CSubPolyBase {
+    u8 pad00[0x5C];
+};
+
+struct Unk802F8D5CSubPoly : Unk802F8D5CSubPolyBase {
+    virtual void V0();
+    virtual void V1();
+};
+
+struct Unk802F8D5C {
+    u8 pad00[0xE8];         // at 0x0
+    u8 unkE8;               // at 0xE8
+    u8 padE9[0xEC - 0xE9];  // at 0xE9
+    Unk802F8D5CSlot* unkEC; // at 0xEC
+};
+
+extern "C" void fn_802F8D5C(Unk802F8D5C* pObj, void* pArg) {
+    f32 value = lbl_804C5400;
+    for (s32 i = 0; i < pObj->unkE8; i++) {
+        Unk802F8D5CSub* pSub = (Unk802F8D5CSub*)__nw__FUl(0x6C);
+        if (pSub != NULL) {
+            pSub->unk0 = 0;
+            pSub->unk1 = 1;
+            pSub->unk4 = 0;
+            pSub->unk8 = value;
+            pSub->unkC = value;
+            pSub->unk10 = value;
+            pSub->unk14 = value;
+            pSub->unk18 = value;
+            pSub->unk1C = value;
+            pSub->unk38 = value;
+            pSub->unk34 = value;
+            pSub->unk30 = value;
+            pSub->unk2C = value;
+            pSub->unk28 = value;
+            pSub->unk24 = value;
+            pSub->unk40 = 0;
+            pSub->unk60 = pObj;
+            pSub->unk64 = pArg;
+            pSub->unk68 = i;
+            pSub->unk5C = (Unk802F8D5CVtbl*)lbl_803C9958;
+        }
+        pObj->unkEC[i].unk0 = pSub;
+        pObj->unkEC[i].unk0->unk40 = i;
+        ((Unk802F8D5CSubPoly*)pObj->unkEC[i].unk0)->V1();
+
+        f32 vec[3];
+        vec[0] = value;
+        vec[1] = value;
+        vec[2] = value;
+        fn_801C1220(pObj, (u8)i, vec, value);
+    }
+}
+
 /**
  * @brief Destroys the object and frees it when requested
  */
@@ -113,13 +321,78 @@ extern "C" s32 fn_802F8ED4(Unk802F8ED4* pObj, f32* pOut) {
  */
 extern "C" void fn_802F8F0C() {}
 
-/**
- * @brief Updates the four entries at 0x20
- */
+extern "C" const f32 lbl_804C547C;
+extern "C" const f32 lbl_804C5410;
+extern "C" const f32 lbl_804C5480;
+extern "C" const f32 lbl_804C5408;
+
+struct Unk802F8F10Color {
+    u8 pad00[0x34]; // at 0x00
+    u8 unk34;       // at 0x34
+    u8 unk35;       // at 0x35
+    u8 unk36;       // at 0x36
+    u8 unk37;       // at 0x37
+};
+
+struct Unk802F8F10Sub {
+    u8 pad00[0x68]; // at 0x00
+    f32 unk68;      // at 0x68
+    u8 pad6C[0x4];  // at 0x6C
+    f32 unk70;      // at 0x70
+};
+
+struct Unk802F8F10Entry {
+    u8 pad00[0x0C];            // at 0x00
+    Unk802F8F10Color* unk0C;   // at 0x0C
+    u8 pad10[0x28 - 0x10];     // at 0x10
+    EGG::ShadowTexture* unk28; // at 0x28
+    s32 unk2C;                 // at 0x2C
+    u8 pad30[0x88 - 0x30];     // at 0x30
+    Unk802F8F10Sub* unk88;     // at 0x88
+    u8 pad8C[0xA8 - 0x8C];     // at 0x8C
+    f32 unkA8;                 // at 0xA8
+    u8 padAC[0xB8 - 0xAC];     // at 0xAC
+    f32 unkB8;                 // at 0xB8
+};
+
+struct Unk802F8F10 {
+    u8 pad00[0x20];              // at 0x00
+    Unk802F8F10Entry* unk20[4]; // at 0x20
+};
 
 /**
- * @brief Updates the four entries at 0x20
+ * @brief Draws the four entries at 0x20
  */
+extern "C" void fn_802F8F10(Unk802F8F10* pObj) {
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        Unk802F8F10Entry* pEntry = pObj->unk20[i];
+        s32 flag = 0;
+        if ((pEntry->unk2C != 0) && (pEntry->unk2C != 1)) {
+            flag = 1;
+        }
+        if (flag != 0) {
+            nw4r::math::MTX34 mtx;
+            GXColor color;
+            const f32 scale = lbl_804C547C;
+
+            PSMTXScale(mtx, scale, lbl_804C5410, scale);
+            Unk802F8F10Sub* pSub = pEntry->unk88;
+            PSMTXTransApply(mtx, mtx, pSub->unk68, lbl_804C5408, pSub->unk70);
+
+            f32 t = lbl_804C5410 - pEntry->unkA8;
+            f32 blend = pEntry->unkB8 * t;
+            t = lbl_804C5410 - blend;
+
+            color.r = (lbl_804C5480 * t) + ((f32)pEntry->unk0C->unk34 * blend);
+            color.g = (lbl_804C5480 * t) + ((f32)pEntry->unk0C->unk35 * blend);
+            color.b = (lbl_804C5480 * t) + ((f32)pEntry->unk0C->unk36 * blend);
+            color.a = pEntry->unk0C->unk37;
+
+            pEntry->unk28->DrawQuad(mtx, color);
+        }
+    }
+}
 
 /**
  * @brief Updates the four entries at 0x20
@@ -143,6 +416,85 @@ extern "C" void fn_802F9474(Unk802F9404* pObj) {
         s32 flag = (pEntry->unk2C != 0) && (pEntry->unk2C != 1);
         if (flag) {
             fn_802F85E8(pEntry);
+        }
+    }
+}
+
+// Extern Functions
+extern "C" void fn_802D0C84(void* pActor, s32 arg);
+extern "C" s32 fn_801C0FF4(void* pSub, u32 id, f32 a);
+extern "C" f32 lbl_804C5438;
+
+/**
+ * @brief Actor operated on by fn_802F9260
+ */
+struct Unk802F9260Actor {
+    u8 pad00[0x144];          // at 0x000 (non-polymorphic base)
+    u8 pad144[0x154 - 0x144]; // at 0x144 (vptr is 4 bytes)
+    u32 unk154;              // at 0x154
+};
+
+/**
+ * @brief Non-polymorphic base of the actor, ending at the vptr
+ */
+struct Unk802F9260ActorBase {
+    u8 pad00[0x144]; // at 0x000
+};
+
+/**
+ * @brief Polymorphic view of the actor: the vptr sits at 0x144
+ */
+class Unk802F9260ActorPoly : public Unk802F9260ActorBase {
+public:
+    virtual void V0();
+    virtual void V1();
+    virtual void V2();
+    virtual void V3();
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7();
+    virtual void V8();
+    virtual void V9();
+    virtual void V10();
+    virtual void V11();
+    virtual void V12(s32 arg);
+    virtual s32 V13();
+};
+
+/**
+ * @brief Owner of the actors used by fn_802F9260
+ */
+struct Unk802F9260Owner {
+    u8 pad00[0xE8];             // at 0x00
+    Unk802F9260Actor* unkE8[2]; // at 0xE8
+};
+
+/**
+ * @brief Updates the active entries
+ */
+extern "C" void fn_802F9260(Unk802F9404* pObj, Unk802F9260Owner* pOwner) {
+    s32 k;
+    s32 j;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        Unk802F9404Entry* pEntry = pObj->unk20[i];
+        s32 flag = 0;
+        if ((pEntry->unk2C != 0) && (pEntry->unk2C != 1)) {
+            flag = 1;
+        }
+        if (flag != 0) {
+            for (j = 0; j < 2; j++) {
+                Unk802F9260Actor* pActor = pOwner->unkE8[j];
+                fn_802D0C84(pActor, 0);
+                if (((Unk802F9260ActorPoly*)pActor)->V13() != 0) {
+                    for (k = 0; k < 4; k++) {
+                        if (fn_801C0FF4(pEntry->unk88, pActor->unk154, lbl_804C5438) != 0) {
+                            ((Unk802F9260ActorPoly*)pActor)->V12(0x400);
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -253,8 +605,6 @@ extern "C" void fn_802F9BE8(Unk802F9BE8Owner* pObj) {
     ((IUnk802F9BE8*)p)->V6(0, 1);
 }
 
-extern "C" f32 lbl_804C5438;
-
 /**
  * @brief Compares each pair of live entries
  */
@@ -280,9 +630,6 @@ extern "C" void fn_802F917C(Unk802F9404* pObj) {
     }
 }
 
-#include <Pack/RPGraphics/RPGrpModelManager.h>
-#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
-#include <Pack/RPGraphics/RPGrpDrawPathShadowTexture.h>
 
 struct Unk802F9AC0Entry {
     u8 pad00[0x28]; // at 0x00

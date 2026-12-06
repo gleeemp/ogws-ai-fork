@@ -1,5 +1,9 @@
 #include <Pack/RPAudio/RPSndMoveParam.h>
+#include <Pack/RPKernel/RPSysEffectBase.h>
+#include <Pack/RPUtility/RPUtlShadowDrawer.h>
 #include <Pack/types_pack.h>
+
+#include <egg/gfxe/eggDrawGX.h>
 
 // Local types
 struct VEC3 {
@@ -19,8 +23,14 @@ extern "C" f32 lbl_804C332C;
 extern "C" f32 lbl_804BDE94;
 extern "C" f32 lbl_804C32B8;
 extern "C" f32 lbl_804C3318;
+extern "C" f32 lbl_804C3334;
 extern "C" u8 lbl_804A6454[];
 extern "C" u8 lbl_804A6448[];
+extern "C" char lbl_8038C908[];
+extern "C" f32 lbl_804A6460[12];
+extern "C" GXColor lbl_804BDEA4;
+extern "C" s8 lbl_804BF786;
+extern "C" s8 lbl_804BF787;
 extern u8* spSoundArchivePlayer__12RPSndUtility;
 
 // Extern Functions
@@ -31,6 +41,13 @@ extern "C" void fn_80253DBC(u8* pObj, int arg);
 extern "C" void fn_80254B24(u8* pObj);
 extern "C" void fn_802544BC(u8* pObj, f32 value);
 extern "C" void fn_802549C4(u8* pObj, f32 frame);
+extern "C" void fn_802548BC(u8* pObj, f32 value, VEC3* pVec);
+extern "C" void fn_801BF1CC(VEC3* pOut, VEC3* pA, VEC3* pB);
+extern "C" void fn_801BF308(VEC3* pOut, VEC3* pA, VEC3* pB);
+extern "C" void fn_801BF3E8(VEC3* pOut, VEC3* pA, VEC3* pB);
+extern "C" void fn_801BF088(nw4r::math::QUAT* pOut, nw4r::math::VEC3* pA,
+                           nw4r::math::VEC3* pB);
+extern "C" void fn_801BEB14(nw4r::math::MTX34* pMtx, nw4r::math::QUAT* pQuat);
 extern "C" void fn_801BEA7C(void* pObj);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pArg);
 extern "C" void fn_801C18B0(void* pObj, int arg);
@@ -46,7 +63,7 @@ extern "C" u32 ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
  * @param pOut Destination vector
  * @param pObj Source object
  */
-extern "C" void fn_80253060(VEC3* pOut, u8* pObj) {
+extern "C" void fn_80253060(VEC3* pOut, u8* pObj) DECOMP_DONT_INLINE {
     f32* p = (f32*)(pObj + 0x6C);
     pOut->x = p[0];
     pOut->y = p[1];
@@ -84,7 +101,7 @@ extern "C" void fn_80254AAC(u8* pObj) {
  * @param pOut Destination vector
  * @param pMtx Source matrix
  */
-extern "C" void fn_80254AD0(VEC3* pOut, u8* pMtx) {
+extern "C" void fn_80254AD0(VEC3* pOut, u8* pMtx) DECOMP_DONT_INLINE {
     f32* p = (f32*)pMtx;
     pOut->x = p[3];
     pOut->y = p[7];
@@ -239,6 +256,76 @@ extern "C" void fn_8025326C(u8* pObj) {
     }
 }
 
+/**
+ * @brief Draws the shadow of a field
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8025307C(u8* pObj) {
+    if (pObj[0xD] == 0) {
+        return;
+    }
+    if (*(u8*)(*(u8**)(pObj + 8) + 0xA8) != 0) {
+        return;
+    }
+    RPUtlShadowDrawer drawer;
+    drawer.unk30 = 2;
+    f32* pSrc = lbl_804A6460;
+    f32* pDst = drawer.mLocalMtx.a;
+    for (s32 i = 0; i < 12; i++) {
+        pDst[i] = pSrc[i];
+    }
+    VEC3 vec;
+    fn_80254AD0(&vec, *(u8**)(pObj + 8));
+    vec.y = lbl_804C3328;
+    drawer.mLocalMtx.m[0][3] = vec.x;
+    drawer.mLocalMtx.m[1][3] = vec.y;
+    drawer.mLocalMtx.m[2][3] = vec.z;
+    drawer.mColor = lbl_804BDEA4;
+    EGG::DrawGX::BeginDrawShadowVolume(0);
+    EGG::DrawGX::SetVtxState(EGG::DrawGX::VTXTYPE_CYLINDER);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+    GXSetCullMode(GX_CULL_BACK);
+    drawer.drawShadow();
+    GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+    GXSetCullMode(GX_CULL_FRONT);
+    drawer.drawShadow();
+}
+
+/**
+ * @brief Spawns a hit effect for a field
+ *
+ * @param pObj Object
+ * @param arg Effect selection
+ */
+extern "C" void fn_802532F4(u8* pObj, s32 arg) {
+    if (*(void**)(pObj + 0x6C) == NULL) {
+        return;
+    }
+    VEC3 pos;
+    fn_80254AD0(&pos, *(u8**)(pObj + 8));
+    pos.y -= *(f32*)(pObj + 0x14);
+    switch (arg) {
+    case 1:
+    case 2:
+    case 3:
+    case 4: {
+        RPSysEffect effect(lbl_8038C908 + 0x22, 0, 0);
+        effect.create();
+        effect.setPos(*(nw4r::math::VEC3*)&pos);
+        effect.update();
+        break;
+    }
+    case 6:
+    case 7: {
+        RPSysEffect effect(lbl_8038C908 + 0x34, 0, 0);
+        effect.create();
+        effect.setPos(*(nw4r::math::VEC3*)&pos);
+        effect.update();
+        break;
+    }
+    }
+}
 
 /**
  * @brief Handle with a virtual table
@@ -281,6 +368,19 @@ extern "C" void fn_80252E48() {
     *(f32*)(lbl_804A6454 + 8) = lbl_804C3318;
     __register_global_object(lbl_804A6454, (void*)fn_801BEA7C, lbl_804A6448);
 }
+
+/**
+ * @brief Tests two fields for a close-range overlap and resolves it
+ *
+ * @param pObj Object
+ * @param pOther Other object
+ */
+
+/**
+ * @brief Updates the shadow origin and direction of a field
+ *
+ * @param pObj Object
+ */
 
 #pragma dont_inline on
 /**

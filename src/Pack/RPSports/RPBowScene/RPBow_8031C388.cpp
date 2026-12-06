@@ -1,7 +1,104 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
 
+#include <Pack/RPGraphics/RPGrpModel.h>
+
+#include <egg/math.h>
+
+#include <nw4r/g3d.h>
+
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
+
+// Declarations of data in other units
+extern f32 gLaneXOffsets__7Bowling[];
+
+/**
+ * @brief Object operated on by this unit (lane model holder)
+ */
+struct Unk8031ECB4 {
+    // total size: 0x50
+    u8 pad_00[0x4];              // offset 0x0, size 0x4
+    RPGrpModel* pModels[2][4];   // offset 0x4, size 0x20
+    RPGrpModel* pLaneModels[4];  // offset 0x24, size 0x10
+    RPGrpModel* pPairModels[4];  // offset 0x34, size 0x10
+    u32 field_0x44;              // offset 0x44, size 0x4
+    u32 index;                   // offset 0x48, size 0x4
+    f32 field_0x4C;              // offset 0x4C, size 0x4
+};
+
+/**
+ * @brief Positions and submits the models of this object
+ *
+ * @param pObj Object operated on
+ */
+extern "C" void fn_8031ECB4(Unk8031ECB4* pObj) {
+    EGG::Matrix34f mtx;
+    PSMTXIdentity(mtx);
+
+    for (s32 i = 0; i < 4; i++) {
+        if (pObj->field_0x44 & (1 << i)) {
+            nw4r::g3d::ScnObj* pScnObj = pObj->pLaneModels[i]->GetScnObj();
+
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+
+            pObj->pLaneModels[i]->UpdateFrame();
+            pObj->pLaneModels[i]->Calc();
+            pObj->pLaneModels[i]->Entry();
+        }
+    }
+
+    if (pObj->field_0x44 & 1) {
+        for (s32 i = 0; i < 4; i++) {
+            RPGrpModel*& rModel = pObj->pModels[i == pObj->index][i];
+
+            mtx[0][3] = gLaneXOffsets__7Bowling[i];
+
+            nw4r::g3d::ScnObj* pScnObj = rModel->GetScnObj();
+
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+
+            rModel->UpdateFrame();
+            rModel->Calc();
+            rModel->Entry();
+        }
+    }
+
+    if (pObj->field_0x44 & 2) {
+        for (s32 i = 0; i < 2; i++) {
+            mtx[0][3] = i == 0 ? -pObj->field_0x4C : pObj->field_0x4C;
+
+            nw4r::g3d::ScnObj* pScnObj = pObj->pPairModels[i * 2]->GetScnObj();
+
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+
+            pObj->pPairModels[i * 2]->UpdateFrame();
+            pObj->pPairModels[i * 2]->Calc();
+            pObj->pPairModels[i * 2]->Entry();
+
+            EGG::Matrix34f mirror = mtx;
+            mirror._10 *= -1.0f;
+            mirror._11 *= -1.0f;
+            mirror._12 *= -1.0f;
+            mirror._13 *= -1.0f;
+
+            pScnObj = pObj->pPairModels[i * 2 + 1]->GetScnObj();
+
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mirror);
+            }
+
+            pObj->pPairModels[i * 2 + 1]->UpdateFrame();
+            pObj->pPairModels[i * 2 + 1]->Calc();
+            pObj->pPairModels[i * 2 + 1]->Entry();
+        }
+    }
+}
 
 /**
  * @brief Object operated on by this unit

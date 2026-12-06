@@ -337,3 +337,83 @@ extern "C" void fn_802EEA8C(Unk802EE8C4Obj* pObj, u32 id, void* pArg) {
         }
     }
 }
+
+// Declarations of data defined in other units
+extern const f32 lbl_804C51E4;
+extern const f32 lbl_804C51E8;
+extern const f32 lbl_804C51EC;
+extern const f32 lbl_804C51F0;
+extern const f32 lbl_804C51F4;
+extern const f32 lbl_804C51F8;
+extern const f32 lbl_804C51FC;
+extern const f32 lbl_804C5200;
+extern const f32 lbl_804C5204;
+
+/**
+ * @brief Reverb configuration arguments
+ */
+struct Unk802EE324Args {
+    s32 m00;                                      // at 0x0
+    f32 m04;                                      // at 0x4
+    f32 m08;                                      // at 0x8
+    f32 m0C;                                      // at 0xC
+    nw4r::snd::FxReverbHi::ReverbHiParam mParam;   // at 0x10
+};
+
+/**
+ * @brief Configures the reverb of the boxing sound effects
+ *
+ * @param pObj Object
+ * @param arg1 Whether the reverb is already configured
+ */
+extern "C" void fn_802EE324(u8* pObj, s32 arg1) {
+    switch (arg1) {
+    case 0: {
+        u8* pAudio = *(u8**)(pObj + 0x14);
+
+        *(s32*)(pAudio + 0x6C8) = 0x20;
+        *(f32*)(pAudio + 0x788) = lbl_804C51E4;
+        *(f32*)(pAudio + 0x78C) = lbl_804C51E8;
+        *(f32*)(pAudio + 0x790) = lbl_804C51EC;
+        *(s32*)(pAudio + 0x6F0) = 0x20;
+        *(f32*)(pAudio + 0x7C4) = lbl_804C51E4;
+        *(f32*)(pAudio + 0x7C8) = lbl_804C51E8;
+        *(f32*)(pAudio + 0x7CC) = lbl_804C51EC;
+        *(s32*)(pAudio + 0x718) = 0x20;
+        *(f32*)(pAudio + 0x800) = lbl_804C51E4;
+        *(f32*)(pAudio + 0x804) = lbl_804C51E8;
+        *(f32*)(pAudio + 0x808) = lbl_804C51EC;
+        *(s32*)(pAudio + 0x740) = 0x20;
+        *(f32*)(pAudio + 0x83C) = lbl_804C51E4;
+        *(f32*)(pAudio + 0x840) = lbl_804C51E8;
+        *(f32*)(pAudio + 0x844) = lbl_804C51EC;
+
+        Unk802EE324Args args;
+
+        args.m00 = 0x20;
+        args.m04 = lbl_804C51E4;
+        args.m08 = lbl_804C51E8;
+        args.m0C = lbl_804C51EC;
+        args.mParam.preDelayTime = lbl_804C51F0;
+        args.mParam.fusedTime = lbl_804C51F4;
+        args.mParam.coloration = lbl_804C51F8;
+        args.mParam.damping = lbl_804C51FC;
+        args.mParam.crossTalk = lbl_804C5200;
+        args.mParam.outGain = lbl_804C5204;
+
+        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+
+        if (nw4r::snd::detail::AxManager::GetInstance().GetOutputMode() ==
+            nw4r::snd::OUTPUT_MODE_DPL2) {
+            pMgr->setFxReverbHiDpl2(
+                nw4r::snd::AUX_A,
+                (const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*)&args.mParam);
+        } else {
+            pMgr->setFxReverbHi(nw4r::snd::AUX_A, &args.mParam);
+        }
+        break;
+    }
+    default:
+        return;
+    }
+}

@@ -36,6 +36,86 @@ struct Unk80329184 {
  *
  * @param pObj Object to clear
  */
+/**
+ * @brief Builds the rows of a rotation matrix from two vectors
+ *
+ * @param pRow0 First output row
+ * @param pRow1 Second output row
+ * @param pRow2 Third output row
+ * @param pVecB Second input vector
+ * @param pVecA First input vector
+ */
+extern "C" void fn_80327F0C(void* pUnused, nw4r::math::VEC3* pRow0,
+                           nw4r::math::VEC3* pRow1, nw4r::math::VEC3* pRow2,
+                           const nw4r::math::VEC3* pVecB,
+                           const nw4r::math::VEC3* pVecA) {
+    (void)pUnused;
+
+    nw4r::math::VEC3 a = *pVecA;
+    nw4r::math::VEC3 b = *pVecB;
+
+    f32 lenA = sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+
+    if (lenA == 0.0f) {
+        pRow0->x = 1.0f;
+        pRow0->y = 0.0f;
+        pRow0->z = 0.0f;
+        pRow1->x = 0.0f;
+        pRow1->y = 1.0f;
+        pRow1->z = 0.0f;
+        pRow2->x = 0.0f;
+        pRow2->y = 0.0f;
+        pRow2->z = 1.0f;
+        return;
+    }
+
+    f32 invA = 1.0f / lenA;
+    nw4r::math::VEC3 n(a.x * invA, a.y * invA, a.z * invA);
+    nw4r::math::VEC3 c(b.y * n.z - b.z * n.y, b.z * n.x - b.x * n.z,
+                       b.x * n.y - b.y * n.x);
+    nw4r::math::VEC3 s(a.x + b.x, a.y + b.y, a.z + b.z);
+
+    f32 lenS = sqrt(s.x * s.x + s.y * s.y + s.z * s.z);
+    f32 invS = 1.0f / lenS;
+    f32 k = invS * (s.x * b.x + s.y * b.y + s.z * b.z);
+    f32 l = invS * (s.x * n.x + s.y * n.y + s.z * n.z);
+
+    pRow0->x = k * (b.x * b.x + n.x * n.x) + c.x * c.x;
+    pRow0->y = k * (b.x * b.y + n.x * n.y) + c.x * c.y + l * c.z;
+    pRow0->z = k * (b.x * b.z + n.x * n.z) + c.x * c.z - l * c.y;
+    pRow1->x = k * (b.x * b.y + n.x * n.y) + c.x * c.y - l * c.z;
+    pRow1->y = k * (b.y * b.y + n.y * n.y) + c.y * c.y;
+    pRow1->z = k * (b.y * b.z + n.y * n.z) + c.y * c.z + l * c.x;
+    pRow2->x = k * (b.x * b.z + n.x * n.z) + c.x * c.z + l * c.y;
+    pRow2->y = k * (b.y * b.z + n.y * n.z) + c.y * c.z - l * c.x;
+    pRow2->z = k * (b.z * b.z + n.z * n.z) + c.z * c.z;
+}
+
+extern "C" void fn_803281C4(u8* pObj, nw4r::math::VEC3* pA,
+                            nw4r::math::VEC3* pB, s32 r6, s32 r7, f32 f1) {
+    f32 scale = 1.0f / *(f32*)(pObj + 0xF4);
+    f32 radius = *(f32*)(pObj + 0xF0);
+    nw4r::math::VEC3 origin(*(f32*)(pObj + 4), *(f32*)(pObj + 8),
+                           *(f32*)(pObj + 0xC));
+
+    if (f1 > 0.0f) {
+        radius = f1;
+    }
+
+    f32 lenB = sqrt(pB->x * pB->x + pB->y * pB->y + pB->z * pB->z);
+
+    if (lenB <= 0.0001f) {
+        return;
+    }
+
+    (void)scale;
+    (void)radius;
+    (void)origin;
+    (void)pA;
+    (void)r6;
+    (void)r7;
+}
+
 extern "C" void fn_80329184(Unk80329184* pObj) {
     pObj->field_0x04 = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
     pObj->field_0x10 = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
@@ -130,6 +210,57 @@ extern "C" void fn_80328918(RPBowBounds* pBounds,
 }
 
 /**
+ * @brief Orthogonalizes the basis of an object until it converges
+ *
+ * @param pObj Object operated on
+ */
+extern "C" void fn_80328994(Unk80329184* pObj) {
+    f32 len;
+    f32 limit = 2.8f;
+
+    do {
+        PSVECNormalize((Vec*)&pObj->field_0x5C, (Vec*)&pObj->field_0x5C);
+        PSVECNormalize((Vec*)&pObj->field_0x68, (Vec*)&pObj->field_0x68);
+        PSVECNormalize((Vec*)&pObj->field_0x74, (Vec*)&pObj->field_0x74);
+
+        nw4r::math::VEC3 a;
+        a.x = pObj->field_0x68.y * pObj->field_0x74.z - pObj->field_0x68.z * pObj->field_0x74.y;
+        a.y = pObj->field_0x68.z * pObj->field_0x74.x - pObj->field_0x68.x * pObj->field_0x74.z;
+        a.z = pObj->field_0x68.x * pObj->field_0x74.y - pObj->field_0x68.y * pObj->field_0x74.x;
+
+        nw4r::math::VEC3 b;
+        b.x = pObj->field_0x74.y * pObj->field_0x5C.z - pObj->field_0x74.z * pObj->field_0x5C.y;
+        b.y = pObj->field_0x74.z * pObj->field_0x5C.x - pObj->field_0x74.x * pObj->field_0x5C.z;
+        b.z = pObj->field_0x74.x * pObj->field_0x5C.y - pObj->field_0x74.y * pObj->field_0x5C.x;
+
+        nw4r::math::VEC3 c;
+        c.x = pObj->field_0x5C.y * pObj->field_0x68.z - pObj->field_0x5C.z * pObj->field_0x68.y;
+        c.y = pObj->field_0x5C.z * pObj->field_0x68.x - pObj->field_0x5C.x * pObj->field_0x68.z;
+        c.z = pObj->field_0x5C.x * pObj->field_0x68.y - pObj->field_0x5C.y * pObj->field_0x68.x;
+
+        len = sqrt(a.LenSq());
+        f32 invA = 1.0f / len;
+        pObj->field_0x5C.x = (pObj->field_0x5C.x + invA * a.x) * 0.5f;
+        pObj->field_0x5C.y = (pObj->field_0x5C.y + invA * a.y) * 0.5f;
+        pObj->field_0x5C.z = (pObj->field_0x5C.z + invA * a.z) * 0.5f;
+
+        f32 lenB = sqrt(b.LenSq());
+        f32 invB = 1.0f / lenB;
+        pObj->field_0x68.x = (pObj->field_0x68.x + invB * b.x) * 0.5f;
+        pObj->field_0x68.y = (pObj->field_0x68.y + invB * b.y) * 0.5f;
+        pObj->field_0x68.z = (pObj->field_0x68.z + invB * b.z) * 0.5f;
+        len += lenB;
+
+        f32 lenC = sqrt(c.LenSq());
+        f32 invC = 1.0f / lenC;
+        pObj->field_0x74.x = (pObj->field_0x74.x + invC * c.x) * 0.5f;
+        pObj->field_0x74.y = (pObj->field_0x74.y + invC * c.y) * 0.5f;
+        pObj->field_0x74.z = (pObj->field_0x74.z + invC * c.z) * 0.5f;
+        len += lenC;
+    } while (len < limit);
+}
+
+/**
  * @brief The part of a bowling physics body cleared by fn_80329088
  */
 struct Unk80329088Motion {
@@ -192,4 +323,100 @@ extern "C" void fn_80329088(Unk80329088* pBody, f32 interactionRadius, f32 angul
     pMotion->basisZ = nw4r::math::VEC3(0.0f, 0.0f, 1.0f);
 
     pBody->flags = 0;
+}
+
+/**
+ * @brief Projects the basis of a physics body onto a rotation matrix and
+ * clamps the result
+ *
+ * @param pObj Object operated on
+ * @param pVecB Second input vector
+ * @param pVecA First input vector
+ */
+extern "C" void fn_803284C4(Unk80329184* pObj, nw4r::math::VEC3* pVecB,
+                            nw4r::math::VEC3* pVecA) {
+    nw4r::math::VEC3* p0 = &pObj->field_0x5C;
+    nw4r::math::VEC3* p1 = &pObj->field_0x68;
+    nw4r::math::VEC3* p2 = &pObj->field_0x74;
+
+    nw4r::math::VEC3 row0(1.0f, 0.0f, 0.0f);
+    nw4r::math::VEC3 row1(0.0f, 1.0f, 0.0f);
+    nw4r::math::VEC3 row2(0.0f, 0.0f, 1.0f);
+    fn_80327F0C(pObj, &row0, &row1, &row2, pVecB, pVecA);
+
+    nw4r::math::VEC3 delta;
+    f32 inv;
+    f32 value;
+
+    delta.x = row0.x * p0->x + row1.x * p0->y +
+              row2.x * p0->z - p0->x;
+    delta.y = row0.y * p0->x + row1.y * p0->y +
+              row2.y * p0->z - p0->y;
+    delta.z = row0.z * p0->x + row1.z * p0->y +
+              row2.z * p0->z - p0->z;
+    inv = 1.0f / (delta.x * p0->x + delta.y * p0->y +
+                  delta.z * p0->z + 1.0f);
+    value = (delta.x * p1->x + delta.y * p1->y +
+             delta.z * p1->z) * inv;
+    if (value < pObj->field_0xA4.x) {
+        pObj->field_0xA4.x = value;
+    } else if (value > pObj->field_0xB0.x) {
+        pObj->field_0xB0.x = value;
+    }
+
+    delta.x = row0.x * p1->x + row1.x * p1->y +
+              row2.x * p1->z - p1->x;
+    delta.y = row0.y * p1->x + row1.y * p1->y +
+              row2.y * p1->z - p1->y;
+    delta.z = row0.z * p1->x + row1.z * p1->y +
+              row2.z * p1->z - p1->z;
+    inv = 1.0f / (delta.x * p1->x + delta.y * p1->y +
+                  delta.z * p1->z + 1.0f);
+    value = (delta.x * p2->x + delta.y * p2->y +
+             delta.z * p2->z) * inv;
+    if (value < pObj->field_0xA4.y) {
+        pObj->field_0xA4.y = value;
+    } else if (value > pObj->field_0xB0.y) {
+        pObj->field_0xB0.y = value;
+    }
+
+    value = (delta.x * p0->x + delta.y * p0->y +
+             delta.z * p0->z) * inv;
+    if (value < pObj->field_0xBC.x) {
+        pObj->field_0xBC.x = value;
+    } else if (value > pObj->field_0xC8.x) {
+        pObj->field_0xC8.x = value;
+    }
+
+    value = (delta.x * p1->x + delta.y * p1->y +
+             delta.z * p1->z) * inv;
+    if (value < pObj->field_0xBC.y) {
+        pObj->field_0xBC.y = value;
+    } else if (value > pObj->field_0xC8.y) {
+        pObj->field_0xC8.y = value;
+    }
+
+    delta.x = row0.x * p2->x + row1.x * p2->y +
+              row2.x * p2->z - p2->x;
+    delta.y = row0.y * p2->x + row1.y * p2->y +
+              row2.y * p2->z - p2->y;
+    delta.z = row0.z * p2->x + row1.z * p2->y +
+              row2.z * p2->z - p2->z;
+    inv = 1.0f / (delta.x * p2->x + delta.y * p2->y +
+                  delta.z * p2->z + 1.0f);
+    value = (delta.x * p0->x + delta.y * p0->y +
+             delta.z * p0->z) * inv;
+    if (value < pObj->field_0xD4.x) {
+        pObj->field_0xD4.x = value;
+    } else if (value > pObj->field_0xE0.x) {
+        pObj->field_0xE0.x = value;
+    }
+
+    value = (delta.x * p1->x + delta.y * p1->y +
+             delta.z * p1->z) * inv;
+    if (value < pObj->field_0xD4.y) {
+        pObj->field_0xD4.y = value;
+    } else if (value > pObj->field_0xE0.y) {
+        pObj->field_0xE0.y = value;
+    }
 }

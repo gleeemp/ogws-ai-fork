@@ -1123,3 +1123,42 @@ extern "C" void fn_802CE3A8(Unk802CE3A8* pObj) {
     }
     }
 }
+
+/**
+ * @brief Initializes the effect object and its renderer colors
+ */
+extern "C" void fn_802CF718(void* pObj) {
+    u8* p = (u8*)pObj;
+    u8* pTarget = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x84);
+    pTarget = *(u8**)(pTarget + 0x18);
+
+    GXColor black = {0, 0, 0, 0};
+    *(GXColor*)pTarget = EGG::DrawGX::WHITE;
+    *(GXColor*)(pTarget + 8) = black;
+
+    fn_802CC428((Unk802CC428*)pObj);
+
+    u32 none = 0;
+    f32 zero = lbl_804C4D78;
+
+    *(u8*)(p + 0x7) = 0xFF;
+    *(u8*)(p + 0x6) = 0xFF;
+    *(f32*)(p + 0xC) = zero;
+    *(f32*)(p + 0x8) = zero;
+    *(u32*)(p + 0x10) = none;
+    *(u8*)(p + 0x5) = none;
+    *(u8*)(p + 0x4) = none;
+    *(u8*)(p + 0x1B) = 0xFF;
+    *(u8*)(p + 0x1A) = 0xFF;
+    *(f32*)(p + 0x20) = zero;
+    *(f32*)(p + 0x1C) = zero;
+    *(u32*)(p + 0x24) = none;
+    *(u8*)(p + 0x19) = none;
+    *(u8*)(p + 0x18) = none;
+    *(u32*)(p + 0xE8) = none;
+
+    lbl_804BF990->v28();
+
+    lbl_804BF958->unkA4->unk70 = 2;
+}
+
