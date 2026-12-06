@@ -127,19 +127,19 @@ extern "C" void fn_802479FC(Unk8024792C* pObj, u32 type) {
         pMgr = RPSndAudioMgr::instance();
         group = 0x5295;
         idx = 1;
-        pMgr->startSystemSe(0x61);
+        pMgr->startSystemSe((unsigned int)0x61);
         break;
     case 2:
         pMgr = RPSndAudioMgr::instance();
         group = 0x5295;
         idx = 2;
-        pMgr->startSystemSe(0x60);
+        pMgr->startSystemSe((unsigned int)0x60);
         break;
     case 3:
         pMgr = RPSndAudioMgr::instance();
         group = 0x5295;
         idx = 3;
-        pMgr->startSystemSe(0x62);
+        pMgr->startSystemSe((unsigned int)0x62);
         break;
     }
 

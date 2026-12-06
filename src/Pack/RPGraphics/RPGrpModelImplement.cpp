@@ -2,6 +2,9 @@
 
 #include <nw4r/g3d.h>
 
+// TODO(fork): 99.93% layout: `size` wants the lowest stack slot (r1+8), below the two
+// by-value ResMdl copy temps; declaration order, const-ness, a branch-scoped `size` and a
+// ternary all move it up instead.
 RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, u8 viewNo, u32 typeOption,
                              u32 bufferOption)
     : RPGrpModel(viewNo) {
@@ -24,6 +27,7 @@ RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, u8 viewNo, u32 typeOption,
     mpModelEx = new EGG::ModelEx(pScnObj);
 }
 
+// TODO(fork): 99.94% layout: same stack-slot order as the (handle, viewNo, ...) ctor above.
 RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, int idx, u8 viewNo,
                              u32 typeOption, u32 bufferOption)
     : RPGrpModel(viewNo) {
@@ -48,6 +52,7 @@ RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, int idx, u8 viewNo,
     mpModelEx = new EGG::ModelEx(pScnObj);
 }
 
+// TODO(fork): 99.94% layout: same stack-slot order as the (handle, viewNo, ...) ctor above.
 RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, const char* pName, u8 viewNo,
                              u32 typeOption, u32 bufferOption)
     : RPGrpModel(viewNo) {

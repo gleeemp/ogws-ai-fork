@@ -96,7 +96,7 @@ public:
         SetBinaryInner(*pBinary);
     }
 
-    void GetBinary(void* bin) const {
+    void GetBinary(void* bin) const DECOMP_DONT_INLINE {
 #line 105
         EGG_ASSERT(bin);
         Bin* pBinary = (Bin*)bin;
@@ -104,7 +104,7 @@ public:
         pBinary->version = GetVersion();
         pBinary->size = GetBinarySize();
 
-        for (int i = 0; i < sizeof(pBinary->magic); i++) {
+        for (int i = 0; i < 4; i++) {
             pBinary->magic[i] = GetBinaryType()[i];
         }
 

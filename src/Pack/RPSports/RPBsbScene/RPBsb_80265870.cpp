@@ -458,7 +458,12 @@ extern "C" void fn_802671D0(Unk802671D0* pObj) {
     }
     if (fn_80265DD8(pObj, pObj->m174) != 0) {
         pObj->m188 |= 4;
-        bool flag = pObj->p180->m04 == 2 ? pObj->m172 != 0 : false;
+        bool flag;
+        if (pObj->p180->m04 == 2 && pObj->m172 != 0) {
+            flag = true;
+        } else {
+            flag = false;
+        }
         if (flag) {
             pObj->m188 |= 0x20;
         }

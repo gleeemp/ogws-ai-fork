@@ -1,22 +1,16 @@
 #include <Pack/types_pack.h>
+#include <nw4r/math/math_types.h>
 
 // Extern Functions
 extern "C" void draw__11RPSysLayoutFv(void* pLayout);
 extern "C" void reset__11RPSysLayoutFv(void* pLayout);
+extern "C" void calc__11RPSysLayoutFv(void* pLayout);
 extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pLayout);
 extern "C" void RemoveChild__Q34nw4r3lyt4PaneFPQ34nw4r3lyt4Pane(void* pPane, void* pChild);
 extern "C" void fn_801C4074(void* pObj, void* pArg);
 
 // Extern Data
 extern u8 lbl_803C1D48[];
-
-/**
- * @brief Two-dimensional vector
- */
-struct Vec2 {
-    f32 x;
-    f32 y;
-};
 
 /**
  * @brief Animation object, as seen by this unit
@@ -30,6 +24,27 @@ struct UnkAnmObj {
     u8 pad_0A[0x6];  // at 0xA
     f32 unk10;       // at 0x10
     f32 unk14;       // at 0x14
+};
+
+/**
+ * @brief Layout pane, as seen by this unit
+ */
+struct UnkPane {
+    u8 pad_00[0xB7]; // at 0x0
+    u8 unkB7;        // at 0xB7
+};
+
+/**
+ * @brief Button object with a transform, as seen by this unit
+ */
+struct UnkButtonTransform {
+    u8 pad_00[0x4C];         // at 0x0
+    f32 unk4C;               // at 0x4C
+    f32 unk50;               // at 0x50
+    u8 pad_54[0x30];         // at 0x54
+    nw4r::math::MTX34 unk84; // at 0x84
+    u8 pad_B4[0x2];          // at 0xB4
+    u8 unkB6;                // at 0xB6
 };
 
 /**
@@ -283,6 +298,7 @@ extern "C" void bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Pa
 
 // Extern Data (button reset)
 extern u8 lbl_80383ED0[];
+extern f32 lbl_804C1D00;
 extern f32 lbl_804C1D10;
 extern f32 lbl_804C1D14;
 
@@ -309,6 +325,61 @@ extern "C" void fn_801D11B0(UnkButtonA* pButton) {
     pButton->unk28 = 0;
 }
 
+/**
+ * @brief Advances the state machine of the button
+ *
+ * @param pButton Button object
+ */
+extern "C" void fn_801CFEA8(UnkButtonA* pButton) {
+    switch ((s32)pButton->unk1C) {
+    case 0:
+        pButton->unk20 = 0;
+        break;
+
+    case 1:
+        if (*(u8*)((u8*)pButton->unk04 + 0x5) & 1) {
+            unbindAllAnmObj__11RPSysLayoutFv(pButton->unk00);
+            bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+                (void*)pButton->unk0C, pButton->unk18, 1);
+
+            UnkAnmObj* pAnm = (UnkAnmObj*)pButton->unk0C;
+
+            pAnm->unk14 = (f32)pAnm->unk08;
+            pAnm->unk05 = 0;
+            pAnm->unk06 = 1;
+
+            pButton->unk1C = (void*)2;
+        }
+
+        calc__11RPSysLayoutFv(pButton->unk00);
+        pButton->unk20 = 1;
+        break;
+
+    case 2:
+        calc__11RPSysLayoutFv(pButton->unk00);
+        pButton->unk20 = 1;
+        break;
+
+    case 3:
+        calc__11RPSysLayoutFv(pButton->unk00);
+        pButton->unk20 = 0;
+
+        if (*(u8*)((u8*)pButton->unk08 + 0x5) & 1) {
+            pButton->unk1C = NULL;
+
+            if (pButton->unk14 != NULL) {
+                RemoveChild__Q34nw4r3lyt4PaneFPQ34nw4r3lyt4Pane(
+                    pButton->unk14, (void*)pButton->unk10);
+            }
+        }
+        break;
+    }
+
+    UnkPane* pPane = (UnkPane*)pButton->unk10;
+
+    pPane->unkB7 = (pPane->unkB7 & 0xFE) | pButton->unk21;
+}
+
 // Extern Data (screen scaling)
 extern "C" u16 sTVModeWidths__Q23EGG6Screen;
 extern "C" u16 sTVModeHeights__Q23EGG6Screen;
@@ -320,6 +391,43 @@ extern "C" u32 sTVMode__Q23EGG6Screen;
 extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc) {
     pDst->x = pSrc->x / (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
     pDst->y = pSrc->y / (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+}
+
+/**
+ * @brief Computes a transformed position from the button's transform block
+ *
+ * @param pButton Button object
+ */
+extern "C" Vec2 fn_801D01F0(UnkButtonTransform* pButton) {
+    nw4r::math::MTX34 mtx = pButton->unk84;
+    u8 rem = pButton->unkB6 % 3;
+    u8 div = pButton->unkB6 / 3;
+    f32 scaleX = pButton->unk4C;
+    f32 scaleY = pButton->unk50;
+    f32 x;
+    f32 y;
+
+    if (rem == 0) {
+        x = mtx._03 - scaleX * lbl_804C1D00 * mtx._00;
+    } else if (rem == 1) {
+        x = mtx._03;
+    } else {
+        x = mtx._03 + scaleX * lbl_804C1D00 * mtx._00;
+    }
+
+    if (div == 0) {
+        y = mtx._13 - scaleY * lbl_804C1D00 * mtx._11;
+    } else if (div == 1) {
+        y = mtx._13;
+    } else {
+        y = mtx._13 + scaleY * lbl_804C1D00 * mtx._11;
+    }
+
+    Vec2 result;
+
+    result.x = x;
+    result.y = y;
+    return result;
 }
 
 // Extern Functions (message setup)

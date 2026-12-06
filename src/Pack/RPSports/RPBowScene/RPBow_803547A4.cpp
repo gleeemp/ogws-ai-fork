@@ -85,7 +85,7 @@ struct UnkB118Blk1 {
 struct UnkB118 {
     // total size: 0x118
     UnkB118Blk0 blk0;   // offset 0x0, size 0x98
-    u32 field_0x98;     // offset 0x98, size 0x4
+    f32 field_0x98;     // offset 0x98, size 0x4
     UnkB118Blk1 blk1;   // offset 0x9C, size 0x4C
     u32 field_0xE8;     // offset 0xE8, size 0x4
     u32 field_0xEC;     // offset 0xEC, size 0x4
@@ -108,6 +108,8 @@ struct UnkSource118 {
     UnkB118Blk1 blk1;           // offset 0x10, size 0x4C
     u8 pad_0x5C[0x60 - 0x5C];   // offset 0x5C, size 0x4
     UnkB118Blk0 blk0;           // offset 0x60, size 0x98
+    f32 field_0xF8;             // offset 0xF8, size 0x4
+    u8 pad_0xFC[0x118 - 0xFC];  // offset 0xFC, size 0x1C
 };
 
 /**
@@ -237,7 +239,8 @@ extern "C" void fn_803548A8(Unk803547A4* pObj, const nw4r::math::VEC3* pPos1,
  * @param pObj Object
  * @param pSrc Entry to append
  */
-extern "C" void fn_80354914(Unk803547A4* pObj, const UnkSource118* pSrc) {
+// TODO(fork): 98.51% scheduling: the two trailing zero stores keep `li r0, 0` where retail materialises it
+extern "C" void fn_80354914(Unk803547A4* pObj, UnkSource118* pSrc) {
     if (pObj->pArrayB == NULL) {
         return;
     }
@@ -286,6 +289,7 @@ extern "C" void fn_80354914(Unk803547A4* pObj, const UnkSource118* pSrc) {
     pEntry->blk0.field_0x8C = pSrc->blk0.field_0x8C;
     pEntry->blk0.field_0x90 = pSrc->blk0.field_0x90;
     pEntry->blk0.field_0x94 = pSrc->blk0.field_0x94;
+    pEntry->field_0x98 = pSrc->field_0xF8;
     pEntry->blk1.field_0x00 = pSrc->blk1.field_0x00;
     pEntry->blk1.field_0x04 = pSrc->blk1.field_0x04;
     pEntry->blk1.field_0x08 = pSrc->blk1.field_0x08;

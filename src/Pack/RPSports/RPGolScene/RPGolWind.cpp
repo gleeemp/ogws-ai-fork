@@ -686,3 +686,54 @@ extern "C" void fn_802BAD34(u8* pThis) {
         }
     }
 }
+
+extern "C" void fn_8029F0A0(void* pArg, s32 arg1, s32 arg2);
+extern "C" void fn_802977C8(void* pArg);
+extern "C" u8* lbl_804BF890;
+
+extern "C" void fn_802B9BBC(u8* pThis) {
+    fn_802AB30C(pThis);
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        fn_802AB144(pThis);
+    }
+
+    if (fn_802AB230(pThis, 1, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        fn_8029F0A0(*(u8**)(lbl_804BF8D0 + 0x334), 0, 0);
+        ((void (*)(u8*, s32, s32))fn_802BABE8)((u8*)lbl_804BF948, 2, 0);
+
+        u8* pObj = *(u8**)(lbl_804BF890 + 0x6B4);
+        if (*(u8*)(pObj + 0x5C) != 0) {
+            fn_802977C8(pObj);
+        }
+
+        fn_8028E2EC(lbl_804BF850, 0);
+
+        u8* pSnd = (u8*)spInstance__13RPSndAudioMgr;
+        u8* pHandle = *(u8**)(pSnd + 0x924);
+
+        if (pHandle == NULL ||
+            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6E) {
+            if (*(u8*)(pSnd + 0x970) == 0) {
+                u8* pCurrent = *(u8**)((u8*)spInstance__13RPSndAudioMgr + 0x924);
+                if (pCurrent != NULL) {
+                    ((RPSndAudioMgrVt*)pCurrent)->V04(0);
+                }
+
+                *(u32*)(pSnd + 0x940) = OSGetTick();
+                *(u32*)(pSnd + 0x944) = 0;
+                ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x924, 0x6E);
+            }
+        }
+    }
+
+    if (fn_802AB198(pThis, fn_802AB138(pThis) == 0, 0) != 0) {
+        return;
+    }
+
+    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x14) + 0x54);
+}

@@ -1,5 +1,7 @@
 #include <Pack/types_pack.h>
 
+#include <string.h>
+
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 extern "C" {
@@ -7,11 +9,40 @@ extern "C" {
 void fn_80292678(void* pArg1, void* pArg2);
 void fn_8029BD90(void* pThis, void* pParam);
 void fn_8029C0A0(void* pObj);
+void fn_80290B4C(void* pArg, f32* pVec);
+void fn_80290D50(void* pArg);
+void* fn_8029D978();
 void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 
 // Extern Data
 void* lbl_804BF868;
 u32 lbl_803C8938[];
+
+extern const f32 lbl_804C4C40;
+extern const f32 lbl_804C4C44;
+extern const f32 lbl_804C4C48;
+extern const f32 lbl_804C4C4C;
+extern const f32 lbl_804C4C50;
+extern const f32 lbl_804C4C54;
+extern const f32 lbl_804C4C58;
+extern const f32 lbl_804C4C5C;
+extern const f32 lbl_804C4C60;
+extern const f32 lbl_804C4C64;
+extern const f32 lbl_804C4C68;
+extern const f32 lbl_804C4C6C;
+extern const f32 lbl_804C4C70;
+extern const f32 lbl_804C4C74;
+extern const f32 lbl_804C4C78;
+extern const f32 lbl_804C4C7C;
+extern const f32 lbl_804C4C80;
+extern const f32 lbl_804C4C84;
+extern const f32 lbl_804C4C88;
+extern const f32 lbl_804C4C8C;
+extern const f32 lbl_804C4C90;
+extern const f32 lbl_804C4C94;
+extern const f32 lbl_804C4C98;
+extern const f32 lbl_804C4C9C;
+extern const f32 lbl_804C4CA0;
 }
 
 /**
@@ -32,7 +63,15 @@ struct Unk802C73Ctx {
     f32 field_0x54;  // at 0x54
     f32 field_0x58;  // at 0x58
     f32 field_0x5C;  // at 0x5C
-    u8 pad_0x60[0xAC];
+    u8 pad_0x60[0x6C];          // at 0x60
+    f32 field_0xCC;  // at 0xCC
+    f32 field_0xD0;  // at 0xD0
+    f32 field_0xD4;  // at 0xD4
+    f32 field_0xD8;  // at 0xD8
+    f32 field_0xDC;  // at 0xDC
+    f32 field_0xE0;  // at 0xE0
+    f32 field_0xE4;  // at 0xE4
+    u8 pad_0xE8[0x24];          // at 0xE8
     s32 field_0x10C;  // at 0x10C
 };
 
@@ -115,6 +154,65 @@ extern "C" void fn_802C739C(Unk802C7384* pObj) {
     SetVec3(&pObj->field_0x2C, pCtx->field_0x3C, pCtx->field_0x4C, pCtx->field_0x5C);
 
     fn_80292678(lbl_804BF868, pObj);
+}
+
+/**
+ * @brief Sets the pattern of the object from the name of the current layout
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802C740C(Unk802C7384* pObj) {
+    Unk802C73Ctx* pCtx = pObj->pCtx;
+    const char* pName = (const char*)fn_8029D978();
+
+    fn_80290D50(lbl_804BF868);
+
+    if (strcmp(pName, "fc8") == 0) {
+        pCtx->field_0xCC = lbl_804C4C40;
+        pCtx->field_0xD0 = lbl_804C4C44;
+        pCtx->field_0xD4 = lbl_804C4C48;
+        pCtx->field_0xD8 = lbl_804C4C4C;
+        pCtx->field_0xDC = lbl_804C4C50;
+        pCtx->field_0xE0 = lbl_804C4C54;
+        pCtx->field_0xE4 = lbl_804C4C58;
+
+        f32 v[3];
+        v[0] = lbl_804C4C5C;
+        v[1] = lbl_804C4C60;
+        v[2] = lbl_804C4C64;
+
+        fn_80290B4C(lbl_804BF868, v);
+    } else if (strcmp(pName, "fc16") == 0) {
+        pCtx->field_0xCC = lbl_804C4C68;
+        pCtx->field_0xD0 = lbl_804C4C6C;
+        pCtx->field_0xD4 = lbl_804C4C70;
+        pCtx->field_0xD8 = lbl_804C4C4C;
+        pCtx->field_0xDC = lbl_804C4C74;
+        pCtx->field_0xE0 = lbl_804C4C54;
+        pCtx->field_0xE4 = lbl_804C4C58;
+
+        f32 v[3];
+        v[0] = lbl_804C4C78;
+        v[1] = lbl_804C4C7C;
+        v[2] = lbl_804C4C80;
+
+        fn_80290B4C(lbl_804BF868, v);
+    } else if (strcmp(pName, "fc13") == 0) {
+        pCtx->field_0xCC = lbl_804C4C84;
+        pCtx->field_0xD0 = lbl_804C4C88;
+        pCtx->field_0xD4 = lbl_804C4C8C;
+        pCtx->field_0xD8 = lbl_804C4C90;
+        pCtx->field_0xDC = lbl_804C4C94;
+        pCtx->field_0xE0 = lbl_804C4C54;
+        pCtx->field_0xE4 = lbl_804C4C58;
+
+        f32 v[3];
+        v[0] = lbl_804C4C98;
+        v[1] = lbl_804C4C9C;
+        v[2] = lbl_804C4CA0;
+
+        fn_80290B4C(lbl_804BF868, v);
+    }
 }
 
 /**

@@ -2,6 +2,8 @@
 #include <Pack/RPKernel/RPSysLytAnmObj.h>
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
+#include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPKernel/RPSysStringUtility.h>
 
 // Forward declarations
 struct Unk802BFC08;
@@ -14,17 +16,27 @@ extern const char lbl_8038F4A0[];    // Resource names
  */
 struct Unk802BFA10 {
     // total size: 0x34
-    u8 pad_00[0xC];                 // at 0x0
+    u8 pad_00[0x4];                 // at 0x0
+    u8 field_0x04;                  // at 0x4
+    u8 pad_05[0x7];                 // at 0x5
     RPSysLayout* pLayout;           // at 0xC
-    u32 field_0x10;                 // at 0x10
+    s32 field_0x10;                 // at 0x10
     RPSysLytAnmObj* pAnm;           // at 0x14
-    u32 field_0x18;                 // at 0x18
+    RPSysMessage* pMessage;         // at 0x18
     RPSysLytTextBox* pTxtGiveUp00;  // at 0x1C
     RPSysLytTextBox* pTxtGiveUp01;  // at 0x20
     RPSysLytTextBox* pTxtGiveUp02;  // at 0x24
     RPSysLytTextBox* pTxtScore00;   // at 0x28
     RPSysLytTextBox* pTxtScore01;   // at 0x2C
     RPSysLytTextBox* pTxtScore02;   // at 0x30
+};
+
+/**
+ * @brief Object passed to this unit's functions
+ */
+struct Unk802BFC08 {
+    u8 pad_00[0x74];  // at 0x0
+    s32 field_0x74;   // at 0x74
 };
 
 /**
@@ -42,7 +54,47 @@ extern "C" void fn_802BFA20(Unk802BFA10* pObj) {
  * @param pObj Object
  */
 extern "C" u32 fn_802BFA10(Unk802BFA10* pObj) {
-    return pObj->field_0x10 == NULL;
+    return pObj->field_0x10 == 0;
+}
+
+/**
+ * @brief Updates the object's layout and text boxes
+ *
+ * @param pObj Object
+ * @param pOther Object holding the value to display
+ */
+extern "C" void fn_802BFA28(Unk802BFA10* pObj, Unk802BFC08* pOther) {
+    if ((pObj->field_0x10 == 0 || pObj->field_0x10 == 3) &&
+        pObj->field_0x04 != 0) {
+        pObj->pLayout->unbindAllAnmObj();
+        pObj->pLayout->bindAnmObj(pObj->pAnm);
+        pObj->pAnm->restart();
+        pObj->field_0x10 = 1;
+    }
+
+    if ((pObj->field_0x10 == 1 || pObj->field_0x10 == 2) &&
+        pObj->field_0x04 == 0) {
+        pObj->field_0x10 = 0;
+    }
+
+    if (pObj->field_0x10 == 1 && pObj->pAnm->isFinished()) {
+        pObj->field_0x10 = 0;
+        pObj->pLayout->unbindAllAnmObj();
+    }
+
+    wchar_t buf[0x20];
+    RPSysStringUtility::GetStringHalfSizeNumber(pOther->field_0x74, buf, 0x20,
+                                                true);
+
+    pObj->pTxtGiveUp00->setMessage(pObj->pMessage, 0x5A78, 0, 0);
+    pObj->pTxtGiveUp01->setMessage(pObj->pMessage, 0x5A78, 0, 0);
+    pObj->pTxtGiveUp02->setMessage(pObj->pMessage, 0x5A78, 0, 0);
+
+    pObj->pTxtScore00->setText(buf, 0);
+    pObj->pTxtScore01->setText(buf, 0);
+    pObj->pTxtScore02->setText(buf, 0);
+
+    pObj->pLayout->calc();
 }
 
 /**
@@ -53,7 +105,7 @@ extern "C" u32 fn_802BFA10(Unk802BFA10* pObj) {
 extern "C" void fn_802BFBC8(Unk802BFA10* pObj) {
     pObj->pLayout->reset();
     pObj->pLayout->unbindAllAnmObj();
-    pObj->field_0x10 = NULL;
+    pObj->field_0x10 = 0;
 }
 
 /**
@@ -61,11 +113,12 @@ extern "C" void fn_802BFBC8(Unk802BFA10* pObj) {
  *
  * @param pObj Object
  * @param pAccessor Layout resource accessor
- * @param unk Unknown value
+ * @param pMessage Message object
  */
 extern "C" void fn_802BFC08(Unk802BFA10* pObj,
-                            RPSysLytResAccessor* pAccessor, u32 unk) {
-    pObj->field_0x18 = unk;
+                            RPSysLytResAccessor* pAccessor,
+                            RPSysMessage* pMessage) {
+    pObj->pMessage = pMessage;
 
     pObj->pLayout = RPSysLayout::create(NULL, pAccessor, lbl_8038F4A0 + 0xCA);
     pObj->pAnm = pObj->pLayout->createAnmObj(NULL, pAccessor,
@@ -78,5 +131,5 @@ extern "C" void fn_802BFC08(Unk802BFA10* pObj,
     pObj->pTxtScore01 = pObj->pLayout->findTextBox(lbl_8038F4A0 + 0x129);
     pObj->pTxtScore02 = pObj->pLayout->findTextBox(lbl_8038F4A0 + 0x134);
 
-    pObj->field_0x10 = NULL;
+    pObj->field_0x10 = 0;
 }

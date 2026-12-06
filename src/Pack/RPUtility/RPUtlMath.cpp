@@ -272,6 +272,13 @@ extern "C" void fn_801BF308(nw4r::math::VEC3* pOut,
  * @param pIn Input vector
  * @param scale Scale factor
  */
+/**
+ * @brief Scales a vector
+ *
+ * @param pOut Output vector
+ * @param pIn Input vector
+ * @param scale Scale factor
+ */
 extern "C" void fn_801BF32C(nw4r::math::VEC3* pOut,
                            const nw4r::math::VEC3* pIn, f32 scale) {
     f32 z = pIn->z * scale;
@@ -309,8 +316,8 @@ extern "C" int fn_801BF1F0(nw4r::math::VEC3* pOut,
     nw4r::math::VEC3 toPlane;
     fn_801BF1CC(&toPlane, pA, pB);
 
-    f32 t = nw4r::math::VEC3Dot(&toPlane, pNormal) / denom;
-    if (t < 0.0f || t > 1.0f) {
+    f32 t = nw4r::math::VEC3Dot(pNormal, &toPlane) / denom;
+    if (t < 0.0f || 1.0f < t) {
         return 0;
     }
 
@@ -334,11 +341,10 @@ extern "C" int fn_801BF1F0(nw4r::math::VEC3* pOut,
  * @param pB Vector to project onto
  * @param pOut Output vector
  */
-extern "C" void fn_801BF354(const nw4r::math::VEC3* pA,
-                           const nw4r::math::VEC3* pB,
-                           nw4r::math::VEC3* pOut) {
-    f32 t = (pA->x * pB->x + pA->y * pB->y + pA->z * pB->z) /
-            (pB->x * pB->x + pB->y * pB->y + pB->z * pB->z);
+extern "C" f32 fn_801BF354(const nw4r::math::VEC3* pA,
+                          const nw4r::math::VEC3* pB,
+                          nw4r::math::VEC3* pOut) {
+    f32 t = nw4r::math::VEC3Dot(pA, pB) / nw4r::math::VEC3LenSq(pB);
 
     nw4r::math::VEC3 tmp;
     fn_801BF32C(&tmp, pB, t);
@@ -346,6 +352,8 @@ extern "C" void fn_801BF354(const nw4r::math::VEC3* pA,
     pOut->x = tmp.x;
     pOut->y = tmp.y;
     pOut->z = tmp.z;
+
+    return t;
 }
 
 /**
@@ -358,8 +366,7 @@ extern "C" void fn_801BF354(const nw4r::math::VEC3* pA,
 extern "C" void fn_801BF3E8(nw4r::math::VEC3* pOut,
                            const nw4r::math::VEC3* pA,
                            const nw4r::math::VEC3* pB) {
-    f32 t = (pA->x * pB->x + pA->y * pB->y + pA->z * pB->z) /
-            (pB->x * pB->x + pB->y * pB->y + pB->z * pB->z);
+    f32 t = nw4r::math::VEC3Dot(pA, pB) / nw4r::math::VEC3LenSq(pB);
 
     fn_801BF32C(pOut, pB, t);
 }

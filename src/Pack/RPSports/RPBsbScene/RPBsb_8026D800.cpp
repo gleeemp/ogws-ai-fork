@@ -768,7 +768,7 @@ struct Unk8026EA24Vt : public Unk8026EA24VtBase {
     virtual void v14();
     virtual void v15();
     virtual void v16();
-    virtual u32 v17(s32 arg, void* pArg);
+    virtual s32 v17(s32 arg, void* pArg);
 };
 
 struct Unk8026EA24 {
@@ -790,7 +790,7 @@ extern "C" void fn_8026EA24(Unk8026EA24* pObj, void* pArg, f32 arg2, f32 f) {
     (void)arg2;
     ((Unk8026EA24Vt*)pObj->unk8)->v12(0, pArg);
     pObj->unk10 = f;
-    u32 r = ((Unk8026EA24Vt*)pObj->unk8)->v17(0, pArg);
+    s32 r = ((Unk8026EA24Vt*)pObj->unk8)->v17(0, pArg);
     pObj->unk14 = (f32)r;
 }
 

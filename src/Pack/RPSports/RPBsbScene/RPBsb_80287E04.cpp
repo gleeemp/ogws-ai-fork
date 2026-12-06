@@ -68,7 +68,7 @@ extern f32 lbl_804BE734;
 extern f32 lbl_804BE798;
 extern f32 lbl_804C3DA4;
 extern f32 lbl_804C3DA8;
-extern f32 lbl_804C3DAC;
+extern const f32 lbl_804C3DAC;
 extern f32 lbl_804C3DBC;
 extern f32 lbl_804C3DCC;
 extern f32 lbl_804C3DF8;
@@ -759,26 +759,28 @@ extern "C" void fn_80289B44(u8* pObj, s32 arg, void* pArg, s32 group) {
     u8* pSlot = NULL;
 
     *(u8*)(pObj + 0x10) = 1;
+    u8* p = pObj;
     for (int i = 0; i < 9; i++) {
-        pSlot = *(u8**)(pObj + 0x14 + i * 4);
+        pSlot = *(u8**)(p + 0x14);
         if (arg == *(s32*)(pSlot + 0x10C)) {
             break;
         }
+        p += 4;
     }
     fn_802630E8(pSlot, pArg);
 
     if (group != 0) {
         for (s32 id = 1; id <= 3; id++) {
+            u8* pEntry = pObj;
             bool found = false;
-            u8* p = pObj;
             for (int i = 0; i < 9; i++) {
-                u8* pInner = *(u8**)(p + 0x14);
+                u8* pInner = *(u8**)(pEntry + 0x14);
                 if (id == *(s32*)(pInner + 0x40C)) {
                     fn_802630E8(pInner, pArg);
                     found = true;
                     break;
                 }
-                p += 4;
+                pEntry += 4;
             }
             if (!found) {
                 break;

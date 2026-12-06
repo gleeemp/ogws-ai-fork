@@ -22,7 +22,7 @@ extern "C" f32 lbl_804C44AC;
 extern "C" f32 lbl_804C4644;
 extern "C" f32 lbl_804C4880;
 extern "C" f32 lbl_804C4884;
-extern "C" f32 lbl_804C4888;
+extern "C" const f32 lbl_804C4888;
 extern "C" f32 lbl_804C488C;
 extern "C" f32 lbl_804C4890;
 extern "C" f32 lbl_804C4894;
@@ -94,6 +94,108 @@ extern "C" f32 fn_802B5CF4() {
 }
 
 /**
+ * @brief Remaps a value through a power curve and normalizes it
+ *
+ * @param value Value
+ * @param index Table index
+ */
+extern "C" f32 fn_802B5CFC(f32 value, u32, u16 index) {
+    f32 t = fn_802A3CF4(lbl_804C4898, (lbl_804C489C - lbl_804C4644) /
+                                           (lbl_804C4888 - lbl_804C4644));
+    f32 threshold = (lbl_804C4888 - lbl_804C4644) * t + lbl_804C4644;
+    f32 result;
+
+    if (value > threshold) {
+        result = fn_802A3BF4(lbl_804C4898, (value - lbl_804C4644) /
+                                                 (lbl_804C4888 - lbl_804C4644));
+        result = (lbl_804C4888 - lbl_804C4644) * result + lbl_804C4644;
+    } else {
+        result = fn_802A3BF4(lbl_804C4390, (value - lbl_804C4644) /
+                                                 (threshold - lbl_804C4644));
+        result = (lbl_804C489C - lbl_804C4644) * result + lbl_804C4644;
+    }
+
+    return result / lbl_804A9278[index];
+}
+
+/**
+ * @brief Remaps a table-scaled value through a power curve
+ *
+ * @param value Value
+ * @param index Table index
+ */
+extern "C" f32 fn_802B5DCC(f32 value, u32, u16 index) {
+    f32 scaled = value * lbl_804A9278[index];
+
+    f32 t = fn_802A3CF4(lbl_804C4898, (lbl_804C489C - lbl_804C4644) /
+                                           (lbl_804C4888 - lbl_804C4644));
+    f32 threshold = (lbl_804C4888 - lbl_804C4644) * t + lbl_804C4644;
+    f32 result;
+
+    if (scaled > lbl_804C489C) {
+        result = fn_802A3CF4(lbl_804C4898, (scaled - lbl_804C4644) /
+                                                (lbl_804C4888 - lbl_804C4644));
+        result = (lbl_804C4888 - lbl_804C4644) * result + lbl_804C4644;
+    } else {
+        result = fn_802A3CF4(lbl_804C4390, (scaled - lbl_804C4644) /
+                                                (lbl_804C489C - lbl_804C4644));
+        result = (threshold - lbl_804C4644) * result + lbl_804C4644;
+    }
+
+    if (index == 2) {
+        return fn_8029683C(result, lbl_804C4644, lbl_804C48A0);
+    }
+
+    if (index == 3) {
+        return fn_8029683C(result, lbl_804C4644, lbl_804C48A4);
+    }
+
+    return result < lbl_804C4644 ? lbl_804C4644 : result;
+}
+
+/**
+ * @brief Remaps a value through a piecewise curve
+ *
+ * @param a Value
+ * @param b Limit
+ */
+extern "C" f32 fn_802B5EF0(f32 a, f32 b) {
+    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
+
+    if (t <= lbl_804C48A8) {
+        return lbl_804C48A8;
+    }
+
+    f32 result;
+
+    if (t < lbl_804C44A8) {
+        f32 denom = lbl_804C44A8 - lbl_804C48A8;
+
+        if (lbl_804C48A8 == denom) {
+            result = lbl_804C489C;
+        } else {
+            result =
+                lbl_804C489C + lbl_804C48AC * (t - lbl_804C48A8) / denom;
+        }
+    } else {
+        f32 denom = lbl_804C4888 - lbl_804C44A8;
+
+        if (lbl_804C48A8 == denom) {
+            result = lbl_804C4888;
+        } else {
+            result = lbl_804C4888 + (lbl_804BE880 - lbl_804C4888) *
+                                        (t - lbl_804C44A8) / denom;
+        }
+    }
+
+    if (result < lbl_804C489C) {
+        return lbl_804C489C;
+    }
+
+    return result;
+}
+
+/**
  * @brief Gets a constant scale factor
  */
 extern "C" f32 fn_802B5F9C() {
@@ -131,6 +233,59 @@ extern "C" u32 fn_802B5FB4() {
 extern "C" void fn_802B5FBC(void* pObj, f32 value, f32* pOut) {
     (void)pObj;
     *pOut = lbl_804C4880 * value;
+}
+
+/**
+ * @brief Clamps a value and forwards it
+ *
+ * @param value Value
+ * @param p1 Argument
+ * @param p2 Argument
+ * @param p3 Argument
+ * @param p4 Argument
+ * @param p5 Argument
+ */
+extern "C" void fn_802B5FCC(f32 value, void* p1, void* p2, void* p3, void* p4,
+                            void* p5) {
+    (void)p3;
+
+    fn_802A7A64(p1, p2, p4, p5,
+                fn_802A3CF4(lbl_804C48B8,
+                            value > lbl_804C4888 ? lbl_804C4888 : value),
+                lbl_804C48BC, lbl_804C48C0, lbl_804C48C4, lbl_804C48B8);
+}
+
+/**
+ * @brief Constructor
+ *
+ * @param pObj Object
+ */
+extern "C" u8* fn_802B6058(u8* pObj) {
+    fn_802A7B80(pObj, 0);
+
+    *(u8**)pObj = lbl_803C8178;
+
+    lbl_804A9278[0] = lbl_804C4888;
+    lbl_804A9278[1] = lbl_804C4888;
+    lbl_804A9278[2] = lbl_804C4898;
+    lbl_804A9278[3] = lbl_804C48C8;
+    lbl_804A9278[4] = lbl_804C4888;
+    lbl_804A9278[5] = lbl_804C4888;
+    lbl_804A9278[6] = lbl_804C4888;
+    lbl_804A9278[7] = lbl_804C4888;
+    lbl_804A9278[8] = lbl_804C4888;
+    lbl_804A9278[9] = lbl_804C4888;
+    lbl_804A9278[10] = lbl_804C4888;
+    lbl_804A9278[11] = lbl_804C4888;
+    lbl_804A9278[12] = lbl_804C4888;
+    lbl_804A9278[13] = lbl_804C4888;
+    lbl_804A9278[14] = lbl_804C4888;
+    lbl_804A9278[15] = lbl_804C4888;
+    lbl_804A9278[16] = lbl_804C4888;
+
+    fn_802AA6B0();
+
+    return pObj;
 }
 
 /**

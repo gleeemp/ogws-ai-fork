@@ -194,6 +194,10 @@ public:
         return mpModelEx;
     }
 
+    RPGrpModelAnm* GetModelAnm() const {
+        return mpModelAnm;
+    }
+
     nw4r::g3d::ScnObj* GetScnObj() const {
         return mpModelEx->getScnObj();
     }

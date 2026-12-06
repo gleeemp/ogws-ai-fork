@@ -282,6 +282,45 @@ struct T2102PrioArg {
     void* mpObj; // at 0x40
 };
 
+class T2102ScnRootVt13 {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12(s32);
+};
+
+extern "C" void fn_801B1DBC(void* pScene) {
+    for (int i = 0; i < *(u8*)((u8*)pScene + 0x0); i++) {
+        T2102ListEntry* pEntry = &(*(T2102ListEntry**)((u8*)pScene + 0xA0))[i];
+        for (u8* pNode = (u8*)pEntry->mpHead; pNode != NULL;
+             pNode = *(u8**)(pNode + 0x14)) {
+            *(u16*)(pNode + 8) &= ~2;
+        }
+        pEntry->mpTail = NULL;
+        pEntry->mpHead = NULL;
+    }
+
+    T2102ScnRootVt13* pMgr = *(T2102ScnRootVt13**)((u8*)pScene + 0x98);
+    s32 n;
+    while ((n = *(s32*)((u8*)pMgr + 0xE4)) != 0) {
+        if (n != 0) {
+            pMgr->v12(n - 1);
+        }
+    }
+
+    *(u8*)((u8*)pScene + 3) |= 0x10;
+}
+
 extern "C" void fn_801B1A14(void* pScene, T2102PrioArg* pArg) {
     u8 index = pArg->mIndex;
     u8* pTableOpa = *(u8**)((u8*)pScene + 4);
@@ -295,4 +334,13 @@ extern "C" void fn_801B1A14(void* pScene, T2102PrioArg* pArg) {
     u8 tableXlu = pTableXlu[index];
     u8 prioXlu = tableXlu + pArg->mXluOfs;
     pObj->SetPriorityDrawXlu(prioXlu);
+}
+
+void RPGrpModelScene::DrawPrepare(const RPGrpCamera* pCamera,
+                                  const RPGrpScreen* pScreen) {
+    T2102SceneView* pView = (T2102SceneView*)this;
+    ((EGG::ScnRootEx*)pView->mpScnRenderer)
+        ->SetCurrentCamera(pView->unk2++, pCamera->GetSavedCameraMatrix(),
+                           *pScreen);
+    ((EGG::ScnRootEx*)pView->mpScnRenderer)->CalcView();
 }

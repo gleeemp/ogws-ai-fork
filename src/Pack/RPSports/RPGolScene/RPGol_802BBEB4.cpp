@@ -1,4 +1,8 @@
 #include <Pack/types_pack.h>
+#include <nw4r/math/math_arithmetic.h>
+
+extern u8* spInstance__17RPSysProjectLocal;
+extern u8* spInstance__13RPSndAudioMgr;
 
 // Extern Functions
 extern "C" void fn_802AB30C(void);
@@ -27,6 +31,8 @@ struct VtObj {
     virtual void v0(); // at 0x8
     virtual void v1(); // at 0xC
     virtual void v2(void* pArg); // at 0x10
+    virtual void v3(); // at 0x14
+    virtual void v4(s32 arg); // at 0x18
 };
 
 extern "C" void fn_8029D2C4(void* a, s32 index, void* b, void* c);
@@ -299,6 +305,548 @@ extern "C" void fn_802BCCE0(void* pObj) {
             *(u8*)(pState + offset + 0x41) = 5;
         } else {
             *(u8*)(pState + offset + 0x41) = 1;
+        }
+    }
+}
+
+// Extern Functions
+extern "C" s32 fn_80297124(void* pObj);
+extern "C" s32 fn_80297088(void* pObj);
+extern "C" u8* fn_80292294(void* pArg);
+extern "C" u32 fn_802AB2F4(void* pObj);
+extern "C" s32 fn_802AB078(void* pObj);
+extern "C" void fn_802BB608(void* pObj);
+extern "C" void fn_802BBACC(void* pObj);
+extern "C" s32 fn_802BAACC(void* pObj, s32 arg1);
+extern "C" s32 fn_801F4FA8(void* pObj, u32 index);
+extern "C" void fn_802AC0E4(u8 arg);
+extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
+extern "C" f32 fn_802BB8E4(void* pObj, s32 arg1);
+extern "C" void* fn_8028ED90();
+extern "C" void fn_802B51C4();
+extern "C" void fn_8029E62C(void* pObj, int flag);
+extern "C" void fn_802A2620(void* pObj);
+extern "C" void fn_802ABD50();
+extern "C" s32 fn_802ABD38();
+extern "C" f32 FrSqrt__Q24nw4r4mathFf(f32 value);
+extern "C" void fn_8029F0A0(void* pObj, s32 arg1, s32 arg2);
+extern "C" void fn_802AB144(void* pObj);
+extern "C" s32 fn_802AB138(void* pObj);
+extern "C" u32 OSGetTick();
+extern "C" const char* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(void* pArchive, u32 id);
+
+class RPSndAudioMgrVt {
+public:
+    virtual void V00(); virtual void V01(); virtual void V02(); virtual void V03(); virtual void V04(u32 arg); virtual void V05(); virtual void V06(); virtual void V07(); virtual void V08(); virtual void V09(); virtual void V10(); virtual void V11(); virtual void V12(); virtual void V13(); virtual void V14(); virtual void V15(); virtual void V16(); virtual void V17(); virtual void V18(); virtual void V19(); virtual void V20(); virtual void V21(); virtual void V22(); virtual void V23(); virtual void V24(); virtual void V25(); virtual void V26(); virtual void V27(); virtual void V28(); virtual void V29(); virtual void V30(); virtual void V31(); virtual void V32(); virtual void V33(); virtual void V34(); virtual void V35(); virtual void V36(); virtual void V37(); virtual void V38(); virtual void V39(); virtual void V40(); virtual void V41(); virtual void V42(); virtual void V43();
+    virtual void V44(u8* pHandle, u32 id);
+};
+
+/**
+ * @brief Updates the golf shot state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BC45C(void* pObj) {
+    fn_802AB30C();
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802AB144(pObj);
+    }
+
+    if (fn_802AB230(pObj, 1, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_8029F0A0(*(u8**)(lbl_804BF8D0 + 0x334), 0, 0);
+        fn_802BABE8(lbl_804BF948, 2, 0);
+
+        u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
+        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
+        if (*(u8*)(pCtx + 0x5C) != 0) {
+            fn_802977C8();
+        }
+
+        u32 index = *(u32*)(pState + 0xCC);
+        fn_8029D238(lbl_804BF8C4, *(u32*)(pState + 0xD8 + index * 4),
+                    *(u32*)(pState + 0x100 + index * 4));
+
+        fn_802937C8(lbl_804BF868);
+        fn_802A0674(*(u8**)(lbl_804BF8D0 + 0x334), 0, 0);
+        fn_8028E2EC(lbl_804BF850, 0);
+
+        u8* pSnd = spInstance__13RPSndAudioMgr;
+        u8* pHandle = *(u8**)(pSnd + 0x924);
+        if (pHandle == NULL ||
+            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6C) {
+            if (*(u8*)(pSnd + 0x970) == 0) {
+                u8* pCurrent = *(u8**)(pSnd + 0x924);
+                if (pCurrent != NULL) {
+                    ((RPSndAudioMgrVt*)pCurrent)->V04(0);
+                }
+
+                *(u32*)(pSnd + 0x940) = OSGetTick();
+                *(u32*)(pSnd + 0x944) = 0;
+                ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x924, 0x6C);
+            }
+        }
+    }
+
+    if (fn_802AB198(pObj, fn_802AB138(pObj) == 0, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
+        s32 index = *(s32*)(pState + 0xCC) + 1;
+        *(s32*)(*(u8**)(lbl_804BF948 + 0xBC) + 0x70) = index;
+        fn_802BABE8(lbl_804BF948, 7, 1);
+
+        u8* pSnd = spInstance__13RPSndAudioMgr;
+        if (*(u8*)(pSnd + 0x970) != 0) {
+            u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+                *(void**)(pSnd + 0x100), 0x57);
+            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+                goto skip;
+            }
+        }
+
+        ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x928, 0x57);
+    }
+
+skip:
+    if (fn_802AB198(pObj, fn_802BAACC(lbl_804BF948, 7) == 0, 0) != 0) {
+        return;
+    }
+
+    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x10) + 0x68);
+}
+
+// Extern Data
+extern u8* spInstance__17RPSysProjectLocal;
+extern u8* spInstance__13RPSndAudioMgr;
+extern u8* lbl_804BF730;
+extern f32 lbl_804C4A38;
+extern f32 lbl_804C4A3C;
+extern f32 lbl_804C4A44;
+
+/**
+ * @brief Initializes the golf shot state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BC1B4(void* pObj) {
+    fn_802AB30C();
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802AC0E4(*(u32*)(*(u8**)(lbl_804BF920 + 0x10) + 0xCC) == 0);
+        fn_80290F98(lbl_804BF868, 0, 0);
+
+        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
+        fn_802BABE8(lbl_804BF948, 2, 1);
+
+        u8* pSound = *(u8**)(lbl_804BF948 + 0xBC);
+        *(s32*)(pSound + 0x34) = 1;
+        *(u8*)(pSound + 0x38) = 0;
+        *(f32*)(pSound + 0x50) = fn_802BB8E4(pState, 0);
+
+        f32 state0 = lbl_804C4A40;
+        f32 state2 = lbl_804C4A44;
+        f32 state4 = lbl_804C4A38;
+
+        u32 offset = 0;
+        for (s32 i = 0; i < 5; i++) {
+            f32 value = *(f32*)(pState + 0xA4);
+            s32 state;
+
+            if (state0 == value) {
+                state = 0;
+            } else if (state2 == value) {
+                state = 2;
+            } else if (state4 == value) {
+                state = 4;
+            } else {
+                state = 3;
+            }
+            *(u8*)(pSound + offset + 0x41) = state;
+            offset++;
+
+            value = *(f32*)(pState + 0xA8);
+            if (state0 == value) {
+                state = 0;
+            } else if (state2 == value) {
+                state = 2;
+            } else if (state4 == value) {
+                state = 4;
+            } else {
+                state = 3;
+            }
+            *(u8*)(pSound + offset + 0x41) = state;
+            offset++;
+
+            pState += 8;
+        }
+
+        *(u8*)(lbl_804BF868 + 0x6C) = 1;
+        *(u8*)(lbl_804BF868 + 0x88) = 1;
+        fn_8028ED90();
+        fn_802B51C4();
+
+        *(u8*)(lbl_804BF8D0 + 0x344) = 1;
+        u8* pMgr = lbl_804BF8D0;
+        fn_8029E62C(*(u8**)(pMgr + 0x334), 0);
+        *(u8*)(pMgr + 0x33D) = 1;
+    }
+
+    if (fn_802AB2F4(pObj) != 0) {
+        fn_802A2620(lbl_804BF8D0);
+        fn_802ABD50();
+    }
+
+    u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
+    s32 flag = 0;
+    if (*(u8*)(pCtx + 0x5C) == 0 || fn_802ABD38() != 0) {
+        flag = 1;
+    }
+
+    if (fn_802AB198(pObj, flag, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802AC0E4(0);
+
+        u8* pHandle = *(u8**)(spInstance__13RPSndAudioMgr + 0x924);
+        if (pHandle != NULL) {
+            if (pHandle != NULL) {
+                ((VtObj*)pHandle)->v4(5);
+            }
+        }
+    }
+
+    u8* pScene = *(u8**)(lbl_804BF890 + 0x6B4);
+    s32 arg;
+    if (*(s32*)(pScene + 0x98) != 0 && *(s32*)(pScene + 0x9C) / 4 > 0x3C) {
+        arg = 0;
+    } else {
+        arg = *(u8*)(pScene + 0x5C);
+    }
+
+    if (fn_802AB198(pObj, arg, 0) != 0) {
+        return;
+    }
+
+    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x10) + 0x7C);
+}
+
+/**
+ * @brief Updates the golf shot's distance state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BBEB4(void* pObj) {
+    fn_802AB30C();
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
+        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
+
+        if (fn_80297124(pCtx) != 0) {
+            *(f32*)(pState + 0xA4 + *(u32*)(pState + 0xCC) * 4) = lbl_804C4A38;
+        } else if (fn_80297088(pCtx) == 0) {
+            *(f32*)(pState + 0xA4 + *(u32*)(pState + 0xCC) * 4) = lbl_804C4A44;
+        } else {
+            struct Vec2 {
+                f32 x;
+                f32 z;
+            } v;
+
+            u8* pSelf = *(u8**)(*(u8**)(lbl_804BF890 + 0x6B4) + 0x4C);
+            u8* pTarget = (u8*)fn_80292294(lbl_804BF868);
+            v.z = *(f32*)(pSelf + 0x8) - *(f32*)(pTarget + 0x8);
+            v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pTarget + 0x0);
+
+            f32 sq = v.x * v.x + v.z * v.z;
+            f32 dist =
+                sq <= lbl_804C4A3C ? lbl_804C4A3C : sq * FrSqrt__Q24nw4r4mathFf(sq);
+
+            if (*(s32*)(spInstance__17RPSysProjectLocal + 8) != 1) {
+                dist = (f32)(s32)dist;
+            }
+
+            *(f32*)(pState + 0xA4 + *(u32*)(pState + 0xCC) * 4) = dist;
+        }
+    }
+
+    u8* pState2 = *(u8**)(lbl_804BF920 + 0x10);
+    s32 same = lbl_804C4A38 ==
+               *(f32*)(pState2 + 0xA4 + *(u32*)(pState2 + 0xCC) * 4);
+
+    if (fn_802AB230(pObj, 0x2D, same) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802BB608(*(u8**)(lbl_804BF920 + 0x10));
+        fn_802BBACC(*(u8**)(lbl_804BF920 + 0x10));
+    }
+
+    fn_802AB2F4(pObj);
+    s32 arg = fn_802AB078(pObj);
+
+    if (fn_802AB230(pObj, 0x78, arg) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802BABE8(lbl_804BF948, 9, 0);
+    }
+
+    s32 flag = 0;
+    if (fn_802BAACC(lbl_804BF948, 9) == 0 ||
+        fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 9) == 0 ||
+        fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 0xB) == 0) {
+        flag = 1;
+    }
+
+    if (fn_802AB198(pObj, flag, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
+        s32 index = *(s32*)(pState + 0xCC) + 1;
+        *(s32*)(pState + 0xCC) = index;
+
+        if (index >= 10) {
+            fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x10) + 0x90);
+        } else {
+            fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x10) + 0x54);
+        }
+    }
+}
+
+extern "C" void fn_801F5014(void* pObj, s32 arg1, s32 arg2, f32 value, s32 arg3);
+extern "C" void fn_802BB458(void* pObj, f32 value);
+extern f32 lbl_804C4A80;
+
+/**
+ * @brief Plays a golf sound unless the current BGM entry is already loaded
+ *
+ * @param pSnd Sound manager
+ * @param id Sound label id
+ */
+static void PlayGolfSe(u8* pSnd, u32 id) {
+    if (*(u8*)(pSnd + 0x970) != 0) {
+        u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+            *(void**)(pSnd + 0x100), id);
+        if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+            return;
+        }
+    }
+
+    ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x928, id);
+}
+
+/**
+ * @brief Updates the golf sound state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BCA94(void* pObj) {
+    if (lbl_804C4A80 == *(f32*)((u8*)pObj + 0xE0)) {
+        fn_801F5014(*(u8**)(lbl_804BF730 + 0x6C), 0, 0xA, lbl_804C4A80, 0);
+
+        u8* pSnd = spInstance__13RPSndAudioMgr;
+        PlayGolfSe(pSnd, 0x54);
+        PlayGolfSe(pSnd, 0x80);
+    } else {
+        u8* pSnd = spInstance__13RPSndAudioMgr;
+        u8* pState = *(u8**)(lbl_804BF948 + 0xBC);
+
+        PlayGolfSe(pSnd, 0x3E);
+
+        if (*(s32*)((u8*)pObj + 0xEC) > 0) {
+            *(u8*)(pState + 0x78) = 1;
+            PlayGolfSe(pSnd, 0x87);
+        } else {
+            *(u8*)(pState + 0x78) = 0;
+        }
+
+        s32 result = fn_80297088(*(u8**)(lbl_804BF890 + 0x6B4));
+        fn_802BB458(pState, *(f32*)((u8*)pObj + 0xE0));
+
+        *(u8*)(pState + 0x68) = result;
+        *(u8*)(pState + 0x80) = 0;
+        *(s32*)(pState + 0x7C) = result != 0 ? 7 : 0;
+
+        fn_802BABE8(lbl_804BF948, 9, 1);
+    }
+}
+
+/**
+ * @brief Updates the golf scene state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BCF28(void* pObj) {
+    fn_802AB30C();
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802AB144(pObj);
+    }
+
+    if (fn_802AB230(pObj, 1, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_8029F0A0(*(u8**)(lbl_804BF8D0 + 0x334), 1, 0);
+        fn_802BABE8(lbl_804BF948, 2, 0);
+
+        u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
+        u8* pState = *(u8**)(lbl_804BF920 + 0xC);
+        if (*(u8*)(pCtx + 0x5C) != 0) {
+            fn_802977C8();
+        }
+
+        u32 index = *(u32*)(pState + 0xE4);
+        fn_8029D238(lbl_804BF8C4, *(u32*)(pState + 0xF0 + index * 4),
+                    *(u32*)(pState + 0x118 + index * 4));
+
+        fn_802937C8(lbl_804BF868);
+        fn_802A0674(*(u8**)(lbl_804BF8D0 + 0x334), 1, 1);
+        fn_8028E2EC(lbl_804BF850, 0);
+
+        u8* pSnd = spInstance__13RPSndAudioMgr;
+        u8* pHandle = *(u8**)(pSnd + 0x924);
+        if (pHandle == NULL ||
+            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6D) {
+            if (*(u8*)(pSnd + 0x970) == 0) {
+                u8* pCurrent = *(u8**)(pSnd + 0x924);
+                if (pCurrent != NULL) {
+                    ((VtObj*)pCurrent)->v4(0);
+                }
+
+                *(u32*)(pSnd + 0x940) = OSGetTick();
+                *(u32*)(pSnd + 0x944) = 0;
+                ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x924, 0x6D);
+            }
+        }
+    }
+
+    if (fn_802AB198(pObj, fn_802AB138(pObj) == 0, 0) != 0) {
+        return;
+    }
+
+    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0xC) + 0x7C);
+}
+
+/**
+ * @brief Updates the golf sound and shot state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BD198(void* pObj) {
+    fn_802AB30C();
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_8029F0A0(*(u8**)(lbl_804BF8D0 + 0x334), 0, 0);
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802BABE8(lbl_804BF948, 2, 0);
+        fn_802BABE8(lbl_804BF948, 0xC, 1);
+        PlayGolfSe(spInstance__13RPSndAudioMgr, 0x8C);
+    }
+
+    if (fn_802AB230(pObj, 0x78, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802BABE8(lbl_804BF948, 0xC, 0);
+    }
+
+    s32 result = fn_802BAACC(lbl_804BF948, 0xC);
+    if (fn_802AB198(pObj, result == 0, 0) != 0) {
+        return;
+    }
+
+    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0xC) + 0xCC);
+}
+
+/**
+ * @brief Updates the golf shot distance and state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802BD320(void* pObj) {
+    fn_802AB30C();
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        u8* pSelf;
+        u8* pState = *(u8**)(lbl_804BF920 + 0xC);
+
+        if (fn_80297124(*(u8**)(lbl_804BF890 + 0x6B4)) != 0) {
+            *(f32*)(pState + 0xE0) = lbl_804C4A80;
+        } else {
+            pSelf = *(u8**)(*(u8**)(lbl_804BF890 + 0x6B4) + 0x4C);
+            u8* pTarget = (u8*)fn_80292294(lbl_804BF868);
+
+            struct Vec2 {
+                f32 x;
+                f32 z;
+            } v;
+
+            v.z = *(f32*)(pSelf + 0x8) - *(f32*)(pTarget + 0x8);
+            v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pTarget + 0x0);
+
+            f32 sq = v.x * v.x + v.z * v.z;
+            f32 dist =
+                sq <= lbl_804C4A80 ? lbl_804C4A80 : sq * FrSqrt__Q24nw4r4mathFf(sq);
+
+            *(f32*)(pState + 0xE0) = dist;
+        }
+
+        if (lbl_804C4A80 == *(f32*)(pState + 0xE0)) {
+            *(s32*)(pState + 0xE4) += 1;
+        } else {
+            *(s32*)(pState + 0xEC) -= 1;
+        }
+
+        fn_802BCA94(*(u8**)(lbl_804BF920 + 0xC));
+    }
+
+    fn_802AB2F4(pObj);
+    s32 arg = fn_802AB078(pObj);
+
+    if (fn_802AB230(pObj, 0x78, arg) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        fn_802BABE8(lbl_804BF948, 9, 0);
+    }
+
+    s32 flag = fn_802BAACC(lbl_804BF948, 9) == 0 ||
+               fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 0xA) == 0;
+
+    if (fn_802AB198(pObj, flag, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        u8* pState = *(u8**)(lbl_804BF920 + 0xC);
+
+        if (*(s32*)(pState + 0xE4) >= 10) {
+            fn_802AC2A0(pState + 0xB8);
+        } else if (*(s32*)(pState + 0xEC) == 0) {
+            fn_802AC2A0(pState + 0xA4);
+        } else if (lbl_804C4A80 == *(f32*)(pState + 0xE0)) {
+            fn_802AC2A0(pState + 0x54);
+        } else {
+            fn_802AC2A0(pState + 0x68);
         }
     }
 }

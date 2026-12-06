@@ -115,6 +115,7 @@ extern "C" void fn_80329E04(u8* pObj) {
     *(nw4r::math::VEC3*)(pObj + 0x74) = basisZ;
 
     f32 posY = *(f32*)(pObj + 0x100) + *(f32*)(pObj + 0x16C);
+    f32 posX = *(f32*)(pObj + 0x04);
     f32 posZ = *(f32*)(pObj + 0x0C);
     *(f32*)(pObj + 0x08) = posY;
 
@@ -122,7 +123,7 @@ extern "C" void fn_80329E04(u8* pObj) {
     mtx._00 = basisX.x;
     mtx._01 = basisX.y;
     mtx._02 = basisX.z;
-    mtx._03 = *(f32*)(pObj + 0x04);
+    mtx._03 = posX;
     mtx._10 = basisY.x;
     mtx._11 = basisY.y;
     mtx._12 = basisY.z;

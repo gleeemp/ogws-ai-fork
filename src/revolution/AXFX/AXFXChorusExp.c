@@ -192,12 +192,11 @@ void AXFXChorusExpCallback(AXFX_BUFFERUPDATE* update, AXFX_CHORUS_EXP* fx) {
 }
 
 static BOOL __AllocDelay(AXFX_CHORUS_EXP* fx) {
-    f32** line = fx->delay.line;
     u32 i;
 
-    for (i = 0; i < 3; i++, line++) {
-        *line = __AXFXAlloc(fx->delay.size * sizeof(f32));
-        if (*line == NULL) {
+    for (i = 0; i < 3; i++) {
+        fx->delay.line[i] = __AXFXAlloc(fx->delay.size * sizeof(f32));
+        if (fx->delay.line[i] == NULL) {
             return FALSE;
         }
     }
@@ -206,16 +205,15 @@ static BOOL __AllocDelay(AXFX_CHORUS_EXP* fx) {
 }
 
 static BOOL __InitDelay(AXFX_CHORUS_EXP* fx) {
-    f32** line = fx->delay.line;
     u32 i;
     u32 uVar2;
 
-    for (i = 0; i < 3; i++, line++) {
-        if (*line == NULL) {
+    for (i = 0; i < 3; i++) {
+        if (fx->delay.line[i] == NULL) {
             return FALSE;
         }
 
-        memset(*line, 0, (fx->delay).size * sizeof(f32));
+        memset(fx->delay.line[i], 0, (fx->delay).size * sizeof(f32));
     }
 
     (fx->delay).inPos = 0;
@@ -293,7 +291,7 @@ static BOOL __InitParams(AXFX_CHORUS_EXP* fx) {
     phaseAdd = (s32)(65536.0f * (((tempVal = 256.0f) * fx->rate) / 32000.0f));
     fx->lfo.phaseAdd = phaseAdd;
 
-    stepSamp = (1.25f / 320) * (32000 / fx->rate);
+    stepSamp = (32000 / fx->rate) / 256.0f;
     gradFactor = depthSamp / stepSamp;
 
     tempSamp = (s32)(65536.0f * stepSamp);

@@ -92,10 +92,14 @@ extern "C" void fn_801D27B0(RPSportsBodyManager*, s16 bodyType,
 
     u16 idx;
 
-    if (bodyType < 2 && bodyType >= 0) {
+    switch (bodyType) {
+    case 0:
+    case 1:
         idx = pBodyModel->GetJointIndex(lbl_803841D0 + 0x378);
-    } else {
+        break;
+    default:
         idx = pBodyModel->GetJointIndex(lbl_803841D0 + 0x37F);
+        break;
     }
 
     pBodyModel->GetWorldMtx(idx, pMtx);
@@ -114,10 +118,14 @@ extern "C" void fn_801D26E0(RPSportsBodyManager*, s16 bodyType,
 
     u16 idx;
 
-    if (bodyType < 2 && bodyType >= 0) {
+    switch (bodyType) {
+    case 0:
+    case 1:
         idx = pBodyModel->GetJointIndex(lbl_803841D0 + 0x369);
-    } else {
+        break;
+    default:
         idx = pBodyModel->GetJointIndex(lbl_803841D0 + 0x370);
+        break;
     }
 
     pBodyModel->GetWorldMtx(idx, pMtx);

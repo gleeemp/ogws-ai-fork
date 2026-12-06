@@ -3,6 +3,7 @@
 #include <egg/types_egg.h>
 
 #include <egg/core/eggIBinary.h>
+#include <egg/gfxe/eggLightObject.h>
 #include <egg/prim.h>
 
 #include <nw4r/g3d.h>
@@ -14,7 +15,24 @@ class LightObject;
 
 class LightManager : IBinary<LightManager> {
 public:
-    struct BinData {};
+    struct BinAmbient {
+        u8 field_0x00; // at 0x0
+        u8 field_0x01; // at 0x1
+        u8 field_0x02; // at 0x2
+        u8 field_0x03; // at 0x3
+        u8 field_0x04; // at 0x4
+        u8 field_0x05; // at 0x5
+        u8 field_0x06; // at 0x6
+        u8 field_0x07; // at 0x7
+    };
+
+    struct BinData {
+        u16 numLightSet;      // at 0x0
+        u16 numAmbientSet;    // at 0x2
+        GXColor ambientColor; // at 0x4
+        u8 unk8[0x10];        // at 0x8
+        IBinary<LightObject>::Bin lightSet[1]; // at 0x18
+    };
 
 public:
     LightManager(u32 lightNum, u32 ambientNum, u8 viewNum);
@@ -71,7 +89,7 @@ private:
             GXColor color;                 // at 0x0
             nw4r::g3d::AmbLightObj ambObj; // at 0x0
         };
-        u32 unk4; // at 0x4
+        const char* unk4; // at 0x4
     };
     AmbientData* m_pAmbientSet; // at 0x10
     GXColor m_ambientColor;     // at 0x14

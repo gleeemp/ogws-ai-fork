@@ -58,9 +58,6 @@ struct Unk8026FA2CObj {
     IRPBsfCull* mpUnk214;       // at 0x214
 };
 
-//! Function the interfaces above hold, taking their own object
-typedef void (*VtblFunc)(void* pThis);
-
 /**
  * @brief Interface whose vtable pointer sits at 0x28
  */
@@ -77,6 +74,7 @@ struct Unk8026FB18Obj : Unk8026FB18Base {
     virtual void v20(); // at 0x20
     virtual void v24(); // at 0x24
     virtual void v28(); // at 0x28
+    virtual void v2C(); // at 0x2C
 };
 
 // Extern Data
@@ -100,7 +98,7 @@ extern "C" void fn_8026FA2C(Unk8026FA2CObj* pObj) {
     fn_80271A50(pObj, pUnk);
     pObj->mpValue->mpUnk4 = fn_801F93C4(lbl_804BF740, (s32)pUnk);
 
-    ((VtblFunc)pObj->mpInner->mpVtbl[0x2C / 4])(pObj->mpInner);
+    ((Unk8026FB18Obj*)pObj->mpInner)->v2C();
 
     pObj->mpUnk20C->vf14();
     pObj->mpUnk208->vf14();

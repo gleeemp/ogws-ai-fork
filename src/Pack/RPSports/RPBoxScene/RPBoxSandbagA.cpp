@@ -79,8 +79,8 @@ extern "C" void fn_802F70E8(Unk802F6CD8* pObj) {
  * @param pObj Sandbag state
  */
 extern "C" void fn_802F7138(Unk802F6CD8* pObj) {
-    pObj->mRequest = -1;
     pObj->ppDelete = (void**)lbl_803C9890;
+    pObj->mRequest = -1;
     pObj->mPrevState = -1;
     pObj->mPrevRequest = -1;
     pObj->mState = -1;

@@ -21,6 +21,19 @@ public:
     static const GXColor* getFarColor();
     static const GXColor* getNearColor();
 
+    void setStart(f32 start) {
+        EGG_ASSERT(start >= 0.f && start <= 1.f);
+        unk38 = start;
+    }
+    void setEnd(f32 end) {
+        EGG_ASSERT(end >= 0.f && end <= 1.f);
+        unk34 = end;
+    }
+    void setCenter(f32 center) {
+        EGG_ASSERT(center >= 0.f && center <= 1.f);
+        unk3C = center;
+    }
+
 private:
     u8 unk20; // at 0x20
     u32 unk24; // at 0x24

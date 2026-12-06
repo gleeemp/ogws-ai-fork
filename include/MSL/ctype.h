@@ -25,8 +25,20 @@ inline int isdigit(int x) {
     return (x < 0 || x >= 256) ? 0 : (int)((&_current_locale)->cmap->ctype_table[x] & 0x8);
 }
 
+inline int isalpha(int x) {
+    return (x < 0 || x >= 256) ? 0 : (int)((&_current_locale)->cmap->ctype_table[x] & 0x1);
+}
+
+inline int isspace(int x) {
+    return (x < 0 || x >= 256) ? 0 : (int)((&_current_locale)->cmap->ctype_table[x] & 0x100);
+}
+
 inline int iswdigit(unsigned short x) {
     return (x >= 256) ? 0 : (int)((&_current_locale)->cmap->wctype_table[x] & 0x8);
+}
+
+inline int iswupper(unsigned short x) {
+    return (x >= 256) ? 0 : (int)((&_current_locale)->cmap->wctype_table[x] & 0x200);
 }
 
 inline int tolower(int x) {

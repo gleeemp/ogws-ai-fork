@@ -309,6 +309,8 @@ extern "C" void fn_801D4460(Unk801D45AC* pObj) {
 
 extern "C" int fn_801D95A0(void* pThis, s32 channel);
 
+// TODO(fork): 99.48% registers: count and pEntry hold r31 and r30 in our build, r30 and r31
+// in retail; declaration order and every cast form tried leave the pair swapped.
 /**
  * @brief Tests whether the saved controller data can be restored
  *
@@ -322,7 +324,6 @@ extern "C" int fn_801D3538(Unk801D45AC* pObj) {
     result = 0;
     count = RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
     pEntry = (u8*)((u32)count + (u32)pObj);
-    (void)pEntry;
 
     if (pEntry[0x4D] != 0) {
         RP_GET_INSTANCE(RPSysPlayerMgr)->loadOldData();
@@ -342,10 +343,10 @@ extern "C" int fn_801D3538(Unk801D45AC* pObj) {
                 }
             }
         }
+    }
 
-        if (result) {
-            pEntry[0x4D] = 0;
-        }
+    if (result) {
+        pEntry[0x4D] = 0;
     }
 
     return result;

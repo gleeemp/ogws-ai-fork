@@ -577,9 +577,12 @@ extern "C" void fn_8025892C(void* pSelf, void* pArg) {
 extern "C" void fn_80258978(VEC3* pOut, void* pSelf) {
     u8* p = (u8*)pSelf;
 
-    pOut->x = *(f32*)(p + 0x88);
-    pOut->y = *(f32*)(p + 0x98);
-    pOut->z = *(f32*)(p + 0xA8);
+    f32 x = *(f32*)(p + 0x88);
+    pOut->x = x;
+    f32 y = *(f32*)(p + 0x98);
+    pOut->y = y;
+    f32 z = *(f32*)(p + 0xA8);
+    pOut->z = z;
 
     pOut->x -= *(f32*)(p + 0x70);
     pOut->y -= *(f32*)(p + 0x74);

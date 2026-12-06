@@ -33,7 +33,7 @@ extern f32 lbl_804BE27C;
 extern f32 lbl_804BE280;
 extern f32 lbl_804BE284;
 
-extern "C" void fn_8026A19C(void* pOut, void*, u8* pIn) {
+extern "C" void fn_8026A19C(void* pOut, void*, u8* pIn, f32) {
     Vec3 off;
     Vec3 v;
     Vec3 axis;
@@ -315,7 +315,7 @@ extern "C" void fn_80253EB4(void* pObj);
 extern "C" void fn_80253BBC(void* pObj);
 extern "C" void fn_80253D34(void* pObj, void* pArg);
 extern "C" void fn_802699BC(void* pObj, u8 arg);
-extern u8 lbl_8038CDE8[];
+extern u32 lbl_8038CDE8[];
 
 struct BigAA3C {
     f32 m[16]; // at 0x0
@@ -740,6 +740,213 @@ extern "C" s32 fn_8026BF88(BsbBF88Obj* pObj, BsbFadeState* pState) {
     return 0;
 }
 
+struct BsbCounter {
+    u8 pad_00[0x8]; // at 0x0
+    u32 count;      // at 0x8
+};
+
+extern f32 lbl_804C3794;
+
+struct BsbCounterTable {
+    u8 pad_000[0x180];    // at 0x0
+    BsbCounter* pCounter; // at 0x180
+};
+
+struct BsbC0B4Obj {
+    u8 pad_00[0x4];          // at 0x0
+    BsbAnimSrc* pFade;       // at 0x4
+    u8 pad_08[0x3C];         // at 0x8
+    BsbCounterTable* pTable; // at 0x44
+};
+
+extern "C" void fn_8026C0B4(void* pObj_, void* pState_) {
+    BsbC0B4Obj* pObj = (BsbC0B4Obj*)pObj_;
+    BsbCounter* pState = (BsbCounter*)pState_;
+    f32 weight = pObj->pFade->weight;
+    BsbCounter* pCounter = pObj->pTable->pCounter;
+
+    if (weight > 1.0f) {
+        weight = 1.0f;
+    } else if (weight < 0.0f) {
+        weight = 0.0f;
+    }
+
+    s32 count = pCounter->count;
+    f32 value = fn_801BEB1C(1.0f);
+    f32 limit;
+
+    if ((u32)count <= 1) {
+        limit = 0.4f * (1.0f - weight) + 0.5f;
+    } else {
+        limit = (f32)count * lbl_804C3794;
+    }
+
+    if (value <= limit) {
+        pState->count = 1;
+        return;
+    }
+    if (fn_801BEBC0(2) == 0) {
+        pState->count = 0;
+        return;
+    }
+    pState->count = 2;
+}
+
+struct BsbWeightTable {
+    union {
+        u32 w[40];  // at 0x0
+        f32 v[8][5]; // at 0x0
+    };
+};
+
+struct BsbState {
+    u8 pad_00[0x4]; // at 0x0
+    s32 mode;       // at 0x4
+    u8 pad_08[0x8]; // at 0x8
+    f32 value;      // at 0x10
+};
+
+extern f32 lbl_804C3784;
+
+static f32 BsbInterp(const f32* pRow, f32 t) {
+    s32 i = (s32)t;
+    s32 j = i;
+    f32 frac = 0.0f;
+
+    if (i < 4) {
+        j = i + 1;
+        frac = t - (f32)i;
+    }
+    return frac * (pRow[j] - pRow[i]) + pRow[i];
+}
+
+extern "C" void fn_8026C1B4(void* pObj_, void* pArg) {
+    BsbC0B4Obj* pObj = (BsbC0B4Obj*)pObj_;
+    BsbState* pState = (BsbState*)pArg;
+    BsbWeightTable table;
+    f32 out[4];
+    f32 weight = pObj->pFade->weight;
+
+    if (weight > 1.0f) {
+        weight = 1.0f;
+    } else if (weight < 0.0f) {
+        weight = 0.0f;
+    }
+
+    *(BsbWeightTable*)&table = *(BsbWeightTable*)lbl_8038CDE8;
+    f32 t = lbl_804C3754 * weight;
+
+    for (s32 n = 0; n < 2; n++) {
+        out[n * 2] = BsbInterp(table.v[4 + n * 2], t);
+        out[n * 2 + 1] = BsbInterp(table.v[5 + n * 2], t);
+    }
+
+    f32 value = fn_801BEB1C(lbl_804C3784);
+    s32 idx = 0;
+    f32 sum = 0.0f;
+
+    for (s32 i = 0; i < 4; i++) {
+        sum += out[i];
+        if (value <= sum) {
+            break;
+        }
+        idx = i + 1;
+    }
+    if (idx >= 4) {
+        idx = 0;
+    }
+    pState->mode = idx;
+}
+
+extern "C" void fn_8026C3A0(void* pObj_, void* pArg) {
+    BsbC0B4Obj* pObj = (BsbC0B4Obj*)pObj_;
+    BsbState* pState = (BsbState*)pArg;
+    BsbWeightTable table;
+    s32 row;
+    f32 weight = pObj->pFade->weight;
+
+    if (weight > 1.0f) {
+        weight = 1.0f;
+    } else if (weight < 0.0f) {
+        weight = 0.0f;
+    }
+
+    if (pState->mode == 2) {
+        row = 0;
+    } else if (pState->mode == 3) {
+        row = 1;
+    } else if (pState->mode == 1) {
+        row = 2;
+    } else {
+        pState->value = 0.0f;
+        return;
+    }
+
+    *(BsbWeightTable*)&table = *(BsbWeightTable*)lbl_8038CDE8;
+    f32 t = lbl_804C3754 * weight;
+    pState->value = fn_801BEB1C(BsbInterp(table.v[row], t));
+}
+
 extern "C" s32 fn_8026C4D4(void) {
     return 1;
+}
+
+struct BsbMtx {
+    f32 m[16]; // at 0x0
+};
+
+struct BsbMtxOut {
+    BsbMtx mtx; // at 0x0
+    u32 w;      // at 0x40
+};
+
+// TODO(fork): 99.75% scheduling: the -1.0f store to mtx.mtx.m[15] is emitted before mtx[2]; mwcc hoists it
+extern "C" void fn_8026C4DC(u8* pObj) {
+    BsbMtxOut mtx;
+    BsbMtxOut out;
+    void* handle;
+
+    mtx.mtx.m[2] = 0.0f;
+    mtx.mtx.m[1] = 0.0f;
+    mtx.mtx.m[0] = 0.0f;
+    mtx.mtx.m[5] = 0.0f;
+    mtx.mtx.m[4] = 0.0f;
+    mtx.mtx.m[3] = 0.0f;
+    mtx.mtx.m[8] = 0.0f;
+    mtx.mtx.m[7] = 0.0f;
+    mtx.mtx.m[6] = 0.0f;
+    mtx.mtx.m[11] = 0.0f;
+    mtx.mtx.m[10] = 0.0f;
+    mtx.mtx.m[9] = 0.0f;
+    mtx.mtx.m[14] = 0.0f;
+    mtx.mtx.m[13] = 0.0f;
+    mtx.mtx.m[12] = 0.0f;
+    mtx.mtx.m[15] = -1.0f;
+
+    fn_8026A19C(&out, pObj, pObj + 0x18, -1.0f);
+    mtx.mtx.m[0] = out.mtx.m[0];
+    mtx.mtx.m[1] = out.mtx.m[1];
+    mtx.mtx.m[2] = out.mtx.m[2];
+    mtx.mtx.m[3] = out.mtx.m[3];
+    mtx.mtx.m[4] = out.mtx.m[4];
+    mtx.mtx.m[5] = out.mtx.m[5];
+    mtx.mtx.m[6] = out.mtx.m[6];
+    mtx.mtx.m[7] = out.mtx.m[7];
+    mtx.mtx.m[8] = out.mtx.m[8];
+    mtx.mtx.m[9] = out.mtx.m[9];
+    mtx.mtx.m[10] = out.mtx.m[10];
+    mtx.mtx.m[11] = out.mtx.m[11];
+    mtx.mtx.m[12] = out.mtx.m[12];
+    mtx.mtx.m[13] = out.mtx.m[13];
+    mtx.mtx.m[14] = out.mtx.m[14];
+    mtx.mtx.m[15] = out.mtx.m[15];
+    mtx.w = out.w;
+
+    handle = *(void**)(pObj + 0x14);
+    fn_80253EB4(handle);
+    fn_80253BBC(handle);
+    fn_80253D34(handle, &mtx);
+    u8* pField = *(u8**)(pObj + 0x8);
+    *(void**)(pField + 0x54) = handle;
+    fn_802699BC(pField, *(u8*)(pObj + 0x26));
 }

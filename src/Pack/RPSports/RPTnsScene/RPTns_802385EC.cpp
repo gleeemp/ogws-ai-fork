@@ -248,6 +248,8 @@ void fn_80234128(void* pObj, s32 a);
 /**
  * @brief Updates the scene's player and sound state
  */
+// TODO(fork): 98.92% registers: instruction stream matches retail; pCtx/pOther/p8 sit in r31/r30/r29 where
+// retail has r29/r31/r30, and three declaration orders did not break the allocator's tie.
 extern "C" void fn_80238D2C(void) {
     u8 sp8[0x20];
     Unk80238C50Ctx* pCtx = lbl_804BF768;
@@ -269,7 +271,7 @@ extern "C" void fn_80238D2C(void) {
         if (pRes != NULL && pRes->field_1C4 == 1) {
             fn_80240FE0(p8);
         } else {
-            fn_80241044(p8, pCtx->field_18->field_04, 0);
+            fn_80241044(p8, lbl_804BF768->field_18->field_04, 0);
         }
     }
 

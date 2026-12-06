@@ -95,9 +95,22 @@ extern "C" u32 fn_80304914(void* pObj, u8 idx) {
     return *(s16*)((u8*)pObj + idx * 0x10 + 0x20) == 0x18;
 }
 
+/**
+ * @brief Object at 0x1C0 with a vtable pointer at 0xE4
+ */
+struct Unk80302A34Base {
+    u8 pad00[0xE4]; // at 0x00
+};
+struct Unk80302A34Obj : Unk80302A34Base {
+    virtual void V0(); // at 0x08
+    virtual void V1(); // at 0x0C
+    virtual void V2(); // at 0x10
+    virtual void V3(); // at 0x14
+    virtual void V4(); // at 0x18
+};
+
 extern "C" void fn_80302A34(void* pObj) {
-    void* q = *(void**)((u8*)pObj + 0x1C0);
-    (*(void (**)(void*))((u8*)*(void**)((u8*)q + 0xE4) + 0x18))(q);
+    ((Unk80302A34Obj*)*(void**)((u8*)pObj + 0x1C0))->V4();
 }
 
 extern "C" void fn_80301B50(void* pObj, f32 x) {

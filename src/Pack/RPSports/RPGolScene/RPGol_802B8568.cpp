@@ -109,3 +109,57 @@ extern "C" u32 fn_802B8620() {
 extern "C" u32 fn_802B86A4() {
     return (u32)(lbl_804C4998 * RPUtlRandom::getF32()) + 1;
 }
+
+// Extern Functions
+extern "C" f32 fn_802A3CF4(f32 base, f32 value);
+extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
+extern "C" void fn_802A3894(nw4r::math::VEC2* pOut, f32 rad);
+
+// Extern Data
+extern "C" f32 lbl_804C499C;
+extern "C" f32 lbl_804C49A0;
+extern "C" f32 lbl_804C49A4;
+extern "C" f32 lbl_804C49A8;
+extern "C" f32 lbl_804C49AC;
+extern "C" f32 lbl_804C49B0;
+extern "C" f32 lbl_804C49B4;
+
+/**
+ * @brief Computes a player-relative vector on the ground plane
+ *
+ * @param pObj Object
+ * @param pOut Destination vector
+ * @param pos Position along the player's axis
+ */
+extern "C" void fn_802B8728(u8* pObj, nw4r::math::VEC3* pOut, f32 pos) {
+    f32 v = fn_802A3CF4(
+        lbl_804C49A4,
+        ((f32) * (s32*)(pObj + 0x10) - lbl_804C499C) / lbl_804C49A0);
+    f32 scale = lbl_804C49A0 * v + lbl_804C499C;
+
+    f32 range = lbl_804C49A8 - lbl_804C499C;
+    pos -= *(f32*)(*(u8**)((u8*)lbl_804BF8D0 + 0x334) + 0x58);
+
+    f32 t;
+    if (lbl_804C499C == range) {
+        t = lbl_804C49AC;
+    } else {
+        t = lbl_804C49AC + lbl_804C49B0 * (pos - lbl_804C499C) / range;
+    }
+
+    scale *= fn_8029683C(t, lbl_804C49AC, lbl_804C49B4);
+
+    u16 mode = *(u16*)(*(u8**)((u8*)lbl_804BF8D0 + 0x334) + 0x6C) + 0xFFFA;
+    if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+        scale = 0.0f;
+    }
+
+    nw4r::math::VEC2 vec;
+    fn_802A3894(&vec, *(f32*)(pObj + 0x8));
+    vec.x *= scale;
+    vec.y *= scale;
+
+    pOut->x = vec.x;
+    pOut->y = 0.0f;
+    pOut->z = vec.y;
+}

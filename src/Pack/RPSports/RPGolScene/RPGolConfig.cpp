@@ -1,3 +1,4 @@
+#include <string.h>
 #include <Pack/types_pack.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
@@ -72,6 +73,7 @@ u8 lbl_804BF8C0;
 void* lbl_804BF868;
 void* lbl_804BF8D0;
 const char* lbl_804BE848;
+const char lbl_8038E610[];
 const char* lbl_804BE84C;
 const char* lbl_804BE850;
 GolCfgEntry lbl_803C7AA0[];
@@ -552,6 +554,83 @@ extern "C" void fn_8029D100(RPGolConfig* pObj) {
             pObj->field_BC = 2;
         }
     }
+}
+
+extern "C" void fn_8029DEA8(s32 count, s32* pArray);
+
+extern "C" void fn_8029DCF4(s32 start, s32 end, s32 min, s32 max) {
+    s32 arr8[8];
+    s32 arr16[16];
+    s32 nPicked;
+    s32 idx;
+    s32 i;
+
+    fn_8029DEA8(8, arr8);
+    fn_8029DEA8(16, arr16);
+
+    nPicked = 0;
+    idx = 0;
+
+    for (i = 0; i < 9; i++) {
+        if (i < start || i > end) {
+            lbl_804A8B54[i] = 8;
+            lbl_804A8B78[i] = 16;
+            continue;
+        }
+
+        s32 v;
+        do {
+            v = arr16[idx++];
+        } while (v < min || max < v);
+
+        lbl_804A8B78[i] = v;
+
+        if (nPicked >= 8) {
+            if (v == 0) {
+                lbl_804A8B54[i] = 0;
+            } else {
+                s32 j = start + (s32)RPUtlRandom::getU32(end - start);
+                lbl_804A8B78[j] = 0;
+                lbl_804A8B54[i] = lbl_804A8B54[j];
+            }
+        } else {
+            lbl_804A8B54[i] = arr8[nPicked];
+            if (v > 0) {
+                nPicked++;
+            }
+        }
+    }
+}
+
+extern "C" void fn_8029DEA8(s32 count, s32* pArray) {
+    for (s32 i = 0; i < count; i++) {
+        pArray[i] = -count;
+    }
+
+    u32 nPicked = 0;
+    for (s32 i = 0; i < count; i++) {
+        u32 r = RPUtlRandom::getU32(count - nPicked);
+        for (s32 j = 0; j < count; j++) {
+            if (pArray[j] < 0) {
+                if ((s32)--r < 0) {
+                    nPicked++;
+                    pArray[j] += count;
+                    pArray[i] += j;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+extern "C" s32 fn_8029E084(const char* pName) {
+    for (s32 i = 0; i < 15; i++) {
+        if (strcmp(pName, lbl_803C7AA0[i].name) == 0) {
+            return i;
+        }
+    }
+    const char* p = lbl_8038E610;
+    return fn_8029E084(p);
 }
 
 extern "C" void fn_8029D86C(RPGolConfig* pObj, s32 idx, s32 value, s32 group,

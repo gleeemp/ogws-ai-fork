@@ -136,10 +136,9 @@ extern "C" void fn_801C2BEC() {
  */
 extern "C" void fn_801C2C38() {
     f32 cur = lbl_804BF6B0;
-    f32 next = cur + lbl_804BDC30;
 
-    lbl_804BF6B0 = next;
-    lbl_804BF6B4 = (s32)cur < (s32)next;
+    lbl_804BF6B4 = (s32)cur < (s32)(cur + lbl_804BDC30);
+    lbl_804BF6B0 = cur + lbl_804BDC30;
 
     Unk801C2B04* pStub = (Unk801C2B04*)lbl_804BF6A0;
 

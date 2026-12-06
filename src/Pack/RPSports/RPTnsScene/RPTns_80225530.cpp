@@ -160,9 +160,11 @@ struct UnkTns80227918 {
 /**
  * @brief Advances the sequence counter and notifies the scene
  */
+// TODO(fork): 99.19% registers: the row counter (field_78) stays in r6,
+// retail keeps it in r0 and the limit in r6.
 extern "C" void fn_80227918(UnkTns80227918* pObj, s32 arg1) {
-    s32 limit = *(s32*)((u8*)lbl_804BF770 + 0xC);
     s32 target = pObj->field_AC;
+    s32 limit = *(s32*)((u8*)lbl_804BF770 + 0xC);
 
     if (pObj->field_78 < limit) {
         s32* pCount =

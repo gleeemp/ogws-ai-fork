@@ -462,6 +462,9 @@ bool RPSysHomeMenuMgr::softReset() {
 /**
  * @brief Updates this manager's state
  */
+// TODO(fork): 99.89% layout: all six differing instructions are .sdata2 relocations
+// (retail names lbl_804C17D8/DC/E0 for 1.0f, 10000.0f and the 2^52 double; our identical
+// literals resolve to unnamed pool offsets) plus the f2/f3 order that follows from them.
 void RPSysHomeMenuMgr::update() {
     f32 current = RPGrpScreen::GetSizeXMax();
     f32 standard = RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD);

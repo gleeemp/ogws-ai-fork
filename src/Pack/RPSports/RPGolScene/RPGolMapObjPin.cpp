@@ -152,6 +152,40 @@ extern "C" void fn_802AE234(u8* pObj) {
 }
 
 /**
+ * @brief Checks the pin against the camera and updates its state
+ *
+ * @param pObj Pin object
+ */
+extern "C" void fn_802AE33C(u8* pObj) {
+    pObj[0x5C] = 1;
+    BOOL flag = *(u16*)(*(u8**)(lbl_804BF8D0 + 0x334) + 0x6C) == 6 ||
+                *(u16*)(*(u8**)(lbl_804BF8D0 + 0x334) + 0x6C) == 10 ||
+                *(u16*)(*(u8**)(lbl_804BF8D0 + 0x334) + 0x6C) == 11;
+    if (flag) {
+        nw4r::math::VEC3* pA = *(nw4r::math::VEC3**)(pObj + 0x4C);
+        nw4r::math::VEC3* pB =
+            *(nw4r::math::VEC3**)(*(u8**)(lbl_804BF890 + 0x6B4) + 0x4C);
+        f32 dZ = pA->z - pB->z;
+        f32 dX = pA->x - pB->x;
+        nw4r::math::VEC3 dist;
+        dist.x = dX;
+        dist.y = dZ;
+        f32 dist2 = dist.x * dist.x + dist.y * dist.y;
+        BOOL isNear = dist2 < lbl_804C452C;
+        if (isNear) {
+            if (pObj[0x5C] != 0) {
+                pObj[0x5C] = 0;
+            }
+            fn_8028FA1C(pObj, 0);
+        }
+    }
+    *(f32*)(pObj + 0x54) =
+        (pObj[0x5C] != 0) ? lbl_804C44D4 : lbl_804C44E0;
+    fn_8028FA1C(pObj, 1);
+    *(f32*)(pObj + 0xB8) = lbl_804C44E0;
+}
+
+/**
  * @brief Destructor thunk of the object at 0x50
  *
  * @param pObj Object to destroy

@@ -572,13 +572,11 @@ void calc_acc_horizon(KPADInsideStatus* kp) {
 }
 
 void calc_acc_vertical(KPADInsideStatus* kp) {
-    f32 mag;
     f32 sum;
+    f32 mag;
     f32 az;
     f32 mag2;
     f32 nx;
-    f32 x;
-    f32 y;
     f32 len;
 
     sum = kp->f_0x4A4 * kp->f_0x4A4 + kp->f_0x4A8 * kp->f_0x4A8;
@@ -598,16 +596,16 @@ void calc_acc_vertical(KPADInsideStatus* kp) {
 
     mag2 *= mag2 * kp_acc_horizon_pw;
 
-    x = kp->status.acc_vertical.x + mag2 * (nx - kp->status.acc_vertical.x);
-    y = kp->status.acc_vertical.y + mag2 * (az - kp->status.acc_vertical.y);
+    sum = kp->status.acc_vertical.x + mag2 * (nx - kp->status.acc_vertical.x);
+    mag = kp->status.acc_vertical.y + mag2 * (az - kp->status.acc_vertical.y);
 
-    len = (f32)sqrt(x * x + y * y);
+    len = (f32)sqrt(sum * sum + mag * mag);
     if (len == 0.0f) {
         return;
     }
 
-    kp->status.acc_vertical.x = x / len;
-    kp->status.acc_vertical.y = y / len;
+    kp->status.acc_vertical.x = sum / len;
+    kp->status.acc_vertical.y = mag / len;
 }
 
 static f32 clamp_acc(f32 value, f32 mag) {

@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPGraphics/RPGrpModel.h>
 #include <revolution/MTX/vec.h>
 #include <nw4r/math/math_types.h>
 
@@ -835,5 +836,205 @@ extern "C" void fn_80261CF0(UnkRPBsbMatrix* pObj) {
 
     if (dot > lbl_804C3660) {
         *((u8*)pObj + 0x3FD) = 1;
+    }
+}
+
+// ---- retry T2338 ----
+extern f32 lbl_804BE17C;
+
+/**
+ * @brief Tests whether the model of the object has been hit
+ */
+extern "C" int fn_802621B4(UnkRPBsb* pObj, int arg) {
+    Vec c;
+    Vec e;
+    Vec a;
+    Vec b;
+    Vec d;
+
+    UnkModel* pModel = pObj->mpUnk54;
+    void* pModelData = pModel->mpUnk08;
+
+    if (pModel->mUnk0D == 0) {
+        return 0;
+    }
+
+    if (arg != 0 && *(u8*)((u8*)pModelData + 0xAD) == 0) {
+        return 0;
+    }
+
+    fn_80260A0C((f32*)&a, (u8*)pObj);
+    fn_801BEC50(&b, (u8*)pObj + 0x25C, &a);
+
+    c = b;
+
+    fn_80254AD0(&d, pModelData);
+    fn_801BF1CC(&e, &d, &c);
+
+    if (PSVECMag(&e) < lbl_804BE17C) {
+        if (*(u8*)((u8*)pModelData + 0xA9) == 0) {
+            *(u8*)((u8*)pModelData + 0xA9) = 1;
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+extern f32 lbl_804BE120;
+extern f32 lbl_804BE124;
+extern f32 lbl_804BE128;
+extern f32 lbl_804BE134;
+extern f32 lbl_804BE138;
+extern f32 lbl_804BE13C;
+
+/**
+ * @brief Tests the model direction against the collision limits
+ */
+extern "C" int fn_80262010(u8* pObj) {
+    UnkModel* pModel = *(UnkModel**)(pObj + 0x54);
+    f32* pMtx = (f32*)pModel->mpUnk08;
+
+    Vec a;
+    Vec b;
+    Vec c;
+    Vec d;
+    Vec e;
+    Vec f;
+
+    fn_80254AD0(&a, pMtx);
+    fn_80253060(&b, pMtx);
+    fn_80258978(&c, pObj);
+
+    fn_801BF1CC(&d, (Vec*)(pObj + 0xDC), &c);
+    if (lbl_804C3660 != d.x || lbl_804C3660 != d.y || lbl_804C3660 != d.z) {
+        PSVECNormalize(&d, &d);
+    }
+
+    f32 s = lbl_804BE120;
+    d.x *= s;
+    d.y *= s;
+    d.z *= s;
+
+    fn_801BF308(&e, &c, &d);
+    e.y += lbl_804BE124;
+
+    fn_801BF1CC(&f, &a, &e);
+
+    f32 magF = PSVECMag(&f);
+    f32 magB = PSVECMag(&b);
+
+    if (lbl_804C3660 != b.x || lbl_804C3660 != b.y || lbl_804C3660 != b.z) {
+        PSVECNormalize(&b, &b);
+    }
+
+    if (magF < lbl_804BE128 && b.y > lbl_804BE134 && b.y < lbl_804BE138 &&
+        magB > lbl_804BE13C) {
+        return 1;
+    }
+
+    return 0;
+}
+
+extern "C" void fn_80258BE4(void* pObj, nw4r::math::MTX34* pOut);
+
+struct UnkMtxObj {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+
+    u32 mPad04;              // at 0x4
+    nw4r::math::MTX34 mMtx;   // at 0x8
+};
+
+struct UnkModelHolder {
+    u8 pad_00[0x40];         // at 0x0
+    void* mpUnk40;           // at 0x40
+    u8 pad_44[0x60];         // at 0x44
+    RPGrpModel* mpModel;     // at 0xA4
+    UnkA8Obj* mpA8;          // at 0xA8
+};
+
+struct UnkCharacterModel {
+    u8 pad_00[0x40];           // at 0x0
+    UnkModelHolder* mpHolder;  // at 0x40
+    u8 pad_44[0xBC];           // at 0x44
+    u32 mUnk100;               // at 0x100
+    u8 pad_104[0xD8];          // at 0x104
+    nw4r::math::MTX34 mMtx;     // at 0x1DC
+    u8 pad_20C[0x80];          // at 0x20C
+    UnkMtxObj* mpUnk28C;       // at 0x28C
+    UnkMtxObj* mpUnk290;       // at 0x290
+};
+
+/**
+ * @brief Rebuilds the model matrix and forwards it to the attached objects
+ */
+extern "C" void fn_80262384(UnkCharacterModel* pObj) {
+    nw4r::math::MTX34 mtx;
+    nw4r::math::MTX34 mtx2;
+
+    fn_80258BE4(pObj, &mtx);
+
+    RPGrpModel* pModel = pObj->mpHolder->mpModel;
+    nw4r::g3d::ScnObj* pScnObj = pModel->GetScnObj();
+
+    if (pScnObj != NULL) {
+        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+    }
+
+    pModel->Calc();
+
+    pObj->mMtx._00 = mtx._00;
+    pObj->mMtx._01 = mtx._01;
+    pObj->mMtx._02 = mtx._02;
+    pObj->mMtx._03 = mtx._03;
+    pObj->mMtx._10 = mtx._10;
+    pObj->mMtx._11 = mtx._11;
+    pObj->mMtx._12 = mtx._12;
+    pObj->mMtx._13 = mtx._13;
+    pObj->mMtx._20 = mtx._20;
+    pObj->mMtx._21 = mtx._21;
+    pObj->mMtx._22 = mtx._22;
+    pObj->mMtx._23 = mtx._23;
+
+    UnkMtxObj* pMtxObj = pObj->mpUnk28C;
+    if (pMtxObj != NULL) {
+        pMtxObj->mMtx._00 = mtx._00;
+        pMtxObj->mMtx._01 = mtx._01;
+        pMtxObj->mMtx._02 = mtx._02;
+        pMtxObj->mMtx._03 = mtx._03;
+        pMtxObj->mMtx._10 = mtx._10;
+        pMtxObj->mMtx._11 = mtx._11;
+        pMtxObj->mMtx._12 = mtx._12;
+        pMtxObj->mMtx._13 = mtx._13;
+        pMtxObj->mMtx._20 = mtx._20;
+        pMtxObj->mMtx._21 = mtx._21;
+        pMtxObj->mMtx._22 = mtx._22;
+        pMtxObj->mMtx._23 = mtx._23;
+        pObj->mpUnk28C->v4();
+    }
+
+    ((UnkA8ObjVt*)pObj->mpHolder->mpA8)
+        ->v13((u16)pObj->mUnk100, &mtx2);
+
+    pMtxObj = pObj->mpUnk290;
+    if (pMtxObj != NULL) {
+        pMtxObj->mMtx._00 = mtx2._00;
+        pMtxObj->mMtx._01 = mtx2._01;
+        pMtxObj->mMtx._02 = mtx2._02;
+        pMtxObj->mMtx._03 = mtx2._03;
+        pMtxObj->mMtx._10 = mtx2._10;
+        pMtxObj->mMtx._11 = mtx2._11;
+        pMtxObj->mMtx._12 = mtx2._12;
+        pMtxObj->mMtx._13 = mtx2._13;
+        pMtxObj->mMtx._20 = mtx2._20;
+        pMtxObj->mMtx._21 = mtx2._21;
+        pMtxObj->mMtx._22 = mtx2._22;
+        pMtxObj->mMtx._23 = mtx2._23;
+        pObj->mpUnk290->v4();
     }
 }

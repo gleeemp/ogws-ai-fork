@@ -151,4 +151,31 @@ void LightManager::LoadLightSetGD(int id, u32* pDiffColorMask,
     }
 }
 
+void LightManager::GetBinaryInner(Bin* pBin) const {
+    u16 numLightSet = m_numLightSet;
+    u16 numAmbientSet = m_numAmbientSet;
+    pBin->data.numLightSet = numLightSet;
+    pBin->data.numAmbientSet = numAmbientSet;
+
+    LightObject::Bin* pLightSet = pBin->data.lightSet;
+    for (u16 i = 0; i < numLightSet; i++) {
+        GetLightObj(i)->GetBinary(&pLightSet[i]);
+    }
+
+    BinAmbient* pAmbientSet = (BinAmbient*)&pLightSet[numLightSet];
+    for (u16 i = 0; i < numAmbientSet; i++) {
+        AmbientData& rAmbient = m_pAmbientSet[i];
+        pAmbientSet[i].field_0x00 = rAmbient.color.r;
+        pAmbientSet[i].field_0x01 = rAmbient.color.g;
+        pAmbientSet[i].field_0x02 = rAmbient.color.b;
+        pAmbientSet[i].field_0x03 = rAmbient.color.a;
+        pAmbientSet[i].field_0x07 = 0;
+        pAmbientSet[i].field_0x06 = 0;
+        pAmbientSet[i].field_0x05 = 0;
+        pAmbientSet[i].field_0x04 = 0;
+    }
+
+    pBin->data.ambientColor = m_ambientColor;
+}
+
 } // namespace EGG

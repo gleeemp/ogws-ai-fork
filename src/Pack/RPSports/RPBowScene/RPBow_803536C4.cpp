@@ -101,6 +101,7 @@ extern "C" void fn_80353B44(RPBowCountLyt* pThis,
 
     char name[64];
     RPBowCountLane* pLane = pThis->mLanes;
+    RPSysLytAnmObj** ppAnmObj;
 
     for (int i = 0; i < LANE_COUNT; i++, pLane++) {
         sprintf(name, "N_ball_%02d", i);
@@ -109,7 +110,7 @@ extern "C" void fn_80353B44(RPBowCountLyt* pThis,
         sprintf(name, "P_check_%02d", i);
         pLane->mpCheckPane = pThis->mpLayout->findPane(name);
 
-        RPSysLytAnmObj** ppAnmObj = pLane->mpAnmObjs;
+        ppAnmObj = pLane->mpAnmObjs;
 
         for (int j = 0; j < BALL_COLOR_COUNT; j++, ppAnmObj++) {
             sprintf(name, "bwgCount_01_ballColor_%02d.brlan", j);

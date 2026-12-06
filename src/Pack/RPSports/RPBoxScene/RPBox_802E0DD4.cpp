@@ -866,6 +866,38 @@ public:
 };
 
 /**
+ * @brief Finds the item slot holding an item with a given id
+ *
+ * @param pObj Object holding the item list
+ * @param id Item id
+ * @return The matching item slot, or NULL
+ */
+static inline Unk802E0F20Item** Unk802E0F20FindById(Unk802E0F20* pObj, u32 id) {
+    for (s32 i = 0; i < pObj->count; i++) {
+        if (pObj->items[i] != NULL &&
+            (pObj->items[i] ? pObj->items[i]->field_78 : (u32)-1) == id) {
+            return &pObj->items[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds the first free item slot
+ *
+ * @param pObj Object holding the item list
+ * @return The free item slot, or NULL
+ */
+static inline Unk802E0F20Item** Unk802E0F20FindFree(Unk802E0F20* pObj) {
+    for (s32 i = 0; i < pObj->count; i++) {
+        if (pObj->items[i] == NULL) {
+            return &pObj->items[i];
+        }
+    }
+    return NULL;
+}
+
+/**
  * @brief Finds an item of the boxing scene list by id and updates it
  *
  * @param pObj Object holding the item list
@@ -873,41 +905,19 @@ public:
  * @param arg3 Unknown argument
  * @return The found item entry, or NULL
  */
-extern "C" Unk802E0F20Item** fn_802E0F20(Unk802E0F20* pObj, u32 id, int arg3, int) {
-    s32 i;
-    s32 count = pObj->count;
-    Unk802E0F20Item** ppFound;
-
-    for (i = 0; i < count; i++) {
-        if (pObj->items[i] != NULL &&
-            (pObj->items[i] ? pObj->items[i]->field_78 : (u32)-1) == id) {
-            ppFound = &pObj->items[i];
-            goto check;
-        }
-    }
-    ppFound = NULL;
-
-check:
-    if (ppFound == NULL) {
+extern "C" Unk802E0F20Item** fn_802E0F20(Unk802E0F20* pObj, u32 id, int arg3) {
+    Unk802E0F20Item** ppItem = Unk802E0F20FindById(pObj, id);
+    if (ppItem == NULL) {
         if (pObj->field_20 != 0) {
             return NULL;
         }
-        for (i = 0; i < count; i++) {
-            if (pObj->items[i] == NULL) {
-                ppFound = &pObj->items[i];
-                goto update;
-            }
-        }
-        ppFound = NULL;
+        ppItem = Unk802E0F20FindFree(pObj);
     }
-
-update:
-    if (ppFound == NULL) {
-        return NULL;
+    if (ppItem != NULL) {
+        pObj->vC0(ppItem, id, arg3);
+        return ppItem;
     }
-
-    pObj->vC0(ppFound, id, arg3);
-    return ppFound;
+    return NULL;
 }
 
 // Extern Functions

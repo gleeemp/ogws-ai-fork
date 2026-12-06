@@ -134,8 +134,7 @@ extern "C" f32 fn_80295F3C(const nw4r::math::VEC3* pIn, nw4r::math::VEC3* pOut) 
     if (mag < 1.1754944e-38f) {
         mag = 0.0f;
     } else {
-        f32 k = 1.0f / mag;
-        nw4r::math::VEC3Scale(pOut, pOut, k);
+        nw4r::math::VEC3Scale(pOut, pOut, 1.0f / mag);
     }
 
     return mag;

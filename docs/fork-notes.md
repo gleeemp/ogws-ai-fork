@@ -13,10 +13,10 @@ Snapshot: **2026-12-06**. Numbers will be updated as the work continues.
 
 | | Matched | Linked (complete) |
 | --- | --- | --- |
-| Code | 55.36% (1,922,496 bytes) | 30.55% |
-| Data | 37.94% | 54.73% |
-| Functions | 11,735 / 14,122 (83.10%) | |
-| Units | | 578 / 1,150 |
+| Code | 56.50% (1,962,096 bytes) | 30.91% |
+| Data | 37.97% | 54.82% |
+| Functions | 11,835 / 14,122 (83.81%) | |
+| Units | | 584 / 1,150 |
 
 "Matched" is objdiff's 100% per function. "Linked" means the unit is built as `Matching` in `configure.py` and the
 linked `main.dol` is still byte-identical to retail (`config/RSPE01_01/build.sha1`). Every merge into this fork's
@@ -27,21 +27,21 @@ By category (matched code / linked code / functions matched):
 | Category | Matched code | Linked code | Functions |
 | --- | --- | --- | --- |
 | NW4R | 89.43% | 82.08% | 2,211 / 2,250 |
-| EGG | 72.14% | 52.76% | 774 / 851 |
-| RVL SDK | 83.04% | 45.77% | 2,674 / 2,870 |
+| EGG | 72.84% | 52.76% | 778 / 851 |
+| RVL SDK | 84.24% | 47.10% | 2,681 / 2,870 |
 | RVLFaceLib | 100% | 100% | 204 / 204 |
 | homeButtonMiniLib | 100% | 100% | 132 / 132 |
 | RPKernel | 64.74% | 40.17% | 488 / 545 |
 | RPSystem | 91.62% | 48.29% | 342 / 353 |
-| RPGraphics | 70.77% | 17.82% | 344 / 369 |
+| RPGraphics | 73.07% | 17.84% | 351 / 369 |
 | RPAudio | 88.05% | 39.62% | 82 / 83 |
-| RPUtility | 32.99% | 2.50% | 330 / 446 |
-| RPSportsCommon | 28.27% | 0% | 847 / 1,197 |
-| Tennis | 24.62% | 0.23% | 705 / 1,045 |
-| Baseball | 37.91% | 0.43% | 967 / 1,270 |
-| Golf | 27.97% | 0.55% | 662 / 994 |
-| Boxing | 17.87% | 0% | 536 / 884 |
-| Bowling | 14.78% | 0% | 437 / 629 |
+| RPUtility | 33.79% | 2.50% | 334 / 446 |
+| RPSportsCommon | 28.72% | 0% | 852 / 1,197 |
+| Tennis | 24.98% | 0.23% | 707 / 1,045 |
+| Baseball | 41.29% | 1.19% | 991 / 1,270 |
+| Golf | 33.07% | 0.76% | 693 / 994 |
+| Boxing | 18.55% | 0% | 546 / 884 |
+| Bowling | 15.58% | 0% | 443 / 629 |
 
 What is left is mostly large functions: of the open functions, 412 are under 40 instructions, 1,437 are 40-150,
 738 are 150-500 and 111 are larger. Small functions are 95% matched; functions over 150 instructions about a third.

@@ -1,5 +1,7 @@
 #include <types.h>
 
+#include <string.h>
+
 #include <nw4r/math.h>
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
@@ -9,7 +11,16 @@
 #include <revolution/MTX/mtx.h>
 #include <revolution/MTX/mtxvec.h>
 
-struct Unk90DB0;
+//! Mirror of the field object whose lights, angles and direction are updated
+struct Unk90DB0 {
+    u8 pad_00[0x4];              // at 0x0
+    u8* ppLights[3];             // at 0x4
+    u8 pad_10[0x28];             // at 0x10
+    u8* field_0x38;              // at 0x38
+    u8 pad_3C[0x1C];             // at 0x3c
+    u8* field_0x58;              // at 0x58
+    nw4r::math::VEC3 field_0x5C; // at 0x5c
+};
 
 // Declarations of functions defined in other units
 extern "C" void fn_802ADB7C(void* pObj);
@@ -34,7 +45,7 @@ extern "C" void fn_80290A48(void* pObj);
 extern "C" void fn_80290DB0(Unk90DB0* pObj);
 extern "C" void* fn_80293D74(void* pBlock);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" BOOL fn_8029D970(s32 arg);
+extern "C" BOOL fn_8029D970();
 extern "C" void fn_802AE33C(void* pObj);
 extern "C" void fn_802ADD2C(void* pObj, void* pArg, f32 f);
 extern "C" void fn_80296C7C(void* pObj, void* pArg);
@@ -57,6 +68,8 @@ extern "C" void fn_80294184(void* pObj);
 extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
                                                             u8 drawScene);
 extern "C" u8* spCurrent__17RPGrpModelManager;
+
+// Array helpers and the entry constructors/destructors of the field's arrays
 
 //! Data object whose address is stored in an object's first word
 extern u32 lbl_803C78D0[4];
@@ -117,7 +130,7 @@ extern char lbl_80397998[];
 extern const f32 lbl_804C3F28;
 extern const f32 lbl_804C3F20;
 extern const f32 lbl_804C3F00;
-extern u8 lbl_804C3ED8[];
+extern u8 lbl_804C3ED8;
 extern f32 lbl_804BF86C;
 
 /**
@@ -180,6 +193,7 @@ extern "C" void fn_8029128C(void* pObj) {
  * @brief Empty function
  */
 extern "C" void fn_80291268() {}
+
 
 /**
  * @brief Tail call into the common render helper
@@ -524,7 +538,7 @@ extern "C" void fn_80293764(void* pObj) {
  * @brief Calls the virtual handler of three sub-objects
  */
 extern "C" void fn_80292FA4(void* pObj) {
-    if (fn_8029D970((s32)pObj)) {
+    if (fn_8029D970()) {
         u8* p = (u8*)pObj;
         for (s32 i = 0; i < 3; i++) {
             (*(Unk80292FA4**)(p + 4))->v5();
@@ -568,7 +582,7 @@ extern "C" void* fn_802940FC(void* pObj, int freeFlag) {
  * @brief Adds a model to the shadow texture at the given index
  */
 extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, BOOL useMaterial) {
-    if (fn_8029D970(index)) {
+    if (fn_8029D970()) {
         RPGrpShadowTexture* pShadow =
             *(RPGrpShadowTexture**)((u8*)lbl_804BF868 + index * 4 + 4);
         if (useMaterial) {
@@ -580,6 +594,18 @@ extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, BOOL useMaterial) {
 }
 
 
+
+
+
+/**
+ * @brief Scales the shadow texture's density at the given index
+ */
+extern "C" void fn_80291694(s32 index, f32 value) {
+    if (fn_8029D970()) {
+        void* pShadow = *(void**)((u8*)lbl_804BF868 + index * 4 + 4);
+        *(u8*)((u8*)pShadow + 0x72) = (u8)(*(&lbl_804C3ED8 + 3) * value);
+    }
+}
 
 
 
@@ -658,14 +684,16 @@ static inline BOOL IsSpecialState(s32 state) {
 /**
  * @brief Toggles the sub-object's flag and updates it
  */
-extern "C" void fn_80292F18(void* pObj) {
+// TODO(fork): 99.29% registers: the special-state flag lands in r4 where retail
+// keeps it in r3, and the lbl_804BF8C4 base the other way round
+extern "C" void fn_80292F18(Unk90DB0* pObj) {
     if (fn_8028ED9C() != 0 ||
         IsSpecialState(*(s32*)((u8*)lbl_804BF8C4 + 0x94))) {
-        *(u8*)((u8*)*(void**)((u8*)*(void**)((u8*)pObj + 0x58) + 8) + 0x34) = 0;
+        *(u8*)((u8*)*(void**)(pObj->field_0x58 + 8) + 0x34) = 0;
     } else {
-        *(u8*)((u8*)*(void**)((u8*)*(void**)((u8*)pObj + 0x58) + 8) + 0x34) = 1;
+        *(u8*)((u8*)*(void**)(pObj->field_0x58 + 8) + 0x34) = 1;
     }
-    fn_801C1DCC(*(void**)((u8*)pObj + 0x58), (u8*)pObj + 0x5C);
+    fn_801C1DCC(pObj->field_0x58, &pObj->field_0x5C);
 }
 
 /**
@@ -836,16 +864,6 @@ struct UnkLightObj {
     Vec dir;         // at 0x20
 };
 
-//! Mirror of the object whose lights and angles are updated
-struct Unk90DB0 {
-    u8 pad_00[0x4];             // at 0x0
-    u8* ppLights[3];            // at 0x4
-    u8 pad_10[0x28];            // at 0x10
-    u8* field_0x38;             // at 0x38
-    u8 pad_3C[0x20];            // at 0x3c
-    nw4r::math::VEC3 field_0x5C; // at 0x5c
-};
-
 /**
  * @brief Updates the light vectors and the light angle of the field
  *
@@ -901,4 +919,343 @@ extern "C" void fn_80290DB0(Unk90DB0* pObj) {
     pObj->field_0x5C.x = v2.x * k + pObj->field_0x5C.x;
     pObj->field_0x5C.z = v2.y * k + pObj->field_0x5C.z;
     pObj->field_0x5C.y = b * *(f32*)(p38 + 0x40) + pObj->field_0x5C.y;
+}
+
+// ---------------------------------------------------------------------------
+// Camera and projection updates
+// ---------------------------------------------------------------------------
+
+extern "C" void fn_802B7670(u8* pObj, const nw4r::math::VEC3* pSrc);
+extern "C" f32 fn_802B7450();
+extern "C" void fn_80295520(const void* pMtx, const void* pVec, Mtx mOut);
+
+//! Twelve-byte row copied by word
+struct UnkRows {
+    u32 w0;
+    u32 w1;
+    u32 w2;
+};
+
+extern UnkRows lbl_804A89E4;
+extern UnkRows lbl_804A89B4;
+extern UnkRows lbl_804A89CC;
+extern u32 lbl_804BE818;
+extern const f32 lbl_804C3F3C;
+extern const f32 lbl_804C3F40;
+extern const f32 lbl_804C3F44;
+extern const f32 lbl_804C3F48;
+
+//! Base of the model-manager sub-object called through its vtable
+struct Base802937C8 {
+    u8 pad_00[0x44]; // at 0x0
+};
+
+//! Sub-object whose virtual at 0x64 returns a table index
+class Unk802937C8 : public Base802937C8 {
+public:
+    virtual u16 v0(u32);
+    virtual u16 v1(u32);
+    virtual u16 v2(u32);
+    virtual u16 v3(u32);
+    virtual u16 v4(u32);
+    virtual u16 v5(u32);
+    virtual u16 v6(u32);
+    virtual u16 v7(u32);
+    virtual u16 v8(u32);
+    virtual u16 v9(u32);
+    virtual u16 v10(u32);
+    virtual u16 v11(u32);
+    virtual u16 v12(u32);
+    virtual u16 v13(u32);
+    virtual u16 v14(u32);
+    virtual u16 v15(u32);
+    virtual u16 v16(u32);
+    virtual u16 v17(u32);
+    virtual u16 v18(u32);
+    virtual u16 v19(u32);
+    virtual u16 v20(u32);
+    virtual u16 v21(u32);
+    virtual u16 v22(u32);
+    virtual u16 v23(u32);
+};
+
+/**
+ * @brief Updates the selected entries and the projection of the field camera
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802937C8(void* pObj) {
+    s32 entry = *(s32*)((u8*)lbl_804BF8C4 +
+                       *(s32*)((u8*)lbl_804BF8C4 + 0xBC) * 0x80 +
+                       *(s32*)((u8*)lbl_804BF8C4 + 0xC0) * 4 + 0x144);
+    u8* pSel = *(u8**)((u8*)pObj + 0x4C) + entry * 0x54;
+    *(u8**)((u8*)pObj + 0x50) = pSel;
+    *(s32*)(pSel + 0x50) = *(s32*)((u8*)lbl_804BF8C4 +
+                                  *(s32*)((u8*)lbl_804BF8C4 + 0xBC) * 0x80 +
+                                  *(s32*)((u8*)lbl_804BF8C4 + 0xC0) * 4 + 0x944);
+    u8* pPlayer = *(u8**)((u8*)pObj + 0x40) +
+                  *(s32*)((u8*)lbl_804BF8C4 +
+                          *(s32*)((u8*)lbl_804BF8C4 + 0xBC) * 4 + 0xC4) *
+                      0xEC;
+    *(u8**)((u8*)pObj + 0x44) = pPlayer;
+
+    fn_802B7670(*(u8**)((u8*)pObj + 0x54),
+                *(nw4r::math::VEC3**)(pPlayer + 0x4C));
+    if (fn_8029D970()) {
+        Unk802937C8* pSub = *(Unk802937C8**)(*(u8**)((u8*)pObj + 0x70) + 4);
+        u16 index = pSub->v23(lbl_804BE818);
+        u8* pTex = *(u8**)(*(u8**)((u8*)pSub + 0x30) + index * 4);
+
+        f32 f = lbl_804C3F3C * fn_802B7450() / lbl_804C3F40;
+        Mtx mProj;
+        UnkRows rows[3];
+        Mtx mLight;
+        C_MTXLightOrtho(mLight, f, -f, f, -f, lbl_804C3F28, lbl_804C3F28,
+                        lbl_804C3F44, lbl_804C3F48);
+
+        rows[0] = lbl_804A89E4;
+        rows[1] = lbl_804A89B4;
+        rows[2] = lbl_804A89CC;
+
+        fn_80295520(rows, *(void**)(*(u8**)((u8*)pObj + 0x54) + 0x4C), mProj);
+        Mtx* pMtx = *(Mtx**)(pTex + 0x60);
+        PSMTXConcat(mLight, mProj, *pMtx);
+        *(u32*)(pTex + 0x0) |= 0x200;
+    }
+}
+
+extern "C" void fn_80290580(void* pObj);
+extern "C" void fn_802926EC(void* pObj);
+extern "C" void fn_802966B4(void* pObj, void* pArg);
+extern "C" void fn_802AE444(void* pObj);
+extern "C" void fn_802B6F30(void* pObj);
+extern "C" void fn_802C6F64(void* pObj);
+extern "C" void fn_802B8920(void* pObj);
+extern u8 lbl_804C3EDC;
+extern const f32 lbl_804C3F24;
+extern const f32 lbl_804C3F2C;
+extern const f32 lbl_804C3F30;
+
+/**
+ * @brief Updates the field entry colors and the field state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80292C7C(void* pObj) {
+    u8* p = (u8*)pObj;
+
+    fn_80290580(*(void**)(p + 0x70));
+    if (*(void**)(p + 0x38) != NULL) {
+        fn_80290580(*(void**)(p + 0x38));
+    }
+    if (fn_8029D970()) {
+        if (*(u8*)(p + 0x7C) != 0) {
+            f32 v = *(f32*)(p + 0x80) + lbl_804C3F24;
+            *(f32*)(p + 0x80) = (v > lbl_804C3F28) ? lbl_804C3F28 : v;
+        } else {
+            f32 v = *(f32*)(p + 0x80) - lbl_804C3F24;
+            *(f32*)(p + 0x80) = (v < lbl_804C3F00) ? lbl_804C3F00 : v;
+        }
+
+        f32 k = lbl_804C3F2C;
+        f32 scale = *(f32*)(p + 0x80);
+        s32 c[3];
+        for (s32 i = 0; i < 3; i++) {
+            c[i] = (s32)(((f32)*((u8*)&lbl_804C3EDC + i) - k) * scale + k);
+        }
+
+        Unk802937C8* pSub = *(Unk802937C8**)(*(u8**)(p + 0x70) + 4);
+        u16 index = pSub->v23(lbl_804BE818);
+        u8** ppTable = *(u8***)((u8*)pSub + 0x30);
+        u8* pTex = ppTable[index];
+        pTex[0x28] = c[0];
+        pTex[0x29] = c[1];
+        pTex[0x2A] = c[2];
+        pTex[0x2B] = 0xFF;
+        *(u32*)pTex |= 0x10;
+
+        Unk802937C8* pSub2 = *(Unk802937C8**)(*(u8**)(p + 0x74) + 4);
+        u16 index2 = pSub2->v23(lbl_804BE818);
+        u8** ppTable2 = *(u8***)((u8*)pSub2 + 0x30);
+        u8* pTex2 = ppTable2[index2];
+        pTex2[0x28] = c[0];
+        pTex2[0x29] = c[1];
+        pTex2[0x2A] = c[2];
+        pTex2[0x2B] = 0xFF;
+        *(u32*)pTex2 |= 0x10;
+    }
+
+    u8* pOther = *(u8**)((u8*)lbl_804BF860 + 0xC);
+    for (s32 i = 0; i < *(s32*)(p + 0x1C); i++) {
+        fn_802966B4((u8*)*(void**)(p + 0x20) + i * 0x54, pOther);
+    }
+    fn_802AE444(*(void**)(p + 0x44));
+
+    s32 state = *(s32*)((u8*)lbl_804BF8C4 + 0x94);
+    BOOL flag = FALSE;
+    if (state == 5 || state == 8) {
+        flag = TRUE;
+    }
+    if (flag) {
+        for (s32 i = 0; i < *(s32*)(p + 0x30); i++) {
+            fn_802B6F30((u8*)*(void**)(p + 0x34) + i * 0x50);
+        }
+        for (s32 i = 0; i < 10; i++) {
+            fn_802C6F64((u8*)*(void**)(p + 0x84) + i * 0x70);
+        }
+    }
+    fn_802926EC(pObj);
+    fn_80294184(lbl_804BF870);
+    fn_802B8920(*(void**)(p + 0x68));
+}
+
+extern "C" void fn_80296F50(void* pObj);
+extern "C" void fn_802C71A4(void* pObj);
+extern "C" void fn_801C2368(void* pObj);
+
+/**
+ * @brief Updates the field entries and resets the camera state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80293978(void* pObj) {
+    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x48); i++) {
+        fn_80296F50((u8*)*(void**)((u8*)pObj + 0x4C) + i * 0x54);
+    }
+
+    s32 entry = *(s32*)((u8*)lbl_804BF8C4 +
+                       *(s32*)((u8*)lbl_804BF8C4 + 0xBC) * 0x80 +
+                       *(s32*)((u8*)lbl_804BF8C4 + 0xC0) * 4 + 0x144);
+    u8* pSel = *(u8**)((u8*)pObj + 0x4C) + entry * 0x54;
+    *(u8**)((u8*)pObj + 0x50) = pSel;
+    *(s32*)(pSel + 0x50) = *(s32*)((u8*)lbl_804BF8C4 +
+                                  *(s32*)((u8*)lbl_804BF8C4 + 0xBC) * 0x80 +
+                                  *(s32*)((u8*)lbl_804BF8C4 + 0xC0) * 4 + 0x944);
+    u8* pPlayer = *(u8**)((u8*)pObj + 0x40) +
+                  *(s32*)((u8*)lbl_804BF8C4 +
+                          *(s32*)((u8*)lbl_804BF8C4 + 0xBC) * 4 + 0xC4) *
+                      0xEC;
+    *(u8**)((u8*)pObj + 0x44) = pPlayer;
+
+    fn_802B7670(*(u8**)((u8*)pObj + 0x54), *(nw4r::math::VEC3**)(pPlayer + 0x4C));
+    if (fn_8029D970()) {
+        Unk802937C8* pSub = *(Unk802937C8**)(*(u8**)((u8*)pObj + 0x70) + 4);
+        u16 index = pSub->v23(lbl_804BE818);
+        u8* pTex = *(u8**)(*(u8**)((u8*)pSub + 0x30) + index * 4);
+
+        f32 f = lbl_804C3F3C * fn_802B7450() / lbl_804C3F40;
+        Mtx mProj;
+        UnkRows rows[3];
+        Mtx mLight;
+        C_MTXLightOrtho(mLight, f, -f, f, -f, lbl_804C3F28, lbl_804C3F28,
+                        lbl_804C3F44, lbl_804C3F48);
+
+        rows[0] = lbl_804A89E4;
+        rows[1] = lbl_804A89B4;
+        rows[2] = lbl_804A89CC;
+
+        fn_80295520(rows, *(void**)(*(u8**)((u8*)pObj + 0x54) + 0x4C), mProj);
+        Mtx* pMtx = *(Mtx**)(pTex + 0x60);
+        PSMTXConcat(mLight, mProj, *pMtx);
+        *(u32*)(pTex + 0x0) |= 0x200;
+    }
+
+    *(u8*)((u8*)pObj + 0x7C) = 0;
+    *(f32*)((u8*)pObj + 0x80) = lbl_804C3F00;
+    for (s32 i = 0; i < 10; i++) {
+        fn_802C71A4((u8*)*(void**)((u8*)pObj + 0x84) + i * 0x70);
+    }
+    fn_801C2368(*(void**)((u8*)pObj + 0x58));
+}
+
+extern "C" char* fn_8029D978();
+extern "C" char* fn_802AAD34(u8* pObj, int index, const char* pFmt, ...);
+extern "C" u16 createModel__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
+    const char* pName, int archive);
+extern "C" void fn_802908E8(void* pObj, u16 id, const char* pName, int a,
+                           int b, int c, int d, int e, int f);
+extern "C" void* GetResAnmTexSrt__Q34nw4r3g3d7ResFileCFPCc(void* pResFile,
+                                                          const char* pName);
+extern "C" void* GetResAnmScn__Q34nw4r3g3d7ResFileCFPCc(void* pResFile,
+                                                        const char* pName);
+extern "C" void* GetResMdl__Q34nw4r3g3d7ResFileCFPCc(void* pResFile,
+                                                    const char* pName);
+extern "C" void fn_80290588(void* pObj, u16 id, int a, const char* pName,
+                           int b);
+extern "C" void fn_8028EEC4(void* pObj, u16 id, const char* pName, u16 n);
+extern "C" void fn_801B284C(void* pTex, int a);
+extern "C" void LoadScnLight__17RPGrpLightManagerFUsPCcfUl(void* pObj, u16 id,
+                                                          const char* pName,
+                                                          f32 f, u32 n);
+extern "C" void LoadScnFog__15RPGrpFogManagerFUsPCcf(void* pObj, u16 id,
+                                                    const char* pName, f32 f);
+extern "C" BOOL checkFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
+    const char* pName, int archive);
+extern "C" BOOL hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
+    const char* pName, int archive);
+extern "C" void fn_801DAABC(void* pObj, u32 arg);
+extern "C" void fn_802328F4(void* pObj, u32 arg);
+extern "C" void fn_801DABE8(void* pObj, u32 arg);
+extern u8* spCurrent__20RPGrpModelResManager;
+extern char lbl_8038E2BC[];
+extern u8* lbl_804BF918;
+extern const f32 lbl_804C3F74;
+extern char* lbl_804BE81C;
+extern char* lbl_804BE820;
+extern char* lbl_804BE824;
+
+/**
+ * @brief Loads the models, lights and draw paths of the field
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80293008(void* pObj) {
+    u8* p = (u8*)pObj;
+    u8* pModelRes = spCurrent__20RPGrpModelResManager;
+    const char* pLang = fn_8029D978();
+    u16 model;
+
+    if (lbl_8038E2BC + 0xDD != NULL) {
+        if (lbl_8038E2BC + 0xD9 != NULL) {
+            fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xA3,
+                        lbl_8038E2BC + 0xD9, lbl_8038E2BC + 0xCA, pLang,
+                        lbl_8038E2BC + 0xDD);
+        } else {
+            fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xB3,
+                        lbl_8038E2BC + 0xCA, pLang, lbl_8038E2BC + 0xDD);
+        }
+    } else {
+        fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
+                    lbl_8038E2BC + 0xCA, pLang);
+    }
+    model = createModel__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
+        pLang, 2);
+    pLang = fn_8029D978();
+    fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
+                lbl_8038E2BC + 0xCA, pLang);
+    pLang = fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
+                        lbl_8038E2BC + 0xCA, pLang);
+    fn_802908E8(*(void**)(p + 0x70), model, pLang, 0, 0, 1, 0, 0, 1);
+    *(u8*)(*(u8**)(*(u8**)(p + 0x70) + 4) + 3) = lbl_804C3F74;
+    u8* pRes = *(u8**)(pModelRes) + ((u32)model << 4);
+    u8* pFile = *(u8**)(pRes + 8);
+    if (GetResAnmTexSrt__Q34nw4r3g3d7ResFileCFPCc(pFile, pLang) != NULL) {
+        fn_80290588(*(void**)(p + 0x70), model, 3, pLang, 1);
+    }
+    pLang = fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
+                        lbl_8038E2BC + 0xE3);
+    if (GetResAnmScn__Q34nw4r3g3d7ResFileCFPCc(pFile, pLang) != NULL) {
+        void* pScn = GetResAnmScn__Q34nw4r3g3d7ResFileCFPCc(pFile, pLang);
+        fn_8028EEC4(lbl_804BF860, model, pLang, *(u16*)((u8*)pScn + 0x30));
+    }
+    if (fn_8029D970()) {
+        Unk802937C8* pSub = *(Unk802937C8**)(*(u8**)(p + 0x70) + 4);
+        u16 index = pSub->v23(lbl_804BE818);
+        u8** ppTable = *(u8***)((u8*)pSub + 0x30);
+        fn_801B284C(ppTable[index], 0);
+        Unk802937C8* pSub2 = *(Unk802937C8**)(*(u8**)(p + 0x70) + 4);
+        u16 index2 = pSub2->v23(lbl_804BE818);
+        u8** ppTable2 = *(u8***)((u8*)pSub2 + 0x30);
+        fn_801B284C(ppTable2[index2], 2);
+    }
 }

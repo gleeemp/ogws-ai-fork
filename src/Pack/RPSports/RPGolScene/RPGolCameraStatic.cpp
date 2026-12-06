@@ -12,8 +12,13 @@ void fn_80292678(void* pArg1, void* pArg2);
 void fn_80294584(void* pArg);
 void fn_80296E30(void* pDst, void* pArg1, void* pArg2);
 void fn_8029C0A0(void* pObj);
+void fn_8029C2F8(void* pObj);
 void fn_8029C5FC(void* pObj, int flag);
+f32 fn_802A3560(const nw4r::math::VEC2* pVecA,
+                const nw4r::math::VEC2* pVecB);
+void fn_802A36E0(const nw4r::math::VEC2* pIn, nw4r::math::VEC2* pOut, f32 rad);
 void fn_802A37C8(void* pDst, void* pSrc);
+void fn_802957E4(f32* pMtx, const nw4r::math::VEC2* pVec, f32 angle);
 void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 
 // Extern Data
@@ -22,7 +27,17 @@ void* lbl_804BF870;
 f32 lbl_804BF8B8;
 f32 lbl_804BF8BC;
 f32 lbl_804C4110;
+f32 lbl_804C416C;
+f32 lbl_804C4178;
+f32 lbl_804C417C;
 f32 lbl_804C4180;
+f32 lbl_804C4184;
+f32 lbl_804C4188;
+f32 lbl_804C418C;
+f32 lbl_804C4190;
+f32 lbl_804C4194;
+f32 lbl_804C4198;
+f32 lbl_804C419C;
 u32 lbl_803C7A80[];
 }
 
@@ -30,7 +45,7 @@ u32 lbl_803C7A80[];
  * @brief Context of the camera manager
  */
 struct UnkGolCameraContext {
-    // total size: 0x64
+    // total size: 0x70
     u8 pad_0x00[0x40];    // offset 0x0, size 0x40
     f32 field_0x40;       // offset 0x40, size 0x4
     f32 field_0x44;       // offset 0x44, size 0x4
@@ -38,6 +53,8 @@ struct UnkGolCameraContext {
     f32 field_0x54;       // offset 0x54, size 0x4
     f32 field_0x58;       // offset 0x58, size 0x4
     f32 field_0x5C;       // offset 0x5C, size 0x4
+    u8 pad_0x60[0x6C - 0x60];  // offset 0x60, size 0xC
+    u16 field_0x6C;       // offset 0x6C, size 0x2
 };
 
 /**
@@ -70,7 +87,8 @@ struct Unk8029C8BC {
     // total size: 0x60
     u32 field_0x00;                // offset 0x0, size 0x4
     u32 field_0x04;                // offset 0x4, size 0x4
-    u8 pad_0x08[0x3C - 0x8];       // offset 0x8, size 0x34
+    u8 pad_0x08[0x38 - 0x8];       // offset 0x8, size 0x30
+    f32 field_0x38;               // offset 0x38, size 0x4
     void* pField_0x3C;             // offset 0x3C, size 0x4
     void* pField_0x40;             // offset 0x40, size 0x4
     u8 pad_0x44[0x48 - 0x44];      // offset 0x44, size 0x4

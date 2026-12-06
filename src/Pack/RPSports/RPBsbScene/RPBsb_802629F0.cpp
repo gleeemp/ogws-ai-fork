@@ -11,6 +11,12 @@ extern "C" void fn_802859B8(void* pObj);
 extern "C" void fn_80258A74(void* pObj);
 extern "C" void fn_802587B8(void* pObj);
 extern "C" void fn_801BF308(void* pOut, void* pSrc0, void* pSrc1);
+extern "C" void fn_802613E0(void* pObj, f32 value);
+extern "C" void fn_801BF32C(void* pOut, void* pSrc, f32 value);
+extern "C" void fn_80259164(void* pObj, void* pSrc, void* pDst);
+extern "C" void fn_802590E0(void* pObj, f32 value);
+extern "C" void __register_global_object(void* pObject, void* pDestructor, void* pTable);
+extern "C" void fn_801BEA7C(void* pObject);
 
 /**
  * @brief Prefix of the object whose vptr sits at 0x28
@@ -123,85 +129,6 @@ public:
 };
 
 /**
- * @brief Updates the scene object
- *
- * @param pObj Object
- */
-extern "C" void fn_802629F0(u8* pObj) {
-    struct Vec {
-        f32 x, y, z;
-    } v1, v0;
-
-    fn_80258A74(pObj);
-
-    ((VObj28*)pObj)->vf40();
-
-    fn_802587B8(pObj);
-    fn_801BF308(&v0, pObj + 0x1C4, pObj + 0x1D0);
-
-    ((VObj238*)*(u8**)(pObj + 0x238))->vf7C(&v0);
-    ((VObj238*)*(u8**)(pObj + 0x238))->vf88();
-
-    fn_80258978(&v1, pObj);
-
-    ((VObj5C*)*(u8**)(pObj + 0x5C))->vf48(&v1);
-}
-
-/**
- * @brief Sets a parameter and initializes the object on first use
- *
- * @param pObj Object
- * @param value Parameter value
- */
-extern "C" void fn_802630E8(u8* pObj, u32 value) {
-    s32 prev = *(s32*)(pObj + 0x40C);
-    *(u32*)(pObj + 0x410) = value;
-
-    if (prev == 0) {
-        fn_8025892C(pObj, pObj + 0xDC);
-        *(u8*)(pObj + 0x3FF) = 0;
-    }
-
-    fn_80288C24(*(void**)(pObj + 0x230));
-}
-
-/**
- * @brief Forwards to the object owned by this one
- *
- * @param pObj Object
- */
-extern "C" void fn_80263138(u8* pObj) {
-    fn_80288D1C(*(void**)(pObj + 0x230));
-}
-
-/**
- * @brief Forwards to the object owned by this one
- *
- * @param pObj Object
- */
-extern "C" void fn_80263140(u8* pObj) {
-    fn_80288C2C(*(void**)(pObj + 0x230));
-}
-
-/**
- * @brief Forwards to the object owned by this one
- *
- * @param pObj Object
- */
-extern "C" void fn_80263148(u8* pObj) {
-    fn_80288D88(*(void**)(pObj + 0x230));
-}
-
-/**
- * @brief Forwards to the object owned by this one
- *
- * @param pObj Object
- */
-extern "C" void fn_80263150(u8* pObj) {
-    fn_802859B8(*(void**)(pObj + 0x230));
-}
-
-/**
  * @brief Copies the object's position into its cached vectors
  *
  * @param pObj Object
@@ -226,71 +153,58 @@ extern "C" void fn_80263158(u8* pObj) {
     *(f32*)(pObj + 0x1CC) = z;
 }
 
-// Declarations for fn_80262D54
-extern "C" void fn_802613E0(void* pObj, f32 value);
-extern "C" void fn_801BF32C(void* pOut, void* pSrc, f32 value);
-extern "C" void fn_80259164(void* pObj, void* pSrc, void* pDst);
-extern "C" void fn_802590E0(void* pObj, f32 value);
-extern "C" void __register_global_object(void* pObject, void* pDestructor, void* pTable);
-extern "C" void fn_801BEA7C(void* pObject);
-extern "C" f32 lbl_804A7374[3];
-extern char lbl_804A7368[];
-extern "C" s8 lbl_804BF7CF;
-extern const f32 lbl_804C3664;
+/**
+ * @brief Forwards to the object owned by this one
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80263150(u8* pObj) {
+    fn_802859B8(*(void**)(pObj + 0x230));
+}
 
 /**
- * @brief Updates the scene object with a delta time
+ * @brief Forwards to the object owned by this one
  *
- * @param pThis Object
- * @param value Delta time
+ * @param pObj Object
  */
-extern "C" void fn_80262D54(u8* pThis, f32 value) {
-    struct Vec {
-        f32 x, y, z;
-    } v2C, v20, v14, v08;
+extern "C" void fn_80263148(u8* pObj) {
+    fn_80288D88(*(void**)(pObj + 0x230));
+}
 
-    *(f32*)(pThis + 0x118) = value;
-    ((VObj28*)*(u8**)(pThis + 0x230))->vf0C();
-    fn_802613E0(pThis, value);
+/**
+ * @brief Forwards to the object owned by this one
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80263140(u8* pObj) {
+    fn_80288C2C(*(void**)(pObj + 0x230));
+}
 
-    fn_80258978(&v14, pThis);
-    fn_801BF32C(&v20, pThis + 0x170, value);
+/**
+ * @brief Forwards to the object owned by this one
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80263138(u8* pObj) {
+    fn_80288D1C(*(void**)(pObj + 0x230));
+}
 
-    *(f32*)(pThis + 0x164) += v20.x;
-    *(f32*)(pThis + 0x168) += v20.y;
-    *(f32*)(pThis + 0x16C) += v20.z;
+/**
+ * @brief Sets a parameter and initializes the object on first use
+ *
+ * @param pObj Object
+ * @param value Parameter value
+ */
+extern "C" void fn_802630E8(u8* pObj, u32 value) {
+    s32 prev = *(s32*)(pObj + 0x40C);
+    *(u32*)(pObj + 0x410) = value;
 
-    fn_801BF32C(&v2C, pThis + 0x164, value);
-
-    v14.x += v2C.x;
-    v14.y += v2C.y;
-    v14.z += v2C.z;
-    fn_8025892C(pThis, &v14);
-
-    fn_80258978(&v08, pThis);
-
-    f32 z, y, x;
-    x = v08.x;
-    *(f32*)(pThis + 0x17C) = x;
-    y = v08.y;
-    *(f32*)(pThis + 0x180) = y;
-    z = v08.z;
-    *(f32*)(pThis + 0x184) = z;
-    *(f32*)(pThis + 0x1C4) = x;
-    *(f32*)(pThis + 0x1C8) = y;
-    *(f32*)(pThis + 0x1CC) = z;
-
-    if (!lbl_804BF7CF) {
-        lbl_804A7374[0] = lbl_804C3664;
-        lbl_804A7374[1] = lbl_804C3664;
-        lbl_804A7374[2] = lbl_804C3664;
-
-        __register_global_object(lbl_804A7374, (void*)fn_801BEA7C, lbl_804A7368);
-        lbl_804BF7CF = 1;
+    if (prev == 0) {
+        fn_8025892C(pObj, pObj + 0xDC);
+        *(u8*)(pObj + 0x3FF) = 0;
     }
 
-    fn_80259164(pThis, lbl_804A7374, pThis + 0x7C);
-    fn_802590E0(pThis, value);
+    fn_80288C24(*(void**)(pObj + 0x230));
 }
 
 // Declarations for fn_80262EDC
@@ -302,6 +216,7 @@ extern "C" f32 lbl_804A735C[3];
 extern char lbl_804A7350[];
 extern "C" s8 lbl_804BF7CE;
 extern const f32 lbl_804C3660;
+extern const f32 lbl_804C3664;
 extern const f32 lbl_804BE190;
 
 /**
@@ -369,6 +284,67 @@ extern "C" void fn_80262EDC(u8* pThis, f32 value) {
     fn_802590E0(pThis, value);
     ((VObj28*)pThis)->vf64(value);
     ((VObj28*)pThis)->vf68(lbl_804C3664);
+}
+
+// Declarations for fn_80262D54
+extern "C" f32 lbl_804A7374[3];
+extern char lbl_804A7368[];
+extern "C" s8 lbl_804BF7CF;
+extern const f32 lbl_804C3664;
+
+/**
+ * @brief Updates the scene object with a delta time
+ *
+ * @param pThis Object
+ * @param value Delta time
+ */
+extern "C" void fn_80262D54(u8* pThis, f32 value) {
+    struct Vec {
+        f32 x, y, z;
+    } v2C, v20, v14, v08;
+
+    *(f32*)(pThis + 0x118) = value;
+    ((VObj28*)*(u8**)(pThis + 0x230))->vf0C();
+    fn_802613E0(pThis, value);
+
+    fn_80258978(&v14, pThis);
+    fn_801BF32C(&v20, pThis + 0x170, value);
+
+    *(f32*)(pThis + 0x164) += v20.x;
+    *(f32*)(pThis + 0x168) += v20.y;
+    *(f32*)(pThis + 0x16C) += v20.z;
+
+    fn_801BF32C(&v2C, pThis + 0x164, value);
+
+    v14.x += v2C.x;
+    v14.y += v2C.y;
+    v14.z += v2C.z;
+    fn_8025892C(pThis, &v14);
+
+    fn_80258978(&v08, pThis);
+
+    f32 z, y, x;
+    x = v08.x;
+    *(f32*)(pThis + 0x17C) = x;
+    y = v08.y;
+    *(f32*)(pThis + 0x180) = y;
+    z = v08.z;
+    *(f32*)(pThis + 0x184) = z;
+    *(f32*)(pThis + 0x1C4) = x;
+    *(f32*)(pThis + 0x1C8) = y;
+    *(f32*)(pThis + 0x1CC) = z;
+
+    if (!lbl_804BF7CF) {
+        lbl_804A7374[0] = lbl_804C3664;
+        lbl_804A7374[1] = lbl_804C3664;
+        lbl_804A7374[2] = lbl_804C3664;
+
+        __register_global_object(lbl_804A7374, (void*)fn_801BEA7C, lbl_804A7368);
+        lbl_804BF7CF = 1;
+    }
+
+    fn_80259164(pThis, lbl_804A7374, pThis + 0x7C);
+    fn_802590E0(pThis, value);
 }
 
 // Declarations for fn_80262A98
@@ -475,4 +451,29 @@ extern "C" void fn_80262A98(u8* pThis) {
 
     fn_80258978(&v20, pThis);
     ((VObj5C*)*(u8**)(pThis + 0x5C))->vf48(&v20);
+}
+
+/**
+ * @brief Updates the scene object
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802629F0(u8* pObj) {
+    struct Vec {
+        f32 x, y, z;
+    } v1, v0;
+
+    fn_80258A74(pObj);
+
+    ((VObj28*)pObj)->vf40();
+
+    fn_802587B8(pObj);
+    fn_801BF308(&v0, pObj + 0x1C4, pObj + 0x1D0);
+
+    ((VObj238*)*(u8**)(pObj + 0x238))->vf7C(&v0);
+    ((VObj238*)*(u8**)(pObj + 0x238))->vf88();
+
+    fn_80258978(&v1, pObj);
+
+    ((VObj5C*)*(u8**)(pObj + 0x5C))->vf48(&v1);
 }

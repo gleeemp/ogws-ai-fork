@@ -258,13 +258,14 @@ extern "C" void fn_80290304(void* pObj) {
  *
  * @param pObj Map object
  */
+// TODO(fork): 99.18% registers: retail keeps the vtable pointer in r3 and stores 0x0 before 0x48/0x4C.
 extern "C" void* fn_80290A48(void* pObj) {
     __ct__15RP_DEBUG_STUB_1Fv(pObj);
     f32 zero = lbl_804C3ED0;
     f32 one = lbl_804C3ED4;
-    *(u32*)((u8*)pObj + 0x0) = (u32)lbl_803C77E8;
     *(void**)((u8*)pObj + 0x4C) = (u8*)pObj + 0x30;
     *(void**)((u8*)pObj + 0x48) = (u8*)pObj + 0xC;
+    *(u32*)((u8*)pObj + 0x0) = (u32)lbl_803C77E8;
     *(u32*)((u8*)pObj + 0x4) = 0;
     *(u32*)((u8*)pObj + 0x8) = 0;
     *(f32*)((u8*)pObj + 0xC) = one;

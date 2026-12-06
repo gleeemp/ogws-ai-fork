@@ -319,3 +319,29 @@ extern "C" void fn_80295994(f32* pMtx, const f32* pVec) {
     pMtx[4] = one;
     pMtx[5] = zero;
 }
+
+//! Storage and registration node of the global identity matrix
+extern f32 lbl_804A893C[9];
+extern u8 lbl_804A8930[0xC];
+
+extern "C" void fn_8029043C(void* pObj, int freeFlag);
+extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
+
+/**
+ * @brief Initializes and registers the global identity matrix
+ */
+extern "C" void fn_80295C40() {
+    nw4r::math::VEC3 ones(lbl_804C3FB0, lbl_804C3FB0, lbl_804C3FB0);
+
+    lbl_804A893C[0] = ones.x;
+    lbl_804A893C[1] = lbl_804C3FA8;
+    lbl_804A893C[2] = lbl_804C3FA8;
+    lbl_804A893C[3] = lbl_804C3FA8;
+    lbl_804A893C[4] = ones.y;
+    lbl_804A893C[5] = lbl_804C3FA8;
+    lbl_804A893C[6] = lbl_804C3FA8;
+    lbl_804A893C[7] = lbl_804C3FA8;
+    lbl_804A893C[8] = ones.z;
+    __register_global_object(lbl_804A893C, (void*)fn_8029043C, lbl_804A8930);
+}
+

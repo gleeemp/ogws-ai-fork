@@ -37,6 +37,105 @@ extern "C" void* fn_801B01F8(void* pObj, int freeFlag) {
     return pObj;
 }
 
+/**
+ * @brief Global object registered by fn_801B0238
+ */
+struct T2386GlobalObject {
+    void* mpVtbl; // at 0x0
+    u8 unk4;      // at 0x4
+};
+
+extern "C" T2386GlobalObject lbl_804BF608;
+
+extern u32 lbl_803BA4D0[];
+extern u32 lbl_804A44F8[];
+extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
+
+extern "C" void fn_801B0238() {
+    lbl_804BF608.mpVtbl = lbl_803BA4D0;
+    lbl_804BF608.unk4 = 1;
+    __register_global_object(&lbl_804BF608, (void*)fn_801B01F8, lbl_804A44F8);
+}
+
+extern "C" u16 lbl_804C1878;
+extern "C" u16 lbl_804C187A;
+
+extern "C" char lbl_80383708[];
+
+extern "C" const char* lbl_804BD4A0;
+extern "C" const char* lbl_804BD4A8;
+extern "C" const char* lbl_804BD4F0;
+extern "C" const char* lbl_804BD4B4;
+extern "C" const char* lbl_804BD4B8;
+
+extern "C" char lbl_803BA4F0[];
+extern "C" char lbl_803BA500[];
+extern "C" char lbl_803BA510[];
+extern "C" char lbl_803BA520[];
+extern "C" char lbl_803BA530[];
+extern "C" char lbl_803BA540[];
+extern "C" char lbl_803BA550[];
+extern "C" char lbl_803BA560[];
+extern "C" char lbl_803BA570[];
+extern "C" char lbl_803BA580[];
+
+extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
+extern "C" void fn_801ADEB0();
+
+extern "C" void fn_801B004C(u16 width, u16 height) {
+    EGG::GfxEngine::initialize(width, height, NULL);
+
+    EGG::StateGX::s_pixFormat = GX_PF_RGBA6_Z24;
+    EGG::StateGX::s_flag |= EGG::StateGX::cFlag_EnableCache;
+
+    nw4r::g3d::G3dInit(false);
+
+    const char* pName;
+
+    pName = &lbl_80383708[0x0];
+    if (pName == NULL) {
+        system_halt(lbl_803BA580, 0x2E, lbl_803BA570);
+    }
+    lbl_804BD4A0 = pName;
+
+    pName = &lbl_80383708[0x5];
+    if (pName == NULL) {
+        system_halt(lbl_803BA560, 0x2E, lbl_803BA550);
+    }
+    lbl_804BD4A8 = pName;
+
+    pName = &lbl_80383708[0xC];
+    if (pName == NULL) {
+        system_halt(lbl_803BA540, 0x2E, lbl_803BA530);
+    }
+    lbl_804BD4F0 = pName;
+
+    pName = &lbl_80383708[0x12];
+    if (pName == NULL) {
+        system_halt(lbl_803BA520, 0x2E, lbl_803BA510);
+    }
+    lbl_804BD4B4 = pName;
+
+    pName = &lbl_80383708[0x18];
+    if (pName == NULL) {
+        system_halt(lbl_803BA500, 0x2E, lbl_803BA4F0);
+    }
+    lbl_804BD4B8 = pName;
+
+    RPGrpCamera::Initialize();
+
+    u16 maxX[2];
+    maxX[0] = lbl_804C1878;
+    maxX[1] = lbl_804C187A;
+
+    u16 maxY[2];
+    maxY[0] = height;
+    maxY[1] = height;
+
+    RPGrpScreen::Initialize(maxX, maxY);
+    fn_801ADEB0();
+}
+
 extern "C" nw4r::ut::Color lbl_804BDC08;
 
 extern "C" void fn_801ADEC8(RPGrpModelManager* pManager);
@@ -76,6 +175,76 @@ extern "C" void fn_801ADFD0(RPGrpModelManager* pManager);
 extern "C" void fn_801AE070(RPGrpModelManager* pManager);
 
 extern "C" void fn_801AF1D4() {}
+
+/**
+ * @brief Field view of RPGrpRenderer used by fn_801AF454
+ */
+struct T2368RendererView {
+    char pad0[0xC];
+    IRPGrpDrawObject* mpDrawList;                    // at 0xC
+    IRPGrpDrawObject* mpDrawTail;                    // at 0x10
+    RPGrpView* mpDrawViews[RPGrpRenderer::MAX_VIEW]; // at 0x14
+    RPGrpView* mpViewList;                           // at 0x94
+    RPGrpModelManager* mpModelManager;               // at 0x98
+};
+
+/**
+ * @brief Field view of RPGrpView used by fn_801AF454
+ */
+struct T2368ViewNext {
+    char pad0[0x14];
+    RPGrpView* mpNext; // at 0x14
+};
+
+extern "C" void fn_801AF454(RPGrpRenderer* pRenderer) {
+    T2368RendererView* pView = (T2368RendererView*)pRenderer;
+
+    for (int i = 0; i < RPGrpModelManager::MAX_SCENE; i++) {
+        if (pView->mpModelManager->GetModelScene((u8)i) != NULL) {
+            RPGrpDrawPathManager* pPath =
+                pView->mpModelManager->GetDrawPathManager(i);
+            *(EGG::IScnProc**)((u8*)pPath + 0x14) = (EGG::IScnProc*)&lbl_804BF608;
+        }
+    }
+
+    RPGrpView* pLast = NULL;
+    for (int i = 0; i < RPGrpRenderer::MAX_VIEW; i++) {
+        RPGrpView* pDrawView = pView->mpDrawViews[i];
+        if (pDrawView != NULL) {
+            if (pLast != NULL) {
+                ((T2368ViewNext*)pLast)->mpNext = pDrawView;
+            } else {
+                pView->mpViewList = pDrawView;
+            }
+            pLast = pDrawView;
+        }
+    }
+    if (pLast != NULL) {
+        ((T2368ViewNext*)pLast)->mpNext = NULL;
+    }
+
+    *(u16*)((u8*)pRenderer + 0x2) |= 1;
+}
+
+extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, u8 viewNo,
+                           RPGrpScreen* pScreen) {
+    RPGrpViewRender2D* pView = new RPGrpViewRender2D(viewNo);
+
+    pView->Configure();
+    pView->AttachScreen(pScreen);
+    pView->SetDrawScene(0xFF);
+    ((T2368RendererView*)pRenderer)->mpDrawViews[viewNo] = pView;
+}
+
+extern "C" void fn_801AF628(RPGrpRenderer* pRenderer, u8 viewNo,
+                           RPGrpCamera* pCamera, RPGrpScreen* pScreen) {
+    RPGrpViewRender3D* pView = new RPGrpViewRender3D(viewNo);
+
+    pView->Configure();
+    pView->AttachCamera(pCamera);
+    pView->AttachScreen(pScreen);
+    ((T2368RendererView*)pRenderer)->mpDrawViews[viewNo] = pView;
+}
 
 void RPGrpRenderer::AppendDrawObject(IRPGrpDrawObject* pObject) {
     if (mpDrawTail != NULL) {
@@ -206,4 +375,3 @@ void RPGrpRenderer::Begin() {
     EGG::GfxEngine::beginDraw();
     EGG::StateGX::setModifyRatio(fn_801835C0(RPSysSystem::instance()));
 }
-

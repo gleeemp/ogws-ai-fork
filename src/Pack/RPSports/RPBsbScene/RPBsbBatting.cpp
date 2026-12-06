@@ -431,6 +431,9 @@ extern "C" void fn_80286E58(UnkBatting* pObj) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.74% registers: the case 1 subtraction still takes its operands in the wrong
+// float registers (retail keeps the difference in f1, ours in f2); declaration order of
+// d/t/f4 is fixed, the last swap survives every reshape tried.
 extern "C" void fn_80286E6C(UnkBatting* pObj) {
     UnkBattingSub* pSub = pObj->pSub;
     f32 f31 = pSub->field_0x118;
@@ -460,8 +463,8 @@ extern "C" void fn_80286E6C(UnkBatting* pObj) {
         break;
     case 1: {
         f32 d = lbl_804BE684 - pSub->field_0x3DC;
-        f32 f4 = lbl_804BE778 * f31;
         f32 t = lbl_804BE68C * f31;
+        f32 f4 = lbl_804BE778 * f31;
         pSub->field_0x3DC = t * d + pSub->field_0x3DC;
         pSub->field_0x3C0 *= f4;
         pSub->field_0x3C4 *= f4;

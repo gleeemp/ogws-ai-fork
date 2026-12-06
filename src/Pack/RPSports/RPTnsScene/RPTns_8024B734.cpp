@@ -505,6 +505,7 @@ extern "C" void* fn_8024DC50(u8* p) {
  *
  * @param p Object to release
  */
+// TODO(fork): 99.00% registers: retail keeps the grid row base in r30 and the element cursor in r31.
 extern "C" void fn_8024C728(u8* p) {
     fn_80249068(*(void**)(p + 0xE8), 0, *(void**)(p + 0x78));
     fn_80249068(*(void**)(p + 0xEC), 1, *(void**)(p + 0x7C));
@@ -513,7 +514,7 @@ extern "C" void fn_8024C728(u8* p) {
 
     for (s32 i = 4; i >= 0; i--) {
         for (s32 j = 3; j >= 0; j--) {
-            UnkVirtObject* pObj = *(UnkVirtObject**)(p + 0x4 + i * 0x10 + j * 4);
+            UnkVirtObject* pObj = *(UnkVirtObject**)(p + i * 0x10 + j * 4 + 4);
 
             if (pObj != NULL) {
                 pObj->v1();
@@ -522,7 +523,7 @@ extern "C" void fn_8024C728(u8* p) {
     }
 
     for (s32 i = 8; i >= 0; i--) {
-        UnkVirtObject* pObj = *(UnkVirtObject**)(p + 0x54 + i * 4);
+        UnkVirtObject* pObj = *(UnkVirtObject**)(p + i * 4 + 0x54);
 
         if (pObj != NULL) {
             pObj->v1();

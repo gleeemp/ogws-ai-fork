@@ -881,16 +881,17 @@ extern "C" void fn_801E9F14(void* p) {
     *(s32*)((u8*)p + 0x48) = fn_801E8298(*(void**)((u8*)p + 0x60), (void*)((u8*)p + 0x54));
     fn_801EA490(*(void**)((u8*)p + 0x34));
     s32 state = *(s32*)(*(void**)((u8*)p + 0x34));
-    if (state != 0 && (state != 8 || *(s32*)((u8*)p + 0x38) == 0)) {
-        if (*(s32*)((u8*)p + 0x3C) != -1) {
-            *(s32*)((u8*)p + 0x40) = *(s32*)((u8*)p + 0x3C);
-        }
-        ((UnkVirtual4*)*(void**)((u8*)p + 0x60))->v2();
-        ((UnkVirtual4*)*(void**)((u8*)p + 0x64))->v2();
-        ((UnkVirtual4*)*(void**)((u8*)p + 0x6C))->v2();
-        if (*(void**)((u8*)p + 0x70) != NULL) {
-            fn_801D1AC0(*(void**)((u8*)p + 0x70));
-        }
+    if (state == 0 || (state == 8 && *(s32*)((u8*)p + 0x38) != 0)) {
+        return;
+    }
+    if (*(s32*)((u8*)p + 0x3C) != -1) {
+        *(s32*)((u8*)p + 0x40) = *(s32*)((u8*)p + 0x3C);
+    }
+    ((UnkVirtual4*)*(void**)((u8*)p + 0x60))->v2();
+    ((UnkVirtual4*)*(void**)((u8*)p + 0x64))->v2();
+    ((UnkVirtual4*)*(void**)((u8*)p + 0x6C))->v2();
+    if (*(void**)((u8*)p + 0x70) != NULL) {
+        fn_801D1AC0(*(void**)((u8*)p + 0x70));
     }
 }
 

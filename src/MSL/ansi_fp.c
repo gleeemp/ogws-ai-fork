@@ -492,22 +492,25 @@ void __num2dec_internal(decimal* d, double x) {
 }
 
 static int __must_round(const decimal* d, int digits) {
-    int i;
+    const u8* b = d->digits;
+    const u8* p = b + digits;
 
-    if (d->digits[digits] > 5) {
+    if (*p > 5) {
         return 1;
     }
-    if (d->digits[digits] < 5) {
+    if (*p < 5) {
         return -1;
     }
-    for (i = digits + 1; i < d->ndigits; i++) {
-        if (d->digits[i] != 0) {
+    for (p++; p < b + d->ndigits; p++) {
+        if (*p != 0) {
             return 1;
         }
     }
-    return d->digits[digits - 1] & 1 ? 1 : -1;
+    return b[digits - 1] & 1 ? 1 : -1;
 }
 
+// TODO(fork): 99.80% registers: retail materialises the digits base (addi r4, r30, 0x5)
+// before the inlined __must_round load; mwcc 2.7 folds the +5 into the load's displacement.
 void __num2dec(const decform* form, double x, decimal* d) {
     short digits = form->digits;
     int i;

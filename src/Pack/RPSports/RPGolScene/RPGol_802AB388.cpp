@@ -1,5 +1,7 @@
 #include <Pack/types_pack.h>
 
+#include <nw4r/math/math_types.h>
+
 // Extern Functions
 extern "C" void fn_802AB32C(void* pObj, int arg);
 extern "C" void fn_802AC2A0(u32 value) __attribute__((never_inline));
@@ -233,5 +235,138 @@ extern "C" void fn_802ABA78(void* pObj) {
     }
     if (fn_802AB230(pObj, 0x3C, 0) == 0 && fn_802AB230(pObj, 0x1E, 0) == 0) {
         fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x18);
+    }
+}
+
+
+extern "C" f32 lbl_804C44C4;
+extern "C" f32 lbl_804C44C8;
+
+extern "C" void fn_802AB63C(void* pObj) {
+    fn_802AB30C(pObj);
+    u8* pGol = *(u8**)(lbl_804BF890 + 0x6B4);
+    u8* pMgr = *(u8**)(lbl_804BF8D0 + 0x334);
+    if (fn_802AB2F4(pObj) != 0) {
+        f32 dist = PSVECSquareDistance((const Vec*)(pMgr + 0x54), *(const Vec**)(pGol + 0x4C));
+        f32 len = nw4r::math::FSqrt(dist);
+        f32 x = lbl_804C44C4 * len;
+        f32 rounded = x >= 0.0f ? x + lbl_804C44C8 : x - lbl_804C44C8;
+        s16 v = nw4r::math::F32ToS16(rounded);
+        fn_802AAD34(lbl_804BF918, 0, (const char*)&lbl_8038E9C0[0x1C], v);
+    }
+    if (fn_802AB230(pObj, 0x78, 0) == 0) {
+        if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+            fn_8028E2EC(lbl_804BF850, 0);
+        }
+        fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x18);
+    }
+}
+
+
+extern "C" void fn_802AB30C(void* pObj);
+extern "C" int fn_802AB2F4(void* pObj);
+extern "C" int fn_802AB230(void* pObj, int a, int b);
+extern "C" int fn_802AB2D4(void* pObj);
+extern "C" int fn_802AB2B8(void* pObj);
+extern "C" int fn_802AB198(void* pObj, u32 arg, int b);
+extern "C" void fn_802BABE8(void* pObj, int a, int b);
+extern "C" void fn_8028ED90(void* pObj, void* q);
+extern "C" void fn_802B51C4();
+extern "C" void fn_8029E62C(u32 pObj, int arg);
+extern "C" f32 fn_8029E760(void* pObj);
+extern "C" void fn_802A2620(void* pObj);
+extern "C" void fn_8029F0A0(void* pObj, int a, int b);
+extern "C" void fn_802AC2A0(u32 value) __attribute__((never_inline));
+
+extern "C" u8* lbl_804BF890;
+extern "C" u8* lbl_804BF8D0;
+extern "C" u8* lbl_804BF920;
+extern "C" u8* lbl_804BF948;
+extern "C" u8* lbl_804BF868;
+extern "C" u8* lbl_804BF900;
+extern "C" f32 lbl_804C44C4;
+extern "C" f32 lbl_804C44C8;
+
+//! Object called through the vtable slot at 0x28 (fabricated)
+struct UnkGolVirtual {
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+};
+
+extern "C" void fn_802AB778(void* pObj) {
+    fn_802AB30C(pObj);
+    if (fn_802AB2D4(pObj) != 0) {
+        fn_802AB2B8(pObj);
+    }
+    u8* pGol = *(u8**)(lbl_804BF890 + 0x6B4);
+    u8* pMgr = *(u8**)(lbl_804BF8D0 + 0x334);
+    if (fn_802AB230(pObj, 0x1E, 0) == 0) {
+        fn_802AB2F4(pObj);
+        if (fn_802AB230(pObj, 0x78, 0) == 0) {
+            if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+                fn_802BABE8(lbl_804BF948, 2, 1);
+                u8* q = *(u8**)(lbl_804BF948 + 0xBC);
+                *(u32*)(q + 0x34) = 3;
+                q[0x38] = 0;
+                q[0x40] = 1;
+                lbl_804BF868[0x6C] = 1;
+                u8* p868 = lbl_804BF868;
+                p868[0x88] = 1;
+                fn_8028ED90(p868, q);
+                fn_802B51C4();
+                lbl_804BF8D0[0x344] = 1;
+                u8* p = lbl_804BF8D0;
+                fn_8029E62C(*(u32*)(p + 0x334), 0);
+                p[0x33D] = 1;
+                p = lbl_804BF8D0;
+                fn_8029E62C(*(u32*)(p + 0x334), 0);
+                p[0x33D] = 1;
+            }
+            if (fn_802AB2F4(pObj) != 0) {
+                f32 x = lbl_804C44C4 * fn_8029E760(pMgr);
+                s16 v = nw4r::math::F32ToS16(x >= 0.0f ? x + lbl_804C44C8 : x - lbl_804C44C8);
+                (void)v;
+                UnkGolVirtual* pVirt = ((UnkGolVirtual**)(lbl_804BF900 + 0xC))[*(u32*)(lbl_804BF900 + 0x1C)];
+                pVirt->v28();
+                fn_802A2620(lbl_804BF8D0);
+            }
+            if (fn_802AB198(pObj, pGol[0x5C] == 0, 0) == 0) {
+                u8 local = pGol[0x5C];
+                if (fn_802AB2F4(pObj) != 0) {
+                    s32 m = *(s32*)(pGol + 0x98);
+                    if (m == 2 && *(s32*)(pGol + 0x9C) / 4 > 0x78) {
+                        local = 0;
+                    }
+                    if (m == 3 && *(s32*)(pGol + 0x9C) / 4 > 0x78) {
+                        local = 0;
+                    }
+                    if (m == 1 && *(s32*)(pGol + 0x9C) / 4 > 0x5A) {
+                        local = 0;
+                    }
+                }
+                if (fn_802AB198(pObj, local, 0) == 0) {
+                    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+                        fn_802BABE8(lbl_804BF948, 2, 0);
+                        fn_8029F0A0(pMgr, 0, 0);
+                    }
+                    if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+                        if (*(s32*)(pGol + 0x98) != 0) {
+                            fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x54);
+                        } else if (*(s32*)(pMgr + 0x24) == 2) {
+                            fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x2C);
+                        } else {
+                            fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x40);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

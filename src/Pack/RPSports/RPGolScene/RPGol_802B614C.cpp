@@ -2,6 +2,7 @@
 
 #include <Pack/types_pack.h>
 
+using nw4r::math::VEC2;
 using nw4r::math::VEC3;
 
 // Extern Functions
@@ -10,10 +11,13 @@ extern "C" void fn_802B6398(u8* pObj, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f,
                             f32 g, f32 h);
 extern "C" void fn_80296E30(void* pOut, const void* a, const void* b);
 extern "C" f32 fn_8029605C(void* pOut, const void* pIn);
+extern "C" void fn_802A39BC(VEC2* pOut, const VEC3* pVecA, const VEC3* pVecB);
+extern "C" f32 fn_802A38E0(VEC2* pVec);
 
 // Extern Data
 extern "C" f32 lbl_804C48F0;
 extern "C" f32 lbl_804A89CC[];
+extern "C" f32 lbl_804BF8D8[2];
 
 // Extern Data
 extern "C" f32 lbl_804C48D0;
@@ -55,6 +59,64 @@ extern "C" BOOL fn_802B687C(const void* a, const void* b, VEC3* pOutPoint,
         }
     }
     return TRUE;
+}
+
+/**
+ * @brief Tests whether a point lies within a vertical cylinder
+ *
+ * @param a First point
+ * @param b Second point
+ * @param f1 First radius part
+ * @param f2 Second radius part
+ * @param f3 Half the cylinder height
+ * @param pOutPoint Closest point output (optional)
+ * @param pOutDist Remaining distance output (optional)
+ * @return Whether the points are within the cylinder
+ */
+extern "C" BOOL fn_802B66C4(const void* a, const void* b, f32 f1, f32 f2, f32 f3,
+                            VEC3* pOutPoint, f32* pOutDist) {
+    f32 radius = f1 + f2;
+    VEC2 v;
+    fn_802A39BC(&v, (const VEC3*)b, (const VEC3*)a);
+
+    if (v.x * v.x + v.y * v.y > radius * radius) {
+        return FALSE;
+    }
+
+    f32 dist = *(f32*)((const u8*)a + 4) - *(f32*)((const u8*)b + 4);
+
+    BOOL inHeight = dist * dist < f3 * f3;
+    if (inHeight) {
+        if (pOutPoint != NULL || pOutDist != NULL) {
+            f32 len = fn_802A38E0(&v);
+            if (lbl_804C48F0 == len) {
+                v = *(VEC2*)lbl_804BF8D8;
+            }
+            radius -= len;
+            if (pOutPoint != NULL) {
+                f32 y, x, z;
+                z = v.y;
+                x = v.x;
+                y = lbl_804C48F0;
+                pOutPoint->x = x;
+                pOutPoint->y = y;
+                pOutPoint->z = z;
+            }
+            if (pOutDist != NULL) {
+                *pOutDist = radius;
+            }
+        }
+        return TRUE;
+    }
+
+    VEC3 w = *(const VEC3*)b;
+    if (dist > f3) {
+        w.y += f3;
+    } else {
+        w.y -= f3;
+    }
+
+    return fn_802B687C(a, &w, pOutPoint, pOutDist, f1, f2);
 }
 
 /**

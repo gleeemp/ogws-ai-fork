@@ -140,14 +140,14 @@ public:
 public:
     static u16 s_flag;
 
+    static GXPixelFmt s_pixFormat;
+    static GXZFmt16 s_zFmt16;
+
 private:
     static GXCache s_cacheGX;
 
     static u16 s_widthFb;
     static u16 s_heightEfb;
-
-    static GXPixelFmt s_pixFormat;
-    static GXZFmt16 s_zFmt16;
 
     static GXPixelFmt s_pixFormatCurrent;
     static GXZFmt16 s_zFmt16Current;

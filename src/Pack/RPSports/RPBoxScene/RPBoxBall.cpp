@@ -398,19 +398,80 @@ extern "C" void* fn_802FFD9C(void* p, int freeFlag) {
     return p;
 }
 
+extern f32 lbl_804C5678;
+extern f32 lbl_804C567C;
+extern f32 lbl_803914C8[];
+extern f32 lbl_804BDC30;
+extern u8 lbl_804C4E08[];
+// The const declaration makes MWCC hoist the first lfs into the prologue; the
+// plain `extern f32` above leaves it after the r31 save (96.76%).
+namespace BoxBallConst {
+extern "C" const f32 lbl_804C5670;
+}
+
+/**
+ * @brief Steps the angle at 0x4 and rebuilds the object's rotation matrix
+ */
+extern "C" void fn_802FFE04(void* pObj, void* pArg) {
+    f32 target = BoxBallConst::lbl_804C5670;
+
+    if (*(s32*)((u8*)pArg + 0x4D4) == 9) {
+        target = lbl_804C5674;
+    }
+
+    u8* p = (u8*)pObj;
+    f32 cur = *(f32*)(p + 4);
+    f32 diff = target - cur;
+    f32 step = lbl_804BDC30 * lbl_804C5678;
+
+    // TODO(fork): everything matches except a permutation of the FPRs in this
+    // block (retail keeps target in f4); objdiff scores one instruction partial.
+
+    if (__fabs(diff) <= step) {
+        *(f32*)(p + 4) = target;
+    } else {
+        f32 dir = diff > lbl_804C5670 ? lbl_804C5674 : lbl_804C567C;
+        *(f32*)(p + 4) = cur + step * dir;
+    }
+
+    s8 tbl = ((s8*)lbl_804C4E08)[*(u32*)((u8*)pArg + 0x148)];
+    PSMTXRotRad(*(Mtx*)(p + 0xC), 'y', lbl_803914C8[1] * (f32)tbl);
+
+    f32 angle = *(f32*)(p + 4);
+
+    nw4r::math::QUAT qMtx;
+    nw4r::math::QUAT qIdent;
+    nw4r::math::QUAT qOut;
+
+    nw4r::math::VEC3 trans(RPUtlDohMath::MTX34_IDENT.m[0][3],
+                           RPUtlDohMath::MTX34_IDENT.m[1][3],
+                           RPUtlDohMath::MTX34_IDENT.m[2][3]);
+
+    nw4r::math::MTX34ToQUAT(&qIdent, &RPUtlDohMath::MTX34_IDENT);
+    nw4r::math::MTX34ToQUAT(&qMtx, (nw4r::math::MTX34*)(p + 0xC));
+    nw4r::math::C_QUATSlerp(&qOut, &qIdent, &qMtx, angle);
+    nw4r::math::QUATToMTX34((nw4r::math::MTX34*)(p + 0xC), &qOut);
+
+    ((nw4r::math::MTX34*)(p + 0xC))->m[0][3] = trans.x;
+    ((nw4r::math::MTX34*)(p + 0xC))->m[1][3] = trans.y;
+    ((nw4r::math::MTX34*)(p + 0xC))->m[2][3] = trans.z;
+}
+
 /**
  * @brief Initializes this object
  */
 extern "C" void fn_80300050(void* p) {
     fn_802F573C(p);
-    f32 b = lbl_804C5674;
-    f32 a = lbl_804C5670;
+    f32 b;
+    f32 a;
+    a = lbl_804C5670;
+    b = lbl_804C5674;
     *(f32*)((u8*)p + 0x1C) = a;
     *(f32*)((u8*)p + 0x18) = a;
     *(f32*)((u8*)p + 0xC) = a;
     *(f32*)((u8*)p + 0x20) = a;
     *(f32*)((u8*)p + 0x14) = b;
-    *(u8*)((u8*)p + 0x10) = -1;
+    *(s8*)((u8*)p + 0x10) = -1;
     PSMTXIdentity(*(Mtx*)((u8*)p + 0x54));
     PSMTXIdentity(*(Mtx*)((u8*)p + 0x24));
     PSMTXIdentity(*(Mtx*)((u8*)p + 0x84));

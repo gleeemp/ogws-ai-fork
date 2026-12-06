@@ -909,3 +909,179 @@ extern "C" void fn_802731B4(u8* pObj) {
     }
     }
 }
+
+
+extern "C" f32 lbl_804C38D4;
+
+//! Entry of the table initialized by fn_80274624
+struct Unk804A7A98Entry {
+    s32 unk0;  // at 0x0
+    s32 unk4;  // at 0x4
+    s32 unk8;  // at 0x8
+    s32 unkC;  // at 0xC
+    f32 unk10; // at 0x10
+    f32 unk14; // at 0x14
+    u8 unk18;  // at 0x18
+};
+
+extern "C" Unk804A7A98Entry lbl_804A7A98[22];
+
+/**
+ * @brief Initializes the 22-entry table at 0x804A7A98
+ */
+extern "C" void fn_80274624(void) {
+    lbl_804A7A98[0].unk0 = 0x1;
+    lbl_804A7A98[0].unk4 = 0x2;
+    lbl_804A7A98[0].unk8 = 0x5780;
+    lbl_804A7A98[0].unkC = 0x0;
+    lbl_804A7A98[0].unk10 = lbl_804C38C0;
+    lbl_804A7A98[0].unk14 = lbl_804C38C0;
+    lbl_804A7A98[0].unk18 = 0x0;
+    lbl_804A7A98[1].unk0 = 0x2;
+    lbl_804A7A98[1].unk4 = 0x2;
+    lbl_804A7A98[1].unk8 = 0x5780;
+    lbl_804A7A98[1].unkC = 0x1;
+    lbl_804A7A98[1].unk10 = lbl_804C38C0;
+    lbl_804A7A98[1].unk14 = lbl_804C38C0;
+    lbl_804A7A98[1].unk18 = 0x0;
+    lbl_804A7A98[2].unk0 = 0x3;
+    lbl_804A7A98[2].unk4 = 0x4;
+    lbl_804A7A98[2].unk8 = 0x578a;
+    lbl_804A7A98[2].unkC = 0x0;
+    lbl_804A7A98[2].unk10 = lbl_804C38C0;
+    lbl_804A7A98[2].unk14 = lbl_804C38D4;
+    lbl_804A7A98[2].unk18 = 0x0;
+    lbl_804A7A98[3].unk0 = 0x4;
+    lbl_804A7A98[3].unk4 = 0x4;
+    lbl_804A7A98[3].unk8 = 0x578a;
+    lbl_804A7A98[3].unkC = 0x1;
+    lbl_804A7A98[3].unk10 = lbl_804C38C0;
+    lbl_804A7A98[3].unk14 = lbl_804C38D4;
+    lbl_804A7A98[3].unk18 = 0x0;
+    lbl_804A7A98[4].unk0 = 0x5;
+    lbl_804A7A98[4].unk4 = 0x4;
+    lbl_804A7A98[4].unk8 = 0x578a;
+    lbl_804A7A98[4].unkC = 0x2;
+    lbl_804A7A98[4].unk10 = lbl_804C38C0;
+    lbl_804A7A98[4].unk14 = lbl_804C38D4;
+    lbl_804A7A98[4].unk18 = 0x0;
+    lbl_804A7A98[5].unk0 = 0x6;
+    lbl_804A7A98[5].unk4 = 0x4;
+    lbl_804A7A98[5].unk8 = 0x578a;
+    lbl_804A7A98[5].unkC = 0x3;
+    lbl_804A7A98[5].unk10 = lbl_804C38C0;
+    lbl_804A7A98[5].unk14 = lbl_804C38D4;
+    lbl_804A7A98[5].unk18 = 0x0;
+    lbl_804A7A98[6].unk0 = 0x7;
+    lbl_804A7A98[6].unk4 = 0x0;
+    lbl_804A7A98[6].unk8 = 0x5668;
+    lbl_804A7A98[6].unkC = 0x0;
+    lbl_804A7A98[6].unk10 = lbl_804C38C0;
+    lbl_804A7A98[6].unk14 = lbl_804C38C0;
+    lbl_804A7A98[6].unk18 = 0x0;
+    lbl_804A7A98[7].unk0 = 0x8;
+    lbl_804A7A98[7].unk4 = 0x0;
+    lbl_804A7A98[7].unk8 = 0x5668;
+    lbl_804A7A98[7].unkC = 0x1;
+    lbl_804A7A98[7].unk10 = lbl_804C38C0;
+    lbl_804A7A98[7].unk14 = lbl_804C38C0;
+    lbl_804A7A98[7].unk18 = 0x1;
+    lbl_804A7A98[8].unk0 = 0x9;
+    lbl_804A7A98[8].unk4 = 0x0;
+    lbl_804A7A98[8].unk8 = 0x5668;
+    lbl_804A7A98[8].unkC = 0x2;
+    lbl_804A7A98[8].unk10 = lbl_804C38C0;
+    lbl_804A7A98[8].unk14 = lbl_804C38C0;
+    lbl_804A7A98[8].unk18 = 0x1;
+    lbl_804A7A98[9].unk0 = 0xa;
+    lbl_804A7A98[9].unk4 = 0x0;
+    lbl_804A7A98[9].unk8 = 0x5668;
+    lbl_804A7A98[9].unkC = 0x3;
+    lbl_804A7A98[9].unk10 = lbl_804C38C0;
+    lbl_804A7A98[9].unk14 = lbl_804C38C0;
+    lbl_804A7A98[9].unk18 = 0x1;
+    lbl_804A7A98[10].unk0 = 0xb;
+    lbl_804A7A98[10].unk4 = 0x0;
+    lbl_804A7A98[10].unk8 = 0x5668;
+    lbl_804A7A98[10].unkC = 0x4;
+    lbl_804A7A98[10].unk10 = lbl_804C38C0;
+    lbl_804A7A98[10].unk14 = lbl_804C38C0;
+    lbl_804A7A98[10].unk18 = 0x0;
+    lbl_804A7A98[11].unk0 = 0xc;
+    lbl_804A7A98[11].unk4 = 0x0;
+    lbl_804A7A98[11].unk8 = 0x5668;
+    lbl_804A7A98[11].unkC = 0x5;
+    lbl_804A7A98[11].unk10 = lbl_804C38C0;
+    lbl_804A7A98[11].unk14 = lbl_804C38C0;
+    lbl_804A7A98[11].unk18 = 0x0;
+    lbl_804A7A98[12].unk0 = 0xd;
+    lbl_804A7A98[12].unk4 = 0x1;
+    lbl_804A7A98[12].unk8 = 0x565e;
+    lbl_804A7A98[12].unkC = 0x0;
+    lbl_804A7A98[12].unk10 = lbl_804C38C0;
+    lbl_804A7A98[12].unk14 = lbl_804C38C0;
+    lbl_804A7A98[12].unk18 = 0x0;
+    lbl_804A7A98[13].unk0 = 0xe;
+    lbl_804A7A98[13].unk4 = 0x1;
+    lbl_804A7A98[13].unk8 = 0x565e;
+    lbl_804A7A98[13].unkC = 0x1;
+    lbl_804A7A98[13].unk10 = lbl_804C38C0;
+    lbl_804A7A98[13].unk14 = lbl_804C38C0;
+    lbl_804A7A98[13].unk18 = 0x0;
+    lbl_804A7A98[14].unk0 = 0xf;
+    lbl_804A7A98[14].unk4 = 0x1;
+    lbl_804A7A98[14].unk8 = 0x565e;
+    lbl_804A7A98[14].unkC = 0x2;
+    lbl_804A7A98[14].unk10 = lbl_804C38C0;
+    lbl_804A7A98[14].unk14 = lbl_804C38C0;
+    lbl_804A7A98[14].unk18 = 0x0;
+    lbl_804A7A98[15].unk0 = 0x10;
+    lbl_804A7A98[15].unk4 = 0x1;
+    lbl_804A7A98[15].unk8 = 0x565e;
+    lbl_804A7A98[15].unkC = 0x3;
+    lbl_804A7A98[15].unk10 = lbl_804C38C0;
+    lbl_804A7A98[15].unk14 = lbl_804C38C0;
+    lbl_804A7A98[15].unk18 = 0x0;
+    lbl_804A7A98[16].unk0 = 0x11;
+    lbl_804A7A98[16].unk4 = 0x3;
+    lbl_804A7A98[16].unk8 = 0x5672;
+    lbl_804A7A98[16].unkC = 0x0;
+    lbl_804A7A98[16].unk10 = lbl_804C38C0;
+    lbl_804A7A98[16].unk14 = lbl_804C38C0;
+    lbl_804A7A98[16].unk18 = 0x1;
+    lbl_804A7A98[17].unk0 = 0x12;
+    lbl_804A7A98[17].unk4 = 0x3;
+    lbl_804A7A98[17].unk8 = 0x5672;
+    lbl_804A7A98[17].unkC = 0x1;
+    lbl_804A7A98[17].unk10 = lbl_804C38C0;
+    lbl_804A7A98[17].unk14 = lbl_804C38C0;
+    lbl_804A7A98[17].unk18 = 0x1;
+    lbl_804A7A98[18].unk0 = 0x13;
+    lbl_804A7A98[18].unk4 = 0x3;
+    lbl_804A7A98[18].unk8 = 0x5672;
+    lbl_804A7A98[18].unkC = 0x2;
+    lbl_804A7A98[18].unk10 = lbl_804C38C0;
+    lbl_804A7A98[18].unk14 = lbl_804C38C0;
+    lbl_804A7A98[18].unk18 = 0x0;
+    lbl_804A7A98[19].unk0 = 0x14;
+    lbl_804A7A98[19].unk4 = 0x3;
+    lbl_804A7A98[19].unk8 = 0x5672;
+    lbl_804A7A98[19].unkC = 0x3;
+    lbl_804A7A98[19].unk10 = lbl_804C38C0;
+    lbl_804A7A98[19].unk14 = lbl_804C38C0;
+    lbl_804A7A98[19].unk18 = 0x0;
+    lbl_804A7A98[20].unk0 = 0x15;
+    lbl_804A7A98[20].unk4 = 0x3;
+    lbl_804A7A98[20].unk8 = 0x5672;
+    lbl_804A7A98[20].unkC = 0x4;
+    lbl_804A7A98[20].unk10 = lbl_804C38C0;
+    lbl_804A7A98[20].unk14 = lbl_804C38C0;
+    lbl_804A7A98[20].unk18 = 0x0;
+    lbl_804A7A98[21].unk0 = 0x0;
+    lbl_804A7A98[21].unk4 = 0x0;
+    lbl_804A7A98[21].unk8 = 0x0;
+    lbl_804A7A98[21].unkC = 0x0;
+    lbl_804A7A98[21].unk10 = lbl_804C38C0;
+    lbl_804A7A98[21].unk14 = lbl_804C38C0;
+    lbl_804A7A98[21].unk18 = 0x0;
+}

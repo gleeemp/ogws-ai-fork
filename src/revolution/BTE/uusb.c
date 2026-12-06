@@ -401,18 +401,19 @@ void uusb_ReleaseAclBufferPool(void)
     usb.acl_buffer_pool = GKI_INVALID_POOL;
 }
 
+// TODO(fork): 98.93% registers: the len intermediate lands in r0 where retail keeps it
+// in r26, and the usb base sits one saved register higher than retail's r27.
 void uusb_ReadIntrDataCB(IPCResult result, void* p_data)
 {
     UINT32 len;
     int i;
     UINT8* p_bytes;
-    char* p_msg = lbl_803AF790;
     void* p_buffer;
     HC_BT_HDR* p_buf = p_data;
 
     if (usb.trace != 0)
     {
-        OSReport(p_msg);
+        OSReport("HCISU_LOG: uusb_ReadIntrDataCB called\n");
     }
 
     len = 0;
@@ -422,11 +423,11 @@ void uusb_ReadIntrDataCB(IPCResult result, void* p_data)
     {
         if (usb.trace != 0)
         {
-            OSReport(p_msg + 0x28);
+            OSReport("HCISU_ERR: uusb_ReadIntrDataCB: usb_state != UUSB_PPC_OPENED_ST\n");
         }
         if (usb.trace != 0)
         {
-            OSReport(p_msg + 0x6C);
+            OSReport("HCISU_ERR: ************\n* uusb_ReadIntrDataCB(): usb_state != UUSB_PPC_OPENED_ST - stop reading\n************\n");
         }
         GKI_freebuf(p_buf);
         p_buf = NULL;
@@ -443,7 +444,7 @@ void uusb_ReadIntrDataCB(IPCResult result, void* p_data)
     {
         if (usb.trace != 0)
         {
-            OSReport(p_msg + 0xDC, result);
+            OSReport("HCISU_ERR: uusb_ReadIntrDataCB(): Got Error code %d\n", result);
         }
         GKI_freebuf(p_buf);
         p_buf = NULL;
@@ -461,13 +462,13 @@ void uusb_ReadIntrDataCB(IPCResult result, void* p_data)
     p_buf->event = 0x1000;
     p_buf->len = (UINT16)result;
 
-    len = sizeof(HC_BT_HDR) + p_buf->len + p_buf->offset;
-    len = (len >> 2 << 2) + 4;
+    len = ((sizeof(HC_BT_HDR) + p_buf->len + p_buf->offset) >> 2 << 2) + 4;
     memcpy(p_buffer, p_buf, len);
 
     if (usb.trace != 0)
     {
-        OSReport(p_msg + 0x114, ((BT_HDR*)p_buffer)->len, ((BT_HDR*)p_buffer)->offset, len);
+        OSReport("HCISU_LOG: uusb_ReadIntrDataCB: len(%d) offset (%d) cp_len(%d) data = ",
+                 ((BT_HDR*)p_buffer)->len, ((BT_HDR*)p_buffer)->offset, len);
     }
 
     p_bytes = (UINT8*)p_buffer + ((BT_HDR*)p_buffer)->offset + sizeof(BT_HDR);
@@ -493,12 +494,13 @@ end:
     uusb_issue_intr_read();
 }
 
+// TODO(fork): 97.50% registers: i, p_bytes and the usb base rotate one slot against
+// retail's r27/r28/r29; the body shape and every trace offset match.
 void uusb_ReadBulkDataCB(IPCResult result, void* p_data)
 {
     UINT32 len;
     int i;
     UINT8* p_bytes;
-    char* p_msg = lbl_803AF790;
     void* p_buffer;
     HC_BT_HDR* p_buf = p_data;
 
@@ -508,11 +510,11 @@ void uusb_ReadBulkDataCB(IPCResult result, void* p_data)
     {
         if (usb.trace != 0)
         {
-            OSReport(p_msg + 0x15C);
+            OSReport("HCISU_ERR: uusb_readBulkDataCB: usb_state != UUSB_PPC_OPENED_ST\n");
         }
         if (usb.trace != 0)
         {
-            OSReport(p_msg + 0x1A0);
+            OSReport("HCISU_ERR: ****\n* uusb_readBulkDataCB(): usb_state != UUSB_PPC_OPENED_ST - stop reading\n****\n");
         }
         GKI_freebuf(p_buf);
         p_buf = NULL;
@@ -524,7 +526,7 @@ void uusb_ReadBulkDataCB(IPCResult result, void* p_data)
     {
         if (usb.trace != 0)
         {
-            OSReport(p_msg + 0x200, result);
+            OSReport("HCISU_ERR: uusb_ReadBulkDataCB(): Got Error code %d\n", result);
         }
         GKI_freebuf(p_buf);
         p_buf = NULL;
@@ -547,7 +549,8 @@ void uusb_ReadBulkDataCB(IPCResult result, void* p_data)
 
     if (usb.trace != 0)
     {
-        OSReport(p_msg + 0x238, ((BT_HDR*)p_buffer)->len, ((BT_HDR*)p_buffer)->offset, len);
+        OSReport("HCISU_LOG: uusb_ReadBulkDataCB: len(%d) offset(%d) cp_len(%d) data = ",
+                 ((BT_HDR*)p_buffer)->len, ((BT_HDR*)p_buffer)->offset, len);
     }
 
     p_bytes = (UINT8*)p_buffer + ((BT_HDR*)p_buffer)->offset + sizeof(BT_HDR);

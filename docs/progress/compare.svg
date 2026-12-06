@@ -12,28 +12,28 @@
 <text x="140" y="88.0" fill="#e6edf3" font-size="11" text-anchor="end">Code matched</text>
 <rect x="150" y="76.0" width="175.2" height="7" rx="2" fill="#8b949e"><title>Code matched upstream: 35.03%</title></rect>
 <text x="330.2" y="82.5" fill="#8b949e" font-size="9.5">35.0%</text>
-<rect x="150" y="85.0" width="276.8" height="7" rx="2" fill="#388bfd"><title>Code matched this fork: 55.36%</title></rect>
-<text x="431.8" y="91.5" fill="#8b949e" font-size="9.5">55.4%</text>
+<rect x="150" y="85.0" width="282.5" height="7" rx="2" fill="#388bfd"><title>Code matched this fork: 56.50%</title></rect>
+<text x="437.5" y="91.5" fill="#8b949e" font-size="9.5">56.5%</text>
 <text x="140" y="114.0" fill="#e6edf3" font-size="11" text-anchor="end">Code linked</text>
 <rect x="150" y="102.0" width="144.7" height="7" rx="2" fill="#8b949e"><title>Code linked upstream: 28.93%</title></rect>
 <text x="299.7" y="108.5" fill="#8b949e" font-size="9.5">28.9%</text>
-<rect x="150" y="111.0" width="152.7" height="7" rx="2" fill="#388bfd"><title>Code linked this fork: 30.55%</title></rect>
-<text x="307.7" y="117.5" fill="#8b949e" font-size="9.5">30.5%</text>
+<rect x="150" y="111.0" width="154.5" height="7" rx="2" fill="#388bfd"><title>Code linked this fork: 30.91%</title></rect>
+<text x="309.5" y="117.5" fill="#8b949e" font-size="9.5">30.9%</text>
 <text x="140" y="140.0" fill="#e6edf3" font-size="11" text-anchor="end">Data matched</text>
 <rect x="150" y="128.0" width="188.1" height="7" rx="2" fill="#8b949e"><title>Data matched upstream: 37.63%</title></rect>
 <text x="343.1" y="134.5" fill="#8b949e" font-size="9.5">37.6%</text>
-<rect x="150" y="137.0" width="189.7" height="7" rx="2" fill="#388bfd"><title>Data matched this fork: 37.94%</title></rect>
-<text x="344.7" y="143.5" fill="#8b949e" font-size="9.5">37.9%</text>
+<rect x="150" y="137.0" width="189.9" height="7" rx="2" fill="#388bfd"><title>Data matched this fork: 37.97%</title></rect>
+<text x="344.9" y="143.5" fill="#8b949e" font-size="9.5">38.0%</text>
 <text x="140" y="166.0" fill="#e6edf3" font-size="11" text-anchor="end">Data linked</text>
 <rect x="150" y="154.0" width="270.9" height="7" rx="2" fill="#8b949e"><title>Data linked upstream: 54.18%</title></rect>
 <text x="425.9" y="160.5" fill="#8b949e" font-size="9.5">54.2%</text>
-<rect x="150" y="163.0" width="273.7" height="7" rx="2" fill="#388bfd"><title>Data linked this fork: 54.73%</title></rect>
-<text x="428.7" y="169.5" fill="#8b949e" font-size="9.5">54.7%</text>
+<rect x="150" y="163.0" width="274.1" height="7" rx="2" fill="#388bfd"><title>Data linked this fork: 54.82%</title></rect>
+<text x="429.1" y="169.5" fill="#8b949e" font-size="9.5">54.8%</text>
 <text x="140" y="192.0" fill="#e6edf3" font-size="11" text-anchor="end">Functions matched</text>
 <rect x="150" y="180.0" width="211.3" height="7" rx="2" fill="#8b949e"><title>Functions matched upstream: 42.26%</title></rect>
 <text x="366.3" y="186.5" fill="#8b949e" font-size="9.5">42.3%</text>
-<rect x="150" y="189.0" width="415.5" height="7" rx="2" fill="#388bfd"><title>Functions matched this fork: 83.10%</title></rect>
-<text x="570.5" y="195.5" fill="#8b949e" font-size="9.5">83.1%</text>
+<rect x="150" y="189.0" width="419.0" height="7" rx="2" fill="#388bfd"><title>Functions matched this fork: 83.81%</title></rect>
+<text x="574.0" y="195.5" fill="#8b949e" font-size="9.5">83.8%</text>
 <text x="150.0" y="212" fill="#8b949e" font-size="9.5" text-anchor="middle">0%</text>
 <text x="275.0" y="212" fill="#8b949e" font-size="9.5" text-anchor="middle">25%</text>
 <text x="400.0" y="212" fill="#8b949e" font-size="9.5" text-anchor="middle">50%</text>
@@ -53,13 +53,13 @@
 <text x="140" y="298.0" fill="#e6edf3" font-size="11" text-anchor="end">EGG</text>
 <rect x="150" y="286.0" width="334.3" height="7" rx="2" fill="#8b949e"><title>EGG upstream: 66.86%</title></rect>
 <text x="489.3" y="292.5" fill="#8b949e" font-size="9.5">66.9%</text>
-<rect x="150" y="295.0" width="360.7" height="7" rx="2" fill="#388bfd"><title>EGG this fork: 72.14%</title></rect>
-<text x="515.7" y="301.5" fill="#8b949e" font-size="9.5">72.1%</text>
+<rect x="150" y="295.0" width="364.2" height="7" rx="2" fill="#388bfd"><title>EGG this fork: 72.84%</title></rect>
+<text x="519.2" y="301.5" fill="#8b949e" font-size="9.5">72.8%</text>
 <text x="140" y="324.0" fill="#e6edf3" font-size="11" text-anchor="end">RVL SDK</text>
 <rect x="150" y="312.0" width="259.3" height="7" rx="2" fill="#8b949e"><title>RVL SDK upstream: 51.86%</title></rect>
 <text x="414.3" y="318.5" fill="#8b949e" font-size="9.5">51.9%</text>
-<rect x="150" y="321.0" width="415.2" height="7" rx="2" fill="#388bfd"><title>RVL SDK this fork: 83.04%</title></rect>
-<text x="570.2" y="327.5" fill="#8b949e" font-size="9.5">83.0%</text>
+<rect x="150" y="321.0" width="421.2" height="7" rx="2" fill="#388bfd"><title>RVL SDK this fork: 84.24%</title></rect>
+<text x="576.2" y="327.5" fill="#8b949e" font-size="9.5">84.2%</text>
 <text x="140" y="350.0" fill="#e6edf3" font-size="11" text-anchor="end">RVLFaceLib</text>
 <rect x="150" y="338.0" width="500.0" height="7" rx="2" fill="#8b949e"><title>RVLFaceLib upstream: 100.00%</title></rect>
 <text x="655.0" y="344.5" fill="#8b949e" font-size="9.5">100.0%</text>
@@ -83,8 +83,8 @@
 <text x="140" y="454.0" fill="#e6edf3" font-size="11" text-anchor="end">RPGraphics</text>
 <rect x="150" y="442.0" width="276.8" height="7" rx="2" fill="#8b949e"><title>RPGraphics upstream: 55.36%</title></rect>
 <text x="431.8" y="448.5" fill="#8b949e" font-size="9.5">55.4%</text>
-<rect x="150" y="451.0" width="353.8" height="7" rx="2" fill="#388bfd"><title>RPGraphics this fork: 70.77%</title></rect>
-<text x="508.8" y="457.5" fill="#8b949e" font-size="9.5">70.8%</text>
+<rect x="150" y="451.0" width="365.3" height="7" rx="2" fill="#388bfd"><title>RPGraphics this fork: 73.07%</title></rect>
+<text x="520.3" y="457.5" fill="#8b949e" font-size="9.5">73.1%</text>
 <text x="140" y="480.0" fill="#e6edf3" font-size="11" text-anchor="end">RPAudio</text>
 <rect x="150" y="468.0" width="415.1" height="7" rx="2" fill="#8b949e"><title>RPAudio upstream: 83.02%</title></rect>
 <text x="570.1" y="474.5" fill="#8b949e" font-size="9.5">83.0%</text>
@@ -93,38 +93,38 @@
 <text x="140" y="506.0" fill="#e6edf3" font-size="11" text-anchor="end">RPUtility</text>
 <rect x="150" y="494.0" width="11.6" height="7" rx="2" fill="#8b949e"><title>RPUtility upstream: 2.32%</title></rect>
 <text x="166.6" y="500.5" fill="#8b949e" font-size="9.5">2.3%</text>
-<rect x="150" y="503.0" width="164.9" height="7" rx="2" fill="#388bfd"><title>RPUtility this fork: 32.99%</title></rect>
-<text x="319.9" y="509.5" fill="#8b949e" font-size="9.5">33.0%</text>
+<rect x="150" y="503.0" width="168.9" height="7" rx="2" fill="#388bfd"><title>RPUtility this fork: 33.79%</title></rect>
+<text x="323.9" y="509.5" fill="#8b949e" font-size="9.5">33.8%</text>
 <text x="140" y="532.0" fill="#e6edf3" font-size="11" text-anchor="end">RPSportsCommon</text>
 <rect x="150" y="520.0" width="1.5" height="7" rx="2" fill="#8b949e"><title>RPSportsCommon upstream: 0.00%</title></rect>
 <text x="156.5" y="526.5" fill="#8b949e" font-size="9.5">0.0%</text>
-<rect x="150" y="529.0" width="141.4" height="7" rx="2" fill="#388bfd"><title>RPSportsCommon this fork: 28.27%</title></rect>
-<text x="296.4" y="535.5" fill="#8b949e" font-size="9.5">28.3%</text>
+<rect x="150" y="529.0" width="143.6" height="7" rx="2" fill="#388bfd"><title>RPSportsCommon this fork: 28.72%</title></rect>
+<text x="298.6" y="535.5" fill="#8b949e" font-size="9.5">28.7%</text>
 <text x="140" y="558.0" fill="#e6edf3" font-size="11" text-anchor="end">Tennis</text>
 <rect x="150" y="546.0" width="1.5" height="7" rx="2" fill="#8b949e"><title>Tennis upstream: 0.00%</title></rect>
 <text x="156.5" y="552.5" fill="#8b949e" font-size="9.5">0.0%</text>
-<rect x="150" y="555.0" width="123.1" height="7" rx="2" fill="#388bfd"><title>Tennis this fork: 24.62%</title></rect>
-<text x="278.1" y="561.5" fill="#8b949e" font-size="9.5">24.6%</text>
+<rect x="150" y="555.0" width="124.9" height="7" rx="2" fill="#388bfd"><title>Tennis this fork: 24.98%</title></rect>
+<text x="279.9" y="561.5" fill="#8b949e" font-size="9.5">25.0%</text>
 <text x="140" y="584.0" fill="#e6edf3" font-size="11" text-anchor="end">Baseball</text>
 <rect x="150" y="572.0" width="1.5" height="7" rx="2" fill="#8b949e"><title>Baseball upstream: 0.00%</title></rect>
 <text x="156.5" y="578.5" fill="#8b949e" font-size="9.5">0.0%</text>
-<rect x="150" y="581.0" width="189.5" height="7" rx="2" fill="#388bfd"><title>Baseball this fork: 37.91%</title></rect>
-<text x="344.5" y="587.5" fill="#8b949e" font-size="9.5">37.9%</text>
+<rect x="150" y="581.0" width="206.4" height="7" rx="2" fill="#388bfd"><title>Baseball this fork: 41.29%</title></rect>
+<text x="361.4" y="587.5" fill="#8b949e" font-size="9.5">41.3%</text>
 <text x="140" y="610.0" fill="#e6edf3" font-size="11" text-anchor="end">Golf</text>
 <rect x="150" y="598.0" width="1.5" height="7" rx="2" fill="#8b949e"><title>Golf upstream: 0.09%</title></rect>
 <text x="156.5" y="604.5" fill="#8b949e" font-size="9.5">0.1%</text>
-<rect x="150" y="607.0" width="139.9" height="7" rx="2" fill="#388bfd"><title>Golf this fork: 27.97%</title></rect>
-<text x="294.9" y="613.5" fill="#8b949e" font-size="9.5">28.0%</text>
+<rect x="150" y="607.0" width="165.3" height="7" rx="2" fill="#388bfd"><title>Golf this fork: 33.07%</title></rect>
+<text x="320.3" y="613.5" fill="#8b949e" font-size="9.5">33.1%</text>
 <text x="140" y="636.0" fill="#e6edf3" font-size="11" text-anchor="end">Boxing</text>
 <rect x="150" y="624.0" width="1.5" height="7" rx="2" fill="#8b949e"><title>Boxing upstream: 0.00%</title></rect>
 <text x="156.5" y="630.5" fill="#8b949e" font-size="9.5">0.0%</text>
-<rect x="150" y="633.0" width="89.3" height="7" rx="2" fill="#388bfd"><title>Boxing this fork: 17.87%</title></rect>
-<text x="244.3" y="639.5" fill="#8b949e" font-size="9.5">17.9%</text>
+<rect x="150" y="633.0" width="92.7" height="7" rx="2" fill="#388bfd"><title>Boxing this fork: 18.55%</title></rect>
+<text x="247.7" y="639.5" fill="#8b949e" font-size="9.5">18.5%</text>
 <text x="140" y="662.0" fill="#e6edf3" font-size="11" text-anchor="end">Bowling</text>
 <rect x="150" y="650.0" width="9.8" height="7" rx="2" fill="#8b949e"><title>Bowling upstream: 1.96%</title></rect>
 <text x="164.8" y="656.5" fill="#8b949e" font-size="9.5">2.0%</text>
-<rect x="150" y="659.0" width="73.9" height="7" rx="2" fill="#388bfd"><title>Bowling this fork: 14.78%</title></rect>
-<text x="228.9" y="665.5" fill="#8b949e" font-size="9.5">14.8%</text>
+<rect x="150" y="659.0" width="77.9" height="7" rx="2" fill="#388bfd"><title>Bowling this fork: 15.58%</title></rect>
+<text x="232.9" y="665.5" fill="#8b949e" font-size="9.5">15.6%</text>
 <text x="150.0" y="682" fill="#8b949e" font-size="9.5" text-anchor="middle">0%</text>
 <text x="275.0" y="682" fill="#8b949e" font-size="9.5" text-anchor="middle">25%</text>
 <text x="400.0" y="682" fill="#8b949e" font-size="9.5" text-anchor="middle">50%</text>

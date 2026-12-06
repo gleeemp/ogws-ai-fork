@@ -287,9 +287,9 @@ extern "C" s32 fn_8026D414(u8* pObj) {
         changed = true;
     }
     if (trig & 0x2) {
-        selected = 2;
+        selected = 0;
         if (isZero) {
-            selected = 0;
+            selected = 2;
         }
         changed = true;
     }
@@ -298,9 +298,9 @@ extern "C" s32 fn_8026D414(u8* pObj) {
         changed = true;
     }
     if (trig & 0x1) {
-        selected = 0;
+        selected = 2;
         if (isZero) {
-            selected = 2;
+            selected = 0;
         }
         changed = true;
     }

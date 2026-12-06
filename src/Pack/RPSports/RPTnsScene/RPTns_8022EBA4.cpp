@@ -129,10 +129,10 @@ extern "C" void fn_8022EBA4(Unk8022EBA4* pObj) {
         pObj->field_0x2E8 = lbl_804C29A0;
     }
 
-    pObj->field_0x2E8 =
-        pObj->field_0x2E8 *
-        ((lbl_804C29CC * pObj->field_0x48 + lbl_804C29CC) *
-         *(f32*)((u8*)pObj->pUnk04 + 0x88));
+    f32 unk88 = *(f32*)((u8*)pObj->pUnk04 + 0x88);
+    f32 scale = lbl_804C29CC * pObj->field_0x48 + lbl_804C29CC;
+
+    pObj->field_0x2E8 = pObj->field_0x2E8 * (scale * unk88);
 }
 
 /**

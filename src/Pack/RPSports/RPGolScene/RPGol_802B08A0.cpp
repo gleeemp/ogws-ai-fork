@@ -19,9 +19,9 @@ public:
     virtual void VF_0x0C();                             // at 0xC
     virtual void VF_0x10();                             // at 0x10
     virtual void VF_0x14();                             // at 0x14
-    virtual void VF_0x18();                             // at 0x18
+    virtual void VF_0x18(u32 arg0, u32 arg1, u16 arg2); // at 0x18
     virtual void VF_0x1C(u32 arg0, u8 arg1, u32 arg2);  // at 0x1C
-    virtual void VF_0x20();                             // at 0x20
+    virtual void VF_0x20(u32 arg0, u32 arg1, u16 arg2, f32 arg3); // at 0x20
     virtual void VF_0x24();                             // at 0x24
     virtual void VF_0x28();                             // at 0x28
     virtual void VF_0x2C();                             // at 0x2C
@@ -61,6 +61,8 @@ struct Unk802B08A0 {
     Unk802B08E8Middle* pUnk_0xBC; // at 0xBC
     u8 pad_C0[0x4];            // at 0xC0
     void* pUnk_0xC4;           // at 0xC4
+    u8 pad_C8[0x4];            // at 0xC8
+    f32 field_0xCC;            // at 0xCC
 };
 
 /**
@@ -102,10 +104,95 @@ extern "C" void fn_802B08E8(Unk802B08A0* pObj) {
  * @param frame Frame to play from
  */
 extern "C" void fn_802B0DD0(Unk802B08A0* pObj, f32 frame) {
-    u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
     Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+    u16 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
 
     pDraw->VF_0x54(0, base, frame);
     pDraw->VF_0x54(0, base + 1, frame);
     pDraw->VF_0x54(0, base + 2, frame);
+}
+
+/**
+ * @brief Plays the six animations of the scene with a cross-fade
+ *
+ * @param pObj Scene object
+ * @param a First animation weight
+ * @param b Second animation weight
+ * @param c Third animation weight
+ */
+extern "C" void fn_802B0950(Unk802B08A0* pObj, f32 a, f32 b, f32 c) {
+    f32 f = pObj->field_0xCC;
+    f32 t = 1.0f - f;
+
+    {
+        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+
+        if (a * t <= 0.0f) {
+            pDraw->VF_0x1C(0, 0, 0);
+        } else {
+            pDraw->VF_0x18(0, 0, base);
+            pDraw->VF_0x20(0, 0, 0, a * t);
+        }
+    }
+
+    {
+        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+
+        if (b * t <= 0.0f) {
+            pDraw->VF_0x1C(0, 1, 0);
+        } else {
+            pDraw->VF_0x18(0, 1, base + 1);
+            pDraw->VF_0x20(0, 1, 0, b * t);
+        }
+    }
+
+    {
+        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+
+        if (c * t <= 0.0f) {
+            pDraw->VF_0x1C(0, 2, 0);
+        } else {
+            pDraw->VF_0x18(0, 2, base + 2);
+            pDraw->VF_0x20(0, 2, 0, c * t);
+        }
+    }
+
+    {
+        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+
+        if (a * f <= 0.0f) {
+            pDraw->VF_0x1C(0, 3, 0);
+        } else {
+            pDraw->VF_0x18(0, 3, base + 3);
+            pDraw->VF_0x20(0, 3, 0, a * f);
+        }
+    }
+
+    {
+        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+
+        if (b * f <= 0.0f) {
+            pDraw->VF_0x1C(0, 4, 0);
+        } else {
+            pDraw->VF_0x18(0, 4, base + 4);
+            pDraw->VF_0x20(0, 4, 0, b * f);
+        }
+    }
+
+    {
+        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+
+        if (c * f <= 0.0f) {
+            pDraw->VF_0x1C(0, 5, 0);
+        } else {
+            pDraw->VF_0x18(0, 5, base + 5);
+            pDraw->VF_0x20(0, 5, 0, c * f);
+        }
+    }
 }

@@ -28,8 +28,8 @@ struct Unk8024B084_Child {
  */
 struct Unk8024B084 {
     void* mVtable;          // at 0x0
-    u8 pad_04[0x8];         // at 0x4
-    Unk8024B084_Child* mChildren[3]; // at 0xC
+    u8 pad_04[0x4];         // at 0x4
+    Unk8024B084_Child* mChildren[4]; // at 0x8
     u32 mFlags;             // at 0x18
     f32 mAngle1C;           // at 0x1C
     f32 mAngle20;           // at 0x20
@@ -175,7 +175,7 @@ extern "C" void fn_8024B27C(Unk8024B084* pObj, s32 enable) {
 extern "C" void fn_8024B2B8(Unk8024B084* pObj) {
     if ((pObj->mFlags & 1) != 0 && (pObj->mFlags & 2) != 0) {
         for (s32 i = 3; i >= 0; i--) {
-            fn_8024B3BC(pObj->mChildren[i - 1]);
+            fn_8024B3BC(pObj->mChildren[i]);
         }
     }
 }

@@ -36,18 +36,26 @@ private:
     void internalDrawLite(u16 step);
     void internalDrawStandard(u16 step);
 
-    char UNK_0x7C[0x80 - 0x7C];
+    u16 unk7A;  // at 0x7A
+    u16 mFlags; // at 0x7C
+    u8 unk7E;   // at 0x7E
+    u8 unk7F;   // at 0x7F
 
 public:
     s32 unk80; // at 0x80
 
 private:
-    char UNK_0x84[0xA0 - 0x84];
-    PostEffectBlurSimple* mpPostEffectBlurSimple; // at 0xA0
-    PostEffectBlur* mpPostEffectBlur;             // at 0xA4
-    PostEffectMaskDOF* mpPostEffectMaskDOF;       // at 0xA8
-    TextureBuffer* mpTextureBuffer;                // at 0xAC
-    PostEffectMask* mpPostEffectMask;             // at 0xB0
+    f32 mFocusDepth; // at 0x84
+    f32 mFocusRange; // at 0x88
+    f32 unk8C; // at 0x8C
+    f32 unk90; // at 0x90
+    char UNK_0x94[0x9C - 0x94];
+    u32 unk9C;                         // at 0x9C
+    PostEffectBlurSimple* mpBlurSimple; // at 0xA0
+    PostEffectBlur* mpBlur;             // at 0xA4
+    PostEffectMaskDOF* mpDOF;           // at 0xA8
+    TextureBuffer* mpTextureBuffer;    // at 0xAC
+    PostEffectMask* mpMask;            // at 0xB0
 };
 
 } // namespace EGG

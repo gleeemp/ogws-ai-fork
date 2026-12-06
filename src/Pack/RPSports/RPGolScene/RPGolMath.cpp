@@ -103,14 +103,12 @@ extern "C" void fn_802A3758(const nw4r::math::VEC2* pIn, Vec* pOut, f32 rad) {
  *
  * @param pOut Destination vector
  * @param pIn Source vector
- * @return Length of the destination vector
  */
-extern "C" f32 fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn) {
+extern "C" void fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn) {
     pOut->x = pIn->x;
     pOut->y = pIn->z;
 
-    f32 lenSq = pOut->x * pOut->x + pOut->y * pOut->y;
-    f32 mag = nw4r::math::FSqrt(lenSq);
+    f32 mag = nw4r::math::VEC2Len(pOut);
 
     if (!(mag < 1.1754944e-38f)) {
         f32 k = 1.0f / mag;
@@ -118,8 +116,6 @@ extern "C" f32 fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn) {
         pOut->x *= k;
         pOut->y *= k;
     }
-
-    return mag;
 }
 
 /**
@@ -215,4 +211,32 @@ extern "C" void fn_802A39BC(nw4r::math::VEC2* pOut, const Vec* pVecA,
 extern "C" void fn_802A39E0(nw4r::math::VEC2* pOut, const Vec* pIn) {
     pOut->x = pIn->x;
     pOut->y = pIn->z;
+}
+
+//! Storage of the global math objects
+extern f32 lbl_804BF8D8[2];
+extern f32 lbl_804BF8E0[2];
+
+//! Constants used to build the global math objects
+extern const f32 lbl_804C42E8;
+extern const f32 lbl_804C42F0;
+
+//! Registration nodes of the global math objects
+extern u8 lbl_804A8BA0[];
+extern u8 lbl_804A8BAC[];
+
+extern "C" void fn_8028F3E0(void* pObj, int freeFlag);
+extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
+
+/**
+ * @brief Initializes the global math objects
+ */
+extern "C" void fn_802A39F4() {
+    lbl_804BF8D8[0] = lbl_804C42F0;
+    lbl_804BF8D8[1] = lbl_804C42E8;
+    __register_global_object(lbl_804BF8D8, (void*)fn_8028F3E0, lbl_804A8BA0);
+
+    lbl_804BF8E0[0] = lbl_804C42E8;
+    lbl_804BF8E0[1] = lbl_804C42F0;
+    __register_global_object(lbl_804BF8E0, (void*)fn_8028F3E0, lbl_804A8BAC);
 }

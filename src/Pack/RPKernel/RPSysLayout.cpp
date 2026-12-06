@@ -666,6 +666,9 @@ void RPSysLayout::reset() {
 /**
  * @brief Updates the state of this layout and any animations it owns
  */
+// TODO(fork): 99.63% layout: the same .sdata2 naming for 1.0f and the 2^52 double, and the
+// two VEC2 temps want 0x8/0x10 against our 0xc/0x14; naming paneScale first or inlining
+// both calls does not flip them.
 void RPSysLayout::calc() {
     NW4R_UT_LIST_FOREACH (RPSysLytAnmObj, it, mAnmObjList, {
         it->calc(); //

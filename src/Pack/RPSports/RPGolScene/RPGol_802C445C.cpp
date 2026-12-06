@@ -26,6 +26,60 @@ extern "C" f32 fn_802C445C(void* pObj, u8* pArg) {
     return (b > a) ? b : a;
 }
 
+extern "C" s32 fn_802C4818(void) {
+    u8* pMgr = *(u8**)(lbl_804BF890 + 0x6B4);
+    s32 flag = 0;
+
+    if (*(s32*)(pMgr + 0x138) == 0 && *(s32*)(pMgr + 0x114) >= 0) {
+        flag = 1;
+    }
+    if (!flag) {
+        return 0;
+    }
+    if (*(s32*)(pMgr + 0x124) == 2) {
+        return 0;
+    }
+
+    s32 pos = *(s32*)(pMgr + 0x58);
+    s32 center = *(s32*)(pMgr + 0x10C);
+    s32 limit = *(s32*)(pMgr + 0x114);
+    s32 minPos = 0x2D;
+    s32 margin = 0x14;
+
+    if (*(u8*)(pMgr + 0x128) != 0 && *(s32*)(lbl_804BF900 + 0x1C) == 0) {
+        minPos = 0x1E;
+        margin = 0x1C;
+    }
+
+    if (pos < minPos) {
+        return 0;
+    }
+    if (pos > center - margin && pos < center + 0x14) {
+        return 0;
+    }
+    if (pos > limit - 0x3C) {
+        return 0;
+    }
+    if (pos < center - 0x78) {
+        return 0;
+    }
+    if (pos > center && pos < center + 0x1E && pos < limit - 0x15) {
+        return 0;
+    }
+
+    struct Vec2 {
+        f32 x, y;
+    };
+
+    u8* pWorld = *(u8**)(lbl_804BF8D0 + 0x334);
+    Vec2 v;
+
+    v.y = *(f32*)(pWorld + 0x5C) - *(f32*)(pMgr + 0xEC);
+    v.x = *(f32*)(pWorld + 0x54) - *(f32*)(pMgr + 0xE4);
+
+    return !(v.x * v.x + v.y * v.y < lbl_804C4B5C);
+}
+
 /**
  * @brief Object whose virtual functions this unit calls
  */

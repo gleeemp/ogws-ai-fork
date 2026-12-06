@@ -137,12 +137,16 @@ extern "C" void fn_802F5818(u8* pObj) {
  * @param value Scale value
  */
 extern "C" void fn_802F59A0(f32 value) {
+    f32 recip;
     lbl_804BDC30 = value;
     if (value > lbl_804C5384) {
-        lbl_804BDC34 = lbl_804C5370 / (f32)(f64)value;
+        f32 d = (f32)(f64)value;
+        f32 one = lbl_804C5370;
+        recip = one / d;
     } else {
-        lbl_804BDC34 = lbl_804C5380;
+        recip = lbl_804C5380;
     }
+    lbl_804BDC34 = recip;
 }
 
 /**

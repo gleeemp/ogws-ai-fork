@@ -1,4 +1,5 @@
 #include <types.h>
+#include <Pack/RPUtility/RPUtlRandom.h>
 
 
 //! @brief Sound handle list embedded in the player object
@@ -119,8 +120,15 @@ extern "C" void fn_802B2350(void* pObj);
 extern "C" void detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(void* pThis, void* pHandle, u32 id, void* pArg, void* pPlayer, void* pInfo);
 extern "C" u32 getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(void* pThis, void* pArchive, u32 id);
 extern "C" void setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(void* pThis, void* pHandle, u32 arg, f32 a, f32 b, f32 c);
-extern "C" void fn_8029FC08(void* pThis, void* pOut);
+extern "C" void fn_8029FC08(u8* pThis, void* pOut);
 extern "C" void fn_8029F788(void* pThis, void* pIn, s32 arg);
+extern "C" void* fn_802922EC(s32 id);
+extern "C" void fn_80296E30(void* pOut, void* pSrc, void* pVec);
+extern "C" void fn_802A37C8(void* pObj, void* pIn);
+extern "C" f32 fn_802A3864(void* pObj);
+extern "C" void fn_802A39E0(void* pOut, void* pVec);
+extern "C" f32 fn_802A3CF4(f32 a, f32 b);
+extern "C" void fn_802A3DE4(void* pObj, void* pIn, int a, int b, void* pOut, int c);
 extern "C" int fn_8029D490();
 extern "C" int fn_8029D464();
 extern "C" void fn_802B0DD0(void* pObj, f32 value);
@@ -132,8 +140,8 @@ extern "C" void fn_80291690(void* p);
 extern "C" void fn_802B4AAC(void* pObj, u8 arg);
 extern "C" void fn_802B08E8(void* pObj);
 extern "C" int fn_80290FAC(void* p, void* pPos, f32 f);
-extern "C" void fn_802A3894(void* p);
-extern "C" void fn_802A8E34(void* p);
+extern "C" void fn_802A3894(void* p, f32 a, f32 b, f32 c);
+extern "C" void fn_802A8E34(void* p, f32 value);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_802A0040(u8* pThis, int idx);
 extern "C" void fn_802B134C(void* pObj);
@@ -175,6 +183,10 @@ float lbl_804C425C;
 float lbl_804C4240;
 float lbl_804C4244;
 float lbl_804C4248;
+void* lbl_804BF908;
+float lbl_804C4270;
+float lbl_804C42A8;
+float lbl_804C42AC;
 }
 
 extern "C" {
@@ -218,8 +230,113 @@ void fn_8029EAC0(u8* pThis) {
     fn_802B2A40(*(void**)(pThis + 0x8C), 1);
 }
 
+
+void fn_802A0200(u8* pThis, s32 flag) {
+    u8 sp8[0x10];
+
+    if (flag == 0) {
+        fn_80291690((void*)lbl_804BF868);
+    }
+    if (flag == 0) {
+        f32 zero = lbl_804C4228;
+        *(f32*)(pThis + 0x74) = zero;
+        *(f32*)(pThis + 0x90) = zero;
+        fn_802B4AAC(*(void**)(pThis + 0x8C), *(u8*)(pThis + 0x80));
+        fn_802B08E8(*(void**)(pThis + 0x28));
+    }
+    fn_8029FC08(pThis, sp8);
+    fn_8029F788(pThis, sp8, flag == 0);
+    *(s32*)(pThis + 0x70) = fn_80290FAC((void*)lbl_804BF868, pThis + 0x54, lbl_804C42A4);
+
+    u8* pCtl = *(u8**)((u8*)lbl_804BF948 + 0xBC);
+    *(bool*)(pCtl + 0x40) = *(u8*)(pThis + 0x80) == 0;
+
+    bool b = false;
+    u32 mode = *(u16*)(pThis + 0x6C) + 0xFFFA;
+    if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+        b = true;
+    }
+    *(bool*)(pCtl + 0xC4) = !b;
+
+    *(s32*)(pThis + 0x04) = 0;
+    *(s32*)(pThis + 0x08) = 0;
+    *(s32*)(pThis + 0x0C) = 0;
+    *(s32*)(pThis + 0x10) = 0;
+    *(s32*)(pThis + 0x14) = 0;
+    *(s32*)(pThis + 0x18) = 0;
+    *(s32*)(pThis + 0x1C) = 0;
+    *(s32*)(pThis + 0x20) = 0;
+}
+
 void fn_802A0318(u8* pThis) {
     fn_802B4988(*(void**)(pThis + 0x8C));
+}
+
+
+void fn_802A0674(u8* pThis, s32 arg1, s32 arg2) {
+    if (arg1 == 0) {
+        u8 sp1C[0xC];
+        u8* pPos = (u8*)fn_802922EC(lbl_804BF868);
+        *(f32*)(pThis + 0x54) = *(f32*)(pPos + 0x0);
+        *(f32*)(pThis + 0x58) = *(f32*)(pPos + 0x4);
+        *(f32*)(pThis + 0x5C) = *(f32*)(pPos + 0x8);
+        fn_80296E30(sp1C, fn_80292294(lbl_804BF868), pThis + 0x54);
+        fn_802A37C8(pThis + 0x40, sp1C);
+        *(f32*)(pThis + 0x3C) = fn_802A3864(pThis + 0x40);
+        if (arg2 == 0) {
+            bool ok = true;
+            bool inRange = false;
+            u32 state = *(u16*)(pThis + 0x6C);
+            u32 mode = state + 0xFFFA;
+
+            if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+                inRange = true;
+            }
+            if (!inRange && state != 9) {
+                ok = false;
+            }
+            if (!ok) {
+                f32 t3 = lbl_804C4230 -
+                         lbl_804C4244 * fn_802A3CF4(lbl_804C42A8,
+                                                   lbl_804C4230 * RPUtlRandom::getF32());
+                f32 t2 = lbl_804C42AC * t3;
+                f32 m = lbl_804C4270 * t2;
+                f32 t1 = *(f32*)(pThis + 0x3C) + m;
+                *(f32*)(pThis + 0x3C) = t1;
+                fn_802A3894(pThis + 0x40, t1, t2, t3);
+            }
+        }
+        f32 t = -*(f32*)(pThis + 0x44);
+        *(f32*)(pThis + 0x4C) = *(f32*)(pThis + 0x40);
+        *(f32*)(pThis + 0x48) = t;
+        fn_802A8E34(lbl_804BF900, t);
+    }
+    u8 sp8[8];
+    fn_802A39E0(sp8, pThis + 0x54);
+    fn_802A3DE4(lbl_804BF908, sp8, 0, 0, pThis + 0x6C, 0);
+    u8* p88 = *(u8**)(pThis + 0x88);
+    u8* q = *(u8**)(p88 + 0x4C);
+    *(f32*)(q + 0x0) = *(f32*)(pThis + 0x54);
+    *(f32*)(q + 0x4) = *(f32*)(pThis + 0x58);
+    *(f32*)(q + 0x8) = *(f32*)(pThis + 0x5C);
+    u8* p88b = *(u8**)(pThis + 0x88);
+    u16 s = *(u16*)(pThis + 0x6C);
+    *(u16*)(p88b + 0x92) = s;
+    *(u16*)(p88b + 0x90) = s;
+    f32 c;
+    f32 b;
+    f32 a;
+    a = *(f32*)(pThis + 0x54);
+    b = *(f32*)(pThis + 0x58);
+    c = *(f32*)(pThis + 0x5C);
+    u16 s2 = *(u16*)(pThis + 0x6C);
+    *(f32*)(pThis + 0x60) = a;
+    *(f32*)(pThis + 0x64) = b;
+    *(f32*)(pThis + 0x68) = c;
+    *(u16*)(pThis + 0x6E) = s2;
+    u8 sp10[0xC];
+    fn_8029FC08(pThis, sp10);
+    fn_8029F788(pThis, sp10, 1);
 }
 
 void fn_802A0B94(u8* pThis) {
@@ -632,6 +749,59 @@ u8* fn_8029E8DC(u8* pThis, u32 id) {
             spInstance__15RPSndSpeakerMgr, pSlot, *(u32*)(pThis + 0x70), a, b, c);
     }
     return pSlot;
+}
+
+
+//! @brief Finds the handle slot holding a sound id
+static inline void** GolFindById(GolSoundHolder* pObj, u32 id) {
+    for (s32 i = 0; i < pObj->count; i++) {
+        if (pObj->entries[i] != NULL &&
+            (pObj->entries[i] != NULL ? *(u32*)((u8*)pObj->entries[i] + 0x78)
+                                      : (u32)-1) == id) {
+            return &pObj->entries[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Starts a sound by id and sends its remote parameters
+ *
+ * @param pThis Golfer
+ * @param id Sound id
+ * @param arg Remote send argument
+ * @return Handle slot, or NULL
+ */
+extern "C" void* fn_8029EEE8(u8* pThis, u32 id, u32 arg) {
+    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
+    void* pMgr;
+    void** pHandle = NULL;
+    pHandle = GolFindById(pObj, id);
+    if (pHandle == NULL) {
+        if (pObj->flag) {
+            return NULL;
+        }
+        pHandle = GolFindFreeEntry(pObj);
+    }
+    if (pHandle != NULL) {
+        detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (u8*)spSoundArchivePlayer__12RPSndUtility + 0xC, pHandle, id, NULL,
+            NULL, NULL);
+        pMgr = spInstance__13RPSndAudioMgr;
+        void* pArchive = GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr, pArchive, id);
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / 255.0f;
+            f32 fB = (f32)((param >> 8) & 0x7F) / 255.0f;
+            f32 fC = (f32)(param >> 24) / 255.0f;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, pHandle, arg, fA, fC, fB);
+        }
+        return pHandle;
+    }
+    return NULL;
 }
 
 

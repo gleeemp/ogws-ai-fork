@@ -46,6 +46,55 @@ struct Mtx34 {
 };
 
 /**
+ * @brief Three-component float vector
+ */
+struct Vec3 {
+    f32 x; // at 0x0
+    f32 y; // at 0x4
+    f32 z; // at 0x8
+};
+
+/**
+ * @brief Prefix of the object whose vptr sits at 0x28
+ */
+struct Prefix28 {
+    u8 pad_00[0x28]; // at 0x0
+};
+
+/**
+ * @brief View of the object with virtual functions at 0x28
+ */
+class VObj28 : public Prefix28 {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+};
+
+/**
+ * @brief Object embedded at 0x474 whose first virtual returns a vector
+ */
+class VObj474 {
+public:
+    virtual Vec3 vf08();
+};
+
+/**
+ * @brief Object embedded at 0x498 whose first virtual returns a vector
+ */
+class VObj498 {
+public:
+    virtual Vec3 vf08();
+};
+
+/**
+ * @brief Object embedded at 0x4BC whose first virtual returns a float
+ */
+class VObj4BC {
+public:
+    virtual f32 vf08();
+};
+
+/**
  * @brief Object with a callback object at 0x48 and state fields
  */
 struct Unk8025C2C8 {
@@ -72,9 +121,10 @@ struct Unk8025C2C8 {
     u8 unk124[0x268 - 0x124]; // at 0x124
     f32 unk268;      // at 0x268
     f32 unk26C;      // at 0x26C
-    u8 unk270[0x278 - 0x270]; // at 0x270
+    f32 unk270;      // at 0x270
+    f32 unk274;      // at 0x274
     f32 unk278;      // at 0x278
-    u8 unk27C[0x280 - 0x27C]; // at 0x27C
+    f32 unk27C;      // at 0x27C
     u8 unk280;       // at 0x280
     u8 unk281;       // at 0x281
     u8 unk282;       // at 0x282
@@ -83,7 +133,8 @@ struct Unk8025C2C8 {
     u8 unk285;       // at 0x285
     u8 unk286;       // at 0x286
     u8 unk287;       // at 0x287
-    u8 unk288[0x28C - 0x288]; // at 0x288
+    u8 unk288;       // at 0x288
+    u8 unk289[0x28C - 0x289]; // at 0x289
     f32 unk28C;      // at 0x28C
     f32 unk290;      // at 0x290
     f32 unk294;      // at 0x294
@@ -93,11 +144,22 @@ struct Unk8025C2C8 {
     void* unk2A8;    // at 0x2A8
     u8 unk2AC[0x2B0 - 0x2AC]; // at 0x2AC
     u32 unk2B0;      // at 0x2B0
-    u8 unk2B4[0x2B8 - 0x2B4]; // at 0x2B4
+    void* unk2B4;    // at 0x2B4
     f32 unk2B8;      // at 0x2B8
     f32 unk2BC;      // at 0x2BC
     f32 unk2C0;      // at 0x2C0
-    u8 unk2C4[0x3D0 - 0x2C4]; // at 0x2C4
+    f32 unk2C4;      // at 0x2C4
+    f32 unk2C8;      // at 0x2C8
+    f32 unk2CC;      // at 0x2CC
+    f32 unk2D0;      // at 0x2D0
+    f32 unk2D4;      // at 0x2D4
+    f32 unk2D8;      // at 0x2D8
+    Mtx34 unk2DC;    // at 0x2DC
+    f32 unk30C;      // at 0x30C
+    f32 unk310[12];  // at 0x310
+    f32 unk340[12];  // at 0x340
+    Mtx34 unk370;    // at 0x370
+    u8 unk3A0[0x3D0 - 0x3A0]; // at 0x3A0
     Mtx34 unk3D0;    // at 0x3D0
     u8 unk400[0x430 - 0x400]; // at 0x400
     f32 unk430[12];  // at 0x430
@@ -106,7 +168,7 @@ struct Unk8025C2C8 {
     f32 unk468;      // at 0x468
     f32 unk46C;      // at 0x46C
     f32 unk470;      // at 0x470
-    u8 unk474[0x478 - 0x474]; // at 0x474
+    VObj474 unk474;  // at 0x474
     f32 unk478;      // at 0x478
     f32 unk47C;      // at 0x47C
     f32 unk480;      // at 0x480
@@ -115,7 +177,7 @@ struct Unk8025C2C8 {
     f32 unk48C;      // at 0x48C
     f32 unk490;      // at 0x490
     f32 unk494;      // at 0x494
-    u8 unk498[0x49C - 0x498]; // at 0x498
+    VObj498 unk498;  // at 0x498
     f32 unk49C;      // at 0x49C
     f32 unk4A0;      // at 0x4A0
     f32 unk4A4;      // at 0x4A4
@@ -124,11 +186,17 @@ struct Unk8025C2C8 {
     f32 unk4B0;      // at 0x4B0
     f32 unk4B4;      // at 0x4B4
     f32 unk4B8;      // at 0x4B8
-    u8 unk4BC[0x4C0 - 0x4BC]; // at 0x4BC
+    VObj4BC unk4BC;  // at 0x4BC
     f32 unk4C0;      // at 0x4C0
     f32 unk4C4;      // at 0x4C4
     f32 unk4C8;      // at 0x4C8
     f32 unk4CC;      // at 0x4CC
+    u8 unk4D0[0x4E0 - 0x4D0]; // at 0x4D0
+    f32 unk4E0;      // at 0x4E0
+    f32 unk4E4;      // at 0x4E4
+    f32 unk4E8;      // at 0x4E8
+    u8 unk4EC;       // at 0x4EC
+    u8 unk4ED[3];    // at 0x4ED
 };
 
 /**
@@ -137,15 +205,6 @@ struct Unk8025C2C8 {
 struct Unk8025E2A8 {
     u8 unk0[0x4D0]; // at 0x0
     s32 unk4D0[3];  // at 0x4D0
-};
-
-/**
- * @brief Three-component float vector
- */
-struct Vec3 {
-    f32 x; // at 0x0
-    f32 y; // at 0x4
-    f32 z; // at 0x8
 };
 
 /**
@@ -1204,4 +1263,400 @@ extern "C" void fn_8025D7D8(Unk8025C2C8* pObj) {
             fn_801C48F4(pObj, (u8*)pObj + 0x188);
         }
     }
+}
+
+extern "C" void fn_8025967C(Unk8025C2C8* pObj, f32 value);
+extern "C" void fn_80258CF8(Unk8025C2C8* pObj, f32 value);
+extern "C" void fn_80259164(Unk8025C2C8* pObj, const f32* pScale, void* pMtx);
+extern "C" void fn_802590E0(Unk8025C2C8* pObj, f32 value);
+extern "C" int fn_8025B2C0(Unk8025C2C8* pObj, f32 value);
+extern "C" void fn_80254AAC(u8* pObj);
+extern "C" void fn_8025DF10(Unk8025C2C8* pObj, f32 value);
+extern "C" void fn_801BEA7C(void* pObject);
+extern "C" void __register_global_object(void* pObject, void* pDestructor, void* pTable);
+extern f32 lbl_804BE0C0;
+extern "C" s8 lbl_804BF7AD;
+extern "C" f32 lbl_804A6F24[3];
+extern char lbl_804A6F18[];
+
+/**
+ * @brief View of the shared static block based at lbl_804A69A8
+ */
+struct Unk804A69A8 {
+    u8 pad_00[0xC];          // at 0x0
+    f32 vec0C[3];            // at 0xC
+    u8 pad_18[0x24 - 0x18];   // at 0x18
+    f32 vec24[3];            // at 0x24
+    u8 pad_30[0x54 - 0x30];   // at 0x30
+    f32 vec54[3];            // at 0x54
+    u8 pad_60[0x138 - 0x60];  // at 0x60
+    Mtx34 mtx138;            // at 0x138
+    Mtx34 mtx168;            // at 0x168
+    u8 pad_198[0x588 - 0x198]; // at 0x198
+    u8 chain588[0xC];         // at 0x588
+    f32 vec594[3];           // at 0x594
+    u8 chain5A0[0xC];         // at 0x5A0
+    f32 vec5AC[3];           // at 0x5AC
+    u8 chain5B8[0xC];         // at 0x5B8
+    f32 vec5C4[3];           // at 0x5C4
+};
+extern "C" Unk804A69A8 lbl_804A69A8;
+
+extern "C" void fn_8025ABEC(Vec3* pOut, void* pObj);
+extern "C" void fn_801BF088(Quaternion* pOut, Vec3* pA, Vec3* pB);
+extern "C" void fn_801BEB14(Mtx34* pMtx, Quaternion* pQuat);
+extern "C" void fn_801BEAF4(Mtx34* pMtx, f32* pVec);
+extern "C" void fn_801BF308(Vec3* pOut, Vec3* pA, Vec3* pB);
+extern f32 lbl_804BE040;
+extern f32 lbl_804BE03C;
+extern "C" s8 lbl_804BF7B4;
+extern "C" s8 lbl_804BF7B5;
+
+/**
+ * @brief Updates the object's timers and state for a frame
+ *
+ * @param pObj Object
+ * @param flag State flag stored at 0x288
+ * @param arg1 Delta time
+ * @param arg2 Value stored at 0x268
+ */
+/**
+ * @brief Updates the object's timers and state for a frame
+ *
+ * @param pObj Object
+ * @param flag State flag stored at 0x288
+ * @param arg1 Delta time
+ * @param arg2 Value stored at 0x268
+ */
+extern "C" void fn_8025E4CC(Unk8025C2C8* pObj, u8 flag, f32 arg1, f32 arg2) {
+    if (pObj->unk270 > 0.0f) {
+        pObj->unk270 -= arg1;
+        arg1 = arg1 * pObj->unk274;
+    }
+
+    fn_8025967C(pObj, arg1);
+    void* p2B4 = pObj->unk2B4;
+    pObj->unk118 = arg1;
+    pObj->unk268 = arg2;
+    pObj->unk288 = flag;
+    if (p2B4 != NULL && *(u8*)((u8*)p2B4 + 0x485) != 0) {
+        pObj->unk280 = 0;
+        pObj->unk464 = 0.0f;
+    }
+
+    ((VObj28*)pObj)->vf0C();
+
+    if (pObj->unk285 != 0) {
+        f32 value = pObj->unk30C + lbl_804BE0C0 * arg1;
+        pObj->unk30C = value;
+        if (value > lbl_804C344C) {
+            pObj->unk30C = lbl_804C344C;
+        }
+    } else {
+        f32 value = pObj->unk30C - lbl_804BE0C0 * arg1;
+        pObj->unk30C = value;
+        if (value < 0.0f) {
+            pObj->unk30C = 0.0f;
+        }
+    }
+
+    fn_80258CF8(pObj, arg1);
+
+    if (!lbl_804BF7AD) {
+        lbl_804A6F24[0] = lbl_804C344C;
+        lbl_804A6F24[1] = lbl_804C344C;
+        lbl_804A6F24[2] = lbl_804C344C;
+        __register_global_object(lbl_804A6F24, (void*)fn_801BEA7C, lbl_804A6F18);
+        lbl_804BF7AD = 1;
+    }
+
+    fn_80259164(pObj, lbl_804A6F24, (u8*)pObj + 0x7C);
+    fn_802590E0(pObj, arg1);
+    fn_8025DF10(pObj, arg1);
+
+    u8* p54 = (u8*)pObj->unk54;
+    if (p54 != NULL) {
+        u8 flag2 = *(u8*)(p54 + 0xD);
+        u8* p8 = *(u8**)(p54 + 0x8);
+        if (flag2 != 0 && *(u8*)(p8 + 0xAD) == 0 && *(u8*)(p8 + 0xA8) == 0) {
+            if (fn_8025B2C0(pObj, arg1) != 0) {
+                fn_80254AAC(p8);
+            }
+        }
+    }
+
+    for (int i = 0; i < 12; i++) {
+        pObj->unk340[i] = pObj->unk310[i];
+    }
+}
+
+/**
+ * @brief Object pointed to by 0x2A8, with a virtual at 0x14
+ */
+class VObj2A8 {
+public:
+    virtual void vf08();
+    virtual void vf0C();
+    virtual void vf10();
+    virtual void vf14();
+};
+
+extern "C" void fn_80259688(Unk8025C2C8* pObj);
+extern "C" void fn_801BEB00(Mtx34* pMtx, f32 x, f32 y, f32 z);
+extern "C" void fn_801C4914(Unk8025C2C8* pObj);
+extern f32 lbl_804BDF50;
+extern f32 lbl_804BDF54;
+extern f32 lbl_804C349C;
+extern f32 lbl_804BE01C;
+extern f32 lbl_804BE020;
+
+/**
+ * @brief Resets the object's state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8025E714(Unk8025C2C8* pObj) {
+    Vec3 v8;
+
+    fn_80259688(pObj);
+
+    pObj->unk2B8 = 0.0f;
+    pObj->unk2BC = 1.0f;
+    pObj->unk2C0 = 0.0f;
+    pObj->unk2C4 = 0.0f;
+    pObj->unk2C8 = 1.0f;
+    pObj->unk2CC = 0.0f;
+    pObj->unk2D0 = 0.0f;
+    pObj->unk2D4 = 1.0f;
+    pObj->unk2D8 = 0.0f;
+    fn_801BEB18(&lbl_804A69A8.mtx138);
+
+    lbl_804A69A8.mtx138.m[0][3] = lbl_804A69A8.vec24[0];
+    lbl_804A69A8.mtx138.m[1][3] = lbl_804A69A8.vec24[1];
+    lbl_804A69A8.mtx138.m[2][3] = lbl_804A69A8.vec24[2];
+    fn_801BEB18(&lbl_804A69A8.mtx168);
+    fn_801BEB00(&lbl_804A69A8.mtx168, 0.0f, lbl_804BDF50, 0.0f);
+
+    fn_801BEB18(&pObj->unk370);
+    if (pObj->unkF5 != 0) {
+        fn_801BEB00(&pObj->unk370, 0.0f, lbl_804BDF54 - lbl_804C349C, 0.0f);
+    } else {
+        fn_801BEB00(&pObj->unk370, 0.0f, lbl_804BDF54, 0.0f);
+    }
+
+    ((VObj2A8*)pObj->unk2A8)->vf14();
+    fn_801C4914(pObj);
+
+    pObj->unk268 = 0.0f;
+    pObj->unk26C = 0.0f;
+    pObj->unk278 = 0.0f;
+    pObj->unk27C = 0.0f;
+    pObj->unk280 = 0;
+    pObj->unk281 = 0;
+    pObj->unk283 = 0;
+    pObj->unk285 = 0;
+    pObj->unk287 = 1;
+    pObj->unk288 = 0;
+    pObj->unk4EC = 0;
+    pObj->unk4E8 = 0.0f;
+    pObj->unk4E4 = 0.0f;
+    pObj->unk4E0 = 0.0f;
+    pObj->unk464 = 1.0f;
+    pObj->unk468 = 0.0f;
+    pObj->unk46C = 0.0f;
+    pObj->unk470 = 0.0f;
+    pObj->unk478 = lbl_804A69A8.vec0C[0];
+    pObj->unk47C = lbl_804A69A8.vec0C[1];
+    pObj->unk480 = lbl_804A69A8.vec0C[2];
+    pObj->unk484 = lbl_804A69A8.vec0C[0];
+    pObj->unk488 = lbl_804A69A8.vec0C[1];
+    pObj->unk48C = lbl_804A69A8.vec0C[2];
+    pObj->unk490 = 0.0f;
+    pObj->unk494 = 0.0f;
+
+    fn_8025ABEC(&v8, pObj);
+    pObj->unk49C = v8.x;
+    pObj->unk4A0 = v8.y;
+    pObj->unk4A4 = v8.z;
+    pObj->unk4A8 = v8.x;
+    pObj->unk4AC = v8.y;
+    pObj->unk4B0 = v8.z;
+    pObj->unk4B4 = 0.0f;
+    pObj->unk4B8 = 0.0f;
+    pObj->unk4C0 = lbl_804BE01C;
+    pObj->unk4C4 = lbl_804BE020;
+    pObj->unk4C8 = lbl_804C344C;
+    pObj->unk4CC = 0.0f;
+    fn_801BEB18(&pObj->unk430);
+    pObj->unk460 = 0.0f;
+    fn_801BEB18((Mtx34*)&pObj->unk2DC);
+    pObj->unk30C = 0.0f;
+}
+
+extern "C" void fn_8026EAC8(void* pObj, int arg1, f32 arg2);
+extern f32 lbl_804BDF4C;
+extern f32 lbl_804C3498;
+extern "C" s8 lbl_804BF7B6;
+
+/**
+ * @brief Initializes the object's state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8025DC58(Unk8025C2C8* pObj) {
+    Vec3 v14;
+    Vec3 v8;
+    Vec3 out20;
+    Vec3 v2C;
+    f32* pVec = lbl_804A69A8.vec5C4;
+
+    *(f32*)((u8*)pObj->unk48 + 0xC) = lbl_804C344C;
+    fn_8026EB8C((void*)pObj->unk48, pObj->unk118);
+    if (pObj->unk288 != 0) {
+        fn_8026EAC8((void*)pObj->unk48, 3, lbl_804C3430);
+    } else {
+        fn_8026E8EC((void*)pObj->unk48, 3, lbl_804BDF4C, lbl_804C3430);
+    }
+
+    pObj->unk464 = lbl_804C3448;
+
+    if (!lbl_804BF7B6) {
+        pVec[0] = lbl_804C3430;
+        pVec[1] = lbl_804C3430;
+        pVec[2] = lbl_804C3430;
+        __register_global_object(pVec, (void*)fn_801BEA7C, lbl_804A69A8.chain5B8);
+        lbl_804BF7B6 = 1;
+    }
+
+    pObj->unk478 = pVec[0];
+    pObj->unk47C = pVec[1];
+    pObj->unk480 = pVec[2];
+    pObj->unk484 = pVec[0];
+    pObj->unk488 = pVec[1];
+    pObj->unk48C = pVec[2];
+    pObj->unk490 = lbl_804C3430;
+    pObj->unk494 = lbl_804C3430;
+
+    fn_8025ABEC(&v2C, pObj);
+    pObj->unk49C = v2C.x;
+    pObj->unk4A0 = v2C.y;
+    pObj->unk4A4 = v2C.z;
+    pObj->unk4A8 = v2C.x;
+    pObj->unk4AC = v2C.y;
+    pObj->unk4B0 = v2C.z;
+    pObj->unk4B4 = lbl_804C3430;
+    pObj->unk4B8 = lbl_804C3430;
+    pObj->unk26C = lbl_804C3498;
+    pObj->unk470 = lbl_804C3430;
+    pObj->unk46C = lbl_804C3430;
+    pObj->unk468 = lbl_804C3430;
+    pObj->unk4C0 = lbl_804BDFD0;
+    pObj->unk4C4 = lbl_804BDFD0;
+    pObj->unk4C8 = lbl_804C3430;
+    pObj->unk4CC = lbl_804C3430;
+    pObj->unk283 = 0;
+    pObj->unk285 = 0;
+    pObj->unk460 = lbl_804C3430;
+    pObj->unk287 = 1;
+
+    v8.x = lbl_804A69A8.vec54[0];
+    v8.y = lbl_804A69A8.vec54[1];
+    v8.z = lbl_804A69A8.vec54[2];
+    if (pObj->unkF5 != 0) {
+        v8.x = v8.x * lbl_804C3448;
+    }
+
+    v14.x = pObj->unk3D0.m[0][3];
+    v14.y = pObj->unk3D0.m[1][3];
+    v14.z = pObj->unk3D0.m[2][3];
+    fn_8025C0AC(&out20, &v14, &v8, lbl_804C344C);
+
+    pObj->unk3D0.m[0][3] = out20.x;
+    pObj->unk3D0.m[1][3] = out20.y;
+    pObj->unk3D0.m[2][3] = out20.z;
+}
+
+/**
+ * @brief Updates the object's transform and matrices
+ *
+ * @param pObj Object
+ * @param dt Delta time
+ */
+extern "C" void fn_8025DF10(Unk8025C2C8* pObj, f32 dt) {
+    Mtx34 mtx140;
+    Mtx34 mtx110;
+    Mtx34 mtxE0;
+    Mtx34 mtxB0;
+    Mtx34 mtx80;
+    Vec3 saved;
+    Vec3 offset;
+    Vec3 savedScale;
+    Vec3 scale;
+    Quaternion q;
+    Vec3 v38;
+    Vec3 v;
+    Vec3 v14;
+    Vec3 v8;
+
+    f32 f31 = dt;
+
+    UnkD750* pD750 = ((UnkD750Owner*)pObj->unk40)->unkA8;
+    pD750->v13((u16)pObj->unkF8, &mtx140);
+    fn_802588A0(pObj, &mtx140, 0);
+    fn_801BEFC4(&mtx80, &mtx140, (Mtx34*)pObj->unk430, pObj->unk460);
+    for (int i = 0; i < 12; i++) {
+        ((f32*)&mtx140)[i] = ((f32*)&mtx80)[i];
+    }
+    fn_802588A0(pObj, &mtx140, 0);
+
+    if (!lbl_804BF7B4) {
+        lbl_804A69A8.vec594[0] = lbl_804C3430;
+        lbl_804A69A8.vec594[1] = lbl_804C3430;
+        lbl_804A69A8.vec594[2] = lbl_804C3430;
+        __register_global_object(lbl_804A69A8.vec594, (void*)fn_801BEA7C, lbl_804A69A8.chain588);
+        lbl_804BF7B4 = 1;
+    }
+
+    saved.x = mtx140.m[0][3];
+    saved.y = mtx140.m[1][3];
+    saved.z = mtx140.m[2][3];
+    mtx140.m[0][3] = lbl_804A69A8.vec594[0];
+    mtx140.m[1][3] = lbl_804A69A8.vec594[1];
+    mtx140.m[2][3] = lbl_804A69A8.vec594[2];
+
+    fn_8025ABEC(&scale, pObj);
+    savedScale = scale;
+    v = pObj->unk498.vf08();
+    offset = v;
+    fn_801BF088(&q, &savedScale, &offset);
+    fn_801BEB14(&mtx110, &q);
+
+    if (!lbl_804BF7B5) {
+        lbl_804A69A8.vec5AC[0] = lbl_804C3448;
+        lbl_804A69A8.vec5AC[1] = lbl_804C3430;
+        lbl_804A69A8.vec5AC[2] = lbl_804C344C;
+        __register_global_object(lbl_804A69A8.vec5AC, (void*)fn_801BEA7C, lbl_804A69A8.chain5A0);
+        lbl_804BF7B5 = 1;
+    }
+
+    pObj->unk4C8 += pObj->unk4CC * f31;
+    pObj->unk4C8 = CLAMP(0.0f, lbl_804C344C, pObj->unk4C8);
+
+    f31 = pObj->unk4BC.vf08();
+    fn_801BEAF4(&mtxE0, lbl_804A69A8.vec5AC);
+    v14 = pObj->unk474.vf08();
+
+    v38 = v14;
+    v38.y -= f31 * (f31 < 0.0f ? lbl_804BE040 : lbl_804BE03C);
+    fn_801BF308(&v8, &saved, &v38);
+
+    mtx110.m[0][3] = v8.x;
+    mtx110.m[1][3] = v8.y;
+    mtx110.m[2][3] = v8.z;
+    PSMTXConcat((const f32(*)[4])&mtx110, (const f32(*)[4])&mtxE0, (f32(*)[4])&mtxB0);
+    PSMTXConcat((const f32(*)[4])&mtxB0, (const f32(*)[4])&mtx140, (f32(*)[4])&mtxB0);
+    PSMTXConcat((const f32(*)[4])&mtxB0, (const f32(*)[4])&lbl_804A69A8.mtx138, (f32(*)[4])&mtxB0);
+    PSMTXConcat((const f32(*)[4])&mtxB0, (const f32(*)[4])&lbl_804A69A8.mtx168, (f32(*)[4])&mtxB0);
+    fn_802588A0(pObj, &mtxB0, 0);
+    PSMTXConcat((const f32(*)[4])&mtxB0, (const f32(*)[4])&pObj->unk3D0, (f32(*)[4])&pObj->unk310);
 }

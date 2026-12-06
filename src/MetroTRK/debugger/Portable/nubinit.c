@@ -17,6 +17,8 @@ DSError TRKTerminateNub(void) {
     return kNoError;
 }
 
+// TODO(fork): 99.23% registers: retail copies the TRUE constant (mr r31, r6) for
+// the endian probe's error branch, where mwcc 2.7 re-materialises it (li r31, 1).
 DSError TRKInitializeNub(void) {
     DSError err;
     DSError uartErr;
@@ -36,7 +38,7 @@ DSError TRKInitializeNub(void) {
     if (endian == 0x12345678) {
         gTRKBigEndian = TRUE;
     } else if (endian == 0x78563412) {
-        gTRKBigEndian = FALSE;
+        gTRKBigEndian = err;
     } else {
         err = TRUE;
     }
