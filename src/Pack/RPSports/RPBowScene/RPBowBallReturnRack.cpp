@@ -8,6 +8,12 @@ int fn_801C3490(int arg0, float arg1, void* pArg2);
 u32 fn_801C389C(RPGrpModel* pModel, int arg1, int arg2);
 void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, void* pColor);
 
+// Declarations of functions defined in other units
+extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
+                                             int freeFlag);
+extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pStub,
+                                          int freeFlag);
+
 /**
  * @brief Initializes physics constants
  *
@@ -24,6 +30,30 @@ void RPBowBallReturnRack::InitBallReturnRack(s32 index) {
     gBallReturnRackConstants.mHeightLimit = 11.700001f;
     gBallReturnRackConstants.mRepulsionThreshold = 1.075f;
     gBallReturnRackConstants.mGravity = 0.0012f;
+}
+
+/**
+ * @brief Destroys and optionally frees the specified object
+ *
+ * @param pObj Object to destroy
+ * @param freeFlag Whether the object should be freed
+ * @return Destroyed object
+ */
+extern "C" void* fn_8034DC98(void* pObj, s32 freeFlag) {
+    if (pObj != NULL) {
+        __dt__18IRPSysHostIOSocketFv((IRPSysHostIOSocket*)((u8*)pObj + 4), 0);
+
+        // The destructive destructor double checks the pointer it receives
+        if (pObj != NULL) {
+            __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pObj, 0);
+        }
+
+        if (freeFlag > 0) {
+            ::operator delete(pObj);
+        }
+    }
+
+    return pObj;
 }
 
 /**

@@ -11,11 +11,6 @@
 RP_SINGLETON_IMPL(RPSysKokeshiManager);
 
 /**
- * @brief Default value for output alpha
- */
-const u8 RPSysKokeshiManager::DEFAULT_OUTPUT_ALPHA = 128;
-
-/**
  * @brief Clothing texture filenames
  */
 const char* RPSysKokeshiManager::CLOTHING_TEXTURE_NAMES[ClothingTexture_Max] = {
@@ -732,3 +727,8 @@ s32 RPSysKokeshiManager::GetCurrentCtrlHeap() const {
 
     return -1;
 }
+
+/**
+ * @brief Default value for output alpha
+ */
+const u8 RPSysKokeshiManager::DEFAULT_OUTPUT_ALPHA = 128;

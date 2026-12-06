@@ -649,9 +649,10 @@ void RPSysSaveDataMgr::existNandMemorySync() {
     if (mFlags.offBit(EFlag_NandError) && mFlags.offBit(EFlag_13)) {
         mFlags.resetBit(EFlag_NandMemoryExist);
 
-        // TODO(kiwi) Why is the block calculation different?
         mNandErrorCode =
-            NANDCheck(getUserBlockSize(), getSaveFileNum(), &mNandCheckAnswer);
+            NANDCheck((mClusterFileSize / NAND_CLUSTER_SIZE) +
+                          (mClusterFileSize % NAND_CLUSTER_SIZE != 0),
+                      getSaveFileNum(), &mNandCheckAnswer);
 
         if (mNandErrorCode == NAND_RESULT_OK) {
             if (mNandCheckAnswer == 0) {

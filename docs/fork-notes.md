@@ -1,0 +1,120 @@
+# Notes from an AI-assisted fork
+
+This fork of [doldecomp/ogws](https://github.com/doldecomp/ogws) (base: upstream `e5a4d369`, 2026-10-25) was
+pushed forward by a fleet of AI coding agents working in parallel, with a deterministic gate that only accepts a
+change when the rebuilt executable still hashes to retail. The code here is **AI-generated** and has not been
+reviewed line by line by a human. It is published as a **reference**, not as a pull request: upstream's
+[AI/LLM policy](../README.md#aillm-policy) does not accept LLM-written SDK code, and its maintainers decide what,
+if anything, is useful to them.
+
+Snapshot: **2026-12-06**. Numbers will be updated as the work continues.
+
+## Progress
+
+| | Matched | Linked (complete) |
+| --- | --- | --- |
+| Code | 52.42% (1,820,376 bytes) | 30.31% |
+| Data | 37.92% | 54.71% |
+| Functions | 11,488 / 14,122 (81.35%) | |
+| Units | | 577 / 1,150 |
+
+"Matched" is objdiff's 100% per function. "Linked" means the unit is built as `Matching` in `configure.py` and the
+linked `main.dol` is still byte-identical to retail (`config/RSPE01_01/build.sha1`). Every merge into this fork's
+main branch was checked that way.
+
+By category (matched code / linked code / functions matched):
+
+| Category | Matched code | Linked code | Functions |
+| --- | --- | --- | --- |
+| NW4R | 86.35% | 80.44% | 2,182 / 2,250 |
+| EGG | 69.80% | 52.76% | 765 / 851 |
+| RVL SDK | 79.61% | 45.77% | 2,623 / 2,870 |
+| RVLFaceLib | 100% | 100% | 204 / 204 |
+| homeButtonMiniLib | 100% | 100% | 132 / 132 |
+| RPKernel | 64.07% | 40.17% | 485 / 545 |
+| RPSystem | 87.92% | 48.29% | 338 / 353 |
+| RPGraphics | 65.98% | 17.82% | 336 / 369 |
+| RPAudio | 84.43% | 39.62% | 81 / 83 |
+| RPUtility | 29.49% | 2.50% | 324 / 446 |
+| RPSportsCommon | 28.25% | 0% | 846 / 1,197 |
+| Tennis | 24.62% | 0.23% | 705 / 1,045 |
+| Baseball | 26.97% | 0.43% | 887 / 1,270 |
+| Golf | 26.16% | 0.55% | 654 / 994 |
+| Boxing | 14.15% | 0% | 503 / 884 |
+| Bowling | 13.61% | 0% | 423 / 629 |
+
+What is left is mostly large functions: of the open functions, 412 are under 40 instructions, 1,437 are 40-150,
+738 are 150-500 and 111 are larger. Small functions are 95% matched; functions over 150 instructions about a third.
+
+## Ground rules the agents worked under
+
+- No leaked material of any kind, and no inline or hand-written assembly. A function that could only be matched
+  that way was left open, never counted.
+- No "fake" matches either: dummy locals, gratuitous `volatile`, empty blocks or offset casts added only to steer
+  code generation were refused where a natural form existed. Some may still have slipped through; treat any such
+  construct as a review flag.
+- A function counts only at 100% in objdiff with `main.dol: OK` after the merge. The comparison and report tools
+  were never modified.
+- Parts of the SDK, MSL and MetroTRK were brought over from other public CC0 decompilations of the same libraries
+  and adapted to this layout, rather than written by a model. Upstream can take those from the original projects.
+
+## Findings that may help upstream
+
+These are compiler and toolchain behaviours the agents ran into repeatedly. Each was confirmed by at least one
+function or unit matching once it was applied.
+
+### Matching functions (MWCC as configured here)
+
+- Stack arrays are 8-aligned only when their size is a multiple of 8.
+- A member declared `T**` where retail indexes it inline is usually `T* arr[N]`; one header fix can match several
+  functions at once.
+- A retail function with a C name needs `extern "C"`, or it mangles and objdiff never pairs it.
+- objdiff pairs by symbol name: a `symbols.txt` name that C++ cannot produce (wrong length prefix) must be fixed
+  first.
+- Each nested `if (this != NULL)` in a destructor adds one `beq`; count the target's branches to get the nesting.
+- An adjustor thunk is inlined when it calls a same-unit function directly; going through a function pointer keeps
+  the 8-byte thunk.
+- An array scan over `[base, end)` that tests `end - 1` first is `while (--p >= base)`, not a do-while.
+- Calls through a real class with virtual functions match where a raw `(*(void***)p)[n]` cast leaves the vtable in
+  the wrong register. A polymorphic object's first virtual slot is at vtable offset 8.
+- Array `new` allocates `elemSize * count + 0x10`; `new u8[size]` plus `__construct_new_array` reproduces it.
+- Unrolled stores into an array member must be written in retail order: the base is reloaded after each store.
+- `andc` comes from `value > 0`, `or` from `value != 0` after `neg`.
+- When a function plateaus, check in this order: wrong callee/global/literal, then the inlining and call set, then
+  control flow, and only then registers and scheduling. A function of the wrong size is a structure problem.
+
+### Linking units (a 100% unit still has to link)
+
+- objdiff scores per function and pairs by name, so a unit can be 100% and still fail the hash. Compare
+  `nm -n build/RSPE01_01/obj/<unit>.o` with `nm -n build/RSPE01_01/src/<unit>.o` and the section sizes from
+  `readelf -SW` before flipping a unit to `Matching`.
+- Function order in the object depends on the compiler and flags: `GC/2.7` with `-inline deferred` emits functions
+  in reverse source order; `GC/3.0a5.2` with `-ipa file` keeps source order. Reordering the source fixed several
+  units with no code change.
+- `.data`/`.sdata` follow declaration order; `.bss`/`.sbss` come out reversed. A zero-initialised scalar goes to
+  `.bss` even where retail has it in `.sdata`: write the retail bytes literally.
+- The MSL C units whose retail slices carry `extab`/`extabindex` (`buffer_io`, `file_io`, `mbstring`, `direct_io`,
+  `mem`, `FILE_POS`) link with `-Cpp_exceptions on` for that object.
+- `mwldeppc` places `DECL_WEAK` functions in reverse declaration order.
+- A `.text` longer than the retail slice means the source file holds functions retail places in another unit; the
+  split has to change before the unit can link.
+- `undefined: '<symbol>'` when flipping a unit means its data was never decompiled, or the data belongs to another
+  unit that is not linked yet (for example `l2cb` lives in `l2c_utils`).
+- Every data-section boundary in `splits.txt` must be 8-byte aligned or `mwldeppc` dies in `ELF_gen.c`; `.ctors`
+  keeps 4-byte boundaries.
+
+## Tooling notes
+
+- A one-function compile-and-compare loop (compile just the unit, diff one symbol with objdiff) takes about 0.2 s,
+  against minutes for a full `ninja`. Most of the throughput came from that.
+- Byte-identical "twins" are common: over a thousand open functions had a matched function with identical bytes
+  elsewhere (many trivial destructors). Copying the twin's source first is cheap.
+- [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) drives MWCC under wibo correctly, but its C
+  front end rejects the C++ in `src/Pack`, `src/nw4r` and much of `src/egg`, so it only helps the plain-C units.
+
+## Using this as a reference
+
+- Upstream base: `e5a4d369`. `git diff e5a4d369 -- src/<path>` shows what changed for any unit.
+- Commit messages name the functions matched and, often, the reason a near miss stayed open.
+- Style follows `docs/contributing.md` where the agents managed it; expect raw offsets, placeholder names
+  (`fn_XXXXXXXX`, `lbl_XXXXXXXX`) and thin documentation in game code.

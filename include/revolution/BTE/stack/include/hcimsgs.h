@@ -153,7 +153,7 @@ HCI_API extern BOOLEAN btsnd_hcic_create_conn_cancel(BD_ADDR dest);
                                                                     /* Create Connection Cancel */
 
                                                                     /* Accept Connection Request */
-HCI_API extern BOOLEAN btsnd_hcic_accept_conn (BD_ADDR bd_addr, UINT8 role);
+HCI_API extern void btsnd_hcic_accept_conn (void *p_buf, BD_ADDR bd_addr, UINT8 role);
 
 #define HCIC_PARAM_SIZE_ACCEPT_CONN     7
 
@@ -162,7 +162,7 @@ HCI_API extern BOOLEAN btsnd_hcic_accept_conn (BD_ADDR bd_addr, UINT8 role);
                                                                     /* Accept Connection Request */
 
                                                                     /* Reject Connection Request */
-HCI_API extern BOOLEAN btsnd_hcic_reject_conn (BD_ADDR bd_addr, UINT8 reason);
+HCI_API extern void btsnd_hcic_reject_conn (void *p_buf, BD_ADDR bd_addr, UINT8 reason);
 
 #define HCIC_PARAM_SIZE_REJECT_CONN      7
 
@@ -305,7 +305,7 @@ HCI_API extern BOOLEAN btsnd_hcic_setup_esco_conn (UINT16 handle,
 #define HCI_SETUP_ESCO_PKT_TYPES_OFF    15
 
 
-HCI_API extern BOOLEAN btsnd_hcic_accept_esco_conn (BD_ADDR bd_addr,
+HCI_API extern void btsnd_hcic_accept_esco_conn (void *p_buf, BD_ADDR bd_addr,
                                                     UINT32 tx_bw, UINT32 rx_bw,
                                                     UINT16 max_latency,
                                                     UINT16 content_fmt,
@@ -322,15 +322,14 @@ HCI_API extern BOOLEAN btsnd_hcic_accept_esco_conn (BD_ADDR bd_addr,
 #define HCI_ACCEPT_ESCO_PKT_TYPES_OFF   19
 
 
-HCI_API extern BOOLEAN btsnd_hcic_reject_esco_conn (BD_ADDR bd_addr, UINT8 reason);
+HCI_API extern void btsnd_hcic_reject_esco_conn (void *p_buf, BD_ADDR bd_addr, UINT8 reason);
 #define HCIC_PARAM_SIZE_REJECT_ESCO     7
 
 #define HCI_REJECT_ESCO_BDADDR_OFF      0
 #define HCI_REJECT_ESCO_REASON_OFF      6
 
 /* Hold Mode */
-HCI_API extern BOOLEAN btsnd_hcic_hold_mode(UINT16 handle, UINT16 max_hold_period,
-                                            UINT16 min_hold_period);
+HCI_API extern BOOLEAN btsnd_hcic_hold_mode();
 
 #define HCIC_PARAM_SIZE_HOLD_MODE       6
 
@@ -340,11 +339,7 @@ HCI_API extern BOOLEAN btsnd_hcic_hold_mode(UINT16 handle, UINT16 max_hold_perio
                                                                     /* Hold Mode */
 
                                                                     /* Sniff Mode */
-HCI_API extern BOOLEAN btsnd_hcic_sniff_mode(UINT16 handle,
-                                             UINT16 max_sniff_period,
-                                             UINT16 min_sniff_period,
-                                             UINT16 sniff_attempt,
-                                             UINT16 sniff_timeout);
+HCI_API extern BOOLEAN btsnd_hcic_sniff_mode();
 
 #define HCIC_PARAM_SIZE_SNIFF_MODE      10
 
@@ -359,9 +354,7 @@ HCI_API extern BOOLEAN btsnd_hcic_sniff_mode(UINT16 handle,
 HCI_API extern BOOLEAN btsnd_hcic_exit_sniff_mode(UINT16 handle);       /* Exit Sniff Mode */
 
                                                                     /* Park Mode */
-HCI_API extern BOOLEAN btsnd_hcic_park_mode (UINT16 handle,
-                                             UINT16 beacon_max_interval,
-                                             UINT16 beacon_min_interval);
+HCI_API extern BOOLEAN btsnd_hcic_park_mode();
 
 #define HCIC_PARAM_SIZE_PARK_MODE       6
 
@@ -370,7 +363,7 @@ HCI_API extern BOOLEAN btsnd_hcic_park_mode (UINT16 handle,
 #define HCI_PARK_MODE_MIN_PER_OFF       4
                                                                     /* Park Mode */
 
-HCI_API extern BOOLEAN btsnd_hcic_exit_park_mode(UINT16 handle);  /* Exit Park Mode */
+HCI_API extern BOOLEAN btsnd_hcic_exit_park_mode();  /* Exit Park Mode */
 
                                                                     /* QoS Setup */
 HCI_API extern BOOLEAN btsnd_hcic_qos_setup (UINT16 handle, UINT8 flags,
@@ -624,7 +617,7 @@ HCI_API extern BOOLEAN btsnd_hcic_set_event_mask_page_2 (UINT8 local_controller_
                                                                     /* Set Event Mask Page 2 */
 
                                                                     /* Reset */
-HCI_API extern BOOLEAN btsnd_hcic_reset(UINT8 local_controller_id);
+HCI_API extern BOOLEAN btsnd_hcic_reset(void);
 
 #define HCIC_PARAM_SIZE_RESET           0
                                                                     /* Reset */
@@ -632,10 +625,10 @@ HCI_API extern BOOLEAN btsnd_hcic_reset(UINT8 local_controller_id);
                                                                     /* Store Current Settings */
 #define MAX_FILT_COND   (sizeof (BD_ADDR) + 1)
 
-HCI_API extern BOOLEAN btsnd_hcic_set_event_filter(UINT8 filt_type,
-                                                   UINT8 filt_cond_type,
-                                                   UINT8 *filt_cond,
-                                                   UINT8 filt_cond_len);
+HCI_API extern void btsnd_hcic_set_event_filter(void *p_buf, UINT8 filt_type,
+                                                UINT8 filt_cond_type,
+                                                UINT8 *filt_cond,
+                                                UINT8 filt_cond_len);
 
 #define HCIC_PARAM_SIZE_SET_EVT_FILTER  9
 
@@ -653,8 +646,8 @@ HCI_API extern BOOLEAN btsnd_hcic_new_unit_key(void);
                                                                     /* Create New Unit Type */
 
                                                                 /* Read Stored Key */
-HCI_API extern BOOLEAN btsnd_hcic_read_stored_key (BD_ADDR bd_addr,
-                                                   BOOLEAN read_all_flag);
+HCI_API extern void btsnd_hcic_read_stored_key (void *p_buf, BD_ADDR bd_addr,
+                                                BOOLEAN read_all_flag);
 
 #define HCIC_PARAM_SIZE_READ_STORED_KEY 7
 
@@ -664,8 +657,8 @@ HCI_API extern BOOLEAN btsnd_hcic_read_stored_key (BD_ADDR bd_addr,
 
 #define MAX_WRITE_KEYS 10
                                                                 /* Write Stored Key */
-HCI_API extern BOOLEAN btsnd_hcic_write_stored_key (UINT8 num_keys, BD_ADDR *bd_addr,
-                                                    LINK_KEY *link_key);
+HCI_API extern void btsnd_hcic_write_stored_key (void *p_buf, UINT8 num_keys, BD_ADDR *bd_addr,
+                                                 LINK_KEY *link_key);
 
 #define HCIC_PARAM_SIZE_WRITE_STORED_KEY  sizeof(btmsg_hcic_write_stored_key_t)
 
@@ -674,6 +667,7 @@ HCI_API extern BOOLEAN btsnd_hcic_write_stored_key (UINT8 num_keys, BD_ADDR *bd_
 #define HCI_WRITE_KEY_KEY_OFF               7
 /* only 0x0b keys cab be sent in one HCI command */
 #define HCI_MAX_NUM_OF_LINK_KEYS_PER_CMMD   0x0b
+#define HCI_MAX_NUM_OF_LINK_KEYS_PER_CMD 11
                                                                 /* Write Stored Key */
 
                                                                 /* Delete Stored Key */
@@ -686,7 +680,7 @@ HCI_API extern BOOLEAN btsnd_hcic_delete_stored_key (BD_ADDR bd_addr, BOOLEAN de
                                                                 /* Delete Stored Key */
 
                                                                 /* Change Local Name */
-HCI_API extern BOOLEAN btsnd_hcic_change_name(BD_NAME name);
+HCI_API extern void btsnd_hcic_change_name(void *p_buf, BD_NAME name);
 
 #define HCIC_PARAM_SIZE_CHANGE_NAME     BD_NAME_LEN
 
@@ -718,13 +712,13 @@ HCI_API extern BOOLEAN btsnd_hcic_read_name (void);                             
 HCI_API extern BOOLEAN btsnd_hcic_read_conn_acc_tout(UINT8 local_controller_id);       /* Read Connection Accept Timout */
 HCI_API extern BOOLEAN btsnd_hcic_write_conn_acc_tout(UINT8 local_controller_id, UINT16 tout); /* Write Connection Accept Timout */
 HCI_API extern BOOLEAN btsnd_hcic_read_page_tout(void);                         /* Read Page Timout */
-HCI_API extern BOOLEAN btsnd_hcic_write_page_tout(UINT16 timeout);              /* Write Page Timout */
+HCI_API extern void btsnd_hcic_write_page_tout(void *p_buf, UINT16 timeout);    /* Write Page Timout */
 HCI_API extern BOOLEAN btsnd_hcic_read_scan_enable(void);                       /* Read Scan Enable */
-HCI_API extern BOOLEAN btsnd_hcic_write_scan_enable(UINT8 flag);                /* Write Scan Enable */
+HCI_API extern void btsnd_hcic_write_scan_enable(void *p_buf, UINT8 flag);      /* Write Scan Enable */
 HCI_API extern BOOLEAN btsnd_hcic_read_pagescan_cfg(void);                      /* Read Page Scan Activity */
 
-HCI_API extern BOOLEAN btsnd_hcic_write_pagescan_cfg(UINT16 interval,
-                                                     UINT16 window);            /* Write Page Scan Activity */
+HCI_API extern void btsnd_hcic_write_pagescan_cfg(void *p_buf, UINT16 interval,
+                                                  UINT16 window);            /* Write Page Scan Activity */
 
 #define HCIC_PARAM_SIZE_WRITE_PAGESCAN_CFG  4
 
@@ -735,7 +729,7 @@ HCI_API extern BOOLEAN btsnd_hcic_write_pagescan_cfg(UINT16 interval,
 HCI_API extern BOOLEAN btsnd_hcic_read_inqscan_cfg(void);       /* Read Inquiry Scan Activity */
 
                                                                 /* Write Inquiry Scan Activity */
-HCI_API extern BOOLEAN btsnd_hcic_write_inqscan_cfg(UINT16 interval, UINT16 window);
+HCI_API extern void btsnd_hcic_write_inqscan_cfg(void *p_buf, UINT16 interval, UINT16 window);
 
 #define HCIC_PARAM_SIZE_WRITE_INQSCAN_CFG    4
 
@@ -748,7 +742,7 @@ HCI_API extern BOOLEAN btsnd_hcic_write_auth_enable(UINT8 flag);                
 HCI_API extern BOOLEAN btsnd_hcic_read_encr_mode (void);                         /* Read encryption mode */
 HCI_API extern BOOLEAN btsnd_hcic_write_encr_mode (UINT8 mode);                  /* Write encryption mode */
 HCI_API extern BOOLEAN btsnd_hcic_read_dev_class(void);                          /* Read Class of Device */
-HCI_API extern BOOLEAN btsnd_hcic_write_dev_class(DEV_CLASS dev);                /* Write Class of Device */
+HCI_API extern void btsnd_hcic_write_dev_class(void *p_buf, DEV_CLASS dev);      /* Write Class of Device */
 HCI_API extern BOOLEAN btsnd_hcic_read_voice_settings(void);                     /* Read Voice Settings */
 HCI_API extern BOOLEAN btsnd_hcic_write_voice_settings(UINT16 flags);            /* Write Voice Settings */
 
@@ -763,8 +757,8 @@ HCI_API extern BOOLEAN btsnd_hcic_set_host_flow_ctrl (UINT8 value);         /* E
 
 HCI_API extern BOOLEAN btsnd_hcic_read_auto_flush_tout(UINT16 handle);      /* Read Retransmit Timout */
 
-HCI_API extern BOOLEAN btsnd_hcic_write_auto_flush_tout(UINT16 handle,
-                                                        UINT16 timeout);    /* Write Retransmit Timout */
+HCI_API extern void btsnd_hcic_write_auto_flush_tout(void *p_buf, UINT16 handle,
+                                                     UINT16 timeout);    /* Write Retransmit Timout */
 
 #define HCIC_PARAM_SIZE_WRITE_AUTO_FLUSH_TOUT    4
 
@@ -819,7 +813,7 @@ HCI_API extern BOOLEAN btsnd_hcic_host_num_xmitted_pkts (UINT8 num_handles,
 HCI_API extern BOOLEAN btsnd_hcic_read_link_super_tout(UINT8 local_controller_id, UINT16 handle);  /* Read Link Supervision Timeout */
 
                                                                 /* Write Link Supervision Timeout */
-HCI_API extern BOOLEAN btsnd_hcic_write_link_super_tout(UINT8 local_controller_id, UINT16 handle, UINT16 timeout);
+HCI_API extern BOOLEAN btsnd_hcic_write_link_super_tout(UINT16 handle, UINT16 timeout);
 
 #define HCIC_PARAM_SIZE_WRITE_LINK_SUPER_TOUT        4
 
@@ -830,8 +824,8 @@ HCI_API extern BOOLEAN btsnd_hcic_write_link_super_tout(UINT8 local_controller_i
 HCI_API extern BOOLEAN btsnd_hcic_read_max_iac (void);                      /* Read Num Supported IAC */
 HCI_API extern BOOLEAN btsnd_hcic_read_cur_iac_lap (void);                  /* Read Current IAC LAP */
 
-HCI_API extern BOOLEAN btsnd_hcic_write_cur_iac_lap (UINT8 num_cur_iac,
-                                                     LAP * const iac_lap);  /* Write Current IAC LAP */
+HCI_API extern void btsnd_hcic_write_cur_iac_lap (void *p_buf, UINT8 num_cur_iac,
+                                                  LAP * const iac_lap);  /* Write Current IAC LAP */
 
 #define MAX_IAC_LAPS    0x40
 
@@ -871,10 +865,10 @@ HCI_API extern BOOLEAN btsnd_hcic_read_page_scan_per (void);                   /
 HCI_API extern BOOLEAN btsnd_hcic_write_page_scan_per (UINT8 mode);            /* Write Page Scan Period Mode */
 HCI_API extern BOOLEAN btsnd_hcic_read_page_scan_mode (void);                  /* Read Page Scan Mode */
 HCI_API extern BOOLEAN btsnd_hcic_write_page_scan_mode (UINT8 mode);           /* Write Page Scan Mode */
-HCI_API extern BOOLEAN btsnd_hcic_read_local_ver (UINT8 local_controller_id);         /* Read Local Version Info */
+HCI_API extern BOOLEAN btsnd_hcic_read_local_ver (void);                              /* Read Local Version Info */
 HCI_API extern BOOLEAN btsnd_hcic_read_local_supported_cmds (UINT8 local_controller_id); /* Read Local Supported Commands */
 HCI_API extern BOOLEAN btsnd_hcic_read_local_features (void);                  /* Read Local Supported Features */
-HCI_API extern BOOLEAN btsnd_hcic_read_buffer_size (void);                     /* Read Local buffer sizes */
+HCI_API extern void btsnd_hcic_read_buffer_size (void *p_buf);                  /* Read Local buffer sizes */
 HCI_API extern BOOLEAN btsnd_hcic_read_country_code (void);                    /* Read Country Code */
 HCI_API extern BOOLEAN btsnd_hcic_read_bd_addr (void);                         /* Read Local BD_ADDR */
 HCI_API extern BOOLEAN btsnd_hcic_read_fail_contact_count (UINT8 local_controller_id, UINT16 handle); /* Read Failed Contact Counter */
@@ -884,11 +878,11 @@ HCI_API extern BOOLEAN btsnd_hcic_read_rssi (UINT16 handle);                   /
 HCI_API extern BOOLEAN btsnd_hcic_read_loopback_mode (void);                   /* Read Loopback Mode */
 HCI_API extern BOOLEAN btsnd_hcic_write_loopback_mode (UINT8 mode);            /* Write Loopback Mode */
 HCI_API extern BOOLEAN btsnd_hcic_enable_test_mode (void);                     /* Enable Device Under Test Mode */
-HCI_API extern BOOLEAN btsnd_hcic_write_pagescan_type(UINT8 type);             /* Write Page Scan Type */
+HCI_API extern void btsnd_hcic_write_pagescan_type(void *p_buf, UINT8 type);    /* Write Page Scan Type */
 HCI_API extern BOOLEAN btsnd_hcic_read_pagescan_type(void);                    /* Read Page Scan Type */
-HCI_API extern BOOLEAN btsnd_hcic_write_inqscan_type(UINT8 type);              /* Write Inquiry Scan Type */
+HCI_API extern void btsnd_hcic_write_inqscan_type(void *p_buf, UINT8 type);     /* Write Inquiry Scan Type */
 HCI_API extern BOOLEAN btsnd_hcic_read_inqscan_type(void);                     /* Read Inquiry Scan Type */
-HCI_API extern BOOLEAN btsnd_hcic_write_inquiry_mode(UINT8 type);              /* Write Inquiry Mode */
+HCI_API extern void btsnd_hcic_write_inquiry_mode(void *p_buf, UINT8 type);     /* Write Inquiry Mode */
 HCI_API extern BOOLEAN btsnd_hcic_read_inquiry_mode(void);                     /* Read Inquiry Mode */
 HCI_API extern BOOLEAN btsnd_hcic_set_afh_channels (UINT8 first, UINT8 last);
 HCI_API extern BOOLEAN btsnd_hcic_write_afh_channel_assessment_mode (UINT8 mode);
@@ -925,8 +919,7 @@ HCI_API extern void btsnd_hcic_data (BT_HDR *p_buf, UINT16 len, UINT16 handle, U
 
 HCI_API extern void btsnd_hcic_vendor_spec_cmd (
                                                 void *buffer, UINT16 opcode,
-                                                UINT8 len, UINT8 *p_data,
-                                                void *p_cmd_cplt_cback);
+                                                UINT8 len, UINT8 *p_data);
 
 
 /*********************************************************************************

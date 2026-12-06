@@ -86,7 +86,8 @@ public:
     }
     void ConvertToCanvasCC(f32 x, f32 y, f32* pX, f32* pY) const {
         if (mCanvasMode == CANVAS_LU) {
-            ConvertFromCanvasLU(x, y, pX, pY);
+            *pX = x - GetSize().x / 2.0f;
+            *pY = -(-(GetSize().y / 2.0f - y));
         } else if (mCanvasMode == CANVAS_CC) {
             *pX = x;
             *pY = y;

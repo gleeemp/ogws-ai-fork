@@ -9,6 +9,7 @@
 
 // Forward declarations
 class IRPGrpDrawObject;
+class RPGrpModelManager;
 class RPGrpScreen;
 class RPGrpView;
 
@@ -77,8 +78,11 @@ private:
 
     char unk0[0xC];
     IRPGrpDrawObject* mpDrawList; // at 0xC
-    char unk10[0x14 - 0x10];
+    IRPGrpDrawObject* mpDrawTail; // at 0x10
     RPGrpView* mpDrawViews[MAX_VIEW]; // at 0x14
+
+    RPGrpView* mpViewList; // at 0x94
+    RPGrpModelManager* mpModelManager; // at 0x98
 };
 
 //! @}

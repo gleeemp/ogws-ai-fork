@@ -9,6 +9,9 @@ typedef enum {
     kUARTNoError = 0x0000,
 } UARTError;
 
+int TRKPollUART(void);
+UARTError TRKReadUARTN(void* buf, unsigned long n);
+
 #ifdef __cplusplus
 }
 #endif

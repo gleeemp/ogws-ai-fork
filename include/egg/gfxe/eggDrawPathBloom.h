@@ -7,11 +7,20 @@
 
 namespace EGG {
 
+// Forward declarations
+class PostEffectBlur;
+class PostEffectBlurGather;
+class PostEffectBlurSimple;
+class PostEffectMask;
+class PostEffectSimple;
+
 class DrawPathBloom : public DrawPathBase, public IBinary<DrawPathBloom> {
     friend class ScnRenderer;
 
 public:
-    struct BinData {};
+    struct BinData {
+        char UNK_0x10[0xA4 - 0x10];
+    };
 
 public:
     DrawPathBloom();
@@ -23,6 +32,7 @@ public:
     virtual void SetBinaryInner(const Bin&);   // at 0x8
     virtual void GetBinaryInner(Bin*) const;   // at 0xC
     virtual const char* GetBinaryType() const; // at 0x10
+    virtual u32 GetBinarySize() const;         // at 0x14
     virtual u8 GetVersion() const;             // at 0x18
 
     void setFlag8() {
@@ -43,7 +53,14 @@ private:
 
 private:
     u8 mFlags; // at 0x80
-    char UNK_0x81[0x134 - 0x81];
+    char UNK_0x81[0x84 - 0x81];
+    PostEffectMask* mpPostEffectMask;             // at 0x84
+    PostEffectBlur* mpPostEffectBlur0;            // at 0x88
+    PostEffectBlur* mpPostEffectBlur1;            // at 0x8C
+    PostEffectBlurSimple* mpPostEffectBlurSimple; // at 0x90
+    PostEffectBlurGather* mpPostEffectBlurGather; // at 0x94
+    PostEffectSimple* mpPostEffectSimple;         // at 0x98
+    char UNK_0x9C[0x134 - 0x9C];
 };
 
 } // namespace EGG

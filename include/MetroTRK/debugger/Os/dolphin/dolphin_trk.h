@@ -1,9 +1,13 @@
 #ifndef METROTRK_DEBUGGER_OS_DOLPHIN_DOLPHIN_TRK_H
 #define METROTRK_DEBUGGER_OS_DOLPHIN_DOLPHIN_TRK_H
 #include <types.h>
+
+#include <MetroTRK/debugger/Portable/dserror.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+DSError TRKInitializeTarget(void);
 
 void InitMetroTRK(void);
 void InitMetroTRK_BBA(void);

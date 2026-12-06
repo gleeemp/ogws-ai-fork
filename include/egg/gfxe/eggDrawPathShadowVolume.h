@@ -26,7 +26,19 @@ private:
     };
 
 private:
-    char UNK_0x7C[0x98 - 0x7C];
+    u16 m_0x7C;
+    u8 m_0x7E;
+    u8 m_0x7F;
+    u32 m_0x80;
+    u32 m_0x84;
+    u8 m_0x88;
+    u8 m_0x89;
+    u8 m_0x8A;
+    u8 m_0x8B;
+    u32 m_0x8C;
+    u32 m_0x90;
+    u16 m_0x94;
+    u16 m_0x96;
 };
 
 } // namespace EGG

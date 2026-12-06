@@ -120,6 +120,11 @@ typedef UINT8 tBTA_STATUS;
 #define BTA_USER_SERVICE_ID     29          /* User requested UUID */
 #define BTA_MAX_SERVICE_ID      30
 #endif
+#ifdef REVOLUTION
+/* the RVL build's service tables have half of BTM_SEC_MAX_SERVICES entries */
+#undef BTA_MAX_SERVICE_ID
+#define BTA_MAX_SERVICE_ID      23
+#endif
 /* service IDs (BTM_SEC_SERVICE_FIRST_EMPTY + 1) to (BTM_SEC_MAX_SERVICES - 1)
  * are used by BTA JV */
 #define BTA_FIRST_JV_SERVICE_ID     (BTM_SEC_SERVICE_FIRST_EMPTY + 1)
@@ -204,7 +209,7 @@ typedef UINT8 tBTA_SEC;
 #define BTA_DM_LIMITED_DISC     BTM_LIMITED_DISCOVERABLE    /* Limited discoverable. */
 
 // btla-specific ++
-typedef UINT16 tBTA_DM_DISC;
+typedef UINT8 tBTA_DM_DISC;
 // btla-specific --
 
 /* Connectable Modes */
@@ -212,7 +217,7 @@ typedef UINT16 tBTA_DM_DISC;
 #define BTA_DM_CONN             BTM_CONNECTABLE             /* Device is connectable. */
 
 // btla-specific ++
-typedef UINT16 tBTA_DM_CONN;
+typedef UINT8 tBTA_DM_CONN;
 // btla-specific --
 
 /* Pairable Modes */
@@ -293,7 +298,6 @@ typedef struct
     UINT8               duration;       /* Inquiry duration in 1.28 sec units. */
     UINT8               max_resps;      /* Maximum inquiry responses.  Set to zero for unlimited responses. */
     BOOLEAN             report_dup;     /* report duplicated inquiry response with higher RSSI value */
-    tBTA_DM_INQ_FILT    filter_type;    /* Filter condition type. */
     tBTA_DM_INQ_COND    filter_cond;    /* Filter condition data. */
 } tBTA_DM_INQ;
 
@@ -756,13 +760,17 @@ typedef struct
 {
     BD_ADDR         bd_addr;                /* BD address peer device. */
     DEV_CLASS       dev_class;              /* Device class of peer device. */
-#ifndef REVOLUTION
+#ifdef REVOLUTION
+    INT8            rssi;                   /* The rssi value */
+    BOOLEAN         remt_name_not_required; /* Application sets this flag if it already knows the name of the device */
+                                            /* If the device name is known to application BTA skips the remote name request */
+#else
     BOOLEAN         remt_name_not_required; /* Application sets this flag if it already knows the name of the device */
                                             /* If the device name is known to application BTA skips the remote name request */
     BOOLEAN         is_limited;             /* TRUE, if the limited inquiry bit is set in the CoD */
-#endif
     INT8            rssi;                   /* The rssi value */
     UINT8           *p_eir;                 /* received EIR */
+#endif
 #if (BLE_INCLUDED == TRUE)
     UINT8               inq_result_type;
     UINT8               ble_addr_type;
@@ -793,11 +801,13 @@ typedef struct
     BD_NAME             bd_name;        /* Name of peer device. */
     tBTA_SERVICE_MASK   services;       /* Services found on peer device. */
 // btla-specific ++
+#if (BLE_INCLUDED == TRUE)
     UINT8           *   p_raw_data;     /* Raw data for discovery DB */
     UINT32              raw_data_size;  /* size of raw data */
     tBT_DEVICE_TYPE     device_type;    /* device type in case it is BLE device */
     UINT32              num_uuids;
     UINT8               *p_uuid_list;
+#endif
 // btla-specific --
     tBTA_STATUS         result;
 } tBTA_DM_DISC_RES;
@@ -817,7 +827,9 @@ typedef union
     tBTA_DM_INQ_RES     inq_res;        /* Inquiry result for a peer device. */
     tBTA_DM_INQ_CMPL    inq_cmpl;       /* Inquiry complete. */
     tBTA_DM_DISC_RES    disc_res;       /* Discovery result for a peer device. */
+#if (BLE_INCLUDED == TRUE)
     tBTA_DM_DISC_BLE_RES    disc_ble_res;   /* discovery result for GATT based service */
+#endif
     tBTA_DM_DI_DISC_CMPL    di_disc;        /* DI discovery result for a peer device */
 
 } tBTA_DM_SEARCH;
@@ -856,8 +868,8 @@ typedef UINT16 tBTA_DM_LP_MASK;
 
 /* power mode actions  */
 #define BTA_DM_PM_NO_ACTION    0x00       /* no change to the current pm setting */
-#define BTA_DM_PM_PARK         0x10       /* prefers park mode */
-#define BTA_DM_PM_SNIFF        0x20       /* prefers sniff mode */
+#define BTA_DM_PM_PARK         0x01       /* prefers park mode */
+#define BTA_DM_PM_SNIFF        0x02       /* prefers sniff mode */
 #define BTA_DM_PM_SNIFF1       0x21       /* prefers sniff1 mode */
 #define BTA_DM_PM_SNIFF2       0x22       /* prefers sniff2 mode */
 #define BTA_DM_PM_SNIFF3       0x23       /* prefers sniff3 mode */
@@ -867,9 +879,9 @@ typedef UINT16 tBTA_DM_LP_MASK;
 #define BTA_DM_PM_SNIFF7       0x27       /* prefers sniff7 mode */
 #define BTA_DM_PM_SNIFF_USER0  0x28       /* prefers user-defined sniff0 mode (testtool only) */
 #define BTA_DM_PM_SNIFF_USER1  0x29       /* prefers user-defined sniff1 mode (testtool only) */
-#define BTA_DM_PM_ACTIVE       0x40       /* prefers active mode */
-#define BTA_DM_PM_RETRY        0x80       /* retry power mode based on current settings */
-#define BTA_DM_PM_NO_PREF      0x01       /* service has no prefernce on power mode setting. eg. connection to service got closed */
+#define BTA_DM_PM_ACTIVE       0x04       /* prefers active mode */
+#define BTA_DM_PM_RETRY        0x08       /* retry power mode based on current settings */
+#define BTA_DM_PM_NO_PREF      0x10       /* service has no prefernce on power mode setting. eg. connection to service got closed */
 
 #ifdef REVOLUTION
 // Were these values previously reversed?
@@ -971,7 +983,7 @@ BTA_API extern tBTA_STATUS BTA_EnableBluetooth(tBTA_DM_SEC_CBACK *p_cback);
 ** Returns          void
 **
 *******************************************************************************/
-BTA_API extern tBTA_STATUS BTA_DisableBluetooth(void);
+BTA_API extern void BTA_DisableBluetooth(void);
 
 /*******************************************************************************
 **

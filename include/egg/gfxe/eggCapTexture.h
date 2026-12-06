@@ -112,6 +112,8 @@ private:
     }
 
 private:
+    friend class ShadowTexture;
+
     GXTexMapID mLoadMap;               // at 0x18
     GXColor mClearColor;               // at 0x1C
     u32 mClearZ;                       // at 0x20

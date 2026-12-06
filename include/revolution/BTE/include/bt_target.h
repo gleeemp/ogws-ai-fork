@@ -51,6 +51,11 @@
 #define BTM_SSR_INCLUDED        FALSE
 #define BTM_EIR_SERVER_INCLUDED FALSE
 
+/* RVL build: smaller tables and no L2CAP enhanced retransmission */
+#define BTM_MAX_PM_RECORDS      2
+#define L2CAP_FCR_INCLUDED      FALSE
+#define MAX_ACL_CONNECTIONS     4
+
 #define BTA_DM_COD              {0x40, 0x02, 0x04}
 #define BTA_SYS_TIMER_PERIOD    1000
 
@@ -309,7 +314,7 @@
 #endif
 
 #ifndef BTA_DISABLE_DELAY
-#define BTA_DISABLE_DELAY 200 /* in milliseconds */
+#define BTA_DISABLE_DELAY 1000 /* in milliseconds */
 #endif
 
 #ifndef RPC_TRACE_ONLY
@@ -357,7 +362,11 @@
 #endif
 
 #ifndef BTA_DM_REMOTE_DEVICE_NAME_LENGTH
+#ifdef REVOLUTION
+#define BTA_DM_REMOTE_DEVICE_NAME_LENGTH 32
+#else
 #define BTA_DM_REMOTE_DEVICE_NAME_LENGTH 248
+#endif
 #endif
 
 #ifndef AVDT_VERSION
@@ -433,7 +442,11 @@
 #endif
 
 #ifndef BTA_DM_SDP_DB_SIZE
+#ifdef REVOLUTION
+#define BTA_DM_SDP_DB_SIZE  250
+#else
 #define BTA_DM_SDP_DB_SIZE  8000
+#endif
 #endif
 
 #ifndef FTS_REJECT_INVALID_OBEX_SET_PATH_REQ
@@ -855,7 +868,7 @@ BT_API extern void bte_main_lpm_allow_bt_device_sleep(void);
 
 /* Use 2 second for low-resolution systems, override to 1 for high-resolution systems */
 #ifndef BT_1SEC_TIMEOUT
-#define BT_1SEC_TIMEOUT             (2)
+#define BT_1SEC_TIMEOUT             (1)
 #endif
 
 /* Quick Timer */
@@ -944,7 +957,7 @@ and USER_HW_DISABLE_API macros */
 
 /* The size in bytes of the BTM inquiry database. */
 #ifndef BTM_INQ_DB_SIZE
-#define BTM_INQ_DB_SIZE             40
+#define BTM_INQ_DB_SIZE             12
 #endif
 
 /* This is set to enable automatic periodic inquiry at startup. */
@@ -1086,7 +1099,7 @@ and USER_HW_DISABLE_API macros */
 
 /* The number of SCO links. */
 #ifndef BTM_MAX_SCO_LINKS
-#define BTM_MAX_SCO_LINKS           2
+#define BTM_MAX_SCO_LINKS           3
 #endif
 
 /* The preferred type of SCO links (2-eSCO, 0-SCO). */
@@ -1096,12 +1109,12 @@ and USER_HW_DISABLE_API macros */
 
 /* The number of security records for peer devices. */
 #ifndef BTM_SEC_MAX_DEVICE_RECORDS
-#define BTM_SEC_MAX_DEVICE_RECORDS  100
+#define BTM_SEC_MAX_DEVICE_RECORDS  16
 #endif
 
 /* The number of security records for services. */
 #ifndef BTM_SEC_MAX_SERVICE_RECORDS
-#define BTM_SEC_MAX_SERVICE_RECORDS 32
+#define BTM_SEC_MAX_SERVICE_RECORDS 24
 #endif
 
 /* If True, force a retrieval of remote device name for each bond in case it's changed */
@@ -1111,13 +1124,13 @@ and USER_HW_DISABLE_API macros */
 
 /* Maximum device name length used in btm database. */
 #ifndef BTM_MAX_REM_BD_NAME_LEN
-#define BTM_MAX_REM_BD_NAME_LEN     248
+#define BTM_MAX_REM_BD_NAME_LEN     64
 #endif
 
 /* Maximum local device name length stored btm database.
   '0' disables storage of the local name in BTM */
 #ifndef BTM_MAX_LOC_BD_NAME_LEN
-#define BTM_MAX_LOC_BD_NAME_LEN     248
+#define BTM_MAX_LOC_BD_NAME_LEN     31
 #endif
 
 /* TRUE if default string is used, FALSE if device name is set in the application */
@@ -1176,8 +1189,9 @@ and USER_HW_DISABLE_API macros */
 #endif
 
 /* This is set to TRUE if the busy level change event is desired. (replace ACL change event) */
+/* Retail links the ACL change event (btm_cb.p_acl_changed_cb), not the busy level one. */
 #ifndef BTM_BUSY_LEVEL_CHANGE_INCLUDED
-#define BTM_BUSY_LEVEL_CHANGE_INCLUDED  TRUE
+#define BTM_BUSY_LEVEL_CHANGE_INCLUDED  FALSE
 #endif
 
 /* If the user does not respond to security process requests within this many seconds,
@@ -1190,7 +1204,7 @@ and USER_HW_DISABLE_API macros */
 
 /* Maximum number of callbacks that can be registered using BTM_RegisterForVSEvents */
 #ifndef BTM_MAX_VSE_CALLBACKS
-#define BTM_MAX_VSE_CALLBACKS           3
+#define BTM_MAX_VSE_CALLBACKS           1
 #endif
 
 /* Number of streams for dual stack */
@@ -1215,7 +1229,7 @@ and USER_HW_DISABLE_API macros */
 /* This is set to TRUE if the client Extended Inquiry Response feature is desired. */
 /* client inquiry to server */
 #ifndef BTM_EIR_CLIENT_INCLUDED
-#define BTM_EIR_CLIENT_INCLUDED         TRUE
+#define BTM_EIR_CLIENT_INCLUDED         FALSE
 #endif
 
 /* This is set to TRUE if the FEC is required for EIR packet. */
@@ -1295,7 +1309,7 @@ and USER_HW_DISABLE_API macros */
 
 /* The number of seconds of link inactivity before a link is disconnected. */
 #ifndef L2CAP_LINK_INACTIVITY_TOUT
-#define L2CAP_LINK_INACTIVITY_TOUT  4
+#define L2CAP_LINK_INACTIVITY_TOUT  2
 #endif
 
 /* The number of seconds of link inactivity after bonding before a link is disconnected. */
@@ -1569,7 +1583,7 @@ and USER_HW_DISABLE_API macros */
 #endif
 
 #ifndef SDP_MAX_PAD_LEN
-#define SDP_MAX_PAD_LEN             600
+#define SDP_MAX_PAD_LEN             350
 #endif
 
 /* The maximum length, in bytes, of an attribute. */
@@ -1604,7 +1618,7 @@ and USER_HW_DISABLE_API macros */
 
 /* The size of a scratchpad buffer, in bytes, for storing the response to an attribute request. */
 #ifndef SDP_MAX_LIST_BYTE_COUNT
-#define SDP_MAX_LIST_BYTE_COUNT     4096
+#define SDP_MAX_LIST_BYTE_COUNT     1000
 #endif
 
 /* The maximum number of parameters in an SDP protocol element. */
@@ -2887,7 +2901,7 @@ Range: Minimum 12000 (12 secs) on BR/EDR when supporting PBF.
 #endif
 
 #ifndef HID_HOST_MAX_DEVICES
-#define HID_HOST_MAX_DEVICES        7
+#define HID_HOST_MAX_DEVICES        16
 #endif
 
 #ifndef HID_HOST_MTU

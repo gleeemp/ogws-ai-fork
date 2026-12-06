@@ -121,7 +121,8 @@ enum
     BTA_HH_ERR_TOD_UNSPT,       /* type of device not supported */
     BTA_HH_ERR_NO_RES,          /* out of system resources */
     BTA_HH_ERR_AUTH_FAILED,     /* authentication fail */
-    BTA_HH_ERR_HDL
+    BTA_HH_ERR_HDL,
+    BTA_HH_ERR_16 = 16          /* generic 16 error, used by the SDP callback */
 };
 typedef UINT8 tBTA_HH_STATUS;
 
@@ -259,11 +260,27 @@ typedef struct
     union
     {
         tBTA_HH_PROTO_MODE      proto_mode; /* GET_PROTO_EVT :protocol mode */
-        BT_HDR                  *p_rpt_data;   /* GET_RPT_EVT   : report data  */
+        BT_HDR                  hdr;       /* GET_RPT_EVT   : report header */
         UINT8                   idle_rate;  /* GET_IDLE_EVT  : idle rate    */
     }               rsp_data;
 
 }tBTA_HH_HSDATA;
+
+/* ACL queue information */
+typedef struct
+{
+    UINT8   handle;
+    UINT16  outstanding_pkts;
+    UINT16  mtu;
+} tBTA_HH_ACL_Q_ENTRY;
+
+typedef struct
+{
+    UINT16  round_robin_quota;
+    UINT16  controller_xmit_window;
+    UINT16  num;
+    tBTA_HH_ACL_Q_ENTRY acl[4];
+} tBTA_HH_ACL_Q_INFO;
 
 /* union of data associated with HD callback */
 typedef union
@@ -281,6 +298,7 @@ typedef union
                                                    BTA_HH_GET_RPT_EVT
                                                    BTA_HH_GET_PROTO_EVT
                                                    BTA_HH_GET_IDLE_EVT */
+    tBTA_HH_ACL_Q_INFO      acl_q_info;         /* BTA_HH_GET_ACL_Q_EVT */
 } tBTA_HH;
 
 /* BTA HH callback function */

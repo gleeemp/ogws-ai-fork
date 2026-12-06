@@ -43,16 +43,7 @@ static OSInterruptHandler RDSTHandler[SI_MAX_CHAN];
 static u32 InputBufferVcount[SI_MAX_CHAN];
 static OSAlarm Alarm[SI_MAX_CHAN];
 
-static void SIClearTCInterrupt(void) {
-    u32 csr = SI_HW_REGS[SI_SICOMSCR];
-
-    csr |= SI_SICOMCSR_TCINT;
-    csr &= ~SI_SICOMCSR_TSTART;
-
-    SI_HW_REGS[SI_SICOMSCR] = csr;
-}
-
-static u32 CompleteTransfer(void) {
+u32 CompleteTransfer(void) {
     u32 i;
     u32 sr;
     u8* dst;
@@ -60,7 +51,14 @@ static u32 CompleteTransfer(void) {
     u32 imm;
 
     sr = SI_HW_REGS[SI_SISR];
-    SIClearTCInterrupt();
+    {
+        u32 csr = SI_HW_REGS[SI_SICOMSCR];
+
+        csr |= SI_SICOMCSR_TCINT;
+        csr &= ~SI_SICOMCSR_TSTART;
+
+        SI_HW_REGS[SI_SICOMSCR] = csr;
+    }
 
     if (Si.chan != SI_CHAN_NONE) {
         XferTime[Si.chan] = __OSGetSystemTime();

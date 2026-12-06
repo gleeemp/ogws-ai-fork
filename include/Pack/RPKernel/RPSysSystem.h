@@ -26,27 +26,13 @@ public:
     explicit RPSysConfigData(u32 systemHeapSize)
         : mSystemHeapSize(systemHeapSize) {}
 
-    virtual EGG::Video* GetVideo() {
-        return mVideo;
-    }
-    virtual EGG::Heap* GetSystemHeap() {
-        return mSystemHeap;
-    }
-    virtual EGG::Display* GetDisplay() {
-        return mDisplay;
-    }
-    virtual EGG::XfbManager* GetXfbMgr() {
-        return mXfbMgr;
-    }
-    virtual EGG::PerformanceView* GetPerfView() {
-        return mPerfView;
-    }
-    virtual EGG::SceneManager* GetSceneMgr() {
-        return mSceneMgr;
-    }
-    virtual EGG::IAudioMgr* GetAudioMgr() {
-        return mAudioMgr;
-    }
+    virtual EGG::Video* GetVideo();
+    virtual EGG::Heap* GetSystemHeap();
+    virtual EGG::Display* GetDisplay();
+    virtual EGG::XfbManager* GetXfbMgr();
+    virtual EGG::PerformanceView* GetPerfView();
+    virtual EGG::SceneManager* GetSceneMgr();
+    virtual EGG::IAudioMgr* GetAudioMgr();
     virtual void StubA() {}
     virtual void StubB() {}
 
@@ -158,14 +144,14 @@ public:
      * current clock time.
      *
      * @param pTime32 Input time
-     * @param rWDay Day of the week
      * @param rYear Year
      * @param rMon Month (one-indexed)
      * @param rMDay Day of the month
      * @param rHour Hour
+     * @param rMin Minute
      */
-    void getCalendarTime(const RPTime32* pTime32, u32& rWDay, u32& rYear,
-                         u32& rMon, u32& rMDay, u32& rHour);
+    void getCalendarTime(const RPTime32* pTime32, u32& rYear, u32& rMon,
+                         u32& rMDay, u32& rHour, u32& rMin);
 
     /**
      * @brief Splits 16-bit calendar time into parts
@@ -208,7 +194,7 @@ public:
      *
      * @param color Clear color
      */
-    void setDisplayClearColor(nw4r::ut::Color color);
+    void setDisplayClearColor(const nw4r::ut::Color& color);
 
     /**
      * @brief Destroys the specified heap

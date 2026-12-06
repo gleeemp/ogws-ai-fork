@@ -13,6 +13,8 @@ typedef enum {
     kMsgReadOverflow = 0x0302,
     kMsgInvalid = 0x500,
     kInvalidMemory = 0x0700,
+    kInvalidRegister = 0x0701,
+    kCWDSException = 0x0702,
 } DSError;
 
 #ifdef __cplusplus

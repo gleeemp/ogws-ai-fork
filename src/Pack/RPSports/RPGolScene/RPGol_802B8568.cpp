@@ -1,0 +1,111 @@
+#include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
+#include <Pack/RPUtility/RPUtlRandom.h>
+#include <Pack/types_pack.h>
+
+// Extern Functions
+extern "C" void fn_802904BC(void* pObj);
+extern "C" void fn_802902CC(void* pObj);
+extern "C" void fn_802908E8(u32 a, RPGrpHandle model, const char* pName, u32 b,
+                            u32 c, u32 d, u32 e, u32 f, u32 g);
+extern "C" void fn_80290588(u32 a, RPGrpHandle model, u32 b,
+                            const char* pName, u32 c);
+
+// Extern Data
+extern "C" u8* lbl_804BF8D0;
+extern "C" f32 lbl_804C4998;
+extern char* lbl_804BE8B8;
+extern char* lbl_804BE8BC;
+extern char* lbl_804BE8C0;
+
+/**
+ * @brief Object whose virtual functions this unit calls
+ */
+struct Unk802B8568Obj {
+    virtual void VF_0x08(); // at 0x8
+    virtual void VF_0x0C(); // at 0xC
+    virtual void VF_0x10(); // at 0x10
+    virtual void VF_0x14(); // at 0x14
+    virtual void VF_0x18(); // at 0x18
+    virtual void VF_0x1C(); // at 0x1C
+    virtual void VF_0x20(); // at 0x20
+    virtual void VF_0x24(); // at 0x24
+    virtual void VF_0x28(); // at 0x28
+    virtual void VF_0x2C(); // at 0x2C
+    virtual void VF_0x30(); // at 0x30
+    virtual void VF_0x34(); // at 0x34
+    virtual void VF_0x38(); // at 0x38
+    virtual void VF_0x3C(); // at 0x3C
+    virtual void VF_0x40(); // at 0x40
+    virtual void VF_0x44(); // at 0x44
+    virtual void VF_0x48(); // at 0x48
+    virtual void VF_0x4C(u32 arg); // at 0x4C
+};
+
+/**
+ * @brief Updates the object owned by this unit and calls its virtual function
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802B8568(u8* pObj) {
+    u8* pCtx = *(u8**)(lbl_804BF8D0 + 0x334);
+    u8* pUnk = *(u8**)(pObj + 0xB8);
+
+    *(u32*)(pUnk + 0x70) = 1 << *(u32*)(pCtx + 0x84);
+
+    (*(Unk802B8568Obj**)(pObj + 0xB8))->VF_0x4C(0x41);
+}
+
+/**
+ * @brief Creates the object's models and configures them
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802B8CCC(u8* pObj) {
+    RPGrpHandle model = RPGolResourceManager::createModel(
+        lbl_804BE8B8, RPGolResourceManager::EArchive_GameCommon);
+
+    fn_802908E8((u32)(pObj + 0x14), model, lbl_804BE8BC, 1, 3, 1, 0, 0, 1);
+    fn_802908E8((u32)(pObj + 0x64), model, lbl_804BE8C0, 1, 3, 1, 0, 0, 1);
+    fn_80290588((u32)(pObj + 0x64), model, 3, lbl_804BE8C0, 1);
+    fn_80290588((u32)(pObj + 0x64), model, 1, lbl_804BE8C0, 0);
+}
+
+/**
+ * @brief Tears down the object's sub-objects unless the scene is in a special state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802B888C(u8* pObj) {
+    u16 state = *(u16*)(*(u8**)(lbl_804BF8D0 + 0x334) + 0x6C);
+    BOOL skip = state == 6 || state == 10 || state == 11;
+
+    if (!skip) {
+        if (*(s32*)(pObj + 0x10) != 0) {
+            fn_802904BC(pObj + 0x64);
+            fn_802902CC(pObj + 0x64);
+        }
+        fn_802904BC(pObj + 0x14);
+        fn_802902CC(pObj + 0x14);
+    }
+}
+
+/**
+ * @brief Generates a random index in the range [11, 15]
+ */
+extern "C" u32 fn_802B859C() {
+    return (u32)(lbl_804C4998 * RPUtlRandom::getF32()) + 11;
+}
+
+/**
+ * @brief Generates a random index in the range [6, 10]
+ */
+extern "C" u32 fn_802B8620() {
+    return (u32)(lbl_804C4998 * RPUtlRandom::getF32()) + 6;
+}
+
+/**
+ * @brief Generates a random index in the range [1, 5]
+ */
+extern "C" u32 fn_802B86A4() {
+    return (u32)(lbl_804C4998 * RPUtlRandom::getF32()) + 1;
+}

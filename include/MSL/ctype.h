@@ -6,9 +6,11 @@ extern "C" {
 #endif
 
 typedef struct __CMap {
-    char UNK_0x0[0x10];
+    char UNK_0x0[0x8];
+    const u16* ctype_table;   // at 0x8
+    const u8* to_upper_table; // at 0xC
     const u8* to_lower_table; // at 0x10
-    const u8* to_upper_table; // at 0x14
+    const u16* wctype_table;  // at 0x14
 } __CMap;
 
 typedef struct __Locale {
@@ -18,6 +20,14 @@ typedef struct __Locale {
 } __Locale;
 
 extern __Locale _current_locale;
+
+inline int isdigit(int x) {
+    return (x < 0 || x >= 256) ? 0 : (int)((&_current_locale)->cmap->ctype_table[x] & 0x8);
+}
+
+inline int iswdigit(unsigned short x) {
+    return (x >= 256) ? 0 : (int)((&_current_locale)->cmap->wctype_table[x] & 0x8);
+}
 
 inline int tolower(int x) {
     return (x < 0 || x >= 256)

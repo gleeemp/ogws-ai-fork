@@ -181,9 +181,7 @@ public:
     Vector3f operator+(const Vector3f& rRhs) const {
         return Vector3f(x + rRhs.x, y + rRhs.y, z + rRhs.z);
     }
-    Vector3f operator-(const Vector3f& rRhs) const {
-        return Vector3f(x - rRhs.x, y - rRhs.y, z - rRhs.z);
-    }
+    Vector3f operator-(const Vector3f& rRhs) const;
 
     Vector3f operator*(f32 scale) const {
         return Vector3f(x * scale, y * scale, z * scale);
@@ -238,10 +236,8 @@ public:
         GXNormal3f32(x, y, z);
     }
 
-    void multScalar(f32 scale) {
-        x *= scale;
-        y *= scale;
-        z *= scale;
+    Vector3f multScalar(f32 scale) {
+        return Vector3f(x * scale, y * scale, z * scale);
     }
     void divScalar(f32 scale) {
         f32 inv = 1 / scale;

@@ -29,10 +29,13 @@ public:
 struct PhysicsBody {
     // total size: 0xFC
 
-    virtual void VF_0x00();  // vtable index 0 (offset 0x0)
-    virtual void VF_0x04();  // vtable index 1 (offset 0x4)
-    virtual void VF_0x08();  // vtable index 2 (offset 0x8)
-    virtual void VF_0x0C();  // vtable index 3 (offset 0xC)
+    // Named after the vtable byte offset they occupy: MWCC puts the first slot at 0x08, so
+    // the n-th declared virtual is at 0x08 + 4n. RPBowPinSetter reads the body's state flag
+    // through slot 0x0C, which is why the list starts there.
+    virtual void VF_0x08();  // vtable offset 0x08, first slot
+    virtual void VF_0x0C();  // vtable offset 0x0C, read by RPBowPinSetter
+    virtual void VF_0x10();  // vtable offset 0x10
+    virtual void VF_0x14();  // vtable offset 0x14
 
     nw4r::math::VEC3 position;            // offset 0x04, size 0x4
     nw4r::math::VEC3 linearVelocity;      // offset 0x10, size 0x4
@@ -159,7 +162,7 @@ struct BvhEntryHeader {
 };
 
 struct LaneBvhData {
-    // total size: 0x18
+    // total size: 0x34
     float field_0x0;        // offset 0x0, size 0x4
     float field_0x4;        // offset 0x4, size 0x4
     float field_0x8;        // offset 0x8, size 0x4
@@ -168,6 +171,8 @@ struct LaneBvhData {
     float field_0x14;       // offset 0x14, size 0x4
     BvhEntryHeader* pObj1;  // offset 0x18, size 0x4
     BvhEntryHeader* pObj2;  // offset 0x1C, size 0x4
+    u8 pad_0x20[0x10];      // offset 0x20, size 0x10
+    u32 entryCount;         // offset 0x30, size 0x4
 };
 
 struct PinSetter {
@@ -247,15 +252,31 @@ struct PinSetterAnimation {
 
 
 struct LaneContext {
-    // total size: 0x2080
+    // total size: 0x2104
     // void* vtable;                    // offset 0x0, size 0x4
 
-    virtual void VF_0x00(); // at 0x0
-    virtual void VF_0x04(); // at 0x4
-    virtual void VF_0x08(); // at 0x8
-    virtual void VF_0x0C(); // at 0xC
-    virtual void VF_0x10(); // at 0x10
-    virtual void VF_0x14(); // at 0x14
+    // Named after the vtable byte offset they occupy: MWCC puts the first slot at 0x08, so
+    // the n-th declared virtual is at 0x08 + 4n. RPBowGlobalLaneManager::UpdateLaneItems
+    // drives the lane through slot 0x14, which is the fourth one. The vtable is 0x50 bytes
+    // (lbl_803CA808, now __vt__Q27Bowling11LaneContext), so there are 18 slots in all.
+    virtual void VF_0x08(); // vtable offset 0x08
+    virtual void VF_0x0C(); // vtable offset 0x0C
+    virtual void VF_0x10(); // vtable offset 0x10
+    virtual void VF_0x14(); // vtable offset 0x14, called by RPBowGlobalLaneManager
+    virtual void VF_0x18(); // vtable offset 0x18
+    virtual void VF_0x1C(); // vtable offset 0x1C
+    virtual void VF_0x20(); // vtable offset 0x20
+    virtual void VF_0x24(); // vtable offset 0x24
+    virtual void VF_0x28(); // vtable offset 0x28
+    virtual void VF_0x2C(); // vtable offset 0x2C
+    virtual void VF_0x30(); // vtable offset 0x30
+    virtual void VF_0x34(); // vtable offset 0x34
+    virtual void VF_0x38(); // vtable offset 0x38
+    virtual void VF_0x3C(); // vtable offset 0x3C
+    virtual void VF_0x40(); // vtable offset 0x40
+    virtual void VF_0x44(); // vtable offset 0x44
+    virtual void VF_0x48(); // vtable offset 0x48
+    virtual void VF_0x4C(); // vtable offset 0x4C
 
     PinManager* pPinManager;         // offset 0x4, size 0x4
     LaneBvhData* pLaneBvhData;       // offset 0x8, size 0x4
@@ -302,6 +323,28 @@ struct LaneContext {
     bool flag_0x2078;                // offset 0x2078, size 0x1
     u8 pad_0x2079[0x3];              // offset 0x2079, size 0x3
     int laneStateTarget;             // offset 0x207C, size 0x4
+    float field_0x2080;              // offset 0x2080, size 0x4
+    float field_0x2084;              // offset 0x2084, size 0x4
+    float field_0x2088;              // offset 0x2088, size 0x4
+    float field_0x208C;              // offset 0x208C, size 0x4
+    float field_0x2090;              // offset 0x2090, size 0x4
+    float field_0x2094;              // offset 0x2094, size 0x4
+    float field_0x2098;              // offset 0x2098, size 0x4
+    float field_0x209C;              // offset 0x209C, size 0x4
+    float field_0x20A0;              // offset 0x20A0, size 0x4
+    float field_0x20A4;              // offset 0x20A4, size 0x4
+    float field_0x20A8;              // offset 0x20A8, size 0x4
+    float field_0x20AC;              // offset 0x20AC, size 0x4
+    float field_0x20B0;              // offset 0x20B0, size 0x4
+    float field_0x20B4;              // offset 0x20B4, size 0x4
+    float field_0x20B8;              // offset 0x20B8, size 0x4
+    float field_0x20BC;              // offset 0x20BC, size 0x4
+    float field_0x20C0;              // offset 0x20C0, size 0x4
+    float field_0x20C4;              // offset 0x20C4, size 0x4
+    void* unkPtr_0x20C8;             // offset 0x20C8, size 0x4
+    u8 pad_0x20CC[0x4];              // offset 0x20CC, size 0x4
+    bool flag_0x20D0;                // offset 0x20D0, size 0x1
+    u8 pad_0x20D1[0x30];             // offset 0x20D1, size 0x30
 };
 
 struct SomeUnkManager0 {
@@ -453,9 +496,9 @@ struct NpcIdleStateSub {
     u8 pad_0x39[3];          // offset 0x39, size 0x3
 };
 
-struct NpcIdleState {
+class NpcIdleState : public IRPSysHostIOSocket {
+public:
     // total size: 0x48
-    void* vtable;         // offset 0x0, size 0x4
     int unk_0x04;         // offset 0x4, size 0x4
     int unk_0x08;         // offset 0x8, size 0x4
     NpcIdleStateSub sub;  // offset 0xC, size 0x3C
@@ -576,11 +619,11 @@ struct BackgroundNpcMovement {
     int animationState;         // offset 0x2C, size 0x4
 };
 
-class RPBowBackgroundNpcManager : public RP_DEBUG_STUB_1 {
+class RPBowBackgroundNpcManager : public RP_DEBUG_STUB_1,
+                                   public IRPSysHostIOSocket {
 public:
     // total size: 0x9C
     virtual ~RPBowBackgroundNpcManager();  // offset 0x0, size 0x4
-    void* unkPtr_0x04;                     // offset 0x4, size 0x4
     BackgroundNpcMovement mMovement;       // offset 0x8, size 0x30
     NpcModelGroup* mModelGroups[2][2];     // offset 0x38, size 0x10
     int mConfigIndex;                      // offset 0x48, size 0x4

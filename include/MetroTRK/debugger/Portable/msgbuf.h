@@ -27,7 +27,10 @@ typedef enum {
     kDSSetOption = 23,
     kDSContinue,
     kDSStep,
-    kDSStop
+    kDSStop,
+
+    kDSNotifyStopped = 0x90,
+    kDSNotifyException = 0x91
 } TRKMessageCommand;
 
 typedef struct TRKMessageBuffer {

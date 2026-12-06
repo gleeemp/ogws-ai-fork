@@ -678,7 +678,7 @@ void RPSysLayout::calc() {
     })
 
     f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeYMax(RPGrpScreen::TV_MODE_STD);
+    f32 standard = RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD);
 
     mScaleX = current / standard;
     mAdjScaleX = 1.0f / mScaleX;

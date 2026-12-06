@@ -12,6 +12,9 @@ extern u32 lbl_804BF9F4;
 void fn_8034CFC4(NpcIdleState* pIdleState, int param_2, int param_3);
 NpcIdleStateSub* fn_8034C95C(NpcIdleState* pIdleState);
 
+extern "C" void* fn_8034DC98(void* pObj, s32 freeFlag);
+extern "C" void* __dt__Q27Bowling25RPBowBackgroundNpcManagerFv(RPBowBackgroundNpcManager* pObj, s32 freeFlag);
+
 BackgroundNpcConfig gBackgroundNpcParams;
 
 class RPGrpModelAccessor : public RPGrpModel {
@@ -25,11 +28,9 @@ public:
     }
 };
 
-/**
- * @brief Unknown stub
- */
-void RPBowBackgroundNpcManager::fn_8034E96C() {
-    ;
+//! @brief Adjustor thunk
+extern "C" void* fn_8034E96C(void* pObj, s32 freeFlag) {
+    return __dt__Q27Bowling25RPBowBackgroundNpcManagerFv((RPBowBackgroundNpcManager*)((u8*)pObj - 4), freeFlag);
 }
 
 /**
@@ -365,11 +366,9 @@ void RPBowBackgroundNpcManager::fn_8034DD14() {
     ;
 }
 
-/**
- * @brief Unknown stub
- */
-void RPBowBackgroundNpcManager::fn_8034DD0C() {
-    ;
+//! @brief Adjustor thunk
+extern "C" void* fn_8034DD0C(void* pObj, s32 freeFlag) {
+    return fn_8034DC98((u8*)pObj - 4, freeFlag);
 }
 
 /**

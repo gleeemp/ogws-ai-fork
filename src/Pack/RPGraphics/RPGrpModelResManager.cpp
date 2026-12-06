@@ -110,10 +110,7 @@ RPGrpHandle RPGrpModelResManager::CreateData(Type type, void* pBinary,
     }
 
     RPGrpHandle handle = static_cast<RPGrpHandle>(mResNum);
-    while (handle > 0) {
-        if (mpResList[--handle].pBinary == NULL) {
-            break;
-        }
+    while (handle > 0 && mpResList[--handle].type != Type_None) {
     }
 
     InternalCreateData(handle, type, pBinary, arg2);

@@ -14,7 +14,7 @@ public:
         : normal(rNormal), depth(depth) {}
     ~Plane3f() {}
 
-    Vector3f project(const Vector3f& rVec);
+    Vector3f project(const Vector3f& rVec) const;
 
 private:
     Vector3f normal; // at 0x0

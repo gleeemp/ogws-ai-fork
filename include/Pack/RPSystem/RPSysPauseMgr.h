@@ -20,6 +20,9 @@ public:
     bool isPause() const {
         return mPause & 1;
     }
+    RPSysPauseMenu* getPauseMenu() const {
+        return mPauseMenu;
+    }
 
 private:
     BOOL mPause;

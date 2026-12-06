@@ -262,9 +262,7 @@ public:
     /**
      * @brief Prepares this view for a new render pass
      */
-    virtual void PrepareDrawGX() {
-        SetProjectionGX();
-    } // at 0x28
+    virtual void PrepareDrawGX(); // at 0x28
 
     /**
      * @brief Attaches a screen effect to this view
@@ -283,6 +281,13 @@ public:
      * @return Previously attached screen
      */
     RPGrpScreen* AttachScreen(RPGrpScreen* pScreen);
+
+    /**
+     * @brief Gets the next view in the draw list
+     */
+    RPGrpView* GetNext() const {
+        return (RPGrpView*)unk14;
+    }
 
     /**
      * @brief Configures the GX projection matrix

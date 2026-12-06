@@ -11,8 +11,8 @@ typedef enum {
     kEventNone,
     kEventWait,
     kEventMessage,
-    kEventException,
     kEventBreakpoint,
+    kEventException,
     kEventSupportRequest
 } TRKEventType;
 
@@ -26,7 +26,7 @@ void TRKDestructEvent(TRKEvent* event);
 void TRKConstructEvent(TRKEvent* event, TRKEventType type);
 DSError TRKPostEvent(TRKEvent* event);
 BOOL TRKGetNextEvent(TRKEvent* event);
-DSError TRKInitializeEventQueue(TRKEvent* event);
+DSError TRKInitializeEventQueue();
 
 #ifdef __cplusplus
 }

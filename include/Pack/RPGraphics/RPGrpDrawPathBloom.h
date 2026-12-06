@@ -22,6 +22,7 @@ public:
 private:
     char unkC[0x10 - 0xC];
     EGG::DrawPathBloom* mpBloom; // at 0x10
+    char UNK_0x14[0x34 - 0x14];
 };
 
 //! @}

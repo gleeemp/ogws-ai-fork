@@ -15,10 +15,23 @@ void UpdateControllerState(u32* pObj) {
     }
 }
 
+extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
+extern "C" void __dl__FPv(void* pBlock);
+
 /**
- * @brief Destructor
+ * @brief Deleting destructor
  */
-RPBowTrajectoryGuide::~RPBowTrajectoryGuide() {}
+extern "C" void* __dt__Q27Bowling20RPBowTrajectoryGuideFv(void* pThis, s32 freeFlag) {
+    if (pThis != NULL) {
+        if (pThis != NULL) {
+            __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pThis, 0);
+        }
+        if (freeFlag > 0) {
+            __dl__FPv(pThis);
+        }
+    }
+    return pThis;
+}
 
 /**
  * @brief Sets the main directional indicator models for the trajectory guide

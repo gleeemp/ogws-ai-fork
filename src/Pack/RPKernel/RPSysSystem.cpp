@@ -180,3 +180,265 @@ void RPSysSystem::softResetCallBack() {
 void RPSysSystem::shutdownSystemCallBack() {
     RP_GET_INSTANCE(RPSysSceneMgr)->shutdownSystem(FALSE);
 }
+
+/**
+ * @brief Turns screen dimming on or off
+ *
+ * @param dim Whether to dim the screen
+ */
+void RPSysSystem::setDimming(BOOL dim) {
+    VIEnableDimming(dim);
+}
+
+/**
+ * @brief Gets the thread for asynchronous NAND operations
+ */
+EGG::TaskThread* RPSysSystem::getNandThread() {
+    return mpNandThread;
+}
+
+/**
+ * @brief Gets the thread for asynchronous WiiConnect24 operations
+ */
+EGG::TaskThread* RPSysSystem::getWc24Thread() {
+    return mpWc24Thread;
+}
+
+/**
+ * @brief Gets the thread for asynchronous disc operations
+ */
+EGG::TaskThread* RPSysSystem::getDvdThread() {
+    return mpDvdThread;
+}
+
+OSMessage RPSysSystem::getNandEndMessage() const {
+    return (OSMessage)&mNandEndMessage;
+}
+
+OSMessage RPSysSystem::getDvdEndMessage() const {
+    return (OSMessage)&mDvdEndMessage;
+}
+
+u16 RPSysSystem::getFBWidth() const {
+    return spRenderModeObj->fbWidth;
+}
+
+u16 RPSysSystem::getFBHeight() const {
+    return spRenderModeObj->efbHeight;
+}
+
+u8 RPSysSystem::getFrameRate() const {
+    return mFrameRate;
+}
+
+void RPSysSystem::destroyHeap(EGG::Heap* pHeap) {
+    pHeap->destroy();
+}
+
+EGG::Video* RPSysConfigData::GetVideo() {
+    return mVideo;
+}
+
+EGG::Heap* RPSysConfigData::GetSystemHeap() {
+    return mSystemHeap;
+}
+
+EGG::Display* RPSysConfigData::GetDisplay() {
+    return mDisplay;
+}
+
+EGG::XfbManager* RPSysConfigData::GetXfbMgr() {
+    return mXfbMgr;
+}
+
+EGG::PerformanceView* RPSysConfigData::GetPerfView() {
+    return mPerfView;
+}
+
+EGG::SceneManager* RPSysConfigData::GetSceneMgr() {
+    return mSceneMgr;
+}
+
+EGG::IAudioMgr* RPSysConfigData::GetAudioMgr() {
+    return mAudioMgr;
+}
+
+bool RPSysSystem::isLoadCountEnd() const {
+    return mLoadCount > 300;
+}
+
+void RPSysSystem::createTimeStamp() {
+    EGG::DvdRipper::loadToMainRAM("timeStamp.txt", (u8*)mpTimeStampString,
+                                  NULL, EGG::DvdRipper::ALLOC_DIR_HEAD);
+}
+
+void RPSysSystem::setDisplayClearColor(const nw4r::ut::Color& color) {
+    sConfigData.GetDisplay()->setClearColor(color);
+}
+
+void RPSysSystem::setCallBack() {
+    OSSetResetCallback(softResetCallBack);
+    OSSetPowerCallback(shutdownSystemCallBack);
+}
+
+void RPSysSystem::systemShutDown() {
+    RPSysCoreController::stopMotorAll();
+    VISetBlack(TRUE);
+
+    s32 count = 0;
+    bool ready;
+
+    do {
+        ready = false;
+        VIFlush();
+        VIWaitForRetrace();
+
+        if (count < 10) {
+            if (RP_GET_INSTANCE(RPSysSaveDataMgr)->isNandAccessFinish() &&
+                RP_GET_INSTANCE(RPSndAudioMgr)->isShutDownFinish()) {
+                ready = true;
+            }
+        } else if (!mpNandThread->isTaskExist()) {
+            ready = true;
+        }
+    } while (!ready && ++count < 300);
+
+    if (RP_GET_INSTANCE(RPSysSceneMgr)->isShutDownReserved()) {
+        RPSysCoreController::shutdownSystem(false);
+        OSShutdownSystem();
+    } else {
+        RPSysCoreController::shutdownSystem(true);
+        OSReturnToMenu();
+    }
+}
+
+RPSysSystem::~RPSysSystem() {}
+
+RPTime16 RPSysSystem::getCalendarTime16() {
+    OSCalendarTime time;
+    OSTicksToCalendarTime(OSGetTime(), &time);
+    return (time.year - 2000) << 9 | time.month << 5 | time.mday;
+}
+
+RPTime32 RPSysSystem::getCalendarTime32() {
+    OSCalendarTime time;
+    OSTicksToCalendarTime(OSGetTime(), &time);
+    return time.min | ((time.hour << 6 | time.mday << 11) |
+                        (time.year << 20 | time.month << 16));
+}
+
+void RPSysSystem::getCalendarTime(const RPTime32* pTime32, u32& rYear,
+                                  u32& rMon, u32& rMDay, u32& rHour,
+                                  u32& rMin) {
+    if (pTime32 != NULL) {
+        rYear = *pTime32 >> 20;
+        rMon = ((*pTime32 >> 16) & 0xF) + 1;
+        rMDay = (*pTime32 >> 11) & 0x1F;
+        rHour = (*pTime32 >> 6) & 0x1F;
+        rMin = *pTime32 & 0x3F;
+    } else {
+        OSCalendarTime time;
+        OSTicksToCalendarTime(OSGetTime(), &time);
+        rYear = time.year;
+        rMon = time.month + 1;
+        rMDay = time.mday;
+        rHour = time.hour;
+        rMin = time.min;
+    }
+}
+
+void RPSysSystem::getCalendarTime(const RPTime16* pTime16, u32& rYear,
+                                  u32& rMon, u32& rMDay) {
+    if (pTime16 != NULL) {
+        rYear = ((*pTime16 >> 9) & 0x7F) + 2000;
+        rMon = ((*pTime16 >> 5) & 0xF) + 1;
+        rMDay = *pTime16 & 0x1F;
+    } else {
+        OSCalendarTime time;
+        OSTicksToCalendarTime(OSGetTime(), &time);
+        rYear = time.year;
+        rMon = time.month + 1;
+        rMDay = time.mday;
+    }
+}
+
+extern "C" u8 sConfigData__11RPSysSystem[];
+extern "C" u8 __vt__Q23EGG17ConfigurationData[];
+extern "C" u8 lbl_803B9584[];
+
+extern "C" f32 fn_801835C0(RPSysSystem* pSystem) {
+    (void)pSystem;
+    u8* pDisplay = *(u8**)(sConfigData__11RPSysSystem + 0x40);
+    return *(f32*)(pDisplay + 0x64);
+}
+
+extern "C" void fn_80183E80() {
+    *(void**)sConfigData__11RPSysSystem = __vt__Q23EGG17ConfigurationData;
+    *(u32*)(sConfigData__11RPSysSystem + 0x34) = 0;
+    *(void**)sConfigData__11RPSysSystem = lbl_803B9584;
+}
+
+extern "C" u32 sRenderModeFormat__11RPSysSystem;
+
+extern "C" void fn_80182C5C(void) {
+    if (sRenderModeFormat__11RPSysSystem != 0) {
+        VISetBlack(TRUE);
+
+        u32 waitEnd = sRenderModeFormat__11RPSysSystem + 1600;
+
+        for (int i = 0; i < 100; i++) {
+            u32 ms = (u32)(OSGetTime() /
+                           (s64)((*(u32*)0x800000F8 >> 2) / 1000));
+
+            if (ms > waitEnd) {
+                break;
+            }
+            VIFlush();
+            VIWaitForRetrace();
+        }
+    }
+}
+
+extern "C" u32 lbl_804BF4C0;
+extern "C" u8* lbl_804BF4BC;
+extern "C" u8* const spRenderModeTable__15RPSysRenderMode[];
+extern "C" u32 sTVMode__Q23EGG6Screen;
+extern "C" void adjust__15RPSysRenderModeFPUsPUsQ215RPSysRenderMode7EFormatb(
+    u16* pOriginX, u16* pWidth, RPSysRenderMode::EFormat format, bool wide);
+
+extern "C" void setupRenderMode__11RPSysSystemFv(void) {
+    if (VIGetDTVStatus() == 1 && (u8)SCGetProgressiveMode() == 1) {
+        lbl_804BF4C0 = RPSysRenderMode::EFormat_NtscProg;
+    } else {
+        lbl_804BF4C0 = RPSysRenderMode::EFormat_Ntsc;
+    }
+
+    GXRenderModeObj* pModeObj = (GXRenderModeObj*)spRenderModeTable__15RPSysRenderMode
+        [lbl_804BF4C0];
+    bool wide = sTVMode__Q23EGG6Screen == 1;
+    lbl_804BF4BC = (u8*)pModeObj;
+    adjust__15RPSysRenderModeFPUsPUsQ215RPSysRenderMode7EFormatb(
+        &pModeObj->viXOrigin, &pModeObj->viWidth,
+        (RPSysRenderMode::EFormat)lbl_804BF4C0, wide);
+
+    u32 fmt = lbl_804BF4C0;
+
+    if (fmt == RPSysRenderMode::EFormat_NtscProg ||
+        fmt == RPSysRenderMode::EFormat_PalProg) {
+        if ((u32)VIGetScanMode() == 2) {
+            sRenderModeFormat__11RPSysSystem = 0;
+        } else {
+            sRenderModeFormat__11RPSysSystem =
+                (u32)(OSGetTime() / (s64)((*(u32*)0x800000F8 >> 2) / 1000));
+        }
+    } else if (fmt == RPSysRenderMode::EFormat_Pal60) {
+        if ((u32)VIGetTvFormat() == 5) {
+            sRenderModeFormat__11RPSysSystem = 0;
+        } else {
+            sRenderModeFormat__11RPSysSystem =
+                (u32)(OSGetTime() / (s64)((*(u32*)0x800000F8 >> 2) / 1000));
+        }
+    } else {
+        sRenderModeFormat__11RPSysSystem = 0;
+    }
+}

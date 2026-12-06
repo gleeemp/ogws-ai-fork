@@ -39,12 +39,16 @@ public:
     static RPGrpDrawPathManager* Construct(u32 pathFlags,
                                            RPGrpModelScene* pModelScene);
 
-    virtual ~RPGrpDrawPathManager() override {} // at 0x8
+    virtual ~RPGrpDrawPathManager() override; // at 0x8
 
     virtual void scnProcDraw(u16 idx) override; // at 0xC
 
     RPGrpDrawPathLightMap* GetDrawPathLightMap() const {
         return mpDrawPathLightMap;
+    }
+
+    RPGrpDrawPathShadowTexture* GetDrawPathShadowTexture() const {
+        return mpDrawPathShadowTexture;
     }
 
 private:
@@ -54,7 +58,7 @@ private:
     u16 unkA;
     u16 unkC;
     RPGrpModelScene* mpModelScene; // at 0x10
-    u32 unk14;
+    EGG::IScnProc* unk14;
     RPGrpDrawPathLightMap* mpDrawPathLightMap;           // at 0x18
     RPGrpDrawPathShadowTexture* mpDrawPathShadowTexture; // at 0x1C
     RPGrpDrawPathXluSnap* mpDrawPathXluSnap;             // at 0x20

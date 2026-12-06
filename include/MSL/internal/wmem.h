@@ -5,8 +5,8 @@
 extern "C" {
 #endif
 
-void* wmemcpy(void*, const void*, size_t);
-void* wmemchr(const void*, int, size_t);
+wchar_t* wmemcpy(wchar_t*, const wchar_t*, size_t);
+wchar_t* wmemchr(const wchar_t*, wchar_t, size_t);
 
 #ifdef __cplusplus
 }

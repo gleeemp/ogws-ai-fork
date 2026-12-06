@@ -34,18 +34,14 @@ public:
      *
      * @param rBinary Binary file contents
      */
-    virtual void SetBinaryInner(const Bin& /* rBinary */) override { // at 0x8
-        // Stubbed out in revision 1
-    }
+    virtual void SetBinaryInner(const Bin& rBinary) override; // at 0x8
 
     /**
      * @brief Serializes this object to a binary file
      *
      * @param[out] pBinary Binary file contents
      */
-    virtual void GetBinaryInner(Bin* /* pBinary */) const override { // at 0xC
-        // Stubbed out in revision 1
-    }
+    virtual void GetBinaryInner(Bin* pBinary) const override; // at 0xC
 
     /**
      * @brief Gets the binary signature of this object

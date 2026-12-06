@@ -18,8 +18,7 @@ public:
         mpDOF = static_cast<EGG::DrawPathDOF*>(
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_DOF));
 
-        // TODO(kiwi) Need to figure out the EGG class layout
-        // mpDOF->unk80 = 0;
+        mpDOF->unk80 = 0;
     }
 
 private:

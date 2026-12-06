@@ -67,61 +67,19 @@ enum
     BTA_DM_API_DISABLE_EVT,
     BTA_DM_API_SET_NAME_EVT,
     BTA_DM_API_SET_VISIBILITY_EVT,
-    BTA_DM_API_SET_AFH_CHANNELS_EVT,
-    BTA_API_DM_SIG_STRENGTH_EVT,
-    BTA_DM_API_VENDOR_SPECIFIC_COMMAND_EVT,
-    BTA_DM_API_TX_INQPWR_EVT,
-    BTA_DM_ACL_CHANGE_EVT,
-    BTA_DM_API_ADD_DEVICE_EVT,
-
-    /* security API events */
     BTA_DM_API_BOND_EVT,
-    BTA_DM_API_BOND_CANCEL_EVT,
-    BTA_DM_API_PIN_REPLY_EVT,
-    BTA_DM_API_LINK_POLICY_EVT,
+    BTA_DM_ACL_CHANGE_EVT,
     BTA_DM_API_AUTH_REPLY_EVT,
+    BTA_DM_API_PIN_REPLY_EVT,
+    BTA_DM_API_SIG_STRENGTH_EVT,
 
     /* power manger events */
     BTA_DM_PM_BTM_STATUS_EVT,
     BTA_DM_PM_TIMER_EVT,
 
-    /* simple pairing events */
-    BTA_DM_API_CONFIRM_EVT,
+    BTA_DM_API_KEEP_ACL_LINKS,
+    BTA_DM_API_RESET_HCI,
 
-    BTA_DM_API_SET_ENCRYPTION_EVT,
-
-#if (BTM_LOCAL_IO_CAPS != BTM_IO_CAP_NONE)
-    BTA_DM_API_PASKY_CANCEL_EVT,
-#endif
-#if (BTM_OOB_INCLUDED == TRUE)
-    BTA_DM_API_LOC_OOB_EVT,
-    BTA_DM_CI_IO_REQ_EVT,
-    BTA_DM_CI_RMT_OOB_EVT,
-#endif /* BTM_OOB_INCLUDED */
-
-    BTA_DM_API_REMOVE_DEVICE_EVT,
-
-#if BLE_INCLUDED == TRUE
-    BTA_DM_API_ADD_BLEKEY_EVT,
-    BTA_DM_API_ADD_BLEDEVICE_EVT,
-    BTA_DM_API_BLE_PASSKEY_REPLY_EVT,
-    BTA_DM_API_BLE_SEC_GRANT_EVT,
-    BTA_DM_API_BLE_SET_BG_CONN_TYPE,
-    BTA_DM_API_BLE_CONN_PARAM_EVT,
-    BTA_DM_API_BLE_SCAN_PARAM_EVT,
-#endif
-
-#if ( BTM_EIR_SERVER_INCLUDED == TRUE )&&( BTA_EIR_CANNED_UUID_LIST != TRUE )&&(BTA_EIR_SERVER_NUM_CUSTOM_UUID > 0)
-    BTA_DM_API_UPDATE_EIR_UUID_EVT,
-#endif
-#if (BTM_EIR_SERVER_INCLUDED == TRUE)
-    BTA_DM_API_SET_EIR_CONFIG_EVT,
-#endif
-
-    BTA_DM_API_ENABLE_TEST_MODE_EVT,
-    BTA_DM_API_DISABLE_TEST_MODE_EVT,
-    BTA_DM_API_EXECUTE_CBACK_EVT,
-    BTA_DM_API_SET_AFH_CHANNEL_ASSESMENT_EVT,
     BTA_DM_MAX_EVT
 };
 
@@ -135,6 +93,7 @@ enum
     BTA_DM_API_DISCOVER_EVT,
     BTA_DM_INQUIRY_CMPL_EVT,
     BTA_DM_REMT_NAME_EVT,
+    BTA_DM_REMT_NAME_RESP_EVT,
     BTA_DM_SDP_RESULT_EVT,
     BTA_DM_SEARCH_CMPL_EVT,
     BTA_DM_DISCOVERY_RESULT_EVT,
@@ -153,7 +112,7 @@ typedef struct
 typedef struct
 {
     BT_HDR              hdr;
-    char    name[BD_NAME_LEN];
+    char    name[BTA_DM_REMOTE_DEVICE_NAME_LENGTH];
 } tBTA_DM_API_SET_NAME;
 
 /* data type for BTA_DM_API_SET_VISIBILITY_EVT */
@@ -200,7 +159,6 @@ typedef struct
     tBTA_DM_INQ inq_params;
     tBTA_SERVICE_MASK services;
     tBTA_DM_SEARCH_CBACK * p_cback;
-    tBTA_DM_RS_RES  rs_res;
 #if BLE_INCLUDED == TRUE && BTA_GATT_INCLUDED == TRUE
     UINT8           num_uuid;
     tBT_UUID        *p_uuid;
@@ -214,12 +172,10 @@ typedef struct
     BD_ADDR bd_addr;
     tBTA_SERVICE_MASK services;
     tBTA_DM_SEARCH_CBACK * p_cback;
-    BOOLEAN         sdp_search;
 #if BLE_INCLUDED == TRUE && BTA_GATT_INCLUDED == TRUE
     UINT8           num_uuid;
     tBT_UUID        *p_uuid;
 #endif
-    tSDP_UUID    uuid;
 } tBTA_DM_API_DISCOVER;
 
 /* data type for BTA_DM_API_DI_DISC_EVT */
@@ -237,6 +193,8 @@ typedef struct
 {
     BT_HDR      hdr;
     BD_ADDR bd_addr;
+    UINT8 pin_len;
+    UINT8 p_pin[PIN_CODE_LEN];
 } tBTA_DM_API_BOND;
 
 /* data type for BTA_DM_API_BOND_CANCEL_EVT */
@@ -367,9 +325,7 @@ typedef struct
     tBTM_BL_EVENT   event;
     UINT8           busy_level;
     BOOLEAN         is_new;
-    UINT8           new_role;
     BD_ADDR         bd_addr;
-    UINT8           hci_status;
 } tBTA_DM_ACL_CHANGE;
 
 /* data type for BTA_DM_PM_BTM_STATUS_EVT */
@@ -406,8 +362,6 @@ typedef struct
     tBTA_IO_CAP         io_cap;
     BOOLEAN             link_key_known;
     BOOLEAN             dc_known;
-    BD_NAME             bd_name;
-    BD_FEATURES         features;
 } tBTA_DM_API_ADD_DEVICE;
 
 /* data type for BTA_DM_API_REMOVE_ACL_EVT */
@@ -626,14 +580,9 @@ typedef UINT8 tBTA_DM_DEV_INFO;
 typedef struct
 {
     BD_ADDR                     peer_bdaddr;
-    UINT16                      link_policy;
     tBTA_DM_CONN_STATE          conn_state;
     tBTA_PREF_ROLES             pref_role;
     BOOLEAN                     in_use;
-    tBTA_DM_DEV_INFO            info;
-#if (BTM_SSR_INCLUDED == TRUE)
-    tBTM_PM_STATUS              prev_low;   /* previous low power mode used */
-#endif
     tBTA_DM_PM_ACTTION          pm_mode_attempted;
     tBTA_DM_PM_ACTTION          pm_mode_failed;
 
@@ -686,7 +635,6 @@ extern tBTA_DM_CONNECTED_SRVCS bta_dm_conn_srvcs;
 /* DM control block */
 typedef struct
 {
-    BOOLEAN                     is_bta_dm_active;
     tBTA_DM_ACTIVE_LINK         device_list;
     tBTA_DM_SEC_CBACK           *p_sec_cback;
     TIMER_LIST_ENT              signal_strength_timer;
@@ -695,42 +643,16 @@ typedef struct
     UINT16                      signal_strength_period;
     BOOLEAN                     disabling;
     TIMER_LIST_ENT              disable_timer;
+    UINT8                       num_master_only;
     UINT32                      wbt_sdp_handle;          /* WIDCOMM Extensions SDP record handle */
     UINT8                       wbt_scn;                 /* WIDCOMM Extensions SCN */
-    UINT8                       num_master_only;
     UINT8                       pm_id;
     tBTA_PM_TIMER               pm_timer[BTA_DM_NUM_PM_TIMER];
-    UINT32                      role_policy_mask;   /* the bits set indicates the modules that wants to remove role switch from the default link policy */
-    UINT16                      cur_policy;         /* current default link policy */
-    UINT16                      rs_event;           /* the event waiting for role switch */
-    UINT8                       cur_av_count;       /* current AV connecions */
-    BOOLEAN                     disable_pair_mode;          /* disable pair mode or not */
-    BOOLEAN                     conn_paired_only;   /* allow connectable to paired device only or not */
-    tBTA_DM_API_SEARCH          search_msg;
-    UINT16                      page_scan_interval;
-    UINT16                      page_scan_window;
-    UINT16                      inquiry_scan_interval;
-    UINT16                      inquiry_scan_window;
 
     /* Storage for pin code request parameters */
     BD_ADDR                     pin_bd_addr;
     DEV_CLASS                   pin_dev_class;
-    tBTA_DM_SEC_EVT             pin_evt;
-    UINT32          num_val;        /* the numeric value for comparison. If just_works, do not show this number to UI */
-    BOOLEAN         just_works;     /* TRUE, if "Just Works" association model */
-#if ( BTM_EIR_SERVER_INCLUDED == TRUE )&&( BTA_EIR_CANNED_UUID_LIST != TRUE )
-    /* store UUID list for EIR */
-    TIMER_LIST_ENT              app_ready_timer;
-    UINT32                      eir_uuid[BTM_EIR_SERVICE_ARRAY_SIZE];
-#if (BTA_EIR_SERVER_NUM_CUSTOM_UUID > 0)
-    tBT_UUID                    custom_uuid[BTA_EIR_SERVER_NUM_CUSTOM_UUID];
-#endif
-
-#endif
-
-    tBTA_DM_ENCRYPT_CBACK      *p_encrypt_cback;
-    tBTA_DM_BLE_SEC_ACT         sec_act;
-    TIMER_LIST_ENT              switch_delay_timer;
+    BOOLEAN                     keep_acl_on_shut_down;
 
 } tBTA_DM_CB;
 
@@ -750,31 +672,13 @@ typedef struct
     tSDP_DISCOVERY_DB    * p_sdp_db;
     UINT16                 state;
     BD_ADDR                peer_bdaddr;
-    BOOLEAN                name_discover_done;
-    char                   peer_name[BD_NAME_LEN];
+    char                   peer_name[BTA_DM_REMOTE_DEVICE_NAME_LENGTH];
     TIMER_LIST_ENT         search_timer;
+    TIMER_LIST_ENT         rnr_timer;
     UINT8                  service_index;
     tBTA_DM_MSG          * p_search_queue;   /* search or discover commands during search cancel stored here */
     BOOLEAN                wait_disc;
     BOOLEAN                sdp_results;
-    tSDP_UUID              uuid;
-    UINT8                  peer_scn;
-    BOOLEAN                sdp_search;
-
-#if ((defined BLE_INCLUDED) && (BLE_INCLUDED == TRUE))
-#if ((defined BTA_GATT_INCLUDED) && (BTA_GATT_INCLUDED == TRUE))
-    tBTA_GATTC_IF          client_if;
-    UINT8                  num_uuid;
-    tBT_UUID               *p_srvc_uuid;
-    UINT8                  uuid_to_search;
-    BOOLEAN                gatt_disc_active;
-    UINT16                 conn_id;
-    UINT8 *                 p_ble_rawdata;
-    UINT32                 ble_raw_size;
-    UINT32                 ble_raw_used;
-#endif
-#endif
-
 
 } tBTA_DM_SEARCH_CB;
 
@@ -811,7 +715,7 @@ typedef struct
 
 extern const UINT32 bta_service_id_to_btm_srv_id_lkup_tbl[];
 
-extern const tBTA_DM_CFG bta_dm_cfg;
+extern tBTA_DM_CFG bta_dm_cfg;
 
 
 

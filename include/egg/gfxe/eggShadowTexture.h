@@ -8,6 +8,25 @@ namespace EGG {
 class ShadowTexture : public ModelSnapshot {
 public:
     ShadowTexture(u16, int, u16);
+    virtual ~ShadowTexture();
+
+    enum Blend {
+        cBlend_0,
+        cBlend_1,
+        cBlend_2,
+        cBlend_3,
+        cBlend_4,
+        cBlend_5,
+        cBlend_6,
+        cBlend_7,
+    };
+
+    void BeginDrawQuad(Blend blend);
+    void ResetModel();
+    void DrawQuad(const nw4r::math::MTX34& rMtx, const GXColor& rColor) const;
+    void SetMaterial(Blend blend);
+    void SetUpTextureAndColor(const nw4r::math::MTX34& rMtx,
+                              const GXColor& rColor) const;
 
     void Calc();
     void Draw(Screen*, bool, bool, bool);

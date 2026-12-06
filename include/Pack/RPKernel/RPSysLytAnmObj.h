@@ -33,6 +33,20 @@ public:
     void reset();
 
     /**
+     * @brief Rewinds to the start frame and enables the animation
+     */
+    void restart() {
+        mFrameCtrl.restart();
+    }
+
+    /**
+     * @brief Gets the current animation position
+     */
+    f32 getFrame() const {
+        return mFrameCtrl.getFrame();
+    }
+
+    /**
      * @brief Starts playing the animation from the specified frame
      *
      * @param frame Starting frame (-1 to play from the current frame)

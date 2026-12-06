@@ -16,12 +16,14 @@ public:
     static void getDrawSetting(u16*, u16*, u16*, u16*, u16);
 
     LightTexture(u16, const char*, LightTextureManager*);
+    virtual void configure();                  // at 0xC
     virtual void SetBinaryInner(const Bin&);   // at 0x8
     virtual void GetBinaryInner(Bin*) const;   // at 0xC
     virtual const char* GetBinaryType() const; // at 0x10
+    virtual u32 GetBinarySize() const;         // at 0x14
     virtual u8 GetVersion() const;             // at 0x18
 
-    void draw();
+    void draw(int);
     void capture(const GXColor&, bool);
 
     const char* getName() const {
@@ -31,7 +33,9 @@ public:
 private:
     static const int MAX_NAME_LEN = 32;
 
-    char UNK_0x30[0x54 - 0x30];
+    char UNK_0x30[0x32 - 0x30];
+    u16 mNumTex; // at 0x32
+    char UNK_0x34[0x54 - 0x34];
     char mName[MAX_NAME_LEN]; // at 0x54
     char UNK_0x74[0x84 - 0x74];
 };

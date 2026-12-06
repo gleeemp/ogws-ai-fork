@@ -9,6 +9,15 @@
 //! @addtogroup rp_graphics
 //! @{
 
+class RPGrpModelManager;
+namespace EGG {
+class Allocator;
+}
+
+//! Model manager setup routine (see RPGrpModelManager.cpp)
+extern "C" void* fn_801AE250(RPGrpModelManager* pManager,
+                             EGG::Allocator* pAllocator, void* pUnk);
+
 //! Resource file handle
 typedef u16 RPGrpHandle;
 
@@ -18,6 +27,7 @@ typedef u16 RPGrpHandle;
 class RPGrpModelResManager {
     //! Only the model manager can change the current instance
     friend class RPGrpModelManager;
+    friend void* fn_801AE250(RPGrpModelManager*, EGG::Allocator*, void*);
 
 public:
     /**

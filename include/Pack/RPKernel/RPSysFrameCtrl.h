@@ -57,6 +57,15 @@ public:
     }
 
     /**
+     * @brief Rewinds to the start frame and enables the animation
+     */
+    void restart() {
+        mFrame = mStartFrame;
+        mFlags = 0;
+        mIsEnabled = true;
+    }
+
+    /**
      * @brief Tests whether this animation has finished
      */
     bool isFinished() const {

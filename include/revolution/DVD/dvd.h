@@ -111,6 +111,7 @@ BOOL __DVDTestAlarm(const OSAlarm* alarm);
 BOOL __DVDLowBreak(void);
 BOOL __DVDStopMotorAsync(DVDCommandBlock* block, DVDCommandCallback callback);
 void __DVDRestartMotor(void);
+extern DVDCommandBlock __DVDStopMotorCommandBlock;
 
 #ifdef __cplusplus
 }

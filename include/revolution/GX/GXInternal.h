@@ -58,19 +58,36 @@ typedef struct _GXLightObjImpl {
 } GXLightObjImpl;
 
 typedef struct _GXTexObjImpl {
-    u8 todo;
+    u32 mode0;      // at 0x0
+    u32 mode1;      // at 0x4
+    u32 image0;     // at 0x8
+    u32 image3;     // at 0xC
+    void* userData; // at 0x10
+    GXTexFmt fmt;   // at 0x14
+    u32 tlutName;   // at 0x18
+    u16 loadCnt;    // at 0x1C
+    u8 loadFmt;     // at 0x1E
+    u8 flags;       // at 0x1F
 } GXTexObjImpl;
 
 typedef struct _GXTlutObjImpl {
-    u8 todo;
+    u32 tlut;       // at 0x0
+    u32 loadTlut0;  // at 0x4
+    u16 numEntries; // at 0x8
 } GXTlutObjImpl;
 
 typedef struct _GXTexRegionImpl {
-    u8 todo;
+    u32 image1;      // at 0x0
+    u32 image2;      // at 0x4
+    u16 sizeEven;    // at 0x8
+    u16 sizeOdd;     // at 0xA
+    u8 is32bMipmap;  // at 0xC
+    u8 isCached;     // at 0xD
 } GXTexRegionImpl;
 
 typedef struct _GXTlutRegionImpl {
-    u8 todo;
+    u32 loadTlut1;        // at 0x0
+    GXTlutObjImpl tlutObj; // at 0x4
 } GXTlutRegionImpl;
 
 #ifdef __cplusplus

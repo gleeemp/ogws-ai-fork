@@ -1,0 +1,85 @@
+#include <Pack/types_pack.h>
+
+// Extern Functions
+extern "C" f32 fn_8029BD90(void* pObj, void* pArg);
+extern "C" void fn_8029C0A0(void* pObj);
+extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
+extern "C" void __dl__FPv(void* pBlock);
+
+// Extern Data
+extern "C" u8 lbl_803C88B8[];
+extern "C" u8* lbl_804BF890;
+extern "C" u8* lbl_804BF900;
+extern "C" u8* lbl_804BF8D0;
+extern "C" f32 lbl_804C4B5C;
+
+/**
+ * @brief Gets the larger of two values
+ *
+ * @param pObj Object
+ * @param pArg Argument
+ * @return The larger value
+ */
+extern "C" f32 fn_802C445C(void* pObj, u8* pArg) {
+    f32 a = fn_8029BD90(pObj, pArg + 0xE4);
+    f32 b = fn_8029BD90(pObj, (u8*)pObj + 0x48);
+
+    return (b > a) ? b : a;
+}
+
+/**
+ * @brief Object whose virtual functions this unit calls
+ */
+struct UnkC530C {
+    virtual void VF_0x08(); // at 0x8
+    virtual void VF_0x0C(); // at 0xC
+    virtual void VF_0x10(); // at 0x10
+    virtual void VF_0x14(); // at 0x14
+};
+
+/**
+ * @brief Calls a function through this object's vtable
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802C530C(UnkC530C* pObj) {
+    pObj->VF_0x14();
+}
+
+/**
+ * @brief Constructor
+ *
+ * @param pObj Object
+ */
+extern "C" u8* fn_802C5830(u8* pObj) {
+    fn_8029C0A0(pObj);
+
+    *(u32*)(pObj + 0x4) = 4;
+    *(u32*)pObj = (u32)lbl_803C88B8;
+
+    return pObj;
+}
+
+/**
+ * @brief Destroys an object and optionally frees it
+ *
+ * @param pObj Object
+ * @param freeFlag Whether to free the object
+ */
+extern "C" void* fn_802C5874(void* pObj, int freeFlag) {
+    // The destructive destructor rechecks the pointer it receives
+    if (pObj != NULL) {
+        if (pObj != NULL) {
+            if (pObj != NULL) {
+                __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
+            }
+        }
+
+        if (freeFlag > 0) {
+            __dl__FPv(pObj);
+        }
+    }
+
+    return pObj;
+}
+

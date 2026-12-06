@@ -18,6 +18,11 @@ class RPGrpModel;
 class RPGrpDrawPathLightMap : public RPGrpDrawPath {
 public:
     RPGrpDrawPathLightMap(EGG::ScnRenderer* pRenderer);
+    virtual ~RPGrpDrawPathLightMap(); // at 0x8
+
+    virtual void On();           // at 0xC
+    virtual void Off();          // at 0x10
+    virtual bool IsEnable() const; // at 0x14
 
     void ReplaceModelTexture(u16 index, RPGrpModel* pModel);
 

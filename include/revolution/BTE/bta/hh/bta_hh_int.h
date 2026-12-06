@@ -53,6 +53,7 @@ enum
     /* not handled by execute state machine */
     BTA_HH_API_ENABLE_EVT,
     BTA_HH_API_DISABLE_EVT,
+    BTA_HH_API_GET_ACL_Q_EVT,
     BTA_HH_DISC_CMPL_EVT
 };
 typedef UINT16 tBTA_HH_INT_EVT;         /* HID host internal events */
@@ -121,7 +122,7 @@ typedef struct
     UINT16              sub_event;
     UINT8               sub_class;
     UINT8               app_id;
-    tBTA_HH_DEV_DSCP_INFO      dscp_info;
+    tHID_DEV_DSCP_INFO  dscp_info;
 }tBTA_HH_MAINT_DEV;
 
 /* union of all event data types */
@@ -139,7 +140,7 @@ typedef union
 /* device control block */
 typedef struct
 {
-    tBTA_HH_DEV_DSCP_INFO  dscp_info;      /* report descriptor and DI information */
+    tHID_DEV_DSCP_INFO  dscp_info;      /* report descriptor information */
     BD_ADDR             addr;           /* BD-Addr of the HID device */
     UINT16              attr_mask;      /* attribute mask */
     UINT16              w4_evt;         /* W4_handshake event name */
@@ -224,24 +225,24 @@ extern void bta_hh_parse_keybd_rpt(tBTA_HH_BOOT_RPT *p_kb_data,
              UINT8 *p_report, UINT16 report_len);
 extern void bta_hh_parse_mice_rpt(tBTA_HH_BOOT_RPT *p_kb_data,
                                   UINT8 *p_report, UINT16 report_len);
-extern BOOLEAN bta_hh_tod_spt(tBTA_HH_DEV_CB *p_cb,UINT8 sub_class);
-extern void bta_hh_clean_up_kdev(tBTA_HH_DEV_CB *p_cb);
+extern BOOLEAN bta_hh_tod_spt(tBTA_HH_DEV_CB *p_cb,UINT8 sub_class) __attribute__((never_inline));
+extern void bta_hh_clean_up_kdev(tBTA_HH_DEV_CB *p_cb) __attribute__((never_inline));
 
 extern void bta_hh_add_device_to_list(tBTA_HH_DEV_CB *p_cb, UINT8 handle,
                                       UINT16 attr_mask,
                                       tHID_DEV_DSCP_INFO *p_dscp_info,
-                                      UINT8 sub_class, UINT16 max_latency, UINT16 min_tout, UINT8 app_id);
+                                      UINT8 sub_class, UINT8 app_id) __attribute__((never_inline));
 extern void bta_hh_update_di_info(tBTA_HH_DEV_CB *p_cb, UINT16 vendor_id, UINT16 product_id,
                            UINT16 version);
 
 /* action functions used outside state machine */
 extern void bta_hh_api_enable(tBTA_HH_DATA *p_data);
-extern void bta_hh_api_disable(void);
-extern void bta_hh_disc_cmpl(void);
+extern void bta_hh_api_disable(void) __attribute__((never_inline));
+extern void bta_hh_disc_cmpl(void) __attribute__((never_inline));
 
 
 #if BTA_HH_DEBUG
-extern void bta_hh_trace_dev_db(void);
+extern void bta_hh_trace_dev_db(void) __attribute__((never_inline));
 #endif
 
 #endif

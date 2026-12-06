@@ -9,6 +9,8 @@
 
 namespace EGG {
 
+class LightManager;
+
 class LightObject : IBinary<LightObject> {
 public:
     struct BinData {
@@ -38,22 +40,34 @@ public:
     virtual const char* GetBinaryType() const; // 0x10
     virtual u32 GetBinarySize() const;         // 0x14
 
-    virtual u8 GetVersion() const { // 0x18
-        return VERSION;
-    }
+    virtual u8 GetVersion() const; // 0x18
 
     void Reset();
     void Calc();
     void CalcView(const nw4r::math::MTX34& rCameraMtx);
+    void InitGX(GXLightObj* pLightObj) const;
+
+    void CopyToG3D_World(nw4r::g3d::LightObj& rLightObj) const;
+    void CopyToG3D_View(nw4r::g3d::LightObj& rLightObj,
+                        const nw4r::math::MTX34& rMtx) const;
+    void CopyFromG3D(const nw4r::g3d::ResAnmLight& rAnmLight, f32 frame,
+                     LightObject* pLightObj, bool b);
 
     void CalcFinalDirColor(const EGG::LightTexture& rTexture,
                            nw4r::math::VEC3* pDir, GXColor* pColor);
 
     void CalcDirDist();
+    void CalcAt();
 
     void SetPosAt(const nw4r::math::VEC3& rPos, const nw4r::math::VEC3& rAt);
 
+    u16 getFlags() const {
+        return mFlags;
+    }
+
 private:
+    friend class LightManager;
+
     enum {
         cFlag_0 = 1 << 0,
         cFlag_5 = 1 << 5,

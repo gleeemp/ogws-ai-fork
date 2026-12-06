@@ -21,13 +21,18 @@ private:
         cStep_0,
         cStep_1,
         cStep_2,
-        cStep_3,
 
         cStep_Max
     };
 
 private:
-    char UNK_0x7C[0xB4 - 0x7C];
+    char UNK_0x7C[0x80 - 0x7C];
+
+public:
+    u32 unk80; // at 0x80
+
+private:
+    char UNK_0x84[0xB4 - 0x84];
 };
 
 } // namespace EGG

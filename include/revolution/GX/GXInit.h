@@ -3,10 +3,14 @@
 #include <types.h>
 
 #include <revolution/GX/GXFifo.h>
+#include <revolution/GX/GXTexture.h>
 #include <revolution/GX/GXTransform.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+//! Number of TLUT regions in the cached region table
+#define GX_MAX_TLUT_ALL 20
 
 typedef struct _GXData {
     union {
@@ -36,22 +40,38 @@ typedef struct _GXData {
     u32 texRegs[GX_MAX_TEXCOORD];     // at 0xC8
     u32 dualTexRegs[GX_MAX_TEXCOORD]; // at 0xE8
     u32 txcRegs[GX_MAX_TEXCOORD];     // at 0x108
-    char UNK_0x128[0x148 - 0x128];
+    u32 txcRegsT[GX_MAX_TEXCOORD]; // at 0x128
     u32 scissorTL; // at 0x148
     u32 scissorBR; // at 0x14C
-    char UNK_0x150[0x170 - 0x150];
+    u32 tref[8];   // at 0x150
     u32 ras1_iref; // at 0x170
     u32 ind_imask; // at 0x174
     u32 ras1_ss0;  // at 0x178
     u32 ras1_ss1;  // at 0x17C
-    char UNK_0x180[0x220 - 0x180];
+    u32 tevColor[GX_MAX_TEVSTAGE]; // at 0x180
+    u32 tevAlpha[GX_MAX_TEVSTAGE]; // at 0x1C0
+    u32 tevKSel[8];               // at 0x200
     u32 blendMode; // at 0x220
     u32 dstAlpha;  // at 0x224
     u32 zMode;     // at 0x228
     u32 zControl;  // at 0x22C
-    char UNK_0x230[0x254 - 0x230];
+    u32 dispCopySrc;  // at 0x230
+    u32 dispCopySize; // at 0x234
+    u32 dispCopyDst;  // at 0x238
+    u32 dispCopyMisc; // at 0x23C
+    u32 texCopySrc;   // at 0x240
+    u32 texCopySize;  // at 0x244
+    u32 texCopyDst;   // at 0x248
+    u32 texCopyMisc;  // at 0x24C
+    u8 texCopyMipmap; // at 0x250
+    char UNK_0x251[0x254 - 0x251];
     u32 genMode; // at 0x254
-    char UNK_0x258[0x520 - 0x258];
+    GXTexRegion texRegion[GX_MAX_TEXMAP];           // at 0x258
+    GXTexRegion texRegionMipmap[GX_MAX_TEXMAP];     // at 0x2D8
+    GXTexRegion texRegionRGBA8Mipmap[GX_MAX_TEXMAP];// at 0x358
+    GXTlutRegion tlutRegion[GX_MAX_TLUT_ALL];       // at 0x3D8
+    GXTexRegionCallback texRegionCallback;   // at 0x518
+    GXTlutRegionCallback tlutRegionCallback; // at 0x51C
     GXAttrType normalType;          // at 0x520
     GXBool normal;                  // at 0x524
     GXBool binormal;                // at 0x525
@@ -70,7 +90,12 @@ typedef struct _GXData {
     }; // at 0x544
     f32 offsetZ; // at 0x55C
     f32 scaleZ;  // at 0x560
-    char UNK_0x564[0x5F8 - 0x564];
+    u32 tImage0[GX_MAX_TEXMAP]; // at 0x564
+    u32 tMode0[GX_MAX_TEXMAP];  // at 0x584
+    u32 texmapId[GX_MAX_TEXMAP * 2]; // at 0x5A4
+    u32 texCoordScale; // at 0x5E4
+    u32 tevTcEnab;            // at 0x5E8
+    char UNK_0x5EC[0x5F8 - 0x5EC];
     GXBool dlistActive; // at 0x5F8
     GXBool dlistSave;   // at 0x5F9
     u8 BYTE_0x5FA;
@@ -79,9 +104,17 @@ typedef struct _GXData {
 } GXData;
 
 extern GXData* const __GXData;
+//! Command processor register block
+extern u16* __cpReg;
+//! Pixel engine register block
+extern u16* __peReg;
 
 // I hate typing this name out
 #define gxdt __GXData
+
+GXTexRegion* __GXDefaultTexRegionCallback(const GXTexObj* pObj,
+                                          GXTexMapID id);
+GXTlutRegion* __GXDefaultTlutRegionCallback(u32 id);
 
 GXFifoObj* GXInit(void*, u32);
 

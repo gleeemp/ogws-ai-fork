@@ -217,6 +217,8 @@ private:
     enum { FLAG_INITIALIZE_DISPLAY_LIST = 1 << 0 };
 
 private:
+    friend class ShadowTexture;
+
     static void InitClearTexObj();
     static void CreateDisplayList(Heap* pHeap);
 

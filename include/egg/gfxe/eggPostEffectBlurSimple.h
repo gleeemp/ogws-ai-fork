@@ -13,7 +13,12 @@ public:
     virtual void setMaterialInternal(); // at 0x18
 
 public:
-    char unk20[0x34 - 0x20];
+    f32 mBlurScale;    // at 0x20
+    GXColor mColor;    // at 0x24
+    u8 unk28;          // at 0x28
+    u32 unk2C;         // at 0x2C
+    u8 unk30;          // at 0x30
+    char unk31[0x34 - 0x31];
 };
 
 } // namespace EGG

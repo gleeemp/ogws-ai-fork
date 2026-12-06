@@ -23,6 +23,10 @@ public:
         math::VEC3 mVertex0; // at 0x0
         math::VEC3 mVertex1; // at 0xC
         f32 mTexCoord;       // at 0x18
+
+        Vertex();
+        Vertex(const math::VEC3& rVertex0, const math::VEC3& rVertex1,
+               f32 texCoord);
     };
 
     struct VertexTube {
@@ -52,6 +56,24 @@ public:
 
     virtual CalcAheadFunc
     GetCalcAheadFunc(ParticleManager* pManager); // at 0x18
+
+    int GetDrawOrder(const EmitterDrawSetting& rSetting) const;
+    int GetStripeTexmapType(const EmitterDrawSetting& rSetting) const;
+    math::VEC3 GetInitialPrevAxis(const EmitterDrawSetting& rSetting,
+                                  const AheadContextStripe& rContext);
+
+    static void CalcAhead_Particle_Stripe(math::VEC3* pAxisY,
+                                          AheadContextStripe* pContext,
+                                          Particle* pParticle);
+    static void CalcAhead_ParticleBoth_Stripe(math::VEC3* pAxisY,
+                                              AheadContextStripe* pContext,
+                                              Particle* pParticle);
+    static void CalcAhead_ParticleBoth_Ring(math::VEC3* pAxisY,
+                                            AheadContextStripe* pContext,
+                                            Particle* pParticle);
+    static void CalcAhead_ParticleBoth_Origin(math::VEC3* pAxisY,
+                                              AheadContextStripe* pContext,
+                                              Particle* pParticle);
 };
 
 } // namespace ef

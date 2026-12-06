@@ -4,17 +4,26 @@
 
 [Build Status]: https://github.com/doldecomp/ogws/actions/workflows/build.yml/badge.svg
 [actions]: https://github.com/doldecomp/ogws/actions/workflows/build.yml
-[Code Progress]: https://decomp.dev/doldecomp/ogws.svg?mode=shield&measure=code&label=Code
-[Data Progress]: https://decomp.dev/doldecomp/ogws.svg?mode=shield&measure=data&label=Data
-[progress]: https://decomp.dev/doldecomp/ogws
+[Code Progress]: docs/progress/code.svg
+[Data Progress]: docs/progress/data.svg
+[progress]: docs/fork-notes.md#progress
 [Discord Badge]: https://img.shields.io/discord/727908905392275526?color=%237289DA&logo=discord&logoColor=%23FFFFFF
 [discord]: https://discord.gg/hKx3FJJgrV
 
 <!-- markdownlint-disable MD033 -->
-[<img src="https://decomp.dev/doldecomp/ogws.svg?w=512&h=256" width="512" height="256" alt="A visual">][Progress]
+[<img src="docs/progress/units.svg" width="512" height="256" alt="Units by code size: green linked, blue partly matched, grey not started">][Progress]
 <!-- markdownlint-enable MD033 -->
 
 A work-in-progress decompilation of Wii Sports.
+
+> [!NOTE]
+> **This is an AI-assisted fork of [doldecomp/ogws](https://github.com/doldecomp/ogws), not the upstream project.**
+> Most of the code added here was written by AI coding agents and checked only by the build (every merge still
+> rebuilds a byte-identical `main.dol`). It is published as a reference for the upstream project, which decides
+> for itself what is usable under its [AI/LLM policy](#aillm-policy); nothing here has been or will be sent
+> upstream as a pull request. The Code and Data badges and the unit map above are this fork's own (matched %, linked % in brackets; green
+> units are linked, blue partly matched, grey not started); the build and Discord badges are upstream's. This fork's progress, method and findings:
+> [docs/fork-notes.md](docs/fork-notes.md).
 
 > [!IMPORTANT]
 > This repository does **not** contain any game assets or assembly whatsoever.

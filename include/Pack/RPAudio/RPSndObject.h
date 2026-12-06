@@ -109,6 +109,8 @@ class TRPSndAudioActorBaseWithHandles : public RPSndAudioActorBase,
 public:
     TRPSndAudioActorBaseWithHandles(UNKWORD arg0) : RPSndAudioActorBase(arg0) {}
 
+    virtual ~TRPSndAudioActorBaseWithHandles();
+
     virtual const nw4r::math::VEC3* get3DPosition(int /* idx */) { // at 0x10
         return NULL;
     }
@@ -165,6 +167,8 @@ public:
           TRPSndAudioActorBaseWithHandles<N, N>(0),
           BOOL_0x7C(false),
           mRemoteFlag(remoteFlag) {}
+
+    virtual ~TRPSndObject();
 
     virtual const nw4r::math::VEC3* get3DPosition(int idx);   // at 0x10
     virtual void set3DPosition(const nw4r::math::VEC3& rPos); // at 0x14

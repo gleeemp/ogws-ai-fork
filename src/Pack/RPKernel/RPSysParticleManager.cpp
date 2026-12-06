@@ -41,36 +41,32 @@ void RPSysParticleManager::Calc() {
 
     RP_NW4R_LIST_FOREACH (nw4r::ef::Particle, it,
                           GetParticleList()->mActiveList) {
+        u32 lifeStatus = it->GetLifeStatus();
+
         if (it->mTick != 1) {
             continue;
         }
 
-        if (it->GetLifeStatus() ==
-                nw4r::ef::ReferencedObject::NW4R_EF_LS_WAIT ||
-            it->GetLifeStatus() ==
-                nw4r::ef::ReferencedObject::NW4R_EF_LS_CLOSING) {
+        if (lifeStatus - nw4r::ef::ReferencedObject::NW4R_EF_LS_ACTIVE <= 1) {
+            if (mModifyFlags & EFlag_ModifyLife) {
+                it->mLife = mModifyLife;
+            }
 
-            continue;
+            nw4r::ef::ParticleParameter* pParameter = it->GetParticleParameter();
+            if (pParameter == NULL) {
+                continue;
+            }
+
+            if (mModifyFlags & EFlag_ModifySize) {
+                pParameter->mSize = mModifySize;
+            }
+
+            if (mModifyFlags & EFlag_ModifyRotate) {
+                pParameter->mRotate = mModifyRotate;
+            }
+
+            pPrev = it;
         }
-
-        if (mModifyFlags & EFlag_ModifyLife) {
-            it->mLife = mModifyLife;
-        }
-
-        nw4r::ef::ParticleParameter* pParameter = it->GetParticleParameter();
-        if (pParameter == NULL) {
-            continue;
-        }
-
-        if (mModifyFlags & EFlag_ModifySize) {
-            pParameter->mSize = mModifySize;
-        }
-
-        if (mModifyFlags & EFlag_ModifyRotate) {
-            pParameter->mRotate = mModifyRotate;
-        }
-
-        pPrev = it;
     }
 }
 

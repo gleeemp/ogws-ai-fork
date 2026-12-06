@@ -1,0 +1,155 @@
+#include <Pack/types_pack.h>
+
+#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+
+extern "C" {
+// Extern Functions
+void fn_80292678(void* pArg1, void* pArg2);
+void fn_8029BD90(void* pThis, void* pParam);
+void fn_8029C0A0(void* pObj);
+void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
+
+// Extern Data
+void* lbl_804BF868;
+u32 lbl_803C8938[];
+}
+
+/**
+ * @brief Camera the matrices are taken from
+ */
+struct Unk802C73Ctx {
+    // total size: 0x60
+    u8 pad_0x00[0x30];
+    f32 field_0x30;  // at 0x30
+    f32 field_0x34;  // at 0x34
+    f32 field_0x38;  // at 0x38
+    f32 field_0x3C;  // at 0x3C
+    f32 field_0x40;  // at 0x40
+    f32 field_0x44;  // at 0x44
+    f32 field_0x48;  // at 0x48
+    f32 field_0x4C;  // at 0x4C
+    f32 field_0x50;  // at 0x50
+    f32 field_0x54;  // at 0x54
+    f32 field_0x58;  // at 0x58
+    f32 field_0x5C;  // at 0x5C
+    u8 pad_0x60[0xAC];
+    s32 field_0x10C;  // at 0x10C
+};
+
+/**
+ * @brief Object operated on by this unit
+ */
+struct Unk802C7384 {
+    // total size: 0x48
+    u32 field_0x00;  // at 0x0
+    u32 field_0x04;  // at 0x4
+    f32 field_0x08;  // at 0x8
+    f32 field_0x0C;  // at 0xC
+    f32 field_0x10;  // at 0x10
+    f32 field_0x14;  // at 0x14
+    f32 field_0x18;  // at 0x18
+    f32 field_0x1C;  // at 0x1C
+    f32 field_0x20;  // at 0x20
+    f32 field_0x24;  // at 0x24
+    f32 field_0x28;  // at 0x28
+    f32 field_0x2C;  // at 0x2C
+    f32 field_0x30;  // at 0x30
+    f32 field_0x34;  // at 0x34
+    u8 pad_0x38[0xC];          // at 0x38
+    Unk802C73Ctx* pCtx;        // at 0x44
+    u8 pad_0x48[0x4];          // at 0x48
+    void* pField_0x4C;         // at 0x4C
+};
+
+/**
+ * @brief Object with a virtual table
+ */
+struct Unk802C738C {
+    // The first two entries of the table are the destructor
+    virtual void VF_0x08();  // vtable index 2 (offset 0x8)
+    virtual void VF_0x0C();  // vtable index 3 (offset 0xC)
+    virtual void VF_0x10();  // vtable index 4 (offset 0x10)
+    virtual void VF_0x14();  // vtable index 5 (offset 0x14)
+};
+
+/**
+ * @brief Passes the parameter of the second object to the first
+ *
+ * @param pObj Object
+ * @param pArg Object holding the parameter
+ */
+extern "C" void fn_802C7384(Unk802C7384* pObj, Unk802C7384* pArg) {
+    fn_8029BD90(pObj, pArg->pField_0x4C);
+}
+
+/**
+ * @brief Calls the fifth virtual function of the specified object
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802C738C(Unk802C738C* pObj) {
+    pObj->VF_0x14();
+}
+
+/**
+ * @brief Copies the transposed world matrix of the camera
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802C739C(Unk802C7384* pObj) {
+    Unk802C73Ctx* pCtx = pObj->pCtx;
+
+    pObj->field_0x08 = pCtx->field_0x30;
+    pObj->field_0x0C = pCtx->field_0x40;
+    pObj->field_0x10 = pCtx->field_0x50;
+    pObj->field_0x14 = pCtx->field_0x34;
+    pObj->field_0x18 = pCtx->field_0x44;
+    pObj->field_0x1C = pCtx->field_0x54;
+    pObj->field_0x20 = pCtx->field_0x38;
+    pObj->field_0x24 = pCtx->field_0x48;
+    pObj->field_0x28 = pCtx->field_0x58;
+    pObj->field_0x2C = pCtx->field_0x3C;
+    pObj->field_0x30 = pCtx->field_0x4C;
+    pObj->field_0x34 = pCtx->field_0x5C;
+
+    fn_80292678(lbl_804BF868, pObj);
+}
+
+/**
+ * @brief Constructor
+ *
+ * @param pObj Object
+ * @return Object
+ */
+extern "C" Unk802C7384* fn_802C75B4(Unk802C7384* pObj) {
+    fn_8029C0A0(pObj);
+
+    pObj->field_0x04 = 3;
+    pObj->field_0x00 = (u32)lbl_803C8938;
+    pObj->pCtx->field_0x10C = 3;
+    return pObj;
+}
+
+/**
+ * @brief Destroys and optionally frees the specified object
+ *
+ * @param pObj Object to destroy
+ * @param freeFlag Whether the object should be freed
+ * @return Destroyed object
+ */
+extern "C" void* fn_802C7600(void* pObj, int freeFlag) {
+    if (pObj != NULL) {
+        // The destructive destructor double checks the pointer it receives
+        if (pObj != NULL) {
+            if (pObj != NULL) {
+                __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pObj, 0);
+            }
+        }
+
+        if (freeFlag > 0) {
+            ::operator delete(pObj);
+        }
+    }
+
+    return pObj;
+}

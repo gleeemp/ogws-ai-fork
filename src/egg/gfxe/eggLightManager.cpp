@@ -1,0 +1,100 @@
+#include <egg/gfxe.h>
+
+namespace EGG {
+
+u8 LightManager::GetVersion() const {
+    return 2;
+}
+
+static const struct {
+    char pad[0x158];
+    char type[5];
+} sLightManagerType = {{0}, "LGHT"};
+
+const char* LightManager::GetBinaryType() const {
+    return sLightManagerType.type;
+}
+
+u32 LightManager::GetBinarySize() const {
+    return (m_numLightSet - 1) * 0x50 + m_numAmbientSet * 8 + 0x78;
+}
+
+u32 LightObject::GetBinarySize() const {
+    return 0x50;
+}
+
+LightManager::~LightManager() {}
+
+void LightManager::Reset() {
+    for (u16 i = 0; i < GetNum(); i++) {
+        LightObject* pLight = GetLightSet(i);
+        pLight->Reset();
+        if (i != 0) {
+            pLight->mFlags &= ~LightObject::cFlag_0;
+        }
+    }
+
+    for (u16 i = 0; i < m_numLightObj; i++) {
+        GXColor color = {100, 100, 100, 255};
+        m_pAmbientSet[i].color = color;
+        m_pAmbientSet[i].unk4 = 0;
+    }
+
+    m_ambientColor = DrawGX::BLACK;
+    m_currentView = 0;
+    m_flags = 0;
+}
+
+void LightManager::DoneDraw() {
+    if (m_flags & 8) {
+        if (m_flags & 4) {
+            m_flags &= ~0x10;
+        }
+    }
+    m_flags &= ~0xC;
+}
+
+void LightManager::Calc(nw4r::g3d::ScnRoot* pScnRoot) {
+    if (!(m_flags & 4)) {
+        for (int i = 0; i < GetNum(); i++) {
+            GetLightSet(i)->Calc();
+        }
+
+        m_flags |= 4;
+        m_pLightTextureManager->frameReset();
+    }
+
+    if (pScnRoot != NULL) {
+        CopyToG3D_World(pScnRoot);
+    }
+}
+
+void LightManager::CopyToG3D_World(nw4r::g3d::ScnRoot*) const {}
+
+static const GXLightID sLightId[8] = {
+    GX_LIGHT0, GX_LIGHT1, GX_LIGHT2, GX_LIGHT3,
+    GX_LIGHT4, GX_LIGHT5, GX_LIGHT6, GX_LIGHT7,
+};
+
+void LightManager::LoadObjIndxGX() const {
+    GXSetArray(GX_LIGHT_ARRAY, (u8*)m_pGXLightObjSet + m_currentView * 0x200, 0x40);
+    for (int i = 0; i < 8; i++) {
+        GXLoadLightObjIndx(i, sLightId[i]);
+    }
+}
+
+void LightManager::LoadLightSetGD(int id, u32* pDiffColorMask,
+                                  u32* pDiffAlphaMask, u32* pSpecColorMask,
+                                  u32* pSpecAlphaMask, GXColor* pColor) const {
+    nw4r::g3d::AmbLightObj amb;
+    nw4r::g3d::G3DState::LoadLightSet(id, pDiffColorMask, pDiffAlphaMask,
+                                     pSpecColorMask, pSpecAlphaMask, &amb);
+    if (pColor != NULL) {
+        pColor->r = amb.r;
+        pColor->g = amb.g;
+        pColor->b = amb.b;
+        pColor->a = amb.a;
+    }
+}
+
+} // namespace EGG

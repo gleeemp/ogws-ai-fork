@@ -109,7 +109,7 @@ typedef void (*tBTU_EVENT_CALLBACK)(BT_HDR *p_hdr);
 #define BTU_TTYPE_HSP2_SDP_RTRY_TO  56
 
 /* BTU internal */
-/* unused                           60 */
+#define BTU_TTYPE_BTU_CMD_CMPL      60
 
 #define BTU_TTYPE_AVDT_CCB_RET      61
 #define BTU_TTYPE_AVDT_CCB_RSP      62
@@ -136,8 +136,7 @@ typedef void (*tBTU_EVENT_CALLBACK)(BT_HDR *p_hdr);
 #define BTU_TTYPE_L2CAP_FCR_ACK     78
 #define BTU_TTYPE_L2CAP_INFO        79
 
-/* BTU internal for BR/EDR and AMP HCI command timeout (reserve up to 3 AMP controller) */
-#define BTU_TTYPE_BTU_CMD_CMPL                      80
+/* BTU internal for AMP HCI command timeout (reserve up to 3 AMP controller) */
 #define BTU_TTYPE_BTU_AMP1_CMD_CMPL                 81
 #define BTU_TTYPE_BTU_AMP2_CMD_CMPL                 82
 #define BTU_TTYPE_BTU_AMP3_CMD_CMPL                 83
@@ -222,25 +221,20 @@ typedef struct
     tBTU_TIMER_REG   timer_reg[BTU_MAX_REG_TIMER];
     tBTU_EVENT_REG   event_reg[BTU_MAX_REG_EVENT];
 
-    TIMER_LIST_Q  quick_timer_queue;        /* Timer queue for transport level (100/10 msec)*/
     TIMER_LIST_Q  timer_queue;              /* Timer queue for normal BTU task (1 second)   */
 
     TIMER_LIST_ENT   cmd_cmpl_timer;        /* Command complete timer */
+
+    BUFFER_Q  cmd_xmit_q;                   /* Commands waiting to be sent */
+    BUFFER_Q  cmd_cmpl_q;                   /* Commands waiting for a command complete event */
 
     UINT16    hcit_acl_data_size;           /* Max ACL data size across HCI transport    */
     UINT16    hcit_acl_pkt_size;            /* Max ACL packet size across HCI transport  */
                                             /* (this is data size plus 4 bytes overhead) */
 
-#if BLE_INCLUDED == TRUE
-    UINT16    hcit_ble_acl_data_size;           /* Max BLE ACL data size across HCI transport    */
-    UINT16    hcit_ble_acl_pkt_size;            /* Max BLE ACL packet size across HCI transport  */
-                                            /* (this is data size plus 4 bytes overhead) */
-#endif
+    UINT16    controller_cmd_window;        /* HC's command credits */
 
     BOOLEAN     reset_complete;             /* TRUE after first ack from device received */
-    UINT8       trace_level;                /* Trace level for HCI layer */
-
-    tHCI_CMD_CB hci_cmd_cb[BTU_MAX_LOCAL_CTRLS]; /* including BR/EDR */
 } tBTU_CB;
 
 #ifdef __cplusplus
@@ -290,10 +284,10 @@ BTU_API extern void btu_check_bt_sleep (void);
 /* Functions provided by btu_hcif.c
 ************************************
 */
-BTU_API extern void  btu_hcif_process_event (UINT8 controller_id, BT_HDR *p_buf);
-BTU_API extern void  btu_hcif_send_cmd (UINT8 controller_id, BT_HDR *p_msg);
+BTU_API extern void  btu_hcif_process_event (BT_HDR *p_buf);
+BTU_API extern void  btu_hcif_send_cmd (BT_HDR *p_msg);
 BTU_API extern void  btu_hcif_send_host_rdy_for_data(void);
-BTU_API extern void  btu_hcif_cmd_timeout (UINT8 controller_id);
+BTU_API extern void  btu_hcif_cmd_timeout (void);
 
 /* Functions provided by btu_core.c
 ************************************

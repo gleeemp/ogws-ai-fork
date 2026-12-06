@@ -115,6 +115,13 @@ public:
      */
     bool isLowBattery() const;
 
+    /**
+     * @brief Tests whether the controller information read failed
+     */
+    bool isInfoFailed() const {
+        return mFlags & EFlag_GetInfoFail;
+    }
+
 private:
     /**
      * @brief Information flags
@@ -481,6 +488,13 @@ public:
      * @return Success
      */
     bool requestCoreInfoAsync();
+
+    /**
+     * @brief Accesses this controller's information
+     */
+    RPSysCoreInfo& getCoreInfo() {
+        return mCoreInfo;
+    }
 
     /**
      * @brief Accesses the active (main player) controller

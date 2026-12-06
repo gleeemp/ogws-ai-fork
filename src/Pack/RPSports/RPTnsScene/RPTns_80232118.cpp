@@ -1,0 +1,708 @@
+#include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+#include <Pack/types_pack.h>
+
+// Functions of other units, as this unit calls them
+extern "C" void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
+extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub,
+                                          int freeFlag);
+extern "C" void __dl__FPv(void* pBlock);
+extern "C" void* __nw__FUl(u32 size);
+
+extern "C" void* fn_801ADE90(void* pObj, u32 arg);
+extern "C" u8* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pObj,
+                                                          u8 index);
+extern "C" u8* getFile__20RPUtlGameResourceMgrFPCcUl(void* pObj,
+                                                     const char* pName,
+                                                     u32 arg);
+extern "C" void fn_801DABE8(void* pObj, u32 arg);
+extern "C" u32 fn_801ADE7C(void* pObj);
+extern "C" u32 CreateData__20RPGrpModelResManagerFQ220RPGrpModelResManager4TypePvUl(
+    void* pObj, s32 type, void* pData, u32 size);
+extern "C" void LoadScnLight__17RPGrpLightManagerFUsPCcfUl(
+    void* pObj, u16 handle, const char* pName, f32 value, u32 arg);
+extern "C" void* fn_801ADE80(void* pObj, u32 arg);
+extern "C" void LoadScnFog__15RPGrpFogManagerFUsPCcf(
+    void* pObj, u16 handle, const char* pName, f32 value);
+extern "C" void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 arg);
+extern "C" void fn_801DAABC(u32 arg0, u32 arg1);
+class TnsTypeObj;
+extern "C" void fn_802328F4(TnsTypeObj* pObj, u8* pName);
+extern "C" void system_halt(const char* pFile, u32 line, const char* pMsg,
+                            ...);
+extern "C" s32 fn_802341BC(void* pObj, s32 code);
+extern "C" s32 fn_80234204(void* pObj, s32 code, s32 arg);
+extern "C" void fn_801F8750(void* pObj);
+extern "C" void fn_80246F80(void* pObj);
+extern "C" void fn_801EE838(void* pObj);
+extern "C" void fn_802474E4(void* pObj);
+extern "C" void fn_801E746C(void* pObj, u16 value);
+extern "C" void fn_801E7440(void* pObj);
+extern "C" void fn_80246EEC(void* pObj, void* pArg);
+extern "C" void fn_80247450(void* pObj, void* pArg);
+extern "C" void fn_80234128(void* pObj, s32 code);
+extern "C" void fn_80206AE8(void* pObj);
+extern "C" void fn_80206A10(void* pObj, s32 arg, void* pArg);
+extern "C" void fn_80206A30(void* pObj, s32 arg);
+extern "C" void fn_801F9150(void* pObj, void* pArg1, void* pArg2);
+extern "C" s32 fn_80234160(void* pObj, s32 code);
+extern "C" void fn_801F8890(void* pObj, s32 arg);
+extern "C" s32 fn_801F8748(void* pObj);
+extern "C" void fn_80234130(void* pObj, s32 code, s32 arg);
+extern "C" void fn_802474F4(void* pObj);
+extern "C" void fn_80246F90(void* pObj);
+extern "C" void fn_80216DB8(void* pObj);
+extern "C" void fn_802209F4(void* pObj, s32 arg);
+
+// Data of other units, as this unit reads it
+extern "C" u32 lbl_803C4668[];
+extern "C" u32 lbl_803C46C0[];
+extern "C" u8 lbl_8038B6E8[];
+extern "C" void* lbl_804BF770;
+extern "C" void* spCurrent__17RPGrpModelManager;
+extern "C" void* spInstance__20RPUtlGameResourceMgr;
+extern "C" void* spInstance__13RPSndAudioMgr;
+extern "C" void* spInstance__19RPSysKokeshiManager;
+extern "C" void* spCurrent__20RPGrpModelResManager;
+extern "C" const f32 lbl_804C2ACC;
+extern "C" void* lbl_804BF730;
+extern "C" void* lbl_804BF768;
+extern "C" void* lbl_804BF708;
+extern "C" void* lbl_804BF740;
+
+// Forward declarations
+extern "C" void fn_80232A20(void* pObj);
+
+/**
+ * @brief Object with a virtual function table, as seen by this unit
+ */
+class TnsVObj {
+public:
+    virtual void v0();  // at 0x08
+    virtual void v1();  // at 0x0C
+    virtual void v2();  // at 0x10
+    virtual void v3();  // at 0x14
+    virtual void v4();  // at 0x18
+    virtual void v5();  // at 0x1C
+    virtual void v6();  // at 0x20
+    virtual void v7();  // at 0x24
+    virtual void v8();  // at 0x28
+    virtual void v9();  // at 0x2C
+    virtual void v10(); // at 0x30
+    virtual void v11(void*, void*);                   // at 0x34
+    virtual void v12(float, void*, void*, void*, void*); // at 0x38
+    virtual void v13();                              // at 0x3C
+    virtual void v14();                              // at 0x40
+};
+
+/**
+ * @brief Sound object as seen by this unit
+ */
+class TnsSoundObj {
+public:
+    virtual void s0();        // at 0x08
+    virtual void s1();        // at 0x0C
+    virtual void s2();        // at 0x10
+    virtual void s3();        // at 0x14
+    virtual void s4(s32 arg); // at 0x18
+};
+
+/**
+ * @brief Game manager as seen by this unit
+ */
+struct TnsGameMgr {
+    u8 pad00[0x8];
+    u8* mpField08;  // at 0x08
+    u8 pad0C[0x4];
+    u32 field10;    // at 0x10
+    u8* mpField14;  // at 0x14
+    u8* mpField18;  // at 0x18
+    u8 pad1C[0x4];
+    u8* mpField20;  // at 0x20
+    u8* mpField24;  // at 0x24
+    u8 pad28[0x8];
+    u8* mpField30;  // at 0x30
+};
+
+/**
+ * @brief Object with a type name, as seen by this unit
+ */
+class TnsTypeObj {
+public:
+    virtual void v0(u8* pName); // at 0x08
+    virtual void v1();          // at 0x0C
+    virtual char* getName();    // at 0x10
+};
+
+/**
+ * @brief Node of the lists owned by this unit
+ */
+struct TListNode {
+    u32* mpValue;      // at 0x0
+    TListNode* mpNext; // at 0x4
+    TListNode* mpPrev; // at 0x8
+};
+
+/**
+ * @brief List of nodes, as seen by this unit
+ */
+struct TListNodeList {
+    TListNode* mpNodeArray; // at 0x0
+    TListNode* mpLastNode;  // at 0x4
+    TListNode mHead;        // at 0x8
+    u32* mpValue;           // at 0x14
+    TListNode* mpFreeNode;  // at 0x18
+    u32 field_0x1C;         // at 0x1C
+    TListNode* field_0x20;  // at 0x20
+    TListNode* field_0x24;  // at 0x24
+
+    /**
+     * @brief Removes a node from the active list and releases it
+     */
+    bool remove(TListNode* pNode) {
+        for (TListNode* pIt = mHead.mpNext; pIt != NULL;
+             pIt = pIt->mpNext) {
+            if (*(u32*)pIt->mpValue != (u32)pNode) {
+                continue;
+            }
+
+            if (pIt->mpNext != NULL) {
+                pIt->mpNext->mpPrev = pIt->mpPrev;
+            }
+            if (pIt->mpPrev != NULL) {
+                pIt->mpPrev->mpNext = pIt->mpNext;
+            }
+            if (pIt == field_0x24) {
+                field_0x24 = field_0x24->mpNext;
+            }
+            pIt->mpNext = mpFreeNode;
+            mpFreeNode = pIt;
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * @brief Inserts a node at the front of the active list
+     */
+    bool insert(TListNode* pNode) {
+        TListNode* pFree = mpFreeNode;
+        if (pFree != NULL) {
+            mpFreeNode = pFree->mpNext;
+        }
+        if (pFree == NULL) {
+            return false;
+        }
+
+        *pFree->mpValue = (u32)pNode;
+        pFree->mpNext = mHead.mpNext;
+        pFree->mpPrev = &mHead;
+        if (mHead.mpNext != NULL) {
+            mHead.mpNext->mpPrev = pFree;
+        }
+        mHead.mpNext = pFree;
+        return true;
+    }
+
+    /**
+     * @brief Returns the value of the next node and advances the iterator
+     */
+    void* nextValue() {
+        TListNode* pNode = field_0x24;
+        if (pNode == NULL) {
+            return NULL;
+        }
+
+        field_0x20 = pNode;
+        field_0x24 = pNode->mpNext;
+        return (void*)*pNode->mpValue;
+    }
+};
+
+/**
+ * @brief Scene object whose slots hold the entries of the unit's list
+ */
+struct TnsSlot {
+    void* mpModelData; // at 0x0
+    void* mpPathData;  // at 0x4
+};
+
+struct TnsSceneObj {
+    u8 pad_00[0x4];          // at 0x0
+    TListNode* mpEntries[8]; // at 0x4
+    TnsSlot mSlots[5];       // at 0x24
+    TListNodeList* mpList;   // at 0x4C
+};
+
+
+
+/**
+ * @brief Checks the type name of the object and passes the name on
+ */
+extern "C" void fn_802328F4(TnsTypeObj* pObj, u8* pName) {
+    if (pName == NULL) {
+        system_halt((const char*)(lbl_8038B6E8 + 0x115), 0x56,
+                    (const char*)(lbl_8038B6E8 + 0x122));
+    }
+
+    if (pObj->getName()[0] != pName[0] ||
+        pObj->getName()[1] != pName[1] ||
+        pObj->getName()[2] != pName[2] ||
+        pObj->getName()[3] != pName[3]) {
+        system_halt((const char*)(lbl_8038B6E8 + 0x115), 0x5D,
+                    (const char*)(lbl_8038B6E8 + 0x126));
+    }
+
+    pObj->v0(pName);
+}
+
+/**
+ * @brief Updates the scene's models and sound for one frame
+ */
+
+
+/**
+ * @brief Updates one entry of the scene's model list
+ */
+
+
+/**
+ * @brief Updates the scene's objects for one frame
+ */
+
+
+/**
+ * @brief Updates the scene's objects for one frame
+ */
+
+
+/**
+ * @brief Initializes the scene's models, lights and fog
+ */
+
+
+/**
+ * @brief Loads one model file and hands it to the draw-path object
+ */
+
+
+/**
+ * @brief Updates the model of one draw path
+ */
+
+
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_80232A30() {}
+
+/**
+ * @brief Constructs the debug stub
+ */
+extern "C" void* fn_80232A34(void* pObj) {
+    __ct__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj);
+    *(u32*)((u8*)pObj + 0x4) = 0;
+    *(u32*)pObj = (u32)lbl_803C4668;
+    return pObj;
+}
+
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_80232A78() {}
+
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_80232A7C() {}
+
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_80232A80() {}
+
+/**
+ * @brief Walks the unit's list and dispatches one virtual function per node
+ */
+#define TNS_LIST_DISPATCH(name, vfunc)                                        \
+    extern "C" void name(u8* pObj) {                                           \
+        TListNodeList* pList = *(TListNodeList**)(pObj + 0x4C);               \
+        void* pValue;                                                         \
+        pList->field_0x20 = NULL;                                              \
+        pList->field_0x24 = pList->mHead.mpNext;                               \
+        while (pValue = (*(TListNodeList**)(pObj + 0x4C))->nextValue()) {     \
+            ((TnsVObj*)pValue)->vfunc();                                      \
+        }                                                                     \
+    }
+
+TNS_LIST_DISPATCH(fn_80232BDC, v8)
+TNS_LIST_DISPATCH(fn_80232C60, v10)
+TNS_LIST_DISPATCH(fn_80232CE4, v9)
+TNS_LIST_DISPATCH(fn_80232D68, v7)
+TNS_LIST_DISPATCH(fn_80232DEC, v6)
+TNS_LIST_DISPATCH(fn_80232E70, v5)
+TNS_LIST_DISPATCH(fn_80232EF4, v4)
+TNS_LIST_DISPATCH(fn_80232F78, v3)
+
+/**
+ * @brief Returns the value of one node of the unit's list
+ */
+extern "C" void* fn_80232FFC(u8* pObj, s32 index) {
+    void* pNode = *(void**)(pObj + index * 4 + 0x4);
+    if (pNode != NULL) {
+        return *(void**)((u8*)pNode + 0x4);
+    }
+    return NULL;
+}
+
+/**
+ * @brief Removes one entry from the unit's list and releases it
+ */
+extern "C" void fn_80233020(TnsSceneObj* pObj, s32 index) {
+    if (pObj->mpList->remove(pObj->mpEntries[index])) {
+        TListNode* pNode = pObj->mpEntries[index];
+        pNode->mpNext = NULL;
+        ((TnsVObj*)pNode)->v14();
+    }
+}
+
+/**
+ * @brief Removes one entry from the unit's list and releases it
+ */
+extern "C" void fn_802330D0(u8* pObj, s32 index) {
+    TListNode* pNode = *(TListNode**)(pObj + index * 4 + 0x4);
+    if (pNode->mpNext != NULL) {
+        return;
+    }
+
+    TListNodeList* pList = *(TListNodeList**)(pObj + 0x4C);
+    if (!pList->insert(pNode)) {
+        return;
+    }
+
+    pNode = *(TListNode**)(pObj + index * 4 + 0x4);
+    pNode->mpNext = (TListNode*)1;
+    ((TnsVObj*)pNode)->v13();
+}
+
+/**
+ * @brief Resets the 9 sub-objects of the unit
+ */
+extern "C" void fn_802331B4(u8* pObj) {
+    u8* pEntry = pObj + 0x20;
+    s32 i = 8;
+    do {
+        void* pSub = *(void**)(pEntry + 0x4);
+        if (pSub != NULL) {
+            *(u32*)((u8*)pSub + 0x4) = 0;
+            ((void (*)(void*))fn_80232A20)(*(void**)(pEntry + 0x4));
+        }
+        pEntry -= 4;
+    } while (--i >= 0);
+}
+
+/**
+ * @brief Calls a virtual function of each of the 9 sub-objects
+ */
+extern "C" void fn_80233218(u8* pObj) {
+    u8* pEntry = pObj + 0x20;
+    s32 i = 8;
+    do {
+        TnsVObj* pSub = *(TnsVObj**)(pEntry + 0x4);
+        if (pSub != NULL) {
+            pSub->v2();
+        }
+        pEntry -= 4;
+    } while (--i >= 0);
+}
+
+/**
+ * @brief Constructs one node of a node array
+ */
+extern "C" TListNode* fn_80233604(TListNode* pNode) {
+    pNode->mpValue = new u32;
+    pNode->mpNext = NULL;
+    pNode->mpPrev = NULL;
+    return pNode;
+}
+
+/**
+ * @brief Deleting destructor
+ */
+extern "C" void* fn_80233648(void* pObj, s32 flag) {
+    if (pObj != NULL) {
+        __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
+        if (flag > 0) {
+            __dl__FPv(pObj);
+        }
+    }
+    return pObj;
+}
+
+/**
+ * @brief Constructs the debug stub
+ */
+extern "C" void* fn_802336A0(void* pObj) {
+    __ct__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj);
+    *(u32*)pObj = (u32)lbl_803C46C0;
+    return pObj;
+}
+
+/**
+ * @brief Deleting destructor
+ */
+extern "C" void* fn_802336DC(void* pObj, s32 flag) {
+    if (pObj != NULL) {
+        __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
+        if (flag > 0) {
+            __dl__FPv(pObj);
+        }
+    }
+    return pObj;
+}
+
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_80233734() {}
+
+/**
+ * @brief Updates the scene from the game manager's state
+ */
+extern "C" void fn_80233738() {
+    u8* pObj = ((TnsGameMgr*)lbl_804BF768)->mpField18;
+    u8* pEntry = *(u8**)(((TnsGameMgr*)lbl_804BF768)->mpField24 + 0x180);
+    TnsGameMgr* pMgr = (TnsGameMgr*)lbl_804BF768;
+    void* pModel = pMgr->mpField24;
+
+    if (fn_802341BC(pModel, 0x122) != 0) {
+        u8* pSub = *(u8**)(pObj + 0x8);
+        *(u32*)(pSub + 0xC0) &= ~1u;
+    }
+
+    if (fn_80234204(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x125, 0x3C) == 0) {
+        if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x12F) != 0) {
+            fn_801F8750(*(void**)((u8*)lbl_804BF730 + 0x70));
+
+            TnsSoundObj* pSound = *(TnsSoundObj**)((u8*)spInstance__13RPSndAudioMgr +
+                                                   0x924);
+            if (pSound != NULL) {
+                if (pSound != NULL) {
+                    pSound->s4(5);
+                }
+            }
+        }
+
+        if (fn_80234204(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x132, 0xB4) == 0) {
+            if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x139) != 0) {
+                fn_802474E4(*(void**)(pMgr->mpField30 + 0x20));
+            }
+
+            f32 value = *(f32*)(pEntry + 0x50) * 1000.0f;
+            void* pSound2 = lbl_804BF708;
+            s32 rounded;
+            if (value >= 0.0f) {
+                rounded = (s32)(value + 0.5f);
+            } else {
+                rounded = (s32)(value - 0.5f);
+            }
+            fn_801E746C(pSound2, (u16)rounded);
+            fn_801E7440(pSound2);
+        }
+    }
+}
+
+/**
+ * @brief Updates the scene's sound and effects
+ */
+extern "C" void fn_802338A4() {
+    u8* pObj;
+    TnsGameMgr* pMgr;
+    pObj = ((TnsGameMgr*)lbl_804BF768)->mpField18;
+    pMgr = (TnsGameMgr*)lbl_804BF768;
+
+    if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0xF2) != 0) {
+        u8* pSub = *(u8**)(pObj + 0x8);
+        *(u32*)(pSub + 0xC0) &= ~1u;
+
+        TnsSoundObj* pSound =
+            *(TnsSoundObj**)((u8*)spInstance__13RPSndAudioMgr + 0x924);
+        if (pSound != NULL) {
+            if (pSound != NULL) {
+                pSound->s4(5);
+            }
+        }
+    }
+
+    if (fn_80234204(((TnsGameMgr*)lbl_804BF768)->mpField24, 0xF5, 0x3C) == 0) {
+        if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0xFC) != 0) {
+            fn_801F8750(*(void**)((u8*)lbl_804BF730 + 0x70));
+        }
+
+        if (fn_80234204(((TnsGameMgr*)lbl_804BF768)->mpField24, 0xFF, 0xB4) == 0) {
+            if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x10C) != 0) {
+                fn_80246F80(*(void**)(pMgr->mpField30 + 0x1C));
+                fn_801EE838(lbl_804BF730);
+                pMgr->field10 = 1;
+            }
+        }
+    }
+}
+
+/**
+ * @brief Updates the scene's objects and their parameters
+ */
+extern "C" void fn_802339B4() {
+    void* pObj = *(void**)(((TnsGameMgr*)lbl_804BF768)->mpField30 + 0x1C);
+    u8* pEntry = *(u8**)(((TnsGameMgr*)lbl_804BF768)->mpField24 + 0x180);
+    TnsGameMgr* pMgr = (TnsGameMgr*)lbl_804BF768;
+
+    if (pObj != NULL) {
+        fn_80246EEC(pObj, *(void**)(pEntry + 0x38));
+    }
+
+    pObj = *(void**)(pMgr->mpField30 + 0x20);
+    if (pObj != NULL) {
+        fn_80247450(pObj, *(void**)(pEntry + 0x44));
+    }
+
+    if (*(s32*)(pEntry + 0x4) == 3) {
+        if (*(s32*)((u8*)lbl_804BF770 + 0x1C) != 0) {
+            fn_80234128(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x12);
+        } else {
+            u8 local[0x30];
+            u8* pSub = *(u8**)(pMgr->mpField18 + 0x4);
+            void* pArg = *(void**)(pSub + 0x38);
+            void* pArg2 = *(void**)((u8*)pArg + 0x4);
+            fn_80206AE8(local);
+            fn_80206A10(local, 0, *(void**)(pEntry + 0x38));
+            fn_801F9150(lbl_804BF740, local, pArg2);
+            fn_80234128(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x11);
+            fn_80206A30(local, -1);
+        }
+    }
+}
+
+/**
+ * @brief Updates the scene's object state
+ */
+extern "C" void fn_80233AA0() {
+    u8* pEntry;
+    u8* pObj;
+    u8* pSysMgr;
+    TnsGameMgr* pMgr = (TnsGameMgr*)lbl_804BF768;
+    pSysMgr = (u8*)lbl_804BF770;
+    pObj = pMgr->mpField18;
+    pEntry = *(u8**)((u8*)pMgr->mpField24 + 0x180);
+
+    if (fn_802341BC(pMgr->mpField24, 0x8D) != 0) {
+        u8* pSub = *(u8**)(pMgr->mpField14 + 0x18);
+        u8* pData = *(u8**)(pSub + 0x50);
+        *(u32*)(pData + 0x74) &= ~1u;
+        fn_801F8890(*(void**)((u8*)lbl_804BF730 + 0x70), 0x46);
+    }
+
+    if (fn_80234160(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x90) != 0) {
+        s32 result = fn_801F8748(*(void**)((u8*)lbl_804BF730 + 0x70));
+        if (result != 0) {
+            return;
+        }
+        fn_80234130(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x90, result);
+    }
+
+    if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0xA5) != 0) {
+        if (*(s32*)(pSysMgr + 0x1C) != 0) {
+            fn_802474F4(*(void**)(pMgr->mpField30 + 0x20));
+            fn_80247450(*(void**)(pMgr->mpField30 + 0x20),
+                        *(void**)(pEntry + 0x44));
+        } else {
+            fn_80246F90(*(void**)(pMgr->mpField30 + 0x1C));
+        }
+    }
+
+    if (fn_802341BC(((TnsGameMgr*)lbl_804BF768)->mpField24, 0xB1) != 0) {
+        fn_80216DB8(pEntry);
+        fn_802209F4(pObj, 4);
+        fn_80234128(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x10);
+    }
+}
+
+/**
+ * @brief Deleting destructor
+ */
+extern "C" void* fn_8023289C(void* pObj, s32 flag) {
+    if (pObj != NULL) {
+        __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
+        if (flag > 0) {
+            __dl__FPv(pObj);
+        }
+    }
+    return pObj;
+}
+
+/**
+ * @brief Removes one entry from the unit's list and releases it
+ */
+
+
+/**
+ * @brief Adds one entry of the unit's list back to the active list
+ */
+
+
+/**
+ * @brief Initializes the free list of the unit's list
+ */
+extern "C" void fn_80233168(u8* pObj) {
+    TListNodeList* pList = *(TListNodeList**)(pObj + 0x4C);
+    pList->mHead.mpNext = NULL;
+    pList->mHead.mpPrev = NULL;
+    pList->field_0x1C = 0;
+    pList->mpFreeNode = pList->mpNodeArray;
+
+    TListNode* pNode = pList->mpNodeArray;
+    do {
+        pNode->mpNext = pNode + 1;
+        pNode++;
+    } while (pNode < pList->mpLastNode);
+
+    pNode->mpNext = NULL;
+    pList->field_0x20 = NULL;
+    pList->field_0x24 = NULL;
+}
+
+/**
+ * @brief Dispatches a call with arguments to every node of the unit's list
+ */
+extern "C" void fn_80232A84(u8* pObj, f32 value, void* p1, void* p2, void* p3,
+                           void* p4) {
+    TListNodeList* pList = *(TListNodeList**)(pObj + 0x4C);
+    void* pValue;
+
+    pList->field_0x20 = NULL;
+    pList->field_0x24 = pList->mHead.mpNext;
+    while (pValue = (*(TListNodeList**)(pObj + 0x4C))->nextValue()) {
+        ((TnsVObj*)pValue)->v12(value, p1, p2, p3, p4);
+    }
+}
+
+/**
+ * @brief Dispatches a call with two arguments to every node of the unit's list
+ */
+extern "C" void fn_80232B38(u8* pObj, void* p1, void* p2) {
+    TListNodeList* pList = *(TListNodeList**)(pObj + 0x4C);
+    void* pValue;
+
+    pList->field_0x20 = NULL;
+    pList->field_0x24 = pList->mHead.mpNext;
+    while (pValue = (*(TListNodeList**)(pObj + 0x4C))->nextValue()) {
+        ((TnsVObj*)pValue)->v11(p1, p2);
+    }
+}
+
+/**
+ * @brief Calls the fourth virtual function of the object
+ */
+extern "C" void fn_80232A20(void* pObj) {
+    ((TnsVObj*)pObj)->v1();
+}

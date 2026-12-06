@@ -12,6 +12,11 @@ namespace EGG {
 
 template <> const char* IBinary<LightTextureManager>::spExtension = "blmap";
 
+static const struct {
+    char pad[0xAB];
+    char type[5];
+} sLightTextureManagerType = {{0}, "LMAP"};
+
 LightTextureManager::LightTextureManager(const LightManager* pManager)
     : mFlags(cFlag_ClearWorkSpace | cFlag_4 | cFlag_5 | cFlag_6),
       mTexNum(0),
@@ -28,14 +33,22 @@ LightTextureManager::LightTextureManager(const LightManager* pManager)
         mppLightTextures[i] = NULL;
     }
 
-    mppLightObjs = new LightObj*[mLightObjNum];
+    mppLightObjs = new LightObject*[mLightObjNum];
     for (int i = 0; i < mLightObjNum; i++) {
         mppLightObjs[i] = NULL;
     }
 }
 
-u16 LightTextureManager::createTexture(const char* pName) {
-    EGG_ASSERT_LINE(78, mTexNum < getMax());
+
+
+
+void LightTextureManager::frameReset() {
+    correctLightObject();
+    mFlags &= ~0x2;
+    mDrawFlags = 0;
+}
+
+u16 LightTextureManager::createTexture(const char* pName) {    EGG_ASSERT_LINE(78, mTexNum < getMax());
 
     for (int i = 0; i < mTexNum; i++) {
         if (std::strcmp(pName, mppLightTextures[i]->getName()) == 0) {
@@ -103,24 +116,26 @@ int LightTextureManager::getTextureIndex(const char* pName) const {
     return -1;
 }
 
-// void LightTextureManager::correctLightObject() {
-//     int numLight = 0;
-//     for (int i = 0; i < mpLightManager->GetNum(); i++) {
-//         LightObj* p_obj = mpLightManager->GetLightObj(i);
-// #line 234
-//         EGG_ASSERT(p_obj);
+static const char* const sTexIndexMsg = "tex_index != -1";
 
-//         if (p_obj->getFlags() & 0x1 && p_obj->getFlags() & 0x20) {
-//             mppLightObjs[numLight] = p_obj;
-//             if (++numLight >= mLightObjNum)
-//                 break;
-//         }
-//     }
+void LightTextureManager::correctLightObject() {
+    int numLight = 0;
+    for (int i = 0; i < mpLightManager->GetNum(); i++) {
+        LightObject* p_obj = mpLightManager->GetLightObj(i);
+#line 234
+        EGG_ASSERT(p_obj);
 
-//     for (int i = numLight; i < mLightObjNum; i++) {
-//         mppLightObjs[i] = NULL;
-//     }
-// }
+        if (p_obj->getFlags() & 0x1 && p_obj->getFlags() & 0x20) {
+            mppLightObjs[numLight] = p_obj;
+            if (++numLight >= mLightObjNum)
+                break;
+        }
+    }
+
+    for (int i = numLight; i < mLightObjNum; i++) {
+        mppLightObjs[i] = NULL;
+    }
+}
 
 // void LightTextureManager::frameReset() {
 //     correctLightObject();
@@ -220,5 +235,17 @@ int LightTextureManager::getTextureIndex(const char* pName) const {
 //     }
 //     GXInvalidateTexAll();
 // }
+
+const char* LightTextureManager::GetBinaryType() const {
+    return sLightTextureManagerType.type;
+}
+
+u32 LightTextureManager::GetBinarySize() const {
+    return 0x20;
+}
+
+u8 LightTextureManager::GetVersion() const {
+    return 0;
+}
 
 } // namespace EGG

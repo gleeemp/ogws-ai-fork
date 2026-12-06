@@ -159,12 +159,40 @@ public:
     }
 
     /**
+     * @brief ID of the stream sound currently attached to the stream handle
+     *
+     * @return Sound ID, or -1 when no stream is attached
+     */
+    u32 getStreamSoundId() {
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        return pSound != NULL ? pSound->GetId() : -1;
+    }
+    /**
      * @brief Attempts to start the specified stream ("STRM_") sound
      *
      * @param id Sound ID
      * @return Success
      */
     bool startStream(u32 id) {
+        if (mHandleStream.detail_GetAttachedSound() != NULL &&
+            getStreamSoundId() == id) {
+            return false;
+        }
+
+        if (mIsDisableFanfare) {
+            return false;
+        }
+
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        if (pSound != NULL) {
+            pSound->Stop(0);
+        }
+
+        unk940 = OSGetTick();
+        mStreamPlayTick = 0;
+
         return startSound(&mHandleStream, id);
     }
     /**
@@ -184,7 +212,14 @@ public:
      * @return Success
      */
     bool startSystemSe(u32 id) {
-        return startSystemSe(getSoundArchive().GetSoundLabelString(id));
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleSystemSe, id);
     }
     /**
      * @brief Attempts to start the specified system sound effect
@@ -210,7 +245,7 @@ public:
      * @param playerFlag Player output line flags
      * @return Success
      */
-    bool startSystemSeWithRemote(u32 id, u32 playerFlag) {
+    bool startSystemSeWithRemote(unsigned int id, u32 playerFlag) {
         bool success = startSound(&mHandleSystemSe, id);
         if (success) {
             setRemote(playerFlag);
@@ -237,7 +272,14 @@ public:
      * @return Success
      */
     bool startWaveSound(u32 id) {
-        return startWaveSound(getSoundArchive().GetSoundLabelString(id));
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleWaveSound, id);
     }
     /**
      * @brief Attempts to start the specified wave sound
@@ -246,8 +288,10 @@ public:
      * @return Success
      */
     bool startWaveSound(const char* pName) {
-        if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
-            return false;
+        if (mIsDisableFanfare) {
+            if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
+                return false;
+            }
         }
 
         return startSound(&mHandleWaveSound, pName);
@@ -570,6 +614,12 @@ private:
 
         // Assume it runs until the sound is detached
         return 0xFFFFFFFF;
+    }
+
+public:
+    //! Tests whether the audio system has finished shutting down
+    bool isShutDownFinish() const {
+        return mShutDownStatusRP == SHUTDOWN_STATUS_FINISH;
     }
 
 private:

@@ -23,6 +23,11 @@ DSError TRKDoStep(TRKMessageBuffer* buf);
 DSError TRKDoStop(TRKMessageBuffer* buf);
 DSError TRKDoSetOption(TRKMessageBuffer* buf);
 
+void TRKGetInput(void);
+
+void SetTRKConnected(BOOL connected);
+BOOL GetTRKConnected(void);
+
 #ifdef __cplusplus
 }
 #endif

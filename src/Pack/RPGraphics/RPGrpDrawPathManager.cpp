@@ -56,6 +56,20 @@ RPGrpDrawPath::Construct<RPGrpDrawPathSV>(EGG::ScnRenderer* pRenderer) {
     return new RPGrpDrawPathSV(pRenderer);
 }
 
+RPGrpDrawPathManager::~RPGrpDrawPathManager() {}
+
+void RPGrpDrawPathManager::scnProcDraw(u16 idx) {
+    if (unk14 == NULL) {
+        return;
+    }
+    if (idx == 4) {
+        if (mpDrawPathSV == NULL || !mpDrawPathSV->IsEnable()) {
+            return;
+        }
+    }
+    unk14->scnProcDraw(idx);
+}
+
 // RPGrpDrawPathManager::RPGrpDrawPathManager(u32 pathFlags,
 //                                            RPGrpModelScene* pModelScene)
 //     : unkC(1),
