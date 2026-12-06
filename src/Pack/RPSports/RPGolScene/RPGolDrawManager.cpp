@@ -28,7 +28,6 @@ extern "C" void SinCosFIdx__Q24nw4r4mathFPfPff(f32* pSin, f32* pCos, f32 idx);
 extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
                                                              u8 index);
 extern "C" void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 index);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, s32 arg);
 extern "C" void* hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
     const char* pName, s32 archive);
@@ -330,7 +329,7 @@ extern "C" void* fn_802950E4(void* pObj, s32 freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -349,7 +348,6 @@ extern "C" void fn_80295140(void) {
 }
 
 // Declarations for the draw manager constructor
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" char lbl_803C78E8[];
 extern "C" void fn_801AE1B4(void* pMgr, u32 a, u32 b, u32 c, u32 d, u32 e);
@@ -366,7 +364,7 @@ extern "C" f32 lbl_804C3FA4;
  */
 extern "C" void fn_80295184(void) {
     void* pMgr;
-    u8* pObj = (u8*)__nw__FUl(0x24);
+    u8* pObj = (u8*)::operator new(0x24);
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);

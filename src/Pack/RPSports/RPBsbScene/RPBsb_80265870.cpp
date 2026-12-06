@@ -54,6 +54,12 @@ struct Vec4 {
     float w; // at 0xC
 };
 
+struct Vec3 {
+    float x; // at 0x0
+    float y; // at 0x4
+    float z; // at 0x8
+};
+
 //! Object whose eighth virtual function is called with 0.1f
 class Unk80265870Obj {
 public:
@@ -143,7 +149,7 @@ struct Unk802670C0 {
     u32 m188;        // at 0x188
 };
 
-extern "C" int fn_80265074(void* pObj, int arg);
+extern "C" int fn_80265074(void* pObj, s32* pArg);
 
 extern "C" void fn_802670C0(Unk802670C0* pObj) {
     u8* pUnk = pObj->pEC;
@@ -219,6 +225,23 @@ struct Unk802671D0 {
 extern "C" int fn_80271178(void* pObj, void* arg, int flag);
 extern "C" int fn_80265DD8(void* pObj, int arg);
 extern "C" int fn_80265C10(void* pObj);
+extern "C" f32 fn_8026592C(void* pObj, void* pArg, f32* pOutA, f32* pOutB, f32* pOutC);
+extern "C" int fn_80264E78(void* pObj, s32 arg);
+extern "C" void fn_801BF1CC(Vec3* pOut, Vec3* pA, Vec3* pB);
+extern "C" void fn_80257470(Vec3* pOut, int arg, int index);
+extern "C" int fn_802629CC(void* pObj);
+extern "C" void fn_80253060(Vec3* pOut, void* pArg);
+extern "C" int fn_802571DC(void* pObj, Vec3* pVec);
+extern "C" int fn_80256FD4(void* pObj, Vec3* pVec);
+extern f32 lbl_804C36E0;
+extern f32 lbl_804C36E8;
+extern "C" f32 PSVECMag(const Vec3* pVec);
+extern f32 lbl_804C36E4;
+extern f32 lbl_804BE200;
+extern f32 lbl_804BE1F4;
+extern f32 lbl_804BE1F8;
+extern f32 lbl_804BE1FC;
+extern "C" u8 lbl_804BF7E1;
 extern "C" void fn_80265FF4(void* pObj);
 extern "C" int fn_802685B0(void* pObj, void* pArg);
 extern "C" int fn_8025E2F8(void* pObj);
@@ -227,6 +250,120 @@ extern "C" void fn_80268660(void* pObj, int arg1, int arg2, int arg3);
 extern "C" s8 lbl_804BF7E0;
 extern f32 lbl_804BE204;
 extern f32 lbl_804BE208;
+
+extern "C" f32 fn_8026592C(void* pObj, void* pArg, f32* pOutA, f32* pOutB, f32* pOutC) {
+    Vec3 dir[3];
+    Vec3 vec;
+    Vec3 tmp;
+    u8* pEC = *(u8**)((u8*)pObj + 0xEC);
+    u8* pSub = *(u8**)(pEC + 0x8);
+    u8* pUnk = *(u8**)(pSub + 0x8);
+
+    fn_80254AD0((Vec4*)&vec, pUnk);
+
+    u8* pF0 = *(u8**)((u8*)pObj + 0xF0);
+    u8* p0 = *(u8**)(*(u8**)(pF0 + 0x100));
+
+    fn_801BF1CC(&tmp, &dir[1], &vec);
+
+    if (fn_802629CC(pArg) != 0) {
+        Vec3 d1;
+        fn_80257470(&d1, (int)p0, 1);
+        dir[0] = d1;
+        Vec3 diff;
+        fn_801BF1CC(&diff, &dir[0], &vec);
+        tmp = diff;
+        *pOutA = PSVECMag(&tmp) / lbl_804BE200;
+    } else {
+        Vec3 d1;
+        Vec3 d2;
+        Vec3 d3;
+        Vec3 diff1;
+        Vec3 diff2;
+        Vec3 diff3;
+        fn_80257470(&d1, (int)p0, 1);
+        dir[0] = d1;
+        fn_80257470(&d2, (int)p0, 2);
+        dir[1] = d2;
+        fn_80257470(&d3, (int)p0, 3);
+        dir[2] = d3;
+        fn_801BF1CC(&diff1, &dir[0], &vec);
+        tmp = diff1;
+        *pOutA = PSVECMag(&tmp) / lbl_804BE200;
+        fn_801BF1CC(&diff2, &dir[1], &vec);
+        tmp = diff2;
+        *pOutB = PSVECMag(&tmp) / lbl_804BE200;
+        fn_801BF1CC(&diff3, &dir[2], &vec);
+        tmp = diff3;
+        *pOutC = PSVECMag(&tmp) / lbl_804BE200;
+    }
+    return *(f32*)(pUnk + 0xB8);
+}
+
+extern "C" int fn_80265C10(void* pObj) {
+    u8* pEC = *(u8**)((u8*)pObj + 0xEC);
+    u8* p0C = *(u8**)(pEC + 0xC);
+    u8* p08 = *(u8**)(pEC + 0x8);
+    s32 arg;
+
+    if (p0C != NULL && fn_80265074(p0C, &arg) != 0) {
+        u8* p = fn_802640B0(p0C, arg);
+        f32 out0 = lbl_804C36E4;
+        f32 out1 = lbl_804C36E4;
+        f32 out2 = lbl_804C36E4;
+        f32 value = fn_8026592C(pObj, p, &out0, &out1, &out2);
+        u32 flags = *(u32*)((u8*)pObj + 0x188);
+
+        if ((flags & 0x2000) || (flags & 0x4000)) {
+            *(s32*)(p + 0x3F4) = 30;
+            if (fn_80264E78(p0C, arg) != 0) {
+                if (p08[0xE] != 0) {
+                    *(u32*)((u8*)pObj + 0x188) |= 0x80;
+                } else if (value + out0 > lbl_804BE1F4) {
+                    *(u32*)((u8*)pObj + 0x188) |= 0x80;
+                } else {
+                    *(u32*)((u8*)pObj + 0x188) |= 0x20;
+                    *(s32*)(p + 0x3F4) = 10;
+                    p[0x408] = 1;
+                }
+            } else if (value + out1 > lbl_804BE1FC) {
+                *(u32*)((u8*)pObj + 0x188) |= 0x200;
+            } else if (value + out1 > lbl_804BE1F8) {
+                *(u32*)((u8*)pObj + 0x188) |= 0x100;
+            } else {
+                *(u32*)((u8*)pObj + 0x188) |= 0x80;
+            }
+            if (lbl_804BF7E1 != 0) {
+                p[0x408] = 1;
+            }
+        } else {
+            *(s32*)(p + 0x3F4) = 10;
+            *(u32*)((u8*)pObj + 0x188) |= 0x20;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+
+extern s32 lbl_804BE1E4;
+extern s32 lbl_804BE1EC;
+extern s32 lbl_804BE1F0;
+
+struct Unk8026614C_180 {
+    u8 pad_00[0xC];
+    s32 unkC;
+    u8 pad_10[0x50];
+    s32 unk60;
+    s32 unk64;
+};
+
+struct Unk8026614C {
+    u8 pad_00[0x180];
+    Unk8026614C_180* unk180;
+    s32 unk188;
+};
+
 
 extern "C" void fn_80267338(Unk802671D0* pObj) {
     Unk802671D0EC* pEC = pObj->pEC;
@@ -270,6 +407,25 @@ extern "C" void fn_80267338(Unk802671D0* pObj) {
             fn_80268660(pObj, 0, 0, 0);
         }
         fn_801C48F4(pObj, (u8*)pObj + 0xCC);
+    }
+}
+
+//! Sums columns 1..lbl_804BE1EC of one row of the row table
+static inline s32 SumRow(u8* pTable, s32 wordOffset) {
+    s32 sum = 0;
+    for (s32 i = 1; i <= lbl_804BE1EC; i++) {
+        sum += ((s32*)pTable)[i + wordOffset];
+    }
+    return sum;
+}
+
+extern "C" void fn_80267584(Unk802671D0* pObj) {
+    if (SumRow((u8*)pObj->p180, 4) > SumRow((u8*)pObj->p180, 14)) {
+        pObj->m188 |= 0x800000;
+    } else if (SumRow((u8*)pObj->p180, 4) < SumRow((u8*)pObj->p180, 14)) {
+        pObj->m188 |= 0x1000000;
+    } else {
+        pObj->m188 |= 0x2000000;
     }
 }
 

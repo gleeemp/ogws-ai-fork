@@ -55,7 +55,6 @@ extern u32 lbl_8038CB50[];
 extern u32 lbl_803C5548[];
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_80254340(void* pMem);
 extern "C" void fn_80258838(UnkBatAnim* pObj);
 extern "C" void fn_802592A4(UnkBatAnim* pObj, RPSysKokeshiGenInfo* pInfo);

@@ -459,3 +459,28 @@ static inline UINT16 gap_convert_btm_status_inline(UINT8 btm_status) {
 UINT16 gap_convert_btm_status(UINT8 btm_status) {
     return gap_convert_btm_status_inline(btm_status);
 }
+
+static void gap_config_cfm(UINT16 l2cap_cid, tL2CAP_CFG_INFO *p_cfg)
+{
+	tGAP_CCB *p_ccb = gap_find_ccb_by_cid(l2cap_cid);
+
+	if (!p_ccb)
+		return;
+
+	if (p_cfg->result == L2CAP_CFG_OK)
+	{
+		p_ccb->con_flags |= GAP_CCB_FLAGS_OUR_CFG_DONE;
+
+		if (p_ccb->con_flags & GAP_CCB_FLAGS_THEIR_CFG_DONE)
+		{
+			p_ccb->con_state = GAP_CCB_STATE_CONNECTED;
+
+			(*p_ccb->p_callback)(p_ccb->gap_handle, GAP_EVT_CONN_OPENED);
+		}
+	}
+	else
+	{
+		(*p_ccb->p_callback)(p_ccb->gap_handle, GAP_EVT_CONN_CLOSED);
+		gap_release_ccb(p_ccb);
+	}
+}

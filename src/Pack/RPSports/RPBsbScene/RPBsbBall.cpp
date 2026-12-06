@@ -4,7 +4,6 @@
 struct Unk8024E9F4Mgr;
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801BFE0C(void* pObj, s32 freeFlag);
 extern "C" void fn_8025307C(void* pObj);
 extern "C" void* fn_80264E68(void* pMgr, s32 index);
@@ -195,7 +194,7 @@ extern "C" void* fn_8024EC30(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

@@ -2,8 +2,6 @@
 
 #include <egg/core.h>
 
-extern "C" void __dl__FPv(void* pBlock);
-
 extern u8 lbl_803BA698[];
 
 class T1966Vt50Base {
@@ -24,14 +22,14 @@ extern "C" void fn_801B23E0() {}
 
 extern "C" void* fn_801B23E4(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_801B2424(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -87,7 +85,7 @@ extern "C" void* fn_801B1E80(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

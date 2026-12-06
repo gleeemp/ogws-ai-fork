@@ -7,7 +7,6 @@ extern u8 lbl_804BF9D8;
 extern void* lbl_804BFA00;
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, s32 freeFlag);
 
 extern "C" void fn_8031B3C0(void* pObj);
@@ -295,7 +294,7 @@ extern "C" RP_DEBUG_STUB_1* fn_8032ADF8(RP_DEBUG_STUB_1* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

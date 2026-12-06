@@ -3,10 +3,8 @@
 // Extern Functions
 extern "C" void* __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void* __ct__18IRPSysHostIOSocketFv(void* pObj);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void* __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void* __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_80306A48(void* pObj);
 
 // Declarations of functions defined in this unit
@@ -73,7 +71,7 @@ public:
  */
 extern "C" void fn_803073D0(Unk803073D0_Self* pSelf) {
     Unk803073D0_Stub* pObj =
-        static_cast<Unk803073D0_Stub*>(__nw__FUl(0x34));
+        static_cast<Unk803073D0_Stub*>(::operator new(0x34));
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);
@@ -82,7 +80,7 @@ extern "C" void fn_803073D0(Unk803073D0_Self* pSelf) {
 
     pSelf->unk58 = pObj;
 
-    pObj = static_cast<Unk803073D0_Stub*>(__nw__FUl(0xFC));
+    pObj = static_cast<Unk803073D0_Stub*>(::operator new(0xFC));
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);
@@ -93,7 +91,7 @@ extern "C" void fn_803073D0(Unk803073D0_Self* pSelf) {
 
     pSelf->unk60 = pObj;
 
-    pObj = static_cast<Unk803073D0_Stub*>(__nw__FUl(0xB8));
+    pObj = static_cast<Unk803073D0_Stub*>(::operator new(0xB8));
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);
@@ -102,7 +100,7 @@ extern "C" void fn_803073D0(Unk803073D0_Self* pSelf) {
 
     pSelf->unk64 = pObj;
 
-    pObj = static_cast<Unk803073D0_Stub*>(__nw__FUl(0x2C));
+    pObj = static_cast<Unk803073D0_Stub*>(::operator new(0x2C));
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);
@@ -130,7 +128,7 @@ extern "C" void* fn_803074F8(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -152,7 +150,7 @@ extern "C" void fn_80307560() {
  * @brief Creates the object of this unit
  */
 extern "C" void fn_803075A4() {
-    Unk803073D0* pObj = static_cast<Unk803073D0*>(__nw__FUl(0x8C));
+    Unk803073D0* pObj = static_cast<Unk803073D0*>(::operator new(0x8C));
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);

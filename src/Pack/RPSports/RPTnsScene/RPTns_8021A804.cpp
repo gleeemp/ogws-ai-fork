@@ -6,7 +6,6 @@ extern "C" void fn_8021C9D4(void* pObj, s32 arg);
 extern "C" void fn_80219CD8(void* pObj);
 extern "C" BOOL fn_8021C4BC(void* pObj, f32 value);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
-extern "C" void __dl__FPv(void* pObj);
 
 // Extern Data
 extern "C" void* lbl_803C3D08[];
@@ -85,7 +84,7 @@ extern "C" void* fn_8021B9C8(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

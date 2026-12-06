@@ -6,11 +6,9 @@
 
 // Declarations of functions defined in other units
 extern "C" {
-void* __nw__FUl(u32 size);
 void* __nw__FUlPQ23EGG4Heapi(u32 size, EGG::Heap* pHeap, int align);
 void __ct__18IRPSysHostIOSocketFv(void* pSocket);
 void __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
-void __dl__FPv(void* pBlock);
 void* fn_801CECD4(void* pObj, EGG::Heap* pHeap);
 }
 
@@ -80,7 +78,7 @@ extern "C" void* fn_80214390(void* pSocket, int freeFlag) {
         __dt__18IRPSysHostIOSocketFv(pSocket, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pSocket);
+            ::operator delete(pSocket);
         }
     }
 
@@ -100,7 +98,7 @@ extern "C" void fn_802143E8() {
  */
 extern "C" void fn_8021442C() {
     Unk80213E14Socket* pSocket =
-        (Unk80213E14Socket*)__nw__FUl(sizeof(Unk80213E14Socket));
+        (Unk80213E14Socket*)::operator new(sizeof(Unk80213E14Socket));
 
     if (pSocket != NULL) {
         __ct__18IRPSysHostIOSocketFv(pSocket);

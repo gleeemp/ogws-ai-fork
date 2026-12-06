@@ -5,8 +5,6 @@
 #include <Pack/RPSystem/RPSysPlayerMgr.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" void* __nw__FUl(u32 size);
 
 // Extern Data
 extern u32 lbl_80384070[];
@@ -124,7 +122,7 @@ extern "C" Unk801D1428* fn_801D1648(Unk801D1428* pObj, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        pObj->mpEntries[i] = (Unk801D1428Entry*)__nw__FUl(0x10);
+        pObj->mpEntries[i] = (Unk801D1428Entry*)::operator new(0x10);
         pObj->mpEntries[i]->active = 0;
     }
 
@@ -182,7 +180,7 @@ extern "C" Unk801D1428* fn_801D18C8(Unk801D1428* pObj, s32 count) {
     s32 i;
 
     for (i = 0; i < count; i++) {
-        pObj->mpEntries[i] = (Unk801D1428Entry*)__nw__FUl(0xC);
+        pObj->mpEntries[i] = (Unk801D1428Entry*)::operator new(0xC);
         pObj->mpEntries[i]->active = 0;
     }
 
@@ -292,7 +290,7 @@ extern "C" bool fn_801D263C(void** pObj) {
  */
 extern "C" void* fn_801D2644(void* pBlock, s32 mode) {
     if (pBlock != NULL && mode > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -478,7 +476,7 @@ extern "C" void fn_801D1868(Unk801D1408* pObj) {
 extern "C" void* fn_801D2684(void* pObj) {
     ((u32*)pObj)[1] = (u32)lbl_803C1D68;
 
-    Unk801D2580* pState = (Unk801D2580*)__nw__FUl(0xC);
+    Unk801D2580* pState = (Unk801D2580*)::operator new(0xC);
     if (pState != NULL) {
         pState = fn_801D2620(pState, 0, (u16*)lbl_803841B8);
     }

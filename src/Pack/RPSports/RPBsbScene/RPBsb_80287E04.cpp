@@ -5,7 +5,6 @@
 #include <Pack/RPKernel/RPSysStringUtility.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801BFE0C(void* pObj, u32 arg);
 extern "C" void fn_801BF1CC(void* pOut, void* pA, void* pB);
 extern "C" void fn_801C48F4(void* pObj, void* pArg);
@@ -22,6 +21,7 @@ extern "C" void fn_8026230C(void* pObj);
 extern "C" void fn_80262334(void* pObj);
 extern "C" void fn_80262344(void* pObj, void* pArg, f32 arg);
 extern "C" void fn_8026256C(void* pObj, s32 arg);
+extern "C" void fn_80254AD0(void* pOut, void* pIn);
 extern "C" s32 fn_802629CC(void* pObj);
 extern "C" void fn_802573EC(void* pOut, void* pA, u32 b);
 extern "C" void fn_801BEB18(void* pOut);
@@ -61,6 +61,10 @@ extern f32 lbl_804BE680;
 extern f32 lbl_804BE684;
 extern f32 lbl_804BE694;
 extern f32 lbl_804BE724;
+extern f32 lbl_804BE728;
+extern f32 lbl_804BE72C;
+extern f32 lbl_804BE730;
+extern f32 lbl_804BE734;
 extern f32 lbl_804BE798;
 extern f32 lbl_804C3DA4;
 extern f32 lbl_804C3DA8;
@@ -118,7 +122,7 @@ extern "C" void fn_80288E48(u8* pObj, u32 arg) {
 //! @brief Destroys the object and frees it when requested
 extern "C" void* fn_80288E50(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -126,7 +130,7 @@ extern "C" void* fn_80288E50(void* pObj, int size) {
 //! @brief Destroys the object and frees it when requested
 extern "C" void* fn_80289850(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -134,7 +138,7 @@ extern "C" void* fn_80289850(void* pObj, int size) {
 //! @brief Destroys the object and frees it when requested
 extern "C" void* fn_80289FF0(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -142,7 +146,7 @@ extern "C" void* fn_80289FF0(void* pObj, int size) {
 //! @brief Destroys the object and frees it when requested
 extern "C" void* fn_8028A24C(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -152,7 +156,7 @@ extern "C" void* fn_8028A3CC(void* pObj, int size) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -163,7 +167,7 @@ extern "C" void* fn_8028A570(void* pObj, int size) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -790,3 +794,71 @@ extern "C" void fn_80289B44(u8* pObj, s32 arg, void* pArg, s32 group) {
         }
     }
 }
+
+//! @brief Updates the batting swing state
+extern "C" void fn_80288470(u8* pObj) {
+    RPBsbVec v;
+    u8* p8;
+    u8* p = *(u8**)(pObj + 0x24C);
+    u8* pInner = *(u8**)(p + 0x54);
+    f32 speed = *(f32*)(p + 0x118);
+    p8 = *(u8**)(pInner + 0x8);
+
+    fn_80254AD0(&v, p8);
+    v.y = lbl_804C3DAC;
+    PSVECMag((Vec*)&v);
+
+    s32 ret = fn_802629CC(p);
+
+    s32 flag = 0;
+    if (*(u8*)(p8 + 0xAD) != 0) {
+        *(u8*)(p + 0x124) = 1;
+        *(u32*)(p + 0x3F0) = 0;
+        *(f32*)(pObj + 0x254) += speed;
+
+        f32 limit;
+        switch (*(s32*)(p + 0x114)) {
+        case 1:
+            limit = lbl_804BE730;
+            break;
+        case 2:
+            limit = lbl_804BE734;
+            break;
+        default:
+            limit = (ret != 0) ? lbl_804BE728 : lbl_804BE72C;
+            break;
+        }
+
+        if (*(f32*)(pObj + 0x254) > limit) {
+            s32 a = *(s32*)(p + 0x400);
+            s32 b = *(s32*)(p + 0x404);
+
+            if (ret != 0) {
+                switch (*(s32*)(p + 0x114)) {
+                case 1:
+                    if (a >= 0 && a < 2) {
+                        flag = 1;
+                    }
+                    break;
+                case 2:
+                    if (a == 0) {
+                        flag = 1;
+                    }
+                    break;
+                default:
+                    if (b >= 0 && b < 2) {
+                        flag = 1;
+                    }
+                    break;
+                }
+            } else if (b >= 0 && b <= 1) {
+                flag = 1;
+            }
+        }
+    }
+
+    if (flag != 0 && *(u8*)(p8 + 0xA9) == 0) {
+        fn_801C48F4(pObj, pObj + 0x6C);
+    }
+}
+

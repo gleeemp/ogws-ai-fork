@@ -63,9 +63,7 @@ extern "C" void fn_8029B238(void* pObj) {
 }
 
 // Additional declarations
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* fn_80292294(void* pCtx);
 extern "C" void fn_8029A0E0(void* pObj);
 extern "C" void fn_8029A5EC(void* a, void* b, s32 c);
@@ -97,7 +95,7 @@ extern "C" void fn_8029A1D0(void* pObj) {
  */
 extern "C" void* fn_8029855C(void* pBlock, s32 size) {
     if (pBlock != NULL && size > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -108,7 +106,6 @@ extern "C" void* fn_8029855C(void* pBlock, s32 size) {
 extern "C" void* fn_8029AF24(void* pObj, s32 count);
 extern "C" void* fn_8029AFA0(void* pObj, s32 count);
 extern "C" void* fn_8029AFF8(void* pObj, s32 count);
-extern "C" void* __nw__FUl(u32 size);
 extern u8* lbl_804BF87C;
 extern u8* lbl_804BF880;
 extern u8* lbl_804BF884;
@@ -117,27 +114,27 @@ extern "C" void* fn_8029AB78(void* p, int x);
 
 extern "C" void fn_8029A038(void) {
     void* p;
-    p = __nw__FUl(0x1AC);
+    p = ::operator new(0x1AC);
     if (p != NULL) {
         p = fn_8029AB78(p, 0);
     }
     lbl_804BF878 = (u8*)p;
-    p = __nw__FUl(0x1AC);
+    p = ::operator new(0x1AC);
     if (p != NULL) {
         p = fn_8029AB78(p, 0);
     }
     lbl_804BF87C = (u8*)p;
-    p = __nw__FUl(0xC);
+    p = ::operator new(0xC);
     if (p != NULL) {
         p = fn_8029AF24(p, 3);
     }
     lbl_804BF880 = (u8*)p;
-    p = __nw__FUl(0xC);
+    p = ::operator new(0xC);
     if (p != NULL) {
         p = fn_8029AFA0(p, 3);
     }
     lbl_804BF884 = (u8*)p;
-    p = __nw__FUl(0xC);
+    p = ::operator new(0xC);
     if (p != NULL) {
         p = fn_8029AFF8(p, 3);
     }
@@ -146,7 +143,7 @@ extern "C" void fn_8029A038(void) {
 
 extern "C" void* fn_8029AFF8(void* pObj, s32 count) {
     if (count > 0) {
-        *(void**)((u8*)pObj + 0x0) = __nwa__FUl(count * 2);
+        *(void**)((u8*)pObj + 0x0) = ::operator new[](count * 2);
     }
     *(s32*)((u8*)pObj + 0x4) = count;
     *(s32*)((u8*)pObj + 0x8) = 0;
@@ -158,7 +155,7 @@ extern "C" void* fn_8029AFF8(void* pObj, s32 count) {
  */
 extern "C" void* fn_8029AFA0(void* pObj, s32 count) {
     if (count > 0) {
-        *(void**)((u8*)pObj + 0x0) = __nwa__FUl(count);
+        *(void**)((u8*)pObj + 0x0) = ::operator new[](count);
     }
     *(s32*)((u8*)pObj + 0x4) = count;
     *(s32*)((u8*)pObj + 0x8) = 0;
@@ -236,7 +233,7 @@ extern "C" void* fn_8029B1DC(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -278,7 +275,7 @@ extern "C" void* fn_8029047C(void* pBlock, s32 size);
 extern "C" void* fn_8029AEAC(void* pObj, s32 count) {
     if (count > 0) {
         *(void**)pObj = __construct_new_array(
-            __nwa__FUl(count * 0x10 + 0x10), (void (*)())fn_8029AD94,
+            ::operator new[](count * 0x10 + 0x10), (void (*)())fn_8029AD94,
             (void (*)())fn_8029855C, (u32)0x10, count);
     }
     *(s32*)((u8*)pObj + 0x4) = count;
@@ -292,7 +289,7 @@ extern "C" void* fn_8029AEAC(void* pObj, s32 count) {
 extern "C" void* fn_8029AF24(void* pObj, s32 count) {
     if (count > 0) {
         *(void**)pObj = __construct_new_array(
-            __nwa__FUl(count * 0xC + 0x10), (void (*)())fn_8029AF9C,
+            ::operator new[](count * 0xC + 0x10), (void (*)())fn_8029AF9C,
             (void (*)())fn_8029047C, (u32)0xC, count);
     }
     *(s32*)((u8*)pObj + 0x4) = count;
@@ -317,7 +314,7 @@ extern "C" void* fn_8029B050(void* pObj, int freeFlag) {
             }
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

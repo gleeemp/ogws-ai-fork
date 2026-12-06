@@ -124,7 +124,6 @@ extern "C" void fn_8024002C(s32 value);
 extern "C" void fn_80240074(s32 value);
 extern "C" void fn_80240090(s32 value);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Declarations of data defined in other units
 extern "C" Unk804A6398 lbl_804A6398;
@@ -286,7 +285,6 @@ extern "C" void fn_801F8F5C(s32 value, void* pObj);
 extern "C" s32 fn_801F8D9C();
 extern "C" void fn_80248D00(Unk8024846C* pObj, s32 arg);
 extern "C" void* fn_801BE444(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 
 // Declarations of data defined in other units
 extern "C" Unk804BF730* lbl_804BF730;
@@ -309,13 +307,13 @@ void* fn_80249908(Unk8024846C* pObj) {
     fn_801BE444(pObj);
     pObj->field_0x00 = (u32)lbl_803C4E48;
 
-    void* p1 = __nw__FUl(0x44);
+    void* p1 = ::operator new(0x44);
     if (p1 != NULL) {
         p1 = fn_801BE444(p1);
     }
     pObj->field_0x44 = (u32)p1;
 
-    void* p2 = __nw__FUl(0x44);
+    void* p2 = ::operator new(0x44);
     if (p2 != NULL) {
         p2 = fn_801BE444(p2);
     }

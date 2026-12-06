@@ -2,11 +2,9 @@
 
 // Extern Functions
 extern "C" void fn_802C4818(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_80290A48(void* pObj);
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void* fn_802A0CA8(u8* pObj);
 extern "C" void stopRumbleMgr__Q23EGG14CoreControllerFv();
 extern "C" void fn_802C7660(void* pObj, void* pArg);
@@ -45,7 +43,7 @@ extern "C" void* fn_802A7B24(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -63,13 +61,13 @@ extern "C" u8* fn_802A7B80(u8* pObj, u32 arg) {
     *(u32*)(pObj + 0x4) = arg;
     *(u32*)pObj = (u32)lbl_803C7E10;
 
-    u8* pItem = (u8*)__nw__FUl(0x50);
+    u8* pItem = (u8*)::operator new(0x50);
     if (pItem != NULL) {
         pItem = (u8*)fn_80290A48(pItem);
     }
     *(u8**)(pObj + 0x8) = pItem;
 
-    pItem = (u8*)__nw__FUl(0x50);
+    pItem = (u8*)::operator new(0x50);
     if (pItem != NULL) {
         pItem = (u8*)fn_80290A48(pItem);
     }

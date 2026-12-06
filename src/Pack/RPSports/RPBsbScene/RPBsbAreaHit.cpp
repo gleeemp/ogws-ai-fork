@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __ptmf_scall(void* pThis, void* pPmf);
 extern "C" void fn_801C48F4(void* pObj, void* pArg);
 extern "C" void fn_801C4900(void* pObj, void* pArg);
@@ -136,7 +135,7 @@ extern "C" void fn_802824D0(u8* pObj) {
 //! @brief Destroys the object and frees it when requested
 extern "C" void* fn_802816D0(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -238,7 +237,7 @@ extern "C" void* fn_802813CC(void* pObj, int size) {
     if (pObj != NULL) {
         fn_80272D30(pObj, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

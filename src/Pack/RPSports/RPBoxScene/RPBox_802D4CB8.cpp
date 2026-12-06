@@ -3,7 +3,6 @@
 #include <revolution/MTX/vec.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Frees the given object when a positive free flag is set
@@ -14,7 +13,7 @@ extern "C" void __dl__FPv(void* pBlock);
  */
 extern "C" void* fn_802D4E24(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -28,7 +27,7 @@ extern "C" void* fn_802D4E24(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D5028(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -42,7 +41,7 @@ extern "C" void* fn_802D5028(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D5068(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -56,7 +55,7 @@ extern "C" void* fn_802D5068(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D50A8(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -70,7 +69,7 @@ extern "C" void* fn_802D50A8(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D50E8(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -84,7 +83,7 @@ extern "C" void* fn_802D50E8(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D5128(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -98,7 +97,7 @@ extern "C" void* fn_802D5128(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D5168(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -112,7 +111,7 @@ extern "C" void* fn_802D5168(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D51A8(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -126,7 +125,7 @@ extern "C" void* fn_802D51A8(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D51E8(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -140,7 +139,7 @@ extern "C" void* fn_802D51E8(void* pObj, s32 freeFlag) {
  */
 extern "C" void* fn_802D5228(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -161,7 +160,6 @@ extern "C" void fn_802D5268(void* pObj, void*, void* pHolder) {
 }
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801BB57C(void* pObj, u32 size);
 extern "C" void fn_802FE3A0(void* pObj, s32 flag, s32 arg, void* a, void* b,
                             void* c, void* d);
@@ -311,13 +309,13 @@ extern "C" Unk802D4E64* fn_802D4E64(Unk802D4E64* pObj, u32 arg1, s32 arg2) {
     pObj->unk5D8 = (u32)lbl_803C90A0;
     pObj->unk674 = (u32)lbl_803C90A0;
 
-    void* p = __nw__FUl(0x14);
+    void* p = ::operator new(0x14);
     if (p != NULL) {
         p = fn_801BB57C(p, 0x14);
     }
     pObj->unk684 = p;
 
-    p = __nw__FUl(0x14);
+    p = ::operator new(0x14);
     if (p != NULL) {
         p = fn_801BB57C(p, 0x14);
     }

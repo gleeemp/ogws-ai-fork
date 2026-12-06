@@ -38,7 +38,6 @@ struct Unk801F99C0Obj {
 };
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_801CE28C(void* pObj, void* pPos, RPSysLayout* pLayout);
 
 /**
@@ -85,7 +84,7 @@ extern "C" void fn_801FAAF8(Unk801FA5B8Obj* pObj) {
  */
 extern "C" void* fn_801FAB2C(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

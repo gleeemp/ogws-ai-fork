@@ -104,7 +104,6 @@ extern "C" void fn_801F8268(void* pArg0, f32 arg1);
 extern "C" u32 fn_801F9410(void* pObj);
 extern "C" void fn_801F1C2C(void* pObj);
 extern "C" void fn_801F1CF0(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* lbl_803C2990;
 
 /**

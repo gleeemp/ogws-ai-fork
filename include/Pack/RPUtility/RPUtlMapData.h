@@ -12,7 +12,25 @@ struct RPUtlMapDataEntry {
     u8 unk0;              // at 0x0
     u8 unk1[3];           // at 0x1
     u8 mField4;           // at 0x4
-    u8 unk5[0x53];        // at 0x5
+    u8 unk5[0x3F];        // at 0x5
+    u32 unk44;            // at 0x44
+    u8 unk48[0x10];       // at 0x48
+};
+
+/**
+ * @brief Map data sub-resource referenced by an entry
+ */
+struct RPUtlMapDataSub {
+    u8 unk0[0x18]; // at 0x0
+    u32 unk18;     // at 0x18
+    u8 unk1C[0x4]; // at 0x1C
+};
+
+/**
+ * @brief Map data sub-resource referenced by a sub
+ */
+struct RPUtlMapDataSub2 {
+    u8 unk0[0x14]; // at 0x0
 };
 
 /**
@@ -26,15 +44,18 @@ public:
         u16 unk8;                     // at 0x8
         u8 unkA[0x6];                 // at 0xA
         u16 mNumEntries;              // at 0x10
-        u8 unk12[0x2E];               // at 0x12
+        u16 unk12;                    // at 0x12
+        u16 unk14;                    // at 0x14
+        u8 unk16[0x2A];               // at 0x16
         RPUtlMapDataEntry* mpEntries; // at 0x40
+        RPUtlMapDataSub* mpSubs;      // at 0x44
+        RPUtlMapDataSub2* mpSubs2;    // at 0x48
     };
 
 public:
     RPUtlMapDataEntry* find(u32 idx);
     u16 count();
 
-private:
     Chunk* mpChunk; // at 0x0
     u16 mField4;    // at 0x4
 };

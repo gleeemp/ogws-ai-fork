@@ -113,12 +113,10 @@ extern "C" f32 fn_80304A3C(void*, s32 arg) {
     return fn_801EFA00(q, arg);
 }
 
-extern "C" void __dl__FPv(void* pObj);
-
 #define DECL_DTOR_TWIN(name)                                                  \
     extern "C" void* name(void* pObj, s32 size) {                              \
         if (pObj != NULL && size > 0) {                                        \
-            __dl__FPv(pObj);                                                  \
+            ::operator delete(pObj);                                                  \
         }                                                                     \
         return pObj;                                                          \
     }
@@ -210,7 +208,6 @@ extern "C" void fn_8030231C() {
 }
 
 // More externs
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801C1084(void* pObj);
 extern "C" void fn_802D8C18(void* pObj);
 extern "C" void fn_802D8E0C(void* pObj);
@@ -580,7 +577,7 @@ struct Unk80301F0CWorld {
 extern "C" void fn_80301F0C(Unk803002A4* pObj) {
     fn_802D8FF8();
 
-    u8* pCam = (u8*)__nw__FUl(0x10C);
+    u8* pCam = (u8*)::operator new(0x10C);
     if (pCam != NULL) {
         pCam = (u8*)fn_801C1314(pCam, 3);
     }
@@ -588,7 +585,7 @@ extern "C" void fn_80301F0C(Unk803002A4* pObj) {
     pObj->unk140 = pCam;
     fn_80302090((Unk80302090*)pCam, pObj);
 
-    u8* pSub = (u8*)__nw__FUl(0x64);
+    u8* pSub = (u8*)::operator new(0x64);
     if (pSub != NULL) {
         pSub = (u8*)fn_802FD228(pSub, (u32)pObj->unk140,
                                ((Unk80301F0CWorld*)*(void**)pObj)->unkE4->unk140);
@@ -657,7 +654,7 @@ extern "C" void fn_80300214(Unk803002A4* pObj) {
         u16 padA;  // at 0xA
         u32 unkC;  // at 0xC
     };
-    Sub* pSub = (Sub*)__nw__FUl(0x10);
+    Sub* pSub = (Sub*)::operator new(0x10);
     pSub->unk0 = 0;
     pSub->unk6 = 1;
     pSub->unk8 = pObj->unk68;
@@ -991,7 +988,7 @@ struct Unk80302090 {
 extern "C" void fn_80302090(Unk80302090* pObj, void* pArg) {
     f32 value = lbl_804C5688;
     for (s32 i = 0; i < pObj->unkE8; i++) {
-        Unk80302090Elem* pElem = (Unk80302090Elem*)__nw__FUl(0x6C);
+        Unk80302090Elem* pElem = (Unk80302090Elem*)::operator new(0x6C);
         if (pElem != NULL) {
             pElem->unk00 = 0;
             pElem->unk01 = 1;

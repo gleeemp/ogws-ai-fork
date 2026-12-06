@@ -17,9 +17,7 @@ extern void* lbl_804BF990;
 
 extern "C" {
 // Extern Functions
-void __dl__FPv(void* pBlock);
 void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pStub, int flags);
-void* __nwa__FUl(u32 size);
 }
 
 /**
@@ -65,9 +63,9 @@ extern "C" void fn_803091BC(Unk803085EC* pPoint) {
 }
 
 extern "C" void fn_80309504(Unk803085EC* pPoint) {
-    pPoint->ppAnm = (RPSysLytAnmObj**)__nwa__FUl(0x40);
-    pPoint->ppPane = (nw4r::lyt::Pane**)__nwa__FUl(0x24);
-    pPoint->ppTextBox = (RPSysLytTextBox**)__nwa__FUl(0x10);
+    pPoint->ppAnm = (RPSysLytAnmObj**)::operator new[](0x40);
+    pPoint->ppPane = (nw4r::lyt::Pane**)::operator new[](0x24);
+    pPoint->ppTextBox = (RPSysLytTextBox**)::operator new[](0x10);
 }
 
 extern "C" Unk803085EC* fn_80309550(Unk803085EC* pPoint, int flags) {
@@ -76,7 +74,7 @@ extern "C" Unk803085EC* fn_80309550(Unk803085EC* pPoint, int flags) {
             __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pPoint, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pPoint);
+            ::operator delete(pPoint);
         }
     }
     return pPoint;

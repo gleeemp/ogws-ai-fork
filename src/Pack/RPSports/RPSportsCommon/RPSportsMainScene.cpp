@@ -5,7 +5,6 @@
 extern "C" void fn_801F6A74(void* pObj);
 extern "C" void* fn_801F6E50(void* pObj, int flags);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_801FAB6C();
 extern "C" void* lbl_804BF748;
 extern "C" u8 fn_801CEA8C();
@@ -30,7 +29,6 @@ extern "C" void startDpdCheck__18RPSysCursorDrawMgrFv(void* pMgr);
 extern "C" void createActiveCursor__18RPSysCursorDrawMgrFv(void* pMgr);
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* spCurrent__13RPGrpRenderer;
 extern "C" void* spCurrent__20RPGrpModelResManager;
 extern "C" void* spCurrent__17RPGrpModelManager;
@@ -81,13 +79,13 @@ extern "C" void fn_801F6CE4(u8* pObj) {
     }
     fn_801AF58C(pRenderer, 1, *(void**)(pObj + 0x44));
 
-    void* p = __nw__FUl(0x28);
+    void* p = ::operator new(0x28);
     if (p != NULL) {
         p = fn_801D5BB0(p, 0, 0, 0);
     }
     *(void**)(pObj + 0x48) = p;
 
-    p = __nw__FUl(0x28);
+    p = ::operator new(0x28);
     if (p != NULL) {
         p = fn_801EAA34(p, 2, 1);
     }
@@ -96,7 +94,7 @@ extern "C" void fn_801F6CE4(u8* pObj) {
     fn_801FABB0();
     ((Unk801F6CE4Iface*)lbl_804BF748)->v1();
 
-    p = __nw__FUl(0x288);
+    p = ::operator new(0x288);
     if (p != NULL) {
         p = fn_801D8654(p, 0);
     }
@@ -203,7 +201,7 @@ extern "C" void* fn_801F6E50(void* pObj, int flags) {
             __dt__Q23EGG5SceneFv(pObj, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

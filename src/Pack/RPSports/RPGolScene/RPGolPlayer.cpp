@@ -87,7 +87,6 @@ public:
 
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801F9390(void* pMgr);
 extern "C" void* fn_802B18B4(void* pObj, void* pInfo);
 extern "C" void* __ct__16RPSysKokeshiIconFPC19RPSysKokeshiGenInfo(void* pObj,
@@ -136,7 +135,6 @@ extern "C" int fn_80290FAC(void* p, void* pPos, f32 f);
 extern "C" void fn_802A3894(void* p);
 extern "C" void fn_802A8E34(void* p);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_802A0040(u8* pThis, int idx);
 extern "C" void fn_802B134C(void* pObj);
 extern "C" void fn_802B1290(void* pObj);
@@ -312,7 +310,7 @@ void* fn_802A20EC(u8* pThis, s32 freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pThis, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
     return pThis;
@@ -816,7 +814,7 @@ extern "C" u8* fn_802A2148(u8* pObj, s32 deleteFlag) {
         }
 
         if (deleteFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -849,13 +847,13 @@ extern "C" void fn_802A0B9C(u8* pThis, u8 playerNo) {
     *(u32*)((u8*)&info + 0x44) = 0;
     *(u32*)((u8*)&info + 0x34) = 0x21;
 
-    u8* pModel = (u8*)__nw__FUl(0x100);
+    u8* pModel = (u8*)::operator new(0x100);
     if (pModel != NULL) {
         pModel = (u8*)fn_802B18B4(pModel, &info);
     }
     *(void**)(pThis + 0x28) = pModel;
 
-    u8* pIcon = (u8*)__nw__FUl(0xA8);
+    u8* pIcon = (u8*)::operator new(0xA8);
     if (pIcon != NULL) {
         pIcon = (u8*)__ct__16RPSysKokeshiIconFPC19RPSysKokeshiGenInfo(pIcon,
                                                                       &info);

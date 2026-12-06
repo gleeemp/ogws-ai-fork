@@ -4,7 +4,6 @@
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801B1A94(void* pSlots, void* pObj);
 extern "C" void fn_801B1AAC(void* pSlots, void* pObj);
 extern "C" void fn_801C3574(void* pObj);
@@ -271,7 +270,7 @@ extern "C" void* fn_80318E58(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -289,7 +288,7 @@ extern "C" void* fn_80319C40(void* pObj, int freeFlag) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

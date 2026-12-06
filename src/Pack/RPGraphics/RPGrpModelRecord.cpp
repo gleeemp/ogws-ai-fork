@@ -1,51 +1,163 @@
 #include <Pack/RPGraphics.h>
 
 #include <MSL/new>
-#include <revolution/MTX.h>
+
+extern const f32 lbl_804C18DC;
 
 extern "C" void fn_801B4648() {}
 
 extern "C" void fn_801B4AE0() {}
 
-extern "C" void __dl__FPv(void* pBlock);
-
 extern "C" void* fn_801B4608(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_801B4AE4(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_801B4B24(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
+}
+
+/******************************************************************************
+ *
+ * RPGrpModelRecorder
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Constructor
+ *
+ * @param frameNum Number of frames to capture
+ */
+RPGrpModelRecorder::RPGrpModelRecorder(u16 frameNum) {
+    mFrameNum = frameNum;
+    mpFrames = NULL;
+
+    Alloc(frameNum);
+}
+
+void RPGrpModelRecorder::Alloc(u16 frameNum) {
+    mpFrames = new RPGrpModelRecordFrame[frameNum];
+}
+
+void RPGrpModelRecorder::Clear() {
+    for (int i = 0; i < GetFrameNum(); i++) {
+        ClearFrame(&mpFrames[i]);
+    }
+}
+
+/******************************************************************************
+ *
+ * RPGrpModelRecorderG3D
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Constructor
+ *
+ * @param frameNum Number of frames to capture
+ * @param jointNum Number of joints to capture
+ */
+RPGrpModelRecorderG3D::RPGrpModelRecorderG3D(u16 frameNum, u16 jointNum)
+    : RPGrpModelRecorder(frameNum), mJointNum(jointNum) {
+
+    for (int i = 0; i < mFrameNum; i++) {
+        mpFrames[i].pJoints = new RPGrpModelRecordJoint[mJointNum];
+
+        for (int j = 0; j < mJointNum; j++) {
+            nw4r::math::MTX34Identity(&mpFrames[i].pJoints[j].transform);
+        }
+    }
+}
+
+void RPGrpModelRecorderG3D::CopyFrame(RPGrpModelRecordFrame* pDst,
+                                      const RPGrpModelRecordFrame* pSrc) {
+    for (int i = 0; i < mJointNum; i++) {
+        nw4r::math::MTX34Copy(&pDst->pJoints[i].transform,
+                              &pSrc->pJoints[i].transform);
+    }
+
+    nw4r::math::MTX34Copy(&pDst->transform, &pSrc->transform);
+}
+
+void RPGrpModelRecorderG3D::ClearFrame(RPGrpModelRecordFrame* pFrame) const {
+    for (int i = 0; i < mJointNum; i++) {
+        nw4r::math::MTX34Identity(&pFrame->pJoints[i].transform);
+    }
+
+    nw4r::math::MTX34Identity(&pFrame->transform);
+}
+
+// TODO(fork): matches fn_801B3E68; the frame interpolation is still open.
+void RPGrpModelRecorderG3D::InterpolateFrame(RPGrpModelRecordFrame*,
+                                            const RPGrpModelRecordFrame*,
+                                            const RPGrpModelRecordFrame*,
+                                            f32) {}
+
+/******************************************************************************
+ *
+ * RPGrpModelRecord
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Constructor
+ *
+ * @param frameNum Number of frames to capture
+ * @param pModel Owner model
+ */
+RPGrpModelRecord::RPGrpModelRecord(u16 frameNum, RPGrpModel* pModel) {
+    u16 jointNum =
+        pModel->GetJointNum() == 0 ? 1 : pModel->GetJointNum();
+
+    mpModelRecorder = new RPGrpModelRecorderG3D(frameNum, jointNum);
+    mFrameMtx.pJoints = new RPGrpModelRecordJoint[jointNum];
+}
+
+/**
+ * @brief Clears the recorded data
+ */
+void RPGrpModelRecord::Clear() {
+    for (int i = 0; i < mpModelRecorder->GetJointNum(); i++) {
+        nw4r::math::MTX34Identity(&mFrameMtx.pJoints[i].transform);
+    }
+
+    nw4r::math::MTX34Identity(&mFrameMtx.transform);
+
+    mpModelRecorder->Clear();
+
+    mFlags = 0;
+    mFrame = lbl_804C18DC;
+    mJointNum = 0;
 }
 
 /**
  * @brief Recorded matrix entry
  */
 struct RPGrpModelRecordMtx {
-    Mtx mMtx;    // at 0x0
-    Mtx* mpMtx;  // at 0x30
+    Mtx mMtx;   // at 0x0
+    Mtx* mpMtx; // at 0x30
 };
 
 /**
  * @brief View of the recorded matrix array used by its unnamed functions
  */
 struct RPGrpModelRecordMtxArrayView {
-    u16 mCount;                    // at 0x0
-    RPGrpModelRecordMtx* mpData;   // at 0x4
-    void* mpVtable;                // at 0x8
-    u16 mFrameNum;                 // at 0xC
+    u16 mCount;                  // at 0x0
+    RPGrpModelRecordMtx* mpData; // at 0x4
+    void* mpVtable;              // at 0x8
+    u16 mFrameNum;               // at 0xC
 };
 
 extern "C" void fn_801B3DF0(RPGrpModelRecordMtxArrayView* pArray,
@@ -58,25 +170,14 @@ extern "C" void fn_801B3DF0(RPGrpModelRecordMtxArrayView* pArray,
 }
 
 /**
- * @brief View of a record's matrix at the start of its recorded transform
+ * @brief Copies one recorded matrix entry (its matrix and every frame's matrix) into another
  */
-struct RPGrpModelRecordMtxView {
-    Mtx mMtx;         // at 0x0
-    Mtx* mpMtxArray;  // at 0x30
-};
-
-extern "C" void* __nwa__FUl(u32 size);
-extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
-                                       u32 elemSize, u32 count);
-
-
-
 extern "C" void fn_801B4598(RPGrpModelRecordMtxArrayView* pArray,
-                            RPGrpModelRecordMtx* pEntry,
-                            RPGrpModelRecordMtxView* pView) {
+                            RPGrpModelRecordMtx* pDst,
+                            const RPGrpModelRecordMtx* pSrc) {
     for (int i = 0; i < pArray->mFrameNum; i++) {
-        PSMTXCopy(pView->mpMtxArray[i], pEntry->mpMtx[i]);
+        PSMTXCopy(pSrc->mpMtx[i], pDst->mpMtx[i]);
     }
 
-    PSMTXCopy(pView->mMtx, pEntry->mMtx);
+    PSMTXCopy(pSrc->mMtx, pDst->mMtx);
 }

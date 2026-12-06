@@ -14,7 +14,6 @@ extern "C" const f32 lbl_804C1AA4;
 extern "C" void fn_801C13D8();
 
 // Declarations of functions defined in other units
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 extern "C" int fn_801C01C8(void* pObj, void* pArg, f32 value);
@@ -146,7 +145,7 @@ extern "C" Unk801C0D90* fn_801C1314(Unk801C0D90* pMgr, int count) {
     pMgr->unkF0 = 0.0f;
 
     pMgr->mpEntries = (Unk801C0D90_Entry*)__construct_new_array(
-        __nwa__FUl(count * sizeof(Unk801C0D90_Entry) + 0x10),
+        ::operator new[](count * sizeof(Unk801C0D90_Entry) + 0x10),
         (void*)fn_801C13D8, NULL, sizeof(Unk801C0D90_Entry), count);
 
     for (int i = 0; i < pMgr->mCount; i++) {

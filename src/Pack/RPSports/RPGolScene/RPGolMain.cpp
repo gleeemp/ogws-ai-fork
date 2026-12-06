@@ -12,7 +12,6 @@
 #include <revolution/WPAD.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, s32 freeFlag);
 extern "C" void __dt__Q23EGG8DisposerFv(EGG::Disposer* pObj, s32 freeFlag);
 
@@ -280,7 +279,7 @@ extern "C" RP_DEBUG_STUB_1* fn_8028E760(RP_DEBUG_STUB_1* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -298,7 +297,7 @@ extern "C" RP_DEBUG_STUB_1* fn_8028E7BC(RP_DEBUG_STUB_1* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -337,7 +336,7 @@ extern "C" EGG::Disposer* fn_8028E8A4(EGG::Disposer* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

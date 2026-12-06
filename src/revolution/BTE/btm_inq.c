@@ -467,6 +467,126 @@ tBTM_STATUS BTM_PmRegister (UINT8 mask, UINT8 *p_pm_id, tBTM_PM_STATUS_CBACK *p_
     return BTM_NO_RESOURCES;
 }
 
+/*******************************************************************************
+**
+** Function         btm_initiate_rem_name
+**
+** Description      This function is called to start a remote name request.
+**
+*******************************************************************************/
+tBTM_STATUS  btm_initiate_rem_name (BD_ADDR remote_bda, tBTM_INQ_INFO *p_cur,
+                                    UINT8 origin, UINT32 timeout, tBTM_CMPL_CB *p_cb)
+{
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    BOOLEAN              start_new = TRUE;
+    BOOLEAN              cmd_ok = TRUE;
+    tBTM_STATUS          status = BTM_CMD_STARTED;
+
+    /*** Make sure the device is ready ***/
+    if (!BTM_IsDeviceUp())
+        return (BTM_WRONG_MODE);
+
+    if (!(p_inq->remname_active & origin))
+    {
+        if (origin == BTM_RMT_NAME_EXT)
+        {
+            if (p_inq->remname_active)
+            {
+                /* The same device may already be in progress by another origin */
+                if (!memcmp (remote_bda, p_inq->remname_bda, BD_ADDR_LEN))
+                    start_new = FALSE;
+                else
+                    return (BTM_BUSY);
+            }
+
+            p_inq->p_remname_cmpl_cb = p_cb;
+        }
+        else if (p_inq->remname_active)
+            return (BTM_BUSY);
+
+        if (start_new)
+        {
+            memcpy(p_inq->remname_bda, remote_bda, BD_ADDR_LEN);
+            btu_start_timer (&p_inq->rmt_name_timer_ent, BTU_TTYPE_BTM_RMT_NAME, timeout);
+
+            /* If the database entry exists for the device, use its clock offset */
+            if (p_cur)
+            {
+                cmd_ok = btsnd_hcic_rmt_name_req (remote_bda,
+                                         p_cur->results.page_scan_rep_mode,
+                                         p_cur->results.page_scan_mode,
+                                         (UINT16)(p_cur->results.clock_offset |
+                                                  BTM_CLOCK_OFFSET_VALID));
+            }
+            else /* Otherwise use defaults and mark the clock offset as invalid */
+            {
+                cmd_ok = btsnd_hcic_rmt_name_req (remote_bda, HCI_PAGE_SCAN_REP_MODE_R1,
+                                         HCI_MANDATARY_PAGE_SCAN_MODE, 0);
+            }
+        }
+
+        if (cmd_ok)
+            p_inq->remname_active |= origin;
+        else
+            status = BTM_NO_RESOURCES;
+    }
+    else
+        status = BTM_BUSY;
+
+    return (status);
+}
+
+/*******************************************************************************
+**
+** Function         btm_process_remote_name
+**
+** Description      This function is called when a remote name request completes.
+**
+*******************************************************************************/
+void btm_process_remote_name (BD_ADDR bda, BD_NAME bdn, UINT16 evt_len, UINT8 hci_status)
+{
+    tBTM_REMOTE_DEV_NAME    rem_name;
+    tBTM_INQUIRY_VAR_ST    *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_CMPL_CB           *p_cb = p_inq->p_remname_cmpl_cb;
+    UINT8                  *p_n1;
+    UINT16                  temp_evt_len;
+    UINT8                   remname_active = p_inq->remname_active;
+
+    btu_stop_timer (&p_inq->rmt_name_timer_ent);
+    p_inq->remname_active = FALSE;
+
+    /* If the remote name request completed successfully, copy the name */
+    if (hci_status == HCI_SUCCESS)
+    {
+        p_n1 = (UINT8 *)rem_name.remote_bd_name;
+        rem_name.length = (evt_len < BD_NAME_LEN) ? evt_len : BD_NAME_LEN;
+        rem_name.status = BTM_SUCCESS;
+        temp_evt_len = rem_name.length;
+
+        while (temp_evt_len > 0)
+        {
+            *p_n1++ = *bdn++;
+            temp_evt_len--;
+        }
+    }
+    else
+    {
+        rem_name.length = 0;
+        rem_name.status = BTM_BAD_VALUE_RET;
+        rem_name.remote_bd_name[0] = 0;
+    }
+
+    memset(p_inq->remname_bda, 0, BD_ADDR_LEN);
+
+    /* Notify the caller of an external remote name request */
+    if (remname_active & BTM_RMT_NAME_EXT)
+    {
+        p_inq->p_remname_cmpl_cb = NULL;
+        if (p_cb)
+            (p_cb)(&rem_name);
+    }
+}
+
 tBTM_STATUS BTM_ReadRemoteDeviceName (BD_ADDR remote_bda, tBTM_CMPL_CB *p_cb)
 {
     tBTM_INQ_INFO   *p_cur = NULL;

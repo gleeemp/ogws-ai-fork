@@ -16,7 +16,6 @@ void UpdateControllerState(u32* pObj) {
 }
 
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Deleting destructor
@@ -27,7 +26,7 @@ extern "C" void* __dt__Q27Bowling20RPBowTrajectoryGuideFv(void* pThis, s32 freeF
             __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pThis, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
     return pThis;

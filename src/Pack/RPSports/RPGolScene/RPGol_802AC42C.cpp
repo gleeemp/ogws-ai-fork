@@ -1,8 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void fn_802AB32C(void* pObj, int freeFlag);
 
@@ -63,7 +61,7 @@ extern "C" void* fn_802AC42C(u8* pThis) {
 
     __ct__15RP_DEBUG_STUB_1Fv(pThis);
     *(u8**)pThis = lbl_803C7F44;
-    p = (u8*)__nw__FUl(0x68);
+    p = (u8*)::operator new(0x68);
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
         *(u8**)p = lbl_803C7F38;
@@ -85,7 +83,7 @@ extern "C" void* fn_802AC42C(u8* pThis) {
     }
     *(u8**)(pThis + 0x4) = p;
 
-    p = (u8*)__nw__FUl(0xF8);
+    p = (u8*)::operator new(0xF8);
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
         *(u8**)p = lbl_803C7F2C;
@@ -125,7 +123,7 @@ extern "C" void* fn_802AC42C(u8* pThis) {
     }
     *(u8**)(pThis + 0x8) = p;
 
-    p = (u8*)__nw__FUl(0x140);
+    p = (u8*)::operator new(0x140);
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
         *(u8**)p = lbl_803C7F20;
@@ -165,7 +163,7 @@ extern "C" void* fn_802AC42C(u8* pThis) {
     }
     *(u8**)(pThis + 0xC) = p;
 
-    p = (u8*)__nw__FUl(0x128);
+    p = (u8*)::operator new(0x128);
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
         *(u8**)p = lbl_803C7F14;
@@ -196,7 +194,7 @@ extern "C" void* fn_802AC42C(u8* pThis) {
     }
     *(u8**)(pThis + 0x10) = p;
 
-    p = (u8*)__nw__FUl(0x130);
+    p = (u8*)::operator new(0x130);
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
         *(u8**)p = lbl_803C7F08;
@@ -234,7 +232,7 @@ extern "C" void* fn_802AC950(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -244,7 +242,7 @@ extern "C" void* fn_802AC9A8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -254,7 +252,7 @@ extern "C" void* fn_802ACA00(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -264,7 +262,7 @@ extern "C" void* fn_802ACA58(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -274,7 +272,7 @@ extern "C" void* fn_802ACAB0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -284,7 +282,7 @@ extern "C" void* fn_802ACB08(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -294,7 +292,7 @@ extern "C" void* fn_802ACB60(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -304,7 +302,7 @@ extern "C" void* fn_802ACBB8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -314,7 +312,7 @@ extern "C" void* fn_802ACC10(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -324,7 +322,7 @@ extern "C" void* fn_802ACC68(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -334,7 +332,7 @@ extern "C" void* fn_802ACCC0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -344,7 +342,7 @@ extern "C" void* fn_802ACD18(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -354,7 +352,7 @@ extern "C" void* fn_802ACD70(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -364,7 +362,7 @@ extern "C" void* fn_802ACDC8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -374,7 +372,7 @@ extern "C" void* fn_802ACE20(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -384,7 +382,7 @@ extern "C" void* fn_802ACE78(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -394,7 +392,7 @@ extern "C" void* fn_802ACED0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -404,7 +402,7 @@ extern "C" void* fn_802ACF28(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -414,7 +412,7 @@ extern "C" void* fn_802ACF80(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -424,7 +422,7 @@ extern "C" void* fn_802ACFD8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -434,7 +432,7 @@ extern "C" void* fn_802AD030(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -444,7 +442,7 @@ extern "C" void* fn_802AD088(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -454,7 +452,7 @@ extern "C" void* fn_802AD0E0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -464,7 +462,7 @@ extern "C" void* fn_802AD138(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -474,7 +472,7 @@ extern "C" void* fn_802AD190(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -484,7 +482,7 @@ extern "C" void* fn_802AD1E8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -494,7 +492,7 @@ extern "C" void* fn_802AD240(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -504,7 +502,7 @@ extern "C" void* fn_802AD298(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -514,7 +512,7 @@ extern "C" void* fn_802AD2F0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -524,7 +522,7 @@ extern "C" void* fn_802AD348(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -534,7 +532,7 @@ extern "C" void* fn_802AD3A0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -544,7 +542,7 @@ extern "C" void* fn_802AD3F8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -554,7 +552,7 @@ extern "C" void* fn_802AD450(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -564,7 +562,7 @@ extern "C" void* fn_802AD4A8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -574,7 +572,7 @@ extern "C" void* fn_802AD500(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -584,7 +582,7 @@ extern "C" void* fn_802AD558(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -594,7 +592,7 @@ extern "C" void* fn_802AD5B0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -604,7 +602,7 @@ extern "C" void* fn_802AD608(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

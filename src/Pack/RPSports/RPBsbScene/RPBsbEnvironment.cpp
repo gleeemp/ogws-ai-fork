@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 #include <Pack/RPGraphics/RPGrpModelMisc.h>
+#include <decomp/decomp.h>
 
 // String table shared by every assert in the EGG binary headers.
 extern "C" char lbl_8038DA40[];
@@ -8,7 +9,7 @@ extern "C" char lbl_8038DA40[];
 // The body is EGG::IBinary<T>::SetBinary with the assert strings taken from
 // the shared table, as retail does.
 template <>
-void EGG::IBinary<RPGrpModelMisc>::SetBinary(const void* bin) {
+void EGG::IBinary<RPGrpModelMisc>::SetBinary(const void* bin) DECOMP_DONT_INLINE {
     if (bin == NULL) {
         system_halt(lbl_8038DA40 + 0x9f, 0x56, lbl_8038DA40 + 0xac);
     }
@@ -60,8 +61,6 @@ extern "C" int fn_801BFD0C(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, u32 arg1, u32 arg2);
 extern "C" void fn_801BFE0C(void* pObj, int arg);
 extern "C" void fn_801BFE4C(void* pObj);
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ptmf_scall(void* pThis, void* pPmf);
 extern "C" u8* fn_80285398(u8* pObj);
 
@@ -125,7 +124,7 @@ extern "C" void* fn_80283F34(void* pObj, int size) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -178,7 +177,7 @@ extern "C" void* fn_8028533C(void* pObj, int size) {
     if (pObj != NULL) {
         fn_801BFE0C((u8*)pObj + 0x2c, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -186,15 +185,31 @@ extern "C" void* fn_8028533C(void* pObj, int size) {
 
 extern "C" void* fn_802855F4(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 
 
+struct RPBsbCallbackBase {
+    u8 pad_0[0x28];
+};
+
+struct RPBsbCallback : RPBsbCallbackBase {
+    virtual void v0(s32);
+};
+
+extern "C" void fn_80285634() {
+    RPBsbCallback* pObj = (RPBsbCallback*)lbl_804BF840;
+    if (pObj != NULL) {
+        pObj->v0(1);
+    }
+    lbl_804BF840 = NULL;
+}
+
 extern "C" void fn_80285678() {
-    u8* pObj = (u8*)__nw__FUl(0xd4);
+    u8* pObj = (u8*)::operator new(0xd4);
     if (pObj != NULL) {
         pObj = fn_80285398(pObj);
     }
@@ -330,8 +345,8 @@ extern char lbl_80397998[];
 extern f32 lbl_804C3D90;
 extern f32 lbl_804C3D94;
 
-extern "C" void fn_801ADE90(void* pObj, int arg);
-extern "C" void fn_801ADE80(void* pObj, int arg);
+extern "C" void* fn_801ADE90(void* pObj, int arg);
+extern "C" void* fn_801ADE80(void* pObj, int arg);
 extern "C" void* fn_801C15D4(void* pObj, u32 id, int arg);
 extern "C" u32 CreateData__20RPGrpModelResManagerFQ220RPGrpModelResManager4TypePvUl(void* pObj, int type, void* pArg, u32 size);
 extern "C" void* LoadScnLight__17RPGrpLightManagerFUsPCcfUl(void* pObj, u16 arg1, const char* pName, f32 arg3, u32 arg4);
@@ -431,4 +446,39 @@ extern "C" s32 fn_80284BC4(u8* pObj) {
         }
     }
     return 0;
+}
+
+extern "C" void fn_80284D88(u8* pObj) {
+    (void)pObj;
+    u8* pNameMgr = (u8*)lbl_804BF698;
+    u8* pModelMgr = (u8*)spCurrent__17RPGrpModelManager;
+    u8* pResMgr = (u8*)spCurrent__20RPGrpModelResManager;
+    u8* pModel = (u8*)fn_801ADE90(pModelMgr, 0);
+    void* pName = fn_801C15D4(pNameMgr, lbl_804BE65C, 0);
+    u32 data = CreateData__20RPGrpModelResManagerFQ220RPGrpModelResManager4TypePvUl(pResMgr, 0xc, pName, 0);
+    LoadScnLight__17RPGrpLightManagerFUsPCcfUl(pModel, (u16)data, (const char*)lbl_8038DA40 + 0x96, lbl_804C3D7C, -1);
+    LoadScnFog__15RPGrpFogManagerFUsPCcf(fn_801ADE80(pModelMgr, 0), (u16)data, (const char*)&lbl_8038DA40[0x96], lbl_804C3D7C);
+    CreateLightTexture__19RPSysKokeshiManagerFUc(0);
+    *(u8*)((u8*)spInstance__19RPSysKokeshiManager + 0x34) = 0x10;
+    fn_801DABE8(pModel, fn_801C15D4(pNameMgr, lbl_804BE64C, 0));
+    void* pName2 = fn_801C15D4(pNameMgr, lbl_804BE650, 0);
+    u8* pPath = (u8*)GetDrawPathManager__17RPGrpModelManagerCFUc(pModelMgr, 0);
+    fn_801DAABC(*(void**)(*(u8**)(pPath + 0x18) + 0xc), pName2);
+    f32 vec[3];
+    vec[0] = lbl_804C3D90;
+    vec[1] = lbl_804C3D94;
+    vec[2] = lbl_804C3D7C;
+    if (*(u16*)(pModel + 0x4) == 0) {
+        system_halt(lbl_803979AC, 0xa6, lbl_80397998);
+    }
+    u8* pLight = (u8*)*(void**)(*(void**)(pModel + 0xc));
+    *(f32*)(pLight + 0x14) = vec[0];
+    *(f32*)(pLight + 0x18) = vec[1];
+    *(f32*)(pLight + 0x1c) = vec[2];
+    CalcDirDist__Q23EGG11LightObjectFv(pLight);
+    pName2 = fn_801C15D4(pNameMgr, lbl_804BE654, 0);
+    pPath = (u8*)GetDrawPathManager__17RPGrpModelManagerCFUc(pModelMgr, 0);
+    fn_802328F4(*(u8**)(*(u8**)(pPath + 0x2c) + 0x10) + 0x7c, pName2);
+    pName2 = *(void**)(pModelMgr + 0x34);
+    ((RPGrpModelMisc*)pName2)->SetBinary(fn_801C15D4(pNameMgr, lbl_804BE658, 0));
 }

@@ -5,7 +5,6 @@
 extern "C" void UpdateFrame__10RPGrpModelFv(void* pModel);
 extern "C" void Calc__10RPGrpModelFv(void* pModel);
 extern "C" void Entry__10RPGrpModelFv(void* pModel);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Declarations of functions defined in this unit
 extern "C" void fn_80290658(void* pObj, void* pArg);
@@ -55,7 +54,7 @@ extern "C" void fn_802902CC(void* pObj) {
  */
 extern "C" void* fn_8029043C(void* pBlock, int size) {
     if (pBlock != NULL && size > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -69,7 +68,7 @@ extern "C" void* fn_8029043C(void* pBlock, int size) {
  */
 extern "C" void* fn_8029047C(void* pBlock, int size) {
     if (pBlock != NULL && size > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -147,7 +146,9 @@ extern "C" void fn_8028F9FC(void* pObj, int flag) {
  * @brief Base of the model object
  */
 struct UnkMapObjBase44 {
-    u8 pad_00[0x44]; // at 0x0
+    u8 pad_00[0x30]; // at 0x0
+    u8** mppNodes;   // at 0x30
+    u8 pad_34[0x10]; // at 0x34
 };
 
 /**
@@ -176,7 +177,7 @@ public:
     virtual void m50(); // at 0x50
     virtual void m54(); // at 0x54
     virtual void m58(); // at 0x58
-    virtual void m5C(); // at 0x5C
+    virtual u16 m5C(); // at 0x5C
     virtual void m60(); // at 0x60
     virtual s32 m64(); // at 0x64
 };
@@ -199,6 +200,22 @@ extern "C" void fn_8028FCF0(void* pObj, void* unused, s32 index, void* pPos) {
     *(s16*)(pDst + 0x34) = *(s16*)((u8*)pPos + 0x4);
     *(s16*)(pDst + 0x36) = *(s16*)((u8*)pPos + 0x6);
     *pEntry |= 0x10;
+}
+
+/**
+ * @brief Sets a byte field and a flag on every node of the object's model
+ *
+ * @param pObj Map object
+ * @param value Value stored in each node
+ */
+extern "C" void fn_8028FA1C(void* pObj, u8 value) {
+    UnkMapObjModel* pModel = *(UnkMapObjModel**)((u8*)pObj + 0x4);
+    int count = pModel->m5C();
+    for (int i = 0; i < count; i++) {
+        u8* pEntry = ((UnkMapObjModel*)*(void**)((u8*)pObj + 0x4))->mppNodes[i];
+        pEntry[0x4E] = value;
+        *(u32*)pEntry |= 8;
+    }
 }
 
 /**
@@ -281,7 +298,7 @@ extern "C" void* fn_80290AE4(void* pObj, int flag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

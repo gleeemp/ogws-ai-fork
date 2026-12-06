@@ -5,8 +5,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
-extern "C" void* __nw__FUl(u32 size);
 
 // Extern Data
 extern const f32 lbl_804C20A8;
@@ -221,7 +219,7 @@ extern "C" void fn_801F8558(Unk801F8268* pObj) {
  */
 extern "C" void* fn_801F8684(void* pObj, int deleteFlag) {
     if (pObj != NULL && deleteFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;

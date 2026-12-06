@@ -3,7 +3,6 @@
 #include <nw4r/math.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 extern "C" s32 fn_801BDDE0(void* pDst, void* pSrcMtx, nw4r::math::MTX34* pMtx);
 extern "C" void fn_80218F34(void* pObj);
@@ -98,7 +97,7 @@ extern "C" void* fn_8024E28C(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

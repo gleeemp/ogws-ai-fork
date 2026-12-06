@@ -1054,12 +1054,12 @@ static void firmwareCheckCallback(s32 chan, s32 status) {
 
 static s32 WPADiRetrieveChannel(u8 devHandle) {
     BD_ADDR_PTR pAddr;
-    int i;
+    s32 i;
 
     pAddr = _WUDGetDevAddr(devHandle);
 
-    for (i = 0; (s16)i < WPAD_MAX_CONTROLLERS; i++) {
-        if (WUD_BDCMP(_scArray.active[(u32)i].addr, pAddr) != 0) {
+    for (i = 0; i < WPAD_MAX_CONTROLLERS; i++) {
+        if (WUD_BDCMP(_scArray.regist[WUD_MAX_DEV_ENTRY_FOR_STD + i].addr, pAddr) != 0) {
             continue;
         }
 

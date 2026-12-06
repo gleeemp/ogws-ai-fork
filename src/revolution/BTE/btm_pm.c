@@ -766,127 +766,69 @@ void btm_pm_proc_cmd_status(UINT8 status)
     btm_cb.pm_pend_link = MAX_L2CAP_LINKS;
 }
 
-/*******************************************************************************
-**
-** Function         btm_process_mode_change
-**
-** Description      This function is called when an HCI mode change event occurs.
-**
-** Input Parms      hci_status - status of the event (HCI_SUCCESS if no errors)
-**                  hci_handle - connection handle associated with the change
-**                  mode - HCI_MODE_ACTIVE, HCI_MODE_HOLD, HCI_MODE_SNIFF, or HCI_MODE_PARK
-**                  interval - number of baseband slots (meaning depends on mode)
-**
-** Returns          none.
-**
-*******************************************************************************/
-void btm_pm_proc_mode_change (UINT8 hci_status, UINT16 hci_handle, UINT8 mode, UINT16 interval)
-{
-    tACL_CONN   *p;
-    tBTM_PM_MCB *p_cb = NULL;
-    int xx, yy, zz;
-    tBTM_PM_STATE  old_state;
+void btm_pm_proc_mode_change(tHCI_STATUS hci_status, tHCI_HANDLE hci_handle, UINT8 mode, UINT16 interval) {
+    tACL_CONN* p;
+    tBTM_PM_MCB* p_cb = NULL;
+    int xx;
+    int yy;
+    tBTM_SEC_DEV_REC* p_dev_rec;
 
-    /* get the index to acl_db */
     if ((xx = btm_handle_to_acl_index(hci_handle)) >= MAX_L2CAP_LINKS)
         return;
 
     p = &btm_cb.acl_db[xx];
 
-    /*** 2035 and 2045 work around:  If mode is active and coming out of a SCO disconnect, restore packet types ***/
-    if (mode == HCI_MODE_ACTIVE)
-    {
-        if(p->restore_pkt_types)
-        {
-            if(BTM_GetNumScoLinks() == 0)
-    {
-        p->restore_pkt_types = 0;   /* Only exists while SCO is active */
-        BTM_TRACE_DEBUG2("btm mode change AFTER unsniffing; hci hdl 0x%x, types 0x%02x",
-                            hci_handle, p->pkt_types_mask);
-        btsnd_hcic_change_conn_type (p->hci_handle, p->pkt_types_mask);
-    }
-#if (BTM_PM_SNIFF_SLOT_WORK_AROUND == TRUE)
-            else
-            {
-                BTM_TRACE_DEBUG2("btm mode change AFTER unsniffing; hci hdl 0x%x, types 0x%02x",
-                                    hci_handle, btm_cb.btm_acl_pkt_types_supported);
-                btm_set_packet_types (p, btm_cb.btm_acl_pkt_types_supported);
-            }
-#endif
+    if (mode == HCI_MODE_ACTIVE) {
+        if (p->restore_pkt_types && btm_num_sco_links_active() == 0) {
+            p->restore_pkt_types = 0;
+
+            BTM_TRACE_DEBUG2("btm mode change AFTER unsniffing; hci hdl 0x%x, types 0x%02x", hci_handle, p->pkt_types_mask);
+
+            btsnd_hcic_change_conn_type(p->hci_handle, p->pkt_types_mask);
         }
-#if (BTM_PM_SNIFF_SLOT_WORK_AROUND == TRUE)
-        else
-        {
-            /* Mode changed from Sniff to Active while SCO is open. */
-            /* Packet types of active mode, not sniff mode, should be used for ACL when SCO is closed. */
-            p->restore_pkt_types = btm_cb.btm_acl_pkt_types_supported;
-
-            /* Exclude packet types not supported by the peer */
-            btm_acl_chk_peer_pkt_type_support (p, &p->restore_pkt_types);
-        }
-#endif
     }
-#if (BTM_PM_SNIFF_SLOT_WORK_AROUND == TRUE)
-    else if (mode == HCI_MODE_SNIFF)
-    {
-        BTM_TRACE_DEBUG1("btm mode change to sniff; hci hdl 0x%x use single slot",
-                            hci_handle);
-        btm_set_packet_types (p, (HCI_PKT_TYPES_MASK_DM1 | HCI_PKT_TYPES_MASK_DH1));
-    }
-#endif
 
-    /* update control block */
-    p_cb = &(btm_cb.pm_mode_db[xx]);
-    old_state       = p_cb->state;
-    p_cb->state     = mode;
-    p_cb->interval  = interval;
-#if BTM_PM_DEBUG == TRUE
-    BTM_TRACE_DEBUG2( "btm_pm_proc_mode_change new state:0x%x (old:0x%x)", p_cb->state, old_state);
-#endif
+    p_cb = &btm_cb.pm_mode_db[xx];
+    p_cb->state = mode;
+    p_cb->interval = interval;
 
-    /* notify registered parties */
-    for(yy=0; yy<BTM_MAX_PM_RECORDS; yy++)
-    {
-        /* set req_mode  HOLD mode->ACTIVE */
-        if( (mode == BTM_PM_MD_ACTIVE) && (p_cb->req_mode[yy].mode == BTM_PM_MD_HOLD) )
+    for (yy = 0; yy < BTM_MAX_PM_RECORDS; ++yy) {
+        if (mode == BTM_PM_MD_ACTIVE && p_cb->req_mode[yy].mode == BTM_PM_MD_HOLD) {
             p_cb->req_mode[yy].mode = BTM_PM_MD_ACTIVE;
+        }
     }
 
-    /* new request has been made. - post a message to BTU task */
-    if(old_state & BTM_PM_STORED_MASK)
-    {
-#if BTM_PM_DEBUG == TRUE
-        BTM_TRACE_DEBUG1( "btm_pm_proc_mode_change: Sending stored req:%d", xx);
-#endif
+    if (p_cb->chg_ind == TRUE)
         btm_pm_snd_md_req(BTM_PM_SET_ONLY_ID, xx, NULL);
+
+    for (yy = 0; yy < BTM_MAX_PM_RECORDS; ++yy) {
+        if (btm_cb.pm_reg_db[yy].mask & BTM_PM_REG_NOTIF) {
+            (*btm_cb.pm_reg_db[yy].cback)(p->remote_addr, mode, interval, hci_status);
+        }
     }
-    else
-    {
-        for(zz=0; zz<MAX_L2CAP_LINKS; zz++)
-        {
-            if(btm_cb.pm_mode_db[zz].chg_ind == TRUE)
-            {
-#if BTM_PM_DEBUG == TRUE
-                BTM_TRACE_DEBUG1( "btm_pm_proc_mode_change: Sending PM req :%d", zz);
-#endif
-                btm_pm_snd_md_req(BTM_PM_SET_ONLY_ID, zz, NULL);
-                break;
+
+    if (btm_cb.acl_db[xx].switch_role_state == BTM_ACL_SWKEY_STATE_MODE_CHANGE) {
+        if (((p_dev_rec = btm_find_dev(btm_cb.acl_db[xx].remote_addr)) != NULL) && p_dev_rec->sec_flags & BTM_SEC_ENCRYPTED) {
+            if (btsnd_hcic_set_conn_encrypt(hci_handle, FALSE)) {
+                btm_cb.acl_db[xx].switch_role_state = BTM_ACL_SWKEY_STATE_ENCRYPTION_OFF;
+
+                return;
             }
+        } else if (btsnd_hcic_switch_role(btm_cb.acl_db[xx].remote_addr, !btm_cb.acl_db[xx].link_role)) {
+            btm_cb.acl_db[xx].switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+
+            return;
+        }
+
+        btm_cb.acl_db[xx].switch_role_state = BTM_ACL_SWKEY_STATE_IDLE;
+
+        if (btm_cb.devcb.p_switch_role_cb) {
+            btm_cb.devcb.switch_role_ref_data.hci_status = hci_status;
+
+            (*btm_cb.devcb.p_switch_role_cb)(&btm_cb.devcb.switch_role_ref_data.hci_status);
+            btm_cb.devcb.p_switch_role_cb = NULL;
         }
     }
-
-
-    /* notify registered parties */
-    for(yy=0; yy<BTM_MAX_PM_RECORDS; yy++)
-    {
-        if(btm_cb.pm_reg_db[yy].mask & BTM_PM_REG_NOTIF)
-        {
-            (*btm_cb.pm_reg_db[yy].cback)( p->remote_addr, mode, interval, hci_status);
-        }
-    }
-
-    /* If mode change was because of an active role switch or change link key */
-    btm_cont_rswitch_or_chglinkkey(p, btm_find_dev(p->remote_addr), hci_status);
 }
 
 /*******************************************************************************

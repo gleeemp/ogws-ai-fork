@@ -9,8 +9,6 @@
 #include <nw4r/lyt/lyt_pane.h>
 
 // Extern Functions
-extern "C" void* __nwa__FUl(u32 size);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int free);
 extern "C" RPGrpScreen* fn_801CEFC4();
 
@@ -93,9 +91,9 @@ extern "C" void fn_803082DC(Unk803082DC* pObj) {
  * @param pObj Object to set up
  */
 extern "C" void fn_80308544(Unk803082DC* pObj) {
-    pObj->unk08 = (RPSysLytAnmObj**)__nwa__FUl(0x1C);
-    pObj->unk0C = (nw4r::lyt::Pane**)__nwa__FUl(0x40);
-    pObj->unk10 = (RPSysLytTextBox**)__nwa__FUl(0x28);
+    pObj->unk08 = (RPSysLytAnmObj**)::operator new[](0x1C);
+    pObj->unk0C = (nw4r::lyt::Pane**)::operator new[](0x40);
+    pObj->unk10 = (RPSysLytTextBox**)::operator new[](0x28);
 }
 
 /**
@@ -110,7 +108,7 @@ extern "C" void* fn_80308590(RP_DEBUG_STUB_1* pObj, int size) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

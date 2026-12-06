@@ -2,7 +2,6 @@
 
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Scene manager as seen by this unit
@@ -36,7 +35,7 @@ extern "C" void* fn_8024B6CC(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

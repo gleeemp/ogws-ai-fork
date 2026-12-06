@@ -145,26 +145,26 @@ void RPSysKokeshi::ApplyLightTexture(u8 drawScene) {
                                            ->GetDrawPathManager(drawScene)
                                            ->GetDrawPathLightMap();
 
-    for (u32 i = 0; i < RPSysKokeshiManager::LightMap_Max; i++) {
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpNigaoeModel);
+    for (u8 i = 0; i < RPSysKokeshiManager::LightMap_Max; i++) {
+        RPGrpModel* pModel = mpNigaoeModel;
+        u32 texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
 
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpBodyModel);
+        pModel = mpBodyModel;
+        texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
 
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpLeftHandModel);
+        pModel = mpLeftHandModel;
+        texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
 
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpRightHandModel);
+        pModel = mpRightHandModel;
+        texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
     }
 }
 

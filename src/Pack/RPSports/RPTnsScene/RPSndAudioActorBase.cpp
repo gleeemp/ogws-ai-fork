@@ -8,7 +8,6 @@ extern u8 sActorList__19RPSndAudioActorBase[];   // Actor list
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
                                                           void* pObject);
 extern "C" void __dt__Q23EGG8DisposerFv(void* pDisposer, s32 flag);
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Object operated on by this unit
@@ -40,7 +39,7 @@ extern "C" Unk19RPSndAudioActorBase* fn_80214D64(
         __dt__Q23EGG8DisposerFv(pActor, 0);
 
         if (flag > 0) {
-            __dl__FPv(pActor);
+            ::operator delete(pActor);
         }
     }
 
@@ -60,7 +59,7 @@ extern "C" Unk19RPSndAudioActorBase* fn_80214DDC(
         __dt__Q23EGG8DisposerFv(pActor, 0);
 
         if (flag > 0) {
-            __dl__FPv(pActor);
+            ::operator delete(pActor);
         }
     }
 

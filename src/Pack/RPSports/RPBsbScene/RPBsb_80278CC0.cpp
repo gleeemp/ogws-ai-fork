@@ -17,7 +17,6 @@ public:
 };
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_8027895C(u8* p);
 extern "C" void fn_80278964(u8* p);
 extern "C" void fn_8027896C(u8* p);
@@ -42,7 +41,7 @@ extern "C" void* fn_80278CC0(u8* p, int flag) {
         fn_8026E544(p + 0x31C, -1);
         fn_801BFE0C(p + 0x2C, 0);
         if (flag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -53,7 +52,7 @@ extern "C" void* fn_80278CC0(u8* p, int flag) {
  */
 extern "C" void* fn_80279620(void* pBlock, s32 size) {
     if (pBlock != NULL && size > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
 
     return pBlock;

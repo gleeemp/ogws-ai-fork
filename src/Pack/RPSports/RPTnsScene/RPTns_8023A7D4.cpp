@@ -8,7 +8,6 @@ struct Unk8023A7D4;
 
 extern "C" {
 // Extern Functions
-void __dl__FPv(void* pBlock);
 void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
 void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub, int flags);
 void fn_80218998(void* pArg);
@@ -111,7 +110,7 @@ extern "C" Unk8023A7D4* fn_8023BA78(Unk8023A7D4* pSelf, int flags) {
     if (pSelf != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pSelf, 0);
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;
@@ -123,7 +122,7 @@ extern "C" Unk8023A7D4* fn_8023BAD0(Unk8023A7D4* pSelf, int flags) {
             __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pSelf, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;
@@ -133,7 +132,7 @@ extern "C" Unk8023A7D4* fn_8023BB2C(Unk8023A7D4* pSelf, int flags) {
     if (pSelf != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pSelf, 0);
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;
@@ -222,7 +221,7 @@ extern "C" Unk8023A7D4* fn_8023BD18(Unk8023A7D4* pSelf, int flags) {
             }
         }
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;
@@ -252,7 +251,7 @@ extern "C" void* fn_8023C6F0(void* pSelf, int flags) {
             __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pSelf, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;
@@ -293,13 +292,12 @@ extern "C" Unk8023C65C* fn_8023C65C(Unk8023C65C* pSelf, int type) {
 }
 
 extern "C" void fn_80218D2C(void* pArg);
-extern "C" void* __nwa__FUl(u32 size);
 extern u8 lbl_803C49A0[];
 
 extern "C" Unk8023A7D4* fn_8023BCD0(Unk8023A7D4* pSelf) {
     fn_80218D2C(pSelf);
     pSelf->vtable = (void**)lbl_803C49A0;
-    pSelf->p358 = (u8*)__nwa__FUl(0xD70);
+    pSelf->p358 = (u8*)::operator new[](0xD70);
     return pSelf;
 }
 
@@ -653,7 +651,6 @@ struct Unk8023C4C8Anm {
 };
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801BE444(void* pObj);
 extern "C" void fn_801BE3CC(void* pObj, u16 id, const char* pName, s32 arg3,
                             s32 arg4, s32 arg5, s32 arg6);
@@ -706,7 +703,7 @@ extern "C" void fn_8023C4C8(void* pSelf) {
         getFile__20RPUtlGameResourceMgrFPCcUl(pRes, (const char*)(lbl_8038BA10 + 0x2C),
                                               2),
         0);
-    pObj = (u8*)__nw__FUl(0x44);
+    pObj = (u8*)::operator new(0x44);
     if (pObj != NULL) {
         pObj = (u8*)fn_801BE444(pObj);
     }

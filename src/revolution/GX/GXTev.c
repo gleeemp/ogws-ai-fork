@@ -239,3 +239,64 @@ void GXSetNumTevStages(u8 num) {
     gxdt->genMode = GX_BITSET(gxdt->genMode, 18, 4, num - 1);
     gxdt->gxDirtyFlags |= 4;
 }
+
+void GXSetTevColor(GXTevRegID id, GXColor color) {
+    u32 rgba = *(u32*)&color;
+    u32 regRA = (GX_BP_REG_TEVREG0LO + id * 2) << GX_BP_OPCODE_SHIFT;
+    u32 regBG = (GX_BP_REG_TEVREG0HI + id * 2) << GX_BP_OPCODE_SHIFT;
+
+    // 8-bit colors only fill the low byte of each 11-bit component.
+    regRA = GX_BITSET(regRA, 24, 8, rgba >> 24);
+    regRA = GX_BITSET(regRA, 12, 8, rgba);
+    regBG = GX_BITSET(regBG, 24, 8, rgba >> 8);
+    regBG = GX_BITSET(regBG, 12, 8, rgba >> 16);
+
+    // The hardware needs the high register three times to latch it.
+    GX_BP_LOAD_REG(regRA);
+    GX_BP_LOAD_REG(regBG);
+    GX_BP_LOAD_REG(regBG);
+    GX_BP_LOAD_REG(regBG);
+
+    gxdt->lastWriteWasXF = FALSE;
+}
+
+void GXSetTevColorS10(GXTevRegID id, GXColorS10 color) {
+    u32 redGreen = *(u32*)&color.r;
+    u32 blueAlpha = *(u32*)&color.b;
+    u32 regRA;
+    u32 regBG;
+
+    regRA = (GX_BP_REG_TEVREG0LO + id * 2) << GX_BP_OPCODE_SHIFT;
+    GX_BP_SET_TEVREGLO_RED(regRA, redGreen >> 16);
+    GX_BP_SET_TEVREGLO_ALPHA(regRA, blueAlpha);
+
+    regBG = (GX_BP_REG_TEVREG0HI + id * 2) << GX_BP_OPCODE_SHIFT;
+    GX_BP_SET_TEVREGHI_BLUE(regBG, blueAlpha >> 16);
+    GX_BP_SET_TEVREGHI_GREEN(regBG, redGreen);
+
+    GX_BP_LOAD_REG(regRA);
+    GX_BP_LOAD_REG(regBG);
+    GX_BP_LOAD_REG(regBG);
+    GX_BP_LOAD_REG(regBG);
+
+    gxdt->lastWriteWasXF = FALSE;
+}
+
+void GXSetTevKColor(GXTevKColorID id, GXColor color) {
+    u32 rgba = *(u32*)&color;
+    u32 regRA = (GX_BP_REG_TEVREG0LO + id * 2) << GX_BP_OPCODE_SHIFT;
+    u32 regBG = (GX_BP_REG_TEVREG0HI + id * 2) << GX_BP_OPCODE_SHIFT;
+
+    // Bits 8-11 = 8 selects the konstant color registers.
+    regRA = GX_BITSET(regRA, 24, 8, rgba >> 24);
+    regRA = GX_BITSET(regRA, 12, 8, rgba);
+    regRA = GX_BITSET(regRA, 8, 4, 8);
+    regBG = GX_BITSET(regBG, 24, 8, rgba >> 8);
+    regBG = GX_BITSET(regBG, 12, 8, rgba >> 16);
+    regBG = GX_BITSET(regBG, 8, 4, 8);
+
+    GX_BP_LOAD_REG(regRA);
+    GX_BP_LOAD_REG(regBG);
+
+    gxdt->lastWriteWasXF = FALSE;
+}

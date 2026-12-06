@@ -717,91 +717,66 @@ static void hidh_l2cif_cong_ind (UINT16 l2cap_cid, BOOLEAN congested)
 }
 
 
-/*******************************************************************************
-**
-** Function         hidh_l2cif_data_ind
-**
-** Description      This function is called when data is received from L2CAP.
-**                  if we are the originator of the connection, we are the SDP
-**                  client, and the received message is queued up for the client.
-**
-**                  If we are the destination of the connection, we are the SDP
-**                  server, so the message is passed to the server processing
-**                  function.
-**
-** Returns          void
-**
-*******************************************************************************/
-static void hidh_l2cif_data_ind (UINT16 l2cap_cid, BT_HDR *p_msg)
-{
-    UINT8           *p_data = (UINT8 *)(p_msg + 1) + p_msg->offset;
-    UINT8           ttype, param, rep_type, evt;
+static void hidh_l2cif_data_ind(UINT16 l2cap_cid, BT_HDR* p_msg) {
+    UINT8* p_data = (UINT8*)(p_msg + 1) + p_msg->offset;
+    UINT8 ttype;
+    UINT8 param;
+    UINT8 rep_type;
+    UINT8 evt;
     UINT8 dhandle;
-    tHID_CONN    *p_hcon = NULL;
+    tHID_CONN* p_hcon = NULL;
 
-    HIDH_TRACE_DEBUG1 ("HID - hidh_l2cif_data_ind [l2cap_cid=0x%04x]", l2cap_cid);
-
-    /* Find CCB based on CID */
-     if ((dhandle = find_conn_by_cid(l2cap_cid)) < HID_HOST_MAX_DEVICES)
+    if ((dhandle = find_conn_by_cid(l2cap_cid)) != HID_HOST_MAX_DEVICES)
         p_hcon = &hh_cb.devices[dhandle].conn;
 
-    if (p_hcon == NULL)
-    {
-        HIDH_TRACE_WARNING1 ("HID - Rcvd L2CAP data, unknown CID: 0x%x", l2cap_cid);
-        GKI_freebuf (p_msg);
+    if (!p_hcon) {
+        HIDH_TRACE_WARNING1("HID - Rcvd L2CAP data, unknown CID: 0x%x", l2cap_cid);
+        GKI_freebuf(p_msg);
         return;
     }
 
-
-    ttype    = HID_GET_TRANS_FROM_HDR(*p_data);
-    param    = HID_GET_PARAM_FROM_HDR(*p_data);
+    ttype = HID_GET_TRANS_FROM_HDR(*p_data);
+    param = HID_GET_PARAM_FROM_HDR(*p_data);
     rep_type = param & HID_PAR_REP_TYPE_MASK;
-    p_data++;
+    ++p_data;
 
-    /* Get rid of the data type */
-    p_msg->len--;
-    p_msg->offset++;
+    --p_msg->len;
+    ++p_msg->offset;
 
-    switch (ttype)
-    {
+    switch (ttype) {
     case HID_TRANS_HANDSHAKE:
-        hh_cb.callback(dhandle, HID_HDEV_EVT_HANDSHAKE, param, NULL);
-        GKI_freebuf (p_msg);
+        (*hh_cb.callback)(dhandle, HID_HDEV_EVT_HANDSHAKE, param, NULL);
+        GKI_freebuf(p_msg);
         break;
 
     case HID_TRANS_CONTROL:
-        switch (param)
-        {
+        switch (param) {
         case HID_PAR_CONTROL_VIRTUAL_CABLE_UNPLUG:
-            hidh_conn_disconnect( dhandle ) ;
-            /* Device is unplugging from us. Tell USB */
-            hh_cb.callback(dhandle, HID_HDEV_EVT_VC_UNPLUG, 0, NULL);
+            hidh_conn_disconnect(dhandle);
+            (*hh_cb.callback)(dhandle, HID_HDEV_EVT_VC_UNPLUG, 0, NULL);
             break;
 
         default:
             break;
         }
-        GKI_freebuf (p_msg);
+
+        GKI_freebuf(p_msg);
         break;
 
-
     case HID_TRANS_DATA:
-        evt = (hh_cb.devices[dhandle].conn.intr_cid == l2cap_cid) ?
-                    HID_HDEV_EVT_INTR_DATA : HID_HDEV_EVT_CTRL_DATA;
-        hh_cb.callback(dhandle, evt, rep_type, p_msg);
+        evt = hh_cb.devices[dhandle].conn.intr_cid == l2cap_cid ? HID_HDEV_EVT_INTR_DATA : HID_HDEV_EVT_CTRL_DATA;
+        (*hh_cb.callback)(dhandle, evt, rep_type, p_msg);
         break;
 
     case HID_TRANS_DATAC:
-        evt = (hh_cb.devices[dhandle].conn.intr_cid == l2cap_cid) ?
-                    HID_HDEV_EVT_INTR_DATC : HID_HDEV_EVT_CTRL_DATC;
-        hh_cb.callback(dhandle, evt, rep_type, p_msg);
+        evt = hh_cb.devices[dhandle].conn.intr_cid == l2cap_cid ? HID_HDEV_EVT_INTR_DATC : HID_HDEV_EVT_CTRL_DATC;
+        (*hh_cb.callback)(dhandle, evt, rep_type, p_msg);
         break;
 
     default:
-        GKI_freebuf (p_msg);
+        GKI_freebuf(p_msg);
         break;
     }
-
 }
 
 /*******************************************************************************
@@ -937,53 +912,31 @@ tHID_STATUS hidh_conn_snd_data (UINT8 dhandle, UINT8 trans_type, UINT8 param,
 
     return (HID_SUCCESS);
 }
-/*******************************************************************************
-**
-** Function         hidh_conn_initiate
-**
-** Description      This function is called by the management to create a connection.
-**
-** Returns          void
-**
-*******************************************************************************/
-tHID_STATUS hidh_conn_initiate (UINT8 dhandle)
-{
-    UINT8   service_id = BTM_SEC_SERVICE_HID_NOSEC_CTRL;
-    UINT32  mx_chan_id = HID_NOSEC_CHN;
+tHID_STATUS hidh_conn_initiate(UINT8 dhandle) {
+    tHID_HOST_DEV_CTB* p_dev = &hh_cb.devices[dhandle];
 
-    tHID_HOST_DEV_CTB *p_dev = &hh_cb.devices[dhandle];
-
-    if( p_dev->conn.conn_state != HID_CONN_STATE_UNUSED )
-        return( HID_ERR_CONN_IN_PROCESS );
+    if (p_dev->conn.conn_state != HID_CONN_STATE_UNUSED)
+        return HID_ERR_CONN_IN_PROCESS;
 
     p_dev->conn.ctrl_cid = 0;
     p_dev->conn.intr_cid = 0;
-    p_dev->conn.disc_reason = HID_L2CAP_CONN_FAIL;  /* Reset initial reason for CLOSE_EVT: Connection Attempt was made but failed */
-
-    /* We are the originator of this connection */
+    p_dev->conn.disc_reason = HID_L2CAP_CONN_FAIL;
     p_dev->conn.conn_flags = HID_CONN_FLAGS_IS_ORIG;
 
-    if(p_dev->attr_mask & HID_SEC_REQUIRED)
-    {
-        service_id = BTM_SEC_SERVICE_HID_SEC_CTRL;
-        mx_chan_id = HID_SEC_CHN;
-    }
-    BTM_SetOutService (p_dev->addr, service_id, mx_chan_id);
+    if ((p_dev->conn.ctrl_cid = L2CA_ConnectReq(HID_PSM_CONTROL, p_dev->addr)) == 0) {
+        HIDH_TRACE_WARNING0("HID - Originate failed");
 
-    /* Check if L2CAP started the connection process */
-    if ((p_dev->conn.ctrl_cid = L2CA_ConnectReq (HID_PSM_CONTROL, p_dev->addr)) == 0)
-    {
-        HIDH_TRACE_WARNING0 ("HID - Originate failed");
-        dhandle = (p_dev - &(hh_cb.devices[0]))/(sizeof( tHID_HOST_DEV_CTB )) ;
-        hh_cb.callback( dhandle, HID_HDEV_EVT_CLOSE, HID_ERR_L2CAP_FAILED, NULL ) ;
-    }
-    else
-    {
-        /* Transition to the next appropriate state, waiting for connection confirm on control channel. */
+        /* ERRATUM: pointer subtraction already implicitly divides by size of
+         * pointed to type; doing it again manually is incorrect
+         */
+        dhandle = (p_dev - hh_cb.devices) / sizeof *p_dev;  // NOLINT
+
+        (*hh_cb.callback)(dhandle, HID_HDEV_EVT_CLOSE, HID_ERR_L2CAP_FAILED, NULL);
+    } else {
         p_dev->conn.conn_state = HID_CONN_STATE_CONNECTING_CTRL;
     }
 
-    return( HID_SUCCESS );
+    return HID_SUCCESS;
 }
 
 

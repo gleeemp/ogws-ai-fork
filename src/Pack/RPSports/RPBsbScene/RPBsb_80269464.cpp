@@ -58,6 +58,14 @@ extern "C" u8 lbl_804A7490[];
 extern "C" s8 lbl_804BF7ED;
 extern "C" char lbl_8038CD60[];
 extern "C" void* lbl_803C5D58[];
+extern "C" f32 lbl_804BE224;
+extern "C" f32 lbl_804BE230;
+extern "C" f32 lbl_804BE234;
+extern "C" void fn_80258A74(void* pObj);
+extern "C" void fn_80262714(void* pObj);
+extern "C" void fn_802587B8(void* pObj);
+extern "C" void fn_80258768(void* pObj);
+extern "C" void fn_80258978(void* pOut, void* pObj);
 
 /**
  * @brief Virtual object with every vtable slot used by this unit
@@ -69,10 +77,10 @@ struct UnkVt {
     virtual void VF_14();  // at 0x14
     virtual void VF_18();  // at 0x18
     virtual void VF_1C();  // at 0x1C
-    virtual void VF_20();  // at 0x20
+    virtual void VF_20(u32 arg);  // at 0x20
     virtual void VF_24();  // at 0x24
     virtual void VF_28();  // at 0x28
-    virtual void VF_2C();  // at 0x2C
+    virtual void VF_2C(f32 arg);  // at 0x2C
     virtual void VF_30();  // at 0x30
     virtual void VF_34();  // at 0x34
     virtual void VF_38();  // at 0x38
@@ -85,7 +93,7 @@ struct UnkVt {
     virtual void VF_54();  // at 0x54
     virtual void VF_58();  // at 0x58
     virtual void VF_5C();  // at 0x5C
-    virtual void VF_60();  // at 0x60
+    virtual void VF_60(void* pArg);  // at 0x60
     virtual void VF_64(f32 arg);  // at 0x64
     virtual void VF_68(f32 arg);  // at 0x68
     virtual void VF_6C();  // at 0x6C
@@ -93,9 +101,41 @@ struct UnkVt {
     virtual void VF_74();  // at 0x74
     virtual void VF_78();  // at 0x78
     virtual void VF_7C();  // at 0x7C
-    virtual void VF_80();  // at 0x80
+    virtual void VF_80(void* pArg);  // at 0x80
     virtual void VF_84();  // at 0x84
     virtual void VF_88();  // at 0x88
+};
+
+/**
+ * @brief Two-component float vector
+ */
+struct UnkVec2 {
+    f32 x; // at 0x0
+    f32 y; // at 0x4
+};
+
+/**
+ * @brief Virtual object whose table pointer sits at 0x78
+ */
+struct UnkVt78 {
+    u8 pad_00[0x78]; // at 0x0
+    virtual void VF_08(); // at 0x8
+    virtual void VF_0C(); // at 0xC
+    virtual void VF_10(); // at 0x10
+    virtual void VF_14(); // at 0x14
+    virtual void VF_18(); // at 0x18
+    virtual void VF_1C(); // at 0x1C
+    virtual void VF_20(); // at 0x20
+    virtual void VF_24(); // at 0x24
+    virtual void VF_28(); // at 0x28
+    virtual void VF_2C(); // at 0x2C
+    virtual void VF_30(); // at 0x30
+    virtual void VF_34(); // at 0x34
+    virtual void VF_38(); // at 0x38
+    virtual void VF_3C(); // at 0x3C
+    virtual void VF_40(); // at 0x40
+    virtual void VF_44(); // at 0x44
+    virtual void VF_48(void* pArg); // at 0x48
 };
 
 /**
@@ -177,7 +217,7 @@ struct Unk80269464 {
     UnkVt* mp50;     // at 0x50
     u8* mp54;        // at 0x54
     u8 pad_58[0x4];  // at 0x58
-    UnkVt* mp5C;     // at 0x5C
+    UnkVt78* mp5C;   // at 0x5C
     u8 pad_60[0x1C]; // at 0x60
     u8* mp7C;        // at 0x7C
     u8 pad_80[0x74]; // at 0x80
@@ -276,6 +316,50 @@ extern "C" u32 fn_802696D4() {
 }
 
 extern "C" void fn_802696DC() {}
+
+/**
+ * @brief Updates the state of the object for this frame
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802696E0(Unk80269464* pObj) {
+    Vec out;
+
+    fn_80258A74(pObj);
+    ((UnkVt28*)pObj)->VF_3C();
+    ((UnkVt28*)pObj)->VF_40();
+    fn_80262714(pObj);
+
+    if (pObj->mF4 != 0) {
+        ((UnkVt*)pObj->mp258)->VF_1C();
+        fn_802587B8(pObj);
+        fn_80258768(pObj);
+    }
+
+    pObj->mp240->VF_80(pObj->m1DC);
+    pObj->mp240->VF_88();
+
+    if (pObj->mF6 != 0) {
+        if (pObj->mF4 != 0) {
+            pObj->mp490->VF_20(0);
+        } else {
+            pObj->mp490->VF_20(1);
+        }
+
+        f32 f = pObj->mp50->VF_4C();
+        f = lbl_804BE230 + f * (lbl_804BE234 - lbl_804BE230);
+        UnkVec2 v;
+        v.x = lbl_804BE224;
+        v.y = lbl_804BE224;
+        pObj->mp490->VF_60(&v);
+        pObj->mp490->VF_2C(f);
+        pObj->mp490->VF_80(pObj->m1DC);
+        pObj->mp490->VF_88();
+    }
+
+    fn_80258978(&out, pObj);
+    ((UnkVt78*)pObj->mp5C)->VF_48(&out);
+}
 
 /**
  * @brief Updates the effect state

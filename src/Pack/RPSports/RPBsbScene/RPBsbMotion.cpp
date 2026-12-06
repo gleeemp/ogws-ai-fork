@@ -15,8 +15,6 @@ extern "C" void fn_802734E0(void* pObj, int arg1, f32 arg2, int arg3);
 extern "C" void* fn_801BFE0C(void* pObj, int arg1);
 extern "C" void* fn_801BFE4C(void* pObj);
 extern "C" void fn_801BFD20(void* pObj);
-extern "C" void __dl__FPv(void* pMem);
-extern "C" void* __nw__FUl(u32 size);
 
 // Extern Data
 extern u32 lbl_803C5AB0[];
@@ -179,7 +177,7 @@ extern "C" void fn_802600D8(MotionObj* pObj) {
  */
 extern "C" void* fn_80260110(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -194,7 +192,7 @@ extern "C" void* fn_80260150(void* pObj) {
     *(u32*)((u8*)pObj + 0x8) = 0;
     *(u32*)((u8*)pObj + 0xC) = 0;
 
-    void* pAlloc = __nw__FUl(0x44);
+    void* pAlloc = ::operator new(0x44);
     if (pAlloc != NULL) {
         pAlloc = fn_8025A428();
     }
@@ -236,7 +234,7 @@ extern "C" void* fn_80260244(void* pObj, int freeFlag) {
         fn_801BFE0C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

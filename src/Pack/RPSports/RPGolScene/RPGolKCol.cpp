@@ -127,8 +127,6 @@ extern "C" void fn_802A58A8(u8* pObj, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     fn_802A5E74(pObj, pObj + 0x40, 0, -1, arg1, arg2, arg3, arg4, value);
 }
 
-extern "C" void __dl__FPv(void* pMem);
-
 /**
  * @brief Frees a memory block
  *
@@ -137,7 +135,7 @@ extern "C" void __dl__FPv(void* pMem);
  */
 extern "C" void* fn_802A73CC(void* pMem, s32 count) {
     if (pMem != 0 && count > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }

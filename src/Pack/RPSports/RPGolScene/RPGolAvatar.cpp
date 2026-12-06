@@ -1,8 +1,11 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPKernel/RPSysKokeshi.h>
+
+#include <egg/math/eggMatrix.h>
+#include <revolution/MTX.h>
+
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, s32 freeFlag);
 extern "C" void __ct__12RPSysKokeshiFPC19RPSysKokeshiGenInfo(
@@ -14,7 +17,29 @@ extern "C" void* fn_80290A48();
 extern "C" void fn_80295CB0(void* pRemote, s32 id);
 extern "C" void setRemote__13RPSndAudioMgrFUl(void* pMgr, u32 remoteBit);
 
+extern "C" void fn_801FFD00(void* pObj);
+extern "C" s32 fn_8028EAFC();
+extern "C" s32 fn_8028ED9C();
+extern "C" void fn_802902CC(void* pObj);
+extern "C" void fn_802904BC(void* pObj);
+extern "C" void fn_80290580(void* pObj);
+extern "C" void fn_80291720(s32 arg0, void* pObj, s32 arg2);
+extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
+extern "C" f32 fn_8029BE40(void* pThis, void* pVec);
+extern "C" void fn_802A9840(void* pObj, Vec vec);
+extern "C" void fn_802A9854(void* pObj, u8 value);
+
 // Extern Data
+extern void* lbl_804BF860;
+extern void* lbl_804BF900;
+extern f32 lbl_804C461C;
+extern f32 lbl_804C4620;
+extern f32 lbl_804C4624;
+extern f32 lbl_804C4628;
+extern f32 lbl_804C462C;
+extern f32 lbl_804C4630;
+extern f32 lbl_804C4634;
+extern f32 lbl_804C4638;
 extern u16 lbl_804BF92A;
 extern u16 lbl_804BF92C;
 extern void* lbl_803C77B4;
@@ -61,6 +86,30 @@ struct Unk802B1290Mgr {
 struct Unk802B1290Data {
     u8 pad_000[0x334];             // at 0x0
     Unk802B1290Sound* pSound;      // at 0x334
+};
+
+/**
+ * @brief Camera root, as seen by this unit
+ */
+struct Unk804BF870T2313 {
+    u8 pad_00[0x1C]; // at 0x0
+    s32 unk1C;       // at 0x1C
+};
+
+extern Unk804BF870T2313* lbl_804BF870;
+
+/**
+ * @brief Model transform object, as seen by this unit
+ */
+struct Unk802B0F94Model {
+    void* pVtbl;   // at 0x0
+    void* pModel;  // at 0x4
+    u8 pad_08[4];  // at 0x8
+    f32 mtx[4][3]; // at 0xC
+    f32 unk3C;     // at 0x3C
+    f32 unk40;     // at 0x40
+    f32 unk44;     // at 0x44
+    u8 pad_48[8];  // at 0x48
 };
 
 /**
@@ -166,25 +215,25 @@ extern "C" void* fn_802B18B4(void* pObj, void* pGenInfo) {
     *(void**)((u8*)pObj + 4) = lbl_803C80C8 + 0xC;
     *(void**)((u8*)pObj + 0xB8) = lbl_803C80C8 + 0x20;
 
-    pModel = __nw__FUl(0x50);
+    pModel = ::operator new(0x50);
     if (pModel != NULL) {
         pModel = fn_80290A48();
     }
     *(void**)((u8*)pObj + 0xBC) = pModel;
 
-    pModel = __nw__FUl(0x50);
+    pModel = ::operator new(0x50);
     if (pModel != NULL) {
         pModel = fn_80290A48();
     }
     *(void**)((u8*)pObj + 0xC0) = pModel;
 
-    pModel = __nw__FUl(0x50);
+    pModel = ::operator new(0x50);
     if (pModel != NULL) {
         pModel = fn_80290A48();
     }
     *(void**)((u8*)pObj + 0xC4) = pModel;
 
-    pModel = __nw__FUl(0x14);
+    pModel = ::operator new(0x14);
     if (pModel != NULL) {
         pModel = fn_801FFE98();
     }
@@ -209,7 +258,7 @@ extern "C" void* fn_802B1984(void* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -247,4 +296,232 @@ extern "C" void fn_802B19FC(void* pObj, Unk802B0E94* pSound) {
 extern "C" void fn_802B1A04(void* pObj, s32 freeFlag) {
     void* (*pDtor)(void*, s32) = fn_802B1984;
     pDtor((u8*)pObj - 0xB8, freeFlag);
+}
+
+/**
+ * @brief Copies the joint matrices into the avatar models
+ *
+ * @param pThis Object to update
+ * @param pDst Destination model
+ * @param flag Whether to mirror the matrices
+ */
+extern "C" void fn_802B0F94(u8* pThis, Unk802B0F94Model* pDst, u8 flag) {
+    fn_802904BC(*(Unk802B0F94Model**)(pThis + 0xBC));
+    fn_80291720(0, (*(Unk802B0F94Model**)(pThis + 0xBC))->pModel, 0);
+    fn_802902CC(*(Unk802B0F94Model**)(pThis + 0xBC));
+
+    EGG::Matrix34f mtx;
+    ((RPSysKokeshi*)(pThis + 4))->GetHeadJointMtx(&mtx);
+
+    if (flag != 0) {
+        mtx.m[0][2] = -mtx.m[0][2];
+        mtx.m[1][2] = -mtx.m[1][2];
+        mtx.m[2][2] = -mtx.m[2][2];
+    }
+
+    Unk802B0F94Model* pModel = *(Unk802B0F94Model**)(pThis + 0xC0);
+    f32 a, b, c;
+
+    c = mtx.m[2][0];
+    b = mtx.m[1][0];
+    a = mtx.m[0][0];
+    pModel->mtx[0][2] = c;
+    pModel->mtx[0][1] = b;
+    pModel->mtx[0][0] = a;
+    c = mtx.m[2][1];
+    b = mtx.m[1][1];
+    a = mtx.m[0][1];
+    pModel->mtx[1][2] = c;
+    pModel->mtx[1][1] = b;
+    pModel->mtx[1][0] = a;
+    c = mtx.m[2][2];
+    b = mtx.m[1][2];
+    a = mtx.m[0][2];
+    pModel->mtx[2][2] = c;
+    pModel->mtx[2][1] = b;
+    pModel->mtx[2][0] = a;
+    c = mtx.m[2][3];
+    b = mtx.m[1][3];
+    a = mtx.m[0][3];
+    pModel->mtx[3][2] = c;
+    pModel->mtx[3][1] = b;
+    pModel->mtx[3][0] = a;
+
+    fn_802904BC(pModel);
+    fn_80291720(0, pModel->pModel, 0);
+    fn_802902CC(pModel);
+
+    ((RPSysKokeshi*)(pThis + 4))->GetLeftHandJointMtx(&mtx);
+
+    if (flag != 0) {
+        mtx.m[0][0] = -mtx.m[0][0];
+        mtx.m[1][0] = -mtx.m[1][0];
+        mtx.m[2][0] = -mtx.m[2][0];
+    }
+
+    pModel = *(Unk802B0F94Model**)(pThis + 0xC4);
+
+    c = mtx.m[2][0];
+    b = mtx.m[1][0];
+    a = mtx.m[0][0];
+    pModel->mtx[0][2] = c;
+    pModel->mtx[0][1] = b;
+    pModel->mtx[0][0] = a;
+    c = mtx.m[2][1];
+    b = mtx.m[1][1];
+    a = mtx.m[0][1];
+    pModel->mtx[1][2] = c;
+    pModel->mtx[1][1] = b;
+    pModel->mtx[1][0] = a;
+    c = mtx.m[2][2];
+    b = mtx.m[1][2];
+    a = mtx.m[0][2];
+    pModel->mtx[2][2] = c;
+    pModel->mtx[2][1] = b;
+    pModel->mtx[2][0] = a;
+    c = mtx.m[2][3];
+    b = mtx.m[1][3];
+    a = mtx.m[0][3];
+    pModel->mtx[3][2] = c;
+    pModel->mtx[3][1] = b;
+    pModel->mtx[3][0] = a;
+
+    fn_802904BC(pModel);
+    fn_80291720(0, pModel->pModel, 0);
+    fn_802902CC(pModel);
+
+    if (flag != 0) {
+        mtx.m[0][0] = -mtx.m[0][0];
+        mtx.m[1][0] = -mtx.m[1][0];
+        mtx.m[2][0] = -mtx.m[2][0];
+        mtx.m[0][2] = -mtx.m[0][2];
+        mtx.m[1][2] = -mtx.m[1][2];
+        mtx.m[2][2] = -mtx.m[2][2];
+    }
+
+
+    c = mtx.m[2][0];
+    b = mtx.m[1][0];
+    a = mtx.m[0][0];
+    pDst->mtx[0][2] = c;
+    pDst->mtx[0][1] = b;
+    pDst->mtx[0][0] = a;
+    c = mtx.m[2][1];
+    b = mtx.m[1][1];
+    a = mtx.m[0][1];
+    pDst->mtx[1][2] = c;
+    pDst->mtx[1][1] = b;
+    pDst->mtx[1][0] = a;
+    c = mtx.m[2][2];
+    b = mtx.m[1][2];
+    a = mtx.m[0][2];
+    pDst->mtx[2][2] = c;
+    pDst->mtx[2][1] = b;
+    pDst->mtx[2][0] = a;
+    c = mtx.m[2][3];
+    b = mtx.m[1][3];
+    a = mtx.m[0][3];
+    pDst->mtx[3][2] = c;
+    pDst->mtx[3][1] = b;
+    pDst->mtx[3][0] = a;
+
+    fn_802904BC(pDst);
+    fn_80291720(0, pDst->pModel, 0);
+    fn_802902CC(pDst);
+
+    Vec vec;
+    vec.x = lbl_804C461C;
+    vec.y = lbl_804C4620;
+    vec.z = lbl_804C461C;
+    PSMTXMultVec((const f32(*)[4])&mtx, &vec, &vec);
+
+    fn_802A9840(lbl_804BF900, vec);
+}
+
+
+/**
+ * @brief Copies a camera matrix into the avatar models and updates the tilt
+ *
+ * @param pThis Object to update
+ * @param pMtx Source matrix
+ * @param flag Whether to update the camera limit
+ */
+extern "C" void fn_802B1408(Unk802B0F94Model* pThis, const f32 (*pMtx)[3],
+                            u8 flag) {
+    fn_801FFD00(*(void**)((u8*)pThis + 0xC8));
+
+    f32 (*pDst)[3] = (*(Unk802B0F94Model**)((u8*)pThis + 0xBC))->mtx;
+
+    pDst[0][0] = pMtx[0][0];
+    pDst[0][1] = pMtx[0][1];
+    pDst[0][2] = pMtx[0][2];
+    pDst[1][0] = pMtx[1][0];
+    pDst[1][1] = pMtx[1][1];
+    pDst[1][2] = pMtx[1][2];
+    pDst[2][0] = pMtx[2][0];
+    pDst[2][1] = pMtx[2][1];
+    pDst[2][2] = pMtx[2][2];
+    pDst[3][0] = pMtx[3][0];
+    pDst[3][1] = pMtx[3][1];
+    pDst[3][2] = pMtx[3][2];
+
+    fn_80290580(*(Unk802B0F94Model**)((u8*)pThis + 0xBC));
+
+    *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xBC))->pModel + 2) = 2;
+    *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xC0))->pModel + 2) = 2;
+    *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xC4))->pModel + 2) = 2;
+    fn_802A9854(lbl_804BF900, 2);
+
+    if (fn_8028ED9C() == 0) {
+        return;
+    }
+    if (fn_8028EAFC() != 0) {
+        return;
+    }
+
+    if (flag != 0) {
+        if (lbl_804BF870->unk1C > 0x80) {
+            lbl_804BF870->unk1C = 0x80;
+        }
+
+        *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xBC))->pModel + 2) =
+            1;
+        *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xC0))->pModel + 2) =
+            1;
+        *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xC4))->pModel + 2) =
+            1;
+        fn_802A9854(lbl_804BF900, 1);
+    }
+
+    f32 dist = fn_8029BE40(*(void**)((u8*)lbl_804BF860 + 0xC),
+                           (u8*)(const void*)pMtx + 0x24);
+    if (dist < lbl_804C4624) {
+        f32 root;
+        if (dist == lbl_804C461C) {
+            root = lbl_804C461C;
+        } else {
+            root = dist * nw4r::math::FrSqrt(dist);
+        }
+
+        f32 span = lbl_804C4628 - lbl_804C4634;
+        f32 tilt;
+        if (lbl_804C461C == span) {
+            tilt = lbl_804C462C;
+        } else {
+            tilt = lbl_804C4630 * (root - lbl_804C4634) / span + lbl_804C462C;
+        }
+
+        tilt = fn_8029683C(tilt, lbl_804C462C, lbl_804C4638);
+        if ((s32)tilt < lbl_804BF870->unk1C) {
+            lbl_804BF870->unk1C = (s32)tilt;
+        }
+
+        *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xBC))->pModel + 2) =
+            1;
+        *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xC0))->pModel + 2) =
+            1;
+        *(u8*)((u8*)(*(Unk802B0F94Model**)((u8*)pThis + 0xC4))->pModel + 2) =
+            1;
+        fn_802A9854(lbl_804BF900, 1);
+    }
 }

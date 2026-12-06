@@ -1,8 +1,73 @@
 #include <Pack/types_pack.h>
 
+// Extern Data
+extern "C" f32 lbl_804C36F8;
+extern "C" f32 lbl_804BF7E8;
+extern "C" f32 lbl_804BE220;
+extern "C" u8 lbl_803C5D58[];
+extern "C" u8 lbl_803C5DAC[];
+extern "C" u8 lbl_803C5E30[];
+extern "C" u8 __ptmf_null[];
+
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_80263878(void* pObj, int arg);
+extern "C" void fn_802638D0(void* pObj);
+
+/**
+ * @brief 3-word member function pointer
+ */
+struct UnkPtmf80269DF4 {
+    u32 w0; // at 0x0
+    u32 w1; // at 0x4
+    u32 w2; // at 0x8
+};
+
+/**
+ * @brief Initializes the sub-objects and the state of the object
+ */
+extern "C" void fn_80269DF4(u8* pObj) {
+    fn_802638D0(pObj);
+
+    *(u8**)(pObj + 0x28) = lbl_803C5DAC;
+    *(u8**)(pObj + 0x2C) = lbl_803C5DAC + 0x18;
+
+    *(u8**)(pObj + 0x414) = lbl_803C5E30;
+    *(u32*)(pObj + 0x418) = 0;
+    *(UnkPtmf80269DF4*)(pObj + 0x41C) = *(UnkPtmf80269DF4*)__ptmf_null;
+    *(UnkPtmf80269DF4*)(pObj + 0x428) = *(UnkPtmf80269DF4*)__ptmf_null;
+    *(u8**)(pObj + 0x434) = lbl_803C5E30;
+    *(u32*)(pObj + 0x438) = 0;
+    *(UnkPtmf80269DF4*)(pObj + 0x43C) = *(UnkPtmf80269DF4*)__ptmf_null;
+    *(UnkPtmf80269DF4*)(pObj + 0x448) = *(UnkPtmf80269DF4*)__ptmf_null;
+    *(u8**)(pObj + 0x454) = lbl_803C5E30;
+    *(u32*)(pObj + 0x458) = 0;
+    *(UnkPtmf80269DF4*)(pObj + 0x45C) = *(UnkPtmf80269DF4*)__ptmf_null;
+    *(UnkPtmf80269DF4*)(pObj + 0x468) = *(UnkPtmf80269DF4*)__ptmf_null;
+
+    *(u8*)(pObj + 0x474) = 1;
+    *(f32*)(pObj + 0x478) = lbl_804C36F8;
+    *(u8*)(pObj + 0x484) = 0;
+    *(u8*)(pObj + 0x485) = 0;
+    *(f32*)(pObj + 0x488) = lbl_804BF7E8;
+    *(f32*)(pObj + 0x48C) = lbl_804BE220;
+    *(u32*)(pObj + 0x490) = 0;
+
+    UnkPtmf80269DF4 h0 = *(UnkPtmf80269DF4*)(lbl_803C5D58 + 0x18);
+    UnkPtmf80269DF4 h1 = *(UnkPtmf80269DF4*)(lbl_803C5D58 + 0x0C);
+    UnkPtmf80269DF4 h2 = *(UnkPtmf80269DF4*)(lbl_803C5D58 + 0x30);
+    UnkPtmf80269DF4 h3 = *(UnkPtmf80269DF4*)(lbl_803C5D58 + 0x24);
+    UnkPtmf80269DF4 h4 = *(UnkPtmf80269DF4*)(lbl_803C5D58 + 0x48);
+    UnkPtmf80269DF4 h5 = *(UnkPtmf80269DF4*)(lbl_803C5D58 + 0x3C);
+
+    *(UnkPtmf80269DF4*)(pObj + 0x41C) = h0;
+    *(UnkPtmf80269DF4*)(pObj + 0x428) = h1;
+    *(u32*)(pObj + 0x438) = (u32)pObj;
+    *(UnkPtmf80269DF4*)(pObj + 0x43C) = h2;
+    *(UnkPtmf80269DF4*)(pObj + 0x448) = h3;
+    *(u32*)(pObj + 0x458) = (u32)pObj;
+    *(UnkPtmf80269DF4*)(pObj + 0x45C) = h4;
+    *(UnkPtmf80269DF4*)(pObj + 0x468) = h5;
+}
 
 /**
  * @brief Destroys and optionally frees the specified object
@@ -16,7 +81,7 @@ extern "C" void* fn_80269D9C(void* pObj, int freeFlag) {
         fn_80263878(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -60,7 +125,7 @@ struct Unk8026A098 {
 extern "C" void* fn_8026A028(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

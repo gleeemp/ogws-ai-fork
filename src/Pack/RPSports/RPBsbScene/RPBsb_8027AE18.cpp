@@ -1,10 +1,7 @@
 #include <types.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_801BFE0C(void* pObj, s32 freeFlag);
-extern "C" void* __nwa__FUl(u32 size);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 elemSize, u32 count);
 extern "C" void* fn_801F93C4(void* pObj, s32 index);
@@ -31,7 +28,7 @@ extern "C" void* fn_8027AFC4(void* pObj, s32 freeFlag) {
         fn_801BFE0C((u8*)pObj + 0x2C, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -78,7 +75,7 @@ struct Unk8027AE18Arg {
 };
 
 static inline u8* New80258134() {
-    u8* pObj = (u8*)__nw__FUl(0x84);
+    u8* pObj = (u8*)::operator new(0x84);
     if (pObj != NULL) {
         pObj = fn_80258134(pObj);
     }
@@ -86,7 +83,7 @@ static inline u8* New80258134() {
 }
 
 static inline u8* New8025291C() {
-    u8* pObj = (u8*)__nw__FUl(0x2C0);
+    u8* pObj = (u8*)::operator new(0x2C0);
     if (pObj != NULL) {
         pObj = fn_8025291C(pObj);
     }
@@ -94,7 +91,7 @@ static inline u8* New8025291C() {
 }
 
 static inline u8* New8026FF28() {
-    u8* pObj = (u8*)__nw__FUl(0x238);
+    u8* pObj = (u8*)::operator new(0x238);
     if (pObj != NULL) {
         pObj = fn_8026FF28(pObj);
     }
@@ -102,7 +99,7 @@ static inline u8* New8026FF28() {
 }
 
 static inline u8* New80281424() {
-    u8* pObj = (u8*)__nw__FUl(0x1E8);
+    u8* pObj = (u8*)::operator new(0x1E8);
     if (pObj != NULL) {
         pObj = fn_80281424(pObj);
     }
@@ -110,7 +107,7 @@ static inline u8* New80281424() {
 }
 
 static inline u8* New80283210() {
-    u8* pObj = (u8*)__nw__FUl(0x290);
+    u8* pObj = (u8*)::operator new(0x290);
     if (pObj != NULL) {
         pObj = fn_80283210(pObj);
     }

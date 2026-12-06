@@ -2,6 +2,10 @@
 
 #include <nw4r/math.h>
 
+#include <Pack/RPUtility/RPUtlShadowDrawer.h>
+#include <egg/gfxe/eggDrawGX.h>
+#include <revolution/GX.h>
+
 // Extern Functions
 extern "C" int fn_80288ABC(void* pObj);
 extern "C" int fn_80288AC4(void* pObj);
@@ -19,6 +23,8 @@ extern const f32 lbl_804C3660;
 extern const f32 lbl_804C3680;
 extern nw4r::math::VEC3 lbl_804A7134[];
 extern nw4r::math::VEC3 lbl_804A714C[];
+extern EGG::Matrix34f lbl_804A71B8;
+extern GXColor lbl_804BE178;
 
 /**
  * @brief Sub-object updated by this unit
@@ -36,7 +42,13 @@ public:
  * @brief Object handled by this unit
  */
 struct Unk8026256C {
-    u8 pad_00[0x230];   // at 0x0
+    u8 pad_00[0xF4];              // at 0x0
+    u8 fieldF4;                  // at 0xF4
+    u8 pad_F5[0x1C4 - 0xF5];      // at 0xF5
+    f32 field_0x1C4;             // at 0x1C4
+    f32 field_0x1C8;             // at 0x1C8
+    f32 field_0x1CC;             // at 0x1CC
+    u8 pad_1D0[0x230 - 0x1D0];    // at 0x1D0
     u8* pObj_0x230;     // at 0x230
     u8 pad_234[0x24];   // at 0x234
     u8* pObj_0x258;     // at 0x258
@@ -100,7 +112,30 @@ extern "C" bool fn_8026278C(Unk8026256C* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802627AC(Unk8026256C* pObj) {
-    (void)pObj;
+    RPUtlShadowDrawer drawer;
+
+    drawer.unk30 = 2;
+
+    drawer.mLocalMtx = lbl_804A71B8;
+    drawer.mLocalMtx._03 = pObj->field_0x1C4;
+    drawer.mLocalMtx._13 = pObj->field_0x1C8;
+    drawer.mLocalMtx._23 = pObj->field_0x1CC;
+    drawer.mLocalMtx._13 = lbl_804C3660;
+    drawer.mColor.r = lbl_804BE178.r;
+    drawer.mColor.g = lbl_804BE178.g;
+    drawer.mColor.b = lbl_804BE178.b;
+    drawer.mColor.a = lbl_804BE178.a;
+
+    if (pObj->fieldF4 != 0) {
+        EGG::DrawGX::BeginDrawShadowVolume(0);
+        EGG::DrawGX::SetVtxState(EGG::DrawGX::VTXTYPE_CYLINDER);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+        GXSetCullMode(GX_CULL_BACK);
+        drawer.drawShadow();
+        GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+        GXSetCullMode(GX_CULL_FRONT);
+        drawer.drawShadow();
+    }
 }
 
 /**

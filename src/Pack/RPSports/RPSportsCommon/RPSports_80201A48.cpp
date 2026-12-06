@@ -7,7 +7,6 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801C48F4(void* pObj, void* pUnk);
 extern "C" int fn_801C4900(void* pObj, void* pSub);
 extern "C" int fn_801F93FC(void* pObj);
@@ -161,7 +160,7 @@ extern "C" void fn_80204268(Unk80201A48* pObj) {
 extern "C" void* fn_802036BC(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -178,7 +177,7 @@ extern "C" void* fn_802036BC(void* pObj, int freeFlag) {
 extern "C" void* fn_802036FC(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

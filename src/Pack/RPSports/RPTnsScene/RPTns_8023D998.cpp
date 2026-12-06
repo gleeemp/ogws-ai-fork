@@ -56,7 +56,6 @@ struct Unk8023D998 {
 
 // Extern Functions
 extern "C" void fn_801BE444(Unk8023D998* pObj);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 elemSize, u32 count);
 extern "C" void fn_8023E284(u8* pData, const char* pName);
@@ -93,7 +92,7 @@ extern "C" Unk8023D998* fn_8023E4C8(Unk8023D998* pObj) {
 extern "C" Unk8023D998* fn_8023E038(Unk8023D998* pObj) {
     pObj->ppVtbl = NULL;
     pObj->pData = (u8*)__construct_new_array(
-        __nwa__FUl(0x10C), (void*)fn_8023E4C8, (void*)fn_8023E094, 0x54, 3);
+        ::operator new[](0x10C), (void*)fn_8023E4C8, (void*)fn_8023E094, 0x54, 3);
 
     return pObj;
 }

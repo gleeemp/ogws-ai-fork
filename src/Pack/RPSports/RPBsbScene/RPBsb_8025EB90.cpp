@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801BEB18(void* pObj);
 extern "C" void fn_801C177C(void* pObj);
 extern "C" void fn_801C17F8(void* pObj);
@@ -84,7 +83,7 @@ extern "C" void* fn_8025EB90(void* pObj, int freeFlag) {
         fn_80259A50(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -101,7 +100,7 @@ extern "C" void* fn_8025EB90(void* pObj, int freeFlag) {
 extern "C" void* fn_8025F214(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -135,6 +134,40 @@ extern "C" void fn_8025F390(Unk8025F254* pObj, int visible) {
         if (pObj->mpInner != NULL) {
             pObj->mpInner->vfn_0x18();
         }
+    }
+}
+
+extern s8 lbl_804BF7AC;
+extern f32 lbl_804A6F0C[3];
+extern u8 lbl_804A6F00[];
+extern const f32 lbl_804C344C;
+extern "C" void fn_801BEA7C();
+extern "C" void __register_global_object(void* pObj, void* pDtor, void* pChain);
+extern "C" void fn_801C1794(void* pObj, void* pVec, void* pFloats);
+extern "C" void fn_801C1784(void* pObj);
+
+/**
+ * @brief Initializes the object's float blocks
+ *
+ * @param pObj Unknown object
+ */
+extern "C" void fn_8025F2AC(Unk8025F3D4* pObj) {
+    if (lbl_804BF7AC == 0) {
+        f32 zero = lbl_804C344C;
+
+        lbl_804A6F0C[0] = zero;
+        lbl_804A6F0C[1] = zero;
+        lbl_804A6F0C[2] = zero;
+
+        __register_global_object(lbl_804A6F0C, (void*)fn_801BEA7C, lbl_804A6F00);
+        lbl_804BF7AC = 1;
+    }
+
+    fn_801C1794(pObj, lbl_804A6F0C, pObj->mFloats);
+    fn_801C1784(pObj);
+
+    for (int i = 0; i < 12; i++) {
+        pObj->mFloats40[i] = pObj->mFloats[i];
     }
 }
 

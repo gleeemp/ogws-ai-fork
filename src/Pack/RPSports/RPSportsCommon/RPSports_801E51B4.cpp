@@ -324,8 +324,6 @@ extern "C" RPSportsVSub* lbl_804BF700;
 //! Virtual table of the object created by this unit
 extern "C" char lbl_803C25C8[];
 
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" u8 fn_801E5400(Unk801E51B4* pObj);
 extern "C" void fn_801E6B54(Unk801E51B4* pObj);
 extern "C" void fn_801C9C8C(void* pObj);
@@ -354,7 +352,7 @@ extern "C" void fn_801E6FF4(Unk801E51B4* pObj) {
  */
 extern "C" void* fn_801E703C(void* pBlock, s32 flag) {
     if (pBlock != NULL && flag > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -373,7 +371,7 @@ extern "C" void fn_801E707C() {
  * @brief Creates the global object
  */
 extern "C" void fn_801E70C0() {
-    Unk801E51B4* pObj = (Unk801E51B4*)__nw__FUl(0x610);
+    Unk801E51B4* pObj = (Unk801E51B4*)::operator new(0x610);
 
     if (pObj != NULL) {
         *(void**)pObj = lbl_803C25C8;

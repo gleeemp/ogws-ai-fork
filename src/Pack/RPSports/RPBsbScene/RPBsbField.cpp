@@ -17,13 +17,21 @@ extern "C" f32 lbl_804BDE98;
 extern "C" f32 lbl_804BDE9C;
 extern "C" f32 lbl_804BDEA0;
 extern "C" f32 lbl_804C3314;
-extern "C" f32 lbl_804C3324;
+extern "C" const f32 lbl_804C3324;
 extern "C" f32 lbl_804C3328;
 extern "C" f32 lbl_804C332C;
 extern "C" f32 lbl_804BDE94;
 extern "C" f32 lbl_804C32B8;
 extern "C" f32 lbl_804C3318;
 extern "C" f32 lbl_804C3334;
+extern "C" u32 lbl_804BDE68;
+extern "C" u32 lbl_804BDE6C;
+extern "C" const f32 lbl_804C3320;
+extern "C" f32 lbl_804C3330;
+extern "C" f32 lbl_804BDE90;
+extern "C" const f32 lbl_804C3338;
+extern "C" const f32 lbl_804C333C;
+extern "C" f32 lbl_804C3340;
 extern "C" u8 lbl_804A6454[];
 extern "C" u8 lbl_804A6448[];
 extern "C" char lbl_8038C908[];
@@ -36,7 +44,20 @@ extern u8* spSoundArchivePlayer__12RPSndUtility;
 // Extern Functions
 extern "C" void fn_8027357C(void* pObj, int arg1, int arg2, f32 value);
 extern "C" void fn_802736DC(void* pObj, s32 arg, f32 value);
+extern "C" f32 fn_80273638(void* pObj, int arg, f32 value);
+extern "C" void fn_802534E0(u8* pObj);
 extern "C" void fn_801BEB18(void* pObj);
+extern "C" f32 fn_801BEB1C(f32 max);
+extern "C" void fn_801BEAF4(void* pMtx, void* pVec, f32 angle);
+extern "C" void fn_801C1838(void* pObj, u32 arg1, u32 arg2, s32 arg3,
+                           s32 arg4, s32 arg5);
+extern "C" void fn_801C17F8(void* pObj);
+extern "C" void fn_801C1794(void* pObj, void* pArg, u32 arg2);
+extern "C" void fn_801C1784(void* pObj);
+extern "C" void fn_801C177C(void* pObj);
+extern "C" void AddModel__18RPGrpShadowTextureFP10RPGrpModelf(void* pTexture,
+                                                              void* pModel,
+                                                              f32 value);
 extern "C" void fn_80253DBC(u8* pObj, int arg);
 extern "C" void fn_80254B24(u8* pObj);
 extern "C" void fn_802544BC(u8* pObj, f32 value);
@@ -51,7 +72,6 @@ extern "C" void fn_801BEB14(nw4r::math::MTX34* pMtx, nw4r::math::QUAT* pQuat);
 extern "C" void fn_801BEA7C(void* pObj);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pArg);
 extern "C" void fn_801C18B0(void* pObj, int arg);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void* GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
     void* pPlayer);
 extern "C" u32 ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
@@ -181,6 +201,25 @@ extern "C" u32 fn_80254B08(u8* pObj, s32 id) {
     return 0;
 }
 
+extern "C" void fn_802549C4(u8* pObj, f32 frame) {
+    f32 delta = frame;
+    pObj[0xAC] = 0;
+    if (*(f32*)(pObj + 0xB0) > 0.0f) {
+        f32 timer = *(f32*)(pObj + 0xB0) - frame;
+        *(f32*)(pObj + 0xB0) = timer;
+        delta = frame * *(f32*)(pObj + 0xB4);
+    }
+    if (pObj[0xA8] == 0) {
+        fn_802544BC(pObj, delta);
+    }
+    f32 limit = lbl_804BDEA0;
+    f32 value = *(f32*)(pObj + 0xB8);
+    value += delta;
+    *(f32*)(pObj + 0xB8) = value;
+    if (value > limit) {
+        *(f32*)(pObj + 0xB8) = limit;
+    }
+}
 /**
  * @brief Gets a float member
  *
@@ -611,7 +650,7 @@ extern "C" void* fn_802542E8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_801C18B0(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -719,4 +758,595 @@ extern "C" void fn_80254F10(Unk80254DD0* pObj, u32 id, void* pArg) {
             }
         }
     }
+}
+
+// Sound list types, as seen by the sound helpers below
+class RPBsbFieldSoundHandle {
+public:
+    virtual void v08();                  // at 0x8
+    virtual void v0C();                  // at 0xC
+    virtual void v10();                  // at 0x10
+    virtual void v14();                  // at 0x14
+    virtual void v18(void* pArg);         // at 0x18
+    virtual void v1C();                  // at 0x1C
+    virtual void v20();                  // at 0x20
+    virtual void v24();                  // at 0x24
+    virtual void v28();                  // at 0x28
+    virtual void v2C();                  // at 0x2C
+    virtual void v30();                  // at 0x30
+    virtual void v34();                  // at 0x34
+    virtual void v38(u32 arg, f32 value); // at 0x38
+    virtual void v3C(f32 value);         // at 0x3C
+
+    u8 pad_04[0x74]; // at 0x4
+    u32 mId;         // at 0x78
+};
+
+class RPBsbFieldStartable {
+public:
+    virtual f32 v00(); // at 0x8
+    virtual f32 v01(); // at 0xC
+};
+
+struct RPBsbFieldSoundList {
+    u8 pad_00[0x10];               // at 0x0
+    u8 mFlag;                      // at 0x10
+    u8 pad_11[0x2B];               // at 0x11
+    RPBsbFieldStartable mStartable; // at 0x3C
+    s32 mCount;                    // at 0x40
+    u8 pad_44[0x4];                // at 0x44
+    RPBsbFieldSoundHandle* mpItems[1]; // at 0x48
+    u8 pad_4C[0x1C];               // at 0x4C
+    u32 mField68;                  // at 0x68
+};
+
+extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
+extern "C" u8 lbl_803C4038[];
+extern "C" u8 lbl_803C404C[];
+extern "C" void* spInstance__13RPSndAudioMgr;
+extern "C" void* spInstance__15RPSndSpeakerMgr;
+extern "C" const f32 lbl_804C3354;
+extern "C" void*
+detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+    void* pStartable, void* pHandle, u32 id, void* pAmbient, void* pPlayer,
+    void* pStartInfo);
+extern "C" u32 getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+    void* pMgr, void* pArchive, u32 id);
+extern "C" void setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+    void* pMgr, void* pHandle, u32 playerFlag, f32 a, f32 b, f32 c);
+
+/**
+ * @brief Stops the sound at an index and prepares a new one
+ *
+ * @param p Object holding the sound list
+ * @param id Sound id
+ * @param index Sound handle index
+ * @return The sound handle entry, or NULL
+ */
+extern "C" RPBsbFieldSoundHandle** fn_80254FA0(RPBsbFieldSoundList* p,
+                                               u32 id, s32 index) {
+    void* pMgr;
+
+    if (p->mFlag != 0) {
+        return NULL;
+    }
+    if (index >= p->mCount) {
+        system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
+    }
+
+    RPBsbFieldSoundHandle** ppHandle;
+    if (index < p->mCount) {
+        ppHandle = &p->mpItems[index];
+        RPBsbFieldSoundHandle* pHandle = *ppHandle;
+        if (pHandle != NULL) {
+            if (pHandle != NULL) {
+                pHandle->v18(NULL);
+            }
+        }
+    } else {
+        ppHandle = NULL;
+    }
+
+    if (ppHandle != NULL) {
+        detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppHandle,
+            id, NULL, NULL, NULL);
+
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C3324 * p->mStartable.v00();
+            RPBsbFieldSoundHandle* pHandle = *ppHandle;
+            if (pHandle != NULL) {
+                pHandle->v38(0, value);
+            }
+        }
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C3324 * p->mStartable.v01();
+            RPBsbFieldSoundHandle* pHandle = *ppHandle;
+            if (pHandle != NULL) {
+                pHandle->v3C(value);
+            }
+        }
+
+        pMgr = spInstance__13RPSndAudioMgr;
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr,
+            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                spSoundArchivePlayer__12RPSndUtility),
+            id);
+
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
+            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
+            f32 fC = (f32)(param >> 24) / 127.0f;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, ppHandle, p->mField68, fA, fC,
+                fB);
+        }
+
+        return ppHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Finds the first free sound list slot
+ *
+ * @param p Object holding the item list
+ * @return The free slot, or NULL
+ */
+static inline RPBsbFieldSoundHandle**
+RPBsbFieldFindFree(RPBsbFieldSoundList* p) {
+    for (s32 i = 0; i < p->mCount; i++) {
+        if (p->mpItems[i] == NULL) {
+            return &p->mpItems[i];
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Prepares a sound in the first free handle
+ *
+ * @param p Object holding the sound list
+ * @param id Sound id
+ * @return The sound handle entry, or NULL
+ */
+extern "C" RPBsbFieldSoundHandle** fn_802551A8(RPBsbFieldSoundList* p,
+                                               u32 id) {
+    void* pMgr;
+
+    if (p->mFlag != 0) {
+        return NULL;
+    }
+
+    RPBsbFieldSoundHandle** ppHandle = RPBsbFieldFindFree(p);
+    if (ppHandle != NULL) {
+        detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppHandle,
+            id, NULL, NULL, NULL);
+
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C3324 * p->mStartable.v00();
+            RPBsbFieldSoundHandle* pHandle = *ppHandle;
+            if (pHandle != NULL) {
+                pHandle->v38(0, value);
+            }
+        }
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C3324 * p->mStartable.v01();
+            RPBsbFieldSoundHandle* pHandle = *ppHandle;
+            if (pHandle != NULL) {
+                pHandle->v3C(value);
+            }
+        }
+
+        pMgr = spInstance__13RPSndAudioMgr;
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr,
+            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                spSoundArchivePlayer__12RPSndUtility),
+            id);
+
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
+            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
+            f32 fC = (f32)(param >> 24) / 127.0f;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, ppHandle, p->mField68, fA, fC,
+                fB);
+        }
+
+        return ppHandle;
+    }
+    return NULL;
+}
+
+
+/**
+ * @brief Finds a sound list entry by id
+ *
+ * @param p Object holding the item list
+ * @param id Sound id
+ * @return The found entry, or NULL
+ */
+static inline RPBsbFieldSoundHandle**
+RPBsbFieldFindById(RPBsbFieldSoundList* p, u32 id) {
+    for (s32 i = 0; i < p->mCount; i++) {
+        if (p->mpItems[i] != NULL &&
+            (p->mpItems[i] ? p->mpItems[i]->mId : (u32)-1) == id) {
+            return &p->mpItems[i];
+        }
+    }
+    return NULL;
+}
+
+extern "C" void*
+detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+    void* pStartable, void* pHandle, u32 id, void* pAmbient, void* pPlayer,
+    void* pStartInfo);
+
+/**
+ * @brief Holds a sound by label and sends its remote parameters
+ *
+ * @param p Object holding the sound list
+ * @param pLabel Label string
+ * @param playerFlag Player flag for the remote send
+ * @return The sound handle entry, or NULL
+ */
+extern "C" RPBsbFieldSoundHandle** fn_80255384(u8* pObj,
+                                               const char* pLabel,
+                                               u32 playerFlag) {
+    RPBsbFieldSoundList* p = (RPBsbFieldSoundList*)pObj;
+    const char* pStr = pLabel;
+    void* pMgr;
+    RPBsbFieldSoundHandle** ppHandle;
+    u32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        pStr);
+    if (id != (u32)-1) {
+        ppHandle = RPBsbFieldFindById(p, id);
+        if (ppHandle == NULL) {
+            if (p->mFlag != 0) {
+                return NULL;
+            }
+            ppHandle = RPBsbFieldFindFree(p);
+        }
+
+        if (ppHandle != NULL) {
+            detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+                (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC),
+                ppHandle, id, NULL, NULL, NULL);
+
+            u32 holderId =
+                ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+                    GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                        spSoundArchivePlayer__12RPSndUtility),
+                    pStr);
+            u32 param = 0;
+            if (holderId != (u32)-1) {
+                pMgr = spInstance__13RPSndAudioMgr;
+                param =
+                    getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+                        pMgr,
+                        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                            spSoundArchivePlayer__12RPSndUtility),
+                        holderId);
+            }
+
+            if ((param & 0xFFFF0000) != 0) {
+                f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C3354;
+                f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C3354;
+                f32 fC = (f32)(param >> 24) / lbl_804C3354;
+                setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                    spInstance__15RPSndSpeakerMgr, ppHandle, playerFlag, fA, fC,
+                    fB);
+            }
+
+            return ppHandle;
+        }
+    }
+    return NULL;
+}
+
+/**
+ * @brief Model handle whose vtable pointer sits at 0x14
+ */
+class Unk80253FBCModel {
+public:
+    u8 pad_00[0x14]; // at 0x0
+    virtual void v08();  // at 0x14
+    virtual void v0C();  // at 0x18
+    virtual void v10();  // at 0x1C
+    virtual void v14();  // at 0x20
+    virtual void v18();  // at 0x24
+    virtual void v1C();  // at 0x28
+
+    u8 pad_18[0x5C]; // at 0x18
+    f32 unk74;       // at 0x74
+};
+
+/**
+ * @brief Copied data of a field
+ */
+struct Unk802539B8Data {
+    f32 m00; // at 0x0
+    f32 m04; // at 0x4
+    f32 m08; // at 0x8
+    f32 m0C; // at 0xC
+    f32 m10; // at 0x10
+    f32 m14; // at 0x14
+    f32 m18; // at 0x18
+    f32 m1C; // at 0x1C
+    f32 m20; // at 0x20
+    f32 m24; // at 0x24
+    f32 m28; // at 0x28
+    f32 m2C; // at 0x2C
+    f32 m30; // at 0x30
+    f32 m34; // at 0x34
+    f32 m38; // at 0x38
+    f32 m3C; // at 0x3C
+    f32 m40; // at 0x40
+    f32 m44; // at 0x44
+    f32 m48; // at 0x48
+    f32 m4C; // at 0x4C
+    f32 m50; // at 0x50
+    f32 m54; // at 0x54
+    f32 m58; // at 0x58
+    f32 m5C; // at 0x5C
+    f32 m60; // at 0x60
+    f32 m64; // at 0x64
+    f32 m68; // at 0x68
+    f32 m6C; // at 0x6C
+    f32 m70; // at 0x70
+    f32 m74; // at 0x74
+    f32 m78; // at 0x78
+    f32 m7C; // at 0x7C
+    f32 m80; // at 0x80
+    f32 m84; // at 0x84
+    f32 m88; // at 0x88
+    f32 m8C; // at 0x8C
+    f32 m90; // at 0x90
+    f32 m94; // at 0x94
+    f32 m98; // at 0x98
+    f32 m9C; // at 0x9C
+    f32 mA0; // at 0xA0
+    f32 mA4; // at 0xA4
+    u8 mB0, mB1, mB2, mB3, mB4, mB5; // at 0xA8
+    f32 mC0, mC4, mC8, mCC;          // at 0xB0
+    u32 mD0;                        // at 0xC0
+};
+
+/**
+ * @brief Second copied data of a field
+ */
+struct Unk802539B8Data2 {
+    f32 m00, m04, m08; // at 0x0
+    u32 m0C, m10;      // at 0xC
+    u8 m14, m15;       // at 0x14
+};
+
+/**
+ * @brief Copies the field data from another object
+ *
+ * @param pDst Destination object
+ * @param pSrc Source object
+ */
+extern "C" void fn_802539B8(u8* pDst, u8* pSrc) {
+    Unk802539B8Data* pDstData = *(Unk802539B8Data**)(pDst + 8);
+    Unk802539B8Data* pSrcData = *(Unk802539B8Data**)(pSrc + 8);
+    *pDstData = *pSrcData;
+    Unk802539B8Data2* pDstData2 = *(Unk802539B8Data2**)(pDst + 0x7C);
+    Unk802539B8Data2* pSrcData2 = *(Unk802539B8Data2**)(pSrc + 0x7C);
+    *pDstData2 = *pSrcData2;
+    pDst[0xD] = pSrc[0xD];
+}
+
+/**
+ * @brief Handle with a virtual table
+ */
+class Unk802536C4Handle {
+public:
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+    virtual void v58();
+    virtual void v5C();
+    virtual void v60();
+    virtual void v64();
+    virtual void v68();
+    virtual void v6C();
+    virtual void v70();
+    virtual void v74();
+    virtual void v78();
+    virtual void v7C(void* pArg);
+    virtual void v80(void* pArg);
+    virtual void v84();
+    virtual void v88();
+};
+
+/**
+ * @brief Handle whose vtable pointer sits at 0x78
+ */
+class Unk802536C4Handle84 {
+public:
+    u8 pad_00[0x78]; // at 0x0
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48(VEC3* pArg);
+};
+
+/**
+ * @brief Updates the field visuals and sound
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802536C4(u8* pObj) {
+    VEC3 pos;
+    VEC3 vec;
+    if (pObj[0xD] == 0) {
+        return;
+    }
+    if (pObj[0xC] != 0) {
+        fn_801C1794(pObj, pObj + 0x18, *(u32*)(pObj + 8));
+        fn_801C1784(pObj);
+        fn_801C177C(pObj);
+    }
+    fn_802534E0(pObj);
+    (*(Unk802536C4Handle**)(pObj + 0x6C))->v80(pObj + 0x30);
+    (*(Unk802536C4Handle**)(pObj + 0x6C))->v88();
+    (*(Unk802536C4Handle**)(pObj + 0x74))->v7C(pObj + 0x60);
+    (*(Unk802536C4Handle**)(pObj + 0x74))->v88();
+    (*(Unk802536C4Handle**)(pObj + 0x70))->v7C(pObj + 0x60);
+    (*(Unk802536C4Handle**)(pObj + 0x70))->v88();
+    if (*(void**)(pObj + 0x84) != NULL &&
+        *(u8*)(*(u8**)(pObj + 8) + 0xAA) != 0) {
+        fn_80253060(&vec, *(u8**)(pObj + 8));
+        if (vec.y < lbl_804C3330) {
+            f32 mag = fn_80254A5C(*(u8**)(pObj + 8));
+            switch (*(s32*)(*(u8**)(pObj + 0x7C) + 0xC)) {
+            case 3:
+            case 4:
+                fn_80273638(*(void**)(pObj + 0x84), 0x1A, mag);
+                break;
+            case 6:
+            case 7:
+                fn_80273638(*(void**)(pObj + 0x84), 0x19, mag);
+                break;
+            }
+        }
+    }
+    fn_80254AD0(&pos, *(u8**)(pObj + 8));
+    (*(Unk802536C4Handle84**)(pObj + 0x84))->v48(&pos);
+    if (*(s32*)(pObj + 0x90) < 0 && pos.y > lbl_804BDE90) {
+        *(u32*)(pObj + 0x90) = 0;
+        f32 mag =
+            PSVECMag((const Vec*)(*(u8**)(pObj + 8) + 0x6C)) / lbl_804BDE9C;
+        if (mag > lbl_804C3324) {
+            mag = lbl_804C3324;
+        } else if (mag < lbl_804C3328) {
+            mag = lbl_804C3328;
+        }
+        fn_8027357C(*(void**)(pObj + 0x84), 0, 0, mag);
+    }
+}
+
+/**
+ * @brief Builds a random rotation matrix and copies it into two members
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80253BBC(u8* pObj) {
+    f32 x = fn_801BEB1C(lbl_804C3338) - lbl_804C3320;
+    f32 y = fn_801BEB1C(lbl_804C3338) - lbl_804C3320;
+    f32 z = fn_801BEB1C(lbl_804C3338) - lbl_804C3320;
+    VEC3 v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    PSVECNormalize((Vec*)&v, (Vec*)&v);
+    f32 angle = fn_801BEB1C(lbl_804C333C);
+    f32 mtx[12];
+    fn_801BEB18(mtx);
+    fn_801BEAF4(mtx, &v, angle);
+    f32* dst = (f32*)(*(u8**)(pObj + 8));
+    for (s32 i = 0; i < 12; i++) {
+        dst[i] = mtx[i];
+    }
+    for (s32 i = 0; i < 12; i++) {
+        dst[i + 12] = mtx[i];
+    }
+}
+
+/**
+ * @brief Registers a shadow model for the field
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_80253FBC(u8* pObj) {
+    fn_801C1838(pObj, lbl_804BDE68, lbl_804BDE6C, 0, 0, 0);
+    u8* pData = *(u8**)(pObj + 4);
+    pData[3] = 12;
+    pData[4] = 12;
+    fn_801C17F8(pObj);
+    if (*(Unk80253FBCModel**)(pObj + 0x80) != NULL) {
+        (*(Unk80253FBCModel**)(pObj + 0x80))->v1C();
+        Unk80253FBCModel* pModel = *(Unk80253FBCModel**)(pObj + 0x80);
+        pModel->unk74 = lbl_804C3340;
+        AddModel__18RPGrpShadowTextureFP10RPGrpModelf(
+            *(void**)(pObj + 0x80), *(void**)(pObj + 4), lbl_804C3324);
+    }
+}
+
+/**
+ * @brief Projects a position onto a direction and stores a scaled cross product
+ *
+ * @param pObj Object
+ * @param scale Scale factor
+ * @param pVec Direction vector
+ */
+extern "C" void fn_802548BC(u8* pObj, f32 scale, VEC3* pVec) {
+    VEC3 v;
+    VEC3 tmp;
+    VEC3 n;
+    VEC3 proj;
+    VEC3 diff;
+    v.x = *(f32*)(pObj + 0x6C);
+    v.y = *(f32*)(pObj + 0x70);
+    v.z = *(f32*)(pObj + 0x74);
+    fn_801BF3E8(&proj, (VEC3*)(pObj + 0x6C), pVec);
+    tmp.x = proj.x;
+    tmp.y = proj.y;
+    tmp.z = proj.z;
+    fn_801BF1CC(&diff, &v, &tmp);
+    f32 n2, n1, n0;
+    f32 d2, d1, d0;
+    d0 = diff.x;
+    d1 = diff.y;
+    d2 = diff.z;
+    n0 = pVec->x;
+    n1 = pVec->y;
+    n2 = pVec->z;
+    tmp.x = d0;
+    tmp.y = d1;
+    tmp.z = d2;
+    n.x = n0;
+    n.y = n1;
+    n.z = n2;
+    PSVECNormalize((Vec*)&n, (Vec*)&n);
+    PSVECCrossProduct((Vec*)&n, (Vec*)&tmp, (Vec*)(pObj + 0x78));
+    *(f32*)(pObj + 0x78) *= scale;
+    *(f32*)(pObj + 0x7C) *= scale;
+    *(f32*)(pObj + 0x80) *= scale;
 }

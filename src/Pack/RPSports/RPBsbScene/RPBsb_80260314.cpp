@@ -15,6 +15,8 @@ extern "C" f32 fn_801BEB1C(f32 max);
 extern f32 lbl_804C3660;
 extern f32 lbl_804C367C;
 extern f32 lbl_804C3664;
+extern f32 lbl_804C3668;
+extern f32 lbl_804C366C;
 extern f32 lbl_804BE12C;
 extern f32 lbl_804BE130;
 extern f32 lbl_804BE154;
@@ -76,7 +78,7 @@ struct UnkRPBsb {
     f32 mUnk3DC;       // at 0x3DC
 };
 
-extern "C" f32 fn_802619E0(UnkRPBsb* pObj);
+extern "C" f32 fn_802619E0(UnkRPBsb* pObj) DECOMP_DONT_INLINE;
 
 /**
  * @brief Sets a scale on the object at 0x250 and resets its state
@@ -233,7 +235,7 @@ extern "C" int fn_80261A90(UnkRPBsb* pObj, f32 value) {
 /**
  * @brief Updates the model scale from the vector length and current ratio
  */
-extern "C" f32 fn_802619E0(UnkRPBsb* pObj) {
+extern "C" f32 fn_802619E0(UnkRPBsb* pObj) DECOMP_DONT_INLINE {
     Vec vec;
 
     fn_80253060(&vec, pObj->mpUnk54->mpUnk08);
@@ -442,7 +444,7 @@ extern "C" void fn_80260CD4(UnkRPBsbMatrix* pObj, f32* pOut) {
 extern Vec lbl_804A717C;
 extern f32 lbl_804C366C;
 
-extern "C" void fn_80260A0C(f32* pDst, u8* pSrc) {
+extern "C" void fn_80260A0C(f32* pDst, u8* pSrc) DECOMP_DONT_INLINE {
     *(Vec*)pDst = lbl_804A717C;
 
     if (pSrc[0xF5] != 0) {
@@ -453,6 +455,364 @@ extern "C" void fn_80260A0C(f32* pDst, u8* pSrc) {
 extern "C" void fn_80258978(void* pOut, void* pObj);
 extern "C" void fn_80254AD0(Vec* pVec, void* pSource);
 extern "C" void fn_801BF1CC(Vec* pOut, const Vec* pA, const Vec* pB);
+
+extern "C" void fn_8025C0AC(Vec* pOut, Vec* pA, Vec* pB, f32 f);
+
+extern "C" int fn_80254B08(void* pModel, u32 arg);
+extern "C" void fn_801BEC50(Vec* pOut, const void* pMtx, const Vec* pVec);
+extern "C" void fn_801BF308(Vec* pOut, const Vec* pA, const Vec* pB);
+extern "C" void fn_801BF32C(Vec* pOut, const Vec* pA, f32 scale);
+
+extern u32 lbl_804BE184;
+extern f32 lbl_804BE188;
+extern f32 lbl_804BE18C;
+extern f32 lbl_804C3674;
+extern f32 lbl_804C3678;
+extern "C" void fn_801BF3E8(Vec* pOut, const Vec* pA, const Vec* pB);
+extern "C" void fn_802548BC(void* pObj, Vec* pVec);
+
+extern s8 lbl_804BF7D0;
+extern s8 lbl_804BF7D1;
+extern Vec lbl_804A7380;
+extern Vec lbl_804A738C;
+extern Vec lbl_804A73A4;
+extern Vec lbl_804A7398;
+extern f32 lbl_804BE140;
+extern f32 lbl_804BE144;
+extern f32 lbl_804BE148;
+extern f32 lbl_804BE14C;
+extern f32 lbl_804BE150;
+extern "C" void fn_801BEA7C();
+extern "C" void __register_global_object(void* pObj, void* pDtor,
+                                         void* pNode);
+
+struct UnkMtx3x4 {
+    f32 m[12];
+};
+
+extern "C" int fn_80261DA0(u8* pObj) {
+    UnkModel* pModel = *(UnkModel**)(pObj + 0x54);
+    f32* pMtx = (f32*)pModel->mpUnk08;
+
+    if (!lbl_804BF7D0) {
+        lbl_804A738C.x = lbl_804C3660;
+        lbl_804A738C.y = lbl_804C3664;
+        lbl_804A738C.z = lbl_804C3660;
+        __register_global_object(&lbl_804A738C, (void*)fn_801BEA7C,
+                                 &lbl_804A7380);
+        lbl_804BF7D0 = 1;
+    }
+
+    Vec a;
+    Vec b;
+    Vec c;
+    Vec d;
+    Vec e;
+    Vec g;
+    Vec i;
+    Vec j;
+    Vec k;
+    Vec f;
+    Vec h;
+
+    fn_80254AD0(&a, pMtx);
+    fn_80253060(&b, pMtx);
+    fn_80258978(&c, pObj);
+
+    fn_801BF1CC(&d, (Vec*)(pObj + 0xDC), &c);
+    if (lbl_804C3660 != d.x || lbl_804C3660 != d.y || lbl_804C3660 != d.z) {
+        PSVECNormalize(&d, &d);
+    }
+
+    f32 s = lbl_804BE140;
+    d.x *= s;
+    d.y *= s;
+    d.z *= s;
+
+    PSVECCrossProduct(&lbl_804A738C, &d, &e);
+    if (lbl_804C3660 != e.x || lbl_804C3660 != e.y || lbl_804C3660 != e.z) {
+        PSVECNormalize(&e, &e);
+    }
+
+    f32 s2 = lbl_804BE144;
+    e.x *= s2;
+    e.y *= s2;
+    e.z *= s2;
+
+    fn_801BF308(&f, &c, &d);
+    fn_801BF308(&g, &f, &e);
+    g.y += lbl_804BE148;
+
+    fn_801BF308(&h, &c, &d);
+    fn_801BF1CC(&i, &h, &e);
+    i.y += lbl_804BE148;
+
+    fn_801BF1CC(&j, &a, &g);
+    fn_801BF1CC(&k, &a, &i);
+
+    f32 magJ = PSVECMag(&j);
+    f32 magK = PSVECMag(&k);
+
+    if (PSVECMag(&b) > lbl_804BE150) {
+        if (magJ < lbl_804BE14C) {
+            return 1;
+        }
+        if (magK < lbl_804BE14C) {
+            return 2;
+        }
+    }
+
+    return 0;
+}
+
+
+
+extern "C" void fn_80261658(u8* pObj) {
+    Vec a4;
+    Vec b98;
+    Vec c8c;
+    Vec d80;
+    Vec e74;
+    Vec f68;
+    Vec g5c;
+    Vec h50;
+    Vec i44;
+    Vec j38;
+    Vec k2c;
+    Vec l20;
+    Vec m14;
+    Vec n08;
+
+    fn_801BEC2C(&a4, pObj + 0x25C, lbl_804BE184);
+
+    if (*(u8*)(pObj + 0xF5) != 0) {
+        f32 s = lbl_804C366C;
+        a4.x *= s;
+        a4.y *= s;
+        a4.z *= s;
+    }
+
+    if (lbl_804C3660 != a4.x || lbl_804C3660 != a4.y ||
+        lbl_804C3660 != a4.z) {
+        PSVECNormalize(&a4, &a4);
+    }
+
+    fn_801BEC2C(&h50, pObj + 0x7C, 0);
+    fn_801BEC2C(&i44, pObj + 0x7C, 1);
+    fn_801BF308(&b98, &h50, &i44);
+    b98.y = lbl_804C3660;
+
+    fn_80258978(&c8c, pObj);
+    d80.x = *(f32*)(pObj + 0x268);
+    d80.y = *(f32*)(pObj + 0x278);
+    d80.z = *(f32*)(pObj + 0x288);
+    fn_801BF1CC(&e74, &d80, &c8c);
+
+    fn_801BF3E8(&j38, &e74, &b98);
+    e74 = j38;
+    if (lbl_804C3660 != j38.x || lbl_804C3660 != j38.y ||
+        lbl_804C3660 != j38.z) {
+        PSVECNormalize(&e74, &e74);
+    }
+
+    fn_801BF32C(&k2c, &e74, lbl_804BE188);
+
+    a4.x += k2c.x;
+    a4.y += k2c.y;
+    a4.z += k2c.z;
+
+    if (!lbl_804BF7D1) {
+        lbl_804A73A4.x = lbl_804C3660;
+        lbl_804A73A4.y = lbl_804C3674;
+        lbl_804A73A4.z = lbl_804C3660;
+        __register_global_object(&lbl_804A73A4, (void*)fn_801BEA7C,
+                                 &lbl_804A7398);
+        lbl_804BF7D1 = 1;
+    }
+
+    a4.x += lbl_804A73A4.x;
+    a4.y += lbl_804A73A4.y;
+    a4.z += lbl_804A73A4.z;
+
+    f32 len = a4.x * a4.x + a4.y * a4.y + a4.z * a4.z;
+    bool flag = len <= lbl_804C3668;
+    if (flag) {
+        PSVECNormalize(&a4, &a4);
+    } else {
+        a4.x = lbl_804C3660;
+        a4.y = lbl_804C3664;
+        a4.z = lbl_804C3660;
+    }
+
+    f32* pMtx = (f32*)(*(UnkModel**)(pObj + 0x54))->mpUnk08;
+
+    fn_80253060(&f68, pMtx);
+    fn_801BF3E8(&l20, &f68, &a4);
+    g5c = l20;
+    fn_801BF32C(&m14, &g5c, lbl_804C3678);
+
+    f68.x -= m14.x;
+    f68.y -= m14.y;
+    f68.z -= m14.z;
+
+    f32 len2 = f68.x * f68.x + f68.y * f68.y + f68.z * f68.z;
+    bool flag2 = len2 <= lbl_804C3668;
+    if (flag2) {
+        PSVECNormalize(&f68, &f68);
+        f32 s2 = lbl_804BE18C;
+        f68.x *= s2;
+        f68.y *= s2;
+        f68.z *= s2;
+    } else {
+        fn_801BF32C(&n08, &a4, lbl_804BE18C);
+        f68 = n08;
+    }
+
+    pMtx[27] = f68.x;
+    pMtx[28] = f68.y;
+    pMtx[29] = f68.z;
+    fn_802548BC(pMtx, &a4);
+}
+
+extern "C" void fn_80261AF4(u8* pObj, f32 value) {
+    UnkModel* pModel = *(UnkModel**)(pObj + 0x54);
+
+    if (pModel == NULL) {
+        return;
+    }
+    if (*(u8*)(pObj + 0x409) != 0) {
+        return;
+    }
+
+    f32* pMtx = (f32*)pModel->mpUnk08;
+    UnkMtx3x4 mtx;
+    u32* pMtxDst = (u32*)&mtx;
+    if (pMtx != NULL && fn_80254B08(pMtx, *(u32*)(pObj + 0x10C)) != 0) {
+    } else if (*(u8*)(pObj + 0x3E1) == 0) {
+        return;
+    }
+
+    Vec a;
+    fn_80260A0C((f32*)&a, pObj);
+
+    Vec b;
+    fn_801BEC50(&b, pObj + 0x25C, &a);
+
+    Vec f = b;
+
+
+
+    u32* pMtxWords = (u32*)pMtx;
+    for (int i = 0; i < 12; i++) {
+        pMtxDst[i] = pMtxWords[i];
+    }
+
+    Vec g;
+    g.x = mtx.m[3];
+    g.y = mtx.m[7];
+    g.z = mtx.m[11];
+
+    Vec c;
+    fn_801BF1CC(&c, &f, &g);
+
+    Vec d;
+    fn_801BF32C(&d, &c, value);
+
+    Vec e;
+    fn_801BF308(&e, &g, &d);
+
+    f = e;
+    mtx.m[3] = f.x;
+    mtx.m[7] = f.y;
+    mtx.m[11] = f.z;
+
+    pMtx[0] = mtx.m[0];
+    pMtx[1] = mtx.m[1];
+    pMtx[2] = mtx.m[2];
+    pMtx[3] = mtx.m[3];
+    pMtx[4] = mtx.m[4];
+    pMtx[5] = mtx.m[5];
+    pMtx[6] = mtx.m[6];
+    pMtx[7] = mtx.m[7];
+    pMtx[8] = mtx.m[8];
+    pMtx[9] = mtx.m[9];
+    pMtx[10] = mtx.m[10];
+    pMtx[11] = mtx.m[11];
+
+    *(u8*)(pObj + 0x3E1) = 0;
+}
+
+/**
+ * @brief Rebuilds the orientation matrix from the animation vectors
+ */
+extern "C" void fn_802613E0(u8* pObj, f32 value) {
+    Vec v38;
+    Vec v2C;
+    Vec v20;
+    Vec v14;
+    Vec v8;
+
+    fn_801BEC2C(&v38, pObj + 0x7C, 2);
+    fn_801BEC2C(&v2C, pObj + 0x7C, 1);
+
+    fn_8025C0AC(&v14, &v38, (Vec*)(pObj + 0x194),
+                *(f32*)(pObj + 0x228) * value);
+    v38 = v14;
+    fn_8025C0AC(&v8, &v2C, (Vec*)(pObj + 0x1A0), *(f32*)(pObj + 0x22C) * value);
+    v2C = v8;
+
+    f32 len = v38.x * v38.x + v38.y * v38.y + v38.z * v38.z;
+    bool flag = len <= lbl_804C3668;
+    if (!flag) {
+        PSVECNormalize(&v38, &v38);
+
+        len = v2C.x * v2C.x + v2C.y * v2C.y + v2C.z * v2C.z;
+        bool flag2 = len <= lbl_804C3668;
+        if (!flag2) {
+            PSVECNormalize(&v2C, &v2C);
+        } else {
+            v2C.x = lbl_804C3660;
+            v2C.y = lbl_804C3664;
+            v2C.z = lbl_804C3660;
+        }
+
+        PSVECCrossProduct(&v2C, &v38, &v20);
+
+        len = v20.x * v20.x + v20.y * v20.y + v20.z * v20.z;
+        bool flag3 = len <= lbl_804C3668;
+        if (!flag3) {
+            PSVECNormalize(&v20, &v20);
+        } else {
+            v20.x = lbl_804C366C;
+            v20.y = lbl_804C3660;
+            v20.z = lbl_804C3664;
+            PSVECNormalize(&v20, &v20);
+        }
+
+        PSVECCrossProduct(&v20, &v2C, &v38);
+
+        len = v38.x * v38.x + v38.y * v38.y + v38.z * v38.z;
+        bool flag4 = len <= lbl_804C3668;
+        if (!flag4) {
+            PSVECNormalize(&v38, &v38);
+        } else {
+            v38.x = lbl_804C366C;
+            v38.y = lbl_804C3660;
+            v38.z = lbl_804C366C;
+            PSVECNormalize(&v38, &v38);
+        }
+
+        *(f32*)(pObj + 0x7C) = v20.x;
+        *(f32*)(pObj + 0x8C) = v20.y;
+        *(f32*)(pObj + 0x9C) = v20.z;
+        *(f32*)(pObj + 0x80) = v2C.x;
+        *(f32*)(pObj + 0x90) = v2C.y;
+        *(f32*)(pObj + 0xA0) = v2C.z;
+        *(f32*)(pObj + 0x84) = v38.x;
+        *(f32*)(pObj + 0x94) = v38.y;
+        *(f32*)(pObj + 0xA4) = v38.z;
+    }
+}
 
 extern "C" void fn_80261CF0(UnkRPBsbMatrix* pObj) {
     Vec a;

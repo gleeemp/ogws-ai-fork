@@ -4,7 +4,6 @@
 struct Unk8027B300Anm;
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" u8 fn_801835D4(s32 instance);
 extern "C" void fn_801C4034(void* pAccessor, const char* pName, void* pLayout);
 extern "C" void fn_801C4074();
@@ -230,7 +229,7 @@ extern "C" s32 fn_8027B6CC(Unk8027B300* pObj) {
  */
 extern "C" void* fn_8027B71C(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;

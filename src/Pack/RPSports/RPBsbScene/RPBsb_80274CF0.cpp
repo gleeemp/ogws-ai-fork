@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801BFD20(void* pObj);
 extern "C" s32 fn_801BFD0C(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, u32 arg1, u32 arg2);
@@ -14,7 +13,6 @@ extern "C" void fn_8027CB74(void* pObj, u32 arg);
 extern "C" void fn_8027B970(s32 arg);
 extern "C" void fn_8027B998(s32 arg);
 extern "C" void fn_8027CB9C(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_8027CBA8(void* pObj);
 extern "C" void fn_8027B300(void* pObj);
 extern "C" void fn_8027B2D4(void* pObj);
@@ -154,7 +152,7 @@ extern "C" void* fn_80275034(void* pObj, int freeFlag) {
         fn_801BFE0C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -215,7 +213,7 @@ extern "C" void* fn_8027532C(void* pObj, int freeFlag) {
         fn_801BFE0C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -311,7 +309,7 @@ extern "C" void fn_80274EFC(Unk80274CF0* pObj) {
 extern "C" void fn_80274F84(Unk80274CF0* pObj) {
     Unk80274CF0Sub* pSub;
     for (int i = 0; i < 3; i++) {
-        pSub = (Unk80274CF0Sub*)__nw__FUl(0x2C);
+        pSub = (Unk80274CF0Sub*)::operator new(0x2C);
         if (pSub != NULL) {
             fn_801BFE4C(pSub);
             pSub->mpVtbl = (Unk80274CF0Vtbl*)lbl_803C6680;

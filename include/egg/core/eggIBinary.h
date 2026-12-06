@@ -3,6 +3,7 @@
 #include <egg/types_egg.h>
 
 #include <egg/prim.h>
+#include <decomp/decomp.h>
 
 namespace EGG {
 
@@ -82,7 +83,7 @@ public:
 
 
 
-    void SetBinary(const void* bin) {
+    void SetBinary(const void* bin) DECOMP_DONT_INLINE {
         EGG_ASSERT_MSG(bin, "bin\0\0\0\0\0\0\0\0\0\0\0\0");
         Bin* pBinary = (Bin*)bin;
 

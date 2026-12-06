@@ -1,8 +1,6 @@
 #include <types.h>
 
 // CodeWarrior runtime routines, as this unit calls them
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __dl__FPv(void* pBlock);
 extern "C" void* __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 
 // Declarations of functions defined in other units
@@ -65,7 +63,7 @@ struct Unk8024177C {
 extern "C" Unk8024177C* fn_802427DC(Unk8024177C* pObj);
 
 extern "C" Unk8024177C* fn_8024177C(Unk8024177C* pObj) {
-    pObj->mpData = __nw__FUl(4);
+    pObj->mpData = ::operator new(4);
     pObj->mField4 = 0;
     pObj->mField8 = 0;
     return pObj;
@@ -75,7 +73,7 @@ extern "C" void* fn_80241C78(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -87,7 +85,7 @@ extern "C" void* fn_80240F20(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -264,7 +262,7 @@ extern "C" void* fn_80241CD0(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -276,7 +274,7 @@ extern "C" void* fn_80241D2C(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -390,7 +388,6 @@ extern "C" void fn_80240F7C() {
     lbl_804A6178[14] = lbl_804C2DC4;
 }
 
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pBlock, void* pCtor, u32 arg3, u32 elemSize, u32 count);
 
 
@@ -421,15 +418,15 @@ struct Unk8024169C_List {
  * @brief Initializes a node list with numNodes nodes
  */
 extern "C" Unk8024169C_List* fn_8024169C(Unk8024169C_List* pObj, s32 numNodes) {
-    pObj->mHead.mpValue = (u32*)__nw__FUl(4);
+    pObj->mHead.mpValue = (u32*)::operator new(4);
     pObj->mHead.mpNext = NULL;
     pObj->mHead.mpPrev = NULL;
-    pObj->mpValue = (u32*)__nw__FUl(4);
+    pObj->mpValue = (u32*)::operator new(4);
     pObj->mpFreeNode = NULL;
     pObj->mField1C = 0;
 
     Unk8024169C_Node* pNodeArray = (Unk8024169C_Node*)__construct_new_array(
-        __nwa__FUl(numNodes * sizeof(Unk8024169C_Node) + 0x10),
+        ::operator new[](numNodes * sizeof(Unk8024169C_Node) + 0x10),
         (void*)fn_8024177C, NULL, sizeof(Unk8024169C_Node), numNodes);
 
     pObj->mpNodeArray = pNodeArray;
@@ -535,7 +532,7 @@ extern "C" void fn_80240074(void* pValue);
  * @brief Constructs one node of the array allocated by fn_802426FC
  */
 extern "C" Unk8024177C* fn_802427DC(Unk8024177C* pObj) {
-    pObj->mpData = __nw__FUl(4);
+    pObj->mpData = ::operator new(4);
     pObj->mField4 = 0;
     pObj->mField8 = 0;
     return pObj;
@@ -545,15 +542,15 @@ extern "C" Unk8024177C* fn_802427DC(Unk8024177C* pObj) {
  * @brief Initializes a node list with numNodes nodes
  */
 extern "C" Unk8024169C_List* fn_802426FC(Unk8024169C_List* pObj, s32 numNodes) {
-    pObj->mHead.mpValue = (u32*)__nw__FUl(4);
+    pObj->mHead.mpValue = (u32*)::operator new(4);
     pObj->mHead.mpNext = NULL;
     pObj->mHead.mpPrev = NULL;
-    pObj->mpValue = (u32*)__nw__FUl(4);
+    pObj->mpValue = (u32*)::operator new(4);
     pObj->mpFreeNode = NULL;
     pObj->mField1C = 0;
 
     Unk8024169C_Node* pNodeArray = (Unk8024169C_Node*)__construct_new_array(
-        __nwa__FUl(numNodes * sizeof(Unk8024169C_Node) + 0x10),
+        ::operator new[](numNodes * sizeof(Unk8024169C_Node) + 0x10),
         (void*)fn_802427DC, NULL, sizeof(Unk8024169C_Node), numNodes);
 
     pObj->mpNodeArray = pNodeArray;
@@ -783,18 +780,18 @@ extern "C" Unk802424D8* fn_802424D8(Unk802424D8* pObj) {
     fn_802400A4(pObj);
     pObj->mpVtable = lbl_803C4C44;
 
-    Unk80242600_Holder* pHolder = (Unk80242600_Holder*)__nw__FUl(0x14);
+    Unk80242600_Holder* pHolder = (Unk80242600_Holder*)::operator new(0x14);
     if (pHolder != NULL) {
         __ct__15RP_DEBUG_STUB_2Fv(pHolder);
         pHolder->mpVtable = lbl_803C4C38;
         pHolder->mNumObject = 4;
-        pHolder->mpObjects = (void**)__nwa__FUl(0x10);
+        pHolder->mpObjects = (void**)::operator new[](0x10);
 
         s32 offset;
         s32 i = pHolder->mNumObject - 1;
         offset = i * 4;
         do {
-            Unk80242828* pEntry = (Unk80242828*)__nw__FUl(0x38);
+            Unk80242828* pEntry = (Unk80242828*)::operator new(0x38);
             if (pEntry != NULL) {
                 pEntry = fn_80242B3C(pEntry);
             }
@@ -803,13 +800,13 @@ extern "C" Unk802424D8* fn_802424D8(Unk802424D8* pObj) {
             offset -= 4;
         } while (i >= 0);
 
-        Unk8024169C_List* pList0 = (Unk8024169C_List*)__nw__FUl(0x28);
+        Unk8024169C_List* pList0 = (Unk8024169C_List*)::operator new(0x28);
         if (pList0 != NULL) {
             pList0 = fn_802426FC(pList0, pHolder->mNumObject);
         }
         pHolder->mpList[0] = pList0;
 
-        Unk8024169C_List* pList1 = (Unk8024169C_List*)__nw__FUl(0x28);
+        Unk8024169C_List* pList1 = (Unk8024169C_List*)::operator new(0x28);
         if (pList1 != NULL) {
             pList1 = fn_802426FC(pList1, pHolder->mNumObject);
         }

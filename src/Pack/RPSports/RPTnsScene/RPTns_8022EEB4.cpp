@@ -8,12 +8,10 @@ extern "C" {
 // Extern Functions
 void fn_80218AE4(void);
 s32 fn_8021CAD4(void* pArg);
-void __dl__FPv(void* pBlock);
 void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub, int flags);
 void fn_80218998(void* pArg, void* pArg2);
 void fn_80218C28(void* pArg);
 void fn_80218D2C(void* pArg);
-void* __nwa__FUl(u32 size);
 
 // Extern Data
 extern u8 lbl_803C48D0[];
@@ -141,7 +139,7 @@ extern "C" void fn_8022F140(Unk8022EEB4* pSelf) {
 extern "C" Unk8022EEB4* fn_8022F144(Unk8022EEB4* pSelf) {
     fn_80218D2C(pSelf);
     pSelf->vtable = (void**)lbl_803C44D0;
-    pSelf->p358 = __nwa__FUl(0xD70);
+    pSelf->p358 = ::operator new[](0xD70);
     return pSelf;
 }
 
@@ -153,7 +151,7 @@ extern "C" Unk8022EEB4* fn_8022F18C(Unk8022EEB4* pSelf, int flags) {
             }
         }
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;

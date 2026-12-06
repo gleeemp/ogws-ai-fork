@@ -95,7 +95,9 @@ typedef struct _GXData {
     u32 texmapId[GX_MAX_TEXMAP * 2]; // at 0x5A4
     u32 texCoordScale; // at 0x5E4
     u32 tevTcEnab;            // at 0x5E8
-    char UNK_0x5EC[0x5F8 - 0x5EC];
+    GXPerf0 perf0;   // at 0x5EC
+    GXPerf1 perf1;   // at 0x5F0
+    u32 perfSel;     // at 0x5F4
     GXBool dlistActive; // at 0x5F8
     GXBool dlistSave;   // at 0x5F9
     u8 BYTE_0x5FA;

@@ -64,12 +64,34 @@ void RPSysSystem::create() {
     spInstance = new (sConfigData.GetSystemHeap()) RPSysSystem;
 }
 
+extern "C" void fn_801AFCE8(RPGrpRenderer* pRenderer);
+extern "C" void fn_801AF6C0(RPGrpRenderer* pRenderer);
+
 void RPSysSystem::mainLoop() {
     while (TRUE) {
         sConfigData.mDisplay->beginFrame();
         sConfigData.mPerfView->measureBeginFrame();
         RP_GET_INSTANCE(RPSysDvdStatus)->update();
-        RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneRP();
+        fn_801AFCE8(RP_GET_INSTANCE(RPSysSceneMgr)
+                        ->getCurrentSceneRP()
+                        ->mpRenderer);
+        sConfigData.mDisplay->beginRender();
+        sConfigData.mPerfView->measureBeginRender();
+        RP_GET_INSTANCE(RPSysSceneMgr)->draw();
+        sConfigData.mPerfView->draw();
+        sConfigData.mPerfView->measureEndRender();
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->beginFrame();
+        RP_GET_INSTANCE(RPSysSceneMgr)->calc();
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->endFrame();
+        RP_GET_INSTANCE(RPSndAudioMgr)->calc();
+        RP_GET_INSTANCE(RPSysDvdStatus)->draw();
+        RP_GET_INSTANCE(RPSysHomeMenuMgr)->drawBanIcon();
+        fn_801AF6C0(RP_GET_INSTANCE(RPSysSceneMgr)
+                        ->getCurrentSceneRP()
+                        ->mpRenderer);
+        sConfigData.mDisplay->endRender();
+        sConfigData.mDisplay->endFrame();
+        sConfigData.mPerfView->measureEndFrame();
     }
 }
 

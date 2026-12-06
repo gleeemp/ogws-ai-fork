@@ -3,7 +3,6 @@
 // Declarations of functions defined in other units
 extern "C" void fn_801C2A20(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 //! Vtable of the object handled by this unit
 extern u32 lbl_803C9C90[];
@@ -54,7 +53,7 @@ extern "C" void* fn_803052F4(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

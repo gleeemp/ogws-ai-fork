@@ -1,7 +1,6 @@
 #include <types.h>
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_801F3314();
 extern "C" void Capture__19RPGrpCaptureTextureFi(void* pTexture, s32 format);
 
@@ -166,21 +165,21 @@ extern "C" void fn_801F3274(WipeObj* pObj) {
 
 extern "C" void* fn_801F26E4(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_801F2724(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_801F2764(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -244,7 +243,7 @@ extern "C" void fn_801F3640(WipeObj* pObj) {
 
 extern "C" void* fn_801F4030(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

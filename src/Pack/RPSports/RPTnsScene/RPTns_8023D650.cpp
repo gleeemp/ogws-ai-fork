@@ -1,8 +1,6 @@
 #include <types.h>
 
 // CodeWarrior runtime routines, as this unit calls them
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 
@@ -68,7 +66,7 @@ extern "C" TListNodeList* fn_8023D874(TListNodeList* pList, s32 numNodes) {
     pList->field_0x1C = 0;
 
     TListNode* pNodeArray = (TListNode*)__construct_new_array(
-        __nwa__FUl(numNodes * sizeof(TListNode) + 0x10),
+        ::operator new[](numNodes * sizeof(TListNode) + 0x10),
         (void*)fn_8023D954, NULL, sizeof(TListNode), numNodes);
 
     pList->mpNodeArray = pNodeArray;

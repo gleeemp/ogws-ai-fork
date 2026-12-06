@@ -7,7 +7,6 @@ extern "C" f32 lbl_804C3C54;
 extern "C" f32 lbl_804C3C58;
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pObj);
 
 /**
  * @brief Initializes the object's terrain vectors
@@ -73,7 +72,7 @@ extern "C" void fn_8027B2D4(Unk8027B2D4* pObj) {
  */
 extern "C" void* fn_8027B1CC(void* pObj, int flags) {
     if (pObj != NULL && flags > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

@@ -8,7 +8,6 @@ extern "C" void fn_80347A2C(u32 id);
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
 extern "C" void __dt__Q23EGG8DisposerFv(void* pObj, int freeFlag);
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList, void* pObj);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, int count, int size);
 
 // Extern Data
@@ -43,7 +42,7 @@ extern "C" void* fn_80323680(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

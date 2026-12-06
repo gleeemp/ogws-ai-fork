@@ -16,7 +16,6 @@ extern "C" void fn_80214B64();
 extern "C" void fn_80214FBC();
 extern "C" void fn_80215000();
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pMem);
 
 //! Object owned by the scene handled by this unit
 extern void* lbl_804BF768;
@@ -147,7 +146,7 @@ extern "C" void* fn_802145C4(Unk80214480* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

@@ -119,9 +119,6 @@ struct UnkOuter {
     UnkTable* mpTable; // at 0x8
 };
 
-extern "C" void* __nwa__FUl(u32 size);
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* p);
 extern "C" void fn_801C71F4(void* p, int arg);
 
 extern void* lbl_803C1B00[];
@@ -191,7 +188,7 @@ extern "C" void fn_801C74C4(UnkEntry* p) {
 
 extern "C" UnkEntry* fn_801C7484(UnkEntry* p, int mode) {
     if (p != NULL && mode > 0) {
-        __dl__FPv(p);
+        ::operator delete(p);
     }
     return p;
 }
@@ -387,13 +384,13 @@ extern "C" UnkArray* fn_801C82E0(UnkArray* p, u16 count) {
     p->mCount = count;
     p->mpVTable = lbl_803C1B00;
     p->mpData = NULL;
-    p->mpData = __nwa__FUl(count * 4);
+    p->mpData = ::operator new[](count * 4);
     return p;
 }
 
 extern "C" UnkArray* fn_801C82A0(UnkArray* p, int mode) {
     if (p != NULL && mode > 0) {
-        __dl__FPv(p);
+        ::operator delete(p);
     }
     return p;
 }

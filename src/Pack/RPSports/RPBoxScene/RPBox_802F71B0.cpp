@@ -3,7 +3,6 @@
 #include <Pack/RPUtility/RPUtlDohMath.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 
 // Extern Data
 extern "C" f32 lbl_804C5400;
@@ -50,7 +49,7 @@ struct UnkF71B0 {
  * @param pObj Object
  */
 extern "C" void fn_802F7320(UnkF71B0* pObj) {
-    UnkF7320* p = (UnkF7320*)__nw__FUl(0x10);
+    UnkF7320* p = (UnkF7320*)::operator new(0x10);
 
     p->mUnk00 = 2;
     p->mUnk04 = pObj->mUnk64->mUnk08;

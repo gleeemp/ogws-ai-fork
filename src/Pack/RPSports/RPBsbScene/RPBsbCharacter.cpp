@@ -108,7 +108,6 @@ extern f32 lbl_804C3478;
 extern f32 lbl_804C347C;
 
 // Declarations of functions defined in other units
-extern "C" void* __dl__FPv(void* pMem);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                               u32 count);
 extern "C" void fn_801BEA7C(void* pObj);
@@ -169,7 +168,7 @@ extern "C" void fn_8025ABEC(Vec3* pOut, Unk8025ABEC* pObj) {
  */
 extern "C" void* fn_8025A3E8(void* pMem, s32 size) {
     if (pMem != NULL && size > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }

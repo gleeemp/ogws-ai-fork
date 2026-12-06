@@ -36,7 +36,7 @@ typedef struct _GXFifoObjImpl {
     void* loWatermark; // at 0x10
     void* readPtr;     // at 0x14
     void* writePtr;    // at 0x18
-    u32 count;         // at 0x1C
+    s32 count;         // at 0x1C
     u8 wrap;           // at 0x20
 } GXFifoObjImpl;
 

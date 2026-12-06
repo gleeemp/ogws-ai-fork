@@ -5,8 +5,6 @@
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub,
                                           int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" void* __nw__FUl(u32 size);
 
 extern "C" void* fn_801ADE90(void* pObj, u32 arg);
 extern "C" u8* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pObj,
@@ -433,7 +431,7 @@ extern "C" void* fn_80233648(void* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -455,7 +453,7 @@ extern "C" void* fn_802336DC(void* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -634,7 +632,7 @@ extern "C" void* fn_8023289C(void* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

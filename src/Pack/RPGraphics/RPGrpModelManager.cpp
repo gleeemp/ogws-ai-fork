@@ -59,11 +59,9 @@ extern "C" void* fn_801ADE90(RPGrpModelManager* pManager, u8 index) {
     return *(void**)((u8*)pScene + 0xC);
 }
 
-extern "C" void __dl__FPv(void* pBlock);
-
 extern "C" void* fn_801AE354(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -96,7 +94,7 @@ extern "C" void fn_801ADF18(RPGrpModelScene** pScenes) {
 
 extern "C" void* __dt__14RPGrpModelMisc(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -189,14 +187,12 @@ extern "C" void* fn_801AE250(RPGrpModelManager* pManager,
     return pManager;
 }
 
-extern "C" void* __nw__FUl(u32 size);
-
 extern "C" RPGrpModelScene* fn_801B1F00(RPGrpModelScene* pScene, void* p1,
                                         void* p2, void* p3, void* p4);
 
 extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, void* p1,
                             void* p2, void* p3, void* p4) {
-    RPGrpModelScene* pScene = (RPGrpModelScene*)__nw__FUl(0xA8);
+    RPGrpModelScene* pScene = (RPGrpModelScene*)::operator new(0xA8);
 
     if (pScene != NULL) {
         pScene = fn_801B1F00(pScene, p1, p2, p3, p4);

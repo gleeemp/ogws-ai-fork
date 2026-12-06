@@ -64,7 +64,6 @@ extern "C" void fn_80211610(u8* pObj, const u32* pArg) {
 }
 
 // Extern Functions used by fn_80211A80
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_8020B900(void* pMem);
 extern "C" void* fn_8020F530(void* pMem, s32 arg);
 extern "C" void* fn_801CE024(void* pMem);
@@ -78,21 +77,21 @@ extern "C" void fn_8021442C(void);
 extern "C" void fn_80211A80(u8* pObj) {
     *(RPSysLytResAccessor**)(pObj + 0x2FC) = RPSysLytResAccessor::create(NULL);
 
-    u8* pMem = (u8*)__nw__FUl(0x98);
+    u8* pMem = (u8*)::operator new(0x98);
     if (pMem != NULL) {
         pMem = (u8*)fn_8020B900(pMem);
     }
     *(u8**)(pObj + 0x310) = pMem;
 
-    pMem = (u8*)__nw__FUl(0x19F8);
+    pMem = (u8*)::operator new(0x19F8);
     if (pMem != NULL) {
         pMem = (u8*)fn_8020F530(pMem, 1);
     }
     *(u8**)(pObj + 0x314) = pMem;
 
-    *(u8**)(pObj + 0x334) = (u8*)__nw__FUl(0x24);
+    *(u8**)(pObj + 0x334) = (u8*)::operator new(0x24);
 
-    pMem = (u8*)__nw__FUl(0x18);
+    pMem = (u8*)::operator new(0x18);
     if (pMem != NULL) {
         pMem = (u8*)fn_801CE024(pMem);
     }

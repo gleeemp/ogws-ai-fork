@@ -3,7 +3,6 @@
 extern "C" {
 // Extern Functions
 void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-void __dl__FPv(void* pBlock);
 void fn_80218F34(void* pObj);
 
 // Data left in the retail binary, not yet reproduced from source
@@ -47,7 +46,7 @@ extern "C" void* fn_8023F560(Unk8023EF24* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

@@ -182,7 +182,6 @@ extern const f32 lbl_804C480C;
 extern void fn_80290A48(void* pObj);
 extern void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern void __dl__FPv(void* pBlock);
 extern f32 fn_802A7CD8(void* pObj, u16 arg, f32 value);
 extern f32 fn_802A8110(void* pObj, u16 arg, f32 value);
 extern void fn_80290AE4();
@@ -200,7 +199,6 @@ extern RPGolPowerBarArray* fn_802B4D90(RPGolPowerBarArray* pArray, s32 count);
 
 extern void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                           u32 count);
-extern void* __nwa__FUl(u32 size);
 extern void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 elemSize, u32 count);
 extern void __ct__Q33EGG6Screen11TVModeRatioFv(RPGolPowerBarRatio* pRatio);
@@ -387,7 +385,7 @@ extern "C" RPGolPowerBarObject* fn_802B4E04(RPGolPowerBarObject* pThis,
         }
 
         if (size > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
 
@@ -417,7 +415,7 @@ extern "C" RPGolPowerBarArray* fn_802B4D90(RPGolPowerBarArray* pArray,
     if (count > 0) {
         pArray->mpData = reinterpret_cast<RPGolPowerBarRatio*>(
             __construct_new_array(
-                __nwa__FUl(count * sizeof(RPGolPowerBarRatio) + 0x10),
+                ::operator new[](count * sizeof(RPGolPowerBarRatio) + 0x10),
                 reinterpret_cast<void*>(__ct__Q33EGG6Screen11TVModeRatioFv),
                 NULL, sizeof(RPGolPowerBarRatio), count));
     }

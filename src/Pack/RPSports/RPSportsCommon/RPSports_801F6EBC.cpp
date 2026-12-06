@@ -9,8 +9,6 @@ extern "C" u32 lbl_803C2E28[];
 extern "C" void fn_801F7558(void* pEntry, void* pPlayer, s32 idx);
 extern "C" void fn_801F8684(void* pEntry);
 extern "C" void fn_801F86C4(void* pEntry);
-extern "C" void __dl__FPv(void* pMem);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 elemSize, u32 count);
 
@@ -133,7 +131,7 @@ extern "C" void fn_801F6FA4(Unk801F6EBC* pObj) {
  */
 extern "C" void* fn_801F700C(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;

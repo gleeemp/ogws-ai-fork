@@ -2,11 +2,9 @@
 
 #include <egg/core.h>
 
-extern "C" void __dl__FPv(void* pBlock);
-
 extern "C" void* fn_801A1FE0(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

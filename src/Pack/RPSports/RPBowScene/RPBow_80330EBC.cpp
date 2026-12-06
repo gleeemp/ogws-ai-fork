@@ -1,7 +1,6 @@
 #include <types.h>
 
 // Declarations of functions in other units
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__18IRPSysHostIOSocketFv(void* p);
 extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 elemSize, u32 count);
@@ -41,7 +40,7 @@ extern "C" void fn_80330EBC(void* pThis, u8* pArg) {
     Lane* pLane;
 
     for (s32 i = 0; i < 7; i++) {
-        pLane = (Lane*)__nw__FUl(0x2080);
+        pLane = (Lane*)::operator new(0x2080);
         if (pLane != NULL) {
             __ct__18IRPSysHostIOSocketFv(pLane);
             *(void**)pLane = lbl_803CA5F0;

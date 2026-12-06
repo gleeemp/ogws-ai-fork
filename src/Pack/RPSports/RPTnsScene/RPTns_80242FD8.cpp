@@ -34,7 +34,6 @@ struct Unk803C4C90 {
 extern "C" void fn_802400A4(void* pObject);
 
 // Declarations of the runtime routines this unit calls
-extern "C" void* __nw__FUl(u32 size);
 
 /**
  * @brief Draws the layout of an entry
@@ -69,7 +68,7 @@ extern "C" Unk803C4C90* fn_80242FD8(Unk803C4C90* pObject) {
     pObject->ppVtbl = (void**)lbl_803C4C90;
 
     for (s32 i = 1; i >= 0; i--) {
-        Unk803C4CB4* pEntry = (Unk803C4CB4*)__nw__FUl(0x54);
+        Unk803C4CB4* pEntry = (Unk803C4CB4*)::operator new(0x54);
 
         if (pEntry != NULL) {
             fn_802400A4(pEntry);

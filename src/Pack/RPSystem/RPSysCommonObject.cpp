@@ -1,7 +1,5 @@
 #include <Pack/RPSystem.h>
 
-extern "C" void __dl__FPv(void* pBlock);
-
 extern "C" s32 lbl_804BDC0C;
 extern "C" u8 lbl_804BF615;
 extern "C" void* lbl_804BF560;
@@ -23,7 +21,7 @@ extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, u32 viewNo,
  */
 extern "C" void* fn_80187F24(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

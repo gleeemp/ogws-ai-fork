@@ -20,6 +20,7 @@ extern "C" const f32 lbl_804C1B40;
 extern "C" const f64 lbl_804C1B48;
 extern "C" const f32 lbl_804C1B50;
 extern "C" const f32 lbl_804C1B54;
+extern "C" const f32 lbl_804C1B60;
 
 // Declarations of functions defined in other units
 extern "C" void* GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
@@ -175,6 +176,62 @@ extern "C" bool fn_801C3490(void* pObj, const nw4r::math::VEC3* pPoint,
     }
 
     return true;
+}
+
+//! Object handled by fn_801C37EC (only the entry used here is named)
+class Unk801C37EC {
+public:
+    u8 pad[0x30];         // at 0x00
+    void** ppEntries;     // at 0x30
+    u8 pad2[0x44 - 0x34];  // at 0x34
+
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+    virtual void v58();
+    virtual u16 getNumEntries(); // at 0x5C
+};
+
+/**
+ * @brief Writes a color into the entries of the object
+ *
+ * @param pObj Object to update
+ * @param index Entry index, or 0xFFFF for every entry
+ * @param colorIndex Color slot within an entry
+ * @param pColor Color to write
+ */
+extern "C" void fn_801C37EC(Unk801C37EC* pObj, u16 index, u8 colorIndex,
+                            const GXColor* pColor) {
+    for (int i = 0; i < pObj->getNumEntries(); i++) {
+        if (i == index || index == 0xFFFF) {
+            GXColor* pDst;
+            u32* pFlags;
+
+            pFlags = (u32*)pObj->ppEntries[i];
+            pDst = (GXColor*)((u8*)pFlags + colorIndex * 4 + 0x20);
+
+            *pDst = *pColor;
+
+            *pFlags |= 0x10;
+        }
+    }
 }
 
 /**
@@ -356,6 +413,80 @@ extern "C" void fn_801C3CB0(u32 color, f32 x1, f32 y1, f32 x2, f32 y2) {
     quadColor.b = color;
 
     RPGrpRenderer::GetCurrentScreen()->DrawQuad(x1, y1, x2, y2, quadColor);
+}
+
+/**
+ * @brief Draws one line of a rectangle outline (inlined into fn_801C3D40)
+ *
+ * @param a Alpha
+ * @param r Red
+ * @param g Green
+ * @param b Blue
+ * @param width Line width
+ * @param x1 First point X
+ * @param y1 First point Y
+ * @param x2 Second point X
+ * @param y2 Second point Y
+ */
+static inline void drawRectLine(u8 a, u8 r, u8 g, u8 b, u8 width, f32 x1,
+                                f32 y1, f32 x2, f32 y2) {
+    GXColor lineColor;
+    lineColor.a = a;
+    lineColor.r = r;
+    lineColor.g = g;
+    lineColor.b = b;
+
+    nw4r::math::MTX34 ident;
+
+    ident._00 = lbl_804C1B50;
+    ident._01 = lbl_804C1B54;
+    ident._02 = lbl_804C1B54;
+    ident._03 = lbl_804C1B54;
+    ident._10 = lbl_804C1B54;
+    ident._11 = lbl_804C1B50;
+    ident._12 = lbl_804C1B54;
+    ident._13 = lbl_804C1B54;
+    ident._20 = lbl_804C1B54;
+    ident._21 = lbl_804C1B54;
+    ident._22 = lbl_804C1B50;
+    ident._23 = lbl_804C1B54;
+
+    GXLoadPosMtxImm(ident, GX_PNMTX0);
+    EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR,
+                               EGG::DrawGX::ZMODE_ALWAYS);
+
+    nw4r::math::VEC3 points[2];
+    points[0].x = x1;
+    points[0].y = y1;
+    points[0].z = lbl_804C1B54;
+    points[1].x = x2;
+    points[1].y = y2;
+    points[1].z = lbl_804C1B54;
+
+    EGG::DrawGX::DrawLine(points, 2, lineColor, width);
+}
+
+/**
+ * @brief Draws a rectangle outline
+ *
+ * @param color Packed color (RGBA)
+ * @param width Line width
+ * @param x1 Left point
+ * @param y1 Top point
+ * @param x2 Right point
+ * @param y2 Bottom point
+ */
+extern "C" void fn_801C3D40(u32 color, u8 width, f32 x1, f32 y1, f32 x2,
+                            f32 y2) {
+    u8 a = color >> 24;
+    u8 r = color >> 16;
+    u8 g = color >> 8;
+    u8 b = color;
+
+    drawRectLine(a, r, g, b, width, x1, y1, x2, y1);
+    drawRectLine(a, r, g, b, width, x1, y1, x1, y2);
+    drawRectLine(a, r, g, b, width, x1, y2, x2, y2);
+    drawRectLine(a, r, g, b, width, x2, y1, x2, y2);
 }
 
 /**

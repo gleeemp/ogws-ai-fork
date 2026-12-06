@@ -3,7 +3,7 @@
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
 
 // Forward declarations
-struct Unk802C6CDC;
+struct Unk802C6D14;
 
 // Extern Data
 extern const char lbl_8038F9D0[];    // Resource names
@@ -13,29 +13,37 @@ extern const char lbl_8038F9D0[];    // Resource names
  */
 struct Unk802C6D14 {
     // total size: 0x1C
-    RPSysLytAnmObj* pAnmIn;        // at 0x0
-    RPSysLytAnmObj* pAnmOut;       // at 0x4
-    RPSysLytAnmObj* pAnmSwing;     // at 0x8
-    RPSysLytAnmObj* pAnmShot;      // at 0xC
-    s32 field_0x10;                // at 0x10
-    nw4r::lyt::Pane* pPaneText;    // at 0x14
-    nw4r::lyt::Pane* pPaneRoot;    // at 0x18
+    nw4r::lyt::Pane* pPaneText;   // at 0x0
+    nw4r::lyt::Pane* pPaneRoot;   // at 0x4
+    RPSysLytAnmObj* pAnm[4];      // at 0x8
+    s32 field_0x18;              // at 0x18
 };
 
 /**
  * @brief Object operated on by this unit
  */
 struct Unk802C6974 {
-    // total size: 0x44
-    u8 pad_00[0xC];                    // at 0x0
-    RPSysLayout* pLayout;              // at 0xC
-    u32 field_0x10;                    // at 0x10
-    RPSysLytAnmObj* pAnmLoopIn;        // at 0x14
-    RPSysLytAnmObj* pAnmLoopOut;       // at 0x18
-    nw4r::lyt::Pane* pPaneExpDelete;   // at 0x1C
-    nw4r::lyt::Pane* pPaneExp01Text;   // at 0x20
-    nw4r::lyt::Pane* pPaneExp01Root;   // at 0x24
-    Unk802C6D14 entries[2];            // at 0x28
+    // total size: 0x58
+    u8 pad_00[0x4];                     // at 0x0
+    u8 field_0x04;                      // at 0x4
+    u8 pad_05[0x7];                     // at 0x5
+    RPSysLayout* pLayout;               // at 0xC
+    s32 field_0x10;                     // at 0x10
+    RPSysLytAnmObj* pAnmLoopIn;         // at 0x14
+    RPSysLytAnmObj* pAnmLoopOut;        // at 0x18
+    nw4r::lyt::Pane* pPaneExpDelete;    // at 0x1C
+    Unk802C6D14 entries[2];             // at 0x20
+};
+
+/**
+ * @brief Interface view of the object driving the explanation
+ */
+struct Unk802C69A0 {
+    // total size: 0xCC
+    u8 pad_00[0x40];   // at 0x0
+    u8 field_0x40;     // at 0x40
+    u8 pad_41[0x87];   // at 0x41
+    s32 field_0xC8;    // at 0xC8
 };
 
 /**
@@ -65,8 +73,8 @@ extern "C" void fn_802C6C90(Unk802C6974* pObj) {
     pObj->pLayout->reset();
     pObj->pLayout->unbindAllAnmObj();
     pObj->field_0x10 = NULL;
-    pObj->entries[0].field_0x10 = -1;
-    pObj->entries[1].field_0x10 = -1;
+    pObj->entries[0].field_0x18 = -1;
+    pObj->entries[1].field_0x18 = -1;
 }
 
 /**
@@ -80,20 +88,20 @@ extern "C" void fn_802C6CDC(Unk802C6974* pObj,
     pObj->pLayout = RPSysLayout::create(NULL, pAccessor, lbl_8038F9D0 + 0x0);
 
     for (int i = 0; i < 2; i++) {
-        pObj->entries[i].pAnmIn = pObj->pLayout->createAnmObj(
+        pObj->entries[i].pAnm[0] = pObj->pLayout->createAnmObj(
             NULL, pAccessor, lbl_8038F9D0 + 0x18);
-        pObj->entries[i].pAnmOut = pObj->pLayout->createAnmObj(
+        pObj->entries[i].pAnm[1] = pObj->pLayout->createAnmObj(
             NULL, pAccessor, lbl_8038F9D0 + 0x36);
-        pObj->entries[i].pAnmSwing = pObj->pLayout->createAnmObj(
+        pObj->entries[i].pAnm[2] = pObj->pLayout->createAnmObj(
             NULL, pAccessor, lbl_8038F9D0 + 0x55);
-        pObj->entries[i].pAnmShot = pObj->pLayout->createAnmObj(
+        pObj->entries[i].pAnm[3] = pObj->pLayout->createAnmObj(
             NULL, pAccessor, lbl_8038F9D0 + 0x79);
     }
 
-    pObj->pPaneExp01Text = pObj->pLayout->findPane(lbl_8038F9D0 + 0x9C);
-    pObj->entries[0].pPaneText = pObj->pLayout->findPane(lbl_8038F9D0 + 0xA5);
-    pObj->pPaneExp01Root = pObj->pLayout->findPane(lbl_8038F9D0 + 0xAE);
-    pObj->entries[0].pPaneRoot = pObj->pLayout->findPane(lbl_8038F9D0 + 0xB7);
+    pObj->entries[0].pPaneText = pObj->pLayout->findPane(lbl_8038F9D0 + 0x9C);
+    pObj->entries[1].pPaneText = pObj->pLayout->findPane(lbl_8038F9D0 + 0xA5);
+    pObj->entries[0].pPaneRoot = pObj->pLayout->findPane(lbl_8038F9D0 + 0xAE);
+    pObj->entries[1].pPaneRoot = pObj->pLayout->findPane(lbl_8038F9D0 + 0xB7);
 
     pObj->pAnmLoopIn = pObj->pLayout->createAnmObj(NULL, pAccessor,
                                                    lbl_8038F9D0 + 0x18);

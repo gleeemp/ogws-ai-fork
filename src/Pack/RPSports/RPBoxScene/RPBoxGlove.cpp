@@ -9,8 +9,6 @@
 #include <Pack/RPKernel/RPSysEffectBase.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_802E2928(u32 arg0, u32 arg1);
 
 // Extern Data
@@ -40,7 +38,7 @@ struct RSndAudioMgrEx {
  */
 extern "C" void* fn_802E58E0(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -50,7 +48,7 @@ extern "C" void* fn_802E58E0(void* pObj, s32 size) {
  */
 extern "C" void* fn_802E79E0(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -60,7 +58,7 @@ extern "C" void* fn_802E79E0(void* pObj, s32 size) {
  */
 extern "C" void* fn_802E7B48(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -70,7 +68,7 @@ extern "C" void* fn_802E7B48(void* pObj, s32 size) {
  */
 extern "C" void* fn_802E87B4(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -80,7 +78,7 @@ extern "C" void* fn_802E87B4(void* pObj, s32 size) {
  */
 extern "C" void* fn_802E9650(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -90,7 +88,7 @@ extern "C" void* fn_802E9650(void* pObj, s32 size) {
  */
 extern "C" void* fn_802EB658(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -100,7 +98,7 @@ extern "C" void* fn_802EB658(void* pObj, s32 size) {
  */
 extern "C" void* fn_802EB698(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -110,7 +108,7 @@ extern "C" void* fn_802EB698(void* pObj, s32 size) {
  */
 extern "C" void* fn_802EC894(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -1172,7 +1170,6 @@ extern "C" void fn_802E42C8(void* pObj, f32* pMtx) {
 extern f32 lbl_804C51A8;
 extern u8 lbl_803C93D8[];
 extern u8 lbl_803C1900[];
-extern "C" void* __nw__FUl(u32 size);
 
 /**
  * @brief Constructor
@@ -1203,7 +1200,7 @@ extern "C" void* fn_802EC78C(void* pObj) {
     *(u32*)(p + 0x64) = 0;
 
     for (i = 0, offset = 0; i < 2; i++, offset += 0x14) {
-        u8* pCam = (u8*)__nw__FUl(0x178);
+        u8* pCam = (u8*)::operator new(0x178);
 
         if (pCam != NULL) {
             pCam = (u8*)__ct__11RPGrpCameraFv(pCam);
@@ -2435,13 +2432,13 @@ extern "C" void fn_802E77B4(u8* pThis) {
             u8* pDst = pThis + i * 0x10 + j * 4;
             void* p;
 
-            p = __nw__FUl(0x80);
+            p = ::operator new(0x80);
             if (p != NULL) {
                 p = __ct__11RPSysEffectFPCcUlUl(p, pName, 0, 0);
             }
             *(void**)(pDst + 4) = p;
 
-            p = __nw__FUl(0x80);
+            p = ::operator new(0x80);
             if (p != NULL) {
                 p = __ct__11RPSysEffectFPCcUlUl(p, pName, 0, 0);
             }
@@ -2452,28 +2449,28 @@ extern "C" void fn_802E77B4(u8* pThis) {
     u8* pMain = *(u8**)(pThis + 0x0);
     s32 type = *(s32*)(pMain + 0x14);
 
-    void* p = __nw__FUl(0x80);
+    void* p = ::operator new(0x80);
     if (p != NULL) {
         p = __ct__11RPSysEffectFPCcUlUl(
             p, (const char*)lbl_803C9288[type], 0, 0);
     }
     *(void**)(pThis + 0x54) = p;
 
-    p = __nw__FUl(0x80);
+    p = ::operator new(0x80);
     if (p != NULL) {
         p = __ct__11RPSysEffectFPCcUlUl(p, (const char*)(lbl_80390374 + 0x27C),
                                        0, 0);
     }
     *(void**)(pThis + 0x58) = p;
 
-    p = __nw__FUl(0x80);
+    p = ::operator new(0x80);
     if (p != NULL) {
         p = __ct__11RPSysEffectFPCcUlUl(p, (const char*)(lbl_80390374 + 0x28D),
                                        0, 0);
     }
     *(void**)(pThis + 0x5C) = p;
 
-    p = __nw__FUl(0x80);
+    p = ::operator new(0x80);
     if (p != NULL) {
         p = __ct__11RPSysEffectFPCcUlUl(p, (const char*)(lbl_80390374 + 0x29E),
                                        0, 0);
@@ -2603,7 +2600,6 @@ extern "C" void fn_802E9494(void* pObj) {
 }
 
 // Extern Functions
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" u8* __ct__Q23EGG13ShadowTextureFUsUsUs(u8* pObj, u16 arg1, u16 arg2,
                                                   u16 arg3);
 extern "C" void fn_801FFE98(u8* pObj);
@@ -2638,7 +2634,7 @@ extern "C" void fn_802E5920(u8* pThis, u8* pArg) {
     *(u32*)(pThis + 0x18) = 0;
     *(u32*)(pThis + 0x1C) = 0;
 
-    u8* pTex = (u8*)__nw__FUl(0x200);
+    u8* pTex = (u8*)::operator new(0x200);
     if (pTex != NULL) {
         pTex = __ct__Q23EGG13ShadowTextureFUsUsUs(pTex, 0xC8, 1, 6);
         *(void**)(pTex + 0x14) = lbl_803C4018;
@@ -2664,12 +2660,12 @@ extern "C" void fn_802E5920(u8* pThis, u8* pArg) {
     *(u8*)(pTex + 0xF0) = *(u8*)&f4;
     *(u8*)(pTex + 0xF8) = *(u8*)&f1;
 
-    u8* pObj = (u8*)__nw__FUl(0x14);
+    u8* pObj = (u8*)::operator new(0x14);
     if (pObj != NULL) {
         fn_801FFE98(pObj);
     }
     *(u8**)(pThis + 0x24) = pObj;
-    *(u8**)(pThis + 0x2C) = (u8*)__nwa__FUl(lbl_804C53D0);
+    *(u8**)(pThis + 0x2C) = (u8*)::operator new[](lbl_804C53D0);
 }
 
 // Extern Functions
@@ -3333,3 +3329,222 @@ extern "C" void fn_802EBF18(u8* pThis) {
         *(u32*)(*(u8**)(pThis + 0x60) + 0x214) = *(u32*)(pThis + 0x58);
     }
 }
+
+// Extern Functions
+extern "C" void fn_801C739C(void* pObj);
+
+// Extern Data
+extern f32 lbl_804C5178;
+extern f32 lbl_804C517C;
+extern f32 lbl_804C5180;
+extern f32 lbl_804C5184;
+extern f32 AXIS_YP__12RPUtlDohMath[3];
+
+//! Three-component vector (temporary)
+struct UnkVec3T {
+    f32 x; // at 0x0
+    f32 y; // at 0x4
+    f32 z; // at 0x8
+};
+
+/**
+ * @brief Initialises the glove's transform and axis vectors
+ */
+extern "C" void fn_802EAFA4(void* pObj) {
+    u8* p = (u8*)pObj;
+    s32 state;
+
+    ((void (*)(u8*))fn_802E958C)((u8*)pObj);
+
+    UnkVec3T tgt;
+    UnkVec3T rot;
+
+    tgt.x = lbl_804C50F0;
+    tgt.y = lbl_804C5178;
+    tgt.z = lbl_804C50F0;
+    rot.x = lbl_804C517C;
+    rot.y = lbl_804C50F0;
+    rot.z = lbl_804C50F0;
+    *(u32*)(p + 0x10C) = 3;
+    *(UnkVec3T*)(p + 0xCC) = tgt;
+    *(UnkVec3T*)(p + 0xD8) = rot;
+    *(f32*)(p + 0xE4) = lbl_804C5180;
+    CalcMatrix__11RPGrpCameraFv(pObj);
+
+    *(u32*)(p + 0x10C) = 2;
+    fn_801C739C(p + 0x4A8);
+    fn_801C739C(p + 0x4B4);
+    fn_801C739C(p + 0x4C0);
+
+    *(f32*)(p + 0x280) = lbl_804C50F0;
+    *(f32*)(p + 0x284) = lbl_804C50F0;
+    *(f32*)(p + 0x234) = VEC3_ZERO__12RPUtlDohMath[0];
+    *(f32*)(p + 0x238) = VEC3_ZERO__12RPUtlDohMath[1];
+    *(f32*)(p + 0x23C) = VEC3_ZERO__12RPUtlDohMath[2];
+    *(f32*)(p + 0x270) = VEC3_ZERO__12RPUtlDohMath[0];
+    *(f32*)(p + 0x274) = VEC3_ZERO__12RPUtlDohMath[1];
+    *(f32*)(p + 0x278) = VEC3_ZERO__12RPUtlDohMath[2];
+    *(f32*)(p + 0x400) = lbl_804C50F4;
+    *(f32*)(p + 0x3FC) = lbl_804C50F4;
+    *(f32*)(p + 0x230) = lbl_804C50F0;
+    *(f32*)(p + 0x22C) = lbl_804C50F0;
+    *(f32*)(p + 0x228) = lbl_804C50F0;
+
+    state = *(s32*)(*(u8**)(*(u8**)&lbl_804BF958 + 0xAC));
+    switch (state) {
+    case 2:
+        *(u8**)(p + 0x3F8) = p + 0x300;
+        break;
+    case 3:
+        *(u8**)(p + 0x3F8) = p + 0x350;
+        break;
+    case 4:
+        *(u8**)(p + 0x3F8) = p + 0x3A0;
+        break;
+    default:
+        *(u8**)(p + 0x3F8) = p + 0x2B0;
+        break;
+    }
+
+    PSMTXIdentity((f32(*)[4])(p + 0x240));
+    *(f32*)(p + 0x27C) = lbl_804C50F0;
+    *(f32*)(p + 0x404) = lbl_804C50F0;
+    *(f32*)(p + 0x448) = lbl_804C50F0;
+    *(f32*)(p + 0x21C) =
+        (sTVMode__Q23EGG6Screen == 0) ? lbl_804C5184 : lbl_804C5188;
+
+    *(f32*)(p + 0x454) = AXIS_YP__12RPUtlDohMath[0];
+    *(f32*)(p + 0x458) = AXIS_YP__12RPUtlDohMath[1];
+    *(f32*)(p + 0x45C) = AXIS_YP__12RPUtlDohMath[2];
+    *(f32*)(p + 0x49C) = AXIS_ZP__12RPUtlDohMath[0];
+    *(f32*)(p + 0x4A0) = AXIS_ZP__12RPUtlDohMath[1];
+    *(f32*)(p + 0x4A4) = AXIS_ZP__12RPUtlDohMath[2];
+    *(f32*)(p + 0x478) = AXIS_ZP__12RPUtlDohMath[0];
+    *(f32*)(p + 0x47C) = AXIS_ZP__12RPUtlDohMath[1];
+    *(f32*)(p + 0x480) = AXIS_ZP__12RPUtlDohMath[2];
+    *(f32*)(p + 0x484) = VEC3_ZERO__12RPUtlDohMath[0];
+    *(f32*)(p + 0x488) = VEC3_ZERO__12RPUtlDohMath[1];
+    *(f32*)(p + 0x48C) = VEC3_ZERO__12RPUtlDohMath[2];
+    *(f32*)(p + 0x460) = VEC3_ZERO__12RPUtlDohMath[0];
+    *(f32*)(p + 0x464) = VEC3_ZERO__12RPUtlDohMath[1];
+    *(f32*)(p + 0x468) = VEC3_ZERO__12RPUtlDohMath[2];
+    *(f32*)(p + 0x490) = AXIS_YP__12RPUtlDohMath[0];
+    *(f32*)(p + 0x494) = AXIS_YP__12RPUtlDohMath[1];
+    *(f32*)(p + 0x498) = AXIS_YP__12RPUtlDohMath[2];
+    *(f32*)(p + 0x46C) = AXIS_YP__12RPUtlDohMath[0];
+    *(f32*)(p + 0x470) = AXIS_YP__12RPUtlDohMath[1];
+    *(f32*)(p + 0x474) = AXIS_YP__12RPUtlDohMath[2];
+    *(f32*)(p + 0x43C) = VEC3_ZERO__12RPUtlDohMath[0];
+    *(f32*)(p + 0x440) = VEC3_ZERO__12RPUtlDohMath[1];
+    *(f32*)(p + 0x444) = VEC3_ZERO__12RPUtlDohMath[2];
+    *(f32*)(p + 0x424) = VEC3_ZERO__12RPUtlDohMath[0];
+    *(f32*)(p + 0x428) = VEC3_ZERO__12RPUtlDohMath[1];
+    *(f32*)(p + 0x42C) = VEC3_ZERO__12RPUtlDohMath[2];
+    *(f32*)(p + 0x430) = AXIS_YP__12RPUtlDohMath[0];
+    *(f32*)(p + 0x434) = AXIS_YP__12RPUtlDohMath[1];
+    *(f32*)(p + 0x438) = AXIS_YP__12RPUtlDohMath[2];
+    *(f32*)(p + 0x40C) = lbl_804C50F0;
+    *(f32*)(p + 0x408) = lbl_804C50F0;
+    *(f32*)(p + 0x414) = lbl_804C50F0;
+    *(f32*)(p + 0x410) = lbl_804C50F0;
+    *(f32*)(p + 0x44C) = lbl_804C50F0;
+    *(f32*)(p + 0x418) = lbl_804C50F0;
+    *(f32*)(p + 0x41C) = lbl_804C50F0;
+    *(f32*)(p + 0x420) = lbl_804C50F0;
+}
+
+// Extern Data
+extern f32 lbl_804C50F8;
+extern f32 lbl_804C50FC;
+extern f32 lbl_804C5100;
+extern f32 lbl_804C5104;
+extern f32 lbl_804A9904[7];
+
+/**
+ * @brief Computes the glove's blend factor and stores it as a byte
+ */
+extern "C" void fn_802E9774(void* pObj, u8* pOut) {
+    u8* p = (u8*)pObj;
+    u8* base;
+    f32 vec[3];
+    nw4r::math::VEC3 dotVec;
+    f32 z;
+    f32 lo;
+    f32 hi;
+    f32 t;
+    f32 u;
+    f32 u2;
+    f32 h;
+    f32 s;
+    f32 angle;
+    f32 dot;
+    f32 r;
+    f32 blend;
+    f32 m;
+
+    base = (u8*)((u32 (*)())fn_802E996C)();
+    PSMTXMultVec(
+        (const f32(*)[4])base,
+        (const Vec*)(*(u8**)(*(u8**)(*(u8**)(p + 0x220) + 0xE0) + 0x140) + 0x68),
+        (Vec*)vec);
+
+    z = -vec[2];
+    lo = *(f32*)(p + 0x3F0);
+    hi = *(f32*)(p + 0x3F4);
+    if (z <= lo) {
+        t = lbl_804C50F0;
+    } else if (z >= hi) {
+        t = lbl_804C50F4;
+    } else {
+        t = (z - lo) / (hi - lo);
+    }
+
+    u = (*(f32*)(p + 0x418) - lbl_804A9904[0]) /
+        (lbl_804A9904[3] - lbl_804A9904[0]);
+    u2 = u * u;
+    {
+        f32 a;
+        f32 b;
+        f32 c;
+        f32 d;
+        f32 e;
+        f32 f;
+
+        h = u2 - u;
+        a = lbl_804A9904[2] * h + lbl_804A9904[2];
+        b = (u + u) * h - u2;
+        c = lbl_804A9904[5] * h + a;
+        d = b * (lbl_804A9904[1] - lbl_804A9904[4]) + lbl_804A9904[1];
+        e = u * lbl_804A9904[2] - c;
+        f = d - *(f32*)(p + 0x418) * e;
+        m = 1 - f;
+        s = *(f32*)(p + 0x404) * m + 1 * f;
+    }
+
+    if (s < 0) {
+        s = 0;
+    } else if (s > 1) {
+        s = 1;
+    }
+
+    dotVec.x = *(f32*)(*(u8**)(p + 0x220) + 0x124);
+    dotVec.y = *(f32*)(*(u8**)(p + 0x220) + 0x134);
+    dotVec.z = *(f32*)(*(u8**)(p + 0x220) + 0x144);
+    dot = nw4r::math::VEC3Dot(&dotVec, (const nw4r::math::VEC3*)(base + 0x100));
+
+    angle = *(f32*)(p + 0x408);
+    blend = s * (1 - angle) + lbl_804C50F0 * angle;
+
+    if (dot <= lbl_804C50F8) {
+        r = lbl_804C50F0;
+    } else if (dot >= lbl_804C5100) {
+        r = lbl_804C50F4;
+    } else {
+        r = (dot - lbl_804C50F8) / lbl_804C50FC;
+    }
+
+    m = (lbl_804C50F4 - r) * blend + lbl_804C50F4 * r;
+    m = m * (lbl_804C50F4 - t) + lbl_804C50F4 * t;
+    *pOut = (u8)(s32)(lbl_804C5104 * m);
+}
+

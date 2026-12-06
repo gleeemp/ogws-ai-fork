@@ -580,3 +580,129 @@ void __SetSURegs(u32 texStage, u32 tevStage) {
     GX_BP_LOAD_REG(gxdt->txcRegsT[tevStage]);
     gxdt->lastWriteWasXF = GX_FALSE;
 }
+
+void __GXSetSUTexRegs(void) {
+    u32 i;
+    u32 nind;
+    u32 stage;
+    u32 nstage;
+    u32 tmap;
+    u32 tcoord;
+    u32* pTref;
+
+    if (gxdt->texCoordScale == 0xFF) {
+        return;
+    }
+
+    nstage = ((gxdt->genMode & 0x3C00) >> 10) + 1;
+    nind = (gxdt->genMode & 0x70000) >> 16;
+
+    for (i = 0; i < nind; i++) {
+        switch (i) {
+        case 0:
+            tmap = gxdt->ras1_iref & 7;
+            tcoord = (gxdt->ras1_iref >> 3) & 7;
+            break;
+        case 1:
+            tmap = (gxdt->ras1_iref >> 6) & 7;
+            tcoord = (gxdt->ras1_iref >> 9) & 7;
+            break;
+        case 2:
+            tmap = (gxdt->ras1_iref >> 12) & 7;
+            tcoord = (gxdt->ras1_iref >> 15) & 7;
+            break;
+        case 3:
+            tmap = (gxdt->ras1_iref >> 18) & 7;
+            tcoord = (gxdt->ras1_iref >> 21) & 7;
+            break;
+        default:
+            break;
+        }
+
+        if ((gxdt->texCoordScale & (1 << tcoord)) == 0) {
+            ((void (*)(u32, u32))__SetSURegs)(tmap, tcoord);
+        }
+    }
+
+    pTref = gxdt->tref;
+    for (i = 0; i < nstage; i++) {
+        tmap = gxdt->texmapId[i] & ~0x100;
+        {
+            u32* p = pTref + i / 2;
+            tcoord = (i & 1) ? ((*p >> 15) & 7) : ((*p >> 3) & 7);
+        }
+
+        if (tmap == 0xFF) {
+            continue;
+        }
+        if (gxdt->texCoordScale & (1 << tcoord)) {
+            continue;
+        }
+        if ((gxdt->tevTcEnab & (1 << i)) == 0) {
+            continue;
+        }
+
+        ((void (*)(u32, u32))__SetSURegs)(tmap, tcoord);
+    }
+}
+
+void __GXSetTmemConfig(u32 config) {
+    // Each register sets one texture map's even/odd TMEM cache region.
+    switch (config) {
+    case 2:
+        GX_BP_LOAD_REG(0x8C0D8000);
+        GX_BP_LOAD_REG(0x900DC000);
+        GX_BP_LOAD_REG(0x8D0D8800);
+        GX_BP_LOAD_REG(0x910DC800);
+        GX_BP_LOAD_REG(0x8E0D9000);
+        GX_BP_LOAD_REG(0x920DD000);
+        GX_BP_LOAD_REG(0x8F0D9800);
+        GX_BP_LOAD_REG(0x930DD800);
+        GX_BP_LOAD_REG(0xAC0DA000);
+        GX_BP_LOAD_REG(0xB00DC400);
+        GX_BP_LOAD_REG(0xAD0DA800);
+        GX_BP_LOAD_REG(0xB10DCC00);
+        GX_BP_LOAD_REG(0xAE0DB000);
+        GX_BP_LOAD_REG(0xB20DD400);
+        GX_BP_LOAD_REG(0xAF0DB800);
+        GX_BP_LOAD_REG(0xB30DDC00);
+        break;
+    case 1:
+        GX_BP_LOAD_REG(0x8C0D8000);
+        GX_BP_LOAD_REG(0x900DC000);
+        GX_BP_LOAD_REG(0x8D0D8800);
+        GX_BP_LOAD_REG(0x910DC800);
+        GX_BP_LOAD_REG(0x8E0D9000);
+        GX_BP_LOAD_REG(0x920DD000);
+        GX_BP_LOAD_REG(0x8F0D9800);
+        GX_BP_LOAD_REG(0x930DD800);
+        GX_BP_LOAD_REG(0xAC0DA000);
+        GX_BP_LOAD_REG(0xB00DE000);
+        GX_BP_LOAD_REG(0xAD0DA800);
+        GX_BP_LOAD_REG(0xB10DE800);
+        GX_BP_LOAD_REG(0xAE0DB000);
+        GX_BP_LOAD_REG(0xB20DF000);
+        GX_BP_LOAD_REG(0xAF0DB800);
+        GX_BP_LOAD_REG(0xB30DF800);
+        break;
+    case 0:
+    default:
+        GX_BP_LOAD_REG(0x8C0D8000);
+        GX_BP_LOAD_REG(0x900DC000);
+        GX_BP_LOAD_REG(0x8D0D8400);
+        GX_BP_LOAD_REG(0x910DC400);
+        GX_BP_LOAD_REG(0x8E0D8800);
+        GX_BP_LOAD_REG(0x920DC800);
+        GX_BP_LOAD_REG(0x8F0D8C00);
+        GX_BP_LOAD_REG(0x930DCC00);
+        GX_BP_LOAD_REG(0xAC0D9000);
+        GX_BP_LOAD_REG(0xB00DD000);
+        GX_BP_LOAD_REG(0xAD0D9400);
+        GX_BP_LOAD_REG(0xB10DD400);
+        GX_BP_LOAD_REG(0xAE0D9800);
+        GX_BP_LOAD_REG(0xB20DD800);
+        GX_BP_LOAD_REG(0xAF0D9C00);
+        GX_BP_LOAD_REG(0xB30DDC00);
+        break;
+    }
+}

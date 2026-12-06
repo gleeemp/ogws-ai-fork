@@ -1360,7 +1360,6 @@ createAnmObj__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
     void* pLayout, void* pHeap, void* pAccessor, const char* pName);
 extern "C" void* GetMessageResource__20RPSysResourceManagerFPCc(
     const char* pName);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* __ct__12RPSysMessageFPCvPQ23EGG4Heap(void* pMsg,
                                                      const void* pRes,
                                                      void* pHeap);
@@ -1405,7 +1404,7 @@ extern "C" void fn_801D84CC(UnkLytMenuFrame* pObj, void* pArg) {
 
     void* pRes = GetMessageResource__20RPSysResourceManagerFPCc(
         (const char*)lbl_80384B40 + 0x3CD);
-    void* pMsg = __nw__FUl(0x20);
+    void* pMsg = ::operator new(0x20);
     if (pMsg != NULL) {
         pMsg = __ct__12RPSysMessageFPCvPQ23EGG4Heap(pMsg, pRes, NULL);
     }
@@ -1467,7 +1466,7 @@ extern "C" void fn_801D8654(UnkLytMenuFrame* pObj, u32 arg) {
 
 #define NEW_CALLBACK_LIST(field, count)                                     \
     {                                                                      \
-        void* p = __nw__FUl(0x28);                                          \
+        void* p = ::operator new(0x28);                                          \
         if (p != NULL) {                                                   \
             p = fn_801D8A80((UnkLytMenuFrame*)p, pObj, count);              \
         }                                                                  \

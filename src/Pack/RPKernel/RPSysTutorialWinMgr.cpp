@@ -2,7 +2,6 @@
 
 #include <egg/core.h>
 
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void* fn_801CFE90(void* pObj);
 extern "C" void fn_8019A158(void* pObj);
 extern "C" void* fn_80199A8C(void* pObj, EGG::Heap* pHeap);
@@ -37,7 +36,7 @@ struct TutorialWinMgr {
 
 extern "C" void* fn_80199A4C(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

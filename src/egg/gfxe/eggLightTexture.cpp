@@ -2,6 +2,15 @@
 
 namespace EGG {
 
+LightTexture::~LightTexture() {
+    if (mpBuffer4C != NULL) {
+        delete mpBuffer4C;
+    }
+    if (mpBuffer50 != NULL) {
+        delete mpBuffer50;
+    }
+}
+
 static const struct {
     char pad[0xFE];
     char type[5];

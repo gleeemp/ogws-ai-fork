@@ -29,7 +29,6 @@ struct Unk802B4F2C {
 
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" u32 fn_8029D438();
 extern "C" void fn_80290778(u32 a, u32 b, u32 c, RPGrpHandle model, void* pName, u32, u32,
                            u32, u32, u32);
@@ -80,7 +79,7 @@ extern "C" void* fn_802B55D8(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

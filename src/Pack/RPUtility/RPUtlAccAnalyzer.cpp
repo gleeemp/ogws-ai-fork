@@ -16,11 +16,8 @@ extern "C" const f32 lbl_804C19E0;
 extern "C" const f32 lbl_804C19E4;
 
 // Declarations of functions defined in other units
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
-extern "C" void __dl__FPv(void* pBlock);
 
 struct RPUtlByteRing;
 
@@ -298,19 +295,19 @@ extern "C" RPUtlAccAnalyzer* fn_801BB3EC(RPUtlAccAnalyzer* pAnalyzer,
     pAnalyzer->mpByteRing = NULL;
 
     RPUtlVecRing* pRing0;
-    if ((pRing0 = (RPUtlVecRing*)__nw__FUl(sizeof(RPUtlVecRing))) != NULL) {
+    if ((pRing0 = (RPUtlVecRing*)::operator new(sizeof(RPUtlVecRing))) != NULL) {
         pRing0 = fn_801BB57C(pRing0, size);
     }
     pAnalyzer->mpRing0 = pRing0;
 
     RPUtlVecRing* pRing1;
-    if ((pRing1 = (RPUtlVecRing*)__nw__FUl(sizeof(RPUtlVecRing))) != NULL) {
+    if ((pRing1 = (RPUtlVecRing*)::operator new(sizeof(RPUtlVecRing))) != NULL) {
         pRing1 = fn_801BB57C(pRing1, size);
     }
     pAnalyzer->mpRing1 = pRing1;
 
     RPUtlByteRing* pByteRing;
-    if ((pByteRing = (RPUtlByteRing*)__nw__FUl(sizeof(RPUtlByteRing))) != NULL) {
+    if ((pByteRing = (RPUtlByteRing*)::operator new(sizeof(RPUtlByteRing))) != NULL) {
         pByteRing = fn_801BB4A8(pByteRing, size);
     }
     pAnalyzer->mpByteRing = pByteRing;
@@ -380,7 +377,7 @@ extern "C" void fn_801BB668(RPUtlByteRing*, u8* pOut) {
  */
 extern "C" void* fn_801BB674(RPUtlAccAnalyzer* pAnalyzer, int flag) {
     if (pAnalyzer != NULL && flag > 0) {
-        __dl__FPv(pAnalyzer);
+        ::operator delete(pAnalyzer);
     }
     return pAnalyzer;
 }
@@ -390,7 +387,7 @@ extern "C" void* fn_801BB674(RPUtlAccAnalyzer* pAnalyzer, int flag) {
  */
 extern "C" void* fn_801BB6B4(RPUtlByteRing* pRing, int flag) {
     if (pRing != NULL && flag > 0) {
-        __dl__FPv(pRing);
+        ::operator delete(pRing);
     }
     return pRing;
 }
@@ -441,7 +438,7 @@ extern "C" void fn_801BB714(RPUtlVecRing* pRing, nw4r::math::VEC3* pValue,
  */
 extern "C" void* fn_801BB75C(RPUtlVecRing* pRing, int flag) {
     if (pRing != NULL && flag > 0) {
-        __dl__FPv(pRing);
+        ::operator delete(pRing);
     }
     return pRing;
 }

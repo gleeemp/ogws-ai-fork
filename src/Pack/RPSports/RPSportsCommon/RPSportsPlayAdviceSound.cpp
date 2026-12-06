@@ -288,7 +288,6 @@ extern Ptmf __ptmf_null;
 
 // Declarations of functions defined in other units
 extern "C" void* fn_801C4074(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 
 /**
  * @brief Constructor
@@ -300,7 +299,7 @@ extern "C" Unk801EB388* fn_801EB388(Unk801EB388* pObj) {
 
     pObj->mVtable = lbl_803C2660;
 
-    Unk801EB5F4* pState = (Unk801EB5F4*)__nw__FUl(0x28);
+    Unk801EB5F4* pState = (Unk801EB5F4*)::operator new(0x28);
     if (pState != NULL) {
         pState = fn_801EB498(pState, (CPtmfTarget*)pObj, 7);
     }

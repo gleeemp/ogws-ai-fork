@@ -6,8 +6,6 @@
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 
 // Extern Functions
-extern "C" void* __nwa__FUl(u32 size);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int free);
 extern "C" void draw__11RPSysLayoutFv(void* pLayout);
 extern "C" void* fn_801CEFC4();
@@ -459,9 +457,9 @@ extern "C" void fn_8030A550(Unk8030A198* pObj, const char* pName) {
  * @param pObj Object to set up
  */
 extern "C" void fn_8030A640(Unk8030A198* pObj) {
-    *(void**)((char*)pObj + 0x8) = __nwa__FUl(0x34);
-    *(void**)((char*)pObj + 0xC) = __nwa__FUl(0x28);
-    *(void**)((char*)pObj + 0x10) = __nwa__FUl(0x8);
+    *(void**)((char*)pObj + 0x8) = ::operator new[](0x34);
+    *(void**)((char*)pObj + 0xC) = ::operator new[](0x28);
+    *(void**)((char*)pObj + 0x10) = ::operator new[](0x8);
 }
 
 /**
@@ -476,7 +474,7 @@ extern "C" void* fn_8030A68C(RP_DEBUG_STUB_1* pObj, int size) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

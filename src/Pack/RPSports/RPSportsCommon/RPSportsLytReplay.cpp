@@ -136,7 +136,6 @@ extern "C" void fn_80206B54(Unk80206A10* pObj) {
 extern "C" f32 lbl_804C21F8;
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Tests whether a value is 6
@@ -171,7 +170,7 @@ extern "C" f32 fn_8020634C(f32 value) {
  */
 extern "C" void* fn_80206A30(void* pBlock, int freeFlag) {
     if (pBlock != NULL && freeFlag > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }

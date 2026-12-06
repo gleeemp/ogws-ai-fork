@@ -114,7 +114,6 @@ extern "C" void fn_801C1908(void* pObj);
 extern "C" void* __ct__11RPSysEffectFPCcUlUl(void* pObj, const char* pName, u32 arg0, u32 arg1);
 extern "C" void fn_801BFE4C(void* pObj);
 extern "C" void* fn_80288E90(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 
 // Extern Data
 extern u32 lbl_804BE0E8;
@@ -327,7 +326,7 @@ extern "C" void fn_80263680(u8* pObj, u8* pArg) {
     *(u32*)(pArg + 0x30) = 0xE0;
     *(u32*)(pArg + 0x34) = 0x21;
 
-    void* pAlloc = __nw__FUl(0xB4);
+    void* pAlloc = ::operator new(0xB4);
     if (pAlloc != NULL) {
         pAlloc = fn_801C1588(pAlloc, pArg);
     }
@@ -335,7 +334,7 @@ extern "C" void fn_80263680(u8* pObj, u8* pArg) {
 
     fn_80258838(pObj);
 
-    void* pObj38 = __nw__FUl(0x38);
+    void* pObj38 = ::operator new(0x38);
     if (pObj38 != NULL) {
         fn_801C1908(pObj38);
         *(u32*)pObj38 = (u32)lbl_803C5C10;
@@ -345,14 +344,14 @@ extern "C" void fn_80263680(u8* pObj, u8* pArg) {
     *(void**)(pObj + 0x258) = pObj38;
 
     if (state == 2) {
-        pObj38 = __nw__FUl(0x38);
+        pObj38 = ::operator new(0x38);
         if (pObj38 != NULL) {
             fn_801C1908(pObj38);
             *(u32*)pObj38 = (u32)lbl_803C5C10;
         }
         *(void**)(pObj + 0x28C) = pObj38;
 
-        pObj38 = __nw__FUl(0x38);
+        pObj38 = ::operator new(0x38);
         if (pObj38 != NULL) {
             fn_801C1908(pObj38);
             *(u32*)pObj38 = (u32)lbl_803C5C10;
@@ -360,25 +359,25 @@ extern "C" void fn_80263680(u8* pObj, u8* pArg) {
         *(void**)(pObj + 0x290) = pObj38;
     }
 
-    void* pEffect = __nw__FUl(0x80);
+    void* pEffect = ::operator new(0x80);
     if (pEffect != NULL) {
         pEffect = __ct__11RPSysEffectFPCcUlUl(pEffect, lbl_8038CC08 + 0x127, 0, 0);
     }
     *(void**)(pObj + 0x238) = pEffect;
 
-    pEffect = __nw__FUl(0x80);
+    pEffect = ::operator new(0x80);
     if (pEffect != NULL) {
         pEffect = __ct__11RPSysEffectFPCcUlUl(pEffect, lbl_8038CC08 + 0x137, 0, 0);
     }
     *(void**)(pObj + 0x23C) = pEffect;
 
-    pEffect = __nw__FUl(0x80);
+    pEffect = ::operator new(0x80);
     if (pEffect != NULL) {
         pEffect = __ct__11RPSysEffectFPCcUlUl(pEffect, lbl_8038CC08 + 0x147, 0, 0);
     }
     *(void**)(pObj + 0x240) = pEffect;
 
-    void* pMove = __nw__FUl(0x20);
+    void* pMove = ::operator new(0x20);
     if (pMove != NULL) {
         void* pEffect240 = *(void**)(pObj + 0x240);
         fn_801BFE4C(pMove);
@@ -389,7 +388,7 @@ extern "C" void fn_80263680(u8* pObj, u8* pArg) {
     }
     *(void**)(pObj + 0x250) = pMove;
 
-    void* pBig = __nw__FUl(0x25C);
+    void* pBig = ::operator new(0x25C);
     if (pBig != NULL) {
         pBig = fn_80288E90(pBig);
     }

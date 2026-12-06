@@ -1,8 +1,6 @@
 #include <types.h>
 
 // CodeWarrior runtime routines, as this unit calls them
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 
@@ -68,7 +66,7 @@ extern "C" TListNodeList* fn_8023A6B0(TListNodeList* pList, s32 numNodes) {
     pList->field_0x1C = 0;
 
     TListNode* pNodeArray = (TListNode*)__construct_new_array(
-        __nwa__FUl(numNodes * sizeof(TListNode) + 0x10),
+        ::operator new[](numNodes * sizeof(TListNode) + 0x10),
         (void*)fn_8023A790, NULL, sizeof(TListNode), numNodes);
 
     pList->mpNodeArray = pNodeArray;
@@ -199,17 +197,17 @@ extern "C" Unk8023A484Self* fn_8023A484(Unk8023A484Self* pSelf) {
     fn_80232A34(pSelf);
     pSelf->ppVtbl = (void**)lbl_803C494C;
 
-    Unk8023A484* pMgr = (Unk8023A484*)__nw__FUl(0x14);
+    Unk8023A484* pMgr = (Unk8023A484*)::operator new(0x14);
 
     if (pMgr != NULL) {
         __ct__15RP_DEBUG_STUB_2Fv(pMgr);
         pMgr->ppVtbl = (void**)lbl_803C4940;
         pMgr->mNumObject = 0x500;
-        pMgr->mpObject = (void**)__nwa__FUl(0x1400);
+        pMgr->mpObject = (void**)::operator new[](0x1400);
 
         s32 i = pMgr->mNumObject - 1;
         do {
-            Unk8023A484Entry* pEntry = (Unk8023A484Entry*)__nw__FUl(0xA4);
+            Unk8023A484Entry* pEntry = (Unk8023A484Entry*)::operator new(0xA4);
 
             if (pEntry != NULL) {
                 pEntry = fn_8023B9E8(pEntry);
@@ -218,7 +216,7 @@ extern "C" Unk8023A484Self* fn_8023A484(Unk8023A484Self* pSelf) {
             pMgr->mpObject[i] = (void*)pEntry;
         } while (--i >= 0);
 
-        TListNodeList* pList = (TListNodeList*)__nw__FUl(0x28);
+        TListNodeList* pList = (TListNodeList*)::operator new(0x28);
 
         if (pList != NULL) {
             pList = fn_8023A6B0(pList, pMgr->mNumObject);
@@ -226,7 +224,7 @@ extern "C" Unk8023A484Self* fn_8023A484(Unk8023A484Self* pSelf) {
 
         pMgr->mpNodeList[0] = pList;
 
-        pList = (TListNodeList*)__nw__FUl(0x28);
+        pList = (TListNodeList*)::operator new(0x28);
 
         if (pList != NULL) {
             pList = fn_8023A6B0(pList, pMgr->mNumObject);

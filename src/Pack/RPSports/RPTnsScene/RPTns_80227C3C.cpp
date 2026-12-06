@@ -11,7 +11,6 @@ void fn_80216EA8(void* pObj);
 void fn_8022A740(void* pObj, u32 arg);
 
 void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pObj, s32 freeFlag);
-void __dl__FPv(void* pMem);
 
 // Extern Data
 void* lbl_804BF768;
@@ -197,7 +196,7 @@ extern "C" RP_DEBUG_STUB_2* fn_802281A0(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

@@ -10,7 +10,6 @@
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 extern "C" void fn_801D45AC(void* pObj, int freeFlag);
 
@@ -57,7 +56,7 @@ extern "C" void* fn_801D5744(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -870,7 +869,6 @@ extern "C" void fn_801D5210(Unk801D45AC* pObj) {
 }
 
 // Declarations of functions defined in other units
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, s32 p1,
                            s32 p2, s32 p3, s32 p4);
 extern "C" void* fn_801D5BB0(void* pObj, s32 a, s32 b, s32 c);
@@ -960,13 +958,13 @@ extern "C" void fn_801D53EC(Unk801D45AC* pObj) {
             type = 2;
         }
 
-        pUnk = __nw__FUl(0x28);
+        pUnk = ::operator new(0x28);
         if (pUnk != NULL) {
             pUnk = fn_801D5BB0(pUnk, 0, 0, type);
         }
         pObj->field_0x68 = pUnk;
 
-        pUnk = __nw__FUl(0x28);
+        pUnk = ::operator new(0x28);
         if (pUnk != NULL) {
             pUnk = fn_801EAA34(pUnk, 3, 2);
         }
@@ -977,37 +975,37 @@ extern "C" void fn_801D53EC(Unk801D45AC* pObj) {
 
     pObj->field_0x70 = NULL;
 
-    pUnk = __nw__FUl(0x288);
+    pUnk = ::operator new(0x288);
     if (pUnk != NULL) {
         pUnk = fn_801D8654(pUnk, pObj->field_0x58);
     }
     pObj->field_0x74 = (Unk801D4560VSub*)pUnk;
 
-    pUnk = __nw__FUl(0x258);
+    pUnk = ::operator new(0x258);
     if (pUnk != NULL) {
         pUnk = fn_801C9C8C(pUnk);
     }
     pObj->field_0x78 = (Unk801D4560VSub*)pUnk;
 
-    pUnk = __nw__FUl(0x250);
+    pUnk = ::operator new(0x250);
     if (pUnk != NULL) {
         pUnk = fn_801CB3B8(pUnk);
     }
     pObj->field_0x7C = (Unk801D4560VSub*)pUnk;
 
-    pUnk = __nw__FUl(0x28);
+    pUnk = ::operator new(0x28);
     if (pUnk != NULL) {
         pUnk = fn_801DDE3C(pUnk, pObj->field_0x74, pObj->field_0x78);
     }
     pObj->field_0x80 = (Unk801D80*)pUnk;
 
-    pUnk = __nw__FUl(0xB8);
+    pUnk = ::operator new(0xB8);
     if (pUnk != NULL) {
         pUnk = fn_801DA48C(pUnk, 2, 1);
     }
     pObj->field_0x88 = pUnk;
 
-    pUnk = __nw__FUl(0x3C);
+    pUnk = ::operator new(0x3C);
     if (pUnk != NULL) {
         pUnk = fn_801E2C0C(pUnk, pObj->field_0x74, pObj->field_0x78,
                            pObj->field_0x7C, pObj->field_0x88);

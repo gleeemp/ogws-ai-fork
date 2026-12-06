@@ -1,12 +1,17 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
+extern "C" f32 fn_801BEB1C(f32 max);
+extern "C" void fn_80253BBC(void* pObj);
+extern "C" void fn_80253D34(void* pObj, f32* pMtx);
+extern "C" void fn_80253EB4(void* pObj);
 extern "C" void fn_80254340(void* pObj);
+extern "C" s32 fn_802656BC(s32 handle, s32 index);
+extern "C" void fn_802699BC(void* pObj, u8 mode);
+extern "C" void fn_8026A7CC(void* pOut, void* pObj, void* pVec);
 extern "C" void fn_8025FF4C(void* pObj);
 extern "C" void fn_8026AA3C(void* pObj);
 extern "C" void fn_8026AD3C(void* pObj);
-extern "C" void __dl__FPv(void* pMem);
 
 // Extern Data
 extern f32 lbl_804BE288;
@@ -15,20 +20,151 @@ extern f32 lbl_804BE29C;
 extern f32 lbl_804BE2A0;
 extern f32 lbl_804BE2AC;
 extern f32 lbl_804BE2B0;
+extern f32 lbl_804BE2B4;
 extern u32 lbl_803C5F58;
 extern f32 lbl_804C3724;
+extern f32 lbl_804C3728;
 extern f32 lbl_804C3730;
 extern f32 lbl_804C3734;
+extern f32 lbl_804C3748;
 extern f32 lbl_804C3758;
 extern f32 lbl_804C3768;
+extern f32 lbl_804C3774;
+extern f32 lbl_804C3778;
 extern f32 lbl_804C3788;
 extern f32 lbl_804C37A0;
 extern f32 lbl_804C37A4;
+extern f32 lbl_804C37A8;
+
+struct UnkMtx8026C834 {
+    f32 m00; // at 0x0
+    f32 m01; // at 0x4
+    f32 m02; // at 0x8
+    f32 m03; // at 0xC
+    f32 m04; // at 0x10
+    f32 m05; // at 0x14
+    f32 m06; // at 0x18
+    f32 m07; // at 0x1C
+    f32 m08; // at 0x20
+    f32 m09; // at 0x24
+    f32 m10; // at 0x28
+    f32 m11; // at 0x2C
+    f32 m12; // at 0x30
+    f32 m13; // at 0x34
+    f32 m14; // at 0x38
+    f32 m15; // at 0x3C
+    u32 mTag; // at 0x40
+};
+
+/**
+ * @brief Sets up the camera of the object
+ *
+ * @param pObj Object
+ * @param arg1 Mode byte
+ * @param arg2 Field of view
+ */
+extern "C" void fn_8026C834(void* pObj, u8 arg1, s32 arg2) {
+    u8* pSelf = (u8*)pObj;
+    UnkMtx8026C834 mtx;
+    UnkMtx8026C834 tmp;
+
+    mtx.m15 = lbl_804C3730;
+    mtx.m02 = lbl_804C3724;
+    mtx.m01 = lbl_804C3724;
+    mtx.m00 = lbl_804C3724;
+    mtx.m05 = lbl_804C3724;
+    mtx.m04 = lbl_804C3724;
+    mtx.m03 = lbl_804C3724;
+    mtx.m08 = lbl_804C3724;
+    mtx.m07 = lbl_804C3724;
+    mtx.m06 = lbl_804C3724;
+    mtx.m11 = lbl_804C3724;
+    mtx.m10 = lbl_804C3724;
+    mtx.m09 = lbl_804C3724;
+    mtx.m14 = lbl_804C3724;
+    mtx.m13 = lbl_804C3724;
+    mtx.m12 = lbl_804C3724;
+
+    pSelf[0x24] = arg1;
+    *(f32*)(pSelf + 0x18) = (f32)arg2;
+
+    fn_8026A7CC(&tmp, pSelf, pSelf + 0x18);
+
+    mtx = tmp;
+
+    u8* p14 = *(u8**)(pSelf + 0x14);
+
+    fn_80253EB4(p14);
+    fn_80253BBC(p14);
+    fn_80253D34(p14, (f32*)&mtx);
+
+    u8* p8 = *(u8**)(pSelf + 0x8);
+    *(u8**)(p8 + 0x54) = p14;
+    fn_802699BC(p8, *(u8*)(pSelf + 0x26));
+}
 
 extern "C" void fn_8026C9B8(void) {}
 
 extern "C" f32 fn_8026CB90(void) {
     return lbl_804C3724;
+}
+
+/**
+ * @brief Gets the blended swing strength of an object
+ *
+ * @param pObj Object
+ * @return Blended strength
+ */
+extern "C" f32 fn_8026CB98(void* pObj) {
+    u8* pSelf = (u8*)pObj;
+
+    f32 max = lbl_804C3734;
+    f32 valueA = *(f32*)(*(u8**)(pSelf + 0x4) + 0x18);
+    if (valueA > max) {
+        valueA = max;
+    } else if (valueA < lbl_804C3724) {
+        valueA = lbl_804C3724;
+    }
+
+    f32 valueB = *(f32*)(*(u8**)(pSelf + 0x4) + 0x18);
+    if (valueB > lbl_804C3734) {
+        valueB = lbl_804C3734;
+    } else if (valueB < lbl_804C3724) {
+        valueB = lbl_804C3724;
+    }
+
+    f32 ratio = lbl_804C3734 -
+                (f32)(*(s32*)(pSelf + 0x78)) /
+                    (lbl_804C3778 * valueB + lbl_804C3774);
+    if (ratio > lbl_804C3734) {
+        ratio = lbl_804C3734;
+    } else if (ratio < lbl_804C3724) {
+        ratio = lbl_804C3724;
+    }
+
+    f32 power = lbl_804C3758 * (lbl_804C37A8 * (ratio * valueA));
+    if (power > lbl_804C3728) {
+        power = lbl_804C3728;
+    } else if (power < lbl_804C3748) {
+        power = lbl_804C3748;
+    }
+
+    s32 handle = *(s32*)(*(u8**)(pSelf + 0x44) + 0x180);
+    s32 index = fn_802656BC(handle, *(s32*)(pSelf + 0x34)) -
+                fn_802656BC(handle, *(s32*)(pSelf + 0x34) ^ 1);
+    if (index < 0) {
+        index = 0;
+    } else if (index > 4) {
+        index = 4;
+    }
+
+    f32 weights[5] = {0.0f, 0.0f, 0.1f, 0.25f, 0.5f};
+
+    if (fn_801BEB1C(lbl_804C3734) < weights[index]) {
+        power *= lbl_804BE2B4;
+    }
+
+    return power;
 }
 
 extern "C" void fn_8026CD54(void) {}
@@ -121,7 +257,7 @@ extern "C" void fn_8026CE4C(void* pObj) {
 
 extern "C" s32 fn_8026CE60(s32 arg0, s32 arg1) {
     if ((arg0 != 0) && (arg1 > 0)) {
-        __dl__FPv((void*)arg0);
+        ::operator delete((void*)arg0);
     }
     return arg0;
 }
@@ -208,7 +344,7 @@ extern "C" void* fn_8026CEA0(void* pObj) {
     *(f32*)(pSelf + 0x7C) = zero;
     *(f32*)(pSelf + 0x80) = zero;
 
-    u8* pNew = (u8*)__nw__FUl(0x94);
+    u8* pNew = (u8*)::operator new(0x94);
     if (pNew != NULL) {
         fn_80254340(pNew);
     }

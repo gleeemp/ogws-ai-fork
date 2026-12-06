@@ -6,7 +6,6 @@ extern "C" void __ct__17RPSysNWC24ManagerFPQ23EGG4Heap(RPSysNWC24Manager* pMgr,
                                                        EGG::Heap* pHeap);
 extern "C" void __dt__17RPSysNWC24ManagerFv(RPSysNWC24Manager* pMgr,
                                             int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801CEAF4(RPSysNWC24Manager* pMgr, const wchar_t* pAltName,
                             const wchar_t* pMsg, RPTime16 date,
                             const RPSysAvatar* pAvatar, s32 game, int argc,
@@ -290,7 +289,7 @@ extern "C" void* fn_801CEC7C(Unk801CECD4* pObj, int freeFlag) {
         __dt__17RPSysNWC24ManagerFv((RPSysNWC24Manager*)pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

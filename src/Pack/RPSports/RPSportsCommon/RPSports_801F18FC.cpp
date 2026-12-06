@@ -1,7 +1,6 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 
 /** @todo Unknown class constructed at fn_801C9C8C */
 extern "C" void* fn_801C9C8C(void* pMem);
@@ -97,7 +96,7 @@ extern "C" Unk801F18FC* fn_801F1CF0(Unk801F18FC* pList) {
     pList->ppVtbl = (void**)lbl_803C29A0;
     pList->pNode_0x8 = NULL;
 
-    pMem = __nw__FUl(0x258);
+    pMem = ::operator new(0x258);
     if (pMem != NULL) {
         pMem = fn_801C9C8C(pMem);
     }

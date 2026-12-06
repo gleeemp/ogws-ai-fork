@@ -7,13 +7,11 @@
 extern "C" {
 // Extern Functions
 void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pObj, s32 freeFlag);
-void __dl__FPv(void* pMem);
 
 void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pObj);
 f32 FrSqrt__Q24nw4r4mathFf(f32 x);
 f64 acos(f64 x);
 f64 asin(f64 x);
-void* __nw__FUl(u32 size);
 void* fn_801BE9BC(void* pMem);
 
 // Extern Data
@@ -168,7 +166,7 @@ extern "C" void* fn_8022863C(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -241,7 +239,7 @@ extern "C" void* fn_80228D80(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -280,7 +278,7 @@ extern "C" void* fn_8022A0C4(Unk802281FC* pObj) {
     pObj->field_0x74 = 0;
     pObj->pVtable = (void*)lbl_803C42E0;
 
-    void* pMem = __nw__FUl(0x4C);
+    void* pMem = ::operator new(0x4C);
     if (pMem != NULL) {
         pMem = fn_801BE9BC(pMem);
     }
@@ -303,7 +301,7 @@ extern "C" void* fn_8022A120(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

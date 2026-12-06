@@ -92,7 +92,6 @@ extern "C" s32 fn_8021BD48(void* pUnk);
 extern "C" void fn_8021D26C(void* pUnk, void* pOut, void* pIn);
 extern "C" s32 fn_8021C480(void* pUnk);
 extern "C" u8* fn_8021CB54(void* pUnk);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pStub, int freeFlag);
 
 /**
@@ -232,7 +231,7 @@ extern "C" Unk8022EBA4* fn_8022EE0C(Unk8022EBA4* pObj) {
     fn_80218D2C(pObj);
 
     *(void***)pObj = (void**)lbl_803C4478;
-    pObj->pBuffer = (u8*)__nwa__FUl(0xD70);
+    pObj->pBuffer = (u8*)::operator new[](0xD70);
 
     return pObj;
 }

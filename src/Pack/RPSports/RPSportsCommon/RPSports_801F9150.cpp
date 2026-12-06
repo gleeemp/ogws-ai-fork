@@ -5,9 +5,7 @@ extern "C" const wchar_t* fn_801F72D4(f32 value);
 extern "C" void* fn_801F6F2C(void* pObj, void* arg);
 extern "C" u32 getChannel__14RPSysPlayerMgrCFl(void* pMgr, int channel);
 extern "C" void fn_801F803C(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801F704C();
-extern "C" void __dl__FPv(void* pBlock);
 
 // Extern Data
 extern "C" u8* spInstance__14RPSysPlayerMgr;
@@ -90,7 +88,7 @@ extern "C" void fn_801F9430(u8* pObj) {
 extern "C" void* fn_801F9444(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -147,14 +145,14 @@ extern "C" u8 fn_801F93C4(void*, int player) {
  * @brief Creates the queued scene object
  */
 extern "C" void fn_801F94C8() {
-    RPSportsCtor12* pObj = (RPSportsCtor12*)__nw__FUl(0xC);
+    RPSportsCtor12* pObj = (RPSportsCtor12*)::operator new(0xC);
 
     if (pObj != NULL) {
         pObj->mVt = lbl_803C2E58;
         pObj->mp4 = NULL;
         pObj->mp8 = NULL;
 
-        u8* pChild = (u8*)__nw__FUl(0x10);
+        u8* pChild = (u8*)::operator new(0x10);
         if (pChild != NULL) {
             pChild = (u8*)fn_801F704C();
         }

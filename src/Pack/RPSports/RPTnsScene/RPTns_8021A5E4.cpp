@@ -3,9 +3,7 @@
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pObj, s32 freeFlag);
-extern "C" void* __nw__FUl(u32 size);
 
 extern "C" void fn_80219CD8(void* pObj);
 extern "C" void* fn_8022E81C(void* pMem);
@@ -71,7 +69,7 @@ extern "C" RP_DEBUG_STUB_2* fn_8021A654(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -89,13 +87,13 @@ extern "C" void* fn_8021A5E4(void* pObj) {
 
     *(void**)pObj = lbl_803C3CA8;
 
-    void* pFirst = __nw__FUl(0x4474);
+    void* pFirst = ::operator new(0x4474);
     if (pFirst != NULL) {
         pFirst = fn_8024C010(pFirst, pObj);
     }
     *(void**)((u8*)pObj + 0xC) = pFirst;
 
-    void* pSecond = __nw__FUl(0x44C);
+    void* pSecond = ::operator new(0x44C);
     if (pSecond != NULL) {
         pSecond = fn_8022E81C(pSecond);
     }

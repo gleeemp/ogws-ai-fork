@@ -1,4 +1,5 @@
 #include <types.h>
+#include <nw4r/math/math_types.h>
 
 struct W12 {
     u32 w[12];
@@ -19,8 +20,6 @@ struct F32x3 { f32 x, y, z; };
 extern "C" void fn_803250BC(F32x3* pDst, F32x3* pSrc) __attribute__((never_inline));
 extern "C" u8* fn_80325608(u8* p, W12* pSrc);
 extern "C" f32 fabsf(f32 x);
-extern "C" f32 PSVECMag(f32* p);
-extern "C" void PSMTXIdentity(u8* p);
 
 // Data from other units
 extern "C" u8* spInstance__13RPSndAudioMgr;
@@ -206,11 +205,11 @@ extern "C" void fn_8032680C(u8* p, W12* pSrc) {
 
 namespace nw4r {
 namespace math {
-struct MTX34 {
+struct MTX34S {
     typedef f32 (*MtxRef)[4];
     typedef const f32 (*MtxRefConst)[4];
     f32 mtx[3][4];
-    MTX34(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
+    MTX34S(f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
     operator MtxRefConst() const;
 };
 } // namespace math
@@ -218,7 +217,7 @@ struct MTX34 {
 
 extern "C" u32 PSMTXInverse(const f32 (*src)[4], f32 (*dst)[4]);
 
-extern "C" void fn_80326814(u8* p, nw4r::math::MTX34* mtx) {
+extern "C" void fn_80326814(u8* p, nw4r::math::MTX34S* mtx) {
     PSMTXInverse(*mtx, (f32 (*)[4])fn_8032685C(p));
 }
 #pragma dont_inline off
@@ -227,8 +226,8 @@ extern "C" u8* fn_8032685C(u8* p);
 
 extern "C" u8* fn_8032685C(u8* p) { return p; }
 
-extern "C" nw4r::math::MTX34 fn_803268F4(u8* p) {
-    return nw4r::math::MTX34(
+extern "C" nw4r::math::MTX34S fn_803268F4(u8* p) {
+    return nw4r::math::MTX34S(
         *(f32*)(p + 0x5C), *(f32*)(p + 0x68), *(f32*)(p + 0x74), *(f32*)(p + 0x4),
         *(f32*)(p + 0x60), *(f32*)(p + 0x6C), *(f32*)(p + 0x78), *(f32*)(p + 0x8),
         *(f32*)(p + 0x64), *(f32*)(p + 0x70), *(f32*)(p + 0x7C), *(f32*)(p + 0xC));
@@ -246,6 +245,74 @@ extern "C" void fn_80326954(void) {}
 
 extern "C" void fn_80326AF0(void) {}
 
+struct S244 {
+    u32 w[61];
+};
+
+extern "C" void fn_80326D1C(u8* pDst, u8* pSrc) __attribute__((never_inline));
+
+extern "C" void fn_80326D1C(u8* pDst, u8* pSrc) {
+    S244* pFrom = (S244*)(pSrc + 4);
+    S244* pTo = (S244*)(pDst + 4);
+
+    *pTo = *pFrom;
+    pDst[0xF8] = pSrc[0xF8];
+}
+
+struct W228 {
+    u32 w[57];
+};
+
+struct M96 {
+    u32 w[24];
+};
+
+extern "C" u8* fn_80326AF4(u8* pDst, u8* pSrc) {
+    fn_80326D1C(pDst, pSrc);
+    *(u64*)(pDst + 0xFC) = *(u64*)(pSrc + 0xFC);
+    *(u32*)(pDst + 0x104) = *(u32*)(pSrc + 0x104);
+    *(u64*)(pDst + 0x108) = *(u64*)(pSrc + 0x108);
+    *(u64*)(pDst + 0x110) = *(u64*)(pSrc + 0x110);
+    *(u64*)(pDst + 0x118) = *(u64*)(pSrc + 0x118);
+    *(u64*)(pDst + 0x120) = *(u64*)(pSrc + 0x120);
+    *(u64*)(pDst + 0x128) = *(u64*)(pSrc + 0x128);
+    *(u64*)(pDst + 0x130) = *(u64*)(pSrc + 0x130);
+    *(u64*)(pDst + 0x138) = *(u64*)(pSrc + 0x138);
+    *(u64*)(pDst + 0x140) = *(u64*)(pSrc + 0x140);
+    *(u64*)(pDst + 0x148) = *(u64*)(pSrc + 0x148);
+    *(u64*)(pDst + 0x150) = *(u64*)(pSrc + 0x150);
+    *(u64*)(pDst + 0x158) = *(u64*)(pSrc + 0x158);
+    *(u64*)(pDst + 0x160) = *(u64*)(pSrc + 0x160);
+    *(f32*)(pDst + 0x168) = *(f32*)(pSrc + 0x168);
+    *(f32*)(pDst + 0x16C) = *(f32*)(pSrc + 0x16C);
+    *(W228*)(pDst + 0x170) = *(W228*)(pSrc + 0x170);
+    *(u8*)(pDst + 0x250) = *(u8*)(pSrc + 0x250);
+    *(u8*)(pDst + 0x251) = *(u8*)(pSrc + 0x251);
+    *(u32*)(pDst + 0x254) = *(u32*)(pSrc + 0x254);
+    *(u32*)(pDst + 0x258) = *(u32*)(pSrc + 0x258);
+    *(u32*)(pDst + 0x25C) = *(u32*)(pSrc + 0x25C);
+    *(u32*)(pDst + 0x260) = *(u32*)(pSrc + 0x260);
+    *(u32*)(pDst + 0x264) = *(u32*)(pSrc + 0x264);
+    *(u8*)(pDst + 0x268) = *(u8*)(pSrc + 0x268);
+    *(u8*)(pDst + 0x269) = *(u8*)(pSrc + 0x269);
+    *(u8*)(pDst + 0x26A) = *(u8*)(pSrc + 0x26A);
+    *(u64*)(pDst + 0x26C) = *(u64*)(pSrc + 0x26C);
+    *(u64*)(pDst + 0x274) = *(u64*)(pSrc + 0x274);
+    *(f32*)(pDst + 0x27C) = *(f32*)(pSrc + 0x27C);
+    *(f32*)(pDst + 0x280) = *(f32*)(pSrc + 0x280);
+    *(f32*)(pDst + 0x284) = *(f32*)(pSrc + 0x284);
+    *(f32*)(pDst + 0x288) = *(f32*)(pSrc + 0x288);
+    *(u32*)(pDst + 0x28C) = *(u32*)(pSrc + 0x28C);
+    *(u8*)(pDst + 0x290) = *(u8*)(pSrc + 0x290);
+    *(f32*)(pDst + 0x294) = *(f32*)(pSrc + 0x294);
+    *(u32*)(pDst + 0x298) = *(u32*)(pSrc + 0x298);
+    *(u8*)(pDst + 0x29C) = *(u8*)(pSrc + 0x29C);
+    *(u64*)(pDst + 0x2A0) = *(u64*)(pSrc + 0x2A0);
+    *(u8*)(pDst + 0x2A8) = *(u8*)(pSrc + 0x2A8);
+    *(u64*)(pDst + 0x2AC) = *(u64*)(pSrc + 0x2AC);
+    return pDst;
+}
+
 extern "C" u8* fn_80327200(u8* p) {
     return p + 0x60;
 }
@@ -258,8 +325,67 @@ extern "C" void fn_80327210(u8* p, u32 value) {
     *(u32*)(p + 0x80) = value;
 }
 
+// Virtual interface of the object held in the lane's 0x2030 array; the
+// method names are the vtable slot offsets retail calls through.
+class VObj32 {
+public:
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+    virtual void v58();
+    virtual void v5C();
+    virtual void v60();
+    virtual void v64();
+    virtual void v68();
+    virtual void v6C();
+    virtual void v70();
+    virtual void v74();
+    virtual void v78();
+    virtual void v7C(s32);
+    virtual void v80();
+    virtual void v84();
+    virtual void v88();
+};
+
+extern "C" void fn_8032725C(u8* p, s32 arg1) {
+    ((VObj32*)*(void**)(p + 0x2030 + *(s32*)(p + 0x1FF4) * 4))->v18();
+    ((VObj32*)*(void**)(p + 0x2030 + *(s32*)(p + 0x1FF4) * 4))->v0C();
+    ((VObj32*)*(void**)(p + 0x2030 + *(s32*)(p + 0x1FF4) * 4))->v7C(arg1);
+    ((VObj32*)*(void**)(p + 0x2030 + *(s32*)(p + 0x1FF4) * 4))->v88();
+    s32 i = *(s32*)(p + 0x1FF4) + 1;
+    *(s32*)(p + 0x1FF4) = i;
+    if (i >= 0x10) {
+        *(s32*)(p + 0x1FF4) = 0;
+    }
+}
+
 extern "C" f32 fn_80327E20(f32 x) {
     return fabsf(x);
+}
+
+extern u8* lbl_804BF9B8;
+
+extern "C" u8* fn_80327E24(s32 value) {
+    u8* p = lbl_804BF9B8;
+    lbl_804BF9B8 = p + ((value / 32 + 1) << 5) / 4 * 4;
+    return p;
 }
 
 extern "C" u32 fn_80327E10(u8* p) {
@@ -371,7 +497,7 @@ extern "C" u8* fn_80326A34(u8* p, s32* pSrc) {
 
 #pragma dont_inline on
 extern "C" u8* fn_803274D0(u8* p) {
-    PSMTXIdentity(fn_8032685C(p));
+    PSMTXIdentity((f32(*)[4])fn_8032685C(p));
     return p;
 }
 
@@ -394,12 +520,11 @@ extern "C" void fn_80326970(u8* pDst, u8* pSrc) {
 
 #pragma dont_inline on
 extern "C" f32 fn_803255E4(f32* p) {
-    return PSVECMag(fn_80323A5C(p));
+    return PSVECMag((const Vec*)fn_80323A5C(p));
 }
 #pragma dont_inline off
 
 extern "C" u8 lbl_804AA218[0x12000];
-extern u8* lbl_804BF9B8;
 
 extern "C" void fn_80327E50(void) {
     lbl_804BF9B8 = lbl_804AA218;
@@ -440,45 +565,98 @@ extern "C" void fn_80326958(u8* p) {
 
 namespace nw4r {
 namespace math {
-struct VEC3 {
+struct VEC3S {
     f32 x, y, z;
-    VEC3();
-    VEC3(f32 a, f32 b, f32 c);
-    VEC3& operator=(const VEC3& rOther);
-    VEC3 operator+(const VEC3& rOther) const;
-    VEC3 operator-(const VEC3& rOther) const;
+    VEC3S();
+    VEC3S(f32 a, f32 b, f32 c);
+    VEC3S& operator=(const VEC3S& rOther);
+    VEC3S operator+(const VEC3S& rOther) const;
+    VEC3S operator-(const VEC3S& rOther) const;
 };
-void VEC3Cross(VEC3* pOut, const VEC3* pA, const VEC3* pB);
-f32 VEC3Dot(const VEC3* pA, const VEC3* pB);
+void VEC3Cross(VEC3S* pOut, const VEC3S* pA, const VEC3S* pB);
+f32 VEC3Dot(const VEC3S* pA, const VEC3S* pB);
 } // namespace math
 } // namespace nw4r
 
-extern "C" nw4r::math::VEC3 fn_803250D8(u8* p) {
-    return nw4r::math::VEC3(*(f32*)(p + 0x1F04), *(f32*)(p + 0x1F14),
+class VObj {
+public:
+    virtual void a0();
+    virtual void a1();
+    virtual void a2();
+    virtual void a3();
+    virtual void a4();
+    virtual void a5();
+    virtual void a6();
+    virtual void a7();
+    virtual void a8();
+    virtual void a9();
+    virtual void a10();
+    virtual nw4r::math::VEC3S* v34();
+    virtual void a12();
+    virtual nw4r::math::VEC3S* v3C();
+    virtual void a14();
+    virtual void a15();
+    virtual void a16();
+    virtual nw4r::math::VEC3S* v4C();
+    virtual void a18();
+    virtual nw4r::math::VEC3S* v54();
+    virtual void a20();
+    virtual nw4r::math::VEC3S* v5C();
+};
+
+extern "C" f32 lbl_804C6050;
+extern "C" f32 lbl_804C6054;
+extern "C" f32 lbl_804C6058;
+extern "C" f32 lbl_804C605C;
+
+#define VOBJ ((VObj*)*(void**)(p + 0x18))
+
+extern "C" void fn_803252FC(u8* p) {
+    *(nw4r::math::VEC3S*)(p + 0x1F2C) = *VOBJ->v3C();
+    *(nw4r::math::VEC3S*)(p + 0x1F38) =
+        *(nw4r::math::VEC3S*)fn_803256BC((u8*)VOBJ);
+    nw4r::math::MTX34S mtx(VOBJ->v5C()->x, VOBJ->v54()->x, VOBJ->v4C()->x,
+                          VOBJ->v34()->x, VOBJ->v5C()->y, VOBJ->v54()->y,
+                          VOBJ->v4C()->y, VOBJ->v34()->y, VOBJ->v5C()->z,
+                          VOBJ->v54()->z, VOBJ->v4C()->z, VOBJ->v34()->z);
+    fn_80325608(p + 0x1EFC, (W12*)&mtx);
+    if (*(u8*)(p + 0x1FA0) == 0) {
+        if (VOBJ->v34()->z < *(f32*)(gBowlingPhysicsData__7Bowling + 0x30)) {
+            *(u8*)(p + 0x1FA0) = 1;
+            f32 v = fn_803255E4((f32*)(p + 0x1F2C));
+            *(f32*)(p + 0x1F9C) = v;
+            *(f32*)(p + 0x1F9C) =
+                v / lbl_804C6050 * lbl_804C6054 * lbl_804C6058 / lbl_804C605C;
+        }
+    }
+}
+
+extern "C" nw4r::math::VEC3S fn_803250D8(u8* p) {
+    return nw4r::math::VEC3S(*(f32*)(p + 0x1F04), *(f32*)(p + 0x1F14),
                            *(f32*)(p + 0x1F24));
 }
 
-extern "C" nw4r::math::VEC3 fn_803250E8(u8* p) {
-    return nw4r::math::VEC3(*(f32*)(p + 0x1F00), *(f32*)(p + 0x1F10),
+extern "C" nw4r::math::VEC3S fn_803250E8(u8* p) {
+    return nw4r::math::VEC3S(*(f32*)(p + 0x1F00), *(f32*)(p + 0x1F10),
                            *(f32*)(p + 0x1F20));
 }
 
-extern "C" nw4r::math::VEC3 fn_803250F8(u8* p) {
-    return nw4r::math::VEC3(*(f32*)(p + 0x1EFC), *(f32*)(p + 0x1F0C),
+extern "C" nw4r::math::VEC3S fn_803250F8(u8* p) {
+    return nw4r::math::VEC3S(*(f32*)(p + 0x1EFC), *(f32*)(p + 0x1F0C),
                            *(f32*)(p + 0x1F1C));
 }
 
-extern "C" nw4r::math::VEC3 fn_80325144(u8* p) {
-    return nw4r::math::VEC3(*(f32*)(p + 0x1F08), *(f32*)(p + 0x1F18),
+extern "C" nw4r::math::VEC3S fn_80325144(u8* p) {
+    return nw4r::math::VEC3S(*(f32*)(p + 0x1F08), *(f32*)(p + 0x1F18),
                            *(f32*)(p + 0x1F28));
 }
 
-extern "C" nw4r::math::VEC3 fn_80325098(f32* p) {
-    return nw4r::math::VEC3(-p[0], -p[1], -p[2]);
+extern "C" nw4r::math::VEC3S fn_80325098(f32* p) {
+    return nw4r::math::VEC3S(-p[0], -p[1], -p[2]);
 }
 
 extern "C" u8* fn_80325108(u8* p, f32* q) {
-    new (p) nw4r::math::VEC3(q[0], q[1], q[2]);
+    new (p) nw4r::math::VEC3S(q[0], q[1], q[2]);
     return p;
 }
 
@@ -486,14 +664,14 @@ extern "C" void fn_80324A54(s32* p, s32 i) {
     p[i / 30] |= 1 << (i % 30);
 }
 
-extern "C" void fn_80324B18(u8* p, nw4r::math::VEC3* pSrc) {
-    *(nw4r::math::VEC3*)(p + 0x1EE8) = *pSrc;
+extern "C" void fn_80324B18(u8* p, nw4r::math::VEC3S* pSrc) {
+    *(nw4r::math::VEC3S*)(p + 0x1EE8) = *pSrc;
     *(u32*)(p + 0x1EF4) = *(u32*)(p + 0x1FC4);
 }
 
-extern "C" void fn_80324B50(u8* p, nw4r::math::VEC3* pA, nw4r::math::VEC3* pB) {
-    *(nw4r::math::VEC3*)(p + 0x1EC8) = *pA;
-    *(nw4r::math::VEC3*)(p + 0x1ED4) = *pB;
+extern "C" void fn_80324B50(u8* p, nw4r::math::VEC3S* pA, nw4r::math::VEC3S* pB) {
+    *(nw4r::math::VEC3S*)(p + 0x1EC8) = *pA;
+    *(nw4r::math::VEC3S*)(p + 0x1ED4) = *pB;
     *(u32*)(p + 0x1EE0) = *(u32*)(p + 0x1FC4);
 }
 
@@ -529,19 +707,23 @@ extern "C" void fn_80327184(u8* p, void* pArg) {
 }
 #pragma dont_inline off
 
-extern "C" void fn_803248CC(u8* pDst, u8* pSrc, f32 scale);
+extern "C" void fn_803248CC(f32* pDst, const f32* pSrc, f32 scale) __attribute__((never_inline));
 
-extern "C" nw4r::math::VEC3 fn_80324878(u8* pSrc, f32 scale) {
-    nw4r::math::VEC3 v;
-    fn_803248CC((u8*)&v, pSrc, scale);
+extern "C" void fn_803248CC(f32* pDst, const f32* pSrc, f32 scale) {
+    nw4r::math::VEC3ScaleReg((nw4r::math::VEC3*)pDst, (const nw4r::math::VEC3*)pSrc,
+                             scale);
+}
+
+extern "C" nw4r::math::VEC3S fn_80324878(u8* pSrc, f32 scale) {
+    nw4r::math::VEC3S v;
+    fn_803248CC((f32*)&v, (const f32*)pSrc, scale);
     return v;
 }
 
-extern "C" void PSVECNormalize(f32* pSrc, f32* pDst);
 #pragma dont_inline on
 extern "C" u8* fn_80323A00(u8* pOut, f32* pVec) {
     u8* p = fn_80323A58(pOut);
-    PSVECNormalize(fn_80323A5C(pVec), (f32*)p);
+    PSVECNormalize((const Vec*)fn_80323A5C(pVec), (Vec*)p);
     return pOut;
 }
 #pragma dont_inline off
@@ -570,10 +752,10 @@ extern "C" u8* fn_80326FE8(u8* pDst, u8* pSrc) {
     return pDst;
 }
 
-extern "C" void fn_803547A4(u8* a, u8* b, u8* c, nw4r::math::VEC3* pVec);
+extern "C" void fn_803547A4(u8* a, u8* b, u8* c, nw4r::math::VEC3S* pVec);
 
 extern "C" void fn_8032711C(u8* a, u8* b, u8* c) {
-    nw4r::math::VEC3 v(lbl_804C5EFC, lbl_804C5EFC, lbl_804C5EFC);
+    nw4r::math::VEC3S v(lbl_804C5EFC, lbl_804C5EFC, lbl_804C5EFC);
     fn_803547A4(a, b, c, &v);
 }
 
@@ -756,7 +938,7 @@ class TRPSndAudioActorBaseWithHandles : public RPSndAudioActorBase,
 public:
     TRPSndAudioActorBaseWithHandles(int arg0) : RPSndAudioActorBase(arg0) {}
     virtual ~TRPSndAudioActorBaseWithHandles();
-    virtual const nw4r::math::VEC3* get3DPosition(int) {
+    virtual const nw4r::math::VEC3S* get3DPosition(int) {
         return NULL;
     }
 };
@@ -767,7 +949,7 @@ template <> class TRPSndAudioActorBaseWithHandles<4, 4>
 public:
     TRPSndAudioActorBaseWithHandles(int arg0);
     virtual ~TRPSndAudioActorBaseWithHandles();
-    virtual const nw4r::math::VEC3* get3DPosition(int);
+    virtual const nw4r::math::VEC3S* get3DPosition(int);
 };
 
 template <int N>
@@ -813,13 +995,13 @@ struct F36 {
 };
 
 struct BowBox {
-    nw4r::math::VEC3 v0;
-    nw4r::math::VEC3 v1;
-    nw4r::math::VEC3 v2;
-    nw4r::math::VEC3 n;
-    nw4r::math::VEC3 n2;
-    nw4r::math::VEC3 n3;
-    nw4r::math::VEC3 n4;
+    nw4r::math::VEC3S v0;
+    nw4r::math::VEC3S v1;
+    nw4r::math::VEC3S v2;
+    nw4r::math::VEC3S n;
+    nw4r::math::VEC3S n2;
+    nw4r::math::VEC3S n3;
+    nw4r::math::VEC3S n4;
     f32 d;
 };
 
@@ -868,13 +1050,13 @@ extern "C" void fn_80323790(void) {
 
     BowBox* o = (BowBox*)lbl_804AA0B8;
     for (s32 i = 0; i < 4; i++) {
-        o->v0 = nw4r::math::VEC3(p[0], p[1], p[2]);
-        o->v1 = nw4r::math::VEC3(p[3], p[4], p[5]);
-        o->v2 = nw4r::math::VEC3(p[6], p[7], p[8]);
-        nw4r::math::VEC3 e1 = o->v1 - o->v0;
-        nw4r::math::VEC3 e2 = o->v2 - o->v0;
-        nw4r::math::VEC3 e3 = o->v2 - o->v1;
-        nw4r::math::VEC3 e4 = o->v0 - o->v2;
+        o->v0 = nw4r::math::VEC3S(p[0], p[1], p[2]);
+        o->v1 = nw4r::math::VEC3S(p[3], p[4], p[5]);
+        o->v2 = nw4r::math::VEC3S(p[6], p[7], p[8]);
+        nw4r::math::VEC3S e1 = o->v1 - o->v0;
+        nw4r::math::VEC3S e2 = o->v2 - o->v0;
+        nw4r::math::VEC3S e3 = o->v2 - o->v1;
+        nw4r::math::VEC3S e4 = o->v0 - o->v2;
         nw4r::math::VEC3Cross(&o->n, &e1, &e2);
         fn_80323A00((u8*)&o->n, (f32*)&o->n);
         nw4r::math::VEC3Cross(&o->n2, &e1, &o->n);
@@ -883,7 +1065,7 @@ extern "C" void fn_80323790(void) {
         fn_80323A00((u8*)&o->n2, (f32*)&o->n2);
         fn_80323A00((u8*)&o->n3, (f32*)&o->n3);
         fn_80323A00((u8*)&o->n4, (f32*)&o->n4);
-        nw4r::math::VEC3 t = o->v0 - o->v1;
+        nw4r::math::VEC3S t = o->v0 - o->v1;
         o->d = -nw4r::math::VEC3Dot(&t, &o->n3);
         p += 9;
         o++;
@@ -1229,7 +1411,7 @@ extern "C" void fn_80323A60(u8* arg0, u8* arg1) {
 
 
 extern "C" void fn_80324584(u8* pLane, u8* p1, u8* p2, f32 f) {
-    nw4r::math::VEC3 v;
+    nw4r::math::VEC3S v;
     f32 max = lbl_804C6048;
     s32 i;
 
@@ -1267,27 +1449,55 @@ extern "C" void fn_80324584(u8* pLane, u8* p1, u8* p2, f32 f) {
                 flag = 1;
             }
             if (flag != 0) {
-                nw4r::math::VEC3 sum =
-                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) +
-                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + idx * 4));
+                nw4r::math::VEC3S sum =
+                    *(nw4r::math::VEC3S*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) +
+                    *(nw4r::math::VEC3S*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + idx * 4));
                 v = fn_80324878((u8*)&sum, lbl_804C5F50);
                 break;
             } else if (idx == -1) {
-                v = *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4));
+                v = *(nw4r::math::VEC3S*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4));
                 break;
             } else {
-                nw4r::math::VEC3 sum =
-                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) +
-                    *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + idx * 4));
-                nw4r::math::VEC3 scaled = fn_80324878((u8*)&sum, lbl_804C5F50);
+                nw4r::math::VEC3S sum =
+                    *(nw4r::math::VEC3S*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4)) +
+                    *(nw4r::math::VEC3S*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + idx * 4));
+                nw4r::math::VEC3S scaled = fn_80324878((u8*)&sum, lbl_804C5F50);
                 if (fn_80324548(pLane, p1, p2, (u8*)&scaled, -f) != 0) {
-                    v = *(nw4r::math::VEC3*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4));
+                    v = *(nw4r::math::VEC3S*)fn_803248E8(*(u8**)(*(u8**)(pLane + 4) + i * 4));
                     break;
                 }
             }
         }
     }
     fn_80324548(pLane, p1, p2, (u8*)&v, f);
+}
+
+extern "C" void fn_80327330__7BowlingFPQ27Bowling11LaneContextPQ27Bowling9PinStatus(u8* pLane, u8* pStatus) {
+    u8* g = gBowlingPhysicsData__7Bowling;
+    ((VObj32*)pLane)->v1C();
+    for (s32 i = 0; i < *(s32*)(pLane + 0x14); i++) {
+        if (fn_80327504((s32*)pStatus, i) != 0) {
+            fn_803267FC(*(u8**)(*(u8**)(pLane + 4) + i * 4), 1);
+        } else {
+            fn_803267FC(*(u8**)(*(u8**)(pLane + 4) + i * 4), 0);
+        }
+        ((VObj32*)*(void**)(*(u8**)(pLane + 4) + i * 4))->v0C();
+        fn_803267D8(*(u8**)(*(u8**)(pLane + 4) + i * 4), *(f32*)(g + 0x204),
+                    *(f32*)(g + 0x208), *(f32*)(g + 0x204), *(f32*)(g + 0x208));
+    }
+    memset(pLane + 0x1EF8, 0, 0x108);
+    fn_803274D0(pLane + 0x1EFC);
+    fn_803274A4((u32*)(pLane + 0x2000), (u32*)pStatus);
+    if (*(u8*)(pLane + 0x2070) != 0) {
+        for (s32 i = 0; i < *(s32*)(pLane + 0x14); i++) {
+            ((VObj32*)fn_803267C0(*(u8**)(*(u8**)(pLane + 4) + i * 4)))->v18();
+        }
+        *(u8*)(pLane + 0x2070) = 0;
+    }
+    for (s32 i = 0; i < 0x10; i++) {
+        ((VObj32*)*(void**)(pLane + 0x2030))->v18();
+        pLane += 4;
+    }
 }
 #pragma dont_inline off
 
@@ -1307,7 +1517,17 @@ extern "C" void fn_803277B4__7BowlingFPQ27Bowling11LaneContext(u8* pLane) {
     *(u32*)(pLane + 0x1EC0) = 0;
     *(u32*)(pLane + 0x1EC4) = 0;
     ResetPinSetterState__7BowlingFPQ27Bowling11LaneContextUc(pLane, 0);
-    fn_8032781C(pLane);
+    ((void (*)(u8*))fn_8032781C)(pLane);
 }
 
+struct Status_8032781C {
+    u32 w[9];
+};
+
+extern "C" void fn_8032781C(u8* pLane) {
+    u32 status[5];
+
+    fn_80324AC0((u8*)status);
+    fn_80327330__7BowlingFPQ27Bowling11LaneContextPQ27Bowling9PinStatus(pLane, (u8*)status);
+}
 

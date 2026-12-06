@@ -14,7 +14,6 @@ extern "C" const f32 lbl_804C1B8C;
 extern "C" const f32 lbl_804C1B90;
 extern "C" const f32 lbl_804C1B98;
 extern "C" void fn_801C2FDC(void* pThis, const void* pArg);
-extern "C" void* __nw__FUl(u32 size);
 
 /**
  * @brief Constructs the rigid model

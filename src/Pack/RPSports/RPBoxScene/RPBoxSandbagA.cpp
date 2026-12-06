@@ -2,7 +2,6 @@
 
 extern "C" {
 // Extern Functions
-void __dl__FPv(void* pBlock);
 
 // Data left in the retail binary, not yet reproduced from source
 extern char lbl_803C9890[];  // Delete helper of the object
@@ -100,7 +99,7 @@ extern "C" void fn_802F7138(Unk802F6CD8* pObj) {
 extern "C" void* fn_802F7170(Unk802F6CD8* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

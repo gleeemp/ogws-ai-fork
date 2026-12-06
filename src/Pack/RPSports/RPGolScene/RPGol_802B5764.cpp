@@ -9,7 +9,6 @@ extern "C" void fn_802A7A64(void* p1, void* p2, void* p3, void* p4, f32 f1,
 extern "C" u8* fn_802A7B80(u8* pObj, u32 arg);
 extern "C" void* fn_802A7B24(void* pObj, int freeFlag);
 extern "C" void fn_802AA6B0();
-extern "C" void __dl__FPv(void* pBlock);
 
 // Extern Data
 extern "C" u8* lbl_804BF8D0;
@@ -142,7 +141,7 @@ extern "C" void* fn_802B5C00(void* pObj, int freeFlag) {
         fn_802A7B24(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

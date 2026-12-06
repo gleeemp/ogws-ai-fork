@@ -25,7 +25,6 @@ extern "C" void fn_80284870(u8* pDst, u8* pSrc);
 extern "C" void setEffectResource__18RPSysEffectCreatorFPvPv(void* pThis,
                                                            void* pProjectA,
                                                            void* pProjectB);
-extern "C" void __dl__FPv(void* pObj);
 
 // Extern Data
 extern RPUtlShadowDrawer lbl_804A4508;
@@ -242,7 +241,7 @@ extern "C" void* fn_8024E8E0(EGG::Scene* pObj, int size) {
         }
 
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -264,7 +263,7 @@ extern "C" void* fn_8024E940(EGG::Disposer* pObj, int size) {
         }
 
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

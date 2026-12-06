@@ -3,7 +3,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 extern "C" void fn_801F7FB0(void);
 extern "C" void fn_801F9390(void* pObj);
@@ -30,7 +29,7 @@ extern "C" void* fn_802CB95C(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -63,7 +62,6 @@ extern "C" void fn_802CB9CC() {
 }
 
 // Extern Functions for fn_802CB7F4
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, void* p1,
                             void* p2, void* p3, void* p4);
 extern "C" void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 drawScene);
@@ -148,14 +146,14 @@ extern "C" void fn_802CB7F4(Unk802CB7F4Scene* pScene) {
 
     RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
 
-    void* pObj = __nw__FUl(0xF0);
+    void* pObj = ::operator new(0xF0);
     if (pObj != NULL) {
         pObj = fn_802CF864(pObj);
     }
     pScene->mpAC = pObj;
     ((Unk802CB7F4SubEC*)pObj)->vf01();
 
-    pObj = __nw__FUl(0x43C);
+    pObj = ::operator new(0x43C);
     if (pObj != NULL) {
         fn_801C2E04(pObj);
         *(void**)((u8*)pObj + 0x408) = lbl_803C89C8;
@@ -163,31 +161,31 @@ extern "C" void fn_802CB7F4(Unk802CB7F4Scene* pScene) {
     pScene->mp9C = pObj;
     ((Unk802CB7F4Sub408*)pObj)->vf01();
 
-    pObj = __nw__FUl(0x70);
+    pObj = ::operator new(0x70);
     if (pObj != NULL) {
         pObj = fn_802EC78C(pObj);
     }
     pScene->mpA0 = pObj;
 
-    pObj = __nw__FUl(0x1C);
+    pObj = ::operator new(0x1C);
     if (pObj != NULL) {
         pObj = fn_802F5A68();
     }
     pScene->mpA8 = pObj;
 
-    pObj = __nw__FUl(0x78);
+    pObj = ::operator new(0x78);
     if (pObj != NULL) {
         pObj = fn_802EE1DC(pObj);
     }
     pScene->mpA4 = pObj;
 
-    pObj = __nw__FUl(0x3C);
+    pObj = ::operator new(0x3C);
     if (pObj != NULL) {
         pObj = fn_802F7138(pObj);
     }
     pScene->mpB0 = pObj;
 
-    pObj = __nw__FUl(0x4C);
+    pObj = ::operator new(0x4C);
     if (pObj != NULL) {
         pObj = fn_803069C8(pObj);
     }

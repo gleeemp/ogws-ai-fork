@@ -2,7 +2,6 @@
 
 // Extern Functions
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_802400A4(void* pObj);
 extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pObj);
 extern "C" void bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(void* pObj, void* pAnm, bool flag);
@@ -28,7 +27,7 @@ extern "C" void* fn_80246DD8(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -40,7 +39,7 @@ extern "C" void* fn_80246E34(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -52,7 +51,7 @@ extern "C" void* fn_80246E90(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -120,7 +119,7 @@ extern "C" void* fn_802473F4(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

@@ -56,7 +56,6 @@ extern "C" int isFinishedDynAnmOut__11RPSysLayoutFv(void* pLayout);
 extern "C" void calc__11RPSysLayoutFv(void* pLayout);
 extern "C" void bindAnmObj__11RPSysLayoutFP14RPSysLytAnmObj(void* pLayout, void* pAnmObj);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_801CFE90(void* pObj);
 extern "C" int sprintf(char* pBuf, const char* pFormat, ...);
 
@@ -105,7 +104,7 @@ extern "C" void* fn_803513C8(void* pObj, int freeFlag) __attribute__((never_inli
         __dt__18IRPSysHostIOSocketFv((u8*)pObj + 0xC, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -289,7 +288,7 @@ extern "C" void* fn_803517B4(void* pObj, int freeFlag) __attribute__((never_inli
         __dt__18IRPSysHostIOSocketFv((u8*)pObj + 0xC, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -474,7 +473,7 @@ extern "C" void* fn_80351CAC(void* pObj, int freeFlag) __attribute__((never_inli
         __dt__18IRPSysHostIOSocketFv((u8*)pObj + 0xC, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

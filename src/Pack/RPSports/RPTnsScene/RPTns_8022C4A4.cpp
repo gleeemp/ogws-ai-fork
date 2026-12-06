@@ -3,8 +3,6 @@
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 
 // CodeWarrior runtime routines, as this unit calls them
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __dl__FPv(void* pBlock);
 extern "C" void* __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 
@@ -240,7 +238,7 @@ extern "C" void* fn_8022D4E0(void* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -255,7 +253,7 @@ extern "C" void* fn_8022D538(void* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -430,7 +428,7 @@ extern "C" void* fn_8022E39C(void* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -445,7 +443,7 @@ extern "C" void* fn_8022E8E4(void* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

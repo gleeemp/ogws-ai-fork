@@ -3,9 +3,7 @@
 namespace nw4r {
 namespace ef {
 
-namespace {
-void GXEnd() {}
-} // namespace
+extern "C" void GXEnd() {}
 
 DrawStripeStrategy::DrawStripeStrategy() {}
 

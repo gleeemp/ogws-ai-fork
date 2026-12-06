@@ -1,11 +1,37 @@
 #include <types.h>
 
+//! Argument object of fn_80271294 and fn_802713E0
+class Unk80271294Arg {
+public:
+    virtual void v0();          // at 0x8
+    virtual void v1();          // at 0xC
+    virtual void v2();          // at 0x10
+    virtual void v3();          // at 0x14
+    virtual void v4(f32 value); // at 0x18
+
+    u8 pad_04[0x4];  // at 0x4
+    u8* mp08;        // at 0x8
+    u8 pad_0C[0x1];  // at 0xC
+    u8 m0D;          // at 0xD
+    u8 pad_0E[0x6E]; // at 0xE
+    u8* mp7C;        // at 0x7C
+};
+
+//! Static object registered by fn_80271294 and fn_802713E0
+struct Unk80271294Static {
+    u8 pad_00[0xC]; // at 0x0
+    s32 m0C;        // at 0xC
+    s32 m10;        // at 0x10
+    u8 m14;         // at 0x14
+    u8 m15;         // at 0x15
+};
+
 // Extern Functions
 extern "C" s32 fn_801BFD0C(void* pObj);
 extern "C" void fn_802752AC(void* pObj);
 extern "C" void fn_8025E4CC(void* pObj, int arg1, f32 f1, f32 f2);
-extern "C" void fn_802713E0(void* pObj, void* pArg, f32 value);
-extern "C" void fn_80271294(void* pObj, void* pArg, f32 value);
+extern "C" void fn_802713E0(u8* pObj, Unk80271294Arg* pArg, f32 value);
+extern "C" void fn_80271294(u8* pObj, Unk80271294Arg* pArg, f32 value);
 
 // Extern Data
 extern f32 lbl_804BE340;
@@ -52,9 +78,9 @@ struct Unk802718EC {
  */
 extern "C" void fn_80271228(u8* pObj, u8* pArg, f32 value) {
     if (*(u8*)(*(u8**)(pArg + 8) + 0xAD) == 0) {
-        fn_802713E0(pObj, pArg, value);
+        fn_802713E0(pObj, (Unk80271294Arg*)pArg, value);
     } else {
-        fn_80271294(pObj, pArg, value);
+        fn_80271294(pObj, (Unk80271294Arg*)pArg, value);
         fn_8025E4CC(*(u8**)(pObj + 0x120), 0, value, lbl_804C3838);
     }
 }
@@ -94,6 +120,122 @@ struct Unk80271564 {
     u8* mp120;       // at 0x120
 };
 
+/**
+ * @brief Clears the sub object's counter and advances it
+ *
+ * @param pObj Object
+ * @param value Frame value
+ */
+extern "C" void fn_80271564(Unk80271564* pObj, f32 value) {
+    u8* p = pObj->mp120;
+    *(u32*)(p + 0x54) = 0;
+    fn_8025E4CC(pObj->mp120, 0, value, 0.0f);
+}
+
+// Extern Functions
+extern "C" void fn_80256850();
+extern "C" void __register_global_object(void* pObj, void* pFn, void* pBase, int size);
+extern "C" s32 fn_80256B7C(s32 value, Unk80271294Static* pStatic, Unk80271294Arg* pArg);
+extern "C" void fn_802531C8(Unk80271294Arg* pArg, int arg);
+
+// Extern Data
+extern s32 lbl_804BE350;
+extern s32 lbl_804BE34C;
+extern s8 lbl_804BF811;
+extern s8 lbl_804BF810;
+extern Unk80271294Static lbl_804A7A68;
+extern Unk80271294Static lbl_804A7A40;
+extern u8 lbl_804A7A58[];
+extern u8 lbl_804A7A30[];
+
+/**
+ * @brief Steps the sub object's animation and copies its state
+ *
+ * @param pObj Object
+ * @param pArg Argument object
+ * @param value Frame value
+ */
+extern "C" void fn_80271294(u8* pObj, Unk80271294Arg* pArg, f32 value) {
+    u8* p = pArg->mp08;
+    s32 v = *(s32*)*(u32**)(pObj + 0x100);
+    f32 step;
+    f32 t;
+    s32 count;
+
+    if (lbl_804BF811 == 0) {
+        lbl_804A7A68.m10 = 0xD;
+        lbl_804A7A68.m14 = 1;
+        lbl_804A7A68.m15 = 0;
+        __register_global_object(&lbl_804A7A68, (void*)fn_80256850, lbl_804A7A58, 0xD);
+        lbl_804BF811 = 1;
+    }
+
+    count = lbl_804BE350;
+    t = 0.0f;
+    step = value / (f32)count;
+    s32 flag = 0;
+
+    for (s32 i = 0; i < count; i++) {
+        pArg->v4(step);
+        if (pArg->m0D != 0 && fn_80256B7C(v, &lbl_804A7A68, pArg) != 0) {
+            flag = 1;
+            *(s32*)(pArg->mp7C + 0xC) = lbl_804A7A68.m0C;
+        }
+        t += step;
+    }
+
+    if (flag != 0) {
+        p[0xAA] = 1;
+    }
+}
+
+/**
+ * @brief Steps the sub object's animation, resets it on the last frame
+ *
+ * @param pObj Object
+ * @param pArg Argument object
+ * @param value Frame value
+ */
+extern "C" void fn_802713E0(u8* pObj, Unk80271294Arg* pArg, f32 value) {
+    u8* p = pArg->mp08;
+    u8* p120 = *(u8**)(pObj + 0x120);
+    s32 v = *(s32*)*(u32**)(pObj + 0x100);
+    f32 step;
+    f32 t;
+    s32 count;
+
+    if (lbl_804BF810 == 0) {
+        lbl_804A7A40.m10 = 0xD;
+        lbl_804A7A40.m14 = 1;
+        lbl_804A7A40.m15 = 0;
+        __register_global_object(&lbl_804A7A40, (void*)fn_80256850, lbl_804A7A30, 0xD);
+        lbl_804BF810 = 1;
+    }
+
+    count = lbl_804BE34C;
+    t = 0.0f;
+    *(Unk80271294Arg**)(p120 + 0x54) = pArg;
+    step = value / (f32)count;
+
+    for (s32 i = 0; i < count; i++) {
+        pArg->v4(step);
+        fn_8025E4CC(p120, 0, step, t);
+        if (p[0xAC] != 0) {
+            p[0xAB] = 0;
+            *(f32*)(pObj + 0xF4) = 0.0f;
+            *(f32*)(pArg->mp08 + 0xB8) = 0.0f;
+            fn_802531C8(pArg, 1);
+            break;
+        }
+        t += step;
+    }
+
+    if (fn_80256B7C(v, &lbl_804A7A40, pArg) != 0) {
+        p[0xAA] = 1;
+        *(s32*)(pArg->mp7C + 0xC) = lbl_804A7A40.m0C;
+    }
+}
+
 
 // Extern Functions
 extern "C" void fn_801BFD48(void* pObj, int arg1, int arg2);
@@ -106,7 +248,6 @@ extern "C" f32 PSVECMag(f32* pVec);
 extern "C" void fn_80275810(void* pObj, void* pArg);
 extern "C" void fn_80257418(f32* pOut, void* pArg, int arg2);
 extern "C" void fn_80257444(f32* pOut, void* pArg, int arg2);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801F8E04(void* pObj);
 extern "C" u8* fn_801BEBC0();
 extern "C" void fn_801F8E7C(void* pObj, void* pArg);
@@ -400,9 +541,9 @@ extern "C" void fn_80271580(Unk71580* pObj, f32 value) {
     u8* p = pObj->mp128;
 
     if (*(u8*)(*(u8**)(p + 8) + 0xAD) == 0) {
-        fn_802713E0(pObj, p, value);
+        fn_802713E0((u8*)pObj, (Unk80271294Arg*)p, value);
     } else {
-        fn_80271294(pObj, p, value);
+        fn_80271294((u8*)pObj, (Unk80271294Arg*)p, value);
         fn_8025E4CC(pObj->mp120, 0, value, lbl_804C3838);
     }
 
@@ -440,7 +581,7 @@ extern "C" void fn_80271B7C(u8* pObj) {
     u8* q = fn_801BEBC0();
     fn_801F8E7C(p, q);
 
-    u8* r = (u8*)__nw__FUl(0x498);
+    u8* r = (u8*)::operator new(0x498);
 
     if (r != NULL) {
         r = fn_80269DF4(r);

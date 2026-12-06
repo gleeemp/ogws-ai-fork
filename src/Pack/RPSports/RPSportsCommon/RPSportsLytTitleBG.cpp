@@ -55,7 +55,6 @@ extern "C" void fn_801E73E8(void* pObj, u16 value, u32 index);
 extern "C" void fn_801E740C(void* pObj, void* pVecA, void* pVecB);
 extern "C" void fn_8020B120(void* pArg);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pThis, s32 flag);
-extern "C" void __dl__FPv(void* pMem);
 
 /**
  * @brief Player object held by this unit's object
@@ -407,7 +406,7 @@ extern "C" void* fn_8020A14C(void* pThis, s32 freeFlag) {
             __dt__15RP_DEBUG_STUB_2Fv(pThis, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
     return pThis;
@@ -441,7 +440,7 @@ extern "C" void* fn_8020A598(void* pThis, s32 freeFlag) {
     if (pThis != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pThis, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
     return pThis;

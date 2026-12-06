@@ -1,7 +1,6 @@
 #include <Pack/RPKernel/RPSysLayout.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801C4034(void* pObj, const char* pName, void* pResource);
 
 // Extern Data
@@ -204,7 +203,7 @@ extern "C" void fn_80350098() {
  */
 extern "C" void fn_803500DC() {
     IRPBowCaptureTexture* pTex =
-        static_cast<IRPBowCaptureTexture*>(__nw__FUl(0x104));
+        static_cast<IRPBowCaptureTexture*>(::operator new(0x104));
 
     if (pTex != NULL) {
         *reinterpret_cast<void**>(pTex) = static_cast<void*>(lbl_803CAA20);

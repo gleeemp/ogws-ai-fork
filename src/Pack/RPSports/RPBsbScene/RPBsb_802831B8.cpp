@@ -43,7 +43,6 @@ extern const char* lbl_804BE638;
 extern const char* lbl_804BE63C;
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __register_global_object(void* pObject, void* pDestructor,
                                         void* pTable);
 extern "C" void fn_801BEA7C(void* pObject);
@@ -173,7 +172,7 @@ extern "C" void* fn_802838BC(Unk802831B8Scene* pObj, int freeFlag) {
         fn_801C18B0(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -189,7 +188,7 @@ extern "C" void* fn_802838BC(Unk802831B8Scene* pObj, int freeFlag) {
  */
 extern "C" void* fn_802835F8(Unk802831B8Scene* pObj, int freeFlag) {
     if ((pObj != NULL) && (freeFlag > 0)) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -207,7 +206,7 @@ extern "C" void* fn_80283D38(Unk802831B8Scene* pObj, int freeFlag) {
         fn_801C4654(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -226,7 +225,7 @@ extern "C" void* fn_802831B8(Unk802831B8Scene* pObj, int freeFlag) {
         fn_80272D30(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

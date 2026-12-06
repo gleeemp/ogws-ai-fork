@@ -420,3 +420,30 @@ extern "C" void fn_803284C4(Unk80329184* pObj, nw4r::math::VEC3* pVecB,
         pObj->field_0xE0.y = value;
     }
 }
+
+/**
+ * @brief Integrates the deltas of a physics body into its motion state
+ *
+ * @param pBody Body to integrate
+ */
+extern "C" void fn_80328C00(Bowling::PhysicsBody* pBody) {
+    pBody->position += pBody->minPositionDelta + pBody->maxPositionDelta;
+    pBody->linearVelocity *= pBody->linearDamping;
+    pBody->linearVelocity += pBody->minVelocityDelta + pBody->maxVelocityDelta;
+    pBody->angularVelXY *= pBody->angularDamping;
+    pBody->angularVelYZ *= pBody->angularDamping;
+    pBody->angularVelZX *= pBody->angularDamping;
+
+    pBody->angularVelXY.x +=
+        pBody->minAngularDeltaXY.x + pBody->maxAngularDeltaXY.x;
+    pBody->angularVelXY.y +=
+        pBody->minAngularDeltaXY.y + pBody->maxAngularDeltaXY.y;
+    pBody->angularVelYZ.x +=
+        pBody->minAngularDeltaYZ.x + pBody->maxAngularDeltaYZ.x;
+    pBody->angularVelYZ.y +=
+        pBody->minAngularDeltaYZ.y + pBody->maxAngularDeltaYZ.y;
+    pBody->angularVelZX.x +=
+        pBody->minAngularDeltaZX.x + pBody->maxAngularDeltaZX.x;
+    pBody->angularVelZX.y +=
+        pBody->minAngularDeltaZX.y + pBody->maxAngularDeltaZX.y;
+}

@@ -20,10 +20,8 @@ extern "C" void fn_80310078(void* pObj);
 extern "C" void fn_80310350(void* pObj);
 extern "C" void fn_80310E40(void* pObj);
 extern "C" void fn_80310FA8(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_802C9A24(void* pObj, int arg1, int arg2, u8 arg3);
 extern "C" void* fn_80311040(void* pObj, void* pOwner);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" int fn_801F93FC(void* pObj);
 extern "C" int fn_801F93C4(void* pObj, int arg1);
 extern "C" void fn_802F59A0(f32 value) __attribute__((never_inline));
@@ -487,7 +485,7 @@ extern "C" void fn_802F69F0(u8* pObj) {
  */
 extern "C" u8* fn_802F6BE0(u8* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -505,14 +503,14 @@ extern "C" u8* fn_802F6C20(u8* pObj, void* pOwner) {
     *(u32*)(pObj + 0x14) = 0;
 
     for (int i = 0; i < 2; i++) {
-        u8* pItem = (u8*)__nw__FUl(0xA4);
+        u8* pItem = (u8*)::operator new(0xA4);
         if (pItem != NULL) {
             pItem = (u8*)fn_802C9A24(pItem, 7, 0x190, i);
         }
         *(u8**)(pObj + 0x18 + i * 4) = pItem;
     }
 
-    u8* pSound = (u8*)__nw__FUl(0x14C);
+    u8* pSound = (u8*)::operator new(0x14C);
     if (pSound != NULL) {
         pSound = (u8*)fn_80311040(pSound, pObj);
     }

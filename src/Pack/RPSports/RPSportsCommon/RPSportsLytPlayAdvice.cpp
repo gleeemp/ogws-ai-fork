@@ -2,7 +2,6 @@
 
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" s32 fn_801EA678(void* pObj, s32 id);
 extern "C" void fn_801EB5E0(void* pObj, s32 id);
 extern "C" void draw__11RPSysLayoutFv(void* pLayout);
@@ -32,7 +31,7 @@ extern "C" void* fn_801EAB9C(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

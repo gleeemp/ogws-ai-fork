@@ -2,45 +2,67 @@
 
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
+#include <string.h>
 
 /**
  * @brief Layout pane wrapper (only the flags byte is used here)
  */
 struct RPUtlLytPane {
-    u8 pad[0xB7];
+    u8 pad0[0x2C];
+    f32 mX;   // at 0x2C
+    f32 mY;   // at 0x30
+    f32 mZ;   // at 0x34
+    u8 pad1[0x7C];
+    u8 mAlpha; // at 0xB4
+    u8 pad2[2];
     u8 mFlags; // at 0xB7
+};
+
+/**
+ * @brief One cursor animation slot: a flag byte, a name and its transform
+ */
+struct RPUtlLytAnim {
+    u8 mFlag;         // at 0x0
+    char mName[0x64]; // at 0x1
+    f32 mFloats[7];   // at 0x68
+    u8 mByte84;       // at 0x84
+    u8 mByte85;       // at 0x85
 };
 
 /**
  * @brief Layout frame cursor state
  */
 struct RPUtlLytFrameCursor {
-    void* mpVTable;  // at 0x0
+    void* mpVTable;   // at 0x0
     void* mpResource; // at 0x4
-    s32 mState;     // at 0x8
-    s32 mPrevState; // at 0xC
-    u32 mIndex;     // at 0x10
-    s32 mMode;      // at 0x14
-    s32 mSubState;  // at 0x18
-    s32 mTimer;     // at 0x1C
-    u8 mFlag;       // at 0x20
-    u8 pad1[0x67];
-    f32 mFloat88; // at 0x88
-    f32 mFloat8C; // at 0x8C
-    u8 pad2[0x80];
-    f32 mFloat110; // at 0x110
-    f32 mFloat114; // at 0x114
-    u8 pad3[0x80];
-    f32 mFloat198; // at 0x198
-    f32 mFloat19C; // at 0x19C
-    u8 pad4[0x18];
+    s32 mState;       // at 0x8
+    s32 mPrevState;   // at 0xC
+    u32 mIndex;       // at 0x10
+    s32 mMode;        // at 0x14
+    s32 mSubState;    // at 0x18
+    s32 mTimer;       // at 0x1C
+    RPUtlLytAnim mAnims[3];   // at 0x20
     RPUtlLytPane* mpPanes[3]; // at 0x1B8
-    u8 pad5[0x68];
-    f32 mFloat22C; // at 0x22C
-    f32 mFloat230; // at 0x230
-    u8 pad6[0x20];
-    RPSysLayout* mpLayout; // at 0x254
+    u8 pad5[0x68];           // at 0x1C4
+    f32 mFloat22C;           // at 0x22C
+    f32 mFloat230;           // at 0x230
+    f32 mFloat234;           // at 0x234
+    f32 mFloat238;           // at 0x238
+    f32 mFloat23C;           // at 0x23C
+    f32 mFloat240;           // at 0x240
+    f32 mFloat244;           // at 0x244
+    u8 mByte248;             // at 0x248
+    u8 mByte249;             // at 0x249
+    u8 pad7[2];              // at 0x24A
+    s32 mField24C;           // at 0x24C
+    s32 mField250;           // at 0x250
+    RPSysLayout* mpLayout;   // at 0x254
 };
+
+extern nw4r::math::VEC2 lbl_804BF6C8;
+extern nw4r::math::VEC2 lbl_804BF6D0;
+extern nw4r::math::VEC3 lbl_804A4880;
+extern char lbl_80383830[];
 
 /**
  * @brief Tests whether the cursor is in its initial state
@@ -116,11 +138,12 @@ extern "C" void fn_801C97E0(RPUtlLytFrameCursor* pCursor) {
     }
 }
 
-extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index);
 
 /**
  * @brief Advances the cursor state machine and recalculates the layout
  */
+extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index);
+
 extern "C" void fn_801C984C(RPUtlLytFrameCursor* pCursor) {
     if (isPanesNull(pCursor)) {
         return;
@@ -142,6 +165,53 @@ extern "C" void fn_801C984C(RPUtlLytFrameCursor* pCursor) {
 
     pCursor->mpLayout->calc();
     pCursor->mPrevState = pCursor->mState;
+}
+
+extern char lbl_80383830[];
+
+/**
+ * @brief Resets the cursor animation state
+ *
+ * @param pCursor Cursor
+ */
+extern "C" void fn_801C9950(RPUtlLytFrameCursor* pCursor) {
+    if (isPanesNull(pCursor)) {
+        return;
+    }
+
+    if (!isPanesNull(pCursor)) {
+        pCursor->mState = 0;
+    }
+
+    fn_801C970C(pCursor, 0);
+
+    pCursor->mFloat22C = lbl_804BF6C8.x;
+    pCursor->mFloat230 = lbl_804BF6C8.y;
+    pCursor->mFloat234 = lbl_804BF6D0.x;
+    pCursor->mFloat238 = lbl_804BF6D0.y;
+    pCursor->mFloat23C = lbl_804A4880.x;
+    pCursor->mFloat240 = lbl_804A4880.y;
+    pCursor->mFloat244 = lbl_804A4880.z;
+    pCursor->mField24C = 0;
+    pCursor->mField250 = 0x23;
+    pCursor->mPrevState = 0;
+    pCursor->mMode = 1;
+
+    pCursor->mAnims[0].mFlag = 0;
+    strcpy(pCursor->mAnims[0].mName, lbl_80383830 + 0xA8);
+
+    pCursor->mAnims[1].mFlag = 0;
+    strcpy(pCursor->mAnims[1].mName, lbl_80383830 + 0xA8);
+
+    pCursor->mSubState = 1;
+    pCursor->mTimer = 0;
+
+    pCursor->mAnims[1].mFlag = 0;
+    strcpy(pCursor->mAnims[1].mName, lbl_80383830 + 0xA8);
+    pCursor->mAnims[0].mFlag = 0;
+    strcpy(pCursor->mAnims[0].mName, lbl_80383830 + 0xA8);
+    pCursor->mAnims[2].mFlag = 0;
+    strcpy(pCursor->mAnims[2].mName, lbl_80383830 + 0xA8);
 }
 
 extern "C" void fn_801C4034(void* pAccessor, const char* pName, void* pResource);
@@ -231,13 +301,13 @@ extern char lbl_803C1B48[];
 extern "C" RPUtlLytFrameCursor* fn_801C9C8C(RPUtlLytFrameCursor* pCursor) {
     fn_801C4074(pCursor);
 
-    pCursor->mFloat88 = 0.0f;
+    pCursor->mAnims[0].mFloats[0] = 0.0f;
     pCursor->mpVTable = lbl_803C1B48;
-    pCursor->mFloat8C = 0.0f;
-    pCursor->mFloat110 = 0.0f;
-    pCursor->mFloat114 = 0.0f;
-    pCursor->mFloat198 = 0.0f;
-    pCursor->mFloat19C = 0.0f;
+    pCursor->mAnims[0].mFloats[1] = 0.0f;
+    pCursor->mAnims[1].mFloats[0] = 0.0f;
+    pCursor->mAnims[1].mFloats[1] = 0.0f;
+    pCursor->mAnims[2].mFloats[0] = 0.0f;
+    pCursor->mAnims[2].mFloats[1] = 0.0f;
     pCursor->mFloat22C = 0.0f;
     pCursor->mFloat230 = 0.0f;
     pCursor->mpPanes[0] = NULL;

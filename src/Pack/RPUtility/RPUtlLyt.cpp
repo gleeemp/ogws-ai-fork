@@ -46,10 +46,8 @@ struct RPUtlLytPane {
     u8 mFlags; // at 0xB7
 };
 
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor,
                                       void* pDtor, u32 size, u32 count);
-extern "C" void __dl__FPv(void* p);
 
 extern "C" void fn_801BFE0C(RPUtlLyt* p, int arg);
 extern "C" void fn_801BFE4C(RPUtlLyt* p);
@@ -140,7 +138,7 @@ extern "C" void fn_801C4308(RPUtlLyt* p, const char* pName) {
 
 extern "C" RPUtlLytEntry* fn_801C4320(RPUtlLytEntry* pEntry, int mode) {
     if (pEntry != NULL && mode > 0) {
-        __dl__FPv(pEntry);
+        ::operator delete(pEntry);
     }
     return pEntry;
 }
@@ -186,7 +184,7 @@ extern "C" RPUtlLytEntry* fn_801C43E4(RPUtlLyt* p, s32 index,
     pEntry->mpAnmObj = (RPUtlLytAnm*)pAnmObj;
     if (count > 0) {
         pEntry->mCount = count;
-        pEntry->mpData = __nwa__FUl(count * 0xC);
+        pEntry->mpData = ::operator new[](count * 0xC);
     }
     return pEntry;
 }
@@ -240,7 +238,7 @@ extern "C" RPUtlLyt* fn_801C4654(RPUtlLyt* p, int mode) {
     if (p != NULL) {
         fn_801BFE0C(p, 0);
         if (mode > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;

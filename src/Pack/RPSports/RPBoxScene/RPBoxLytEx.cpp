@@ -3,11 +3,10 @@
 #include <nw4r/math.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPUtility/RPUtlDohMath.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 // Extern Functions
-extern "C" void* __nwa__FUl(u32 size);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void* __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int flag);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
 
@@ -89,6 +88,78 @@ extern "C" void fn_80310068(Unk8030BDB8* pObj) {
     *(s32*)(*(u32*)((char*)pObj + 0xC) + 4) = 3;
 }
 
+// Extern Data
+namespace BsbZero {
+extern "C" const f32 lbl_804C59B4;
+}
+extern u32 lbl_803CA148[];
+extern u32 lbl_803CA160[];
+extern u32 lbl_803CA154[];
+extern u32 lbl_803C1900[];
+extern "C" void* fn_802FFC18(void* pBlock);
+
+//! Object initialized by fn_80311040
+struct Unk80311040 {
+    void* unk00; void* unk04; void* unk08; void* unk0C;
+    s32 unk10, unk14, unk18, unk1C; f32 unk20, unk24; s32 unk28; void* unk2C;
+    s32 unk30, unk34, unk38, unk3C; f32 unk40, unk44; s32 unk48; void* unk4C;
+    u8 unk50, unk51, unk52, unk53; f32 unk54, unk58; s32 unk5C; void* unk60;
+    u8 pad64[0x20]; f32 unk84; u8 pad88[0xC0]; void* unk148;
+};
+
+/**
+ * @brief Initializes the layout object
+ *
+ * @param pObj Object to initialize
+ * @param pOwner Owner object
+ */
+extern "C" Unk80311040* fn_80311040(Unk80311040* pObj, void* pOwner) {
+    s32 minusOne = -1;
+    s32 zeroInt = 0;
+
+    pObj->unk148 = lbl_803CA148;
+    pObj->unk00 = pOwner;
+    pObj->unk04 = NULL;
+    pObj->unk0C = NULL;
+    pObj->unk2C = lbl_803CA160;
+    pObj->unk14 = minusOne;
+    pObj->unk1C = minusOne;
+    pObj->unk18 = minusOne;
+    pObj->unk10 = minusOne;
+    pObj->unk24 = BsbZero::lbl_804C59B4;
+    pObj->unk20 = BsbZero::lbl_804C59B4;
+    pObj->unk28 = zeroInt;
+    pObj->unk4C = lbl_803CA154;
+    pObj->unk34 = minusOne;
+    pObj->unk3C = minusOne;
+    pObj->unk38 = minusOne;
+    pObj->unk30 = minusOne;
+    pObj->unk44 = BsbZero::lbl_804C59B4;
+    pObj->unk40 = BsbZero::lbl_804C59B4;
+    pObj->unk48 = zeroInt;
+    pObj->unk60 = lbl_803C1900;
+    pObj->unk51 = 0xFF;
+    pObj->unk53 = 0xFF;
+    pObj->unk52 = 0xFF;
+    pObj->unk50 = 0xFF;
+    pObj->unk58 = BsbZero::lbl_804C59B4;
+    pObj->unk54 = BsbZero::lbl_804C59B4;
+    pObj->unk5C = zeroInt;
+    pObj->unk84 = BsbZero::lbl_804C59B4;
+
+    if (*(s32*)((char*)*(void**)((char*)pOwner + 0x10) + 0x14) == 2) {
+        void* pBlock = ::operator new(0xFC);
+        if (pBlock != NULL) {
+            pBlock = fn_802FFC18(pBlock);
+        }
+        pObj->unk0C = pBlock;
+    }
+
+    pObj->unk04 = (char*)pOwner + 0x24;
+    pObj->unk08 = (char*)pOwner + 0x54;
+    return pObj;
+}
+
 /**
  * @brief Destroys the object and frees it when requested
  *
@@ -97,7 +168,7 @@ extern "C" void fn_80310068(Unk8030BDB8* pObj) {
  */
 extern "C" void* fn_80311154(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -110,7 +181,7 @@ extern "C" void* fn_80311154(void* pObj, int size) {
  */
 extern "C" void* fn_80311194(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -123,7 +194,7 @@ extern "C" void* fn_80311194(void* pObj, int size) {
  */
 extern "C" void* fn_803111D4(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -134,9 +205,9 @@ extern "C" void* fn_803111D4(void* pObj, int size) {
  * @param pObj Object to set up
  */
 extern "C" void fn_8030BF6C(Unk8030BDB8* pObj) {
-    *(void**)((char*)pObj + 0x8) = __nwa__FUl(0x20);
-    *(void**)((char*)pObj + 0xC) = __nwa__FUl(0x20);
-    *(void**)((char*)pObj + 0x10) = __nwa__FUl(0x8);
+    *(void**)((char*)pObj + 0x8) = ::operator new[](0x20);
+    *(void**)((char*)pObj + 0xC) = ::operator new[](0x20);
+    *(void**)((char*)pObj + 0x10) = ::operator new[](0x8);
 }
 
 /**
@@ -153,7 +224,7 @@ extern "C" void* fn_8030BFB8(RP_DEBUG_STUB_1* pObj, int size) {
         }
 
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -533,8 +604,273 @@ extern "C" void fn_80311214() {
 }
 
 extern "C" void fn_802FFB2C(void* pBlock);
-extern "C" void fn_80310E40(void* pObj);
+extern "C" void fn_8030FECC(void* pObj);
 extern "C" int fn_802D98BC(void* pObj, int arg);
+
+//! Object reset by fn_80310E40
+struct Unk80310E40 {
+    void* unk00;            // at 0x00
+    u8 pad04[0x78];         // at 0x04
+    f32 unk7C;              // at 0x7C
+    f32 unk80;              // at 0x80
+    u8 pad84[0xC];          // at 0x84
+    f32 unk90;              // at 0x90
+    f32 unk94;              // at 0x94
+    u8 unk98;               // at 0x98
+    u8 unk99;               // at 0x99
+    u8 pad9A[0x2];          // at 0x9A
+    f32 unk9C;              // at 0x9C
+    f32 unkA0;              // at 0xA0
+    f32 unkA4;              // at 0xA4
+    u32 unkA8;              // at 0xA8
+    u32 unkAC;              // at 0xAC
+    nw4r::math::VEC2 unkB0;  // at 0xB0
+    nw4r::math::VEC2 unkB8;  // at 0xB8
+    nw4r::math::VEC2 unkC0;  // at 0xC0
+    nw4r::math::VEC2 unkC8;  // at 0xC8
+    nw4r::math::VEC2 unkD0;  // at 0xD0
+    nw4r::math::VEC2 unkD8;  // at 0xD8
+    nw4r::math::VEC2 unkE0;  // at 0xE0
+    nw4r::math::VEC2 unkE8;  // at 0xE8
+    nw4r::math::VEC2 unkF0;  // at 0xF0
+    nw4r::math::VEC2 unkF8;  // at 0xF8
+    nw4r::math::VEC2 unk100; // at 0x100
+    nw4r::math::VEC2 unk108; // at 0x108
+    nw4r::math::VEC2 unk110; // at 0x110
+    nw4r::math::VEC2 unk118; // at 0x118
+    nw4r::math::VEC2 unk120; // at 0x120
+    nw4r::math::VEC2 unk128; // at 0x128
+    nw4r::math::VEC2 unk130; // at 0x130
+    nw4r::math::VEC2 unk138; // at 0x138
+    nw4r::math::VEC2 unk140; // at 0x140
+};
+
+//! Three-byte entry of the animation table
+struct Unk3 {
+    u8 unk0; // at 0x0
+    u8 unk1; // at 0x1
+    u8 unk2; // at 0x2
+};
+
+//! Object reset by fn_8030FECC
+struct Unk8030FECC {
+    u8 pad00[0x64];  // at 0x00
+    u8 unk64[0x13];  // at 0x64
+    Unk3 unk77;      // at 0x77
+    u8 pad7A[0xE];   // at 0x7A
+    u16 unk88;       // at 0x88
+    u8 pad8A[0x2];   // at 0x8A
+    f32 unk8C;       // at 0x8C
+};
+
+extern Unk3 lbl_8039200C[];
+extern u8 lbl_80391F98[];
+extern f32 lbl_804C5A04;
+extern f32 lbl_804C5A08;
+
+
+/**
+ * @brief Blends one keyframe record of the layout animation into the object
+ *
+ * @param pObj Object to update
+ */
+extern "C" void fn_8030FECC(void* pObjV) {
+    Unk8030FECC* pObj = (Unk8030FECC*)pObjV;
+    f32 t1 = lbl_804C5998;
+    u16 index = pObj->unk88;
+    pObj->unk77 = lbl_8039200C[index];
+
+    f32 v = pObj->unk8C;
+    f32 t2 = lbl_804C5A04;
+    f32 t3 = lbl_804C5A08;
+
+    if (v < t1) {
+        f32 t = v <= lbl_804C59B4 ? lbl_804C59B4
+              : v >= t1 ? lbl_804C5990
+              : (v - lbl_804C59B4) / (t1 - lbl_804C59B4);
+        fn_8030C014(pObj->unk64, lbl_80391F98, lbl_80391F98 + 0x13, t);
+    } else if (v < t2) {
+        f32 t = v <= t1 ? lbl_804C59B4
+              : v >= t2 ? lbl_804C5990
+              : (v - t1) / (t2 - t1);
+        fn_8030C014(pObj->unk64, lbl_80391F98 + 0x13, lbl_80391F98 + 0x26, t);
+    } else if (v < t3) {
+        f32 t = v <= t2 ? lbl_804C59B4
+              : v >= t3 ? lbl_804C5990
+              : (v - t2) / (t3 - t2);
+        fn_8030C014(pObj->unk64, lbl_80391F98 + 0x26, lbl_80391F98 + 0x39, t);
+    } else if (v < lbl_804C5990) {
+        f32 t = v <= t3 ? lbl_804C59B4
+              : v >= lbl_804C5990 ? lbl_804C5990
+              : (v - t3) / (lbl_804C5990 - t3);
+        fn_8030C014(pObj->unk64, lbl_80391F98 + 0x39, lbl_80391F98 + 0x4C, t);
+    } else {
+        fn_8030C014(pObj->unk64, lbl_80391F98 + 0x5F, lbl_80391F98 + 0x5F,
+                    lbl_804C59B4);
+    }
+}
+
+//! Inner object of fn_80310078
+struct Unk80310078Inner {
+    f32 unk00;     // at 0x00
+    u16 unk04;     // at 0x04
+    u16 unk06;     // at 0x06
+    u8 pad08[0x8]; // at 0x08
+    u8* unk10;     // at 0x10
+};
+
+//! Animation entry of fn_80310078
+struct Unk80310078Entry {
+    void* unk00;    // at 0x00
+    void* unk04;    // at 0x04
+    u8 pad08[0x38]; // at 0x08
+    f32 unk40;      // at 0x40
+    f32 unk44;      // at 0x44
+    u8 pad48[0x3C]; // at 0x48
+    u16 unk84;      // at 0x84
+    u8 pad86[0x4A]; // at 0x86
+};
+
+//! Manager of the animation entries of fn_80310078
+struct Unk80310078Mgr {
+    Unk80310078Entry entries[2]; // at 0x00
+    u8 padD0[0x22];              // at 0xD0
+    u16 unkF2;                   // at 0xF2
+};
+
+//! Float block written by fn_80310078
+struct Unk80310078Floats {
+    f32 unk00; // at 0x00
+    f32 unk04; // at 0x04
+    f32 unk08; // at 0x08
+    u32 unk0C; // at 0x0C
+    f32 unk18; // at 0x18
+    f32 unk1C; // at 0x1C
+    f32 unk20; // at 0x20
+    u32 unk24; // at 0x24
+};
+
+//! Object of fn_80310078
+struct Unk80310078 {
+    Unk80310078Inner* unk00;  // at 0x00
+    Unk80310078Floats* unk04;  // at 0x04
+    u8 pad08[0x4];            // at 0x08
+    Unk80310078Mgr* unk0C;     // at 0x0C
+};
+
+extern s16 lbl_804C5610;
+extern s16 lbl_804C5612;
+extern s16 lbl_804C5614;
+extern "C" void fn_802FF6D8(void* pObj, u16 frame);
+
+/**
+ * @brief Updates the frame counters and the animation entries of the layout
+ *
+ * @param pObj Object to update
+ */
+extern "C" void fn_80310078(Unk80310078* pObj) {
+    for (int i = 0; i < 2; i++) {
+        Unk80310078Inner* pInner = pObj->unk00;
+        u32 flags =
+            *(u32*)(*(u32*)((u8*)pInner->unk10 + i * 4 + 0xE8) + 0x680);
+        if (flags & 0x01000000) {
+            Unk80310078Entry* pEntry = &pObj->unk0C->entries[i];
+            bool b = !(pEntry->unk84 & 2) && (pEntry->unk84 & 0x10);
+            if (b) {
+                bool ok = pObj->unk0C->entries[0].unk00 != NULL &&
+                          pObj->unk0C->entries[0].unk04 != NULL;
+                if (ok) {
+                    pInner->unk04 += lbl_804C5610;
+                }
+            }
+            pObj->unk0C->entries[i].unk84 |= 0x12;
+        } else if (flags & 0x02000000) {
+            bool ok = pObj->unk0C->entries[0].unk00 != NULL &&
+                      pObj->unk0C->entries[0].unk04 != NULL;
+            if (ok) {
+                pObj->unk00->unk06 += lbl_804C5614;
+            }
+            pObj->unk0C->unkF2 |= 1;
+        }
+    }
+
+    if (fn_802D98BC(pObj->unk00->unk10, 0xD)) {
+        bool ok = pObj->unk0C->entries[0].unk00 != NULL &&
+                  pObj->unk0C->entries[0].unk04 != NULL;
+        if (!ok) {
+            pObj->unk00->unk06 += lbl_804C5612;
+        }
+        pObj->unk0C->unkF2 |= 1;
+    }
+
+    Unk80310078Inner* pInner = pObj->unk00;
+    f32 span = (f32)(u32)(pInner->unk04 - pInner->unk06);
+    pInner->unk00 = span;
+    if (pInner->unk00 < lbl_804C59B4) {
+        pInner->unk00 = lbl_804C59B4;
+    }
+    fn_802FF6D8(pObj->unk0C, (u16)pInner->unk00);
+
+    pObj->unk04->unk00 = pObj->unk0C->entries[0].unk40;
+    pObj->unk04->unk04 = pObj->unk0C->entries[0].unk44;
+    pObj->unk04->unk08 = pObj->unk0C->entries[0].unk44;
+    bool b0 = !(pObj->unk0C->entries[0].unk84 & 2) &&
+              (pObj->unk0C->entries[0].unk84 & 0x10);
+    if (b0) {
+        pObj->unk04->unk0C |= 0x10;
+    }
+
+    pObj->unk04->unk18 = pObj->unk0C->entries[1].unk40;
+    pObj->unk04->unk1C = pObj->unk0C->entries[1].unk44;
+    pObj->unk04->unk20 = pObj->unk0C->entries[1].unk44;
+    bool b1 = !(pObj->unk0C->entries[1].unk84 & 2) &&
+              (pObj->unk0C->entries[1].unk84 & 0x10);
+    if (b1) {
+        pObj->unk04->unk24 |= 0x10;
+    }
+}
+
+/**
+ * @brief Resets the animation state of the layout object
+ *
+ * @param pObj Object to reset
+ */
+extern "C" void fn_80310E40(void* pObjV) {
+    Unk80310E40* pObj = (Unk80310E40*)pObjV;
+    pObj->unk98 = 0;
+    pObj->unkA4 = 0.0f;
+    pObj->unk9C = 0.0f;
+    pObj->unkA0 = 0.0f;
+    pObj->unk99 = 0;
+    pObj->unkC0 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unkB8 = pObj->unkC0;
+    pObj->unkB0 = pObj->unkC0;
+    pObj->unkD8 = pObj->unkC0;
+    pObj->unkD0 = pObj->unkC0;
+    pObj->unkC8 = pObj->unkC0;
+    pObj->unkF0 = pObj->unkC0;
+    pObj->unkE0 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unkE8 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unkF8 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk100 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk108 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk110 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk118 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk120 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk128 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk130 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk138 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk140 = RPUtlDohMath::VEC2_ZERO;
+    u16 bits = *(u16*)((char*)*(void**)((char*)pObj->unk00 + 0x10) + 0x1E);
+    u32 flag = ((bits >> 6) & 1) ^ 1;
+    pObj->unk80 = 0.005f;
+    pObj->unk7C = 0.0f;
+    pObj->unk90 = 0.0f;
+    pObj->unkAC = flag != 0;
+    pObj->unkA8 = flag != 0;
+    pObj->unk94 = 0.0f;
+    fn_8030FECC(pObj);
+}
 
 /**
  * @brief Resets the state of the layout object

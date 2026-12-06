@@ -91,7 +91,6 @@ extern "C" s32 sTVMode__Q23EGG6Screen;
 extern "C" char __vt__11RPGrpScreen[];
 
 // Extern Functions for fn_802CB344
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__Q23EGG6ScreenFv(void* pObj);
 extern "C" void fn_801AF454(void* pRenderer);
 extern "C" void fn_801AF58C(void* pRenderer, u32 index, void* pObj);
@@ -140,7 +139,7 @@ extern "C" void fn_802CB344(Unk802CB344* pObj) {
     void* pRenderer = spCurrent__13RPGrpRenderer;
 
     for (s32 i = 0; i < 8; i++) {
-        UnkScreen802CB344* pScreen = (UnkScreen802CB344*)__nw__FUl(0x68);
+        UnkScreen802CB344* pScreen = (UnkScreen802CB344*)::operator new(0x68);
         if (pScreen != NULL) {
             __ct__Q23EGG6ScreenFv(pScreen);
             pScreen->m38 = __vt__11RPGrpScreen;

@@ -17,7 +17,6 @@ extern "C" void __destroy_arr(void* pArray, void (*pDtor)(void*), int size,
 extern "C" void fn_8029047C(void* pObj);
 extern "C" void fn_802A20EC(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pObj);
 
 // Declarations of data defined in other units
 extern "C" {
@@ -220,7 +219,7 @@ extern "C" void* fn_802A3374(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

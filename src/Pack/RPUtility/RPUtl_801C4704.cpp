@@ -4,7 +4,6 @@
 extern "C" void __ct__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket);
 extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
                                              int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Vtable of the class implemented by this unit
 extern void* lbl_803C19E0[];
@@ -86,7 +85,7 @@ extern "C" Unk801C4704* fn_801C47CC(Unk801C4704* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

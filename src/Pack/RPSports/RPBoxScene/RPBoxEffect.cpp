@@ -3,7 +3,6 @@
 #include <egg/gfxe/eggScreen.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_80307560();
 
 // Extern Data
@@ -61,7 +60,7 @@ extern "C" void fn_802CF820(Unk802CF820* pObj) {
 
 extern "C" void* fn_802CF8FC(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;

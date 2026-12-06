@@ -1,7 +1,6 @@
 #include <Pack/RPSports/RPTnsScene.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_80232A34(void* pObj);
 extern "C" void fn_8024B3BC(void* pObj);
 extern "C" void fn_8024C194(void* pObj);
@@ -207,7 +206,7 @@ extern "C" Unk8024B084* fn_8024B334(Unk8024B084* pObj) {
 
     for (s32 i = 3; i >= 0; i--) {
         Unk8024B084_Child* pChild =
-            static_cast<Unk8024B084_Child*>(__nw__FUl(sizeof(Unk8024B084_Child)));
+            static_cast<Unk8024B084_Child*>(::operator new(sizeof(Unk8024B084_Child)));
 
         if (pChild != NULL) {
             pChild->field_0x0 = i;

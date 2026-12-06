@@ -1,8 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pObj);
 
 // Extern Data
 extern f32 lbl_804BDC30;
@@ -144,7 +142,7 @@ extern "C" void fn_803055D8(Unk803055D8* pObj) {
  */
 extern "C" void* fn_80305738(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -154,7 +152,7 @@ extern "C" void* fn_80305738(void* pObj, s32 size) {
  */
 extern "C" void* fn_80305778(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -304,7 +302,7 @@ extern "C" void fn_80305AA8(Unk80305AA8* pObj) {
  */
 extern "C" void* fn_80305B8C(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -349,7 +347,7 @@ extern "C" void fn_80305E0C(Unk80305B7C* pObj) {
  */
 extern "C" void* fn_80305E1C(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

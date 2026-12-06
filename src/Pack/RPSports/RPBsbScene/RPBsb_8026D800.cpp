@@ -1,8 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" s32* __nw__FUl(u32 size);
 extern "C" void fn_801BC2B8(void* pObj, void* pData);
 extern "C" void* fn_801C15D4(void* pResMgr, const char* pName, u32 archive);
 extern "C" void fn_801C48F4(void* pObj, void* pArg);
@@ -243,7 +241,7 @@ extern "C" void fn_8026EF30(Unk8026EF30* pObj) {
 extern "C" void* fn_8026DAD8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -260,7 +258,7 @@ extern "C" void* fn_8026DAD8(void* pObj, int freeFlag) {
 extern "C" void* fn_8026E080(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -277,7 +275,7 @@ extern "C" void* fn_8026E080(void* pObj, int freeFlag) {
 extern "C" void* fn_8026E544(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -294,7 +292,7 @@ extern "C" void* fn_8026E544(void* pObj, int freeFlag) {
 extern "C" void* fn_8026E87C(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -311,7 +309,7 @@ extern "C" void* fn_8026E87C(void* pObj, int freeFlag) {
 extern "C" void* fn_8026EC5C(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -334,7 +332,7 @@ extern "C" void fn_8026E7F8(Unk8026E8BC* pObj, const char* pName) {
  * @param pObj Object to update
  */
 extern "C" void fn_8026E838(Unk8026E8BC* pObj) {
-    s32* pNew = __nw__FUl(0x40);
+    s32* pNew = static_cast<s32*>(::operator new(0x40));
     if (pNew != NULL) {
         *pNew = 0;
     }

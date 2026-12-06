@@ -99,8 +99,6 @@ extern u32 lbl_804A4830[];
 extern Unk8027A510Iface* lbl_804BF818;
 
 // Declarations of functions defined in other units
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_801BFD20(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, u32 mask, int value);
 extern "C" void fn_801BFE0C(void* pObj, int freeFlag);
@@ -222,7 +220,7 @@ extern "C" void fn_8027A6D0(Unk8027A510Obj* pObj) {
  * @param pObj Object to set up
  */
 extern "C" void fn_8027A750(Unk8027A510Obj* pObj) {
-    void* pUnk18 = __nw__FUl(0x2C);
+    void* pUnk18 = ::operator new(0x2C);
 
     if (pUnk18 != NULL) {
         pUnk18 = fn_80273290(pUnk18);
@@ -233,7 +231,7 @@ extern "C" void fn_8027A750(Unk8027A510Obj* pObj) {
     fn_802731B4();
     fn_8027A3C4(pObj, pObj->mpUnk18);
 
-    Unk8027A510Icon* pIcon = (Unk8027A510Icon*)__nw__FUl(0x38);
+    Unk8027A510Icon* pIcon = (Unk8027A510Icon*)::operator new(0x38);
 
     if (pIcon != NULL) {
         pIcon = (Unk8027A510Icon*)fn_8026E5E0(pIcon);
@@ -242,7 +240,7 @@ extern "C" void fn_8027A750(Unk8027A510Obj* pObj) {
     pObj->mp20 = pIcon;
     ((Unk8027A510List*)pObj->mpUnk18)->mpUnk8 = pIcon;
 
-    pIcon = (Unk8027A510Icon*)__nw__FUl(0x38);
+    pIcon = (Unk8027A510Icon*)::operator new(0x38);
 
     if (pIcon != NULL) {
         pIcon = (Unk8027A510Icon*)fn_8026E5E0(pIcon);
@@ -256,7 +254,7 @@ extern "C" void fn_8027A750(Unk8027A510Obj* pObj) {
     pObj->mp28 = lbl_804BF818;
     pObj->mp28->mUnk0C();
 
-    Unk8027A510Obj2C* pObj2C = (Unk8027A510Obj2C*)__nw__FUl(0x94);
+    Unk8027A510Obj2C* pObj2C = (Unk8027A510Obj2C*)::operator new(0x94);
 
     if (pObj2C != NULL) {
         pObj2C = (Unk8027A510Obj2C*)fn_8027B020(pObj2C);
@@ -279,7 +277,7 @@ extern "C" void* fn_8027A824(void* pObj, int freeFlag) {
         fn_801BFE0C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

@@ -6,15 +6,12 @@
 // Extern Functions
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
-extern "C" void __dl__FPv(void* pObj);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void fn_80228540(void* pObj);
 extern "C" void fn_80218F34(void* pObj);
 extern "C" void fn_8021BE50(void* pObj, s32 arg, s32 flag);
 extern "C" void fn_8022B7D4(void* pObj);
 extern "C" void fn_801BE348(void* pObj);
 extern "C" void* fn_801BE444(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 
 // Extern Data
 extern "C" u32 lbl_803C4358[];
@@ -46,7 +43,7 @@ extern "C" void* fn_8022C004(u8* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -58,7 +55,7 @@ extern "C" void* fn_8022C05C(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -68,7 +65,7 @@ extern "C" void* fn_8022C0B8(u8* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -153,7 +150,7 @@ extern "C" void* fn_8022C284(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -203,7 +200,7 @@ extern "C" void fn_8022C384(u8* pObj) {
 extern "C" void* fn_8022C400(u8* pObj) {
     fn_80218F34(pObj);
     *(u32*)(pObj + 0x0) = (u32)lbl_803C4390;
-    *(u32*)(pObj + 0x4C) = (u32)__nwa__FUl(0x140);
+    *(u32*)(pObj + 0x4C) = (u32)::operator new[](0x140);
     return pObj;
 }
 
@@ -213,7 +210,7 @@ extern "C" void* fn_8022C448(u8* pObj, s32 flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -272,13 +269,13 @@ extern "C" void fn_8022BED4(u8* pObj) {
 
     *(RPSysKokeshi**)(pObj + 4) = new RPSysKokeshi(&genInfo);
 
-    void* p1 = __nw__FUl(0x44);
+    void* p1 = ::operator new(0x44);
     if (p1 != NULL) {
         p1 = fn_801BE444(p1);
     }
     *(void**)(pObj + 8) = p1;
 
-    void* p2 = __nw__FUl(0x44);
+    void* p2 = ::operator new(0x44);
     if (p2 != NULL) {
         p2 = fn_801BE444(p2);
     }

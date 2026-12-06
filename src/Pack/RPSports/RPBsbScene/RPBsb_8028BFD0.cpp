@@ -59,7 +59,6 @@ extern const f32 lbl_804C3E30;
 extern const f32 lbl_804C3E34;
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" int fn_801BFD0C(Unk8028BFD0Scene* pObj);
 extern "C" void fn_801BFD20(Unk8028BFD0Scene* pObj);
 extern "C" void fn_801BFD48(Unk8028BFD0Scene* pObj, u32 mask, int value);
@@ -221,7 +220,7 @@ extern "C" void* fn_8028C39C(Unk8028BFD0Scene* pObj, int freeFlag) {
         fn_801C4654(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

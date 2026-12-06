@@ -13,7 +13,6 @@ extern "C" s32 lbl_804BDC0C;
 // Declarations of functions defined in other units
 extern "C" void fn_801CCA04(void* pObj);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pObj);
 
 /**
  * @brief Deleting destructor
@@ -30,7 +29,7 @@ extern "C" void* fn_801EBFC4(void* pObj, int freeFlag) {
             }
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -200,7 +199,6 @@ extern "C" void fn_801EBA74(u8* pObj) {
  * @param pObj Scene
  */
 extern "C" u32 lbl_804BF718;
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_8020A2F8(void* pObj);
 extern "C" void* fn_8020A110(void* pObj);
 extern "C" void* fn_8020B294(void* pObj);
@@ -220,7 +218,7 @@ extern "C" void fn_801EBEBC(Unk801EBEBC* pObj) {
     fn_801CCB4C(pObj);
     lbl_804BF718 = (u32)pObj;
 
-    void* p = __nw__FUl(0xC);
+    void* p = ::operator new(0xC);
     if (p != NULL) {
         p = fn_8020A2F8(p);
     }
@@ -228,19 +226,19 @@ extern "C" void fn_801EBEBC(Unk801EBEBC* pObj) {
 
     create__20RPUtlGameResourceMgrFv();
 
-    p = __nw__FUl(0x48);
+    p = ::operator new(0x48);
     if (p != NULL) {
         p = fn_8020A110(p);
     }
     *(void**)((u8*)pObj + 0x8C) = p;
 
-    p = __nw__FUl(0xC);
+    p = ::operator new(0xC);
     if (p != NULL) {
         p = fn_8020B294(p);
     }
     *(void**)((u8*)pObj + 0x94) = p;
 
-    p = __nw__FUl(0x8);
+    p = ::operator new(0x8);
     if (p != NULL) {
         p = fn_801D2684(p);
     }

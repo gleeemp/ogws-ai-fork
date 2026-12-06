@@ -10,7 +10,6 @@
 // they belong to are reconstructed.
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __destroy_arr(void* pArray, void* pFunc, u32 size, u32 count);
 extern "C" void* __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
 extern "C" void* __dt__Q23EGG5SceneFv(void* pScene, int freeFlag);
@@ -20,7 +19,7 @@ extern "C" void* __dt__Q23EGG8DisposerFv(void* pDisposer, int freeFlag);
 extern "C" void* fn_803154C4(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -30,7 +29,7 @@ extern "C" void* fn_803154C4(void* pObj, int freeFlag) {
 extern "C" void* fn_80315520(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -43,7 +42,7 @@ extern "C" void* fn_803152F4(void* pObj, int freeFlag) {
         __destroy_arr((u8*)pObj + 0x20, (void*)fn_80315520, 0xE8, 0xF);
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -53,7 +52,7 @@ extern "C" void* fn_803152F4(void* pObj, int freeFlag) {
 extern "C" void* fn_80315380(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -64,7 +63,7 @@ extern "C" void* fn_8031557C(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -75,7 +74,7 @@ extern "C" void* fn_803155D4(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -86,7 +85,7 @@ extern "C" void* fn_8031562C(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -97,7 +96,7 @@ extern "C" void* fn_80315684(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -109,7 +108,7 @@ extern "C" void* fn_803156DC(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv((u8*)pObj + 4, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -120,7 +119,7 @@ extern "C" void* fn_80315738(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -130,7 +129,7 @@ extern "C" void* fn_80315738(void* pObj, int freeFlag) {
 extern "C" void* fn_80315790(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -141,7 +140,7 @@ extern "C" void* fn_803157D0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -158,7 +157,7 @@ extern "C" void* fn_80315828(void* pObj, int freeFlag) {
             }
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -171,7 +170,7 @@ extern "C" void* fn_8031591C(void* pObj, int freeFlag) {
             __dt__Q23EGG8DisposerFv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -810,7 +809,6 @@ extern "C" void* lbl_804BF9A8;
 extern "C" void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 value);
 extern "C" void fn_801DAABC(void* pObj, void* pArg);
 extern "C" void fn_80341390(void* pMgr, void* pRes);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801C4790(void* pObj, int a, int b, int c);
 extern "C" void fn_801C478C(void* pObj, int a, const char* pName, void* pArg, int b);
 extern "C" u32 fn_80340C34(void* pLane);
@@ -843,7 +841,7 @@ extern "C" void fn_80314104(RPBowScene* pScene) {
     fn_80341390(pScene->unkPtr_0xC8, fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x1C9));
     fn_80341390(pScene->unkPtr_0xCC, fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x1DF));
 
-    void* pNew = __nw__FUl(4);
+    void* pNew = ::operator new(4);
     if (pNew != NULL) {
         fn_801C4790(pNew, 3, 0x1090, 0x4000);
     }
@@ -902,7 +900,7 @@ extern "C" void fn_80314104(RPBowScene* pScene) {
     fn_8034D094();
 
     void* pMsgRes = RPSysResourceManager::GetMessageResource(lbl_803921D4 + 0x291);
-    void* pMsg = __nw__FUl(0x20);
+    void* pMsg = ::operator new(0x20);
     if (pMsg != NULL) {
         __ct__12RPSysMessageFPCvPQ23EGG4Heap(pMsg, pMsgRes, NULL);
     }

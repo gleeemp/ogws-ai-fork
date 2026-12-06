@@ -128,6 +128,100 @@ extern "C" int fn_80270F40(void*, void* pValue) {
     return *(f32*)((u8*)pValue + 0x4) < lbl_804BE354;
 }
 
+//! Audio manager overlay with the virtual of fn_80270F58/fn_80271010
+class UnkAudioMgrBsb {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual void v39();
+    virtual void v40();
+    virtual void v41();
+    virtual void v42();
+    virtual void v43(void* pHandle, u32 id);
+
+    u8 pad_004[0x100 - 0x4];   // at 0x4
+    void* mpArchive;          // at 0x100
+    u8 pad_104[0x924 - 0x104]; // at 0x104
+    void* mpStream;           // at 0x924
+    u8 pad_928[0x940 - 0x928]; // at 0x928
+    u32 unk940;               // at 0x940
+    u32 mStreamPlayTick;      // at 0x944
+    u8 pad_948[0x970 - 0x948]; // at 0x948
+    bool mIsDisableFanfare;    // at 0x970
+};
+
+extern "C" const char* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+    void* pArchive, u32 label);
+
+/**
+ * @brief Starts a system sound effect, skipping BGM while fanfares are disabled
+ */
+extern "C" void fn_80270F58(void*, u32 id) {
+    UnkAudioMgrBsb* pMgr = (UnkAudioMgrBsb*)RPSndAudioMgr::instance();
+
+    if (pMgr->mIsDisableFanfare) {
+        const char* pName = GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+            pMgr->mpArchive, id);
+        if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+            return;
+        }
+    }
+
+    pMgr->v43((u8*)pMgr + 0x928, id);
+}
+
+/**
+ * @brief Starts the stream sound of the specified mode
+ *
+ * @param arg Mode
+ */
+extern "C" void fn_80271010(void*, int arg) {
+    switch (arg) {
+    case 0:
+        RPSndAudioMgr::instance()->startStream(0x42);
+        break;
+    case 1:
+        break;
+    }
+}
+
 /**
  * @brief Stops the current stream sound
  */

@@ -8,7 +8,6 @@ extern "C" void
 __ct__12RPSysKokeshiFPC19RPSysKokeshiGenInfo(RPSysKokeshi* pKokeshi,
                                              const RPSysKokeshiGenInfo* pGenInfo);
 extern "C" void __dt__12RPSysKokeshiFv(RPSysKokeshi* pKokeshi, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void LoadResource__12RPSysKokeshiFPC24RPSysKokeshiOverloadInfo(
     RPSysKokeshi* pKokeshi, const RPSysKokeshiOverloadInfo* pOverloadInfo);
 
@@ -123,7 +122,7 @@ extern "C" RPSysKokeshi* fn_801C1530(RPSysKokeshi* pObj, int freeFlag) {
         __dt__12RPSysKokeshiFv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

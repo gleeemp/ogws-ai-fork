@@ -42,8 +42,6 @@ extern RPUtlObjectData* lbl_804BF694;
 extern RPUtlObjectDefault lbl_804A4830;
 extern void* lbl_803C17F8[];
 
-extern "C" void __dl__FPv(void* pMem);
-
 extern "C" void fn_801BFAE4() {
     lbl_804BF690 = NULL;
 }
@@ -240,7 +238,7 @@ extern "C" void fn_801BFE08() {}
 
 extern "C" void* fn_801BFE0C(void* pMem, int flags) {
     if (pMem != NULL && flags > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
 
     return pMem;

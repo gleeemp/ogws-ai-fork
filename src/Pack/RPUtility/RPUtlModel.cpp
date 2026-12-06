@@ -12,7 +12,6 @@ extern "C" void fn_801BE098(nw4r::math::MTX34* pMtx,
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub,
                                            int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Vtable of the class implemented by this unit
 extern void* lbl_803C17E8[];
@@ -135,7 +134,7 @@ extern "C" Unk801BE340* fn_801BE51C(Unk801BE340* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

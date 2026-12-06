@@ -9,12 +9,11 @@ extern "C" void fn_801C43E4(void* pObj, s32 idx, void* p3, s32 arg3);
 extern "C" void fn_801C43D0(void* pObj, s32 idx, void* pPane);
 extern "C" void fn_801C46AC(void* pObj);
 extern "C" void fn_801C4654(void* pObj, s32 flag);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Declarations of data defined in other units
 extern "C" void* lbl_803C75F8[];
 extern "C" void* lbl_8038DE10[];
-extern "C" f32 lbl_804C3E24;
+extern "C" const f32 lbl_804C3E24;
 extern "C" void* lbl_804BE7C0;
 extern "C" void* lbl_804BE7C4;
 extern "C" void* lbl_804BE7C8;
@@ -202,7 +201,7 @@ extern "C" Unk8028BA04* fn_8028BA80(Unk8028BA04* pObj, s32 flag) {
     if (pObj != NULL) {
         fn_801C4654(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

@@ -7,7 +7,6 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801C1314(void* pObj, s32 arg);
 extern "C" void fn_802FD228(void* pA, void* pB);
 struct Unk802F8D5C;
@@ -64,21 +63,21 @@ extern "C" void fn_802F8B78(Unk802F8B78* pObj, void* pArg, u8 arg2) {
     pObj->unk3C = lbl_804C5400;
     pObj->unk44 = 0;
 
-    void* p = __nw__FUl(0x10C);
+    void* p = ::operator new(0x10C);
     if (p != NULL) {
         p = fn_801C1314(p, 4);
     }
     pObj->unk88 = p;
     fn_802F8D5C((Unk802F8D5C*)pObj->unk88, pObj);
 
-    void* q = __nw__FUl(0xE8);
+    void* q = ::operator new(0xE8);
     if (q != NULL) {
         *(void**)((u8*)q + 0xE4) = lbl_803C1720;
     }
     pObj->unk54 = q;
 
     for (s32 i = 0; i < 2; i++) {
-        void* r = __nw__FUl(0x64);
+        void* r = ::operator new(0x64);
         if (r != NULL) {
             fn_802FD228(pObj->unk88, pObj->unk54);
         }
@@ -112,7 +111,6 @@ extern "C" void fn_802F8B78(Unk802F8B78* pObj, void* pArg, u8 arg2) {
 }
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_802F7C84(void* pObj);
 extern "C" void fn_802F85E8(void* pObj);
@@ -193,7 +191,6 @@ extern "C" s32 fn_802F8EC0(Unk802F8EC0* pObj) {
     return pObj->unk38 == 2;
 }
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801C1220(void* pObj, u8 index, f32* pVec, f32 a);
 extern "C" f32 lbl_804C5400;
 extern u8 lbl_803C9958[];
@@ -257,7 +254,7 @@ struct Unk802F8D5C {
 extern "C" void fn_802F8D5C(Unk802F8D5C* pObj, void* pArg) {
     f32 value = lbl_804C5400;
     for (s32 i = 0; i < pObj->unkE8; i++) {
-        Unk802F8D5CSub* pSub = (Unk802F8D5CSub*)__nw__FUl(0x6C);
+        Unk802F8D5CSub* pSub = (Unk802F8D5CSub*)::operator new(0x6C);
         if (pSub != NULL) {
             pSub->unk0 = 0;
             pSub->unk1 = 1;
@@ -297,7 +294,7 @@ extern "C" void fn_802F8D5C(Unk802F8D5C* pObj, void* pArg) {
  */
 extern "C" void* fn_802F8E80(void* pObj, s32 size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -554,13 +551,12 @@ extern "C" void* fn_802F9C98(void* pObj, int size) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
 }
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __ct__18IRPSysHostIOSocketFv(void* pObj);
 extern "C" u8 lbl_803CA180[];
@@ -594,7 +590,7 @@ extern "C" void fn_802F9BE8(Unk802F9BE8Owner* pObj) {
         fn_802F8A30(((Unk802F9BE8Owner*)p)->unk20[0]);
         p = (Unk802F9BE8*)((u8*)p + 4);
     }
-    p = (Unk802F9BE8*)__nw__FUl(0x98);
+    p = (Unk802F9BE8*)::operator new(0x98);
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
         __ct__18IRPSysHostIOSocketFv((u8*)p + 4);

@@ -65,8 +65,6 @@ void fn_801E7498(void* pSys, s32 value, s32 i, s32 j);
 void fn_8029CF24(RPGolConfig* pObj);
 void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-void* __nw__FUl(u32 size);
-void __dl__FPv(void* pMem);
 
 // Extern Data
 RPGolConfig* lbl_804BF8C4;
@@ -262,7 +260,7 @@ extern "C" void fn_8029DC7C(void) {
 }
 
 extern "C" void fn_8029DCC0(void) {
-    RPGolConfig* pObj = (RPGolConfig*)__nw__FUl(0x1C74);
+    RPGolConfig* pObj = (RPGolConfig*)::operator new(0x1C74);
     if (pObj != NULL) {
         pObj = fn_8029D9FC(pObj);
     }
@@ -275,7 +273,7 @@ extern "C" RPGolConfig* fn_8029D9A0(RPGolConfig* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -454,7 +452,7 @@ extern "C" void fn_8029E5D0(void) {
 extern "C" void* fn_8029E5EC(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

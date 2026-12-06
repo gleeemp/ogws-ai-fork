@@ -141,7 +141,6 @@ extern const f32 lbl_804C25A0;
 
 // Extern Functions
 extern "C" void fn_80249740(void* p);
-extern "C" void __dl__FPv(void* p);
 extern "C" void fn_8021E6C0(u8* p, f32 value, u32 frames);
 extern "C" f32 fn_8021E6B8(u8* p);
 extern "C" void* spSoundArchivePlayer__12RPSndUtility;
@@ -363,7 +362,7 @@ extern "C" u32 fn_8021CB1C(u8* p) {
  */
 extern "C" void* fn_802207B0(void* p, int flag) {
     if (p != NULL && flag > 0) {
-        __dl__FPv(p);
+        ::operator delete(p);
     }
     return p;
 }
@@ -457,7 +456,7 @@ extern "C" void* fn_8021E24C(void* p, int flag) {
     if (p != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(p, 0);
         if (flag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -2269,7 +2268,7 @@ extern "C" void* fn_8021DFE4(void* p, int flag) {
             }
         }
         if (flag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -2307,7 +2306,7 @@ extern "C" void* fn_802207F0(void* p, int flag) {
             }
         }
         if (flag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
         }
     }

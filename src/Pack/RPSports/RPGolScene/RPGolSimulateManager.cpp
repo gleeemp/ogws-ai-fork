@@ -17,15 +17,12 @@ extern "C" RPGolSimulateManagerItem* fn_8029BA88(
     RPGolSimulateManagerItem* pThis);
 extern "C" void fn_8029ADBC();
 extern "C" void fn_8029B050(RPGolSimulateManager* pObj);
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 size, u32 count);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 size, u32 count);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_80296FD8(RPGolSimulateManagerObj* pObj);
 extern "C" void fn_8029A724(RPGolSimulateManagerObj* pObj);
@@ -94,7 +91,7 @@ extern "C" u8 lbl_803C7A50[];
  */
 extern "C" void fn_8029BB18() {
     RPGolSimulateManager* pThis =
-        static_cast<RPGolSimulateManager*>(__nw__FUl(0x6BC));
+        static_cast<RPGolSimulateManager*>(::operator new(0x6BC));
 
     if (pThis != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pThis);
@@ -105,7 +102,7 @@ extern "C" void fn_8029BB18() {
         fn_8029ADBC();
         fn_8029A038();
         pThis->pItems = static_cast<RPGolSimulateManagerItem*>(
-            __construct_new_array(__nwa__FUl(0x190),
+            __construct_new_array(::operator new[](0x190),
                                   reinterpret_cast<void*>(fn_8029BA88),
                                   reinterpret_cast<void*>(fn_8029BA28),
                                   sizeof(RPGolSimulateManagerItem), 4));
@@ -131,7 +128,7 @@ extern "C" void* fn_8029B9AC(RPGolSimulateManager* pThis, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
 
@@ -155,7 +152,7 @@ extern "C" RPGolSimulateManagerItem* fn_8029BA28(
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
 

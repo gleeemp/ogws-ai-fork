@@ -28,7 +28,6 @@ extern "C" void* findTextBox__11RPSysLayoutFPCc(void* pObj, const char* pName);
 extern "C" void fn_802400A4(void* pObj);
 extern "C" void fn_80240008(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" u8* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(void* pArchive, u32 id);
 
 // Extern Data
@@ -376,7 +375,7 @@ extern "C" u8* fn_8024413C(u8* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

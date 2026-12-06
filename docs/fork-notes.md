@@ -13,9 +13,9 @@ Snapshot: **2026-12-06**. Numbers will be updated as the work continues.
 
 | | Matched | Linked (complete) |
 | --- | --- | --- |
-| Code | 53.78% (1,867,784 bytes) | 30.55% |
+| Code | 55.36% (1,922,496 bytes) | 30.55% |
 | Data | 37.94% | 54.73% |
-| Functions | 11,598 / 14,122 (82.13%) | |
+| Functions | 11,735 / 14,122 (83.10%) | |
 | Units | | 578 / 1,150 |
 
 "Matched" is objdiff's 100% per function. "Linked" means the unit is built as `Matching` in `configure.py` and the
@@ -26,22 +26,22 @@ By category (matched code / linked code / functions matched):
 
 | Category | Matched code | Linked code | Functions |
 | --- | --- | --- | --- |
-| NW4R | 89.43% | 82.08% | 2,210 / 2,250 |
-| EGG | 70.40% | 52.76% | 770 / 851 |
-| RVL SDK | 81.35% | 45.77% | 2,650 / 2,870 |
+| NW4R | 89.43% | 82.08% | 2,211 / 2,250 |
+| EGG | 72.14% | 52.76% | 774 / 851 |
+| RVL SDK | 83.04% | 45.77% | 2,674 / 2,870 |
 | RVLFaceLib | 100% | 100% | 204 / 204 |
 | homeButtonMiniLib | 100% | 100% | 132 / 132 |
-| RPKernel | 64.07% | 40.17% | 485 / 545 |
+| RPKernel | 64.74% | 40.17% | 488 / 545 |
 | RPSystem | 91.62% | 48.29% | 342 / 353 |
-| RPGraphics | 66.20% | 17.82% | 337 / 369 |
+| RPGraphics | 70.77% | 17.82% | 344 / 369 |
 | RPAudio | 88.05% | 39.62% | 82 / 83 |
-| RPUtility | 31.17% | 2.50% | 327 / 446 |
-| RPSportsCommon | 28.25% | 0% | 846 / 1,197 |
+| RPUtility | 32.99% | 2.50% | 330 / 446 |
+| RPSportsCommon | 28.27% | 0% | 847 / 1,197 |
 | Tennis | 24.62% | 0.23% | 705 / 1,045 |
-| Baseball | 28.87% | 0.43% | 900 / 1,270 |
-| Golf | 26.16% | 0.55% | 654 / 994 |
-| Boxing | 16.26% | 0% | 523 / 884 |
-| Bowling | 14.37% | 0% | 431 / 629 |
+| Baseball | 37.91% | 0.43% | 967 / 1,270 |
+| Golf | 27.97% | 0.55% | 662 / 994 |
+| Boxing | 17.87% | 0% | 536 / 884 |
+| Bowling | 14.78% | 0% | 437 / 629 |
 
 What is left is mostly large functions: of the open functions, 412 are under 40 instructions, 1,437 are 40-150,
 738 are 150-500 and 111 are larger. Small functions are 95% matched; functions over 150 instructions about a third.
@@ -147,3 +147,12 @@ adaptation (names, headers and helpers changed to fit this tree). Nothing here i
 - **Texline666**, `Tanline666/ogws` branch `sports-common-misc` (`2359475c`): `RPGrpRenderer::StartDebugDraw`.
 - **GibHaltmannKill**, `Tokaroy/ogws` branch `rp-snd` (`0a8550ae`, the same commit as `Luminyx1/ogws` `rp-snd`):
   `RPSndAudioMgr::openArchiveRP` (the archive is set up from the read buffer, not from the path).
+
+## Credits: work taken from other projects
+
+- doldecomp/forecast, commit `92a5782`: 5 functions (`btm_initiate_rem_name`, `btm_process_remote_name` in
+  `BTE/btm_inq`; `GXSetTevColor`, `GXSetTevColorS10`, `GXSetTevKColor` in `GX/GXTev`; `__GXSetTmemConfig` in
+  `GX/GXTexture`).
+- ACreTeam/cf-decomp, commit `ecef279`: 8 functions (`gap_config_cfm` in `BTE/gap`; `btm_pm_proc_mode_change` in
+  `BTE/btm_pm`; `hidh_l2cif_data_ind`, `hidh_conn_initiate` in `BTE/hidh_conn`; `PORT_DataInd`, `PORT_PortNegInd` in
+  `BTE/port`; `WPADiRetrieveChannel` in `WPAD`).

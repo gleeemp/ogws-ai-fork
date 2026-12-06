@@ -68,7 +68,6 @@ struct Unk80312BA8 {
 };
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pStub, int freeFlag);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
 
@@ -84,8 +83,6 @@ extern const char* lbl_804C5A40;
 extern const char* lbl_804C5A44;
 extern const char* lbl_804C5A48;
 extern const char* lbl_804C5A4C;
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 
 /**
  * @brief Destroys and optionally frees the specified object
@@ -99,7 +96,7 @@ extern "C" void* fn_80312F60(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -121,7 +118,7 @@ extern "C" void* fn_80312FB8(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -217,8 +214,8 @@ extern "C" void fn_80312D0C(Unk80312BA8* pObj) {
  * @param kind Which set of effects to create
  */
 extern "C" void fn_80312DAC(Unk80312BA8* pObj, u32 drawGroup, int kind) {
-    pObj->mppObjs = (Unk80312BA8Obj**)__nwa__FUl(0x8);
-    pObj->mppObjs2 = (Unk80312BA8Obj**)__nwa__FUl(0x8);
+    pObj->mppObjs = (Unk80312BA8Obj**)::operator new[](0x8);
+    pObj->mppObjs2 = (Unk80312BA8Obj**)::operator new[](0x8);
 
     if (kind == 1) {
         const char* names0[2] = {lbl_804C5A30, lbl_804C5A34};

@@ -2,8 +2,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* p);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize, u32 count);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 extern "C" void fn_802D907C(void* p);
@@ -15,7 +13,7 @@ extern "C" void fn_801C2A20(void* p);
 
 // Extern Data
 extern f32 lbl_804C4F20;
-extern f32 lbl_804C4F34;
+extern const f32 lbl_804C4F34;
 extern u8 lbl_803C9100[];
 extern u8 lbl_803C9168[];
 
@@ -131,7 +129,7 @@ struct Unk802DF11C_Entry {
  */
 extern "C" void* fn_802DE044(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -141,7 +139,7 @@ extern "C" void* fn_802DE044(void* pObj, int flag) {
  */
 extern "C" void* fn_802DE084(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -151,7 +149,7 @@ extern "C" void* fn_802DE084(void* pObj, int flag) {
  */
 extern "C" void* fn_802DE0C4(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -176,7 +174,7 @@ extern "C" void fn_802DE10C() {}
  */
 extern "C" void* fn_802DE110(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -186,7 +184,7 @@ extern "C" void* fn_802DE110(void* pObj, int flag) {
  */
 extern "C" void* fn_802DE150(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -203,7 +201,7 @@ extern "C" void* fn_802DE190() {
  */
 extern "C" void* fn_802DE198(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -225,7 +223,7 @@ extern "C" void* fn_802DE1DC() {
  */
 extern "C" void* fn_802DE1E4(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -235,7 +233,7 @@ extern "C" void* fn_802DE1E4(void* pObj, int flag) {
  */
 extern "C" void* fn_802DE224(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -259,7 +257,7 @@ extern "C" int fn_802DE26C() {
  */
 extern "C" void* fn_802DE274(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -269,7 +267,7 @@ extern "C" void* fn_802DE274(void* pObj, int flag) {
  */
 extern "C" void* fn_802DE2B4(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -286,7 +284,7 @@ extern "C" int fn_802DE2F4() {
  */
 extern "C" void* fn_802DE2FC(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -296,7 +294,7 @@ extern "C" void* fn_802DE2FC(void* pObj, int flag) {
  */
 extern "C" void* fn_802DE5E4(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -352,7 +350,7 @@ extern "C" void* fn_802DDED0(void* pObj, int freeFlag) {
  */
 extern "C" void* fn_802DF090(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -395,7 +393,7 @@ extern "C" void fn_802DF0F4(Unk802DD558* pObj) {
  * @brief Allocates and fills the entry held by the object
  */
 extern "C" void fn_802DF11C(Unk802DD558* pObj) {
-    Unk802DF11C_Entry* pEntry = (Unk802DF11C_Entry*)__nw__FUl(0x10);
+    Unk802DF11C_Entry* pEntry = (Unk802DF11C_Entry*)::operator new(0x10);
 
     pEntry->unk0 = 1;
     pEntry->unk4 = 0;
@@ -638,15 +636,61 @@ extern "C" Unk802DFB30* fn_802DFB30(Unk802DFB30* pObj, u16 id) {
 }
 
 /**
+ * @brief Sets the value of the object's ground and of its five entries
+ */
+extern "C" void fn_802DFF60(Unk802DD558* pObj, void* pArg) {
+    fn_801C01C8(pArg, pObj->unk8C, lbl_804C4F34);
+
+    switch (pObj->unk88) {
+    case 0:
+        break;
+    case 1:
+        for (int i = 0; i < 5; i++) {
+            fn_801C01C8(pArg, pObj->arr90[i], lbl_804C4F34);
+        }
+        break;
+    }
+}
+
+/**
+ * @brief Resets the entries and notifies the manager
+ */
+struct Unk802E02E8_Mgr {
+    u8 pad00[0x5C]; // at 0x00
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+};
+
+struct Unk802E02E8 {
+    u8 pad00[0x38];         // at 0x00
+    void* arr38[4];         // at 0x38
+    u8 pad48[0x40];         // at 0x48
+    u32 unk88;              // at 0x88
+    Unk802E02E8_Mgr* unk8C;  // at 0x8C
+};
+
+extern "C" void fn_802DEB34(void* p);
+
+extern "C" void fn_802E02E8(Unk802E02E8* pObj) {
+    switch (pObj->unk88) {
+    case 0:
+        for (int i = 0; i < 4; i++) {
+            fn_802DEB34(pObj->arr38[i]);
+        }
+        break;
+    }
+
+    Unk802E02E8_Mgr* pMgr = (Unk802E02E8_Mgr*)pObj->unk8C;
+    pMgr->v2();
+}
+
+/**
  * @brief Refreshes the object's models and appends them to the global list
  */
 
 /**
  * @brief Applies the cross product and magnitude of the entries' vectors
- */
-
-/**
- * @brief Sets the value of the object's ground and of its five entries
  */
 
 /**
@@ -711,7 +755,7 @@ extern "C" void fn_802E03A0(Unk802DD558* pObj) {
  */
 extern "C" void* fn_802E0CEC(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -721,7 +765,7 @@ extern "C" void* fn_802E0CEC(void* pObj, int flag) {
  */
 extern "C" void* fn_802E0D2C(void* pObj, int flag) {
     if (pObj != NULL && flag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

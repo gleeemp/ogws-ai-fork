@@ -6,7 +6,6 @@
 // Extern Functions
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                               u32 count);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__Q23EGG8DisposerFv(EGG::Disposer* pObj, s32 freeFlag);
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle);
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
@@ -72,7 +71,7 @@ extern "C" u8* fn_802F1A74(u8* pObj, s32 deleteFlag) {
         }
 
         if (deleteFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -107,7 +106,7 @@ extern "C" u8* fn_802F1B84(u8* pObj, s32 deleteFlag) {
         }
 
         if (deleteFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -128,7 +127,7 @@ extern "C" EGG::Disposer* fn_802F1C38(EGG::Disposer* pObj, s32 deleteFlag) {
         }
 
         if (deleteFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

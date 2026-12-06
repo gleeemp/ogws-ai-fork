@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_802AC42C(void* pObj);
 
 /// Debug stub with a virtual destructor
@@ -16,7 +15,6 @@ extern "C" RPDebugStub* lbl_804BF920;
 
 extern "C" void fn_802AB32C(void* pObj, int arg);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 
 extern "C" void* fn_802ADAC8(u8* p, int freeFlag) {
@@ -40,7 +38,7 @@ extern "C" void* fn_802ADAC8(u8* p, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(p, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -86,7 +84,7 @@ extern "C" void* fn_802AD9B4(u8* p, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(p, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -132,7 +130,7 @@ extern "C" void* fn_802AD8A0(u8* p, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(p, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -169,7 +167,7 @@ extern "C" void* fn_802AD7BC(u8* p, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(p, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -208,7 +206,7 @@ extern "C" void* fn_802AD6D8(u8* p, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(p, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -218,7 +216,7 @@ extern "C" void* fn_802AD6D8(u8* p, int freeFlag) {
  * @brief Creates the global debug stub
  */
 extern "C" void fn_802AD6A4() {
-    u8* pObj = (u8*)__nw__FUl(0x30);
+    u8* pObj = (u8*)::operator new(0x30);
     if (pObj != NULL) {
         pObj = (u8*)fn_802AC42C(pObj);
     }

@@ -6,7 +6,6 @@
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 
 /** @todo Unknown class constructed at fn_8020B900 */
 extern "C" void* fn_8020B900(void* pMem);
@@ -87,25 +86,25 @@ extern "C" void fn_80205C74(Unk802059D4* pObj) {
 extern "C" void fn_80205B84(Unk802059D4* pObj) {
     pObj->pAcc = RPSysLytResAccessor::create();
 
-    void* pMem = __nw__FUl(0x98);
+    void* pMem = ::operator new(0x98);
     if (pMem != NULL) {
         pMem = fn_8020B900(pMem);
     }
     pObj->pUnk314 = pMem;
 
-    pMem = __nw__FUl(0x19F8);
+    pMem = ::operator new(0x19F8);
     if (pMem != NULL) {
         pMem = fn_8020F530(pMem, 0);
     }
     pObj->pUnk318 = pMem;
 
-    pMem = __nw__FUl(0x30);
+    pMem = ::operator new(0x30);
     if (pMem != NULL) {
         pMem = fn_801D13BC(pMem, 1);
     }
     pObj->pUnk338 = pMem;
 
-    pMem = __nw__FUl(0x18);
+    pMem = ::operator new(0x18);
     if (pMem != NULL) {
         pMem = fn_801CE024(pMem);
     }
@@ -118,7 +117,7 @@ extern "C" void fn_80205B84(Unk802059D4* pObj) {
     info.SetIconWidth(0x60);
     info.SetIconHeight(0x60);
 
-    pMem = __nw__FUl(0xA8);
+    pMem = ::operator new(0xA8);
     if (pMem != NULL) {
         pMem = __ct__16RPSysKokeshiIconFPC19RPSysKokeshiGenInfo(pMem, &info);
     }

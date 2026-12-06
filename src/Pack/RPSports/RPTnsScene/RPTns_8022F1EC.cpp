@@ -8,8 +8,6 @@
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pStub, int flags);
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" const f32 lbl_804C2A10;
 extern "C" const f32 lbl_804C2A14;
 extern "C" const f32 lbl_804C2A24;
@@ -25,7 +23,6 @@ extern "C" const f32 lbl_804C2A84;
 extern "C" void* lbl_804BF768;
 extern s32 sTVMode__Q23EGG6Screen;
 extern "C" void fn_8022FAE8(void* pObj, int arg);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" const f32 lbl_804C2A18;
 extern "C" const f32 lbl_804C2A1C;
 extern "C" const f32 lbl_804C2A20;
@@ -194,7 +191,7 @@ extern "C" void* fn_80230850(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -212,7 +209,7 @@ extern "C" void* fn_802308A8(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -230,7 +227,7 @@ extern "C" void* fn_80230F18(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -248,7 +245,7 @@ extern "C" void* fn_80231848(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -304,7 +301,7 @@ extern "C" TListNodeList80230574* fn_80230574(TListNodeList80230574* pList, s32 
     pList->field_0x1C = 0;
 
     TListNode80230654* pNodeArray = (TListNode80230654*)__construct_new_array(
-        __nwa__FUl(numNodes * sizeof(TListNode80230654) + 0x10),
+        ::operator new[](numNodes * sizeof(TListNode80230654) + 0x10),
         (void*)fn_80230654, NULL, sizeof(TListNode80230654), numNodes);
 
     pList->mpNodeArray = pNodeArray;

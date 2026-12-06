@@ -1,7 +1,6 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
 // Declarations of functions defined in other units
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801F1CF0(void* pObj);
 extern "C" void fn_80206AE8(void* pObj);
 extern "C" void* __ct__11RPSysEffectFPCcUlUl(void* pMem, const char* pName,
@@ -48,14 +47,14 @@ extern "C" Unk80201194* fn_80201194(Unk80201194* pObj) {
 
     for (s32 i = 3; i >= 0; i--) {
         Unk80201194Effect* pEffect =
-            static_cast<Unk80201194Effect*>(__nw__FUl(0x264));
+            static_cast<Unk80201194Effect*>(::operator new(0x264));
 
         if (pEffect != NULL) {
             fn_80206AE8(reinterpret_cast<u8*>(pEffect) + 0x40);
             pEffect->pOwner = pObj;
             pEffect->index = i;
 
-            void* pRPSysEffect = __nw__FUl(0x80);
+            void* pRPSysEffect = ::operator new(0x80);
             if (pRPSysEffect != NULL) {
                 pRPSysEffect = __ct__11RPSysEffectFPCcUlUl(
                     pRPSysEffect, &lbl_8038969C[0x27D], 0, 0);

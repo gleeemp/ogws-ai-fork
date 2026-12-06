@@ -307,10 +307,9 @@ extern "C" void fn_802D87F4(Unk802D87F4* pObj, s32 id, s32 force, f32 value) {
 /**
  * @brief Frees the given object when a positive free flag is set
  */
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void* fn_802D72AC(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -531,10 +530,9 @@ struct Unk802D7520 {
     u32 unk60;      // at 0x60
     void* unk64;    // at 0x64
 };
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_802D7520(Unk802D7520* pObj) {
     pObj->unk60 = 0;
-    Unk802D7520New* pNew = (Unk802D7520New*)__nw__FUl(0x10);
+    Unk802D7520New* pNew = (Unk802D7520New*)::operator new(0x10);
     pNew->unk00 = 0;
     pNew->unk04 = *(u8*)(*(u32*)pObj->unk64 + 0x18);
     pNew->unk06 = 2;
@@ -1187,12 +1185,11 @@ struct Unk802D7184 {
 };
 
 extern u8 lbl_803C8F50[];
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801C1220(void* pObj, u8 idx, nw4r::math::VEC3* pVec, f32 value);
 extern "C" void fn_802D7184(Unk802D7184* pObj, void* pArg) {
     f32 value = lbl_804C4E10;
     for (s32 i = 0; i < pObj->unkE8; i++) {
-        Unk802D7184Elem* pElem = (Unk802D7184Elem*)__nw__FUl(0x6C);
+        Unk802D7184Elem* pElem = (Unk802D7184Elem*)::operator new(0x6C);
         if (pElem != NULL) {
             pElem->unk00 = 0;
             pElem->unk01 = 1;

@@ -1,6 +1,95 @@
 #include <egg/gfxe.h>
+#include <egg/gfxe/eggPostEffectBlur.h>
+#include <egg/gfxe/eggPostEffectBlurGather.h>
+#include <egg/gfxe/eggPostEffectBlurSimple.h>
+#include <egg/gfxe/eggPostEffectMask.h>
+#include <egg/gfxe/eggPostEffectSimple.h>
 
 namespace EGG {
+
+static const PostEffectBase::BlendMode sBlendModeTable[4] = {
+        PostEffectBase::cBlendMode_Add,      PostEffectBase::cBlendMode_4,
+        PostEffectBase::cBlendMode_AddAlpha, PostEffectBase::cBlendMode_Normal,
+};
+
+void DrawPathBloom::internalCalc() {
+    if (mFlags & 0x1) {
+        mpPostEffectMask->mIntensity = (219.0f * mData.threshold + 16.0f) / 255.0f;
+        mpPostEffectMask->mColor = mData.maskColor;
+
+        u8 colorScale = (u8)(255.0f * mData.unk10[1]);
+        mpPostEffectBlurSimple->unk28 = colorScale;
+        mpPostEffectBlurSimple->mBlurScale = mData.unk10[0];
+
+        mpPostEffectBlur0->mNumBlurData = 1;
+        mpPostEffectBlur0->mBlurData[0].BYTE_0x0 = 8;
+        mpPostEffectBlur0->mBlurData[0].mColor =
+                (GXColor){colorScale, colorScale, colorScale, colorScale};
+        mpPostEffectBlur0->mBlurData[0].mRadius = mData.unk10[0];
+
+        mData.unk50[1] = 0.5f * mData.unk30[1];
+        mData.unk50[0] = 2.0f * mData.unk30[0];
+        mpPostEffectBlur1->mNumBlurData = mData.numBlurData;
+
+        for (int i = 0; i < mData.numBlurData; i++) {
+            // The per-pass blur powers run across the 8-float blocks.
+            u8 blurScale = (u8)(255.0f * (&mData.unk30[1])[i * 8]);
+            mpPostEffectBlur1->getBlurData(i)->mColor =
+                    (GXColor){blurScale, blurScale, blurScale, blurScale};
+            mpPostEffectBlur1->getBlurData(i)->mRadius = mData.unk30[0];
+            mpPostEffectBlur1->getBlurData(i)->BYTE_0x0 = (i + 1) << 3;
+        }
+
+        mpPostEffectBlurGather->mBlurGatherData[0].mColorScale = mData.unk8C;
+        mpPostEffectBlurGather->mBlurGatherData[1].mColorScale = mData.unk90;
+
+        mpPostEffectSimple->mColor = mData.color;
+        mpPostEffectSimple->setBlendMode(
+                (PostEffectBase::BlendMode)sBlendModeTable[mData.unk70]);
+    }
+
+    mpPostEffectMask->unk20 = (mFlags >> 1) & 0x1;
+}
+
+DrawPathBloom::DrawPathBloom() {
+    mFlags = 7;
+    unk9C = 0;
+
+    mpPostEffectMask = new PostEffectMask();
+    mpPostEffectMask->configure();
+
+    mpPostEffectBlurSimple = new PostEffectBlurSimple();
+    mpPostEffectBlurSimple->configure();
+
+    mpPostEffectBlur0 = new PostEffectBlur();
+    mpPostEffectBlur0->configure();
+
+    mpPostEffectBlur1 = new PostEffectBlur();
+    mpPostEffectBlur1->configure();
+
+    mpPostEffectBlurGather = new PostEffectBlurGather();
+    mpPostEffectBlurGather->configure();
+    mpPostEffectBlurGather->setNumBlurGather(2);
+
+    mpPostEffectSimple = new PostEffectSimple();
+    mpPostEffectSimple->configure();
+    mpPostEffectSimple->mBlendMode = PostEffectSimple::cBlendMode_Opa;
+
+    mData.threshold = 0.5f;
+    mData.maskColor = DrawGX::WHITE;
+    mData.color = DrawGX::WHITE;
+    mData.unkC = 0xB;
+    mData.unk10[0] = 1.0f;
+    mData.unk10[1] = 0.3f;
+    mData.unk30[0] = 2.0f;
+    mData.unk30[1] = 0.08f;
+    mData.unk50[0] = 4.0f;
+    mData.unk50[1] = 0.04f;
+    mData.numBlurData = 2;
+    mData.unk70 = 1;
+    mData.unk90 = 0.0f;
+    mData.unk8C = 0.0f;
+}
 
 u16 DrawPathBloom::getNumStep() const {
     return cStep_Max;
@@ -36,6 +125,25 @@ static const struct {
 
 const char* DrawPathBloom::GetBinaryType() const {
     return sDrawPathBloomType.type;
+}
+
+void DrawPathBloom::SetBinaryInner(const Bin& rBinary) {
+    switch (rBinary.version) {
+    case 0:
+        mData = rBinary.data;
+        mData.unk90 = 0.0f;
+        mData.unk8C = 0.0f;
+        break;
+
+    case 1:
+        mData = rBinary.data;
+        break;
+    }
+}
+
+void DrawPathBloom::GetBinaryInner(Bin* pBin) const {
+    EGG_ASSERT(pBin);
+    pBin->data = mData;
 }
 
 } // namespace EGG

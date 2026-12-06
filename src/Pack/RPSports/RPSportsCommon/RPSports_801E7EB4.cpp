@@ -10,7 +10,6 @@ extern "C" s32 fn_801E95E8(void* p, s32 value);
 extern "C" s32 fn_801E961C(void* p, s32 value);
 
 // Declarations of functions in other units
-extern "C" void* __nw__FUl(u32 size);
 extern "C" s32 fn_801D1948(void* p);
 extern "C" void fn_801D19DC(void* p, s32 value);
 extern "C" void* fn_801EA1C4(void* p, void* r4);
@@ -21,7 +20,6 @@ extern "C" s32 fn_801D71E0(void* p);
 extern "C" void fn_801D7210(void* p, s32 value);
 extern "C" void fn_801C9778(void* p, s32 value);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* p, s32 flags);
-extern "C" void __dl__FPv(void* p);
 extern "C" void* spInstance__14RPSysPlayerMgr;
 extern "C" s32 getSpeakerFlag__14RPSysPlayerMgrCFl(void* self, s32 value);
 extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* p);
@@ -270,7 +268,7 @@ extern "C" void fn_801EA378() {
 
 // 0x801EA414
 extern "C" void fn_801EA414(void* p) {
-    void* pObj = __nw__FUl(0x78);
+    void* pObj = ::operator new(0x78);
     if (pObj != NULL) {
         pObj = fn_801EA1C4(pObj, p);
     }
@@ -358,7 +356,7 @@ extern "C" void* fn_801EA3BC(void* p, s32 flag) {
     if (p != NULL) {
         __dt__18IRPSysHostIOSocketFv(p, 0);
         if (flag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -908,7 +906,7 @@ extern "C" char lbl_80387420[];
 extern "C" void fn_801EA0D8(void* p) {
     void* pArchive = LoadGameLocalArchive__20RPSysResourceManagerFlPQ23EGG4Heap(-1, NULL);
     void* pMsgRes = GetMessageResource__20RPSysResourceManagerFPCc(lbl_80387420);
-    void* pMsg = __nw__FUl(0x20);
+    void* pMsg = ::operator new(0x20);
     if (pMsg != NULL) {
         __ct__12RPSysMessageFPCvPQ23EGG4Heap(pMsg, pMsgRes, NULL);
     }

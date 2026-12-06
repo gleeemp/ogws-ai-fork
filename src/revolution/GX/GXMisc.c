@@ -54,6 +54,71 @@ void GXResetWriteGatherPipe(void) {
     PPCMtwpar(0xC008000);
 }
 
+extern volatile void* __memReg;
+#define __PIRegs ((volatile u32*)0xCC003000)
+u8 __GXIsGPFifoReady(void);
+void __GXCleanGPFifo(void);
+void __GXInitRevisionBits(void);
+
+#define GX_GET_MEM_REG(offset) (*(volatile u16*)((volatile u16*)__memReg + (offset)))
+
+static inline u32 GXReadMEMReg(u32 addrLo, u32 addrHi) {
+    u32 hiStart, hiNew, lo;
+
+    hiStart = GX_GET_MEM_REG(addrHi);
+    do {
+        hiNew = hiStart;
+        lo = GX_GET_MEM_REG(addrLo);
+        hiStart = GX_GET_MEM_REG(addrHi);
+    } while (hiStart != hiNew);
+
+    return (hiStart << 16) | lo;
+}
+
+static void __GXAbortWait(u32 clocks) {
+    s64 time0;
+    s64 time1;
+
+    time0 = OSGetTime();
+    do {
+        time1 = OSGetTime();
+    } while (time1 - time0 <= clocks / 4);
+}
+
+static void __GXAbortWaitPECopyDone(void) {
+    u32 peCnt0;
+    u32 peCnt1;
+
+    peCnt0 = GXReadMEMReg(0x28, 0x27);
+    do {
+        peCnt1 = peCnt0;
+        __GXAbortWait(32);
+        peCnt0 = GXReadMEMReg(0x28, 0x27);
+    } while (peCnt0 != peCnt1);
+}
+
+void __GXAbort(void) {
+    if (gxdt->BYTE_0x5FA && __GXIsGPFifoReady()) {
+        __GXAbortWaitPECopyDone();
+    }
+
+    __PIRegs[PI_REG_0x18] = 1;
+    __GXAbortWait(200);
+    __PIRegs[PI_REG_0x18] = 0;
+    __GXAbortWait(20);
+}
+
+void GXAbortFrame(void) {
+    __GXAbort();
+
+    if (__GXIsGPFifoReady()) {
+        __GXCleanGPFifo();
+        __GXInitRevisionBits();
+        gxdt->gxDirtyFlags = 0;
+        GXFlush();
+    }
+}
+
 void GXSetDrawSync(u16 token) {
     BOOL enabled;
     u32 reg;

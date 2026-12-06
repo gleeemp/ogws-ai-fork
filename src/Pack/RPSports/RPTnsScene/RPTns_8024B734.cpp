@@ -16,7 +16,6 @@ extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 extern void* lbl_803C4F48[];
 extern "C" void fn_8024C914(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pObj);
 
 // Extern Data
 extern void* lbl_803C4F20[];
@@ -80,7 +79,7 @@ extern "C" void* fn_8024C13C(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -146,7 +145,7 @@ extern "C" void* fn_8024C3F4(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -268,7 +267,7 @@ extern "C" void* fn_8024DD1C(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -309,7 +308,7 @@ extern "C" void* fn_8024DF70(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

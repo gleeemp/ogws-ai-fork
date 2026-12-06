@@ -137,7 +137,6 @@ extern "C" void fn_802B701C(u8* pObj, int flag) {
 
 // Extern Functions
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_80290A48(void* pBlock);
 extern "C" void __ct__11RPSysEffectFPCcUlUl(void* pObj, const char* pName,
                                            u32 arg, u32 arg2);
@@ -152,12 +151,12 @@ extern "C" u32 lbl_803C82C8[];
 extern "C" u8* fn_802B7398(u8* pObj) {
     __ct__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pObj);
     *(u32*)pObj = (u32)lbl_803C81E8;
-    void* pBlock = __nw__FUl(0x50);
+    void* pBlock = ::operator new(0x50);
     if (pBlock != NULL) {
         pBlock = fn_80290A48(pBlock);
     }
     *(void**)(pObj + 0x4) = pBlock;
-    pBlock = __nw__FUl(0x50);
+    pBlock = ::operator new(0x50);
     if (pBlock != NULL) {
         pBlock = fn_80290A48(pBlock);
     }
@@ -226,7 +225,6 @@ extern "C" u8* fn_802B82A0(u8* pObj, const char* pName, u32 arg5, u32) {
 
 // Extern Functions
 extern "C" void __dt__11RPSysEffectFv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Destructor
@@ -237,7 +235,7 @@ extern "C" u8* fn_802B7E9C(u8* pObj, int flag) {
         ((Unk802B82A0*)pObj)->VF_0x88(flag);
         __dt__11RPSysEffectFv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -594,7 +592,6 @@ extern "C" void fn_80290778(void* pObj, u8* pArg2, u32 arg3, u16 model,
                             int a10);
 extern "C" void fn_80290588(void* pObj, u16 model, int a3, void* pName,
                             int a5);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_80290A48(void* pBlock);
 extern "C" void fn_802A6504(f32* pOut, void* pArg, const f32* pIn);
 

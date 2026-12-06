@@ -34,7 +34,6 @@ extern "C" f32 lbl_804BE1D4;
 extern "C" f32 lbl_804BE1E0;
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801BEABC(void* pOut, void* pMtx);
 extern "C" void fn_801BEB00(void* pMtx, f32 x, f32 y, f32 z);
 extern "C" void fn_801BEB18(void* pMtx, void* pVec);
@@ -154,6 +153,28 @@ struct Unk80267B40 : Unk80267B40Vt {
     void* mpUnk184; // at 0x184
     u32 m188;       // at 0x188
 };
+
+extern "C" s32 lbl_804BE1EC;
+
+/**
+ * @brief Sums the score entries of the object
+ *
+ * @param pObj Object
+ * @param arg1 Entry index
+ * @return Sum of the entries
+ */
+extern "C" s32 fn_80267B40(Unk80267B40* pObj, s32 arg1) {
+    UnkScore80267B40* pScore = pObj->mpScore;
+    s32 count = lbl_804BE1EC;
+    s32 sum = 0;
+    s32* p = (s32*)((u8*)pScore + arg1 * 0x28 + 0x14);
+
+    for (s32 i = 0; i < count; i++) {
+        sum += p[i];
+    }
+
+    return sum;
+}
 
 /**
  * @brief Passes an object field to another function
@@ -291,6 +312,25 @@ extern "C" void fn_8026884C(Unk80267B40* pObj) {
 }
 
 /**
+ * @brief Builds a rotation matrix from the position and orientation of the object
+ */
+extern "C" void fn_80268894(Unk80267B40* pObj, Vec* pPos) {
+    Vec v;
+    Vec cross;
+    pObj->m154 = *pPos;
+    v.x = lbl_804BE1E0;
+    v.y = lbl_804C36E8 * (lbl_804BE1D4 + lbl_804BE1D0);
+    v.z = lbl_804BE1E0;
+    fn_801BEB18(&pObj->mF4, pPos);
+    fn_801BEB00(&pObj->mF4, lbl_804C36E4, lbl_804C36F4, lbl_804C36E4);
+    fn_801BF308(&cross, pPos, &v);
+    pObj->mF4[3] = cross.x;
+    pObj->mF4[7] = cross.y;
+    pObj->mF4[11] = cross.z;
+    fn_801BEABC(&pObj->m124, &pObj->mF4);
+}
+
+/**
  * @brief Resets the object and its score
  */
 extern "C" void fn_80268954(Unk80267B40* pObj) {
@@ -344,7 +384,7 @@ extern "C" void fn_80268954(Unk80267B40* pObj) {
  */
 extern "C" void* fn_802689F0(void* pObj, s32 freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

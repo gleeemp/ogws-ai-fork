@@ -7,7 +7,6 @@
 extern "C" void* __ct__18IRPSysHostIOSocketFv(void* pSocket);
 extern "C" void* __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
 extern "C" void* __dt__15RP_DEBUG_STUB_1Fv(void* pStub, int freeFlag);
-extern "C" void* __nw__FUl(u32 size);
 
 extern "C" void fn_80346B98(void* pState);
 extern "C" void fn_80346BA4(u8 * pLane, void* pState);
@@ -101,7 +100,7 @@ extern "C" void fn_803344BC(NpcContext* pContext, void* pKokeshi, void* pUnk) {
     pContext->field_0x8 = pUnk;
 
     NpcMovementState* pState =
-        static_cast<NpcMovementState*>(__nw__FUl(sizeof(NpcMovementState)));
+        static_cast<NpcMovementState*>(::operator new(sizeof(NpcMovementState)));
 
     if (pState != NULL) {
         __ct__18IRPSysHostIOSocketFv(pState);

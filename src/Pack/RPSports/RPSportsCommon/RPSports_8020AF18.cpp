@@ -64,9 +64,7 @@ struct Unk8020B120 {
 // Extern Functions
 extern "C" void fn_8020A5F0(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* lbl_803C3518[];
 extern "C" void* create__19RPSysLytResAccessorFPQ23EGG4Heap(void* pHeap);
 extern "C" void* getFile__20RPUtlGameResourceMgrFPCcUl(void* pMgr, const char* pName,
@@ -117,7 +115,7 @@ extern "C" void* fn_8020B2E8(void* pObj, int flags) {
     if (pObj) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -132,8 +130,8 @@ extern "C" void* fn_8020B2E8(void* pObj, int flags) {
 extern "C" void* fn_8020B294(void* pObj) {
     __ct__15RP_DEBUG_STUB_2Fv(pObj);
     *(void**)pObj = lbl_803C3518;
-    *(void**)((char*)pObj + 0x4) = __nw__FUl(0x14);
-    *(void**)((char*)pObj + 0x8) = __nw__FUl(0x50);
+    *(void**)((char*)pObj + 0x4) = ::operator new(0x14);
+    *(void**)((char*)pObj + 0x8) = ::operator new(0x50);
     return pObj;
 }
 

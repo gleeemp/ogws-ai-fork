@@ -3,7 +3,6 @@
 #include <Pack/RPSystem/RPSysSaveDataMgr.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, s32 freeFlag);
 extern "C" void fn_801EC3C4(void* pObj) DECOMP_DONT_INLINE;
 extern "C" void* fn_801ECB90(void* pObj, s32 freeFlag) DECOMP_DONT_INLINE;
@@ -49,7 +48,7 @@ extern "C" void* fn_801ECB90(void* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

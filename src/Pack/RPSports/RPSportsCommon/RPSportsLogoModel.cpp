@@ -12,6 +12,10 @@ struct Vec3 {
     f32 z; // at 0x8
 };
 
+struct RPSportsLogoModelCallback;
+
+typedef void (RPSportsLogoModelCallback::*Callback)(void);
+
 /**
  * @brief Callback list with three parallel pointer-to-member-function arrays
  */
@@ -24,14 +28,12 @@ struct RPSportsLogoModelCallback {
     u8 m11;     // at 0x11
     u8 mPad12[2];
     RPSportsLogoModelCallback* m14; // at 0x14
-    Vec3* m18;  // at 0x18
-    Vec3* m1C;  // at 0x1C
-    Vec3* m20;  // at 0x20
+    Callback* m18; // at 0x18
+    Callback* m1C; // at 0x1C
+    Callback* m20; // at 0x20
     s32 m24;    // at 0x24
     u8 m28;     // at 0x28
 };
-
-typedef void (RPSportsLogoModelCallback::*Callback)(void);
 
 // Extern Functions
 extern "C" void fn_801EA6AC(RPSportsLogoModelCallback* pThis) DECOMP_DONT_INLINE;
@@ -46,12 +48,12 @@ extern "C" RPSportsLogoModelCallback* fn_801EA458(RPSportsLogoModelCallback* pTh
     pThis->m4 = 0;
     pThis->m14 = (RPSportsLogoModelCallback*)-1;
     pThis->m8 = 0;
-    pThis->m18 = (Vec3*)-1;
+    pThis->m18 = (Callback*)-1;
     pThis->mC = 0;
-    pThis->m1C = (Vec3*)-1;
+    pThis->m1C = (Callback*)-1;
     // Clears both flag bytes at 0x10 through one word store
     *(u32*)&pThis->m10 = 0;
-    pThis->m20 = (Vec3*)-1;
+    pThis->m20 = (Callback*)-1;
     pThis->m24 = -1;
     pThis->m28 = 0;
     return pThis;
@@ -81,9 +83,9 @@ extern "C" void fn_801EA530(RPSportsLogoModelCallback* pThis, Vec3* pEntry) {
 /**
  * @brief Stores a pair of entries at the given index
  */
-extern "C" void fn_801EA554(RPSportsLogoModelCallback* pThis, const Vec3* pA, const Vec3* pB, s32 index) {
-    pThis->m18[index] = *pA;
-    pThis->m1C[index] = *pB;
+extern "C" void fn_801EA554(RPSportsLogoModelCallback* pThis, const Callback& rA, const Callback& rB, u32 index) {
+    pThis->m18[index] = rA;
+    pThis->m1C[index] = rB;
 }
 
 /**
@@ -97,14 +99,14 @@ extern "C" RPSportsLogoModelCallback* fn_801EA598(RPSportsLogoModelCallback* pTh
                                                   RPSportsLogoModelCallback* pTarget, u32 count) {
     pThis->m24 = count;
     pThis->m14 = pTarget;
-    pThis->m18 = (Vec3*)new Callback[pThis->m24];
-    pThis->m1C = (Vec3*)new Callback[pThis->m24];
-    pThis->m20 = (Vec3*)new Callback[pThis->m24];
+    pThis->m18 = new Callback[pThis->m24];
+    pThis->m1C = new Callback[pThis->m24];
+    pThis->m20 = new Callback[pThis->m24];
 
     for (s32 i = 0; i < pThis->m24; i++) {
-        ((Callback*)pThis->m18)[i] = NULL;
-        ((Callback*)pThis->m1C)[i] = NULL;
-        ((Callback*)pThis->m20)[i] = NULL;
+        pThis->m18[i] = NULL;
+        pThis->m1C[i] = NULL;
+        pThis->m20[i] = NULL;
     }
 
     return pThis;
@@ -152,8 +154,8 @@ extern "C" void fn_801EA490(RPSportsLogoModelCallback* pThis) {
  * @brief Runs the first callback of the current entry
  */
 extern "C" void fn_801EA6AC(RPSportsLogoModelCallback* pThis) DECOMP_DONT_INLINE {
-    if (((Callback*)pThis->m18)[pThis->m0] != NULL) {
-        (pThis->m14->*((Callback*)pThis->m18)[pThis->m0])();
+    if (pThis->m18[pThis->m0] != NULL) {
+        (pThis->m14->*pThis->m18[pThis->m0])();
     }
 }
 
@@ -161,8 +163,8 @@ extern "C" void fn_801EA6AC(RPSportsLogoModelCallback* pThis) DECOMP_DONT_INLINE
  * @brief Runs the second callback of the current entry
  */
 extern "C" void fn_801EA70C(RPSportsLogoModelCallback* pThis) DECOMP_DONT_INLINE {
-    if (((Callback*)pThis->m1C)[pThis->m0] != NULL) {
-        (pThis->m14->*((Callback*)pThis->m1C)[pThis->m0])();
+    if (pThis->m1C[pThis->m0] != NULL) {
+        (pThis->m14->*pThis->m1C[pThis->m0])();
     }
 }
 
@@ -170,8 +172,8 @@ extern "C" void fn_801EA70C(RPSportsLogoModelCallback* pThis) DECOMP_DONT_INLINE
  * @brief Runs the third callback of the current entry
  */
 extern "C" void fn_801EA76C(RPSportsLogoModelCallback* pThis) DECOMP_DONT_INLINE {
-    if (((Callback*)pThis->m20)[pThis->m0] != NULL) {
-        (pThis->m14->*((Callback*)pThis->m20)[pThis->m0])();
+    if (pThis->m20[pThis->m0] != NULL) {
+        (pThis->m14->*pThis->m20[pThis->m0])();
     }
 }
 

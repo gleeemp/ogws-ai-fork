@@ -19,8 +19,14 @@ struct Unk80259BFC {
 };
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pStub, int freeFlag);
+extern "C" void fn_801C4994(void* pObj);
+extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pStub);
+
+// Extern Data
+extern "C" u8 lbl_803C54D8[];
+extern "C" const f32 lbl_804C3408;
+extern "C" const f32 lbl_804C3418;
 
 /**
  * @brief Destroys and optionally frees the specified object
@@ -34,9 +40,69 @@ extern "C" void* fn_80259A50(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x2C, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
+
+    return pObj;
+}
+
+/**
+ * @brief Constructs the object
+ *
+ * @param pObj Object
+ */
+extern "C" u8* fn_80259AAC(u8* pObj) {
+    fn_801C4994(pObj);
+    __ct__15RP_DEBUG_STUB_1Fv(pObj + 0x2C);
+
+    u32 vt = (u32)lbl_803C54D8;
+    f32 zero = lbl_804C3418;
+    f32 one = lbl_804C3408;
+
+    *(u32*)(pObj + 0x28) = vt;
+    *(u32*)(pObj + 0x2C) = vt + 0x18;
+    *(u32*)(pObj + 0x30) = 0;
+    *(u32*)(pObj + 0x34) = 1;
+    *(u32*)(pObj + 0x38) = 0;
+    *(u32*)(pObj + 0x3C) = 0;
+    *(u32*)(pObj + 0x40) = 0;
+    *(u32*)(pObj + 0x44) = 0;
+    *(u32*)(pObj + 0x48) = 0;
+    *(u32*)(pObj + 0x4C) = 0;
+    *(u32*)(pObj + 0x50) = 0;
+    *(u32*)(pObj + 0x54) = 0;
+    *(u32*)(pObj + 0x58) = 0;
+    *(u32*)(pObj + 0x5C) = 0;
+    *(u32*)(pObj + 0x60) = 0;
+    *(u32*)(pObj + 0x64) = 0;
+    *(u32*)(pObj + 0x68) = 0;
+    *(u32*)(pObj + 0x6C) = -1;
+    *(u8*)(pObj + 0xF4) = 1;
+    *(u8*)(pObj + 0xF5) = 0;
+    *(u8*)(pObj + 0xF6) = 0;
+    *(u8*)(pObj + 0xF7) = 2;
+    *(u32*)(pObj + 0xF8) = 0;
+    *(u32*)(pObj + 0xFC) = 0;
+    *(u32*)(pObj + 0x100) = 0;
+    *(u32*)(pObj + 0x104) = 0;
+    *(u32*)(pObj + 0x108) = 0;
+    *(u32*)(pObj + 0x10C) = 0;
+    *(u32*)(pObj + 0x110) = 0;
+    *(u32*)(pObj + 0x114) = 0;
+    *(f32*)(pObj + 0x118) = one;
+    *(u32*)(pObj + 0x11C) = 0;
+    *(f32*)(pObj + 0x120) = zero;
+    *(u8*)(pObj + 0x124) = 0;
+    *(f32*)(pObj + 0x128) = zero;
+    *(f32*)(pObj + 0x12C) = zero;
+    *(f32*)(pObj + 0x130) = zero;
+    *(f32*)(pObj + 0x134) = zero;
+    *(f32*)(pObj + 0x138) = zero;
+    *(f32*)(pObj + 0x13C) = zero;
+    *(f32*)(pObj + 0x140) = zero;
+    *(f32*)(pObj + 0x144) = one;
+    *(u8*)(pObj + 0x154) = 0;
 
     return pObj;
 }

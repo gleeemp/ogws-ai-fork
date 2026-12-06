@@ -4,6 +4,7 @@
 
 extern u8 CPUFifoReady;
 extern u8 GPFifoReady;
+extern u8 CPGPLinked;
 extern u32 __GXOverflowCount;
 extern void* BreakPointCB;
 extern u32 GXOverflowSuspendInProgress;
@@ -11,9 +12,54 @@ extern OSThread* __GXCurrentThread;
 extern void* __GXCurrentBP;
 extern GXFifoObjImpl GPFifo;
 extern GXFifoObjImpl CPUFifo;
+extern u32* __piReg;
 
 void __GXSaveFifo(void);
 void GXCPInterruptHandler(s16 intr, OSContext* ctx);
+
+static void __GXSaveFifoPIStat(void) {
+    u32 reg = __piReg[5];
+
+    GPFifo.writePtr = OSPhysicalToCached(reg & 0x1FFFFFE0);
+    GPFifo.wrap = (u8)((reg & 0x20000000) ? 1 : 0);
+}
+
+static void __GXSaveFifoCPStat(void) {
+    u32 temp;
+
+    temp = (u32)__cpReg[0x1D] << 16;
+    temp |= (u32)__cpReg[0x1C];
+    CPUFifo.readPtr = OSPhysicalToCached(temp);
+    temp = (u32)__cpReg[0x19] << 16;
+    temp |= (u32)__cpReg[0x18];
+    CPUFifo.count = (s32)temp;
+}
+
+void __GXSaveFifo(void) {
+    BOOL enabled = OSDisableInterrupts();
+
+    if (CPUFifoReady) {
+        __GXSaveFifoPIStat();
+    }
+
+    if (GPFifoReady) {
+        __GXSaveFifoCPStat();
+    }
+
+    if (CPGPLinked) {
+        GPFifo.readPtr = CPUFifo.readPtr;
+        GPFifo.count = CPUFifo.count;
+        CPUFifo.writePtr = GPFifo.writePtr;
+        CPUFifo.wrap = GPFifo.wrap;
+    } else if (CPUFifoReady) {
+        GPFifo.count = (u8*)GPFifo.writePtr - (u8*)GPFifo.readPtr;
+        if (GPFifo.count < 0) {
+            GPFifo.count += GPFifo.size;
+        }
+    }
+
+    OSRestoreInterrupts(enabled);
+}
 
 BOOL __GXIsGPFifoReady(void) {
     return GPFifoReady;

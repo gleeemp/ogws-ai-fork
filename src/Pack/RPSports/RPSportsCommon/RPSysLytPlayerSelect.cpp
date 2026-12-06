@@ -374,7 +374,6 @@ extern "C" void fn_801DDEE0(RPSysLytPlayerSelect* pThis, s32 flag) {
 }
 
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801DC224(void* pObj, u8 field);
 
 

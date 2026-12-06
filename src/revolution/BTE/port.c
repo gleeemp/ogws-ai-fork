@@ -336,29 +336,24 @@ void PORT_DlcEstablishCnf (tRFC_MCB *p_mcb, UINT8 dlci, UINT16 mtu, UINT16 resul
         RFCOMM_ControlReq (p_port->rfc.p_mcb, p_port->dlci, &p_port->local_ctrl);
 }
 
-/* PORT_PortNegInd */
-void PORT_PortNegInd (tRFC_MCB *p_mcb, UINT8 dlci, tPORT_STATE *p_pars,
-                      UINT16 param_mask)
-{
-    tPORT *p_port = port_find_mcb_dlci_port (p_mcb, dlci);
+void PORT_PortNegInd(tRFC_MCB* p_mcb, UINT8 dlci, tPORT_STATE* p_pars, UINT16 param_mask) {
+    tPORT* p_port = port_find_mcb_dlci_port(p_mcb, dlci);
 
-    RFCOMM_TRACE_EVENT0 ("PORT_PortNegInd");
+    RFCOMM_TRACE_EVENT0("PORT_PortNegInd");
 
-    if (!p_port)
-    {
-        /* This can be a first request for this port */
-        p_port = port_find_dlci_port (dlci);
-        if (!p_port)
-        {
-            RFCOMM_PortNegRsp (p_mcb, dlci, p_pars, 0);
+    if (!p_port) {
+        p_port = port_find_dlci_port(dlci);
+        if (!p_port) {
+            p_port->peer_port_pars = *p_pars;
+            RFCOMM_PortNegRsp(p_mcb, dlci, p_pars, 0);
             return;
         }
+
         p_mcb->port_inx[dlci] = p_port->inx;
     }
 
-    /* Check if the flow control is acceptable on local side */
     p_port->peer_port_pars = *p_pars;
-    RFCOMM_PortNegRsp (p_mcb, dlci, p_pars, param_mask);
+    RFCOMM_PortNegRsp(p_mcb, dlci, p_pars, param_mask);
 }
 
 /* PORT_PortNegCnf */
@@ -550,71 +545,52 @@ void Port_TimeOutCloseMux (tRFC_MCB *p_mcb)
     }
 }
 
-/* PORT_DataInd */
-void PORT_DataInd (tRFC_MCB *p_mcb, UINT8 dlci, BT_HDR *p_buf)
-{
-    tPORT  *p_port = port_find_mcb_dlci_port (p_mcb, dlci);
-    UINT8  rx_char1;
+void PORT_DataInd(tRFC_MCB* p_mcb, UINT8 dlci, BT_HDR* p_buf) {
+    tPORT* p_port = port_find_mcb_dlci_port(p_mcb, dlci);
+    UINT8 rx_char1;
     UINT32 events = 0;
-    UINT8  *p;
-    int    i;
+    UINT8* p;
+    int i;
 
-    RFCOMM_TRACE_EVENT1 ("PORT_DataInd with data length %d", p_buf->len);
-    if (!p_port)
-    {
-        GKI_freebuf (p_buf);
+    RFCOMM_TRACE_EVENT1("PORT_DataInd with data length %d", p_buf->len);
+
+    if (!p_port) {
+        GKI_freebuf(p_buf);
         return;
     }
-    /* If client registered callback we can just deliver receive data */
-    if (p_port->p_data_callback)
-    {
-        /* Another packet is delivered to user.  Send credits to peer if required */
+
+    if (p_port->p_data_callback) {
         port_flow_control_peer(p_port, TRUE, 1);
 
-        p_port->p_data_callback (p_port->inx, (UINT8 *)(p_buf + 1) + p_buf->offset, p_buf->len);
-        GKI_freebuf (p_buf);
+        (*p_port->p_data_callback)(p_port->inx, (UINT8*)(p_buf + 1) + p_buf->offset, p_buf->len);
+
+        GKI_freebuf(p_buf);
         return;
     }
 
-    /* Check if rx queue exceeds the limit */
-    if ((p_port->rx.queue_size + p_buf->len > PORT_RX_CRITICAL_WM)
-     || (p_port->rx.queue.count + 1 > p_port->rx_buf_critical))
-    {
-        RFCOMM_TRACE_EVENT0 ("PORT_DataInd. Buffer over run. Dropping the buffer");
-        GKI_freebuf (p_buf);
+    if (p_port->rx.queue_size + p_buf->len > PORT_RX_CRITICAL_WM || p_port->rx.queue.count + 1 > p_port->rx_buf_critical) {
+        RFCOMM_TRACE_EVENT0("PORT_DataInd. Buffer over run. Dropping the buffer");
+        GKI_freebuf(p_buf);
 
-        RFCOMM_LineStatusReq (p_mcb, dlci, LINE_STATUS_OVERRUN);
+        RFCOMM_LineStatusReq(p_mcb, dlci, LINE_STATUS_OVERRUN);
         return;
     }
 
-    /* If user registered to receive notification when a particular byte is */
-    /* received we mast check all received bytes */
-    if (((rx_char1 = p_port->user_port_pars.rx_char1) != 0)
-     && (p_port->ev_mask & PORT_EV_RXFLAG))
-    {
-        for (i = 0, p = (UINT8 *)(p_buf + 1) + p_buf->offset; i < p_buf->len; i++)
-        {
-            if (*p++ == rx_char1)
-            {
+    if (((rx_char1 = p_port->user_port_pars.rx_char1) != 0) && p_port->ev_mask & PORT_EV_RXFLAG) {
+        for (i = 0, p = (UINT8*)(p_buf + 1) + p_buf->offset; i < p_buf->len; ++i) {
+            if (*p++ == rx_char1) {
                 events |= PORT_EV_RXFLAG;
                 break;
             }
         }
     }
 
-    PORT_SCHEDULE_LOCK;
-
-    GKI_enqueue (&p_port->rx.queue, p_buf);
+    GKI_enqueue(&p_port->rx.queue, p_buf);
     p_port->rx.queue_size += p_buf->len;
 
-    PORT_SCHEDULE_UNLOCK;
-
-    /* perform flow control procedures if necessary */
     port_flow_control_peer(p_port, FALSE, 0);
 
-    /* If user indicated flow control can not deliver any notifications to him */
-    if (p_port->rx.user_fc)
-    {
+    if (p_port->rx.user_fc) {
         if (events & PORT_EV_RXFLAG)
             p_port->rx_flag_ev_pending = TRUE;
 
@@ -623,11 +599,10 @@ void PORT_DataInd (tRFC_MCB *p_mcb, UINT8 dlci, BT_HDR *p_buf)
 
     events |= PORT_EV_RXCHAR;
 
-    /* Mask out all events that are not of interest to user */
     events &= p_port->ev_mask;
 
     if (p_port->p_callback && events)
-        p_port->p_callback (events, p_port->inx);
+        (*p_port->p_callback)(events, p_port->inx);
 }
 
 /* PORT_FlowInd */

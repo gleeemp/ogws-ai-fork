@@ -4,7 +4,6 @@
 
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" s32 fn_801F93FC(void* pArg);
 extern "C" void fn_80220A2C(void* pObj, s32 arg);
 extern "C" void fn_80220B9C(void* pObj, s32 index, s32 arg);
@@ -68,7 +67,7 @@ extern "C" void* fn_80233D1C(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -88,7 +87,7 @@ extern "C" void* fn_80233D78(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -108,7 +107,7 @@ extern "C" void* fn_80233DD4(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -128,7 +127,7 @@ extern "C" void* fn_80233E30(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -148,7 +147,7 @@ extern "C" void* fn_80233E8C(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

@@ -4,7 +4,6 @@
 #include <nw4r/math.h>
 
 // Declarations of functions and data defined in other units
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
 extern "C" void fn_801C2B04();
 extern "C" int fn_801C2B64(void* pObj);
@@ -20,7 +19,6 @@ extern "C" void fn_802E8324(void* pObj);
 extern "C" void fn_801C72A0(void* pObj);
 extern "C" void fn_801C72E8(void* pObj, int arg);
 extern "C" void fn_801BB3EC(void* pObj, u32 arg);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__18IRPSysHostIOSocketFv(void* pObj);
 extern "C" void* lbl_803C8958[];
 extern "C" void* lbl_803C8970[];
@@ -132,7 +130,7 @@ extern "C" void fn_802CA07C() {
  */
 extern "C" void* fn_802C7B78(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -146,7 +144,7 @@ extern "C" void* fn_802C7B78(void* pObj, int freeFlag) {
  */
 extern "C" void* fn_802C97F0(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -281,7 +279,7 @@ extern "C" void fn_802C9830(Unk802C9830* pObj) {
  */
 extern "C" void* fn_802C9B8C(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -295,7 +293,7 @@ extern "C" void* fn_802C9B8C(void* pObj, int freeFlag) {
  */
 extern "C" void* fn_802CA890(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -367,13 +365,13 @@ extern "C" Unk802C9A24* fn_802C9A24(Unk802C9A24* pObj, u32 flags, u32 arg5,
     pObj->unkA0 = NULL;
 
     if (flags & 1) {
-        pObj->unk9C = __nw__FUl(0x64);
+        pObj->unk9C = ::operator new(0x64);
     }
     if (flags & 2) {
-        pObj->unkA0 = __nw__FUl(0x6C);
+        pObj->unkA0 = ::operator new(0x6C);
     }
     if (flags & 4) {
-        pObj->unk98 = __nw__FUl(0x3C);
+        pObj->unk98 = ::operator new(0x3C);
     }
 
     pObj->unk54 = lbl_804C4CD0;
@@ -381,7 +379,7 @@ extern "C" Unk802C9A24* fn_802C9A24(Unk802C9A24* pObj, u32 flags, u32 arg5,
     pObj->unk4C = lbl_804C4D04;
     pObj->unk50 = lbl_804C4CC8;
 
-    void* pSocket = __nw__FUl(0x38);
+    void* pSocket = ::operator new(0x38);
     if (pSocket != NULL) {
         __ct__18IRPSysHostIOSocketFv(pSocket);
         *(void**)pSocket = (void*)lbl_803C8958;
@@ -403,7 +401,7 @@ extern "C" void* fn_802C9B34(void* pObj, int freeFlag) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -567,51 +565,51 @@ extern "C" void fn_802CA644(Unk802CA774* pObj) {
 extern "C" void fn_802CA774(Unk802CA774* pObj) {
     u8* p;
 
-    p = (u8*)__nw__FUl(0x1D0);
+    p = (u8*)::operator new(0x1D0);
     if (p != NULL) {
         p = (u8*)fn_802E87F4(p);
     }
     pObj->unk434 = p;
 
-    p = (u8*)__nw__FUl(0x88);
+    p = (u8*)::operator new(0x88);
     if (p != NULL) {
         p = (u8*)fn_80305350(p);
     }
     pObj->unk438 = p;
 
-    p = (u8*)__nw__FUl(0xD8);
+    p = (u8*)::operator new(0xD8);
     if (p != NULL) {
         p = (u8*)fn_802E0C58(p);
     }
     pObj->unk40C = p;
 
-    p = (u8*)__nw__FUl(0x2EC);
+    p = (u8*)::operator new(0x2EC);
     if (p != NULL) {
         p = (u8*)fn_802F55F4(p);
     }
     pObj->unk410 = p;
 
     for (int i = 0; i < 3; i++) {
-        p = (u8*)__nw__FUl(0x43C);
+        p = (u8*)::operator new(0x43C);
         if (p != NULL) {
             p = (u8*)fn_802DDF2C(p, i);
         }
         pObj->unk41C[i] = p;
     }
 
-    p = (u8*)__nw__FUl(0x24);
+    p = (u8*)::operator new(0x24);
     if (p != NULL) {
         p = (u8*)fn_802F4180(p);
     }
     pObj->unk428 = p;
 
-    p = (u8*)__nw__FUl(0x344);
+    p = (u8*)::operator new(0x344);
     if (p != NULL) {
         p = (u8*)fn_802FC584(p);
     }
     pObj->unk42C = p;
 
-    p = (u8*)__nw__FUl(0xA8);
+    p = (u8*)::operator new(0xA8);
     if (p != NULL) {
         p = (u8*)fn_802F9CF4(p);
     }

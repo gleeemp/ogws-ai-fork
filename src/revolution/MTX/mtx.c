@@ -102,3 +102,27 @@ void C_MTXLightOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 scaleS, f32 scaleT,
     m[2][2] = 0.0f;
     m[2][3] = 1.0f;
 }
+
+void PSMTXRotRad(Mtx m, char axis, f32 rad) {
+    f32 sinA;
+    f32 cosA;
+
+    sinA = sin(rad);
+    cosA = cos(rad);
+
+    PSMTXRotTrig(m, sinA, cosA, axis);
+}
+
+void __PSMTXRotAxisRadInternal(Mtx m, const Vec* axis, f32 sinT, f32 cosT);
+
+void PSMTXRotAxisRad(Mtx m, const Vec* axis, f32 rad) {
+    f32 sinT;
+    f32 cosT;
+
+    sinT = sin(rad);
+    cosT = cos(rad);
+
+    __PSMTXRotAxisRadInternal(m, axis, sinT, cosT);
+}
+
+

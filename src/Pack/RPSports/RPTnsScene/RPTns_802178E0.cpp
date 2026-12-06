@@ -17,7 +17,6 @@ extern "C" void fn_80217328();
 extern "C" void* fn_80218F34(void* pObj) DECOMP_DONT_INLINE;
 extern "C" void fn_8021BE50(void* pObj, u32 arg, u32 flag);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_8024B728(void* pObj);
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 
@@ -362,7 +361,7 @@ extern "C" void* fn_80218DB4(void* pObj, int flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -375,7 +374,7 @@ extern "C" void* fn_80219068(void* pObj, int flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -388,7 +387,7 @@ extern "C" void* fn_80219534(void* pObj, int flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -401,7 +400,7 @@ extern "C" void* fn_80219D24(void* pObj, int flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -416,7 +415,7 @@ extern "C" void* fn_80218E0C(void* pObj, int flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

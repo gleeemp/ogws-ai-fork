@@ -4,7 +4,6 @@
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub,
                                           int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Declarations of data defined in other units
 extern "C" void* lbl_803C4B40[];
@@ -40,7 +39,7 @@ extern "C" Unk8023F968* fn_802400E0(Unk8023F968* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -53,7 +52,7 @@ extern "C" Unk8023F968* fn_8023FFB0(Unk8023F968* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

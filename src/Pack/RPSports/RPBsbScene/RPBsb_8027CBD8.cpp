@@ -61,7 +61,6 @@ extern u32 lbl_804BE554;
 extern u32 lbl_804BE558;
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_801C43E4(Unk8027D12C* pObj, s32 index, u32 name, s32 frame);
 extern "C" void fn_801C45D4(Unk8027D12C* pObj, u32 name, u32 unk);
 extern "C" void fn_801AF40C(void);
@@ -104,7 +103,7 @@ extern "C" void* fn_8027D2A8(void* pObj, int freeFlag) {
         fn_801C4654(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

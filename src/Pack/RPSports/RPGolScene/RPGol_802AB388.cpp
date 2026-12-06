@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_802AB32C(void* pObj, int arg);
 extern "C" void fn_802AC2A0(u32 value) __attribute__((never_inline));
 extern "C" void fn_802AC0E4(u8 arg);
@@ -31,7 +30,7 @@ extern "C" void* fn_802ABB50(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -41,7 +40,7 @@ extern "C" void* fn_802ABBA8(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -51,7 +50,7 @@ extern "C" void* fn_802ABC00(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -61,7 +60,7 @@ extern "C" void* fn_802ABC58(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -71,7 +70,7 @@ extern "C" void* fn_802ABCB0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         fn_802AB32C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -119,7 +118,7 @@ extern "C" void* fn_802AC3D0(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

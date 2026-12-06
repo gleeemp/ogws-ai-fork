@@ -167,7 +167,6 @@ extern "C" void* lbl_804BF748;
 extern "C" u8 lbl_803C2F80[];
 
 // Declarations of functions defined in other units
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801C9C8C(void* pObj);
 extern "C" void fn_801CB3B8(void* pObj);
 extern "C" void fn_801CE024(void* pObj);
@@ -218,7 +217,7 @@ extern "C" void fn_801FAB6C(void) {
 }
 
 extern "C" void fn_801FABB0(void) {
-    u8* pObj = (u8*)__nw__FUl(0x5CC);
+    u8* pObj = (u8*)::operator new(0x5CC);
     if (pObj != NULL) {
         *(void**)pObj = lbl_803C2F80;
         fn_801C9C8C(pObj + 0xF8);

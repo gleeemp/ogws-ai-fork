@@ -107,7 +107,6 @@ extern "C" IRPSysHostIOSocket* lbl_804BF9A8;
 extern char lbl_803929C8[];
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
 extern "C" void* fn_801FFE90(void* pObj, void* pArg);
 extern "C" void fn_80320830(Unk8031EFE4Scene* pObj, int arg1, int arg2);
@@ -170,7 +169,7 @@ extern "C" void* fn_80320C7C(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -270,7 +269,7 @@ extern "C" void* fn_80320DA8(void* pObj, int freeFlag) {
         __dt__18IRPSysHostIOSocketFv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -365,14 +364,13 @@ extern "C" void* fn_80320C0C(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
     return pObj;
 }
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__18IRPSysHostIOSocketFv(void* pObj);
 extern "C" u8 lbl_803CA570[];
 
@@ -380,7 +378,7 @@ extern "C" u8 lbl_803CA570[];
  * @brief Creates the global object of this unit
  */
 extern "C" void fn_80320EA4() {
-    IRPSysHostIOSocket* pObj = (IRPSysHostIOSocket*)__nw__FUl(0x10);
+    IRPSysHostIOSocket* pObj = (IRPSysHostIOSocket*)::operator new(0x10);
 
     if (pObj != NULL) {
         __ct__18IRPSysHostIOSocketFv(pObj);

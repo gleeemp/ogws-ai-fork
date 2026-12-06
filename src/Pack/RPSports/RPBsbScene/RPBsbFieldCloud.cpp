@@ -20,8 +20,6 @@ struct MTX34 {
 };
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_8026E8BC(void* pObj);
 extern "C" void fn_8026E87C(void* pObj, int arg);
 extern "C" void fn_8026E7F8(void* pObj, void* pArg);
@@ -263,7 +261,7 @@ extern "C" void fn_80257998(void* pSelf) {
 
     void* pScreen = *(void**)((u8*)spCurrent__13RPGrpRenderer + 0x14);
     pScreen = *(void**)((u8*)pScreen + 0x10);
-    void* pCapture = __nw__FUl(0x10);
+    void* pCapture = ::operator new(0x10);
     if (pCapture != NULL) {
         pCapture = __ct__19RPGrpCaptureTextureFP11RPGrpScreen9_GXTexFmtUl(
             pCapture, pScreen, 4, 0);
@@ -310,7 +308,7 @@ extern "C" void fn_80257F30(void* pSelf) {
 
     u8* pConfig = lbl_803C4018;
     for (int i = 0; i < 2; i++) {
-        void* pTexture = __nw__FUl(0x200);
+        void* pTexture = ::operator new(0x200);
         if (pTexture != NULL) {
             pTexture = __ct__Q23EGG13ShadowTextureFUsUsUs(pTexture, 0x80, 1, 4);
             *(void**)((u8*)pTexture + 0x14) = pConfig;
@@ -329,7 +327,7 @@ extern "C" void fn_80257F30(void* pSelf) {
             *(void**)((u8*)pDrawPath + 0x1C), pTexture);
     }
 
-    void* pObj = __nw__FUl(0xC);
+    void* pObj = ::operator new(0xC);
     if (pObj != NULL) {
         fn_801C1908(pObj);
         *(void**)pObj = lbl_803C54B8;
@@ -337,7 +335,7 @@ extern "C" void fn_80257F30(void* pSelf) {
     }
     *(void**)(p + 0x60) = pObj;
 
-    pObj = __nw__FUl(0xC);
+    pObj = ::operator new(0xC);
     if (pObj != NULL) {
         fn_801C1908(pObj);
         *(void**)pObj = lbl_803C54B8;
@@ -359,7 +357,7 @@ extern "C" void* fn_802580CC(void* pObj, int freeFlag) {
         fn_8026E87C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -400,7 +398,7 @@ extern "C" u8* fn_80258134(u8* pSelf) {
 
     fn_801BEB18((MTX34*)(p + 0x1C));
 
-    void* pObj = __nw__FUl(0x78);
+    void* pObj = ::operator new(0x78);
     if (pObj != NULL) {
         u8* q = (u8*)pObj;
         __ct__Q23EGG8DisposerFv(q);
@@ -522,7 +520,7 @@ extern "C" void fn_8025882C(void* pSelf) {
 extern "C" void fn_80258838(void* pSelf) {
     u8* p = (u8*)pSelf;
 
-    void* pObj = __nw__FUl(0x14);
+    void* pObj = ::operator new(0x14);
     if (pObj != NULL) {
         pObj = fn_801FFE98(pObj);
     }

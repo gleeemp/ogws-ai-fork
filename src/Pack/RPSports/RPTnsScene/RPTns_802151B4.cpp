@@ -141,11 +141,9 @@ extern "C" u32 fn_80216BF4(Unk802151B4* pObj, u32 index) {
 
 
 // Declarations of functions and data defined in other units
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void __dt__Q23EGG8DisposerFv(EGG::Disposer* pObj, int freeFlag);
 extern "C" void* fn_802168AC(void* pObj);
 extern "C" u32 lbl_803C38D8[];
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 extern "C" void fn_80220D34(void* pObj);
@@ -185,7 +183,7 @@ extern "C" void fn_80216E00(VObj* pObj) {
  */
 extern "C" void* fn_8021686C(void* pObj, int flags) {
     if (pObj != NULL && flags > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -199,7 +197,7 @@ extern "C" void* fn_802166F8(void* pObj, int flags) {
             __dt__Q23EGG8DisposerFv((EGG::Disposer*)pObj, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -212,7 +210,7 @@ extern "C" void* fn_80216EE4(void* pObj, int flags) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -241,7 +239,7 @@ extern "C" void fn_80216B20() {
  * @brief Creates the managed object
  */
 extern "C" void fn_80216B64() {
-    void* pObj = __nw__FUl(0x2c);
+    void* pObj = ::operator new(0x2c);
     if (pObj != NULL) {
         pObj = fn_802168AC(pObj);
     }
@@ -486,7 +484,7 @@ extern "C" void* fn_80216754(Unk80216754* pObj, int flags) {
             }
         }
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

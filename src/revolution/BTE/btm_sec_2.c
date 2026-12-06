@@ -103,6 +103,126 @@ void btm_sec_abort_access_req(BD_ADDR bd_addr)
     p_dev_rec->p_callback = NULL;
 }
 
+extern char lbl_803B230C[];
+
+UINT8 btm_sec_execute_procedure(tBTM_SEC_DEV_REC* p_dev_rec);
+
+void btm_sec_rmt_name_request_complete(BD_ADDR_PTR p_bd_addr, BD_NAME_PTR p_bd_name, UINT8 status)
+{
+    tBTM_SEC_DEV_REC* p_dev_rec;
+    int i;
+
+    if (p_bd_addr != NULL)
+    {
+        p_dev_rec = btm_find_dev(p_bd_addr);
+    }
+    else
+    {
+        p_dev_rec = btm_cb.sec_dev_rec;
+
+        for (i = 0; i < BTM_SEC_MAX_DEVICE_RECORDS; i++, p_dev_rec++)
+        {
+            if ((p_dev_rec->sec_flags & BTM_SEC_IN_USE) && p_dev_rec->sec_state == BTM_SEC_STATE_GETTING_NAME)
+            {
+                break;
+            }
+        }
+
+        if (i == BTM_SEC_MAX_DEVICE_RECORDS)
+        {
+            p_dev_rec = NULL;
+        }
+    }
+
+    if (btm_cb.trace_level >= BT_TRACE_LEVEL_EVENT)
+    {
+        LogMsg_2(TRACE_CTRL_GENERAL | TRACE_LAYER_BTM | TRACE_ORG_STACK | TRACE_TYPE_EVENT, lbl_803B230C, status,
+                 p_dev_rec != NULL ? p_dev_rec->sec_state : 0);
+    }
+
+    if (p_dev_rec == NULL)
+    {
+        return;
+    }
+
+    if (status == 0)
+    {
+        memcpy(p_dev_rec->sec_bd_name, p_bd_name, 64);
+        p_dev_rec->sec_flags |= BTM_SEC_NAME_KNOWN;
+
+        for (i = 0; i < BTM_SEC_MAX_RMT_NAME_CALLBACKS; i++)
+        {
+            if (btm_cb.p_rmt_name_callback[i] != NULL)
+            {
+                (*btm_cb.p_rmt_name_callback[i])(p_bd_addr, p_dev_rec->dev_class, p_dev_rec->sec_bd_name);
+            }
+        }
+    }
+
+    if (p_dev_rec->link_key_not_sent)
+    {
+        if ((p_dev_rec->security_required & BTM_SEC_ROLE_SWITCHED) && !p_dev_rec->sec_acl_connected)
+        {
+            return;
+        }
+
+        p_dev_rec->link_key_not_sent = FALSE;
+
+        if (btm_cb.api.p_link_key_callback != NULL)
+        {
+            (*btm_cb.api.p_link_key_callback)(p_dev_rec->bd_addr, p_dev_rec->dev_class, p_dev_rec->sec_bd_name,
+                                             p_dev_rec->link_key, p_dev_rec->link_key_type);
+        }
+
+        for (i = 0; i < BTM_SEC_MAX_LINK_KEY_CALLBACKS; i++)
+        {
+            if (btm_cb.p_link_key_callback[i] != NULL)
+            {
+                (*btm_cb.p_link_key_callback[i])(p_dev_rec->bd_addr, p_dev_rec->dev_class, p_dev_rec->sec_bd_name,
+                                                p_dev_rec->link_key, p_dev_rec->link_key_type);
+            }
+        }
+    }
+
+    if ((p_dev_rec->security_required & BTM_SEC_ROLE_SWITCHED) && (p_dev_rec->sec_flags & BTM_SEC_AUTHENTICATED))
+    {
+        p_dev_rec->security_required &= ~(BTM_SEC_ROLE_SWITCHED | 0x10);
+
+        btsnd_hcic_disconnect(p_dev_rec->hci_handle, 19);
+        return;
+    }
+
+    if (p_dev_rec->sec_state != BTM_SEC_STATE_GETTING_NAME)
+    {
+        return;
+    }
+
+    p_dev_rec->sec_state = BTM_SEC_STATE_IDLE;
+
+    if (status != 0)
+    {
+        if (p_dev_rec->p_callback != NULL)
+        {
+            (*p_dev_rec->p_callback)(p_dev_rec->bd_addr, p_dev_rec->p_ref_data, 10);
+
+            p_dev_rec->p_callback = NULL;
+        }
+
+        return;
+    }
+
+    status = btm_sec_execute_procedure(p_dev_rec);
+    if (status != 1)
+    {
+        if (p_dev_rec->p_callback != NULL)
+        {
+            (*p_dev_rec->p_callback)(p_dev_rec->bd_addr, p_dev_rec->p_ref_data, status);
+
+            p_dev_rec->p_callback = NULL;
+        }
+    }
+}
+
 extern char lbl_803B2378[];
 
 void btm_sec_mkey_comp_event(UINT16 handle, UINT8 status, UINT8 key_flag)

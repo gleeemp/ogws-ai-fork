@@ -106,7 +106,6 @@ extern "C" void fn_802AFC4C(void* pObj, f32 value, f32* pOut) {
 
 // Declarations of functions defined in other units
 extern "C" void fn_802A7B24(void* pObj, int arg);
-extern "C" void __dl__FPv(void* pObj);
 
 /**
  * @brief Deleting destructor
@@ -120,7 +119,7 @@ extern "C" void* fn_802AFD80(void* pObj, int freeFlag) {
         fn_802A7B24(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

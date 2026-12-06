@@ -429,6 +429,28 @@ inline VEC3* VEC3Scale(register VEC3* pOut, register const VEC3* pIn,
     return pOut;
 }
 
+// Same operation as VEC3Scale, with the temporaries declared in the order
+// that assigns work0 to f0 and work1 to f2. Some retail copies allocate the
+// two registers that way; the out-of-line copy in RPBowScene is one.
+inline VEC3* VEC3ScaleReg(register VEC3* pOut, register const VEC3* pIn,
+                          register f32 scale) {
+    register f32 work1, work0;
+
+    ASM (
+        // Scale XY
+        psq_l    work0, VEC3.x(pIn),  0, 0
+        ps_muls0 work1, work0, scale
+        psq_st   work1, VEC3.x(pOut), 0, 0
+
+        // Scale Z
+        psq_l    work0, VEC3.z(pIn),  1, 0
+        ps_muls0 work1, work0, scale
+        psq_st   work1, VEC3.z(pOut), 1, 0
+    )
+
+    return pOut;
+}
+
 inline VEC3* VEC3Sub(register VEC3* pOut, register const VEC3* pA,
                      register const VEC3* pB) {
     register f32 work0, work1, work2;

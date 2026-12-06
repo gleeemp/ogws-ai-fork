@@ -18,7 +18,6 @@ extern "C" void fn_801C48F4(void* pObj, void* pUnk);
 extern "C" void fn_801C4914(void* pObj);
 extern "C" void fn_80260084(void* pEntry);
 extern "C" void fn_801C1D04(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_801C26D0(void* pObj, s32 arg);
 extern "C" void fn_801C2510(void);
 
@@ -293,7 +292,7 @@ extern "C" void fn_8027AD74(Unk8027A8DC* pObj) {
     ((UnkBsbObj8C*)pObj->mp8C)->w20();
     ((UnkBsbObj88*)pObj->mp88)->v1C();
 
-    u8* pNode = (u8*)__nw__FUl(0x54);
+    u8* pNode = (u8*)::operator new(0x54);
     if (pNode != NULL) {
         pNode = (u8*)fn_801C26D0(pNode, 2);
     }

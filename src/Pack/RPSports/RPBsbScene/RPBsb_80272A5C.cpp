@@ -2,7 +2,6 @@
 
 // Extern Functions
 extern "C" void __ptmf_scall(void* pThis, void* pPmf);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __register_global_object(void* pObject, void* pFn, void* pMem);
 extern "C" s32 fn_801BFD0C(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, u32 flags, s32 arg);
@@ -218,7 +217,7 @@ extern "C" void fn_802734B0(void) {
 extern "C" void* fn_80272D30(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -230,7 +229,7 @@ extern "C" void* fn_80272D30(void* pObj, s32 freeFlag) {
 extern "C" void* fn_80273174(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -243,7 +242,7 @@ extern "C" void* fn_80274378(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         fn_801C4654(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -256,7 +255,7 @@ extern "C" void* fn_802745CC(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -269,7 +268,7 @@ extern "C" void* fn_80274AFC(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -282,7 +281,7 @@ extern "C" void* fn_80274C8C(void* pObj, s32 freeFlag) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -400,7 +399,6 @@ extern "C" void fn_80274A74(Unk80274A74* pObj, s32 arg) {
 }
 
 // ---- T1824 retry functions ----
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801C46AC(void* pObj);
 extern "C" u8 lbl_803C65C0[];
 extern "C" f32 lbl_804C3888;
@@ -417,7 +415,7 @@ extern "C" f64 lbl_804C38C8;
  * @brief Creates the global object
  */
 extern "C" void fn_80274414(void) {
-    u8* pObj = (u8*)__nw__FUl(0x5c);
+    u8* pObj = (u8*)::operator new(0x5c);
 
     if (pObj != NULL) {
         fn_801C46AC(pObj);
@@ -872,3 +870,42 @@ extern "C" void fn_802739E0(Unk802739E0Obj* pObj, Unk802739E0Arg* pArg,
 }
 
 #pragma dont_inline off
+
+// ---- T2288 retry functions ----
+extern "C" f32 lbl_804C3838;
+extern "C" f32 lbl_804C3850;
+extern "C" f32 lbl_804C3878;
+extern "C" f32 lbl_804C387C;
+extern "C" f32 lbl_804C3880;
+extern "C" void* lbl_804BF708;
+extern "C" void* lbl_804BF740;
+extern "C" void* fn_801F9390(void* pMgr, int idx);
+extern "C" f32 fn_801F8360(void* p, int idx);
+extern "C" f32 fn_801BEB1C(f32 v);
+
+/**
+ * @brief Updates the timer of the object from the current input value
+ */
+extern "C" void fn_802731B4(u8* pObj) {
+    if (lbl_804BF708 == NULL) {
+        return;
+    }
+    switch (*(s32*)((u8*)lbl_804BF708 + 8)) {
+    case 2: {
+        void* p = fn_801F9390(lbl_804BF740, 0);
+        f32 f30 = lbl_804C3838;
+        f32 f31 = fn_801F8360(p, 0);
+        if (f31 > lbl_804C3838 && f31 < lbl_804C3880) {
+            f30 = fn_801BEB1C(lbl_804C3878) - lbl_804C387C;
+        }
+        f32 f = (f31 + f30) / lbl_804C3880;
+        if (f > lbl_804C3850) {
+            f = lbl_804C3850;
+        } else if (f < lbl_804C3838) {
+            f = lbl_804C3838;
+        }
+        *(f32*)(pObj + 0x18) = f;
+        break;
+    }
+    }
+}

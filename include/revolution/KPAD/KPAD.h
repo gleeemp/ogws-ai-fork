@@ -68,6 +68,16 @@ typedef struct KPADStatus {
 
 typedef void (*KPADControlDpdCallback)(s32 chan, s32 reason);
 
+//! One raw WPAD sample kept by the library
+typedef struct KPADUnifiedWpadStatus {
+    union {
+        WPADStatus core; // at 0x0
+    } u;
+    u8 UNK_0x2A[0xC]; // at 0x2A
+    u8 fmt;           // at 0x36
+    u8 padding;       // at 0x37
+} KPADUnifiedWpadStatus;
+
 typedef enum {
     KPAD_PLAY_MODE_LOOSE = 0,
     KPAD_PLAY_MODE_TIGHT
@@ -92,7 +102,8 @@ typedef struct KPADInsideStatus {
     f32 acc_play_radius;                           // at 0x9C
     f32 acc_sensitivity;                           // at 0xA0
     f32 f_0xA4;                                    // at 0xA4
-    char UNK_0xA8[0xB0 - 0xA8];
+    f32 f_0xA8;                                    // at 0xA8
+    f32 f_0xAC;                                    // at 0xAC
     f32 rot_sin;                                   // at 0xB0
     f32 rot_cos;                                   // at 0xB4
     f32 sensor_height;                             // at 0xB8
@@ -103,7 +114,7 @@ typedef struct KPADInsideStatus {
     u16 f_0x10C;                                   // at 0x10C
     u8 f_0x10E;                                    // at 0x10E
     u8 f_0x10F;                                    // at 0x10F
-    char UNK_0x110[0x490 - 0x110];
+    KPADUnifiedWpadStatus uniRingBuf[16];           // at 0x110
     f32 scale;                                     // at 0x490
     f32 rot_x;                                     // at 0x494
     f32 rot_y;                                     // at 0x498
@@ -127,7 +138,12 @@ typedef struct KPADInsideStatus {
     u16 btn_cl_repeat_time;                        // at 0x4D4
     u16 btn_cl_repeat_next;                        // at 0x4D6
     KPADControlDpdCallback dpd_ctrl_callback;      // at 0x4D8
-    char UNK_0x4DC[0x4F4 - 0x4DC];
+    f32 acc_scale_x;                               // at 0x4DC
+    f32 acc_scale_y;                               // at 0x4E0
+    f32 acc_scale_z;                               // at 0x4E4
+    f32 fs_acc_scale_x;                            // at 0x4E8
+    f32 fs_acc_scale_y;                            // at 0x4EC
+    f32 fs_acc_scale_z;                            // at 0x4F0
     f32 bound_left;                                // at 0x4F4
     f32 bound_bottom;                              // at 0x4F8
     f32 bound_right;                               // at 0x4FC
@@ -137,7 +153,8 @@ typedef struct KPADInsideStatus {
     f32 ah_circle_radius_sq;                       // at 0x50C
     f32 dist_scale;                                // at 0x510
     f32 dist_min;                                  // at 0x514
-    char UNK_0x518[0x51D - 0x518];
+    void (*f_0x518)(s32 chan);                     // at 0x518
+    u8 UNK_0x51C;                                  // at 0x51C
     u8 f_0x51D;                                    // at 0x51D
     u8 f_0x51E;                                    // at 0x51E
     u8 dpdIssued;                                  // at 0x51F

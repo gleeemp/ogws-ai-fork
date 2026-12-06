@@ -1,11 +1,8 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, s32 freeFlag);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, s32 freeFlag);
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void fadeActiveCursor__18RPSysCursorDrawMgrFv(void* pMgr);
 extern "C" void draw__11RPSysLayoutFv(void* pLayout);
 extern "C" void
@@ -75,9 +72,9 @@ extern "C" void* fn_801E2C0C(Unk801E3FE8* pObj, s32 arg1, s32 arg2, s32 arg3,
     *(s32*)((u8*)pObj + 0x2C) = arg1;
     *(s32*)((u8*)pObj + 0x30) = arg2;
     *(s32*)((u8*)pObj + 0x34) = arg3;
-    *(void**)((u8*)pObj + 0x20) = __nwa__FUl(0x90);
+    *(void**)((u8*)pObj + 0x20) = ::operator new[](0x90);
 
-    void* pMem = __nw__FUl(0x100);
+    void* pMem = ::operator new(0x100);
 
     if (pMem != NULL) {
         pMem = fn_801DF848(pMem);
@@ -174,7 +171,7 @@ extern "C" void* fn_801E47A0(void* pObj, s32 freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -501,7 +498,7 @@ extern "C" void fn_801E4430(Unk801E3FE8* pObj) {
     void* pScreen;
     void* pRenderer = spCurrent__13RPGrpRenderer;
 
-    pScreen = __nw__FUl(0x68);
+    pScreen = ::operator new(0x68);
 
     if (pScreen != NULL) {
         __ct__Q23EGG6ScreenFv(pScreen);
@@ -524,7 +521,7 @@ extern "C" void fn_801E4430(Unk801E3FE8* pObj) {
     if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0
             ? *(s32*)((u8*)lbl_804BF708 + 0x8) == 2
             : 0) {
-        void* pCursor = __nw__FUl(0x30);
+        void* pCursor = ::operator new(0x30);
 
         if (pCursor != NULL) {
             pCursor = fn_801D13BC(pCursor, 1);
@@ -532,7 +529,7 @@ extern "C" void fn_801E4430(Unk801E3FE8* pObj) {
 
         *(void**)((u8*)pObj + 0x64) = pCursor;
     } else {
-        void* pCursor = __nw__FUl(0x30);
+        void* pCursor = ::operator new(0x30);
 
         if (pCursor != NULL) {
             pCursor = fn_801D13BC(pCursor, 0);
@@ -542,7 +539,7 @@ extern "C" void fn_801E4430(Unk801E3FE8* pObj) {
     }
 
     for (u8 i = 0; i < 4; i++) {
-        pObj->field_70[i] = __nw__FUl(0x5C);
+        pObj->field_70[i] = ::operator new(0x5C);
     }
 
     CreateResourceList__20RPGrpModelResManagerFUs(
@@ -603,7 +600,7 @@ extern "C" void fn_801E4430(Unk801E3FE8* pObj) {
     while (*(u8*)((u8*)pObj + 0x54) < *(s16*)((u8*)pObj + 0x5A)) {
         *(u8*)(info + 0x4) = *(u8*)((u8*)pObj + 0x54);
 
-        void* pIcon = __nw__FUl(0xA8);
+        void* pIcon = ::operator new(0xA8);
 
         if (pIcon != NULL) {
             pIcon = __ct__16RPSysKokeshiIconFPC19RPSysKokeshiGenInfo(pIcon,

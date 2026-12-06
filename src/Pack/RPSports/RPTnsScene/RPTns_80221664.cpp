@@ -3,7 +3,6 @@
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pObj, s32 freeFlag);
 
 /**
@@ -17,7 +16,7 @@ extern "C" RP_DEBUG_STUB_2* fn_802218A4(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

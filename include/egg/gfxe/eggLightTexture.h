@@ -16,6 +16,7 @@ public:
     static void getDrawSetting(u16*, u16*, u16*, u16*, u16);
 
     LightTexture(u16, const char*, LightTextureManager*);
+    virtual ~LightTexture();
     virtual void configure();                  // at 0xC
     virtual void SetBinaryInner(const Bin&);   // at 0x8
     virtual void GetBinaryInner(Bin*) const;   // at 0xC
@@ -35,7 +36,9 @@ private:
 
     char UNK_0x30[0x32 - 0x30];
     u16 mNumTex; // at 0x32
-    char UNK_0x34[0x54 - 0x34];
+    char UNK_0x34[0x4C - 0x34];
+    u8* mpBuffer4C; // at 0x4C
+    u8* mpBuffer50; // at 0x50
     char mName[MAX_NAME_LEN]; // at 0x54
     char UNK_0x74[0x84 - 0x74];
 };

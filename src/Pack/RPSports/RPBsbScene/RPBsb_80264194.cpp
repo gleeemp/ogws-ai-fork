@@ -27,8 +27,6 @@ extern "C" f32 lbl_804C36D8;
 extern "C" f32 lbl_804C36DC;
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void __register_global_object(void* pObject, void* pDtor, void* pReg);
 extern "C" void fn_802539B8(void* pObj, void* pArg);
 extern "C" void* fn_80254340(void* pObj);
@@ -801,13 +799,13 @@ extern "C" void fn_80265590(Unk80264194* pObj, s32, s32 index, Unk80264194Model*
 extern "C" void fn_802655A0(Unk80264194* pObj, void* p44) {
     pObj->mp44 = p44;
 
-    Unk80264194Sub* pSub = (Unk80264194Sub*)__nw__FUl(0x94);
+    Unk80264194Sub* pSub = (Unk80264194Sub*)::operator new(0x94);
     if (pSub != NULL) {
         pSub = (Unk80264194Sub*)fn_80254340(pSub);
     }
     pObj->mp18 = pSub;
 
-    pSub = (Unk80264194Sub*)__nw__FUl(0x94);
+    pSub = (Unk80264194Sub*)::operator new(0x94);
     if (pSub != NULL) {
         pSub = (Unk80264194Sub*)fn_80254340(pSub);
     }
@@ -819,7 +817,7 @@ extern "C" void fn_802655A0(Unk80264194* pObj, void* p44) {
  */
 extern "C" void* fn_802655FC(void* pBlock, s32 flag) {
     if (pBlock != NULL && flag > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -883,7 +881,7 @@ extern "C" s32 fn_80265828() {
  */
 extern "C" void* fn_80265830(void* pBlock, s32 flag) {
     if (pBlock != NULL && flag > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }

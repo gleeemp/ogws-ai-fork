@@ -87,7 +87,9 @@ void RPSysParticleManager::SetParticleLife(u16 life) {
  */
 void RPSysParticleManager::SetParticleSize(const nw4r::math::VEC2& rSize) {
     mModifyFlags |= EFlag_ModifySize;
-    mModifySize = rSize;
+    f32 y = rSize.y;
+    mModifySize.x = rSize.x;
+    mModifySize.y = y;
 }
 
 /**

@@ -1,7 +1,6 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
 
 // Declarations of functions defined in other units
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __ct__Q23EGG8DisposerFv(void* pObj);
 extern "C" void __ct__17RPSndMoveValueF32Fv(void* pObj);
 extern "C" void List_Append__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
@@ -114,7 +113,7 @@ extern "C" void fn_803380DC(u8* pThis, u32 arg0, u32 arg1, u32 arg2,
     *(u32*)(pThis + 0x24) = arg1;
     *(u32*)(pThis + 0x28) = arg0;
 
-    u8* pObj = (u8*)__nw__FUl(0x6C);
+    u8* pObj = (u8*)::operator new(0x6C);
     if (pObj != NULL) {
         __ct__Q23EGG8DisposerFv(pObj);
         *(void**)pObj = __vt__19RPSndAudioActorBase;

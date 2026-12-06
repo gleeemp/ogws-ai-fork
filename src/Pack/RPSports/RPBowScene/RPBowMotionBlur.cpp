@@ -11,7 +11,6 @@ namespace Bowling {
 extern bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
 
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Deleting destructor
@@ -22,7 +21,7 @@ extern "C" void* __dt__Q27Bowling15RPBowMotionBlurFv(void* pThis, s32 freeFlag) 
             __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pThis, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pThis);
+            ::operator delete(pThis);
         }
     }
     return pThis;

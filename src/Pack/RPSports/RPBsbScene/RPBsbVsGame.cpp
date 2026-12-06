@@ -16,7 +16,7 @@ extern "C" u8 lbl_8038D230[];
 extern "C" u8 lbl_803C6B58[];
 extern "C" u8 lbl_803C6B88[];
 extern "C" f32 lbl_804C3C78;
-extern "C" f32 lbl_804C3C80;
+extern "C" const f32 lbl_804C3C80;
 extern "C" f64 lbl_804C3C88;
 
 // Declarations of functions defined in other units
@@ -36,7 +36,6 @@ extern "C" void fn_801C45D4(void* pObj, void* pArg0, void* pArg1);
 extern "C" void fn_801C4654(void* pObj, int freeFlag);
 extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pLayout);
 extern "C" void fn_801C46AC(void* pObj);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" int sprintf(char* pBuffer, const char* pFormat, ...);
 extern "C" void* fn_8027402C(void* pObj);
 extern "C" void* findPane__11RPSysLayoutFPCc(void* pLayout, const char* pName);
@@ -260,7 +259,7 @@ extern "C" void fn_8027C048(void* pObj) {
         *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
         pData[0x5] = 0;
 
-        pData = *(u8**)((u8*)fn_801C4538(pObj, i + 0x14) + 0x4);
+        pData = *(u8**)((u8*)fn_801C4538(pObj, i + 0xA) + 0x4);
         *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
         pData[0x5] = 0;
 
@@ -268,11 +267,11 @@ extern "C" void fn_8027C048(void* pObj) {
         *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
         pData[0x5] = 0;
 
-        u8* pEntry = (u8*)fn_801C4538(pObj, i + 0xA);
+        u8* pEntry = (u8*)fn_801C4538(pObj, i + 0x14);
         fn_801C42A4(pEntry, fn_801C4528(pObj, i + 0xA));
 
+        *(f32*)(*(u8**)(pEntry + 0x4) + 0x10) = lbl_804C3C80;
         pData = *(u8**)(pEntry + 0x4);
-        *(f32*)(pData + 0x10) = lbl_804C3C80;
         *(f32*)(pData + 0x14) = (f32) * (s16*)(pData + 0x8);
         pData[0x5] = 0;
         *(u16*)(pData + 0x6) = 1;
@@ -320,7 +319,7 @@ extern "C" void* fn_8027BDE8(void* pObj, int freeFlag) {
         fn_801C4654(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -335,7 +334,7 @@ extern "C" void* fn_8027C254(void* pObj, int freeFlag) {
         fn_801C4654(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

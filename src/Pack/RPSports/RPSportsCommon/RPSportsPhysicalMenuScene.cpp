@@ -4,7 +4,6 @@
 extern "C" void fn_801ECC00(void* pObj);
 extern "C" void* fn_801ED1F4(void* pObj, int flags);
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pObj);
 
 /**
  * @brief Unused stub
@@ -24,7 +23,7 @@ extern "C" void* fn_801ED1F4(void* pObj, int flags) {
             __dt__Q23EGG5SceneFv(pObj, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

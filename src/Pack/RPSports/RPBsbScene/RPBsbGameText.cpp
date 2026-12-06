@@ -59,7 +59,6 @@ extern s32 lbl_804BE330;
 extern u8* spInstance__13RPSndAudioMgr;
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_801BFD20(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, u32 mask, int value);
 extern "C" void fn_801BFE0C(void* pObj, int freeFlag);
@@ -96,7 +95,7 @@ extern "C" void* fn_80270A0C(void* pObj, s32 size) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -136,7 +135,7 @@ extern "C" void* fn_80270D94(void* pObj, s32 size) {
     if (pObj != NULL) {
         fn_801BFE0C(pObj, 0);
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

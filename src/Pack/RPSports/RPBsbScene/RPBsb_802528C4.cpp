@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_80272D30(void* pObj, int arg);
 
 /**
@@ -43,7 +42,7 @@ extern "C" void* fn_802528C4(void* pObj, int freeFlag) {
         fn_80272D30(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -60,7 +59,7 @@ extern "C" void* fn_802528C4(void* pObj, int freeFlag) {
 extern "C" void* fn_80252D94(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

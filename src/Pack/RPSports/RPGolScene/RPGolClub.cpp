@@ -6,8 +6,6 @@ extern "C" {
 // Extern Functions
 void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
-void __dl__FPv(void* pBlock);
-void* __nw__FUl(u32 size);
 void* fn_802AA714(void* pObj);
 
 // Extern Data
@@ -88,7 +86,7 @@ extern "C" void* fn_802AA2E0(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -118,7 +116,7 @@ extern "C" void* fn_802AA5B8(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -147,7 +145,7 @@ extern "C" void* fn_802AA6B4(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -166,7 +164,7 @@ extern "C" void fn_802AABCC() {
  * @brief Creates the singleton
  */
 extern "C" void fn_802AAC10() {
-    void* pObj = __nw__FUl(0x2A4);
+    void* pObj = ::operator new(0x2A4);
     if (pObj != NULL) {
         pObj = fn_802AA714(pObj);
     }
@@ -193,7 +191,7 @@ extern "C" void* fn_802AAC48(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -212,7 +210,7 @@ extern "C" void fn_802AACA4() {
  * @brief Creates the singleton
  */
 extern "C" void fn_802AACE8() {
-    void* pObj = __nw__FUl(0x4);
+    void* pObj = ::operator new(0x4);
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pObj);
         *(u32**)pObj = lbl_803C7E98;
@@ -357,7 +355,7 @@ extern "C" f32 fn_802A98D8() {
  */
 extern "C" void* fn_802AAEC0(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
 
     return pObj;
@@ -375,7 +373,7 @@ extern "C" void fn_802AAF00() {
  * @brief Creates the singleton
  */
 extern "C" void fn_802AAF44() {
-    void* pObj = __nw__FUl(0x668);
+    void* pObj = ::operator new(0x668);
     if (pObj != NULL) {
         *(u32**)pObj = lbl_803C7EA8;
         *(u32*)((u8*)pObj + 0x604) = 0;

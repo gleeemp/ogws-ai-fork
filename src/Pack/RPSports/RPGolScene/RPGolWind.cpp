@@ -4,7 +4,6 @@
 extern "C" void fn_802AB30C(void* pThis);
 extern "C" void fn_802AC2A0(void* pObj);
 extern "C" f32 fn_8020634C(f32 value);
-extern "C" void __dl__FPv(void* pBlock);
 
 // Extern Data
 extern "C" u8* lbl_804BF920;
@@ -61,7 +60,7 @@ extern "C" void fn_802BA3E0(void* pThis) {
  */
 extern "C" void* fn_802BB350(void* pBlock, s32 freeFlag) {
     if (pBlock != NULL && freeFlag > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
 
     return pBlock;
@@ -226,7 +225,6 @@ extern "C" u8* lbl_804BF8C4;
 
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_802BDEEC(void* pObj);
 extern "C" void fn_801C4034(u32 arg1, const char* pStr, u32 value);
@@ -273,7 +271,7 @@ extern "C" void* fn_802B8F50(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -371,18 +369,17 @@ extern "C" void fn_802BAC0C(u8* pThis, u32 arg1, s32 arg2) {
     }
 }
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" u8 lbl_803C8460[];
 extern "C" u32 lbl_804BF6E8;
 extern "C" RPSndAudioMgr* lbl_804BF948;
 
 extern "C" void fn_802BB3D4() {
-    u8* pThis = (u8*)__nw__FUl(0xCC);
+    u8* pThis = (u8*)::operator new(0xCC);
 
     if (pThis != NULL) {
         *(void**)pThis = lbl_803C8460;
 
-        u8* pSub = (u8*)__nw__FUl(0xD0);
+        u8* pSub = (u8*)::operator new(0xD0);
         if (pSub != NULL) {
             *(u8*)(pSub + 0xBC) = 0;
             *(u32*)(pSub + 0xC0) = 1;

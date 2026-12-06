@@ -2,7 +2,6 @@
 #include <nw4r/ut/ut_Color.h>
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void CopyFromAnother__Q23EGG6ScreenFRCQ23EGG6Screen(void* pDst,
                                                               void* pSrc);
 
@@ -479,7 +478,7 @@ extern "C" void fn_801F68A8() {}
 
 extern "C" void* fn_801F68AC(void* pMem, s32 flag) {
     if (pMem != NULL && flag > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }
@@ -488,7 +487,7 @@ extern "C" void fn_801F68EC() {}
 
 extern "C" void* fn_801F68F0(void* pMem, s32 flag) {
     if (pMem != NULL && flag > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }
@@ -497,7 +496,7 @@ extern "C" void fn_801F6930() {}
 
 extern "C" void* fn_801F6934(void* pMem, s32 flag) {
     if (pMem != NULL && flag > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }
@@ -508,21 +507,21 @@ extern "C" s32 fn_801F6974() {
 
 extern "C" void* fn_801F697C(void* pMem, s32 flag) {
     if (pMem != NULL && flag > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }
 
 extern "C" void* fn_801F69BC(void* pMem, s32 flag) {
     if (pMem != NULL && flag > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }
 
 extern "C" void* fn_801F69FC(void* pMem, s32 flag) {
     if (pMem != NULL && flag > 0) {
-        __dl__FPv(pMem);
+        ::operator delete(pMem);
     }
     return pMem;
 }

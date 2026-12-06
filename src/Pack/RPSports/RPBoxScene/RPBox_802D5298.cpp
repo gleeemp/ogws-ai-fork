@@ -3,7 +3,6 @@
 #include <nw4r/math.h>
 
 // Extern Functions
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void fn_801B9EC0(u32 obj, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5,
                             void* pVecA, void* pVecB);
 
@@ -234,7 +233,7 @@ extern "C" void fn_802D54C4(Unk802D5298* pObj) {
  */
 extern "C" void fn_802D54EC(Unk802D5298* pObj) {
     Unk802D54EC_Entry* pEntry =
-        static_cast<Unk802D54EC_Entry*>(__nw__FUl(sizeof(Unk802D54EC_Entry)));
+        static_cast<Unk802D54EC_Entry*>(::operator new(sizeof(Unk802D54EC_Entry)));
 
     pEntry->unk0 = 0;
     pEntry->unk4 = pObj->unk64->unk0->unk18;

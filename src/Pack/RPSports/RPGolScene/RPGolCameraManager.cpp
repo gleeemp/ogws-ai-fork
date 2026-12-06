@@ -311,8 +311,6 @@ extern "C" void fn_8028EED0(Unk804BF860* pMgr, void* pArg) {
 // Extern Functions (camera manager object)
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pMem);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* fn_8029C998(void* pObj);
 extern "C" void* fn_802A7930(void* pObj);
 extern "C" void* fn_802C75B4(void* pObj);
@@ -333,7 +331,7 @@ extern u8 lbl_803C77D0[];
 extern "C" void* fn_8028F3E0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -353,7 +351,7 @@ extern "C" void* fn_8028F77C(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -368,7 +366,7 @@ extern "C" void* fn_8028F7D8(void* pThis) {
     __ct__15RP_DEBUG_STUB_1Fv(pThis);
     *(void**)p = lbl_803C77DC;
 
-    void* pStub = __nw__FUl(4);
+    void* pStub = ::operator new(4);
     if (pStub != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(pStub);
         *(void**)pStub = lbl_803C77D0;
@@ -378,55 +376,55 @@ extern "C" void* fn_8028F7D8(void* pThis) {
     *(u32*)(p + 0xC) = 0;
 
     void* pObj;
-    pObj = __nw__FUl(0x58);
+    pObj = ::operator new(0x58);
     if (pObj != NULL) {
         pObj = fn_8029C998(pObj);
     }
     *(void**)(p + 0x18) = pObj;
 
-    pObj = __nw__FUl(0x68);
+    pObj = ::operator new(0x68);
     if (pObj != NULL) {
         pObj = fn_802A7930(pObj);
     }
     *(void**)(p + 0x1C) = pObj;
 
-    pObj = __nw__FUl(0x48);
+    pObj = ::operator new(0x48);
     if (pObj != NULL) {
         pObj = fn_802C75B4(pObj);
     }
     *(void**)(p + 0x20) = pObj;
 
-    pObj = __nw__FUl(0x80);
+    pObj = ::operator new(0x80);
     if (pObj != NULL) {
         pObj = fn_802C5830(pObj);
     }
     *(void**)(p + 0x24) = pObj;
 
-    pObj = __nw__FUl(0xB8);
+    pObj = ::operator new(0xB8);
     if (pObj != NULL) {
         pObj = fn_802C6800(pObj);
     }
     *(void**)(p + 0x28) = pObj;
 
-    pObj = __nw__FUl(0x54);
+    pObj = ::operator new(0x54);
     if (pObj != NULL) {
         pObj = fn_802B6B20(pObj);
     }
     *(void**)(p + 0x2C) = pObj;
 
-    pObj = __nw__FUl(0x60);
+    pObj = ::operator new(0x60);
     if (pObj != NULL) {
         pObj = fn_802B54A0(pObj);
     }
     *(void**)(p + 0x30) = pObj;
 
-    pObj = __nw__FUl(0x48);
+    pObj = ::operator new(0x48);
     if (pObj != NULL) {
         pObj = fn_802B8478(pObj);
     }
     *(void**)(p + 0x34) = pObj;
 
-    pObj = __nw__FUl(0x48);
+    pObj = ::operator new(0x48);
     if (pObj != NULL) {
         pObj = fn_802B83D0(pObj);
     }
@@ -451,7 +449,7 @@ extern "C" void fn_8028F928(void) {
  * @brief Creates the global camera manager
  */
 extern "C" void fn_8028F96C(void) {
-    Unk804BF860* pObj = (Unk804BF860*)__nw__FUl(0x3C);
+    Unk804BF860* pObj = (Unk804BF860*)::operator new(0x3C);
     if (pObj != NULL) {
         pObj = (Unk804BF860*)fn_8028F7D8(pObj);
     }
@@ -467,7 +465,7 @@ extern "C" void* fn_8028F9A0(void* pObj, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

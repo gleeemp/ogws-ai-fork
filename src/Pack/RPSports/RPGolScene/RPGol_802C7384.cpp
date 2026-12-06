@@ -92,6 +92,16 @@ extern "C" void fn_802C738C(Unk802C738C* pObj) {
 }
 
 /**
+ * @brief Stores one three-float row at the given destination
+ * fabricated: the inlined helper is inferred from the call's argument order
+ */
+static inline void SetVec3(f32* pDst, f32 x, f32 y, f32 z) {
+    pDst[0] = x;
+    pDst[1] = y;
+    pDst[2] = z;
+}
+
+/**
  * @brief Copies the transposed world matrix of the camera
  *
  * @param pObj Object
@@ -99,18 +109,10 @@ extern "C" void fn_802C738C(Unk802C738C* pObj) {
 extern "C" void fn_802C739C(Unk802C7384* pObj) {
     Unk802C73Ctx* pCtx = pObj->pCtx;
 
-    pObj->field_0x08 = pCtx->field_0x30;
-    pObj->field_0x0C = pCtx->field_0x40;
-    pObj->field_0x10 = pCtx->field_0x50;
-    pObj->field_0x14 = pCtx->field_0x34;
-    pObj->field_0x18 = pCtx->field_0x44;
-    pObj->field_0x1C = pCtx->field_0x54;
-    pObj->field_0x20 = pCtx->field_0x38;
-    pObj->field_0x24 = pCtx->field_0x48;
-    pObj->field_0x28 = pCtx->field_0x58;
-    pObj->field_0x2C = pCtx->field_0x3C;
-    pObj->field_0x30 = pCtx->field_0x4C;
-    pObj->field_0x34 = pCtx->field_0x5C;
+    SetVec3(&pObj->field_0x08, pCtx->field_0x30, pCtx->field_0x40, pCtx->field_0x50);
+    SetVec3(&pObj->field_0x14, pCtx->field_0x34, pCtx->field_0x44, pCtx->field_0x54);
+    SetVec3(&pObj->field_0x20, pCtx->field_0x38, pCtx->field_0x48, pCtx->field_0x58);
+    SetVec3(&pObj->field_0x2C, pCtx->field_0x3C, pCtx->field_0x4C, pCtx->field_0x5C);
 
     fn_80292678(lbl_804BF868, pObj);
 }

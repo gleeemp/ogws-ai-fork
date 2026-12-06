@@ -8,8 +8,6 @@ extern "C" void fn_80216B20();
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub,
                                           int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
-extern "C" void* __nw__FUl(u32 size);
 
 // Vtable of the class implemented by this unit
 extern void* lbl_803C3870[];
@@ -75,7 +73,7 @@ extern "C" Unk80214F44* fn_80214F44(Unk80214F44* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -97,7 +95,7 @@ extern "C" void fn_80214FBC() {
  * @brief Creates the instance of the class implemented by this unit
  */
 extern "C" void fn_80215000() {
-    Unk80214F44* pObj = (Unk80214F44*)__nw__FUl(sizeof(Unk80214F44));
+    Unk80214F44* pObj = (Unk80214F44*)::operator new(sizeof(Unk80214F44));
 
     if (pObj != NULL) {
         __ct__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj);

@@ -3,7 +3,6 @@
 // Extern Functions
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_80221908(void* pObj);
 extern "C" s32 fn_80248BB8(void* pObj);
 extern "C" void fn_8022A4E0(void* pObj, s32 arg, void* pOther, f32 value);
@@ -62,7 +61,7 @@ extern "C" void* fn_80222AAC(u8* pObj, s32 flag) {
     if (pObj != NULL) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

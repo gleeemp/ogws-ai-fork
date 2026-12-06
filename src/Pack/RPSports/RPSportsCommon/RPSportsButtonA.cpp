@@ -5,7 +5,6 @@ extern "C" void draw__11RPSysLayoutFv(void* pLayout);
 extern "C" void reset__11RPSysLayoutFv(void* pLayout);
 extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pLayout);
 extern "C" void RemoveChild__Q34nw4r3lyt4PaneFPQ34nw4r3lyt4Pane(void* pPane, void* pChild);
-extern "C" void __dl__FPv(void* pBlock);
 extern "C" void fn_801C4074(void* pObj, void* pArg);
 
 // Extern Data
@@ -199,7 +198,7 @@ extern "C" void fn_801D0E5C(UnkButtonA* pButton) {
  */
 extern "C" void* fn_801D137C(void* pBlock, s32 freeFlag) {
     if (pBlock != NULL && freeFlag > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
@@ -326,7 +325,6 @@ extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc) {
 // Extern Functions (message setup)
 extern "C" void fn_801C4034(void* pObj, const char* pName, void* pArg);
 extern "C" void* GetMessageResource__20RPSysResourceManagerFPCc(const char* pName);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* __ct__12RPSysMessageFPCvPQ23EGG4Heap(void* pThis, void* pRes, void* pHeap);
 extern "C" void* findTextBox__11RPSysLayoutFPCc(void* pLayout, const char* pName);
 extern "C" void setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
@@ -362,7 +360,7 @@ extern "C" void fn_801D1278(UnkButtonA* pButton, void* pArg) {
     }
 
     void* pMsg = GetMessageResource__20RPSysResourceManagerFPCc((const char*)(lbl_80383ED0 + 0x187));
-    void* pMessage = __nw__FUl(0x20);
+    void* pMessage = ::operator new(0x20);
 
     if (pMessage != NULL) {
         pMessage = __ct__12RPSysMessageFPCvPQ23EGG4Heap(pMessage, pMsg, NULL);

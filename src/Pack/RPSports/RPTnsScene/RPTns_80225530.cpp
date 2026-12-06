@@ -5,7 +5,6 @@ extern "C" void fn_801BE340(void* pObj);
 extern "C" void fn_80249284(void* pObj);
 extern "C" void fn_80225A00(void* pObj, int arg1, int arg2);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int flag);
-extern "C" void __dl__FPv(void* pObj);
 
 /**
  * @brief Sub-object pointed to by the object
@@ -90,7 +89,7 @@ extern "C" void* fn_80227874(void* pObj, int flag) {
             __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
         }
         if (flag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

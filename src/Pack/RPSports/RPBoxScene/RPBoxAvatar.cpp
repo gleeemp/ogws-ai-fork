@@ -3,7 +3,6 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 
 // Extern Data
@@ -46,28 +45,28 @@ extern "C" int fn_802F42DC() {
 
 extern "C" void* fn_802F41C4(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_802F420C(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_802F4254(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_802F429C(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -88,7 +87,7 @@ extern "C" void* fn_802F42E4(RP_DEBUG_STUB_1* pObj, int size) {
         }
 
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -101,7 +100,7 @@ extern "C" void* fn_802F5598(RP_DEBUG_STUB_1* pObj, int size) {
         }
 
         if (size > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;
@@ -109,14 +108,14 @@ extern "C" void* fn_802F5598(RP_DEBUG_STUB_1* pObj, int size) {
 
 extern "C" void* fn_802F5664(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_802F5760(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -253,21 +252,21 @@ struct Unk802F56A4 {
 
 extern "C" void* fn_802F3CF8(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_802F3D38(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_802F3D78(void* pObj, int size) {
     if (pObj != NULL && size > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }

@@ -9,8 +9,6 @@ extern "C" s32 lbl_804BDC0C;
 //! Current draw list state
 extern "C" u8 lbl_804BF628;
 
-extern "C" void __dl__FPv(void* pBlock);
-
 void RPGrpRenderer::StartDebugDraw() {
     EGG::Matrix34f mtx;
 
@@ -27,14 +25,14 @@ void RPGrpRenderer::StartDebugDraw() {
 
 extern "C" void* fn_801B01B8(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
 
 extern "C" void* fn_801B01F8(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -138,7 +136,6 @@ void RPGrpRenderer::CalculateInPause() {
     }
 }
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* spCurrent__13RPGrpRenderer;
 
 extern u8 lbl_803BA4E4[];
@@ -161,7 +158,7 @@ struct T2102RendererHead {
 };
 
 RPGrpRenderer* RPGrpRenderer::Construct(EGG::Allocator* pAllocator, u16 id) {
-    RPGrpRenderer* pRenderer = (RPGrpRenderer*)__nw__FUl(0xA0);
+    RPGrpRenderer* pRenderer = (RPGrpRenderer*)::operator new(0xA0);
 
     if (pRenderer != NULL) {
         T2102RendererHead* pHead = (T2102RendererHead*)pRenderer;
@@ -176,7 +173,7 @@ RPGrpRenderer* RPGrpRenderer::Construct(EGG::Allocator* pAllocator, u16 id) {
         pHead->unk9 = lbl_804C188B;
         pRenderer->mpViewList = NULL;
 
-        RPGrpModelManager* pManager = (RPGrpModelManager*)__nw__FUl(0x38);
+        RPGrpModelManager* pManager = (RPGrpModelManager*)::operator new(0x38);
         if (pManager != NULL) {
             pManager = (RPGrpModelManager*)fn_801AE250(pManager, pAllocator,
                                                        pAllocator);

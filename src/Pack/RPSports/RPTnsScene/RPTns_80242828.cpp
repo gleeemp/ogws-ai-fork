@@ -52,7 +52,6 @@ extern char lbl_8038BBD8[];
 // Declarations of functions defined in other units
 extern "C" void fn_802400A4(Unk80242828* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Initializes this object
@@ -110,7 +109,7 @@ extern "C" void* fn_80242B80(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -131,7 +130,7 @@ extern "C" void* fn_80242BD8(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -152,7 +151,7 @@ extern "C" void* fn_80242C34(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

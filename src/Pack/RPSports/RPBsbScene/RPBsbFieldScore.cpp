@@ -1,7 +1,6 @@
 #include <Pack/RPSports/RPBsbScene.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pObj);
 extern "C" void fn_801C18B0(void* pObj, int flag);
 extern "C" void fn_8027384C(void* pObj, f32 value);
 extern "C" void fn_801C178C(void* pObj);
@@ -195,7 +194,7 @@ extern "C" void fn_80256834(f32* pDst, void* pSrc) {
  */
 extern "C" void* fn_80256850(void* pObj, int flags) {
     if (pObj && flags > 0) {
-        __dl__FPv(pObj);
+        ::operator delete(pObj);
     }
     return pObj;
 }
@@ -223,7 +222,7 @@ extern "C" void* fn_80256670(void* pObj, int flags) {
     if (pObj) {
         fn_801C18B0(pObj, 0);
         if (flags > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
     return pObj;

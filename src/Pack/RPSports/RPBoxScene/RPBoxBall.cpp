@@ -7,7 +7,6 @@
 #include <revolution/MTX.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 
 extern "C" void fn_802F7378(void* p);
 extern "C" void fn_802F74B4(void* p);
@@ -62,7 +61,7 @@ extern "C" void fn_802F9F48(void* p) {
 #define DECOMP_DELETING_DTOR(name)                                              \
     extern "C" void* name(void* pObj, int freeFlag) {                           \
         if (pObj != NULL && freeFlag > 0) {                                     \
-            __dl__FPv(pObj);                                                   \
+            ::operator delete(pObj);                                                   \
         }                                                                      \
         return pObj;                                                           \
     }
@@ -128,7 +127,7 @@ extern "C" void fn_802FC7CC(void* p) {
 
 extern "C" void* fn_802FAC00(void* p, int freeFlag) {
     if (p != NULL && freeFlag > 0) {
-        __dl__FPv(p);
+        ::operator delete(p);
     }
     return p;
 }
@@ -262,7 +261,7 @@ extern "C" void* fn_802FC528(void* p, int freeFlag) {
             __dt__15RP_DEBUG_STUB_1Fv(p, 0);
         }
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -393,7 +392,7 @@ extern "C" void* fn_802FFD9C(void* p, int freeFlag) {
     if (p != NULL) {
         __destroy_arr((u8*)p + 0x20, (void*)fn_802FFCE4, 0x68, 2);
         if (freeFlag > 0) {
-            __dl__FPv(p);
+            ::operator delete(p);
         }
     }
     return p;
@@ -834,6 +833,46 @@ extern "C" void fn_802FD504(UnkFD504* pObj, void*) {
 }
 
 
+
+DECL_SECTION(".sdata2") extern s8 lbl_804C5578[];
+extern f32 lbl_804C55B8;
+
+/**
+ * @brief Stores one axis of a vector into one column of a matrix
+ */
+static inline void SetMtxAxis(nw4r::math::MTX34* pMtx,
+                              const nw4r::math::VEC3* pVec, int axis) {
+    if (pVec != NULL) {
+        pMtx->m[0][axis] = pVec->x;
+        pMtx->m[1][axis] = pVec->y;
+        pMtx->m[2][axis] = pVec->z;
+    }
+}
+
+/**
+ * @brief Builds and normalizes a rotation matrix from the axis at 0x2C
+ */
+extern "C" void fn_802FDA94(void* pArg, Mtx pOut) {
+    u8* p = (u8*)pArg;
+    nw4r::math::VEC3 v;
+    nw4r::math::MTX34 m;
+    nw4r::math::MTX34* pMtxOut = (nw4r::math::MTX34*)pOut;
+
+    v.x = *(f32*)(p + 0x80);
+    v.y = *(f32*)(p + 0x90);
+    v.z = *(f32*)(p + 0xA0);
+
+    PSMTXRotAxisRad(m.mtx, (Vec*)(p + 0x2C),
+                    lbl_804C55B8 *
+                        ((f32)-lbl_804C5578[*(u32*)p] * *(f32*)(p + 0x68)));
+    nw4r::math::VEC3Scale(&v, &v, (f32)lbl_804C5578[*(u32*)p]);
+    nw4r::math::VEC3TransformNormal(&v, &m, &v);
+
+    SetMtxAxis(pMtxOut, &v, 0);
+    SetMtxAxis(pMtxOut, (nw4r::math::VEC3*)(p + 0x2C), 2);
+
+    RPUtlDohMath::MTX34Normalize(pMtxOut, pMtxOut, RPUtlDohMath::AxisOrder_ZX);
+}
 
 extern f32 lbl_804C5520;
 extern "C" void fn_801C01C8(void* pA, void* pB, f32 f);

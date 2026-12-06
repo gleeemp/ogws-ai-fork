@@ -6,7 +6,6 @@
 
 extern "C" {
 // Extern Functions
-void __dl__FPv(void* pBlock);
 void fn_802F57A0(void* pArg, int id, f32 value, int arg5, int arg6);
 void fn_802F57CC(void* pArg, int id);
 void fn_80307610(void* pArg, f32 value);
@@ -434,14 +433,14 @@ extern "C" void fn_80306C24(Unk80305E5C* pObj) {
 
 extern "C" void* fn_80306A08(void* pBlock, int flags) {
     if (pBlock != NULL && flags > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }
 
 extern "C" void* fn_80306C34(void* pBlock, int flags) {
     if (pBlock != NULL && flags > 0) {
-        __dl__FPv(pBlock);
+        ::operator delete(pBlock);
     }
     return pBlock;
 }

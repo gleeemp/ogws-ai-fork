@@ -27,7 +27,6 @@ extern "C" u8* lbl_804BF708;
 
 // Declarations of functions defined in other units
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" u8 fn_801CEA8C();
 extern "C" s32 fn_801CEA94();
 extern "C" void draw__11RPSysLayoutFv(void* pLayout);
@@ -138,7 +137,6 @@ struct UnkScreen {
     u16 field_34;    // at 0x34
 };
 
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* spCurrent__13RPGrpRenderer;
 extern "C" void* spCurrent__20RPGrpModelResManager;
 extern "C" void* spCurrent__17RPGrpModelManager;
@@ -169,14 +167,14 @@ extern "C" void fn_801EE18C(u8* pObj) {
     }
     fn_801AF58C(pRenderer, 1, *(void**)(pObj + 0x4C));
 
-    void* pObj48 = __nw__FUl(0x78);
+    void* pObj48 = ::operator new(0x78);
     if (pObj48 != NULL) {
         *(void**)pObj48 = lbl_803C34B8;
     }
     *(void**)(pObj + 0x48) = pObj48;
     ((VtObject*)pObj48)->v0();
 
-    void* pObj58 = __nw__FUl(0x28);
+    void* pObj58 = ::operator new(0x28);
     if (pObj58 != NULL) {
         pObj58 = fn_801D5BB0(pObj58, 0, 0, 1);
     }
@@ -278,7 +276,7 @@ extern "C" void* fn_801EE2E8(void* pObj, int freeFlag) {
         }
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

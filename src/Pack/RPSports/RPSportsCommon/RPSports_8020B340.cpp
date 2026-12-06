@@ -36,7 +36,6 @@ struct Unk8020B368Pair {
 
 extern "C" {
 // Extern Functions
-void* __nw__FUl(u32 size);
 void* __ct__12RPSysMessageFPCvPQ23EGG4Heap(void* pMsg, void* pRes,
                                            void* pHeap);
 
@@ -124,7 +123,7 @@ extern "C" void fn_8020B634(Unk8020B340* pObj, int value) {
 }
 
 static inline RPSysMessage* NewMessage(void* pRes) {
-    RPSysMessage* pMsg = (RPSysMessage*)__nw__FUl(0x20);
+    RPSysMessage* pMsg = (RPSysMessage*)::operator new(0x20);
 
     if (pMsg != NULL) {
         pMsg = (RPSysMessage*)__ct__12RPSysMessageFPCvPQ23EGG4Heap(

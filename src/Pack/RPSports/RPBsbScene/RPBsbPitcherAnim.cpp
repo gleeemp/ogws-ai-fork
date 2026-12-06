@@ -1,7 +1,6 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
-extern "C" void __dl__FPv(void* pBlock);
 
 /**
  * @brief Object whose stored member function is called by the functions below
@@ -40,7 +39,7 @@ struct Unk80268F20 {
 extern "C" void* fn_80268EB0(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

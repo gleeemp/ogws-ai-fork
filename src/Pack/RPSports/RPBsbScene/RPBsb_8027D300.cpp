@@ -101,7 +101,6 @@ extern "C" void fn_801BEA7C(void* pObj);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pChain);
 extern "C" void __destroy_arr(void* pObj, void* pDtor, int size, int count);
 extern "C" void fn_801BFE0C(void* pObj, s32 freeFlag);
-extern "C" void __dl__FPv(void* pMem);
 
 /**
  * @brief Constructor
@@ -132,7 +131,7 @@ extern "C" void* fn_8027DBF0(void* pObj, int freeFlag) {
         fn_801BFE0C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

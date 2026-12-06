@@ -39,7 +39,6 @@ extern const u8 lbl_804BF615;
 extern s32 lbl_804BDC0C;
 
 // Declarations of functions defined in other units
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pStub,
                                           int freeFlag);
 extern "C" void fn_801BFD20(void* pObj);
@@ -82,7 +81,7 @@ extern "C" void* fn_802705FC(void* pObj, int freeFlag) {
         __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -101,7 +100,7 @@ extern "C" void* fn_802705A4(void* pObj, int freeFlag) {
         fn_801BFE0C(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

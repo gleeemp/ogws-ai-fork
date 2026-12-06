@@ -4,7 +4,6 @@
 
 extern "C" {
 // Extern Functions
-void __dl__FPv(void* pBlock);
 void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub, int flags);
 void fn_80216EA8(void* pObj);
 
@@ -75,7 +74,7 @@ extern "C" Unk802385EC* fn_802389BC(Unk802385EC* pSelf, int flags) {
             __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pSelf, 0);
         }
         if (flags > 0) {
-            __dl__FPv(pSelf);
+            ::operator delete(pSelf);
         }
     }
     return pSelf;

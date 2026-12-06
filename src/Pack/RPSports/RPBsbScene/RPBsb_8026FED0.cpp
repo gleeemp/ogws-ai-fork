@@ -23,7 +23,6 @@ public:
 
 // Declarations of functions defined in other units
 extern "C" void fn_80272D30(void* pObj, int freeFlag);
-extern "C" void __dl__FPv(void* pMem);
 extern "C" void fn_801BFD48(void* pObj, u32 flags, s32 arg);
 
 //! Object with a virtual table used to reproduce virtual dispatches
@@ -54,7 +53,7 @@ extern "C" void* fn_8026FED0(void* pObj, int freeFlag) {
         fn_80272D30(pObj, 0);
 
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 
@@ -70,7 +69,7 @@ extern "C" void* fn_8026FED0(void* pObj, int freeFlag) {
 extern "C" void* fn_802702FC(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (freeFlag > 0) {
-            __dl__FPv(pObj);
+            ::operator delete(pObj);
         }
     }
 

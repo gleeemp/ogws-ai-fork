@@ -98,7 +98,6 @@ extern "C" f32 lbl_804C4C30;
  */
 // Extern Functions
 extern "C" void fn_80290A48(void* pObj);
-extern "C" void* __nw__FUl(u32 size);
 extern "C" void* __ct__11RPSysEffectFPCcUlUl(void* pObj, const char* pName,
                                              u32 arg, u32 arg2);
 
@@ -114,17 +113,17 @@ extern "C" char lbl_8038FAA0[];
 extern "C" u8* fn_802C72C4(u8* pObj) {
     fn_80290A48(pObj);
     *(u32*)pObj = (u32)lbl_803C8928;
-    void* pBlock = __nw__FUl(0x80);
+    void* pBlock = ::operator new(0x80);
     if (pBlock != NULL) {
         pBlock = __ct__11RPSysEffectFPCcUlUl(pBlock, lbl_8038FAA0 + 0x22, 0, 0);
     }
     *(void**)(pObj + 0x64) = pBlock;
-    pBlock = __nw__FUl(0x80);
+    pBlock = ::operator new(0x80);
     if (pBlock != NULL) {
         pBlock = __ct__11RPSysEffectFPCcUlUl(pBlock, lbl_8038FAA0 + 0x37, 0, 0);
     }
     *(void**)(pObj + 0x68) = pBlock;
-    pBlock = __nw__FUl(0x80);
+    pBlock = ::operator new(0x80);
     if (pBlock != NULL) {
         pBlock = __ct__11RPSysEffectFPCcUlUl(pBlock, lbl_8038FAA0 + 0x48, 0, 0);
     }
