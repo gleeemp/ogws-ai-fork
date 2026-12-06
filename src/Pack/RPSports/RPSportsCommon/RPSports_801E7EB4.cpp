@@ -778,6 +778,8 @@ extern "C" void fn_801E9FF8(void* p, void* q) {
 
 extern "C" void calc__11RPSysLayoutFv(void* p);
 
+// TODO(fork): 93.46% registers: retail spills the two f32 locals (0x8/0xC of the
+// frame) and reloads 0x5C for the call; we keep them in f1/f0 and reuse pDst.
 // 0x801E8BF0
 extern "C" void fn_801E8BF0(void* p) {
     fn_801E943C(*(UnkCallbackList**)((u8*)p + 8));
@@ -793,15 +795,15 @@ extern "C" void fn_801E8BF0(void* p) {
         while (i < *(s32*)((u8*)lbl_804BF710 + 8)) {
             f32 x = *(f32*)(*(u8**)(q2 + 0x4C) + 0x90);
             f32 y = *(f32*)(*(u8**)(q2 + 0x4C) + 0xA0);
-            *(f32*)(*(u8**)(q2 + 0x5C) + 0xC) = x;
-            *(f32*)(*(u8**)(q2 + 0x5C) + 0x10) = y;
-            ((UnkVirtual4*)*(void**)(q2 + 0x5C))->v2();
+            UnkVirtual4* pDst = (UnkVirtual4*)*(void**)(q2 + 0x5C);
+            *(f32*)((u8*)pDst + 0xC) = x;
+            *(f32*)((u8*)pDst + 0x10) = y;
+            pDst->v2();
             q2 += 4;
             i++;
         }
     }
 }
-
 extern "C" s32 fn_801EA678(void* p, s32 value);
 extern "C" void fn_801EABF4(void* p, s32 value);
 extern "C" void* spActiveController__19RPSysCoreController;
@@ -825,26 +827,45 @@ extern "C" void fn_801E98DC(void* p) {
 }
 
 // 0x801E9ABC
-extern "C" void fn_801E9ABC(void* p) {
-    if (*(s32*)((u8*)p + 0x3C) != -1) {
-        fn_801E8190(*(void**)((u8*)p + 0x60), *(s32*)((u8*)p + 0x3C));
+// fabricated
+struct Unk801E9ABCOwner {
+    u8 _00[0x08];
+    void* unk8;   // at 0x8
+    u8 _0C[0x10];
+    s32 unk1C;    // at 0x1C
+};
+
+// fabricated
+struct Unk801E9ABC {
+    u8 _00[0x2C];
+    s32 unk2C;                     // at 0x2C
+    u8 _30[0x04];
+    void* unk34;                   // at 0x34
+    u8 _38[0x04];
+    s32 unk3C;                     // at 0x3C
+    u8 _40[0x20];
+    Unk801E9ABCOwner* pOwner;      // at 0x60
+};
+
+extern "C" void fn_801E9ABC(Unk801E9ABC* p) {
+    if (p->unk3C != -1) {
+        fn_801E8190(p->pOwner, p->unk3C);
     } else {
-        fn_801E80F8(*(void**)((u8*)p + 0x60));
+        fn_801E80F8(p->pOwner);
     }
     s32 flag = 0;
-    if (*(s32*)((u8*)*(void**)((u8*)p + 0x60) + 0x1C) != -1 &&
-        fn_801E95E8(*(void**)((u8*)*(void**)((u8*)p + 0x60) + 8), 2) != 0) {
+    if (p->pOwner->unk1C != -1 && fn_801E95E8(p->pOwner->unk8, 2) != 0) {
         flag = 1;
     }
     if (flag != 0) {
-        if (*(s32*)((u8*)p + 0x3C) == 1) {
-            if (*(s32*)((u8*)p + 0x2C) == -1) {
-                fn_801EA51C(*(void**)((u8*)p + 0x34), 8);
+        if (p->unk3C == 1) {
+            if (p->unk2C == -1) {
+                fn_801EA51C(p->unk34, 8);
             } else {
-                fn_801EA51C(*(void**)((u8*)p + 0x34), 5);
+                fn_801EA51C(p->unk34, 5);
             }
         } else {
-            fn_801EA51C(*(void**)((u8*)p + 0x34), 7);
+            fn_801EA51C(p->unk34, 7);
         }
     }
 }
@@ -861,6 +882,8 @@ extern "C" void fn_801E9B84(void* p) {
         break;
     case 0:
         *(s32*)((u8*)p + 0x38) = 1;
+        break;
+    case -1:
         break;
     }
 }

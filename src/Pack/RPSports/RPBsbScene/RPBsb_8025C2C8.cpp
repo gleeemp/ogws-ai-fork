@@ -1035,6 +1035,7 @@ extern f32 lbl_804BE07C;
 extern f32 lbl_804BF7BC;
 extern f32 lbl_804C3444;
 
+// TODO(fork): 93% registers: the two off-track bool blocks and the dt/unk268 load order still differ
 extern "C" void fn_8025D430(Unk8025C2C8* pObj) {
     Mtx34 mtx;  // at 0x80
     Vec3 v74;   // at 0x74
@@ -1090,7 +1091,7 @@ extern "C" void fn_8025D430(Unk8025C2C8* pObj) {
 
     switch (pObj->unk11C) {
     case 0:
-        pObj->unk460 += dt * (lbl_804C344C / lbl_804BDFF4);
+        pObj->unk460 += (lbl_804C344C / lbl_804BDFF4) * dt;
         if (pObj->unk120 > lbl_804BDFF4) {
             fn_8026EA24((void*)pObj->unk48, 5, lbl_804C3444, lbl_804C3430);
             pObj->unk460 = lbl_804C344C;
@@ -1099,18 +1100,25 @@ extern "C" void fn_8025D430(Unk8025C2C8* pObj) {
         }
         break;
 
-    case 1:
-        if (pObj->unk2BC < lbl_804BE07C || pObj->unk2C0 > lbl_804BF7BC) {
+    case 1: {
+        bool offTrack = pObj->unk2BC < lbl_804BE07C || pObj->unk2C0 > lbl_804BF7BC;
+
+        if (offTrack) {
             pObj->unk120 = 0.0f;
             pObj->unk11C++;
         }
         break;
+    }
 
     case 2:
         if (pObj->unk120 > lbl_804BDFF8) {
             fn_801C48F4(pObj, (u8*)pObj + 0x1a8);
-        } else if (!(pObj->unk2BC < lbl_804BE07C || pObj->unk2C0 > lbl_804BF7BC)) {
-            pObj->unk11C = 1;
+        } else {
+            bool offTrack = pObj->unk2BC < lbl_804BE07C || pObj->unk2C0 > lbl_804BF7BC;
+
+            if (!offTrack) {
+                pObj->unk11C = 1;
+            }
         }
         break;
     }

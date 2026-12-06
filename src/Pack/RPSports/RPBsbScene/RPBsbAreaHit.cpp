@@ -441,6 +441,8 @@ extern "C" void fn_80282274(u8* pObj) {
 }
 
 //! @brief Updates the hit target position and advances the hit state
+// TODO(fork): 95.79% layout/types: the mode switch needs cases 0, 4, 5 and
+// 8 and above in one body; the set beyond 8 is a guess.
 extern "C" void fn_80282398(u8* pObj) {
     void* pTarget = *(void**)(pObj + 0x128);
     void* pField = *(void**)((u8*)pTarget + 0x8);
@@ -463,7 +465,10 @@ extern "C" void fn_80282398(u8* pObj) {
                 break;
             case 0:
             case 5:
-            default:
+            case 8:
+            case 9:
+            case 10:
+            case 11:
                 *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
                 break;
             }

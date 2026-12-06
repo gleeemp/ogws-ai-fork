@@ -18,7 +18,7 @@ extern "C" void fn_80220C80(void* pObj, int a, int b, int c, int d);
 extern "C" void fn_80220B9C(void* pObj, int a, int b);
 extern "C" void fn_80220A2C(void* pObj, int a);
 extern "C" int fn_801F93FC(void* pObj);
-extern "C" void fn_801F8890(void* pObj);
+extern "C" void fn_801F8890(void* pObj, u32 value);
 extern "C" void fn_8022F2B8(void* pObj);
 extern "C" void fn_802474F4(void* pObj);
 extern "C" void fn_80246F90(void* pObj);
@@ -246,18 +246,18 @@ extern "C" void fn_80235BAC(void) {
 }
 
 extern "C" void fn_80235A4C(void) {
-    u8* pBase = (u8*)lbl_804BF768;
     u8* pSystem = (u8*)lbl_804BF770;
+    u8* pBase = (u8*)lbl_804BF768;
     u8* p24 = *(u8**)(pBase + 0x24);
-    u8* p18 = *(u8**)(pBase + 0x18);
     u8* p184 = *(u8**)(p24 + 0x184);
+    u8* p18 = *(u8**)(pBase + 0x18);
 
     if (fn_802341BC(p24, 0x8E)) {
         u8* p50 = *(u8**)(*(u8**)(pBase + 0x14) + 0x18);
 
         p50 = *(u8**)(p50 + 0x50);
         *(u32*)(p50 + 0x74) &= ~1;
-        fn_801F8890(*(void**)((u8*)lbl_804BF730 + 0x70));
+        fn_801F8890(*(void**)((u8*)lbl_804BF730 + 0x70), 0x45);
         fn_8022F2B8(*(void**)(*(u8**)(pBase + 0x28) + 0x28));
     }
 

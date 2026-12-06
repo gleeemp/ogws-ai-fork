@@ -48,20 +48,27 @@ extern void* lbl_804BF8D0;
 extern void* spInstance__13RPSndAudioMgr;
 
 /**
- * @brief Object with a virtual function table, as seen by this unit
- */
-struct Unk802B0E94Vtbl {
-    void** pVtbl;        // at 0x0
-    u8 pad_04[0x40];     // at 0x4
-    void* pfn44;         // at 0x44
-};
-
-/**
- * @brief Object passed to the functions of this unit
+ * @brief Object that dispatches an id lookup through the table at 0x44
  */
 struct Unk802B0E94 {
-    u8 pad_00[0x44];          // at 0x0
-    Unk802B0E94Vtbl* unk44;   // at 0x44
+    u8 pad_00[0x44]; // at 0x0  // fabricated: contents unknown
+
+    virtual void unk08();       // at 0x8
+    virtual void unk0C();       // at 0xC
+    virtual void unk10();       // at 0x10
+    virtual void unk14();       // at 0x14
+    virtual void unk18();       // at 0x18
+    virtual void unk1C();       // at 0x1C
+    virtual void unk20();       // at 0x20
+    virtual void unk24();       // at 0x24
+    virtual void unk28();       // at 0x28
+    virtual void unk2C();       // at 0x2C
+    virtual void unk30();       // at 0x30
+    virtual void unk34();       // at 0x34
+    virtual void unk38();       // at 0x38
+    virtual void unk3C();       // at 0x3C
+    virtual void unk40();       // at 0x40
+    virtual s32 unk44(u16 id);  // at 0x44
 };
 
 /**
@@ -136,13 +143,11 @@ struct Unk802B0F10 {
  * @param pObj Object to update
  * @param pSound Sound object
  */
+// TODO(fork): 93.39% registers: retail recomputes pObj + 0xD0 for each
+// call, ours hoists the address into a callee-saved register.
 extern "C" void fn_802B0E94(void* pObj, Unk802B0E94* pSound) {
-    fn_80295CB0((u8*)pObj + 0xD0,
-                ((s32(*)(Unk802B0E94*, u16))pSound->unk44->pfn44)(
-                    pSound, lbl_804BF92A));
-    fn_80295CB0((u8*)pObj + 0xD0,
-                ((s32(*)(Unk802B0E94*, u16))pSound->unk44->pfn44)(
-                    pSound, lbl_804BF92C));
+    fn_80295CB0((u8*)pObj + 0xD0, pSound->unk44(lbl_804BF92A));
+    fn_80295CB0((u8*)pObj + 0xD0, pSound->unk44(lbl_804BF92C));
 }
 
 /**
@@ -446,6 +451,8 @@ extern "C" void fn_802B0F94(u8* pThis, Unk802B0F94Model* pDst, u8 flag) {
  * @param pMtx Source matrix
  * @param flag Whether to update the camera limit
  */
+// TODO(fork): 99.72% registers: the tilt block keeps root in f4 where retail
+// uses f2; every instruction matches otherwise.
 extern "C" void fn_802B1408(Unk802B0F94Model* pThis, const f32 (*pMtx)[3],
                             u8 flag) {
     fn_801FFD00(*(void**)((u8*)pThis + 0xC8));
@@ -497,18 +504,19 @@ extern "C" void fn_802B1408(Unk802B0F94Model* pThis, const f32 (*pMtx)[3],
                            (u8*)(const void*)pMtx + 0x24);
     if (dist < lbl_804C4624) {
         f32 root;
-        if (dist == lbl_804C461C) {
-            root = lbl_804C461C;
+        f32 tilt;
+
+        if (dist <= 0.0f) {
+            root = 0.0f;
         } else {
             root = dist * nw4r::math::FrSqrt(dist);
         }
-
-        f32 span = lbl_804C4628 - lbl_804C4634;
-        f32 tilt;
-        if (lbl_804C461C == span) {
+        if (lbl_804C461C == lbl_804C4628 - lbl_804C4634) {
             tilt = lbl_804C462C;
         } else {
-            tilt = lbl_804C4630 * (root - lbl_804C4634) / span + lbl_804C462C;
+            tilt = lbl_804C4630 * (root - lbl_804C4634) /
+                       (lbl_804C4628 - lbl_804C4634) +
+                   lbl_804C462C;
         }
 
         tilt = fn_8029683C(tilt, lbl_804C462C, lbl_804C4638);

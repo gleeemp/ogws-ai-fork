@@ -795,6 +795,8 @@ struct Unk802739E0Pane {
 
 extern "C" f32 lbl_804BE37C;
 
+// TODO(fork): dont_inline stands in for the call fn_802739E0 makes to fn_80273B90, which -inline
+// deferred inlines (fn_802739E0 is its only caller).
 #pragma dont_inline on
 
 /**

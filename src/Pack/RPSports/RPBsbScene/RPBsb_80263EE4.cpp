@@ -1,7 +1,7 @@
 #include <types.h>
 
 //! Number of models the table below holds
-static const int MODEL_COUNT = 10;
+static const int MODEL_COUNT = 9;
 
 //! Number of values the first set below holds
 static const int VALUE_COUNT_A = 4;
@@ -25,7 +25,7 @@ struct Unk80263EE4Model {
 struct Unk80263EE4 {
     u8 pad_00[0x20];                      // at 0x0
     Unk80263EE4Model* mpModels[MODEL_COUNT]; // at 0x20
-    u8 pad_48[0x30];                      // at 0x48
+    u8 pad_44[0x34];                      // at 0x44
     s32 mValuesA[VALUE_COUNT_A];          // at 0x78
     u8 pad_88[0x24];                      // at 0x88
     s32 mValuesB[VALUE_COUNT_B];          // at 0xAC
@@ -72,9 +72,11 @@ extern "C" void fn_80263EEC(Unk80263EE4* pObj) {
     }
 }
 
+// TODO(fork): 94.35% registers: retail re-bases the object pointer at +0x8 for the last seven checks
+// (lwz 0x20..0x38(r3) after `addi r3, r3, 8`); no plain spelling of the chain makes MWCC do that.
 /**
  * @brief Finds the model that carries the specified value
- * @note Written out because MWCC does not unroll the ten-step search itself.
+ * @note Written out because MWCC does not unroll the nine-step search itself.
  */
 extern "C" Unk80263EE4Model* fn_802640B0(Unk80263EE4* pObj, s32 value) {
     if (value == pObj->mpModels[0]->mUnk114) {
@@ -103,9 +105,6 @@ extern "C" Unk80263EE4Model* fn_802640B0(Unk80263EE4* pObj, s32 value) {
     }
     if (value == pObj->mpModels[8]->mUnk114) {
         return pObj->mpModels[8];
-    }
-    if (value == pObj->mpModels[9]->mUnk114) {
-        return pObj->mpModels[9];
     }
 
     return NULL;

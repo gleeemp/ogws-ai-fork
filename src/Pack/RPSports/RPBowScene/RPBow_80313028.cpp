@@ -675,6 +675,9 @@ static inline void SetAudioListenerMatrix(RPSndAudioMgr* pMgr, Unk30Bytes* pSrc)
     }
 }
 
+// TODO(fork): 99.23% registers: the 0x100+unk_0x11C flag byte is a u8 destination, so its `(x == 0)` store
+// keeps a truncating `rlwinm` where retail has a bare `srwi` (the bool fields at 0x110/0x128 now agree); retail
+// also carries two extra dead instructions before the 0x758 copy (an unreachable `system_halt` assert block).
 // Menu input: retail reads the controller buttons per frame and steps the menu index.
 extern "C" void fn_803136E8(RPBowScene* pScene) {
     fn_80347B58(pScene->unkPtr_0x114);
@@ -828,6 +831,7 @@ extern "C" void fn_8034FAF4(void* pLyt, void* pAccessor, void* pArg, void* pUnk)
 extern "C" void fn_80330824(void* pObj, void* value);
 
 // Scene resource creation: retail builds screens, lights, effects, lane objects and sound archives.
+// TODO(fork): 95.36% registers: 250 instructions against 247, the rest cache the __nw/ctor results in callee-saved registers where retail keeps them in r3.
 extern "C" void fn_80314104(RPBowScene* pScene) {
     fn_80320E00(lbl_804BF9A8);
 
@@ -843,7 +847,7 @@ extern "C" void fn_80314104(RPBowScene* pScene) {
 
     void* pNew = ::operator new(4);
     if (pNew != NULL) {
-        fn_801C4790(pNew, 3, 0x1090, 0x4000);
+        pNew = fn_801C4790(pNew, 3, 0x1090, 0x4000);
     }
     pScene->unkPtr_0xDC = pNew;
     fn_801C478C(pNew, 0, lbl_803921D4 + 0x1ED, *(void**)((u8*)lbl_804BF9A8 + 4), 0x2BE4);

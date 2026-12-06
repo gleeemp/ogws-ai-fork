@@ -158,6 +158,9 @@ extern "C" void fn_8027C6C8(void* pMgr, int index);
 /**
  * @brief Advances the six state entries and updates the three slot objects
  */
+// TODO(fork): 96.11% registers: the two loops compile to the same instructions, but mwcc puts
+// the literal temps in f30/f31 and speed/ratio in f28/f29 (retail the other way round) and keeps
+// loop 2's next in r3 and the loaded mState fields in r0 (retail r0 and r3).
 extern "C" void fn_8027D400(RPBsbSceneObject* pThis, f32 value) {
     Vec offsets[4];
     Vec v;
@@ -223,8 +226,8 @@ extern "C" void fn_8027D400(RPBsbSceneObject* pThis, f32 value) {
     }
 
     for (int i = 0; i < 3; i++) {
-        RPBsbEntry* pEntries = pThis->mState->mEntries;
         int next = i + 1;
+        RPBsbEntry* pEntries = pThis->mState->mEntries;
 
         int found = 0;
 

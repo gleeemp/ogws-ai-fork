@@ -78,6 +78,11 @@ void RPSysHomeMenuMgr::BanIcon::calc() {
 /**
  * @brief Renders this icon's state
  */
+// TODO(fork): 99.30% registers: every instruction matches except five caller-saved FPR
+// colours inside the rect block (388.0f lands in f6 where retail has f3, the 2^52 double in
+// f4 where retail has f7); swapping the x/y and current/standard declarations does not move
+// them. The `standard` referent was fixed to GetSizeXMax(TV_MODE_STD) (retail reads
+// sTVModeWidths[0]) without changing the score, since objdiff masks the relocation.
 void RPSysHomeMenuMgr::BanIcon::draw() {
     GXColor color;
     color.r = color.g = color.b = 255;
@@ -90,11 +95,11 @@ void RPSysHomeMenuMgr::BanIcon::draw() {
     screen.SetProjectionType(RPGrpScreen::PROJ_ORTHO);
     screen.SetProjectionGX();
 
+    f32 current = RPGrpScreen::GetSizeXMax();
+    f32 standard = RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD);
+
     f32 x = BANICON_X;
     f32 y = BANICON_Y;
-
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeYMax(RPGrpScreen::TV_MODE_STD);
 
     nw4r::ut::Rect rect(                                //
         x * (current / standard) * 0.5f - BANICON_SIZE, //

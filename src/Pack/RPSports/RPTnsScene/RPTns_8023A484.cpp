@@ -95,6 +95,12 @@ extern "C" TListNodeList* fn_8023A6B0(TListNodeList* pList, s32 numNodes) {
  * @param pObject Object
  */
 extern "C" void fn_8023A5B4(Unk8023A484* pObject) {
+    TListNodeList* pList;
+    void* pObject2;
+    TListNode* pFreeNode;
+    s32 offset;
+    s32 i;
+
     {
         TListNodeList* pList = pObject->mpNodeList[0];
 
@@ -133,12 +139,12 @@ extern "C" void fn_8023A5B4(Unk8023A484* pObject) {
         pList->field_0x24 = 0;
     }
 
-    s32 i = pObject->mNumObject - 1;
-    s32 offset = i * 4;
+    i = pObject->mNumObject - 1;
+    offset = i * 4;
     do {
-        TListNodeList* pList = pObject->mpNodeList[1];
-        TListNode* pFreeNode = pList->mpFreeNode;
-        void* pObject2 = *(void**)((u8*)pObject->mpObject + offset);
+        pList = pObject->mpNodeList[1];
+        pFreeNode = pList->mpFreeNode;
+        pObject2 = *(void**)((u8*)pObject->mpObject + offset);
 
         if (pFreeNode != NULL) {
             pList->mpFreeNode = pFreeNode->mpNext;

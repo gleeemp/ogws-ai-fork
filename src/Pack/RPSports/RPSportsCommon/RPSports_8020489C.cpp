@@ -1,6 +1,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel/RPSysController.h>
+#include <Pack/RPKernel/RPSysCursorDrawMgr.h>
 #include <egg/core/eggController.h>
 
 /**
@@ -64,6 +65,50 @@ extern "C" void fn_801CE28C(void* pObj, Unk8020572CVec2 vec, s32 arg);
  */
 extern "C" void fn_8020572C(Unk8020572C* pObj, const Unk8020572CVec2* pVec) {
     fn_801CE28C(pObj->pLayout, *pVec, pObj->field_0x94);
+}
+
+/**
+ * @brief Object whose cursor position is refreshed by fn_8020576C
+ */
+struct Unk8020576C {
+    u8 pad_0x00[0x80];         // offset 0x0, size 0x80
+    nw4r::math::VEC2 pos;      // offset 0x80, size 0x8
+    f32 field_0x88;           // offset 0x88, size 0x4
+    f32 field_0x8C;           // offset 0x8C, size 0x4
+};
+
+extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc);
+
+/**
+ * @brief Refreshes the cursor position of the player select screen
+ *
+ * @param pObj Object
+ * @return Whether the pointer is on screen
+ */
+extern "C" u8 fn_8020576C(Unk8020576C* pObj) {
+    EGG::CoreStatus status =
+        *((EGG::CoreController*)RPSysCoreController::getActiveController())->getCoreStatus();
+
+    pObj->pos.x = -5000.0f;
+    pObj->pos.y = -5000.0f;
+
+    if (status.dpd_valid_fg > 0) {
+        const EGG::Vector2f& rCursor =
+            RPSysCursorDrawMgr::instance()->getActiveCursorPos();
+        pObj->pos.x = rCursor.x;
+        pObj->pos.y = rCursor.y;
+
+        nw4r::math::VEC2 pos = pObj->pos;
+        Vec2 out;
+
+        fn_801D017C(&out, (const Vec2*)&pos);
+        pObj->field_0x88 = out.x;
+        pObj->field_0x8C = out.y;
+
+        return 1;
+    }
+
+    return 0;
 }
 
 /**

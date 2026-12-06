@@ -84,6 +84,8 @@ void RPBowTrajectoryGuide::Reset() {
  * @details Computes transforms and pushes both the main indicator (arrow) and
  * the individual path dots to the renderer to visually represent the player's aim.
  */
+// TODO(fork): 98.92% registers: same 190 instructions; the loop's FPR names differ (retail keeps
+// mLimitWidth in f6, -6.0f in f29 and 0.03f in f30, this build picks other saved FPRs).
 void RPBowTrajectoryGuide::Draw() {
     if (mIsVisible == 0) return;
 
@@ -96,13 +98,14 @@ void RPBowTrajectoryGuide::Draw() {
     nw4r::math::VEC3 vecCross;
     nw4r::math::VEC3Cross(&vecCross, &vecB, &vecA);
 
+    nw4r::math::VEC3 vecBase(mStartX, 0.0f, 20.0f);
+    f32 mtxY = vecBase.y + 0.03f;
+
     nw4r::math::MTX34 mtx(
         1.0f, 0.0f, 0.0f, mStartX,
-        0.0f, 1.0f, 0.0f, vecB.y + 0.03f,
+        0.0f, 1.0f, 0.0f, mtxY,
         0.0f, 0.0f, 1.0f, 20.0f
     );
-
-    nw4r::math::VEC3 vecBase(mStartX, 0.0f, 20.0f);
 
     if (nw4r::g3d::ScnObj* pScnObj1 = (&mpMainModel)[mActiveModelIndex]->GetScnObj()) {
         pScnObj1->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);

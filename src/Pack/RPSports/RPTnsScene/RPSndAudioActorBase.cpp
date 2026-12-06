@@ -1,12 +1,22 @@
 #include <types.h>
 
+#include <egg/audio.h>
+#include <nw4r/snd.h>
+
 // Data left in the retail binary, not yet reproduced from source
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside
+// the class's own constructor.
 extern u8 __vt__19RPSndAudioActorBase[];         // Virtual function table
 extern u8 sActorList__19RPSndAudioActorBase[];   // Actor list
+extern "C" const f32 lbl_804C2340;
+extern "C" const f32 lbl_804C2344;
+extern "C" const f32 lbl_804C2348;
 
 // Declarations of the library functions this unit calls
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
                                                           void* pObject);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__Q23EGG8DisposerFv(void* pDisposer, s32 flag);
 
 /**
@@ -71,10 +81,69 @@ extern "C" Unk19RPSndAudioActorBase* fn_80214DDC(
  *
  * @param pHandle Sound handle
  */
+// TODO(fork): the constructor of nw4r::snd::SoundHandle is inline in its header, so
+// the out-of-line copy retail keeps in this unit has no C++ spelling that pairs.
 extern "C" Unk34nw4r3snd11SoundHandle* __ct__Q34nw4r3snd11SoundHandleFv(
     Unk34nw4r3snd11SoundHandle* pHandle) {
 
     pHandle->mpSound = NULL;
 
     return pHandle;
+}
+
+// TODO(fork): 93.69% layout/types: a 0x10 dead stack copy retail has before
+// the reverb setup is missing, which also shrinks the frame from 0x30.
+/**
+ * @brief Configures the audio effects of the object's audio manager
+ *
+ * @param pObj Object
+ * @param arg Effect set index
+ */
+extern "C" void fn_80214E40(u8* pObj, s32 arg) {
+    switch (arg) {
+    case 0: {
+        u8* pAudio = *(u8**)(pObj + 0x14);
+
+        *(s32*)(pAudio + 0x6C8) = 0x20;
+        *(f32*)(pAudio + 0x788) = lbl_804C2340;
+        *(f32*)(pAudio + 0x78C) = lbl_804C2344;
+        *(f32*)(pAudio + 0x790) = lbl_804C2348;
+        *(s32*)(pAudio + 0x6F0) = 0x20;
+        *(f32*)(pAudio + 0x7C4) = lbl_804C2340;
+        *(f32*)(pAudio + 0x7C8) = lbl_804C2344;
+        *(f32*)(pAudio + 0x7CC) = lbl_804C2348;
+        *(s32*)(pAudio + 0x718) = 0x20;
+        *(f32*)(pAudio + 0x800) = lbl_804C2340;
+        *(f32*)(pAudio + 0x804) = lbl_804C2344;
+        *(f32*)(pAudio + 0x808) = lbl_804C2348;
+        *(s32*)(pAudio + 0x740) = 0x20;
+        *(f32*)(pAudio + 0x83C) = lbl_804C2340;
+        *(f32*)(pAudio + 0x840) = lbl_804C2344;
+        *(f32*)(pAudio + 0x844) = lbl_804C2348;
+
+        u8* pAudio2;
+        const nw4r::snd::FxReverbHi::ReverbHiParam* pReverb =
+            EGG::AudioFxMgr::getDefaultFxReverbHi();
+        pAudio2 = *(u8**)(pObj + 0x14);
+
+        if (nw4r::snd::detail::AxManager::GetInstance().GetOutputMode() ==
+            nw4r::snd::OUTPUT_MODE_DPL2) {
+            ((EGG::AudioFxMgr*)(pAudio2 + 0x854))
+                ->setFxReverbHiDpl2(
+                    nw4r::snd::AUX_A,
+                    (const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*)
+                        pReverb);
+        } else {
+            ((EGG::AudioFxMgr*)(pAudio2 + 0x854))
+                ->setFxReverbHi(nw4r::snd::AUX_A, pReverb);
+        }
+        EGG::AudioFxMgr* pFx = (EGG::AudioFxMgr*)(*(u8**)(pObj + 0x14) + 0x854);
+        const nw4r::snd::FxChorus::ChorusParam* pChorus =
+            EGG::AudioFxMgr::getDefaultFxChorus();
+        pFx->setFxChorus(nw4r::snd::AUX_B, pChorus);
+        break;
+    }
+    default:
+        return;
+    }
 }

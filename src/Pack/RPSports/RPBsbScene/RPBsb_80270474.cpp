@@ -39,6 +39,8 @@ extern const u8 lbl_804BF615;
 extern s32 lbl_804BDC0C;
 
 // Declarations of functions defined in other units
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pStub,
                                           int freeFlag);
 extern "C" void fn_801BFD20(void* pObj);

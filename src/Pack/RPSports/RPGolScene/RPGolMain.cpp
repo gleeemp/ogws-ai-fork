@@ -504,7 +504,8 @@ struct UnkGolReverbArgs {
  * @param flag Whether the reverb is already configured
  */
 extern "C" void fn_8028E664(UnkGolMain* pObj, s32 flag) {
-    if (flag == 0) {
+    switch (flag) {
+    case 0:
         UnkGolMainContext* pCtx = pObj->pField_0x14;
 
         pCtx->lights[0].field_0x0 = 0x20;
@@ -551,6 +552,7 @@ extern "C" void fn_8028E664(UnkGolMain* pObj, s32 flag) {
         } else {
             pMgr->setFxReverbHi(nw4r::snd::AUX_A, &args.param);
         }
+        break;
     }
 }
 

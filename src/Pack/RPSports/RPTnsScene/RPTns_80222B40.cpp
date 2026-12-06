@@ -1,6 +1,8 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPUtility/RPUtlSimpleShadow.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+#include <nw4r/math.h>
 #include <revolution/MTX.h>
 
 extern "C" {
@@ -18,13 +20,43 @@ extern u8* lbl_804BF768;
 extern const f32 lbl_804C2614;
 extern const f32 lbl_804C2618;
 extern const f32 lbl_804C26A0;
+extern const f32 lbl_804C263C;
+extern const f32 lbl_804C2640;
+extern const f32 lbl_804C2644;
+extern const f32 lbl_804C2648;
+extern Vec lbl_804A477C;
+extern Vec lbl_804A4788;
+extern Vec lbl_804A4794;
 }
 
 /**
- * @brief Scene object operated on by this unit
+ * @brief Object with a virtual table pointer at 0x44 (the class is unknown)
  */
+// fabricated: only the vptr offset (0x44) and the called slot (0x40) are
+// evidence; the class name and the virtual names are made up.
+class Unk802231CCVt {
+public:
+    u8 pad_00[0x44]; // offset 0x0, size 0x44
+    virtual void* v0(s32);
+    virtual void* v1(s32);
+    virtual void* v2(s32);
+    virtual void* v3(s32);
+    virtual void* v4(s32);
+    virtual void* v5(s32);
+    virtual void* v6(s32);
+    virtual void* v7(s32);
+    virtual void* v8(s32);
+    virtual void* v9(s32);
+    virtual void* v10(s32);
+    virtual void* v11(s32);
+    virtual void* v12(s32);
+    virtual void* v13(s32);
+    virtual void* v14(s32);
+};
+
 struct Unk80222B40 {
-    u8 pad00[8];        // offset 0x00, size 0x8
+    void* pVtable;         // offset 0x00, size 0x4
+    Unk802231CCVt* p04;    // offset 0x04, size 0x4
     union {
         f32 x;          // offset 0x08, size 0x4
         void* p08;
@@ -43,14 +75,15 @@ struct Unk80222B40 {
     u32 flags;          // offset 0x1C8, size 0x4
     s32 counter;        // offset 0x1CC, size 0x4
     void* p1D0;         // offset 0x1D0, size 0x4
-    void* p1D4;         // offset 0x1D4, size 0x4
+    RPUtlSimpleShadow* p1D4; // offset 0x1D4, size 0x4
     f32 f1D8;           // offset 0x1D8, size 0x4
     void* p1DC;         // offset 0x1DC, size 0x4
     u8 pad1E0[0xC];     // offset 0x1E0, size 0xC
     s32 f1EC;           // offset 0x1EC, size 0x4
     u8 pad1F0[4];       // offset 0x1F0, size 0x4
     u8 bits;            // offset 0x1F4, size 0x1
-    u8 pad1F5[0x17];    // offset 0x1F5, size 0x17
+    u8 pad1F5[0x13];    // offset 0x1F5, size 0x13
+    void* p208;         // offset 0x208, size 0x4
     f32 v20C[3];        // offset 0x20C, size 0xC
     f32 f218;           // offset 0x218, size 0x4
     f32 f21C;           // offset 0x21C, size 0x4
@@ -478,6 +511,38 @@ extern "C" void fn_80223114(Unk80222B40* pObj, void* pArg, void* pArg2) {
         fn_80231B58(pSub, NULL, (u8*)pObj + 8, &v);
         fn_8022A614(*(void**)((u8*)pObj + 0x1B4), pArg, pArg2, pObj->f1D8,
                     v.x);
+    }
+}
+
+/**
+ * @brief Draws the object's simple shadow
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802231CC(Unk80222B40* pObj) {
+    if ((pObj->bits >> 7) & 1) {
+        void* pTransform = pObj->p04->v14(0);
+
+        nw4r::math::VEC3 pos;
+        f32 z = *(f32*)((u8*)pTransform + 0x2C);
+        pos.x = *(f32*)((u8*)pTransform + 0xC);
+        pos.y = lbl_804C263C;
+        pos.z = z;
+
+        nw4r::math::MTX33 mtx;
+        mtx._00 = lbl_804A4794.x;
+        mtx._01 = lbl_804A4794.y;
+        mtx._02 = lbl_804A4794.z;
+        mtx._10 = lbl_804A477C.x;
+        mtx._11 = lbl_804A477C.y;
+        mtx._12 = lbl_804A477C.z;
+        mtx._20 = lbl_804A4788.x;
+        mtx._21 = lbl_804A4788.y;
+        mtx._22 = lbl_804A4788.z;
+
+        f32 scale = lbl_804C2648 * *(f32*)((u8*)pObj->p208 + 0xC) *
+                    lbl_804C2644;
+        pObj->p1D4->draw(pos, mtx, lbl_804C2640, scale);
     }
 }
 

@@ -7,6 +7,8 @@
 extern "C" void
 __ct__12RPSysKokeshiFPC19RPSysKokeshiGenInfo(RPSysKokeshi* pKokeshi,
                                              const RPSysKokeshiGenInfo* pGenInfo);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__12RPSysKokeshiFv(RPSysKokeshi* pKokeshi, int freeFlag);
 extern "C" void LoadResource__12RPSysKokeshiFPC24RPSysKokeshiOverloadInfo(
     RPSysKokeshi* pKokeshi, const RPSysKokeshiOverloadInfo* pOverloadInfo);

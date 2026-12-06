@@ -815,6 +815,9 @@ extern "C" void fn_801EA0D8(void* pObj);
 // Declarations of data defined in this unit
 extern "C" char lbl_803846D0[];
 
+// TODO(fork): 99.33% registers: the four loaded pointers hold r28..r31 against retail's r27..r30
+// (only r28 agrees), so every `mr` that passes an archive differs; twenty-four declaration
+// orders and accessor/breff scope forms leave the same one-slot shift.
 /**
  * @brief Creates the resources of the player select scene
  *
@@ -825,6 +828,8 @@ extern "C" void fn_801D5210(Unk801D45AC* pObj) {
     EGG::Archive* pLocalArchive;
     EGG::Archive* pStaticArchive;
     void* pMessageResource;
+    void* pBreff;
+    void* pBreft;
 
     pLocalArchive = RPSysResourceManager::LoadGameLocalArchive();
     pStaticArchive = RPSysResourceManager::instance()->GetStaticLocalArchive();
@@ -861,9 +866,9 @@ extern "C" void fn_801D5210(Unk801D45AC* pObj) {
     fn_801E6EC0(lbl_804BF700, pLocalArchive, pStaticArchive);
     fn_801EA0D8(lbl_804BF710);
 
-    void* pBreff = RPSysResourceManager::GetFileFromArchive(
+    pBreff = RPSysResourceManager::GetFileFromArchive(
         pCommonArchive, lbl_803846D0 + 0xA8);
-    void* pBreft = RPSysResourceManager::GetFileFromArchive(
+    pBreft = RPSysResourceManager::GetFileFromArchive(
         pCommonArchive, lbl_803846D0 + 0xBC);
 
     pObj->field_0x34->setEffectResource(pBreff, pBreft);

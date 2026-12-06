@@ -61,7 +61,7 @@ extern "C" void AddModel__18RPGrpShadowTextureFP10RPGrpModelf(void* pTexture,
 extern "C" void fn_80253DBC(u8* pObj, int arg);
 extern "C" void fn_80254B24(u8* pObj);
 extern "C" void fn_802544BC(u8* pObj, f32 value);
-extern "C" void fn_802549C4(u8* pObj, f32 frame);
+extern "C" void fn_802549C4(u8* pObj, f32 frame) DECOMP_DONT_INLINE;
 extern "C" void fn_802548BC(u8* pObj, f32 value, VEC3* pVec);
 extern "C" void fn_801BF1CC(VEC3* pOut, VEC3* pA, VEC3* pB);
 extern "C" void fn_801BF308(VEC3* pOut, VEC3* pA, VEC3* pB);
@@ -421,7 +421,6 @@ extern "C" void fn_80252E48() {
  * @param pObj Object
  */
 
-#pragma dont_inline on
 /**
  * @brief Updates the field timer and handles
  *
@@ -449,7 +448,6 @@ extern "C" void fn_802538F0(u8* pObj, f32 frame) {
         }
     }
 }
-#pragma dont_inline off
 
 /**
  * @brief Releases the handles of the field

@@ -141,10 +141,16 @@ extern "C" u32 fn_80216BF4(Unk802151B4* pObj, u32 index) {
 
 
 // Declarations of functions and data defined in other units
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__Q23EGG8DisposerFv(EGG::Disposer* pObj, int freeFlag);
 extern "C" void* fn_802168AC(void* pObj);
 extern "C" u32 lbl_803C38D8[];
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 extern "C" void fn_80220D34(void* pObj);
 extern "C" void fn_8022CD70(void* pObj);
@@ -462,6 +468,8 @@ struct Unk80216754 {
     Unk80216754Handles mHandles; // at 0x3C
 };
 
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside
+// the class's own constructor.
 extern "C" void* __vt__19RPSndAudioActorBase[];
 extern "C" nw4r::ut::List sActorList__19RPSndAudioActorBase;
 extern "C" void
@@ -601,6 +609,123 @@ extern "C" void* fn_8021633C(Unk8021633CObj* pObj, u32 id, u32 arg) {
             f32 fC = (f32)(param >> 24) / lbl_804C234C;
             setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
                 spInstance__15RPSndSpeakerMgr, ppHandle, arg, fA, fC, fB);
+        }
+        return ppHandle;
+    }
+    return NULL;
+}
+
+extern "C" void
+detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+    void* pStartable, void* pHandle, u32 id, void* pArgInfo, void* pPlayer,
+    void* pStartInfo);
+extern "C" char lbl_803C3890[];
+extern "C" char lbl_803C387C[];
+
+/**
+ * @brief Sound handle as seen by this unit
+ */
+class Unk80215434Handle {
+public:
+    virtual void v00();             // at 0x8
+    virtual void v04();             // at 0xC
+    virtual void v08();             // at 0x10
+    virtual void v0C();             // at 0x14
+    virtual void mUnk18(void* pArg); // at 0x18
+};
+
+/**
+ * @brief Prepares the given sound in a handle by index and sets its remotes
+ */
+extern "C" void* fn_80215434(Unk8021633CObj* pObj, u32 id, s32 index) {
+    void* pMgr;
+    if (pObj->mFlag != 0) {
+        return NULL;
+    }
+    if (index >= pObj->mCount) {
+        system_halt(lbl_803C3890, 0x9F, lbl_803C387C);
+    }
+    void** ppHandle;
+    if (index < pObj->mCount) {
+        ppHandle = &pObj->mpItems[index];
+        if (*ppHandle != NULL) {
+            if (*ppHandle != NULL) {
+                ((Unk80215434Handle*)*ppHandle)->mUnk18(NULL);
+            }
+        }
+    } else {
+        ppHandle = NULL;
+    }
+    if (ppHandle != NULL) {
+        detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            spSoundArchivePlayer__12RPSndUtility + 0xC, ppHandle, id, NULL, NULL,
+            NULL);
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C233C * pObj->mStartable.v00();
+            if (*ppHandle != NULL) {
+                ((Unk8021633CSound*)*ppHandle)->v38(0, value);
+            }
+        }
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C233C * pObj->mStartable.v01();
+            if (*ppHandle != NULL) {
+                ((Unk8021633CSound*)*ppHandle)->v3C(value);
+            }
+        }
+        pMgr = spInstance__13RPSndAudioMgr;
+        void* pArchive = GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr, pArchive, id);
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C234C;
+            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C234C;
+            f32 fC = (f32)(param >> 24) / lbl_804C234C;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, ppHandle, pObj->field_0x60, fA, fC,
+                fB);
+        }
+        return ppHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Prepares the given sound in the first free handle and sets its remotes
+ */
+extern "C" void* fn_8021563C(Unk8021633CObj* pObj, u32 id) {
+    if (pObj->mFlag != 0) {
+        return NULL;
+    }
+    void** ppHandle = Unk8021633CFindFree(pObj);
+    if (ppHandle != NULL) {
+        detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            spSoundArchivePlayer__12RPSndUtility + 0xC, ppHandle, id, NULL, NULL,
+            NULL);
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C233C * pObj->mStartable.v00();
+            if (*ppHandle != NULL) {
+                ((Unk8021633CSound*)*ppHandle)->v38(0, value);
+            }
+        }
+        if (ppHandle != NULL) {
+            f32 value = lbl_804C233C * pObj->mStartable.v01();
+            if (*ppHandle != NULL) {
+                ((Unk8021633CSound*)*ppHandle)->v3C(value);
+            }
+        }
+        void* pMgr = spInstance__13RPSndAudioMgr;
+        void* pArchive = GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr, pArchive, id);
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C234C;
+            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C234C;
+            f32 fC = (f32)(param >> 24) / lbl_804C234C;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, ppHandle, pObj->field_0x60, fA, fC,
+                fB);
         }
         return ppHandle;
     }

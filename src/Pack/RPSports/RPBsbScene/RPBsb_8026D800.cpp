@@ -798,7 +798,7 @@ extern "C" void fn_8026EA24(Unk8026EA24* pObj, void* pArg, f32 arg2, f32 f) {
 extern const f32 lbl_804C380C;
 extern const f32 lbl_804C3810;
 extern const f32 lbl_804C3814;
-extern "C" const f32 lbl_804C3820 = 0.4f;
+extern "C" f32 lbl_804C3820;
 extern const f32 lbl_804C3824;
 extern const f32 lbl_804C3828;
 extern const f32 lbl_804C382C;
@@ -806,7 +806,7 @@ extern const f32 lbl_804C3830;
 extern const f32 lbl_804C3834;
 extern const f32 lbl_804BE2F8;
 extern const f32 lbl_804BE2FC;
-extern "C" const f32 lbl_804BE300 = 30.0f;
+extern "C" f32 lbl_804BE300;
 extern const f32 lbl_804BE304;
 extern s32 lbl_804BE2F0;
 extern s32 lbl_804BE2F4;

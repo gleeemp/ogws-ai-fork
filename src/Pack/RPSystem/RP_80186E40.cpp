@@ -1,6 +1,10 @@
 #include <Pack/RPSystem.h>
 
+// TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
+// emits for an array member of a class, not for a hand-written call.
 extern "C" void __ct__Q23EGG8Vector3fFv();
+// TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
+// emits for an array member of a class, not for a hand-written call.
 extern "C" void __dt__Q23EGG8Vector3fFv();
 extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 elemSize, u32 count);

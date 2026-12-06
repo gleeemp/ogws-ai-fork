@@ -216,15 +216,16 @@ extern "C" void fn_8027798C() {}
  * @brief Advances the timer and updates the pitch angle
  */
 extern "C" void fn_802762F0(u8* pThis) {
+    float zero = lbl_804C391C;
     float angle = *(float*)(pThis + 0x314) + *(float*)(pThis + 0x318);
     u8* pObj = *(u8**)(pThis + 0x26C);
-    float zero = lbl_804C391C;
     float pitch = *(float*)(pObj + 0x2C);
     *(float*)(pThis + 0x314) = angle;
     if (angle < zero) {
         *(float*)(pThis + 0x314) = zero;
     }
-    *(float*)(*(u8**)(pThis + 0x26C) + 0x2C) = pitch - *(float*)(pThis + 0x314);
+    pitch -= *(float*)(pThis + 0x314);
+    *(float*)(*(u8**)(pThis + 0x26C) + 0x2C) = pitch;
 }
 
 /**
@@ -349,12 +350,14 @@ extern "C" void fn_80275A44(u8* pThis, s32 path) {
 /**
  * @brief Copies the camera transform from the current entry
  */
+// TODO(fork): 99.22% registers: pObj and pEntry swap the callee-saved registers retail uses
+// (r4/r6); every instruction and the frame already align.
 extern "C" void fn_8027788C(u8* pThis) {
-    u8* pObj = *(u8**)(pThis + 0x26C);
-    s32 i = 0;
-    u8* pEntry = lbl_804A7EB0;
     float pos[3];
     float rot[3];
+    u8* pEntry = lbl_804A7EB0;
+    s32 i = 0;
+    u8* pObj = *(u8**)(pThis + 0x26C);
     pos[0] = *(float*)(pObj + 0x08);
     pos[1] = *(float*)(pObj + 0x0C);
     pos[2] = *(float*)(pObj + 0x10);
@@ -540,6 +543,8 @@ extern "C" void fn_80276964(u8* pThis) {
 /**
  * @brief Computes the camera pose from the current object transform
  */
+// TODO(fork): 96.08% layout/types: the seven 3-float vectors are in the right slots now but the
+// frame is still 0x90 against retail's 0x80, which shifts every r1 offset.
 extern "C" void fn_80276A88(u8* pThis) {
     float pos[3];
     float rot[3];
@@ -552,20 +557,22 @@ extern "C" void fn_80276A88(u8* pThis) {
     rot[1] = *(float*)(pObj + 0x24);
     rot[2] = *(float*)(pObj + 0x28);
     float pitch = *(float*)(*(u8**)(pThis + 0x26C) + 0x2C);
-    float mtx[12];
-    fn_801BF1CC(mtx, (float*)(pThis + 0x218), pos);
+    float v44[3];
+    fn_801BF1CC(v44, (float*)(pThis + 0x218), pos);
     float v38[3];
-    fn_801BF32C(v38, mtx, lbl_804BE510);
-    float v2c[3];
-    fn_801BF308(v2c, pos, v38);
+    fn_801BF32C(v38, v44, lbl_804BE510);
+    float v2C[3];
+    fn_801BF308(v2C, pos, v38);
     pObj = *(u8**)(pThis + 0x26C);
-    *(float*)(pObj + 0x08) = v2c[0];
-    *(float*)(pObj + 0x0C) = v2c[1];
-    *(float*)(pObj + 0x10) = v2c[2];
-    fn_801BF1CC(mtx, (float*)(pThis + 0x230), rot);
-    fn_801BF32C(v38, mtx, lbl_804BE510);
+    *(float*)(pObj + 0x08) = v2C[0];
+    *(float*)(pObj + 0x0C) = v2C[1];
+    *(float*)(pObj + 0x10) = v2C[2];
+    float v20[3];
+    fn_801BF1CC(v20, (float*)(pThis + 0x230), rot);
+    float v14[3];
+    fn_801BF32C(v14, v20, lbl_804BE510);
     float v8[3];
-    fn_801BF308(v8, rot, v38);
+    fn_801BF308(v8, rot, v14);
     pObj = *(u8**)(pThis + 0x26C);
     *(float*)(pObj + 0x20) = v8[0];
     *(float*)(pObj + 0x24) = v8[1];

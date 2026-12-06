@@ -126,6 +126,9 @@ extern "C" void fn_80316B04() {}
  * @param value Blend input
  */
 extern "C" void fn_8031641C(SceneObjectManagerView* pMgr, u32 state, f32 value) {
+    RPGrpDrawPathManager* pPathMgr;
+    RPGrpDrawPathView* pPath;
+
     if (state != 1) {
         for (int i = 0; i < 0x78; i++) {
             if (pMgr->pObjects[i] != NULL) {
@@ -150,9 +153,8 @@ extern "C" void fn_8031641C(SceneObjectManagerView* pMgr, u32 state, f32 value) 
         }
     }
 
-    RPGrpDrawPathManager* pPathMgr =
-        RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
-    RPGrpDrawPathView* pPath = ((RPGrpDrawPathManagerView*)pPathMgr)->pXluSnapPath;
+    pPathMgr = RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
+    pPath = ((RPGrpDrawPathManagerView*)pPathMgr)->pXluSnapPath;
 
     if (state == 1 && value < lbl_804C5B48) {
         pPath->VF_0x0C();

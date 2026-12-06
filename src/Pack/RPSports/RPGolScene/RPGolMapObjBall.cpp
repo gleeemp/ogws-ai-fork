@@ -435,14 +435,14 @@ extern "C" void fn_80297868(void* pObj, void* pArg) {
  */
 extern "C" f32 fn_80296FEC(void* pObj) {
     struct Vec2 {
-        f32 z;
         f32 x;
+        f32 z;
     } v;
     u8* pSelf = *(u8**)((u8*)pObj + 0x4C);
     u8* pCtx = (u8*)fn_80292294(lbl_804BF868);
-    v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pCtx + 0x0);
     v.z = *(f32*)(pSelf + 0x8) - *(f32*)(pCtx + 0x8);
-    f32 sq = v.z * v.z + v.x * v.x;
+    v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pCtx + 0x0);
+    f32 sq = v.x * v.x + v.z * v.z;
     return sq <= lbl_804C4030 ? lbl_804C4030 : sq * FrSqrt__Q24nw4r4mathFf(sq);
 }
 
@@ -450,8 +450,12 @@ extern "C" f32 fn_80296FEC(void* pObj) {
  * @brief Tests whether the object's state is one of 6, 10 or 11
  */
 extern "C" s32 fn_80297088(void* pObj) {
-    u32 temp = *(u16*)((u8*)pObj + 0x90) + 0xFFFA;
+    // TODO(fork): 93.46% registers: temp stays in r5 and the shift constant
+    // takes r4; retail overwrites r4 in place.
+    u32 temp = *(u16*)((u8*)pObj + 0x90);
     s32 result = 0;
+
+    temp += 0xFFFA;
     if ((u16)temp <= 5 && ((1 << temp) & 0x31)) {
         result = 1;
     }

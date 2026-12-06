@@ -163,13 +163,12 @@ extern "C" bool fn_801A28A8(void* pThis, u16 player) {
            pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_DOWN;
 }
 
-extern "C" void* __nw__FUlPQ23EGG4Heapi(u32 size, void* pHeap, int align);
 extern "C" void* fn_801A2020(void* pObj, void* pHeap);
 extern "C" void* lbl_804BF5A0;
 
 extern "C" void* fn_801A48D0(void* pHeap) {
     if (lbl_804BF5A0 == NULL) {
-        u8* pObj = (u8*)__nw__FUlPQ23EGG4Heapi(0xE0, pHeap, 4);
+        u8* pObj = (u8*)::operator new(0xE0, (EGG::Heap*)pHeap, 4);
         if (pObj != NULL) {
             pObj = (u8*)fn_801A2020(pObj, pHeap);
         }

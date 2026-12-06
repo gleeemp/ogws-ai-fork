@@ -65,21 +65,21 @@ public:
     void* unkPtr_0x104;                          // offset 0x104, 0xE4-byte object
     void* unkPtr_0x108;                          // offset 0x108, 0xE4-byte object
     u8 unk_0x10C[4];                             // offset 0x10C
-    u8 unk_0x110;                                // offset 0x110
-    u8 unk_0x111;                                // offset 0x111
-    u8 unk_0x112;                                // offset 0x112
+    bool unk_0x110;                                // offset 0x110
+    bool unk_0x111;                                // offset 0x111
+    bool unk_0x112;                                // offset 0x112
     u8 pad_0x113;                                // offset 0x113
     void* unkPtr_0x114;                          // offset 0x114, 0x1C-byte object
     int unk_0x118;                              // offset 0x118, mode, -1 when none
     int unk_0x11C;                               // offset 0x11C, stepped +/-1 by the menu buttons
     void* unkPtr_0x120;                          // offset 0x120
     int unk_0x124;                              // offset 0x124
-    u8 unk_0x128;                                // offset 0x128
+    bool unk_0x128;                                // offset 0x128
     u8 pad_0x129[0x3];                           // offset 0x129
     int unk_0x12C;                               // offset 0x12C, -1 in the constructor
     int unk_0x130;                               // offset 0x130, -1 in the constructor
     int unk_0x134;                               // offset 0x134
-    u8 unk_0x138;                                // offset 0x138
+    bool unk_0x138;                                // offset 0x138
     u8 pad_0x139[0x3];                           // offset 0x139
 };
 

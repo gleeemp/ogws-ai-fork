@@ -113,6 +113,8 @@ void RPSportsBaseScene::OnConfigure() {}
 /**
  * @brief Sorts the scene's players
  */
+// TODO(fork): 97.65% registers: i, j and the two entry pointers take r31, r28, r27, r29 in our build
+// where retail has r29, r27, r31, r28; the same four registers, only coloured differently.
 extern "C" void fn_801EF228(RPSportsBaseScene* pScene) {
     u8* pBase = (u8*)pScene;
     int i = *(int*)(pBase + 0x98) - 1;
@@ -129,7 +131,7 @@ extern "C" void fn_801EF228(RPSportsBaseScene* pScene) {
                 if (fOuter > fInner) {
                     int inner = *(int*)(pInner + 0x234);
                     int outer = *(int*)(pOuter + 0x234);
-                    if (outer > inner) {
+                    if (inner < outer) {
                         *(int*)(pOuter + 0x234) = inner;
                         *(int*)(pInner + 0x234) = outer;
                     }

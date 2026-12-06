@@ -506,6 +506,9 @@ extern "C" void fn_802A8FE4(void* pObj, u16 mode, f32 value, int a, int b);
 extern "C" void fn_802A0318(void* pObj);
 extern "C" void fn_8029EACC(void* pObj);
 
+// TODO(fork): 97.56% registers: the (v >> 1) & 1 extract encodes as one form
+// where retail uses extrwi's mask, and the 0x340 tail block still loads its
+// bool one instruction later than retail.
 /**
  * @brief Updates the current player entry
  *
@@ -539,7 +542,9 @@ extern "C" void fn_802A28DC(u8* pObj) {
                     }
 
                     u32 mode = *(u16*)((*(u8**)(pObj + 0x334)) + 0x6C) + 0xFFFA;
-                    if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+                    bool inList = (u16)mode <= 5 && ((1 << mode) & 0x31) != 0;
+
+                    if (inList) {
                         if (*(u32*)(pCtx + 0x18) & 0x100) {
                             s32 gameMode = *(s32*)((u8*)lbl_804BF8C4 + 0x94);
                             s32 inMode = 0;
@@ -570,7 +575,7 @@ extern "C" void fn_802A28DC(u8* pObj) {
             }
 
             if (*(s32*)(pObj + 0x4F4) == 0 &&
-                (*(u32*)(pCtx + 0x14) & 0x1000) && fn_8029EB80((*(u8**)(pObj + 0x334)), 1)) {
+                (*(u32*)(pCtx + 0x14) & 0x800) && fn_8029EB80((*(u8**)(pObj + 0x334)), 1)) {
                 fn_8028E098(lbl_804BF850);
                 fn_80291294(lbl_804BF868);
                 fn_8028EDF8();
@@ -622,10 +627,11 @@ extern "C" void fn_802A28DC(u8* pObj) {
             u32 mode2 = mode + 0xFFFA;
             bool active = (u16)mode2 <= 5 && ((1 << mode2) & 0x31) != 0;
 
-            if ((active || mode == 9) &&
-                *(s32*)((u8*)lbl_804BF900 + 0x1C) == 3) {
+            bool playing = active || mode == 9;
+
+            if (playing && *(s32*)((u8*)lbl_804BF900 + 0x1C) == 3) {
                 f32 value = *(f32*)(*(u8**)(pEntry + 0x8C) + 0xC);
-                fn_802A8FE4(lbl_804BF900, mode, value, 1, 0);
+                fn_802A8FE4(lbl_804BF900, *(u16*)(pEntry + 0x6C), value, 1, 0);
             }
 
             *(s32*)(pObj + 0x348) += 1;

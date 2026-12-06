@@ -394,8 +394,11 @@ extern "C" void fn_80306B30(Unk80306B30* pObj, s32 arg) {
     pObj->m14 = 2;
 }
 
+// TODO(fork): 95.54% scheduling: the three loads before fsubs are ordered delta, time, zero;
+// retail loads the zero constant first.
 extern "C" void fn_80306B64(Unk80306B64* pObj) {
-    pObj->m04 -= lbl_804BDC30;
+    f32 delta = lbl_804BDC30;
+    pObj->m04 -= delta;
 
     if (pObj->m04 < lbl_804C5868) {
         pObj->m04 = lbl_804C5868;
@@ -518,9 +521,11 @@ extern "C" void fn_80306D54(Unk80305E5C* pObj, Unk80306D54Msg* pMsg) {
     case 5:
         fn_80307F54(pObj->mp64, 3);
         break;
-    case 6:
-        fn_80307610(pObj->mp64, pMsg->m24);
+    case 6: {
+        f32 value = pMsg->m24;
+        fn_80307610(pObj->mp64, value);
         break;
+    }
     case 7:
         fn_80307C6C(pObj->mp64, pMsg->m28, pMsg->m2C == 1);
         break;

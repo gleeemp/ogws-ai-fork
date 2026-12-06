@@ -27,6 +27,8 @@ extern "C" void* findPane__11RPSysLayoutFPCc(void* pObj, const char* pName);
 extern "C" void* findTextBox__11RPSysLayoutFPCc(void* pObj, const char* pName);
 extern "C" void fn_802400A4(void* pObj);
 extern "C" void fn_80240008(void* pObj);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 extern "C" u8* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(void* pArchive, u32 id);
 

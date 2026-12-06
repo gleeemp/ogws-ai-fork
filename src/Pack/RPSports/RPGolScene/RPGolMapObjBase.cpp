@@ -79,37 +79,49 @@ extern "C" void* fn_8029047C(void* pBlock, int size) {
  * @param pObj Destination
  * @param pSrc Source
  */
-extern "C" void fn_8028FC5C(void* pObj, void* pSrc) {
-    f32 f0 = *(f32*)((u8*)pSrc + 0xC);
-    f32 f1 = *(f32*)((u8*)pSrc + 0x10);
-    f32 f2 = *(f32*)((u8*)pSrc + 0x14);
-    f32 f3 = *(f32*)((u8*)pSrc + 0x18);
-    f32 f4 = *(f32*)((u8*)pSrc + 0x1C);
-    f32 f5 = *(f32*)((u8*)pSrc + 0x20);
-    f32 f6 = *(f32*)((u8*)pSrc + 0x24);
-    f32 f7 = *(f32*)((u8*)pSrc + 0x28);
-    f32 f8 = *(f32*)((u8*)pSrc + 0x2C);
-    f32 f9 = *(f32*)((u8*)pSrc + 0x30);
-    f32 f10 = *(f32*)((u8*)pSrc + 0x34);
-    f32 f11 = *(f32*)((u8*)pSrc + 0x38);
-    f32 f12 = *(f32*)((u8*)pSrc + 0x3C);
-    f32 f13 = *(f32*)((u8*)pSrc + 0x40);
-    f32 f14 = *(f32*)((u8*)pSrc + 0x44);
-    *(f32*)((u8*)pObj + 0xC) = f0;
-    *(f32*)((u8*)pObj + 0x10) = f1;
-    *(f32*)((u8*)pObj + 0x14) = f2;
-    *(f32*)((u8*)pObj + 0x18) = f3;
-    *(f32*)((u8*)pObj + 0x1C) = f4;
-    *(f32*)((u8*)pObj + 0x20) = f5;
-    *(f32*)((u8*)pObj + 0x24) = f6;
-    *(f32*)((u8*)pObj + 0x28) = f7;
-    *(f32*)((u8*)pObj + 0x2C) = f8;
-    *(f32*)((u8*)pObj + 0x30) = f9;
-    *(f32*)((u8*)pObj + 0x34) = f10;
-    *(f32*)((u8*)pObj + 0x38) = f11;
-    *(f32*)((u8*)pObj + 0x3C) = f12;
-    *(f32*)((u8*)pObj + 0x40) = f13;
-    *(f32*)((u8*)pObj + 0x44) = f14;
+/**
+ * @brief View of the objects fn_8028FC5C copies between
+ *
+ * Only the transform block the function copies is modelled; what each of its
+ * 15 floats means is unknown.
+ */
+// fabricated
+struct Unk8028FC5CObj {
+    u8 pad_00[0xC];   // at 0x0
+    f32 field_0xC;  // at 0xC
+    f32 field_0x10;  // at 0x10
+    f32 field_0x14;  // at 0x14
+    f32 field_0x18;  // at 0x18
+    f32 field_0x1C;  // at 0x1C
+    f32 field_0x20;  // at 0x20
+    f32 field_0x24;  // at 0x24
+    f32 field_0x28;  // at 0x28
+    f32 field_0x2C;  // at 0x2C
+    f32 field_0x30;  // at 0x30
+    f32 field_0x34;  // at 0x34
+    f32 field_0x38;  // at 0x38
+    f32 field_0x3C;  // at 0x3C
+    f32 field_0x40;  // at 0x40
+    f32 field_0x44;  // at 0x44
+};
+
+extern "C" void fn_8028FC5C(Unk8028FC5CObj* __restrict pObj,
+                            Unk8028FC5CObj* __restrict pSrc) {
+    pObj->field_0xC = pSrc->field_0xC;
+    pObj->field_0x10 = pSrc->field_0x10;
+    pObj->field_0x14 = pSrc->field_0x14;
+    pObj->field_0x18 = pSrc->field_0x18;
+    pObj->field_0x1C = pSrc->field_0x1C;
+    pObj->field_0x20 = pSrc->field_0x20;
+    pObj->field_0x24 = pSrc->field_0x24;
+    pObj->field_0x28 = pSrc->field_0x28;
+    pObj->field_0x2C = pSrc->field_0x2C;
+    pObj->field_0x30 = pSrc->field_0x30;
+    pObj->field_0x34 = pSrc->field_0x34;
+    pObj->field_0x38 = pSrc->field_0x38;
+    pObj->field_0x3C = pSrc->field_0x3C;
+    pObj->field_0x40 = pSrc->field_0x40;
+    pObj->field_0x44 = pSrc->field_0x44;
 }
 
 /**

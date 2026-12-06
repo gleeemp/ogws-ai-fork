@@ -344,7 +344,6 @@ extern "C" void fn_801E7798() {}
  *
  * @param pObj Object
  */
-#pragma dont_inline on
 extern "C" void fn_801E779C(Unk801E7A58* pObj) {
     fn_801E7CD4(pObj->pState);
 
@@ -362,7 +361,6 @@ extern "C" void fn_801E779C(Unk801E7A58* pObj) {
         pObj->pLayout->calc();
     }
 }
-#pragma dont_inline off
 
 /**
  * @brief Initializes the state machine data
@@ -433,6 +431,8 @@ extern "C" void fn_801E7CC0(Unk801E7B78* pState, u32 index) {
  *
  * @param pState State data
  */
+// TODO(fork): dont_inline stands in for the calls to fn_801E7D60, fn_801E7E20 and fn_801E7DC0, which
+// -inline deferred inlines into fn_801E7CD4 (it is their only caller).
 #pragma dont_inline on
 extern "C" void fn_801E7CD4(Unk801E7B78* pState) {
     if (pState->field_0x10 != 0) {

@@ -10,7 +10,7 @@ extern f32 lbl_804C2050;
 extern u8 lbl_804C2045;
 extern u8 lbl_804C2046;
 extern u8 lbl_804C2047;
-extern u16 lbl_804C2040[];
+extern u16 lbl_804C2040[2];
 
 struct UnkSub;
 
@@ -372,6 +372,8 @@ extern "C" void fn_801F5524(Unk801F44C4* pObj, u8 id, u8 value) {
  * @brief Sets a flag of the state object of a slot
  */
 extern "C" void fn_801F5634(Unk801F44C4* pObj, u8 id, s32 value) {
+    // TODO(fork): 96.50% registers: retail truncates the slot index to a byte
+    // at the call and at the entry lookup; mwcc elides both here.
     u8 index;
 
     if (id == pObj->mEntries[0].m09) {

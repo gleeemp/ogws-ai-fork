@@ -409,6 +409,17 @@ extern "C" s32 fn_802BA7D4(u8* pThis) {
     return (s32)(((f32*)&m)[5] * lbl_804C4A08);
 }
 
+// TODO(fork): 95.65% scheduling: retail schedules the r31 save after the
+// argument load of the first call.
+extern "C" s32 fn_802BA878(u8* pThis) {
+    Unk30 m = fn_802BDD70(*(u8**)(pThis + 0x20));
+    s32 value = (s32)(((f32*)&m)[0] * lbl_804C4A0C);
+    if (value <= 0) {
+        value = 1;
+    }
+    return value;
+}
+
 struct Vec2 {
     f32 x;
     f32 y;
@@ -451,6 +462,32 @@ struct Order6 {
 };
 
 extern "C" Order6 lbl_8038F008;
+
+// TODO(fork): 99.20% registers: retail keeps the scaled entry offset in a
+// callee-saved temp (stmw r26, r28 = values[i] * 0xC); every instruction
+// matches otherwise.
+extern "C" bool fn_802BAACC(u8* pThis, s32 index) {
+    Order6 order = lbl_8038F008;
+    u8* entry;
+
+    for (u32 i = 0; i < 6; i++) {
+        entry = pThis + order.values[i] * 0xC;
+        if (entry[0xD] != 0) {
+            if (((RPGolWindEntryObj*)*(void**)(entry + 8))->V8() != 0 &&
+                *(s32*)(entry + 0x10) > 0) {
+                entry[0xC] = 0;
+                ((RPGolWindEntryObj*)*(void**)(entry + 8))->V7(0);
+                entry[0xD] = 0;
+                return 1;
+            }
+        }
+    }
+
+    if (index != -1) {
+        return *(u8*)(pThis + index * 0xC + 0xD) == 0;
+    }
+    return *(u8*)(pThis + *(s32*)(pThis + 0xC0) * 0xC + 0xD) == 0;
+}
 
 extern "C" const char* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(void* pArchive, u32 id);
 extern "C" u8* spInstance__13RPSndAudioMgr;

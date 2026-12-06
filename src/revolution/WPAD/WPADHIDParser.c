@@ -545,6 +545,8 @@ void __a1_21_user_data(u8 chan, u8* p_rpt) {
     OSRestoreInterrupts(enabled);
 }
 
+// TODO(fork): 98.21% registers: err takes r24 where retail reuses r27 (p_rpt's register) and
+// status takes r27 where retail reuses r28 (pStatus's); every instruction is otherwise identical.
 void __a1_22_ack(u8 chan, u8* p_rpt) {
     WPADCB* p = _wpdcb[chan];
     BOOL enabled;
@@ -581,8 +583,8 @@ void __a1_22_ack(u8 chan, u8* p_rpt) {
     DEBUGPrint("ack --> report ID = %02x, error code = %d\n", type, err);
 
     pStatus->err = WPAD_ERR_BUSY;
-    pStatus->dev = p->devType;
     status = !err ? (s32)WPAD_ERR_OK : (s32)WPAD_ERR_TRANSFER;
+    pStatus->dev = p->devType;
 
     if (err != 0) {
         DEBUGPrint("ack error --> report ID = %d, error code = %d\n", type, err);

@@ -124,8 +124,11 @@ extern "C" s32 fn_801D0120(s32 index) {
  * @brief Converts a 2D position to a 3D one
  */
 extern "C" void fn_801D0164(f32* pSrc, f32* pDst, f32 z) {
-    f32 y = pSrc[1];
-    f32 x = pSrc[0];
+    f32 y;
+    f32 x;
+
+    x = pSrc[0];
+    y = pSrc[1];
 
     pDst[0] = x;
     pDst[1] = y;
@@ -136,8 +139,11 @@ extern "C" void fn_801D0164(f32* pSrc, f32* pDst, f32 z) {
  * @brief Copies two floats from an object
  */
 extern "C" void fn_801D0D10(f32* pDst, u8* pSrc) {
-    f32 x = *(f32*)(pSrc + 0x90);
-    f32 y = *(f32*)(pSrc + 0xA0);
+    f32 x;
+    f32 y;
+
+    y = *(f32*)(pSrc + 0xA0);
+    x = *(f32*)(pSrc + 0x90);
 
     pDst[1] = y;
     pDst[0] = x;
@@ -377,7 +383,7 @@ extern "C" void fn_801CFEA8(UnkButtonA* pButton) {
 
     UnkPane* pPane = (UnkPane*)pButton->unk10;
 
-    pPane->unkB7 = (pPane->unkB7 & 0xFE) | pButton->unk21;
+    pPane->unkB7 = pButton->unk21 | (pPane->unkB7 & 0xFE);
 }
 
 // Extern Data (screen scaling)

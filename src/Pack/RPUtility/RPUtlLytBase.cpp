@@ -36,9 +36,13 @@ extern "C" EGG::Vector3f __pl__Q23EGG8Vector3fCFRCQ23EGG8Vector3f(
  */
 extern "C" void fn_801C3250(nw4r::math::VEC3* pOut, const nw4r::math::MTX34* pMtx,
                            const nw4r::math::VEC3* pVec) {
-    pOut->x = pMtx->_00 * pVec->x + pMtx->_01 * pVec->y + pMtx->_02 * pVec->z;
-    pOut->y = pMtx->_10 * pVec->x + pMtx->_11 * pVec->y + pMtx->_12 * pVec->z;
-    pOut->z = pMtx->_20 * pVec->x + pMtx->_21 * pVec->y + pMtx->_22 * pVec->z;
+    f32 x = pMtx->_00 * pVec->x + pMtx->_01 * pVec->y + pMtx->_02 * pVec->z;
+    f32 y = pMtx->_10 * pVec->x + pMtx->_11 * pVec->y + pMtx->_12 * pVec->z;
+    f32 z = pMtx->_20 * pVec->x + pMtx->_21 * pVec->y + pMtx->_22 * pVec->z;
+
+    pOut->x = x;
+    pOut->y = y;
+    pOut->z = z;
 }
 
 /**
@@ -61,7 +65,7 @@ extern "C" f32 fn_801C32BC(int type, f32 value) {
 
     switch (type) {
     case 0:
-        break;
+        return value;
     case 1:
         value = EGG::Math<f32>::sin(value * lbl_804C1B3C * lbl_804C1B38);
         break;

@@ -259,11 +259,13 @@ extern "C" void fn_801EBEBC(Unk801EBEBC* pObj) {
         pEntry -= 0xC;
     } while (--i >= 0);
 
-    if (((RPSysScene*)pObj)->getCreatorSceneID() != 0) {
-        nw4r::ut::Color color = 0xFF;
+    // TODO(fork): 99.94% frame-only: our compiler gives the first Color temp
+    // 0xC and the second 0x8; retail has them the other way round.
+    if (((RPSysScene*)pObj)->getCreatorSceneID() == 0) {
+        nw4r::ut::Color color = -1;
         ((RPSysScene*)pObj)->setFadeColor(color);
     } else {
-        nw4r::ut::Color color = -1;
+        nw4r::ut::Color color = 0xFF;
         ((RPSysScene*)pObj)->setFadeColor(color);
     }
 }

@@ -479,17 +479,20 @@ extern "C" void fn_801DBE64(Unk80384FE0* pEntry) {
  */
 extern "C" void fn_801DBE6C(Unk80384FE0* pEntry) {
     s32 idx;
+    u8* p;
     RPSysLytAnmObjView* pAnmObjView;
 
     pAnmObjView = (RPSysLytAnmObjView*)pEntry->mpAnmObj[22];
 
     if (pAnmObjView->mCtrl.mIsEnabled != 1) {
-        for (idx = 0; idx < 4; idx++) {
-            if (pEntry->field_0x24[idx] != pEntry->field_0x34[idx]) {
-                pEntry->field_0x24[idx] = pEntry->field_0x34[idx];
+        p = (u8*)pEntry;
 
-                fn_801DB1D8(pEntry, idx, pEntry->field_0x34[idx]);
-                fn_801DAD24(pEntry, idx, pEntry->field_0x34[idx]);
+        for (idx = 0; idx < 4; idx++, p += 4) {
+            if (*(s32*)(p + 0x24) != *(s32*)(p + 0x34)) {
+                *(s32*)(p + 0x24) = *(s32*)(p + 0x34);
+
+                fn_801DB1D8(pEntry, idx, *(s32*)(p + 0x34));
+                fn_801DAD24(pEntry, idx, *(s32*)(p + 0x34));
             }
         }
     }

@@ -293,6 +293,58 @@ extern "C" void fn_80238D2C(void) {
     }
 }
 
+extern "C" {
+s32 fn_80234160(void* pObj, s32 a);
+s32 fn_801F8748(void* pObj);
+void fn_801F8890(void* pObj, s32 a);
+void fn_80234130(void* pObj, s32 a, s32 b, void* pArg);
+void fn_802474F4(void* pObj);
+void fn_80246F90(void* pObj);
+void fn_80216DB8(void* pObj);
+void fn_802209F4(void* pObj, s32 a);
+}
+
+/**
+ * @brief Updates the scene's sound and marker state
+ */
+// TODO(fork): 99.49% registers: pCtx/p770 sit in r31/r28 where retail has r28/r31; the rest matches.
+extern "C" void fn_80238E78(void) {
+    Unk80238C50Ctx* pCtx = lbl_804BF768;
+    Unk80238D2CMgr* pMgr = pCtx->field_24;
+    Unk80238D2COther* pOther = (Unk80238D2COther*)pMgr->field_188;
+    Unk80238D2CChainA* field18 = pCtx->field_18;
+    Unk80238D2CP770* p770 = lbl_804BF770;
+
+    if (fn_802341BC(pMgr, 0x88) != 0) {
+        fn_801F8890(lbl_804BF730->field_70, 0x44);
+    }
+
+    if (fn_80234160(lbl_804BF768->field_24, 0x8B) != 0) {
+        s32 ret = fn_801F8748(lbl_804BF730->field_70);
+
+        if (ret != 0) {
+            return;
+        }
+
+        fn_80234130(lbl_804BF768->field_24, 0x8B, ret, lbl_804BF768);
+    }
+
+    if (fn_802341BC(lbl_804BF768->field_24, 0xA0) != 0) {
+        if (p770->field_1C != 0) {
+            fn_802474F4(pCtx->field_30->field_20);
+            fn_80247450(pCtx->field_30->field_20, pOther->field_3C);
+        } else {
+            fn_80246F90(pCtx->field_30->field_1C);
+        }
+    }
+
+    if (fn_802341BC(lbl_804BF768->field_24, 0xAC) != 0) {
+        fn_80216DB8(pOther);
+        fn_802209F4(field18, 4);
+        fn_80234128(lbl_804BF768->field_24, 0x1A);
+    }
+}
+
 /**
  * @brief Objects reached through the context's fields 0x14 and 0x28
  */

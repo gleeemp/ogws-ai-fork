@@ -319,7 +319,7 @@ extern "C" void fn_802BB608(void* pObj);
 extern "C" void fn_802BBACC(void* pObj);
 extern "C" s32 fn_802BAACC(void* pObj, s32 arg1);
 extern "C" s32 fn_801F4FA8(void* pObj, u32 index);
-extern "C" void fn_802AC0E4(u8 arg);
+extern "C" void fn_802AC0E4(s32 arg);
 extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
 extern "C" f32 fn_802BB8E4(void* pObj, s32 arg1);
 extern "C" void* fn_8028ED90();
@@ -435,6 +435,9 @@ extern f32 lbl_804C4A44;
  *
  * @param pObj Object
  */
+// TODO(fork): 98.20% registers: the three constant FPRs load as f1/f2/f3 where retail uses f2/f1/f0 and
+// `li r0, 5` lands after the stfs; only register allocation differs, the code is instruction-identical
+// except offset++ in the state loop (s32, post-increment, which is what retail emits).
 extern "C" void fn_802BC1B4(void* pObj) {
     fn_802AB30C();
 
@@ -454,7 +457,7 @@ extern "C" void fn_802BC1B4(void* pObj) {
         f32 state2 = lbl_804C4A44;
         f32 state4 = lbl_804C4A38;
 
-        u32 offset = 0;
+        s32 offset = 0;
         for (s32 i = 0; i < 5; i++) {
             f32 value = *(f32*)(pState + 0xA4);
             s32 state;
@@ -468,8 +471,7 @@ extern "C" void fn_802BC1B4(void* pObj) {
             } else {
                 state = 3;
             }
-            *(u8*)(pSound + offset + 0x41) = state;
-            offset++;
+            *(u8*)(pSound + 0x41 + offset++) = state;
 
             value = *(f32*)(pState + 0xA8);
             if (state0 == value) {
@@ -481,8 +483,7 @@ extern "C" void fn_802BC1B4(void* pObj) {
             } else {
                 state = 3;
             }
-            *(u8*)(pSound + offset + 0x41) = state;
-            offset++;
+            *(u8*)(pSound + 0x41 + offset++) = state;
 
             pState += 8;
         }

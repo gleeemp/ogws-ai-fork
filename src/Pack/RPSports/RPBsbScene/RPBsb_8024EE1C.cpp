@@ -52,6 +52,8 @@ extern "C" void fn_8024EE1C(void* pObj, s32 enableLeft, s32 enableRight) {
 }
 
 
+// TODO(fork): 96.34% registers: retail allocates pHandle r31, group r30, frame
+// r29, pSelf r28; the body is instruction-identical, only the mapping differs.
 /**
  * @brief Compares the poses of the two players and updates the score widgets
  *
@@ -59,8 +61,8 @@ extern "C" void fn_8024EE1C(void* pObj, s32 enableLeft, s32 enableRight) {
  */
 extern "C" void fn_8024EEC4(void* pObj) {
     u8* pSelf = (u8*)pObj;
-    s32 frame = *(s32*)(pSelf + 0x228);
     u8* pHandle = *(u8**)(*(u8**)(pSelf + 0x118) + 0x180);
+    s32 frame = *(s32*)(pSelf + 0x228);
     s32 values[4];
 
     values[2] = fn_802656BC(pHandle, 0);

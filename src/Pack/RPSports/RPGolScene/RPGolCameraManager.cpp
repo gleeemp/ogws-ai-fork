@@ -165,7 +165,7 @@ extern "C" void fn_8028EC84(Unk804BF860* pMgr) {
     UnkObj* pObj = pMgr->unk2C;
 
     if (pMgr->unk08 != NULL) {
-        pObj->v10();
+        ((UnkObj18*)pObj)->v10(pMgr->unk08);
     } else {
         pObj->v0C();
     }
@@ -252,7 +252,7 @@ extern "C" void fn_8028EE18(Unk804BF860* pMgr) {
     UnkObj* pObj = pMgr->unk20;
 
     if (pMgr->unk08 != NULL) {
-        pObj->v10();
+        ((UnkObj18*)pObj)->v10(pMgr->unk08);
     } else {
         pObj->v0C();
     }

@@ -3,8 +3,9 @@
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 
 // CodeWarrior runtime routines, as this unit calls them
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void* __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
-extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 
 // Forward declarations
 struct Unk8022C4A4Loop;
@@ -30,6 +31,7 @@ extern "C" void fn_80224774(void* pObj);
 extern "C" void fn_80224874(void* pObj);
 extern "C" void fn_8022C4C8(Unk8022C4A4Loop* pObj);
 extern "C" void fn_8022D590(void* pObj, int arg);
+extern "C" void fn_80224778(void* pObj);
 
 // Declarations of data defined in other units
 extern "C" float lbl_804A6068[3];
@@ -448,4 +450,168 @@ extern "C" void* fn_8022E8E4(void* pObj, s32 freeFlag) {
     }
 
     return pObj;
+}
+
+/**
+ * @brief List of nodes, including its cursor
+ */
+struct TListNodeList {
+    TListNode* mpNodeArray; // at 0x0
+    TListNode* mpLastNode;  // at 0x4
+    TListNode mHead;        // at 0x8
+    u32* mpValue;           // at 0x14
+    TListNode* mpFreeNode;  // at 0x18
+    u32 field_0x1C;         // at 0x1C
+    u32 field_0x20;         // at 0x20
+    u32 field_0x24;         // at 0x24
+};
+
+/**
+ * @brief Holder of the two node lists and the array they serve
+ */
+struct Unk8022C5E8Holder {
+    u8 pad_00[0x4];
+    TListNode** mpEntries;    // at 0x4
+    s32 mCount;               // at 0x8
+    TListNodeList* mpList;    // at 0xC
+    TListNodeList* mpQueue;   // at 0x10
+};
+
+/**
+ * @brief Object operated on by fn_8022CD70
+ */
+struct Unk8022C5E8Obj {
+    u8 pad_00[0x4];
+    s32 mCount;                  // at 0x4
+    Unk8022C5E8Holder* mpHolder; // at 0x8
+};
+
+// TODO(fork): 98.51% registers: pHolder r7 (retail r5), pNode r5 (r6), pEntry r9 (r7), offset r5 (r9)
+/**
+ * @brief Refills the queue of the object from its array and releases the entries
+ */
+extern "C" void fn_8022CD70(Unk8022C5E8Obj* pObj) {
+    Unk8022C5E8Holder* pHolder = pObj->mpHolder;
+    TListNodeList* pPool;
+    TListNode* pNode;
+    TListNode* q;
+    TListNode* pEntry;
+    s32 i;
+
+    pPool = pHolder->mpList;
+    pPool->mHead.mpNext = NULL;
+    pPool->mHead.mpPrev = NULL;
+    pPool->field_0x1C = 0;
+    pPool->mpFreeNode = pPool->mpNodeArray;
+    pNode = pPool->mpNodeArray;
+    do {
+        pNode->mpNext = pNode + 1;
+        pNode++;
+    } while (pNode < pPool->mpLastNode);
+    pNode->mpNext = NULL;
+    pPool->field_0x20 = 0;
+    pPool->field_0x24 = 0;
+
+    pPool = pHolder->mpQueue;
+    pPool->mHead.mpNext = NULL;
+    pPool->mHead.mpPrev = NULL;
+    pPool->field_0x1C = 0;
+    pPool->mpFreeNode = pPool->mpNodeArray;
+    pNode = pPool->mpNodeArray;
+    do {
+        pNode->mpNext = pNode + 1;
+        pNode++;
+    } while (pNode < pPool->mpLastNode);
+    pNode->mpNext = NULL;
+    pPool->field_0x20 = 0;
+    pPool->field_0x24 = 0;
+
+    i = pHolder->mCount - 1;
+    do {
+        pPool = pHolder->mpQueue;
+        q = pPool->mpFreeNode;
+        pEntry = pHolder->mpEntries[i];
+        if (q != NULL) {
+            pPool->mpFreeNode = q->mpNext;
+        }
+        if (q != NULL) {
+            *q->mpValue = (u32)pEntry;
+            q->mpNext = pPool->mHead.mpNext;
+            q->mpPrev = &pPool->mHead;
+            if (pPool->mHead.mpNext != NULL) {
+                pPool->mHead.mpNext->mpPrev = q;
+            }
+            pPool->mHead.mpNext = q;
+        }
+    } while (--i >= 0);
+
+    i = pObj->mCount - 1;
+    do {
+        fn_80224778(pObj->mpHolder->mpEntries[i]);
+    } while (--i >= 0);
+}
+
+// TODO(fork): 98.51% registers: pHolder r7 (retail r5), pNode r5 (r6), pEntry r9 (r7), offset r5 (r9)
+/**
+ * @brief Refills the queue of the object from its array and releases the entries
+ */
+extern "C" void fn_8022CECC(Unk8022C5E8Obj* pObj) {
+    Unk8022C5E8Holder* pHolder = pObj->mpHolder;
+    TListNodeList* pPool;
+    TListNode* pNode;
+    TListNode* q;
+    TListNode* pEntry;
+    s32 i;
+
+    pPool = pHolder->mpList;
+    pPool->mHead.mpNext = NULL;
+    pPool->mHead.mpPrev = NULL;
+    pPool->field_0x1C = 0;
+    pPool->mpFreeNode = pPool->mpNodeArray;
+    pNode = pPool->mpNodeArray;
+    do {
+        pNode->mpNext = pNode + 1;
+        pNode++;
+    } while (pNode < pPool->mpLastNode);
+    pNode->mpNext = NULL;
+    pPool->field_0x20 = 0;
+    pPool->field_0x24 = 0;
+
+    pPool = pHolder->mpQueue;
+    pPool->mHead.mpNext = NULL;
+    pPool->mHead.mpPrev = NULL;
+    pPool->field_0x1C = 0;
+    pPool->mpFreeNode = pPool->mpNodeArray;
+    pNode = pPool->mpNodeArray;
+    do {
+        pNode->mpNext = pNode + 1;
+        pNode++;
+    } while (pNode < pPool->mpLastNode);
+    pNode->mpNext = NULL;
+    pPool->field_0x20 = 0;
+    pPool->field_0x24 = 0;
+
+    i = pHolder->mCount - 1;
+    do {
+        pPool = pHolder->mpQueue;
+        q = pPool->mpFreeNode;
+        pEntry = pHolder->mpEntries[i];
+        if (q != NULL) {
+            pPool->mpFreeNode = q->mpNext;
+        }
+        if (q != NULL) {
+            *q->mpValue = (u32)pEntry;
+            q->mpNext = pPool->mHead.mpNext;
+            q->mpPrev = &pPool->mHead;
+            if (pPool->mHead.mpNext != NULL) {
+                pPool->mHead.mpNext->mpPrev = q;
+            }
+            pPool->mHead.mpNext = q;
+        }
+    } while (--i >= 0);
+
+    i = pObj->mCount - 1;
+    do {
+        fn_80224778(pObj->mpHolder->mpEntries[i]);
+    } while (--i >= 0);
 }

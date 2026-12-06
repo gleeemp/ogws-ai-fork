@@ -694,7 +694,10 @@ extern "C" void fn_802DB700(Unk802DAA84* pObj) {
  * @param pObj Scene object
  */
 extern "C" f32 fn_802DBC14(Unk802DAA84* pObj) {
-    return *(f32*)(pObj->field_0xF4 + 0x190) * *(f32*)(pObj->field_0xF0 + 0x190);
+    f32 scaleF4 = *(f32*)(pObj->field_0xF4 + 0x190);
+    f32 scaleF0 = *(f32*)(pObj->field_0xF0 + 0x190);
+
+    return scaleF0 * scaleF4;
 }
 
 extern "C" int fn_801C01C8(void* pObj, void* pArg, f32 value);

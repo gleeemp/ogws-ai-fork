@@ -1,6 +1,9 @@
 #include <Pack/types_pack.h>
+#include <egg/core/eggController.h>
 
 // Extern Functions
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
 extern "C" void fn_802400A4(void* pObj);
 extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pObj);
@@ -175,8 +178,8 @@ extern "C" void fn_80245C90(u8* pObj) {
 
 extern "C" void fn_80245290(u8* pObj, s32 arg) {
     if (arg == 0) {
+        u8* pEntry = pObj + 0x7C + (*(s32*)(pObj + 0x14C) - 1) * 0x34;
         s32 i = *(s32*)(pObj + 0x14C) - 1;
-        u8* pEntry = pObj + 0x7C + i * 0x34;
         f32 zero = lbl_804C2EC0;
         do {
             void* pCtrl = getNthController__Q23EGG17CoreControllerMgrFi(
@@ -185,11 +188,12 @@ extern "C" void fn_80245290(u8* pObj, s32 arg) {
                 *(u32*)(pEntry + 0x0) = 1;
                 pCtrl = getNthController__Q23EGG17CoreControllerMgrFi(
                     sInstance__Q23EGG17CoreControllerMgr, *(s32*)(pEntry + 0x8));
-                u8 dpd[8];
-                getDpdPos__Q23EGG10CoreStatusCFv(dpd, (u8*)pCtrl + 0x14);
-                f32 x = *(f32*)(dpd + 0);
-                f32 y = *(f32*)(dpd + 4);
+                EGG::Vector2f pos;
+                getDpdPos__Q23EGG10CoreStatusCFv(&pos, (u8*)pCtrl + 0x14);
+                f32 y, x;
+                x = pos.x;
                 *(f32*)(pEntry + 0x14) = x;
+                y = pos.y;
                 *(f32*)(pEntry + 0x18) = y;
                 *(f32*)(pEntry + 0xC) = x;
                 *(f32*)(pEntry + 0x10) = y;
@@ -205,14 +209,13 @@ struct Vec3 {
     f32 x, y, z;
 };
 
-extern "C" void fn_8023191C(void* pMgr, Vec3* pVec);
+extern "C" void fn_8023191C(void* pMgr, const Vec3* pSrc, Vec3* pDst);
 extern "C" void calc__11RPSysLayoutFv(void* pObj);
 extern "C" void* lbl_804BF768;
 
 extern "C" void fn_80245D20(u8* pObj) {
     *(u32*)(pObj + 0x5C) = 0;
     unbindAllAnmObj__11RPSysLayoutFv(*(void**)(pObj + 0xC));
-    f32 zero = lbl_804C2ED8;
     u8* pAnm = *(u8**)(pObj + 0x10);
     *(f32*)(pAnm + 0x14) = (f32)(*(s16*)(pAnm + 0x8));
     *(u8*)(pAnm + 0x5) = 0;
@@ -221,7 +224,7 @@ extern "C" void fn_80245D20(u8* pObj) {
     *(f32*)(pAnm + 0x14) = (f32)(*(s16*)(pAnm + 0x8));
     *(u8*)(pAnm + 0x5) = 0;
     *(u16*)(pAnm + 0x6) = 1;
-    *(f32*)(*(u8**)(pObj + 0x18) + 0x10) = zero;
+    *(f32*)(*(u8**)(pObj + 0x18) + 0x10) = 0.0f;
     pAnm = *(u8**)(pObj + 0x18);
     *(f32*)(pAnm + 0x14) = (f32)(*(s16*)(pAnm + 0x8));
     *(u8*)(pAnm + 0x5) = 0;
@@ -239,22 +242,19 @@ extern "C" void fn_80245D20(u8* pObj) {
 }
 
 extern "C" void fn_80245358(u8* pObj) {
-    u8* pHolder = (u8*)lbl_804BF768;
-    u8* pCtrl = *(u8**)(pHolder + 0x18) + *(s32*)(pObj + 0x8) * 4;
+    u8* pCtrl = *(u8**)((u8*)lbl_804BF768 + 0x18) + *(s32*)(pObj + 0x8) * 4;
     u8* pData = *(u8**)(pCtrl + 0x4);
     s32 flag = (*(u32*)(pData + 0x2C) == 0);
     s32 cur = *(s32*)(pObj + 0x28);
-    if (cur == 0) {
-        if (flag != 0) {
-            unbindAllAnmObj__11RPSysLayoutFv(*(void**)(pObj + 0xC));
-            bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-                *(void**)(pObj + 0x10), *(void**)(pObj + 0x1C), true);
-            u8* pAnm = *(u8**)(pObj + 0x10);
-            *(f32*)(pAnm + 0x14) = (f32)(*(s16*)(pAnm + 0x8));
-            *(u8*)(pAnm + 0x5) = 0;
-            *(u16*)(pAnm + 0x6) = 1;
-        }
-    } else if (flag == 0) {
+    if (cur == 0 && flag != 0) {
+        unbindAllAnmObj__11RPSysLayoutFv(*(void**)(pObj + 0xC));
+        bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+            *(void**)(pObj + 0x10), *(void**)(pObj + 0x1C), true);
+        u8* pAnm = *(u8**)(pObj + 0x10);
+        *(f32*)(pAnm + 0x14) = (f32)(*(s16*)(pAnm + 0x8));
+        *(u8*)(pAnm + 0x5) = 0;
+        *(u16*)(pAnm + 0x6) = 1;
+    } else if (cur != 0 && flag == 0) {
         unbindAllAnmObj__11RPSysLayoutFv(*(void**)(pObj + 0xC));
         bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
             *(void**)(pObj + 0x14), *(void**)(pObj + 0x1C), true);
@@ -268,7 +268,7 @@ extern "C" void fn_80245358(u8* pObj) {
     vec.x = *(f32*)(pObj + 0x20);
     vec.y = *(f32*)(pObj + 0x24);
     vec.z = lbl_804C2ED8;
-    fn_8023191C(*(void**)(pHolder + 0x14), &vec);
+    fn_8023191C(*(void**)((u8*)lbl_804BF768 + 0x14), &vec, &vec);
     u8* pDst = *(u8**)(pObj + 0x18);
     *(f32*)(pDst + 0x2C) = vec.x;
     *(f32*)(pDst + 0x30) = vec.y;
@@ -290,8 +290,9 @@ extern "C" char* lbl_804C2EAC;
 extern "C" char* lbl_804C2EB0;
 extern "C" char* lbl_804C2EB4;
 extern "C" void* lbl_804BF770;
-extern "C" void* lbl_804A6000;
+extern "C" u8 lbl_804A6000[];
 
+// TODO(fork): 99.75% registers: the pane find loop counter takes r28 where retail has r29
 extern "C" void fn_80245FC0(u8* pObj) {
     void* pAccessor = create__19RPSysLytResAccessorFPQ23EGG4Heap(NULL);
     void* pFile = GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
@@ -301,64 +302,72 @@ extern "C" void fn_80245FC0(u8* pObj) {
         NULL, pAccessor, (const char*)(lbl_8038C000 + 0x32E));
     const char* names1[2] = { lbl_804C2EA8, lbl_804C2EAC };
     for (s32 i = 1; i >= 0; i--) {
-        *(void**)(pObj + 0x10 + i * 4) = createAnmObj__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
+        *(void**)(pObj + i * 4 + 0x10) = createAnmObj__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
             *(void**)(pObj + 0xC), NULL, pAccessor, names1[i]);
     }
     const char* names2[2] = { lbl_804C2EB0, lbl_804C2EB4 };
     for (s32 i = 1; i >= 0; i--) {
-        *(void**)(pObj + 0x18 + i * 4) = findPane__11RPSysLayoutFPCc(*(void**)(pObj + 0xC), names2[i]);
+        *(void**)(pObj + i * 4 + 0x18) = findPane__11RPSysLayoutFPCc(*(void**)(pObj + 0xC), names2[i]);
     }
 }
 
+// TODO(fork): 99.26% registers: the loop-invariant float and the constant pair take f1/f0 swapped
 extern "C" void fn_80245E48(u8* pObj) {
     *(u32*)(pObj + 0x58) = 4;
     startDynAnmOut__11RPSysLayoutFs(*(void**)(pObj + 0x8), 0);
     unbindAllAnmObj__11RPSysLayoutFv(*(void**)(pObj + 0x8));
+
     u8* p6 = pObj + 0x9C;
-    u8* p5 = pObj + 0x150 + (*(s32*)((u8*)lbl_804A6000 + 0x10) + 4) * 0x2C;
-    s32 n = 3;
+    u8* p5 = pObj + 0x150 + (*(s32*)(lbl_804A6000 + 0x10) + 4) * 0x2C;
+    s32 n1 = 3;
+    const f32 zero = lbl_804C2EC0;
     do {
         *(u32*)(p6 + 0x7C) = 1;
         *(u32*)(p6 + 0x80) = (u32)p5;
-        *(u32*)(p6 + 0x84) = n;
+        *(u32*)(p6 + 0x84) = n1;
         *(f32*)(p6 + 0x88) = lbl_804BF670[0];
         *(f32*)(p6 + 0x8C) = lbl_804BF670[1];
         *(f32*)(p6 + 0x90) = lbl_804BF670[0];
         *(f32*)(p6 + 0x94) = lbl_804BF670[1];
         *(f32*)(p6 + 0x98) = lbl_804BF670[0];
         *(f32*)(p6 + 0x9C) = lbl_804BF670[1];
-        *(f32*)(p6 + 0xA0) = lbl_804C2EC0;
+        *(f32*)(p6 + 0xA0) = zero;
         *(u32*)(p6 + 0xA4) = 0;
         *(u32*)(p6 + 0xA8) = 0;
         *(u32*)(p6 + 0xAC) = 0;
         p6 -= 0x34;
-    } while (--n >= 0);
+    } while (--n1 >= 0);
+
     *(s32*)(pObj + 0x14C) = *(s32*)((u8*)lbl_804BF770 + 0x24);
+
     u8* p5b = pObj + 0x134;
-    n = 7;
+    s32 n2 = 7;
     do {
         *(f32*)(p5b + 0x160) = lbl_804BF670[0];
         *(f32*)(p5b + 0x164) = lbl_804BF670[1];
         *(u32*)(p5b + 0x168) = 0;
         *(u32*)(p5b + 0x178) = 0;
         p5b -= 0x2C;
-    } while (--n >= 0);
+    } while (--n2 >= 0);
+
     u8* p4 = pObj + 0x18;
-    n = 3;
+    s32 n3 = 3;
     do {
         *(f32*)(p4 + 0x2B0) = lbl_804BF670[0];
         *(f32*)(p4 + 0x2B4) = lbl_804BF670[1];
         p4 -= 0x8;
-    } while (--n >= 0);
+    } while (--n3 >= 0);
+
     *(u32*)(pObj + 0x2D4) = (u32)-1;
-    u8* p30 = pObj + 0xC;
-    n = 3;
     *(u32*)(pObj + 0x2D0) = (u32)-1;
+
+    u8* p30 = pObj + 0xC;
+    s32 n4 = 3;
     do {
         fn_80240074(*(void**)(p30 + 0x5C));
         fn_80240074(*(void**)(p30 + 0x6C));
         p30 -= 4;
-    } while (--n >= 0);
+    } while (--n4 >= 0);
 }
 
 // Not reached before the batch's hard stop: signature stubs only.

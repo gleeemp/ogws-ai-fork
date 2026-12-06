@@ -5,6 +5,8 @@ extern "C" void fn_8021AFCC(void* pObj, s32 arg);
 extern "C" void fn_8021C9D4(void* pObj, s32 arg);
 extern "C" void fn_80219CD8(void* pObj);
 extern "C" BOOL fn_8021C4BC(void* pObj, f32 value);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
 
 // Extern Data
@@ -157,4 +159,36 @@ extern "C" void fn_8021B360(u8* pObj) {
     *(f32*)(pObj + 0x58) = lbl_804A4770[1];
     *(f32*)(pObj + 0x5C) = lbl_804A4770[2];
     *(s32*)(pObj + 0x6C) = -1;
+}
+
+// TODO(fork): 95.28% registers: retail loads lbl_804C2508 before the 0x10 zero store and keeps it
+// in f0; a local declared there loads at the right slot but takes f1, which swaps the array scratch.
+extern "C" void fn_8021B8B8(u8* pObj) {
+    *(u32*)(pObj + 0xC) = 0;
+    *(u32*)(pObj + 0x10) = 0;
+    *(u32*)(pObj + 0x14) = 0;
+    *(f32*)(pObj + 0x18) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x1C) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x20) = lbl_804A4770[2];
+    *(f32*)(pObj + 0x24) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x28) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x2C) = lbl_804C2508;
+    *(f32*)(pObj + 0x30) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x34) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x38) = lbl_804A4770[2];
+    *(f32*)(pObj + 0x3C) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x40) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x44) = lbl_804A4770[2];
+    *(f32*)(pObj + 0x48) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x4C) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x50) = lbl_804A4770[2];
+    *(f32*)(pObj + 0x54) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x58) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x5C) = lbl_804A4770[2];
+    *(f32*)(pObj + 0x60) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x64) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x68) = lbl_804A4770[2];
+    *(s32*)(pObj + 0x6C) = -1;
+    *(u32*)(pObj + 0x70) = 0;
+    *(s32*)(pObj + 0x74) = -1;
 }

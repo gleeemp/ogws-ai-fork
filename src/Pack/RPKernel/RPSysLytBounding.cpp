@@ -6,6 +6,8 @@
 #include <nw4r/lyt.h>
 #include <nw4r/math.h>
 
+// TODO(fork): 99.36% registers: retail keeps lx in f30 and ly in f31, ours the reverse
+
 /**
  * @brief Tests whether a point falls within this bounding pane
  *
@@ -27,15 +29,15 @@ bool RPSysLytBounding::isInsideBounding(const nw4r::lyt::DrawInfo& rInfo,
         inside = false;
     } else {
         nw4r::ut::Rect rect;
-        rect = GetPaneRect(rInfo);
+        nw4r::ut::Rect paneRect = GetPaneRect(rInfo);
 
         // TODO(kiwi) Inline? NW4R functions on EGG vectors is suspicious
         bool inRect = false;
 
-        rect.left *= lx;
-        rect.right *= lx;
-        rect.top *= ly;
-        rect.bottom *= ly;
+        rect.left = paneRect.left * lx;
+        rect.right = paneRect.right * lx;
+        rect.top = paneRect.top * ly;
+        rect.bottom = paneRect.bottom * ly;
 
         EGG::Vector3f sp14(rPoint.x - bw.x, rPoint.y - bw.y, 0.0f);
 

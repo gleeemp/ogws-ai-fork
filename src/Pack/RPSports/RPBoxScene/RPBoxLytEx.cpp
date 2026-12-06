@@ -674,15 +674,18 @@ extern f32 lbl_804C5A08;
  *
  * @param pObj Object to update
  */
+// TODO(fork): 95.05% registers: the float live ranges now match retail (v f0, t2 f2, t1 f3, t3 f4),
+// but the three-byte table copy folds its address into lbzux where retail computes it and uses
+// lbzx + add, one instruction more.
 extern "C" void fn_8030FECC(void* pObjV) {
     Unk8030FECC* pObj = (Unk8030FECC*)pObjV;
-    f32 t1 = lbl_804C5998;
-    u16 index = pObj->unk88;
-    pObj->unk77 = lbl_8039200C[index];
-
     f32 v = pObj->unk8C;
+    f32 t1 = lbl_804C5998;
     f32 t2 = lbl_804C5A04;
     f32 t3 = lbl_804C5A08;
+    u16 index = pObj->unk88;
+    const Unk3* pEntry = &lbl_8039200C[index];
+    pObj->unk77 = *pEntry;
 
     if (v < t1) {
         f32 t = v <= lbl_804C59B4 ? lbl_804C59B4
@@ -835,6 +838,9 @@ extern "C" void fn_80310078(Unk80310078* pObj) {
  *
  * @param pObj Object to reset
  */
+// TODO(fork): 93.17% registers: the copies follow retail's store order now, but retail loads the
+// zero vector into f4/f3 and re-rounds it into f2/f1 (two frsp instructions we do not emit) and
+// keeps the VEC2_ZERO base in r4, so pObj->unk00 is not hoisted into r4 as it is here.
 extern "C" void fn_80310E40(void* pObjV) {
     Unk80310E40* pObj = (Unk80310E40*)pObjV;
     pObj->unk98 = 0;
@@ -851,15 +857,15 @@ extern "C" void fn_80310E40(void* pObjV) {
     pObj->unkF0 = pObj->unkC0;
     pObj->unkE0 = RPUtlDohMath::VEC2_ZERO;
     pObj->unkE8 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unkF8 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unk100 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unk108 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unk110 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unk118 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unk120 = RPUtlDohMath::VEC2_ZERO;
     pObj->unk128 = RPUtlDohMath::VEC2_ZERO;
-    pObj->unk130 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk118 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk108 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unkF8 = RPUtlDohMath::VEC2_ZERO;
     pObj->unk138 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk130 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk120 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk110 = RPUtlDohMath::VEC2_ZERO;
+    pObj->unk100 = RPUtlDohMath::VEC2_ZERO;
     pObj->unk140 = RPUtlDohMath::VEC2_ZERO;
     u16 bits = *(u16*)((char*)*(void**)((char*)pObj->unk00 + 0x10) + 0x1E);
     u32 flag = ((bits >> 6) & 1) ^ 1;

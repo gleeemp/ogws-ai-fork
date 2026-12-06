@@ -194,14 +194,16 @@ extern "C" void fn_801BDF7C(nw4r::math::MTX34* pOut,
     pOut->m[1][2] = pIn->m[2][1];
     pOut->m[2][2] = pIn->m[2][2];
 
-    pOut->m[0][3] = pIn->m[1][3] * pIn->m[1][0] + pIn->m[0][3] * pIn->m[0][0] -
-                    pIn->m[2][3] * pIn->m[2][0];
-    pOut->m[1][3] = pIn->m[1][3] * pIn->m[1][1] + pIn->m[0][3] * pIn->m[0][1] -
-                    pIn->m[2][3] * pIn->m[2][1];
-    pOut->m[2][3] = pIn->m[1][3] * pIn->m[1][2] + pIn->m[0][3] * pIn->m[0][2] -
-                    pIn->m[2][3] * pIn->m[2][2];
+    pOut->m[0][3] = -(pIn->m[0][3] * pIn->m[0][0] + pIn->m[1][3] * pIn->m[1][0] +
+                      pIn->m[2][3] * pIn->m[2][0]);
+    pOut->m[1][3] = -(pIn->m[0][3] * pIn->m[0][1] + pIn->m[1][3] * pIn->m[1][1] +
+                      pIn->m[2][3] * pIn->m[2][1]);
+    pOut->m[2][3] = -(pIn->m[0][3] * pIn->m[0][2] + pIn->m[1][3] * pIn->m[1][2] +
+                      pIn->m[2][3] * pIn->m[2][2]);
 }
 
+// TODO(fork): 97.86% registers: the instruction schedule matches, but mwcc puts
+// the weights in different FPRs (retail: 1.0f in f6, s in f8, 3t in f9).
 /**
  * @brief Interpolates a vector with a cubic curve
  *
@@ -223,8 +225,9 @@ extern "C" void fn_801BD7E0(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pA,
 
     f32 w0 = t * s2;
     f32 w1 = (1.0f + t3) * s2;
-    f32 w2 = -t2 * s;
-    f32 w3 = (2.0f - t3) * t2;
+    f32 n2 = -t2;
+    f32 w2 = n2 * s;
+    f32 w3 = t2 * (2.0f - t3);
 
     pOut->x = pC->x * w0 + pA->x * w1 + pD->x * w2 + pB->x * w3;
     pOut->y = pC->y * w0 + pA->y * w1 + pD->y * w2 + pB->y * w3;

@@ -50,7 +50,7 @@ void G3DUtility::initialize(u32 tmpSize, Heap* pHeap) {
             continue;
         }
 
-        if (pFunc != manualProjectionMapping) {
+        if (pFunc != nw4r::g3d::detail::ScnDependentMtxFunc::DefaultMapping) {
             continue;
         }
 

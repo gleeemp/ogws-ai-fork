@@ -30,7 +30,7 @@ class RPGolConfig : public RP_DEBUG_STUB_1 {
 public:
     virtual ~RPGolConfig(); // at 0x0
 
-    u8 pad_04[0x90];       // at 0x4
+    s32 field_04[9][4];   // at 0x4
     s32 field_94;         // at 0x94
     s32 field_98;         // at 0x98
     u8 field_9C;          // at 0x9C
@@ -47,6 +47,12 @@ public:
     s32 field_C0;         // at 0xC0
     s32 field_C4[0x10];   // at 0xC4
     s32 field_104[0x10];  // at 0x104
+    s32 field_144[16][32]; // at 0x144
+    s32 field_944[16][32]; // at 0x944
+    s32 field_1144;        // at 0x1144
+    s32 field_1148[11];    // at 0x1148
+    s32 field_1174[11][32]; // at 0x1174
+    s32 field_16F4[11][32]; // at 0x16F4
 };
 
 // ---------------------------------------------------------------------------
@@ -248,8 +254,7 @@ extern "C" void fn_8029D238(RPGolConfig* pObj, s32 arg1, s32 arg2) {
     }
     pObj->field_C0 = 0;
     while (pObj->field_C0 < pObj->field_104[pObj->field_BC]) {
-        if (*(s32*)((u8*)pObj + pObj->field_BC * 0x80 + pObj->field_C0 * 4 +
-                    0x144) == arg2) {
+        if (pObj->field_144[pObj->field_BC][pObj->field_C0] == arg2) {
             return;
         }
         pObj->field_C0++;
@@ -412,8 +417,7 @@ extern "C" s32 fn_8029CC54(s32 arg0, s32 arg1) {
         v = 6;
         break;
     }
-    s32 idx = v + arg0;
-    return *(s32*)((u8*)lbl_804BF8C4 + idx * 0x10 + arg1 * 4 + 0x4);
+    return lbl_804BF8C4->field_04[v + arg0][arg1];
 }
 
 extern "C" s32 fn_8029CBD4(s32 arg0, s32 arg1) {
@@ -432,9 +436,8 @@ extern "C" s32 fn_8029CBD4(s32 arg0, s32 arg1) {
         v = 6;
         break;
     }
-    s32 idx = v + arg0;
-    return *(s32*)((u8*)lbl_804BF8C4 + idx * 0x10 + arg1 * 4 + 0x4) -
-           lbl_803C7AA0[idx].field_04;
+    return lbl_804BF8C4->field_04[v + arg0][arg1] -
+           lbl_803C7AA0[v + arg0].field_04;
 }
 
 extern "C" void fn_8029D2C4(RPGolConfig* pObj, s32 idx, s32* pOut1, s32* pOut2) {
@@ -633,26 +636,27 @@ extern "C" s32 fn_8029E084(const char* pName) {
     return fn_8029E084(p);
 }
 
+// TODO(fork): 98.20% registers: the instruction sequence matches retail, which
+// keeps the two table cursors in r8/r4; MWCC here swaps the pair.
 extern "C" void fn_8029D86C(RPGolConfig* pObj, s32 idx, s32 value, s32 group,
                             s32 mode) {
     if (mode == 0 && group == 0) {
-        *(s32*)((u8*)pObj + 0x1144) = value;
+        pObj->field_1144 = value;
         for (s32 i = 0; i < 16; i++) {
             if (pObj->field_C4[i] != -1) {
                 fn_8029D86C(pObj, i, value, 0, 1);
             }
         }
     } else {
-        u8* p = (u8*)pObj;
-        s32* pCount = (s32*)(p + 0x104 + idx * 4);
+        s32* pCount = &pObj->field_104[idx];
         s32 n = *pCount;
         *pCount = n + 1;
-        *(s32*)(p + idx * 0x80 + n * 4 + 0x144) = value;
-        *(s32*)(p + idx * 0x80 + n * 4 + 0x944) = group;
-        s32* pCount2 = (s32*)(p + 0x1148 + group * 4);
+        pObj->field_144[idx][n] = value;
+        pObj->field_944[idx][n] = group;
+        s32* pCount2 = &pObj->field_1148[group];
         s32 m = *pCount2;
         *pCount2 = m + 1;
-        *(s32*)(p + group * 0x80 + m * 4 + 0x1174) = pObj->field_C4[idx];
-        *(s32*)(p + group * 0x80 + m * 4 + 0x16F4) = value;
+        pObj->field_1174[group][m] = pObj->field_C4[idx];
+        pObj->field_16F4[group][m] = value;
     }
 }

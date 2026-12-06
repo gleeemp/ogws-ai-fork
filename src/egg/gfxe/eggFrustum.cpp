@@ -302,6 +302,8 @@ void Frustum::GetViewToScreen(nw4r::math::VEC3* pScreenPos,
     }
 }
 
+// TODO(fork): 98.99% frame-only: every instruction matches; retail's frame is
+// 0x10 larger and f4/f6 are numbered differently.
 void Frustum::GetScreenToView(nw4r::math::VEC3* pViewPos,
                               const nw4r::math::VEC3& rScreenPos) const {
 #line 519

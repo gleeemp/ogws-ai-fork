@@ -22,7 +22,7 @@ extern "C" f32 lbl_804BF8D8[2];
 // Extern Data
 extern "C" f32 lbl_804C48D0;
 extern "C" f32 lbl_804C48E8;
-extern "C" f32 lbl_804A8BB8[];
+extern "C" VEC3 lbl_804A8BB8;
 
 /**
  * @brief Tests whether a point lies within a radius and returns the closest point
@@ -165,13 +165,12 @@ extern "C" f32 fn_802B65D0(u8* pObj, const void* pMtx, const void* pVec, f32 f) 
 extern "C" void fn_802B6658(u8* pObj) {
     *(f32*)(pObj + 0x0) = 0.0f;
     *(f32*)(pObj + 0x4) = 0.0f;
-    VEC3* pSrc = (VEC3*)lbl_804A8BB8;
     VEC3* pVec = (VEC3*)(pObj + 0x2C);
     do {
-        *pVec = *pSrc;
+        *pVec = lbl_804A8BB8;
         pVec--;
     } while ((u8*)pVec >= pObj + 8);
-    *(VEC3*)(pObj + 0x38) = *pSrc;
+    *(VEC3*)(pObj + 0x38) = lbl_804A8BB8;
     *(f32*)(pObj + 0x44) = 0.0f;
     *(u32*)(pObj + 0x48) = 0;
 }

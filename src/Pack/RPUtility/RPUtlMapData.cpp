@@ -88,6 +88,9 @@ u16 RPUtlMapData::count() {
  *
  * @param pThis Map data
  */
+// TODO(fork): 98.87% registers: every instruction and both zero tests match;
+// the first loop's allocation is a rotation of retail's (chunk r30/r8, inner
+// bound r31/r7, found r8/r12).
 extern "C" void fn_801BF6C4(RPUtlMapData* pThis) {
     if (pThis->mpChunk->unk8 & 1) {
         return;
@@ -150,9 +153,12 @@ extern "C" void fn_801BF6C4(RPUtlMapData* pThis) {
     }
 
     u16 numSubs = pThis->mpChunk->unk12;
-    for (u16 i = 0; i < numSubs; i++) {
-        pThis->mpChunk->mpSubs[i].unk18 =
-            (u32)pThis->mpChunk->mpSubs2 + pThis->mpChunk->mpSubs[i].unk18 * 0x14;
+    u16 i = 0;
+    if (numSubs != 0) {
+        for (; i < numSubs; i++) {
+            pThis->mpChunk->mpSubs[i].unk18 =
+                    (u32)pThis->mpChunk->mpSubs2 + pThis->mpChunk->mpSubs[i].unk18 * 0x14;
+        }
     }
 
     pThis->mpChunk->unk8 |= 1;

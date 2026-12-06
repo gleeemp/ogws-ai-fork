@@ -2,6 +2,7 @@
 
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPKernel/RPSysKokeshi.h>
 #include <Pack/RPKernel/RPSysKokeshiOverloadInfo.h>
 
@@ -111,7 +112,6 @@ extern "C" void fn_802597F4(void* pObj, void* pArg);
 extern "C" void* fn_801C1588(void* pObj, void* pArg);
 extern "C" void fn_80258838(void* pObj);
 extern "C" void fn_801C1908(void* pObj);
-extern "C" void* __ct__11RPSysEffectFPCcUlUl(void* pObj, const char* pName, u32 arg0, u32 arg1);
 extern "C" void fn_801BFE4C(void* pObj);
 extern "C" void* fn_80288E90(void* pObj);
 
@@ -359,22 +359,13 @@ extern "C" void fn_80263680(u8* pObj, u8* pArg) {
         *(void**)(pObj + 0x290) = pObj38;
     }
 
-    void* pEffect = ::operator new(0x80);
-    if (pEffect != NULL) {
-        pEffect = __ct__11RPSysEffectFPCcUlUl(pEffect, lbl_8038CC08 + 0x127, 0, 0);
-    }
+    RPSysEffect* pEffect = new RPSysEffect(lbl_8038CC08 + 0x127, 0, 0);
     *(void**)(pObj + 0x238) = pEffect;
 
-    pEffect = ::operator new(0x80);
-    if (pEffect != NULL) {
-        pEffect = __ct__11RPSysEffectFPCcUlUl(pEffect, lbl_8038CC08 + 0x137, 0, 0);
-    }
+    pEffect = new RPSysEffect(lbl_8038CC08 + 0x137, 0, 0);
     *(void**)(pObj + 0x23C) = pEffect;
 
-    pEffect = ::operator new(0x80);
-    if (pEffect != NULL) {
-        pEffect = __ct__11RPSysEffectFPCcUlUl(pEffect, lbl_8038CC08 + 0x147, 0, 0);
-    }
+    pEffect = new RPSysEffect(lbl_8038CC08 + 0x147, 0, 0);
     *(void**)(pObj + 0x240) = pEffect;
 
     void* pMove = ::operator new(0x20);

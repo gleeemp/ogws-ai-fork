@@ -1,4 +1,5 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPKernel/RPSysCursorDrawMgr.h>
 #include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
 #include <Pack/RPKernel/RPSysKokeshiIcon.h>
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
@@ -61,6 +62,44 @@ extern "C" void fn_80211610(u8* pObj, const u32* pArg) {
     vec[1] = pArg[1];
 
     fn_801CE28C(*(void**)(pObj + 0x10), vec, *(u32*)(pObj + 0x90));
+}
+
+// Extern Data (cursor and screen constants)
+extern "C" const f32 lbl_804C2310;
+extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc);
+
+/**
+ * @brief Moves the object's cursor position to the active cursor
+ *
+ * @param pObj Object
+ * @return Whether the cursor is valid
+ */
+extern "C" u32 fn_80211650(u8* pObj) {
+    EGG::CoreStatus status =
+        *(EGG::CoreStatus*)(spActiveController__19RPSysCoreController + 0x14);
+
+    *(f32*)(pObj + 0x7C) = lbl_804C2310;
+    *(f32*)(pObj + 0x80) = lbl_804C2310;
+
+    if (status.getDPDValidFlag() > 0) {
+        const EGG::Vector2f& rPos =
+            RPSysCursorDrawMgr::instance()->getActiveCursorPos();
+
+        *(f32*)(pObj + 0x7C) = rPos.x;
+        *(f32*)(pObj + 0x80) = rPos.y;
+
+        Vec2 in = *(Vec2*)(pObj + 0x7C);
+
+        Vec2 out;
+        fn_801D017C(&out, &in);
+
+        *(f32*)(pObj + 0x84) = out.x;
+        *(f32*)(pObj + 0x88) = out.y;
+
+        return 1;
+    }
+
+    return 0;
 }
 
 // Extern Functions used by fn_80211A80

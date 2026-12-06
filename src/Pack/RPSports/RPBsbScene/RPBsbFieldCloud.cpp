@@ -1,5 +1,9 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPGraphics/RPGrpCaptureTexture.h>
+
+#include <egg/gfxe.h>
+
 // Local types
 struct VEC3 {
     f32 x; // at 0x0
@@ -53,15 +57,13 @@ extern "C" void CreateBuffer__13RPGrpModelAnmFQ213RPGrpModelAnm3AnmUs(
 extern "C" void* fn_801BEA7C(void* pObj);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pArg);
 extern "C" void fn_801BF2E0(void* pDst, void* pParent, const VEC3* pVec);
-extern "C" void* __ct__19RPGrpCaptureTextureFP11RPGrpScreen9_GXTexFmtUl(
-    void* pObj, void* pScreen, int fmt, u32 size);
 extern "C" void* GetResTIMG__16RPSysKokeshiIconFv(void* pIcon);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__12RPGrpTextureFPCQ23EGG7ResTIMG(void* pTex,
                                                      const void* pTIMG);
 extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
                                                              u8 index);
-extern "C" void* __ct__Q23EGG13ShadowTextureFUsUsUs(void* pObj, u16 width,
-                                                    u16 height, u16 format);
 extern "C" void SetTexture__26RPGrpDrawPathShadowTextureFP18RPGrpShadowTexture(
     void* pDrawPath, void* pTexture);
 
@@ -261,11 +263,8 @@ extern "C" void fn_80257998(void* pSelf) {
 
     void* pScreen = *(void**)((u8*)spCurrent__13RPGrpRenderer + 0x14);
     pScreen = *(void**)((u8*)pScreen + 0x10);
-    void* pCapture = ::operator new(0x10);
-    if (pCapture != NULL) {
-        pCapture = __ct__19RPGrpCaptureTextureFP11RPGrpScreen9_GXTexFmtUl(
-            pCapture, pScreen, 4, 0);
-    }
+    RPGrpCaptureTexture* pCapture =
+        new RPGrpCaptureTexture((RPGrpScreen*)pScreen, GX_TF_RGB565);
     *(void**)(p + 0x68) = pCapture;
 
     u32 zero = 0;
@@ -308,11 +307,8 @@ extern "C" void fn_80257F30(void* pSelf) {
 
     u8* pConfig = lbl_803C4018;
     for (int i = 0; i < 2; i++) {
-        void* pTexture = ::operator new(0x200);
-        if (pTexture != NULL) {
-            pTexture = __ct__Q23EGG13ShadowTextureFUsUsUs(pTexture, 0x80, 1, 4);
-            *(void**)((u8*)pTexture + 0x14) = pConfig;
-        }
+        EGG::ShadowTexture* pTexture = new EGG::ShadowTexture(0x80, 1, 4);
+        *(void**)((u8*)pTexture + 0x14) = pConfig;
         *(void**)(p + 0x50 + i * 4) = pTexture;
 
         ((void (*)(void*))(*(void (***)())((u8*)pTexture + 0x14))[0x18 / 4])(pTexture);
@@ -367,12 +363,22 @@ extern "C" void* fn_802580CC(void* pObj, int freeFlag) {
 /**
  * @brief Constructor
  */
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__Q23EGG8DisposerFv(void* pObj);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__17RPSndMoveValueF32Fv(void* pObj);
+// TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
+// emits for an array member of a class, not for a hand-written call.
 extern "C" void __ct__Q34nw4r3snd11SoundHandleFv(void* pObj);
+// TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
+// emits for an array member of a class, not for a hand-written call.
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pObj);
 extern "C" void List_Append__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList, void* pObj);
 extern "C" void* __construct_array(void* pArray, void* pCtor, void* pDtor, u32 elemSize, u32 count);
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside
+// the class's own constructor.
 extern "C" u8 __vt__19RPSndAudioActorBase[];
 extern "C" u8 sActorList__19RPSndAudioActorBase[];
 extern "C" u8 lbl_803C3FF8[];

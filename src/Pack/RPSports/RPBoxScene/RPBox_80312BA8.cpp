@@ -142,6 +142,8 @@ extern "C" void* fn_80313020(void* pObj, int freeFlag) {
  *
  * @param pObj Object to update
  */
+// TODO(fork): 95.51% scheduling: every instruction matches; mwcc emits both loop-invariant
+// lfs (scale0, scale1) after the callee-save stores, retail weaves them between stw r31 and stw r30.
 extern "C" void fn_80312BA8(Unk80312BA8* pObj) {
     f32 scale1;
     f32 scale0;

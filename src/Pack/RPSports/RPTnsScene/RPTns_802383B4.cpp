@@ -1,5 +1,9 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+
+#include <nw4r/snd.h>
+
 // Extern Functions
 extern "C" void fn_80231E30(void* pObj, s32 arg);
 extern "C" void fn_802321A0(void* pObj, s32 arg);
@@ -115,12 +119,12 @@ extern "C" void fn_802383B4(void) {
             }
 
             if (pSink != NULL) {
-                (*(void (**)(Unk802383B4Sink*, s32))(*(void***)pSink)[4])(pSink, 0);
+                ((nw4r::snd::detail::BasicSound*)pSink)->Stop(0);
             }
 
             *(u32*)(pAudio->pad_928 + 0x18) = OSGetTick();
             *(u32*)(pAudio->pad_928 + 0x1C) = 0;
-            (*(void (**)(u8*, s32, s32))(*(void***)pAudio)[44])((u8*)pAudio + 0x924, 0x40, 0x40);
+            ((RPSndAudioMgrVt*)pAudio)->V44((u8*)pAudio + 0x924, 0x40);
         }
     }
 

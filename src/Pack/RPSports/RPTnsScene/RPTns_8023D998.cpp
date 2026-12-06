@@ -64,6 +64,8 @@ extern "C" s32 fn_80223F7C(void* pObj, f32* pVec, f32 a, f32 b);
 extern "C" void fn_80216C9C(void* pObj, void* pArg, s32 arg);
 extern "C" void fn_8023D998(Unk8023D998* pObj, void* pArg);
 extern "C" void fn_801BE098(Mtx34* pDst, f32* pPos, f32* pRot);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pStub, int freeFlag);
 
 extern "C" Unk8023D998* fn_8023E4C8(Unk8023D998* pObj) DECOMP_DONT_INLINE;

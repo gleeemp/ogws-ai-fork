@@ -238,9 +238,11 @@ extern "C" void fn_8032A3C0(Unk80329658* pObj, int index,
 extern "C" void fn_8032A7E4(Unk80329658* pObj, nw4r::math::VEC3* pVec, f32 f1,
                             f32 f2, f32 f3, u32 arg1, u32 arg2, u32 arg3,
                             u32 arg4) {
-    f32 z = pVec->z;
-    f32 y = pVec->y;
-    f32 x = pVec->x;
+    f32 z, y, x;
+
+    x = pVec->x;
+    y = pVec->y;
+    z = pVec->z;
 
     pObj->field_0xFC.x = x;
     pObj->field_0xFC.y = y;

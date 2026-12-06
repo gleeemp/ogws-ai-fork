@@ -188,6 +188,28 @@ extern "C" void fn_801F27A4() {
     fn_801F3314();
 }
 
+/**
+ * @brief Resets the wipe object's state
+ *
+ * @param pObj Wipe object
+ */
+extern "C" void fn_801F23E8(WipeObj* pObj) {
+    pObj->field_0x10 = -1;
+    pObj->field_0x0C = -1;
+    pObj->field_0x18 = 0.0f;
+    pObj->field_0x14 = 0.0f;
+    pObj->field_0x1C = 0;
+    pObj->field_0x08 = 0;
+    pObj->field_0x04 = 0;
+    pObj->field_0x24 = -1;
+    pObj->field_0x26 = -1;
+    pObj->field_0x34 = 0.0f;
+    pObj->field_0x30 = 0.0f;
+    pObj->field_0x40 = 0;
+    pObj->field_0x58 = 0;
+    pObj->field_0x54 = 0.0f;
+}
+
 extern "C" void fn_801F27A8(WipeObj* pObj) {
     pObj->field_0x10 = -1;
     pObj->field_0x0C = -1;

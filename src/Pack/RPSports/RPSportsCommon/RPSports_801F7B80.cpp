@@ -220,6 +220,33 @@ extern "C" u16 fn_801F8010(Unk801F7B80* pObj) {
 }
 
 /**
+ * @brief Updates the training play count of a sport
+ */
+// TODO(fork): 81.76% registers: game in a local costs one callee-saved register and a 0x20 frame
+// (retail reloads lbl_804BF708 at each call, 0x10 frame); expanded at each call the frame is right but 74.36%.
+extern "C" void fn_801F803C(Unk801F7B80* pObj) {
+    const s32 game = *(u32*)(lbl_804BF708 + 0xC);
+    u16 count = GET_PLAYER_DATA(pObj)->getTrainingPlayCount(
+        (RPSportsPlayerData::ESport)pObj->mSport,
+        (RPSportsPlayerData::EGame)game);
+
+    if (count == 0) {
+        u16 date = RPSysSystem::instance()->getCalendarTime16();
+        GET_PLAYER_DATA(pObj)->setTrainingFirstDate(
+            date, (RPSportsPlayerData::ESport)pObj->mSport,
+            (RPSportsPlayerData::EGame)game);
+    }
+
+    if (count < 0xFFFF) {
+        count++;
+    }
+
+    GET_PLAYER_DATA(pObj)->setTrainingPlayCount(
+        count, (RPSportsPlayerData::ESport)pObj->mSport,
+        (RPSportsPlayerData::EGame)game);
+}
+
+/**
  * @brief Gets the standard play count of a sport
  */
 extern "C" u16 fn_801F8118(Unk801F7B80* pObj) {
@@ -252,7 +279,7 @@ extern "C" void fn_801F813C(Unk801F7B80* pObj, u16 add) {
  * @brief Gets the first training date of a sport
  */
 extern "C" RPTime16 fn_801F8218(Unk801F7B80* pObj) {
-    s32 game = *(u32*)(lbl_804BF708 + 0xC);
+    const s32 game = *(u32*)(lbl_804BF708 + 0xC);
     return GET_PLAYER_DATA(pObj)->getTrainingFirstDate(
         (RPSportsPlayerData::ESport)pObj->mSport,
         (RPSportsPlayerData::EGame)game);

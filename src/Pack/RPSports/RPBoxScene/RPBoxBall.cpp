@@ -412,7 +412,12 @@ extern "C" const f32 lbl_804C5670;
 /**
  * @brief Steps the angle at 0x4 and rebuilds the object's rotation matrix
  */
+// TODO(fork): 99.47% registers: retail keeps cur in f1 and step in f2, this draft the other way round;
+// declaring the locals in retail's FPR order fixed target (f4) and diff (f3) but not those two.
 extern "C" void fn_802FFE04(void* pObj, void* pArg) {
+    f32 cur;
+    f32 step;
+    f32 diff;
     f32 target = BoxBallConst::lbl_804C5670;
 
     if (*(s32*)((u8*)pArg + 0x4D4) == 9) {
@@ -420,12 +425,9 @@ extern "C" void fn_802FFE04(void* pObj, void* pArg) {
     }
 
     u8* p = (u8*)pObj;
-    f32 cur = *(f32*)(p + 4);
-    f32 diff = target - cur;
-    f32 step = lbl_804BDC30 * lbl_804C5678;
-
-    // TODO(fork): everything matches except a permutation of the FPRs in this
-    // block (retail keeps target in f4); objdiff scores one instruction partial.
+    cur = *(f32*)(p + 4);
+    diff = target - cur;
+    step = lbl_804BDC30 * lbl_804C5678;
 
     if (__fabs(diff) <= step) {
         *(f32*)(p + 4) = target;
@@ -456,7 +458,6 @@ extern "C" void fn_802FFE04(void* pObj, void* pArg) {
     ((nw4r::math::MTX34*)(p + 0xC))->m[1][3] = trans.y;
     ((nw4r::math::MTX34*)(p + 0xC))->m[2][3] = trans.z;
 }
-
 /**
  * @brief Initializes this object
  */
@@ -617,6 +618,19 @@ struct UnkSix {
     s32 unk[6];
 };
 
+/**
+ * @brief Dummy view of the ball's effect object, whose vtable pointer sits at 0xE4
+ */
+class IUnkBallEffect { // fabricated
+public:
+    u8 unk_000[0xE4]; // at 0x0
+    virtual void vFn08();             // at 0x8
+    virtual void vFn0C();             // at 0xC
+    virtual void vFn10();             // at 0x10
+    virtual void vFn14();             // at 0x14
+    virtual void vFn18(Mtx* pMtx);    // at 0x18
+};
+
 //! Appends a model to the global model list
 static void AppendModel(u8* pModel) {
     u8* pList = lbl_804BF6B8;
@@ -628,7 +642,10 @@ static void AppendModel(u8* pModel) {
 /**
  * @brief Updates the ball's effect and models
  */
+// TODO(fork): 98.94% registers: the AppendModel list insert and the SetBaseScale constant differ only in
+// GPR colours and where the f32 constant load lands among the insert's loads.
 extern "C" void fn_802FA478(void* pArg) {
+
     u8* p = (u8*)pArg;
     bool keep = *(s32*)(p + 0x24) == 1 || *(s32*)(p + 0x24) == 2 || *(s32*)(p + 0x28) == 1;
 
@@ -671,8 +688,7 @@ extern "C" void fn_802FA478(void* pArg) {
         Mtx mtx2;
         void* pObj18 = *(void**)(p + 0x18);
 
-        ((void (*)(void*, Mtx*))(*(void***)((u8*)pObj18 + 0xE4))[6])(pObj18,
-                                                                     &mtx1);
+        ((IUnkBallEffect*)pObj18)->vFn18(&mtx1);
 
         void* pScnObj = *(void**)(*(u8**)(p + 0x10) + 0x40);
         pScnObj = *(void**)((u8*)pScnObj + 8);
@@ -687,11 +703,12 @@ extern "C" void fn_802FA478(void* pArg) {
         mtx2[2][3] = mtx1[2][3];
 
         Calc__10RPGrpModelFv(*(void**)(p + 0x10));
+        f32 one = lbl_804C54DC;
         AppendModel(*(u8**)(p + 0x10));
 
         RPGrpModel* pModel = *(RPGrpModel**)(p + 0x14);
         f32 scale = ((f32*)lbl_80390FE8)[*(s32*)(p + 4) * 11 + 1];
-        pModel->SetBaseScale(scale, lbl_804C54DC, scale);
+        pModel->SetBaseScale(scale, one, scale);
 
         pScnObj = *(void**)(*(u8**)(p + 0x14) + 0x40);
         pScnObj = *(void**)((u8*)pScnObj + 8);
@@ -709,9 +726,7 @@ extern "C" void fn_802FA478(void* pArg) {
             pEffect->setPos(*(nw4r::math::VEC3*)(*(u8**)(p + 0x18) + 0x68));
             pEffect->update();
         }
-    }
-}
-
+    }}
 extern u8 lbl_804C4E08[];
 extern f32 lbl_804BDC30;
 extern f32 lbl_804C54D8;

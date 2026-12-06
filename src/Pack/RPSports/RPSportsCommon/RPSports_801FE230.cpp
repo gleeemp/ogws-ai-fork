@@ -30,7 +30,7 @@ extern "C" void fn_80206AE8(void* pObj);
 extern "C" void fn_80206A30(void* pObj, s32 freeFlag);
 extern "C" void fn_801F90E0(void* pOut, void* pMgr, s32 index);
 extern "C" void fn_80206370(void* pObj, void* pObj2, s32 count);
-extern "C" void fn_802005BC(void* pIcon, void* pBlock);
+extern "C" void fn_802005BC(void* pIcon, const void* pBlock);
 extern "C" void fn_801FFFBC(void* pIcon);
 extern "C" void fn_801FDFB4(void* pObj, void* pLayout);
 extern "C" void fn_801FDEA4(void* pObj, void* pLayout);
@@ -66,6 +66,28 @@ struct UnkSub {
 
 extern "C" void fn_801FF234(f32* pOut, void*, const f32* pIn) __attribute__((never_inline));
 extern "C" Vec2* getActiveCursorPos__18RPSysCursorDrawMgrCFv(void* pMgr);
+
+/**
+ * @brief Icon parameter block, as seen by this unit
+ */
+struct UnkIconBody {
+    u32 unk00; // at 0x0
+    u32 unk04; // at 0x4
+    u32 unk08; // at 0x8
+    u32 unk0C; // at 0xC
+    u32 unk10; // at 0x10
+    u32 unk14; // at 0x14
+    u32 unk18; // at 0x18
+    u32 unk1C; // at 0x1C
+};
+
+/**
+ * @brief Copies an icon's parameters onto the icon
+ */
+extern "C" void fn_802005BC(void* pIcon, const void* pBlock) {
+    const UnkIconBody* pSrc = (const UnkIconBody*)((const u8*)pBlock + 0x4);
+    *(UnkIconBody*)((u8*)pIcon + 0x44) = *pSrc;
+}
 
 /**
  * @brief Does nothing

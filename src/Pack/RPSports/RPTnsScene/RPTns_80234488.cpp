@@ -2,6 +2,8 @@
 #include <Pack/types_pack.h>
 
 // Declarations of functions defined in other units
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void* __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 
 /**
@@ -604,6 +606,8 @@ extern "C" void* fn_8023568C(void* pObj, int freeFlag) {
     return pObj;
 }
 // Declarations of functions defined in other units
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 extern "C" void fn_802336A0(void* pObj);
 extern "C" void* fn_80228164(void* pObj);

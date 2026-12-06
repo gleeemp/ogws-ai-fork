@@ -170,6 +170,49 @@ extern "C" void fn_8022808C(Unk80227C3C* pObj) {
 }
 
 /**
+ * @brief Resets the scene object's state
+ *
+ * @param pObj Object
+ */
+// TODO(fork): 90.00% scheduling: all 40 instructions are retail's, only the
+// prologue order of two independent constants differs (retail materializes the
+// address of lbl_804A4770 before `li -1`); no source shape, mwcc build or -O
+// flag set tried in T2546 reorders them.
+extern "C" void fn_802280C4(Unk80227C3C* pObj) {
+    pObj->field_0x38 = 0;
+    pObj->field_0x3C = 0;
+    pObj->field_0x40 = 0;
+    pObj->field_0x44 = 0;
+    pObj->field_0x48 = 0;
+    pObj->field_0x4C = 0;
+    pObj->field_0x50 = 0;
+    pObj->field_0x54 = 0;
+    pObj->field_0x58 = 0;
+    pObj->field_0x5C = 0;
+    pObj->field_0x60 = 0;
+    pObj->field_0x64 = 0;
+    pObj->field_0x6C = 0;
+    pObj->field_0x68 = 0;
+    pObj->field_0x70 = 0;
+    pObj->field_0x74 = 0;
+    pObj->field_0x78 = 0;
+    pObj->field_0x7C = 0;
+    pObj->field_0x80 = 0;
+    pObj->field_0x84 = -1;
+    pObj->field_0x88 = 0;
+    pObj->field_0xC = 0;
+    pObj->field_0x90 = 0;
+    pObj->field_0x94 = 0;
+    pObj->field_0x98 = 0;
+    pObj->field_0x9C = 0;
+    pObj->field_0xA0.x = lbl_804A4770.x;
+    pObj->field_0xA0.y = lbl_804A4770.y;
+    pObj->field_0xA0.z = lbl_804A4770.z;
+    pObj->field_0xAC = 0;
+    pObj->field_0xB0 = 0x708;
+}
+
+/**
  * @brief Constructs the scene object
  *
  * @param pObj Object

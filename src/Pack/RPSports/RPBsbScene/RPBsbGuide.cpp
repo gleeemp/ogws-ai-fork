@@ -9,6 +9,8 @@
 
 // Extern Functions
 extern "C" void fn_801C46AC(void* pObj);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int flag);
 
 // Extern Data

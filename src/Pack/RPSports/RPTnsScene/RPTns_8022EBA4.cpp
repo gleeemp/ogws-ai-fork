@@ -92,6 +92,8 @@ extern "C" s32 fn_8021BD48(void* pUnk);
 extern "C" void fn_8021D26C(void* pUnk, void* pOut, void* pIn);
 extern "C" s32 fn_8021C480(void* pUnk);
 extern "C" u8* fn_8021CB54(void* pUnk);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pStub, int freeFlag);
 
 /**

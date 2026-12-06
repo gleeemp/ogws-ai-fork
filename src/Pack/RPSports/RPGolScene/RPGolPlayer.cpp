@@ -109,7 +109,7 @@ extern "C" void __ct__Q34nw4r3snd14SeqSoundHandleFPQ34nw4r3snd11SoundHandle(void
 extern "C" void SetTrackVolume__Q44nw4r3snd6detail8SeqSoundFUlf(void* pSound, u32 arg, float volume);
 extern "C" void DetachSound__Q34nw4r3snd14SeqSoundHandleFv(void* pHandle);
 extern "C" void* fn_80292294(s32 id);
-extern "C" f32 FrSqrt__Q24nw4r4mathFf(void* pThis, f32 x);
+extern "C" f32 FrSqrt__Q24nw4r4mathFf(f32 x);
 extern "C" f32 PSVECSquareDistance(void* a, void* b);
 extern "C" int fn_802A9898(int arg);
 extern "C" void fn_802B0F94(void* pObj, int arg, u8 arg2);
@@ -156,6 +156,9 @@ extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
 extern "C" void* GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(void* pPlayer);
 extern "C" void detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(void* pThis, void* pHandle, u32 id, void* pArg, void* pPlayer, void* pInfo);
 extern "C" void detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(void* pThis, void* pHandle, u32 id, void* pArg, void* pPlayer, void* pInfo);
+extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
+extern "C" u8 lbl_803C7DAC[];
+extern "C" u8 lbl_803C7DC0[];
 
 // Extern Data
 extern "C" {
@@ -187,6 +190,7 @@ void* lbl_804BF908;
 float lbl_804C4270;
 float lbl_804C42A8;
 float lbl_804C42AC;
+float lbl_804C4234;
 }
 
 extern "C" {
@@ -352,32 +356,18 @@ void fn_8029FBEC(float* pDst, float* pSrc) {
 
 void fn_802A0128(u8* pThis, int idx) {
     int* pEntry = (int*)(pThis + idx * 4);
-    if (pEntry[1] >= 1) {
+    if (pEntry[1] >= 1 || *(int*)(pThis + 0x14) != 0 || *(int*)(pThis + 0x18) != 0) {
         return;
     }
-    if (*(int*)(pThis + 0x14) != 0) {
-        return;
-    }
-    if (*(int*)(pThis + 0x18) != 0) {
-        return;
-    } else {
-        pEntry[1] = 1;
-    }
+    pEntry[1] = 1;
 }
 
 void fn_802A0164(u8* pThis, int idx) {
     int* pEntry = (int*)(pThis + idx * 4);
-    if (pEntry[1] >= 2) {
+    if (pEntry[1] >= 2 || *(int*)(pThis + 0x14) != 0 || *(int*)(pThis + 0x18) != 0) {
         return;
     }
-    if (*(int*)(pThis + 0x14) != 0) {
-        return;
-    }
-    if (*(int*)(pThis + 0x18) != 0) {
-        return;
-    } else {
-        pEntry[1] = 2;
-    }
+    pEntry[1] = 2;
 }
 
 float fn_802A0F18() {
@@ -435,10 +425,11 @@ void* fn_802A20EC(u8* pThis, s32 freeFlag) {
 
 void fn_802A01A0(u8* pThis, int idx) {
     int* pEntry = (int*)(pThis + idx * 4);
-    if (pEntry[1] < 3 && *(int*)(pThis + 0x14) == 0 && *(int*)(pThis + 0x18) == 0) {
-        fn_802A0040(pThis, idx);
-        pEntry[1] = 3;
+    if (pEntry[1] >= 3 || *(int*)(pThis + 0x14) != 0 || *(int*)(pThis + 0x18) != 0) {
+        return;
     }
+    fn_802A0040(pThis, idx);
+    pEntry[1] = 3;
 }
 
 void fn_8029FF70(u8* pThis) {
@@ -635,25 +626,80 @@ void* fn_802A13A0(u8* pThis, u32 id) {
 
 
 
+/**
+ * @brief Starts the sound in the handle at an index and sets its remotes
+ *
+ * @param pThis Golfer
+ * @param id Sound id
+ * @param index Handle index
+ */
+void* fn_802A1198(u8* pThis, u32 id, s32 index) {
+    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
+
+    if (pObj->flag != 0) {
+        return NULL;
+    }
+    void* pMgr;
+    void** pHandle;
+    if (index >= pObj->count) {
+        system_halt((char*)lbl_803C7DC0, 0x9F, (char*)lbl_803C7DAC);
+    }
+    if (index < pObj->count) {
+        pHandle = &pObj->entries[index];
+        u8* pSound = (u8*)*pHandle;
+        if (pSound != NULL && pSound != NULL) {
+            ((IGolSoundActor*)pSound)->V4(0);
+        }
+    } else {
+        pHandle = NULL;
+    }
+    if (pHandle != NULL) {
+        detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (u8*)spSoundArchivePlayer__12RPSndUtility + 0xC, pHandle, id, NULL, NULL,
+            NULL);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C4230 * pObj->startable.V0();
+            if (*(void**)pHandle != NULL) {
+                ((IGolStartedSound*)*(void**)pHandle)->V12(0, value);
+            }
+        }
+        if (pHandle != NULL) {
+            f32 value = lbl_804C4230 * pObj->startable.V1();
+            if (*(void**)pHandle != NULL) {
+                ((IGolStartedSound*)*(void**)pHandle)->V13(value);
+            }
+        }
+        pMgr = spInstance__13RPSndAudioMgr;
+        void* pArchive = GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr, pArchive, id);
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
+            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
+            f32 fC = (f32)(param >> 24) / lbl_804C4234;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, pHandle, *(u32*)(pThis + 0x70), fA,
+                fC, fB);
+        }
+        return pHandle;
+    }
+    return NULL;
+}
+
 s32 fn_8029EB80(u8* pThis, s32 dir) {
     if (dir != 0) {
         if (lbl_804C4228 == *(float*)(pThis + 0x74)) {
             fn_802B134C(*(void**)(pThis + 0x28));
         }
         float f = *(float*)(pThis + 0x74) + lbl_804C4250;
-        if (f > lbl_804C4230) {
-            f = lbl_804C4230;
-        }
-        *(float*)(pThis + 0x74) = f;
+        *(float*)(pThis + 0x74) = (f > lbl_804C4230) ? lbl_804C4230 : f;
     } else {
         if (lbl_804C4230 == *(float*)(pThis + 0x74)) {
             fn_802B1290(*(void**)(pThis + 0x28));
         }
         float f = *(float*)(pThis + 0x74) - lbl_804C4250;
-        if (f < lbl_804C4228) {
-            f = lbl_804C4228;
-        }
-        *(float*)(pThis + 0x74) = f;
+        *(float*)(pThis + 0x74) = (f < lbl_804C4228) ? lbl_804C4228 : f;
     }
     return 1;
 }
@@ -805,6 +851,154 @@ extern "C" void* fn_8029EEE8(u8* pThis, u32 id, u32 arg) {
 }
 
 
+/**
+ * @brief Holds the sound matching a label and sets its remotes
+ *
+ * @param pThis Golfer
+ * @param pLabel Sound label
+ * @param arg Remote send argument
+ */
+void* fn_802A157C(u8* pThis, char* pLabel, u32 arg) {
+    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
+    void** pHandle = NULL;
+    u32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        pLabel);
+    if (id != (u32)-1) {
+        pHandle = GolFindById(pObj, id);
+        if (pHandle == NULL) {
+            if (pObj->flag) {
+                return NULL;
+            }
+            pHandle = GolFindFreeEntry(pObj);
+        }
+        if (pHandle != NULL) {
+            detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+                (u8*)spSoundArchivePlayer__12RPSndUtility + 0xC, pHandle, id,
+                NULL, NULL, NULL);
+            id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+                GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                    spSoundArchivePlayer__12RPSndUtility),
+                pLabel);
+            u32 param = 0;
+            if (id != (u32)-1) {
+                void* pMgr = spInstance__13RPSndAudioMgr;
+                void* pArchive =
+                    GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                        spSoundArchivePlayer__12RPSndUtility);
+                param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+                    pMgr, pArchive, id);
+            }
+            if ((param & 0xFFFF0000) != 0) {
+                f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
+                f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
+                f32 fC = (f32)(param >> 24) / lbl_804C4234;
+                setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                    spInstance__15RPSndSpeakerMgr, pHandle, arg, fA, fC, fB);
+            }
+            return pHandle;
+        }
+    }
+    return NULL;
+}
+
+
+/**
+ * @brief Holds the sound matching a label and sets its remotes
+ *
+ * @param pThis Golfer
+ * @param pLabel Sound label
+ */
+void* fn_802A1778(u8* pThis, char* pLabel) {
+    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
+    void* pMgr;
+    void** pHandle = NULL;
+    u32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility),
+        pLabel);
+    if (id != (u32)-1) {
+        pHandle = GolFindById(pObj, id);
+        if (pHandle == NULL) {
+            if (pObj->flag) {
+                return NULL;
+            }
+            pHandle = GolFindFreeEntry(pObj);
+        }
+        if (pHandle != NULL) {
+            detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+                (u8*)spSoundArchivePlayer__12RPSndUtility + 0xC, pHandle, id,
+                NULL, NULL, NULL);
+            id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
+                GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                    spSoundArchivePlayer__12RPSndUtility),
+                pLabel);
+            u32 param = 0;
+            if (id != (u32)-1) {
+                pMgr = spInstance__13RPSndAudioMgr;
+                void* pArchive =
+                    GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+                        spSoundArchivePlayer__12RPSndUtility);
+                param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+                    pMgr, pArchive, id);
+            }
+            if ((param & 0xFFFF0000) != 0) {
+                f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
+                f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
+                f32 fC = (f32)(param >> 24) / lbl_804C4234;
+                setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                    spInstance__15RPSndSpeakerMgr, pHandle,
+                    *(u32*)(pThis + 0x70), fA, fC, fB);
+            }
+            return pHandle;
+        }
+    }
+    return NULL;
+}
+
+
+/**
+ * @brief Holds the given sound in the matching or first free handle and sets
+ * its remotes
+ *
+ * @param pThis Golfer
+ * @param id Sound id
+ */
+void* fn_802A1970(u8* pThis, u32 id) {
+    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
+    void* pMgr;
+    void** pHandle = NULL;
+    pHandle = GolFindById(pObj, id);
+    if (pHandle == NULL) {
+        if (pObj->flag) {
+            return NULL;
+        }
+        pHandle = GolFindFreeEntry(pObj);
+    }
+    if (pHandle != NULL) {
+        detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
+            (u8*)spSoundArchivePlayer__12RPSndUtility + 0xC, pHandle, id, NULL,
+            NULL, NULL);
+        pMgr = spInstance__13RPSndAudioMgr;
+        void* pArchive = GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
+            spSoundArchivePlayer__12RPSndUtility);
+        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
+            pMgr, pArchive, id);
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
+            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
+            f32 fC = (f32)(param >> 24) / lbl_804C4234;
+            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
+                spInstance__15RPSndSpeakerMgr, pHandle, *(u32*)(pThis + 0x70),
+                fA, fC, fB);
+        }
+        return pHandle;
+    }
+    return NULL;
+}
+
+
 f32 fn_8029E6D8(u8* pThis) {
     struct Vec2 {
         f32 x;
@@ -814,19 +1008,13 @@ f32 fn_8029E6D8(u8* pThis) {
     v.z = *(f32*)(pThis + 0x5C) - *(f32*)(pPos + 0x8);
     v.x = *(f32*)(pThis + 0x54) - *(f32*)(pPos + 0x0);
     f32 sq = v.x * v.x + v.z * v.z;
-    if (sq == lbl_804C4228) {
-        return lbl_804C4228;
-    }
-    return sq * FrSqrt__Q24nw4r4mathFf(pPos, sq);
+    return sq <= lbl_804C4228 ? lbl_804C4228 : sq * FrSqrt__Q24nw4r4mathFf(sq);
 }
 
 f32 fn_8029E760(u8* pThis) {
     u8* pPos = (u8*)fn_80292294(lbl_804BF868);
     f32 sq = PSVECSquareDistance(pThis + 0x54, pPos);
-    if (sq == lbl_804C4228) {
-        return lbl_804C4228;
-    }
-    return sq * FrSqrt__Q24nw4r4mathFf(pPos, sq);
+    return sq <= lbl_804C4228 ? lbl_804C4228 : sq * FrSqrt__Q24nw4r4mathFf(sq);
 }
 
 void fn_8029F41C(u8* pThis) {

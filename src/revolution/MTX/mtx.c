@@ -125,4 +125,22 @@ void PSMTXRotAxisRad(Mtx m, const Vec* axis, f32 rad) {
     __PSMTXRotAxisRadInternal(m, axis, sinT, cosT);
 }
 
+// TODO(fork): 60.00% m2c draft: body is m2c's, needs a rewrite in the file's own style
+void PSMTXScale(f32 (*arg0)[4], f32 farg0, f32 farg1, f32 farg2) {
+    arg0[0][0] = farg0;
+    arg0[1][1] = farg1;
+    arg0[2][2] = farg2;
+    arg0[2][3] = 0.0f;
+}
 
+// TODO(fork): 82.69% m2c draft: body is m2c's, needs a rewrite in the file's own style
+void PSMTXTrans(f32 (*arg0)[4], f32 farg0, f32 farg1, f32 farg2) {
+    arg0[0][3] = farg0;
+    arg0[1][3] = farg1;
+    arg0[1][0] = 0.0f;
+    arg0[1][1] = 1.0f;
+    arg0[1][2] = 0.0f;
+    arg0[2][2] = 1.0f;
+    arg0[2][3] = farg2;
+    arg0[0][0] = 1.0f;
+}

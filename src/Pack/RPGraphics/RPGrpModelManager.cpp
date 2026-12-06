@@ -92,6 +92,8 @@ extern "C" void fn_801ADF18(RPGrpModelScene** pScenes) {
     }
 }
 
+// TODO(fork): defined under its mangled name: symbols.txt names it without the `Fv`, so a C++
+// destructor of RPGrpModelMisc would not pair with the retail symbol.
 extern "C" void* __dt__14RPGrpModelMisc(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
         ::operator delete(pObj);

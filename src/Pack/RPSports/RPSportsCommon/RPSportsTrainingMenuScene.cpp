@@ -1,9 +1,16 @@
 #include <Pack/types_pack.h>
 #include <decomp/decomp.h>
+#include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytResAccessor.h>
+#include <Pack/RPSystem/RPSysResourceManager.h>
 #include <Pack/RPSystem/RPSysSaveDataMgr.h>
 
 // Extern Functions
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, s32 freeFlag);
+extern "C" void fn_801FF6F0(void* pObj, EGG::Archive* pArchive, void* arg,
+                            EGG::Archive* pEffectArchive);
+extern "C" void fn_801D59B8(void* pObj, int arg);
+extern "C" void fn_801EA90C(void* pObj, void* pArchive);
 extern "C" void fn_801EC3C4(void* pObj) DECOMP_DONT_INLINE;
 extern "C" void* fn_801ECB90(void* pObj, s32 freeFlag) DECOMP_DONT_INLINE;
 extern "C" u8 fn_801CEA8C();
@@ -19,6 +26,7 @@ extern "C" void fn_801EC034(void* pObj);
 // Extern Data
 extern s32 sTVMode__Q23EGG6Screen;
 extern u8* lbl_804BF708;
+extern "C" char lbl_803876FC[];
 
 /**
  * @brief Unknown function
@@ -59,11 +67,11 @@ extern "C" void* fn_801ECB90(void* pObj, s32 freeFlag) {
  * @brief Virtual object, as seen by this unit
  */
 struct UnkVirtual {
-    virtual void VF_08(); // at 0x8
-    virtual void VF_0C(); // at 0xC
-    virtual void VF_10(); // at 0x10
-    virtual void VF_14(); // at 0x14
-    virtual void VF_18(); // at 0x18
+    virtual void VF_08(void* pArg);               // at 0x8
+    virtual void VF_0C(void* pArg1, void* pArg2); // at 0xC
+    virtual void VF_10();                         // at 0x10
+    virtual void VF_14();                         // at 0x14
+    virtual void VF_18();                         // at 0x18
 };
 
 /**
@@ -78,6 +86,33 @@ struct Unk801EC474 {
     void* field_070;  // at 0x70
     void* field_074;  // at 0x74
 };
+
+/**
+ * @brief Loads the training menu scene's resources
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_801EC6DC(Unk801EC474* pObj) {
+    void* pHeap;
+    EGG::Archive* pCommon = RPSysResourceManager::LoadGameCommonArchive(-1, 0);
+    EGG::Archive* pLocal = RPSysResourceManager::LoadGameLocalArchive(-1, 0);
+    pHeap = *(void**)((u8*)RPSysResourceManager::instance() + 0x30);
+
+    ((UnkVirtual*)pObj->field_068)->VF_0C(pLocal, pHeap);
+    fn_801FF6F0(pObj->field_06C, pLocal, pHeap, pCommon);
+    *(u32*)((u8*)pObj->field_06C + 0xC0) = (u32)pObj->field_060;
+    *(u32*)((u8*)pObj->field_068 + 0x90) = (u32)pObj->field_060;
+    ((UnkVirtual*)pObj->field_060)->VF_08(pLocal);
+    fn_801D59B8(pObj->field_064, 0);
+    fn_801EA90C(pObj->field_070, pCommon);
+
+    RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(0);
+    void* pFile = RPSysResourceManager::GetFileFromArchive(
+        pLocal, (const char*)(lbl_803876FC + 0x160), 0);
+    pAccessor->mountArchive(pFile, 0);
+    pObj->field_074 =
+        RPSysLayout::create(0, pAccessor, (const char*)(lbl_803876FC + 0x16F));
+}
 
 /**
  * @brief Updates the training menu scene

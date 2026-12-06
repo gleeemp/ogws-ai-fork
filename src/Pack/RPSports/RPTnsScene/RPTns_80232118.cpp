@@ -2,7 +2,11 @@
 #include <Pack/types_pack.h>
 
 // Functions of other units, as this unit calls them
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(RP_DEBUG_STUB_2* pStub,
                                           int freeFlag);
 
@@ -234,6 +238,31 @@ struct TnsSceneObj {
 
 
 
+// fabricated: selects between the two bloom resource names stored at lbl_8038B6E8
+static const char* nameFor(u8* pBase, s32 mode) {
+    if (mode == 1) {
+        return (const char*)pBase;
+    }
+    return (const char*)(pBase + 0x1F);
+}
+
+/**
+ * @brief Loads the type's file and passes it to the type object
+ */
+extern "C" void fn_80232118() {
+    void* pResMgr = spInstance__20RPUtlGameResourceMgr;
+    const char* pName = nameFor(lbl_8038B6E8,
+        *(s32*)((u8*)lbl_804BF770 + 0x20));
+
+    u8* pDrawPath = GetDrawPathManager__17RPGrpModelManagerCFUc(
+        spCurrent__17RPGrpModelManager, 0);
+    u8* pEntry = *(u8**)(pDrawPath + 0x2C);
+    u8* pFile = getFile__20RPUtlGameResourceMgrFPCcUl(pResMgr, pName, 0);
+
+    ((void (*)(TnsTypeObj*, u8*))fn_802328F4)(
+        (TnsTypeObj*)(*(u8**)(pEntry + 0x10) + 0x7C), pFile);
+}
+
 /**
  * @brief Checks the type name of the object and passes the name on
  */
@@ -367,18 +396,16 @@ extern "C" void fn_80233020(TnsSceneObj* pObj, s32 index) {
 /**
  * @brief Removes one entry from the unit's list and releases it
  */
-extern "C" void fn_802330D0(u8* pObj, s32 index) {
-    TListNode* pNode = *(TListNode**)(pObj + index * 4 + 0x4);
-    if (pNode->mpNext != NULL) {
+extern "C" void fn_802330D0(TnsSceneObj* pObj, s32 index) {
+    if (pObj->mpEntries[index]->mpNext != NULL) {
         return;
     }
 
-    TListNodeList* pList = *(TListNodeList**)(pObj + 0x4C);
-    if (!pList->insert(pNode)) {
+    if (!pObj->mpList->insert(pObj->mpEntries[index])) {
         return;
     }
 
-    pNode = *(TListNode**)(pObj + index * 4 + 0x4);
+    TListNode* pNode = pObj->mpEntries[index];
     pNode->mpNext = (TListNode*)1;
     ((TnsVObj*)pNode)->v13();
 }
@@ -467,13 +494,18 @@ extern "C" void fn_80233734() {}
 /**
  * @brief Updates the scene from the game manager's state
  */
+// TODO(fork): 99.84% registers: prologue, loads, multiply and the rounding all match; the sound
+// global is the only value whose register differs (retail reuses r30, the freed entry pointer; we
+// take r29, freed one statement earlier).
 extern "C" void fn_80233738() {
-    u8* pObj = ((TnsGameMgr*)lbl_804BF768)->mpField18;
-    u8* pEntry = *(u8**)(((TnsGameMgr*)lbl_804BF768)->mpField24 + 0x180);
+    u8* pObj;
+    u8* pEntry;
     TnsGameMgr* pMgr = (TnsGameMgr*)lbl_804BF768;
-    void* pModel = pMgr->mpField24;
 
-    if (fn_802341BC(pModel, 0x122) != 0) {
+    pObj = pMgr->mpField18;
+    pEntry = *(u8**)(pMgr->mpField24 + 0x180);
+
+    if (fn_802341BC(pMgr->mpField24, 0x122) != 0) {
         u8* pSub = *(u8**)(pObj + 0x8);
         *(u32*)(pSub + 0xC0) &= ~1u;
     }
@@ -496,7 +528,8 @@ extern "C" void fn_80233738() {
                 fn_802474E4(*(void**)(pMgr->mpField30 + 0x20));
             }
 
-            f32 value = *(f32*)(pEntry + 0x50) * 1000.0f;
+            f32 value = *(f32*)(pEntry + 0x50);
+            value = 1000.0f * value;
             void* pSound2 = lbl_804BF708;
             s32 rounded;
             if (value >= 0.0f) {

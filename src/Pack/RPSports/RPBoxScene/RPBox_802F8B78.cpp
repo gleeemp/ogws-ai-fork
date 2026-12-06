@@ -360,15 +360,15 @@ struct Unk802F8F10 {
 /**
  * @brief Draws the four entries at 0x20
  */
+// TODO(fork): 93.03% registers: every instruction matches, and so does the entry guard and its flag; what is left is
+// the allocation order of the four hoisted constants (retail f28..f31 in order of first use, ours rotated by one)
+// and of the counter `i`, the 0x20 cursor and the 0x4330 conversion constant in r29..r31.
 extern "C" void fn_802F8F10(Unk802F8F10* pObj) {
     s32 i;
     for (i = 0; i < 4; i++) {
         Unk802F8F10Entry* pEntry = pObj->unk20[i];
-        s32 flag = 0;
-        if ((pEntry->unk2C != 0) && (pEntry->unk2C != 1)) {
-            flag = 1;
-        }
-        if (flag != 0) {
+        s32 flag = (pEntry->unk2C != 0) && (pEntry->unk2C != 1);
+        if (flag) {
             nw4r::math::MTX34 mtx;
             GXColor color;
             const f32 scale = lbl_804C547C;
@@ -470,17 +470,16 @@ struct Unk802F9260Owner {
 /**
  * @brief Updates the active entries
  */
+// TODO(fork): 97.79% registers: only the callee-saved GPR of six locals differs (retail pObj r28, i r25,
+// j r30, pActor r29, k r31); the instruction stream is identical, so this is the allocator's colour order.
 extern "C" void fn_802F9260(Unk802F9404* pObj, Unk802F9260Owner* pOwner) {
     s32 k;
     s32 j;
     s32 i;
     for (i = 0; i < 4; i++) {
         Unk802F9404Entry* pEntry = pObj->unk20[i];
-        s32 flag = 0;
-        if ((pEntry->unk2C != 0) && (pEntry->unk2C != 1)) {
-            flag = 1;
-        }
-        if (flag != 0) {
+        s32 flag = (pEntry->unk2C != 0) && (pEntry->unk2C != 1);
+        if (flag) {
             for (j = 0; j < 2; j++) {
                 Unk802F9260Actor* pActor = pOwner->unkE8[j];
                 fn_802D0C84(pActor, 0);
@@ -495,7 +494,6 @@ extern "C" void fn_802F9260(Unk802F9404* pObj, Unk802F9260Owner* pOwner) {
         }
     }
 }
-
 /**
  * @brief Does nothing
  */
@@ -530,16 +528,14 @@ extern "C" void fn_802F9354(Unk802F9404* pObj, s32 arg1) {
 }
 
 extern "C" void fn_802F90D0(Unk802F9404* pObj) {
+    Unk802F9404Entry* pEntry;
     for (s32 i = 0; i < 4; i++) {
-        Unk802F9404Entry* pEntry = pObj->unk20[i];
-        s32 flag = 0;
-        if ((pEntry->unk2C != 0) && (pEntry->unk2C != 1)) {
-            flag = 1;
-        }
-        if (flag != 0) {
+        pEntry = pObj->unk20[i];
+        s32 flag = (pEntry->unk2C != 0) && (pEntry->unk2C != 1);
+        if (flag) {
             f32 sp8[6];
             if (fn_801C0D90(pEntry->unk88, sp8) != 0) {
-                fn_801BA284(pEntry->unk88, sp8, lbl_804C53F8.unk0, lbl_804C53F8.unk4, 1.0f);
+                fn_801BA284(pEntry->unk88, sp8, lbl_804C53F8.unk0, lbl_804C53F8.unk4, lbl_804C5410);
             }
         }
     }
@@ -607,19 +603,13 @@ extern "C" void fn_802F9BE8(Unk802F9BE8Owner* pObj) {
 extern "C" void fn_802F917C(Unk802F9404* pObj) {
     for (s32 i = 0; i < 4; i++) {
         Unk802F9404Entry* pEntry = pObj->unk20[i];
-        s32 flag = 0;
-        if ((pEntry->unk2C != 0) && (pEntry->unk2C != 1)) {
-            flag = 1;
-        }
-        if ((flag != 0) && (pEntry != pObj->unk30)) {
+        s32 flag = (pEntry->unk2C != 0) && (pEntry->unk2C != 1);
+        if (flag && pEntry != pObj->unk30) {
             for (s32 j = i + 1; j < 4; j++) {
                 Unk802F9404Entry* pOther = pObj->unk20[j];
-                s32 flag2 = 0;
-                if ((pOther->unk2C != 0) && (pOther->unk2C != 1)) {
-                    flag2 = 1;
-                }
-                if ((flag2 != 0) && (pOther != pObj->unk30)) {
-                    fn_801C0F28(pEntry->unk88, pOther->unk88, lbl_804C5438);
+                s32 flag2 = (pOther->unk2C != 0) && (pOther->unk2C != 1);
+                if (flag2 && pOther != pObj->unk30) {
+                    fn_801C0F28(pObj->unk20[i]->unk88, pOther->unk88, lbl_804C5438);
                 }
             }
         }
@@ -688,10 +678,12 @@ public:
 /**
  * @brief Resets the entries and the object
  */
+// TODO(fork): 96.22% registers: the instruction stream matches; retail keeps the 0x20 cursor in r28 and the
+// entry in r29 where mwcc swaps them, and retail loads unkA0 above the trailing stores.
 extern "C" void fn_802F9AC0(Unk802F9AC0* pObj) {
-    s32 i;
-    for (i = 0; i < 4; i++) {
-        Unk802F9AC0Entry* pEntry = pObj->unk20[i];
+    Unk802F9AC0Entry* pEntry;
+    for (s32 i = 0; i < 4; i++) {
+        pEntry = pObj->unk20[i];
         pEntry->unk38 = -1;
         pEntry->unk34 = -1;
         pEntry->unk40 = 0.0f;

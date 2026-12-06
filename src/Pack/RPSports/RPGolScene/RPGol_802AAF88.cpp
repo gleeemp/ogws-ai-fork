@@ -150,12 +150,15 @@ extern "C" void fn_802AB144() {
  * @param arg1 Argument
  * @param arg2 Argument
  */
+// TODO(fork): 99.08% registers: retail keeps pos + 1 in r6 and the end
+// index in r0, ours swaps the two.
 extern "C" u32 fn_802AB198(u8* pObj, u32 arg1, u32 arg2) {
     u32 result;
     u32 pos = *(u32*)(pObj + 0x4);
+    u32 empty = *(u32*)(pObj + 0x8) - pos == 0;
 
     *(u32*)(pObj + 0x4) = pos + 1;
-    if (*(u32*)(pObj + 0x8) - pos == 0) {
+    if (empty) {
         result = 0;
     } else {
         if (*(u8*)(pObj + 0xC) != 0) {

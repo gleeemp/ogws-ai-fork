@@ -81,6 +81,9 @@ extern "C" int fn_801BFBA8() {
         RPUtlObjectData* pNext = pNode->mNext;
 
         switch (pNode->mState) {
+        case 0:
+            break;
+
         case 1: {
             reinterpret_cast<RPUtlObjectVirtual*>(pNode)->VF0();
             break;
@@ -113,22 +116,26 @@ extern "C" int fn_801BFBA8() {
 
 extern "C" void fn_801BFC5C() {
     RPUtlObjectData* pNext;
-    RPUtlObjectData* pNode;
+    RPUtlObjectData* pLink;
+    RPUtlObjectData* pNode = lbl_804BF690->mNext;
 
-    for (pNode = lbl_804BF690->mNext; pNode != NULL; pNode = pNext) {
+    while (pNode != NULL) {
         pNext = pNode->mNext;
 
         if (pNode->mPrev != NULL) {
             pNode->mPrev->mNext = pNext;
         }
 
-        if (pNode->mNext != NULL) {
-            pNode->mNext->mPrev = pNode->mPrev;
+        pLink = pNode->mNext;
+
+        if (pLink != NULL) {
+            pLink->mPrev = pNode->mPrev;
         }
 
         pNode->mNext = NULL;
         pNode->mPrev = NULL;
         pNode->mState = 0;
+        pNode = pNext;
     }
 }
 
@@ -177,40 +184,41 @@ extern "C" void fn_801BFD44() {}
 extern "C" int fn_801BFD48(RPUtlObjectData* pNode, s32 key,
                           RPUtlObjectData* pAfter) {
     if (pNode->mState == 0) {
-    pNode->mState = 1;
-    pNode->mKey = key;
+        pNode->mState = 1;
+        pNode->mKey = key;
 
-    if (pAfter != NULL) {
-        pNode->mPrev = pAfter;
-        pNode->mNext = pAfter->mNext;
+        if (pAfter != NULL) {
+            pNode->mPrev = pAfter;
+            pNode->mNext = pAfter->mNext;
 
-        if (pAfter->mNext != NULL) {
-            pAfter->mNext->mPrev = pNode;
-        }
-
-        pAfter->mNext = pNode;
-    } else {
-        RPUtlObjectData* pPrev = lbl_804BF690;
-
-        while (pPrev->mNext != NULL) {
-            if (pNode->mKey > pPrev->mNext->mKey) {
-                break;
+            if (pAfter->mNext != NULL) {
+                pAfter->mNext->mPrev = pNode;
             }
 
-            pPrev = pPrev->mNext;
+            pAfter->mNext = pNode;
+        } else {
+            RPUtlObjectData* pPrev = lbl_804BF690;
+            RPUtlObjectData* pNext;
+
+            while ((pNext = pPrev->mNext) != NULL) {
+                if (pNode->mKey > pNext->mKey) {
+                    break;
+                }
+
+                pPrev = pNext;
+            }
+
+            pNode->mPrev = pPrev;
+            pNode->mNext = pPrev->mNext;
+
+            if (pPrev->mNext != NULL) {
+                pPrev->mNext->mPrev = pNode;
+            }
+
+            pPrev->mNext = pNode;
         }
 
-        pNode->mPrev = pPrev;
-        pNode->mNext = pPrev->mNext;
-
-        if (pPrev->mNext != NULL) {
-            pPrev->mNext->mPrev = pNode;
-        }
-
-        pPrev->mNext = pNode;
-    }
-
-    return 1;
+        return 1;
     }
 
     return 0;

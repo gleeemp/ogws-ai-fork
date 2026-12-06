@@ -313,6 +313,132 @@ BOOLEAN l2c_link_send_to_lower(tL2C_LCB* p_lcb, BT_HDR* p_buf) {
     return TRUE;
 }
 
+void l2c_link_check_send_pkts(tL2C_LCB* p_lcb, tL2C_CCB* p_ccb, BT_HDR* p_buf) {
+    tBTM_PM_MODE mode;
+    tBTM_PM_PWR_MD pm;
+
+    if (p_buf) {
+        if (p_lcb->link_xmit_data_q.count >= p_lcb->link_cong_start && !p_lcb->cong_sent) {
+            for (p_ccb = p_lcb->ccb_queue.p_first_ccb; p_ccb; p_ccb = p_ccb->p_next_ccb) {
+                L2CAP_TRACE_WARNING1("L2CAP - Congested(), CID: 0x%04x, Congested", p_ccb->local_cid);
+
+                if (p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb) {
+                    L2CAP_TRACE_API1("L2CAP - Calling CongestionStatus_Cb(), CID: "
+                                "0x%04x, Congested", p_ccb->local_cid);
+
+                    (*p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb)(p_ccb->local_cid, TRUE);
+                }
+            }
+
+            p_lcb->cong_sent = TRUE;
+        }
+
+        if (p_lcb->link_xmit_data_q.count <= p_lcb->link_cong_discard) {
+            p_buf->layer_specific = 0;
+            GKI_enqueue(&p_lcb->link_xmit_data_q, p_buf);
+        } else {
+            GKI_freebuf(p_buf);
+            L2CAP_TRACE_WARNING0("!!! L2CAP - buffer dropped");
+        }
+    }
+
+    if (p_lcb->partial_segment_being_sent)
+        return;
+
+    if (BTM_ReadPowerMode(p_lcb->remote_bd_addr, &mode) == BTM_SUCCESS && mode == BTM_ACL_MODE_PARK && p_lcb->link_xmit_data_q.count != 0) {
+        pm.mode = BTM_ACL_MODE_NORMAL;
+        BTM_SetPowerMode(0x80, p_lcb->remote_bd_addr, &pm);
+        btu_start_timer(&p_lcb->timer_entry, BTU_TTYPE_L2CAP_LINK, 1);
+        return;
+    }
+
+    while (l2cb.controller_xmit_window && p_lcb->link_xmit_window) {
+        if (!p_lcb->link_xmit_data_q.p_first)
+            break;
+
+        if (((BT_HDR*)p_lcb->link_xmit_data_q.p_first)->layer_specific)
+            break;
+
+        if (p_lcb->partial_segment_being_sent)
+            return;
+
+        p_buf = GKI_dequeue(&p_lcb->link_xmit_data_q);
+        if (!p_buf)
+            break;
+
+        if (!l2c_link_send_to_lower(p_lcb, p_buf))
+            break;
+    }
+
+    if (p_lcb->partial_segment_being_sent)
+        return;
+
+    if (p_lcb->link_xmit_data_q.count && p_lcb->link_xmit_window) {
+        btu_start_timer(&p_lcb->timer_entry, BTU_TTYPE_L2CAP_LINK, L2CAP_LINK_FLOW_CONTROL_TOUT);
+    }
+
+    if (!p_lcb->cong_sent)
+        return;
+
+    if (p_lcb->link_xmit_data_q.count > p_lcb->link_cong_end)
+        return;
+
+    p_lcb->cong_sent = FALSE;
+
+    for (p_ccb = p_lcb->ccb_queue.p_first_ccb; p_ccb; p_ccb = p_ccb->p_next_ccb) {
+        if (p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb) {
+            L2CAP_TRACE_API1("L2CAP - Calling CongestionStatus_Cb(), CID: 0x%04x, "
+                        "Uncongested", p_ccb->local_cid);
+
+            (*p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb)(p_ccb->local_cid, FALSE);
+
+            if (p_lcb->cong_sent)
+                break;
+        }
+    }
+}
+
+void l2c_link_adjust_allocation(void) {
+    UINT16 qq;
+    UINT16 yy;
+    UINT16 cc;
+    tL2C_LCB* p_lcb;
+    int num_hi_pri_links = 0;
+
+    if (l2cb.num_links_active == 0)
+        return;
+
+    /* explicitly post-increment */
+    for (yy = 0, p_lcb = l2cb.lcb_pool; yy < MAX_L2CAP_LINKS; yy++, p_lcb++) {
+        if (p_lcb->in_use && p_lcb->acl_priority == L2CAP_PRIORITY_HIGH)
+            ++num_hi_pri_links;
+    }
+
+    qq = l2cb.num_lm_acl_bufs / l2cb.num_links_active + 1;
+
+    /* explicitly post-increment */
+    for (yy = 0, p_lcb = l2cb.lcb_pool; yy < MAX_L2CAP_LINKS; yy++, p_lcb++) {
+        if (!p_lcb->in_use)
+            continue;
+
+        if (num_hi_pri_links == 0 || p_lcb->acl_priority == L2CAP_PRIORITY_HIGH) {
+            p_lcb->link_xmit_quota = qq;
+            p_lcb->link_xmit_window = qq;
+        } else {
+            p_lcb->link_xmit_quota = 3;
+            p_lcb->link_xmit_window = 3;
+        }
+
+        cc = p_lcb->link_xmit_quota * 120 / 100;
+        p_lcb->link_cong_start = cc;
+
+        p_lcb->link_cong_end = cc > 3 ? cc - 3 : 0;
+        p_lcb->link_cong_discard = cc + 2;
+
+        L2CAP_TRACE_DEBUG6("LCB %d Priority:%d XmitWindow:%d Congestion Start:%d "
+                    "End:%d Discard:%d", yy, p_lcb->acl_priority, p_lcb->link_xmit_window, p_lcb->link_cong_start, p_lcb->link_cong_end, p_lcb->link_cong_discard);
+    }
+}
 void l2c_link_process_num_completed_pkts(UINT8* p) {
     UINT8 num_handles;
     UINT8 xx;
@@ -494,133 +620,5 @@ void l2c_link_segments_xmitted(BT_HDR* p_msg) {
         l2c_link_check_send_pkts(p_lcb, NULL, NULL);
     } else {
         GKI_freebuf(p_msg);
-    }
-}
-
-// best 0.00% layout/types
-void l2c_link_adjust_allocation(void) {
-    UINT16 qq;
-    UINT16 yy;
-    UINT16 cc;
-    tL2C_LCB* p_lcb;
-    int num_hi_pri_links = 0;
-
-    if (l2cb.num_links_active == 0)
-        return;
-
-    /* explicitly post-increment */
-    for (yy = 0, p_lcb = l2cb.lcb_pool; yy < MAX_L2CAP_LINKS; yy++, p_lcb++) {
-        if (p_lcb->in_use && p_lcb->acl_priority == L2CAP_PRIORITY_HIGH)
-            ++num_hi_pri_links;
-    }
-
-    qq = l2cb.num_lm_acl_bufs / l2cb.num_links_active + 1;
-
-    /* explicitly post-increment */
-    for (yy = 0, p_lcb = l2cb.lcb_pool; yy < MAX_L2CAP_LINKS; yy++, p_lcb++) {
-        if (!p_lcb->in_use)
-            continue;
-
-        if (num_hi_pri_links == 0 || p_lcb->acl_priority == L2CAP_PRIORITY_HIGH) {
-            p_lcb->link_xmit_quota = qq;
-            p_lcb->link_xmit_window = qq;
-        } else {
-            p_lcb->link_xmit_quota = 3;
-            p_lcb->link_xmit_window = 3;
-        }
-
-        cc = p_lcb->link_xmit_quota * 120 / 100;
-        p_lcb->link_cong_start = cc;
-
-        p_lcb->link_cong_end = cc > 3 ? cc - 3 : 0;
-        p_lcb->link_cong_discard = cc + 2;
-
-        L2CAP_TRACE_DEBUG6("LCB %d Priority:%d XmitWindow:%d Congestion Start:%d "
-                    "End:%d Discard:%d", yy, p_lcb->acl_priority, p_lcb->link_xmit_window, p_lcb->link_cong_start, p_lcb->link_cong_end, p_lcb->link_cong_discard);
-    }
-}
-// best 0.00% layout/types
-void l2c_link_check_send_pkts(tL2C_LCB* p_lcb, tL2C_CCB* p_ccb, BT_HDR* p_buf) {
-    tBTM_PM_MODE mode;
-    tBTM_PM_PWR_MD pm;
-
-    if (p_buf) {
-        if (p_lcb->link_xmit_data_q.count >= p_lcb->link_cong_start && !p_lcb->cong_sent) {
-            for (p_ccb = p_lcb->ccb_queue.p_first_ccb; p_ccb; p_ccb = p_ccb->p_next_ccb) {
-                L2CAP_TRACE_WARNING1("L2CAP - Congested(), CID: 0x%04x, Congested", p_ccb->local_cid);
-
-                if (p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb) {
-                    L2CAP_TRACE_API1("L2CAP - Calling CongestionStatus_Cb(), CID: "
-                                "0x%04x, Congested", p_ccb->local_cid);
-
-                    (*p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb)(p_ccb->local_cid, TRUE);
-                }
-            }
-
-            p_lcb->cong_sent = TRUE;
-        }
-
-        if (p_lcb->link_xmit_data_q.count <= p_lcb->link_cong_discard) {
-            p_buf->layer_specific = 0;
-            GKI_enqueue(&p_lcb->link_xmit_data_q, p_buf);
-        } else {
-            GKI_freebuf(p_buf);
-            L2CAP_TRACE_WARNING0("!!! L2CAP - buffer dropped");
-        }
-    }
-
-    if (p_lcb->partial_segment_being_sent)
-        return;
-
-    if (BTM_ReadPowerMode(p_lcb->remote_bd_addr, &mode) == BTM_SUCCESS && mode == BTM_ACL_MODE_PARK && p_lcb->link_xmit_data_q.count != 0) {
-        pm.mode = BTM_ACL_MODE_NORMAL;
-        BTM_SetPowerMode(0x80, p_lcb->remote_bd_addr, &pm);
-        btu_start_timer(&p_lcb->timer_entry, BTU_TTYPE_L2CAP_LINK, 1);
-        return;
-    }
-
-    while (l2cb.controller_xmit_window && p_lcb->link_xmit_window) {
-        if (!p_lcb->link_xmit_data_q.p_first)
-            break;
-
-        if (((BT_HDR*)p_lcb->link_xmit_data_q.p_first)->layer_specific)
-            break;
-
-        if (p_lcb->partial_segment_being_sent)
-            return;
-
-        p_buf = GKI_dequeue(&p_lcb->link_xmit_data_q);
-        if (!p_buf)
-            break;
-
-        if (!l2c_link_send_to_lower(p_lcb, p_buf))
-            break;
-    }
-
-    if (p_lcb->partial_segment_being_sent)
-        return;
-
-    if (p_lcb->link_xmit_data_q.count && p_lcb->link_xmit_window) {
-        btu_start_timer(&p_lcb->timer_entry, BTU_TTYPE_L2CAP_LINK, L2CAP_LINK_FLOW_CONTROL_TOUT);
-    }
-
-    if (!p_lcb->cong_sent)
-        return;
-
-    if (p_lcb->link_xmit_data_q.count > p_lcb->link_cong_end)
-        return;
-
-    p_lcb->cong_sent = FALSE;
-
-    for (p_ccb = p_lcb->ccb_queue.p_first_ccb; p_ccb; p_ccb = p_ccb->p_next_ccb) {
-        if (p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb) {
-            L2CAP_TRACE_API1("L2CAP - Calling CongestionStatus_Cb(), CID: 0x%04x, "
-                        "Uncongested", p_ccb->local_cid);
-
-            (*p_ccb->p_rcb->api.pL2CA_CongestionStatus_Cb)(p_ccb->local_cid, FALSE);
-
-            if (p_lcb->cong_sent)
-                break;
-        }
     }
 }

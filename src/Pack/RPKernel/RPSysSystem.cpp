@@ -385,6 +385,8 @@ void RPSysSystem::getCalendarTime(const RPTime16* pTime16, u32& rYear,
 }
 
 extern "C" u8 sConfigData__11RPSysSystem[];
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside
+// the class's own constructor.
 extern "C" u8 __vt__Q23EGG17ConfigurationData[];
 extern "C" u8 lbl_803B9584[];
 

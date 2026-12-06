@@ -1,6 +1,8 @@
 #include <types.h>
 
 // CodeWarrior runtime routines, as this unit calls them
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void* __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int freeFlag);
 
 // Declarations of functions defined in other units
@@ -759,6 +761,8 @@ struct Unk80242828 {
     void* pField34;  // offset 0x34, size 0x4
 };
 
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void* __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 extern "C" Unk80242828* fn_80242B3C(Unk80242828* pObj);
 extern "C" void* lbl_803C4C38[];

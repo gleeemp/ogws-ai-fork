@@ -262,9 +262,40 @@ extern "C" void fn_8022A740(Unk802281FCVt* pObj, u32 arg) {
     pObj->v16();
 }
 
-// Forward declaration
-extern "C" Unk802281FC* fn_80228540(Unk802281FC* pObj);
+/**
+ * @brief Constructs the object and initialises its transform
+ *
+ * @param pObj Object
+ * @return Object
+ */
+extern "C" Unk802281FC* fn_80228540(Unk802281FC* pObj) {
+    __ct__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj);
 
+    pObj->pVtable = (void*)lbl_803C42A8;
+
+    pObj->vec08.x = lbl_804A4770.x;
+    pObj->vec08.y = lbl_804A4770.y;
+    pObj->vec08.z = lbl_804A4770.z;
+
+    *(U12*)((u8*)pObj + 0x14) = *(U12*)&lbl_804A47AC[0];
+    *(U12*)((u8*)pObj + 0x20) = *(U12*)&lbl_804A47AC[3];
+    *(U12*)((u8*)pObj + 0x2C) = *(U12*)&lbl_804A47AC[6];
+
+    *(void**)((u8*)pObj + 0x40) = &lbl_804A4770;
+    pObj->pOwner = NULL;
+
+    pObj->field_0x38.f = lbl_804C2798;
+    pObj->field_0x3C = lbl_804C279C;
+    pObj->field_0x44 = lbl_804A4770.x;
+    pObj->field_0x48 = lbl_804A4770.y;
+    pObj->field_0x4C = lbl_804A4770.z;
+    pObj->field_0x50 = lbl_804A4770.x;
+    pObj->field_0x54 = lbl_804A4770.y;
+    pObj->field_0x58 = lbl_804A4770.z;
+    pObj->field_0x5C = lbl_804C2788;
+
+    return pObj;
+}
 
 /**
  * @brief Constructor
@@ -509,10 +540,9 @@ extern "C" void fn_80229EB0(Unk802281FC* pObj) {
     pView->field_0xC = lbl_804A4770.y;
     pView->field_0x10 = lbl_804A4770.z;
 
-    U12* pSrc = (U12*)lbl_804A47AC;
-    *(U12*)((u8*)pObj + 0x14) = pSrc[0];
-    *(U12*)((u8*)pObj + 0x20) = pSrc[1];
-    *(U12*)((u8*)pObj + 0x2C) = pSrc[2];
+    *(U12*)((u8*)pObj + 0x14) = *(U12*)&lbl_804A47AC[0];
+    *(U12*)((u8*)pObj + 0x20) = *(U12*)&lbl_804A47AC[3];
+    *(U12*)((u8*)pObj + 0x2C) = *(U12*)&lbl_804A47AC[6];
 
     if (*(s32*)((u8*)pObj->pOwner + 0x4) == 1) {
         pView->field_0x14 = lbl_804C27D8;

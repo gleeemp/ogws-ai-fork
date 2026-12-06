@@ -15,6 +15,8 @@ extern "C" void fn_80214AC8(void* pObj);
 extern "C" void fn_80214B64();
 extern "C" void fn_80214FBC();
 extern "C" void fn_80215000();
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 
 //! Object owned by the scene handled by this unit

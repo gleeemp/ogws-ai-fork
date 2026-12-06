@@ -44,24 +44,27 @@ extern "C" f32 lbl_804C5EFC;
 extern "C" f32 lbl_804C5F28;
 extern "C" f32 lbl_804C5F2C;
 
+// TODO(fork): 98.16% registers: the sequence matches; retail divides in place into f1 (scale in f3)
+// and picks f1/f2 the other way round through both segments.
 extern "C" void fn_80323D0C(void* unused, f32 f, u8* p, f32* pOut0, f32* pOut1) {
     (void)unused;
+    f32 limit = lbl_804C5F28;
     if (f > 0.0f) {
         *pOut0 = *(f32*)(p + 0x26C);
         *pOut1 = *(f32*)(p + 0x294);
     }
-    if (f > 0.0f || f < lbl_804C5F28) {
+    if (f > 0.0f || f < limit) {
         *pOut0 = 0.0f;
         *pOut1 = 0.0f;
     } else {
-        f32 s = f / lbl_804C5F28 * lbl_804C5F2C;
+        f32 s = lbl_804C5F2C * (f / limit);
         s32 i = (s32)s;
         f32 r = s - (f32)i;
         f32 a = *(f32*)(p + 0x26C + i * 4);
         f32 b = *(f32*)(p + 0x26C + (i + 1) * 4);
         *pOut0 = r * (b - a) + a;
-        f32 c = *(f32*)(p + 0x294 + i * 4);
         f32 d = *(f32*)(p + 0x294 + (i + 1) * 4);
+        f32 c = *(f32*)(p + 0x294 + i * 4);
         *pOut1 = r * (d - c) + c;
     }
 }
@@ -78,28 +81,31 @@ extern "C" void fn_80324A54(s32* p, s32 i);
 extern "C" s32 fn_803248F0(u8* p);
 extern "C" s32 fn_8032498C(u8* p);
 
+// TODO(fork): dont_inline stands in for the calls fn_80323DD0 makes to fn_80323EC4 and the fn_80323F1x setters, fn_80324994's calls to the
+// fn_80324A* lane helpers, and fn_80323EC4's call to fn_80323ECC, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" void fn_80323EC4(u8* pDst, u8* pSrc) {
     fn_80323ECC((S20*)(pDst + 0x60), (S20*)pSrc);
 }
 
 extern "C" void fn_80323DD0(u8* p) {
-    *(f32*)(p + 0x1F7C) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x108);
-    *(f32*)(p + 0x1F80) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x10C);
-    *(f32*)(p + 0x1F84) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x110);
-    *(f32*)(p + 0x1F8C) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x114);
-    *(f32*)(p + 0x1F90) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x118);
-    *(f32*)(p + 0x1F58) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x11C);
-    *(f32*)(p + 0x1F74) = *(f32*)(gBowlingPhysicsData__7Bowling + 0x128);
+    u8* pPhys = gBowlingPhysicsData__7Bowling;
+    *(f32*)(p + 0x1F7C) = *(f32*)(pPhys + 0x108);
+    *(f32*)(p + 0x1F80) = *(f32*)(pPhys + 0x10C);
+    *(f32*)(p + 0x1F84) = *(f32*)(pPhys + 0x110);
+    *(f32*)(p + 0x1F8C) = *(f32*)(pPhys + 0x114);
+    *(f32*)(p + 0x1F90) = *(f32*)(pPhys + 0x118);
+    *(f32*)(p + 0x1F58) = *(f32*)(pPhys + 0x11C);
+    *(f32*)(p + 0x1F74) = *(f32*)(pPhys + 0x128);
     for (s32 i = 0; i < *(s32*)(p + 0x14); i++) {
         fn_80323F28(*(u8**)(*(u8**)(p + 4) + i * 4),
-                    *(f32*)(gBowlingPhysicsData__7Bowling + 0x74));
+                    *(f32*)(pPhys + 0x74));
         fn_80323F20(*(u8**)(*(u8**)(p + 4) + i * 4),
-                    *(f32*)(gBowlingPhysicsData__7Bowling + 0x78));
+                    *(f32*)(pPhys + 0x78));
         fn_80323F18(*(u8**)(*(u8**)(p + 4) + i * 4),
-                    *(f32*)(gBowlingPhysicsData__7Bowling + 0x7C));
+                    *(f32*)(pPhys + 0x7C));
         fn_80323F10(*(u8**)(*(u8**)(p + 4) + i * 4),
-                    *(f32*)(gBowlingPhysicsData__7Bowling + 0x80));
+                    *(f32*)(pPhys + 0x80));
     }
     if (*(u32*)(p + 0x18) != 0) {
         fn_80323EC4(*(u8**)(p + 0x18), p + 0x1F78);
@@ -158,11 +164,9 @@ extern "C" u8 fn_80324B10__7BowlingFPQ27Bowling11LaneContext(u8* p) {
     return p[0x1F50];
 }
 
-#pragma dont_inline on
 extern "C" void fn_803250B4(u8* pDst, u8* pSrc) {
     fn_803250BC((F32x3*)(pDst + 0xE0), (F32x3*)pSrc);
 }
-#pragma dont_inline off
 
 extern "C" u8* fn_803256BC(u8* p) {
     return p + 0xE0;
@@ -198,7 +202,6 @@ extern "C" u8* fn_80326804(u8* p) {
 
 extern "C" u8* fn_8032685C(u8* p);
 
-#pragma dont_inline on
 extern "C" void fn_8032680C(u8* p, W12* pSrc) {
     fn_80325608(p + 0x138, pSrc);
 }
@@ -217,6 +220,9 @@ struct MTX34S {
 
 extern "C" u32 PSMTXInverse(const f32 (*src)[4], f32 (*dst)[4]);
 
+// TODO(fork): dont_inline stands in for the call fn_80326814 makes to fn_8032685C, which -inline
+// deferred inlines (it is the only caller).
+#pragma dont_inline on
 extern "C" void fn_80326814(u8* p, nw4r::math::MTX34S* mtx) {
     PSMTXInverse(*mtx, (f32 (*)[4])fn_8032685C(p));
 }
@@ -260,13 +266,15 @@ extern "C" void fn_80326D1C(u8* pDst, u8* pSrc) {
 }
 
 struct W228 {
-    u32 w[57];
+    u32 w[56];
 };
 
 struct M96 {
     u32 w[24];
 };
 
+// TODO(fork): 95.70% registers: the member list and the 224-byte array copy match, but mwcc
+// stores the two words of every eight-byte member high word first, retail in address order.
 extern "C" u8* fn_80326AF4(u8* pDst, u8* pSrc) {
     fn_80326D1C(pDst, pSrc);
     *(u64*)(pDst + 0xFC) = *(u64*)(pSrc + 0xFC);
@@ -430,9 +438,10 @@ extern "C" void fn_80327798(u8* p, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
 }
 
 extern "C" void fn_803250BC(F32x3* pDst, F32x3* pSrc) {
-    f32 a = pSrc->x;
-    f32 b = pSrc->y;
-    f32 c = pSrc->z;
+    f32 c, b, a;
+    a = pSrc->x;
+    b = pSrc->y;
+    c = pSrc->z;
     pDst->x = a;
     pDst->y = b;
     pDst->z = c;
@@ -476,6 +485,8 @@ extern "C" u8* fn_80327E04(u8* p, s32 i) {
 
 extern "C" void fn_80325638(W12* pDst, W12* pSrc);
 
+// TODO(fork): dont_inline stands in for the calls fn_80325608 makes to fn_80325638 and fn_80324AC0 makes to fn_80324AF4, which
+// -inline deferred inlines
 #pragma dont_inline on
 extern "C" u8* fn_80325608(u8* p, W12* pSrc) {
     fn_80325638((W12*)p, pSrc);
@@ -495,6 +506,8 @@ extern "C" u8* fn_80326A34(u8* p, s32* pSrc) {
     return p;
 }
 
+// TODO(fork): dont_inline stands in for the calls fn_803274D0 makes to fn_8032685C and fn_80326970 makes to fn_80326A34 and
+// fn_80323ECC, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" u8* fn_803274D0(u8* p) {
     PSMTXIdentity((f32(*)[4])fn_8032685C(p));
@@ -518,6 +531,7 @@ extern "C" void fn_80326970(u8* pDst, u8* pSrc) {
 }
 #pragma dont_inline off
 
+// TODO(fork): dont_inline stands in for the call fn_803255E4 makes to fn_80323A5C, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" f32 fn_803255E4(f32* p) {
     return PSVECMag((const Vec*)fn_80323A5C(p));
@@ -699,13 +713,11 @@ struct Vector3f {
 };
 } // namespace EGG
 
-#pragma dont_inline on
 extern "C" void fn_80327184(u8* p, void* pArg) {
     EGG::Vector3f vec;
     fn_801C3250((u8*)&vec, p + 0xB0, (u8*)pArg);
     fn_803250BC((F32x3*)(p + 0xE0), (F32x3*)&vec);
 }
-#pragma dont_inline off
 
 extern "C" void fn_803248CC(f32* pDst, const f32* pSrc, f32 scale) __attribute__((never_inline));
 
@@ -720,6 +732,7 @@ extern "C" nw4r::math::VEC3S fn_80324878(u8* pSrc, f32 scale) {
     return v;
 }
 
+// TODO(fork): dont_inline stands in for the calls fn_80323A00 makes to fn_80323A58 and fn_80323A5C, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" u8* fn_80323A00(u8* pOut, f32* pVec) {
     u8* p = fn_80323A58(pOut);
@@ -728,6 +741,8 @@ extern "C" u8* fn_80323A00(u8* pOut, f32* pVec) {
 }
 #pragma dont_inline off
 
+// TODO(fork): dont_inline stands in for fn_80326A34's call to fn_80326A64 and fn_80326A64's calls to fn_80326AD8 and
+// fn_80326AE4, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" void fn_80326A64(s32* pDst, s32* pSrc) {
     for (s32 i = 0; i < 12; i++) {
@@ -767,6 +782,7 @@ extern "C" void fn_80326860(W12* pDst, W12* __restrict pSrc) {
     *pDst = *pSrc;
 }
 
+// TODO(fork): dont_inline stands in for the calls fn_803248F8 makes to fn_803248F0 and fn_8032498C, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" s32 fn_803248F8(u8* p) {
     s32 offset = 0;
@@ -784,6 +800,8 @@ extern "C" s32 fn_803248F8(u8* p) {
 }
 #pragma dont_inline off
 
+// TODO(fork): dont_inline stands in for the calls the sound-actor constructors, fn_80323A60, fn_80324584, fn_80327330 and
+// fn_80327054 make to this unit's helpers, which -inline deferred inlines
 #pragma dont_inline on
 extern "C" void fn_80327054(u8* pSrc, u8* pDst) {
     fn_80323ECC((S20*)pDst, (S20*)(pSrc + 0x60));

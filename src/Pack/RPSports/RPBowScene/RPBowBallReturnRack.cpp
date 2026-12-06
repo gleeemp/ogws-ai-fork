@@ -186,6 +186,10 @@ s32 RPBowBallReturnRack::GetBallSlotIndex(s32 index) {
     return mSlotIndices[index];
 }
 
+// TODO(fork): 97.48% registers: retail keeps 0.95f/0.04f/15.0f/40.0f in f5..f2 and
+// stores them late in the constant chain, mwcc here gives them f1..f4 and stores them
+// first; the four GXColor byte stores are ordered a/r/g/b against r/g/b/a. Statements,
+// offsets and values all match.
 /**
  * @brief Main update function for the bowling scene entities
  *
@@ -266,13 +270,12 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
         if (fn_801C3490(index, pConstants->mRepulsionThreshold, &worldPos) != 0) {
             u32 colorVal = fn_801C389C(pModelPair[1].pRealModel, 0, 0);
 
-            GXColor color;
             GXColor temp;
             temp.r = colorVal >> 24;
             temp.g = colorVal >> 16;
             temp.b = colorVal >> 8;
             temp.a = 255;
-            color = temp;
+            GXColor color = temp;
 
             fn_801C37EC(pModelPair[1].pRealModel, 0, 0, &color);
             pModelPair[1].pRealModel->Entry();

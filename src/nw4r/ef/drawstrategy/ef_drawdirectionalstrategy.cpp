@@ -505,11 +505,10 @@ DrawDirectionalStrategy::GetCalcAheadFunc(ParticleManager* pManager) {
         return CalcAhead_NoDesign;
     }
 
-    case EmitterDrawSetting::AHEAD_BB_PARTICLE_BOTH: {
+    case 6: { // AHEAD_BB_PARTICLE_BOTH
         return CalcAhead_ParticleBoth;
     }
 
-    case EmitterDrawSetting::AHEAD_CMN_NODESIGN + 1 /* magic number */:
     default: {
         return CalcAhead_Speed;
     }

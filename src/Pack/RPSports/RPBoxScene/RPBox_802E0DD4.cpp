@@ -1022,7 +1022,7 @@ public:
     virtual Unk802E2738Inner* v5C(int arg, int arg2); // at 0x5C
 
     u8 pad_8C[0x8]; // at 0x8C
-    u32 field_94;   // at 0x94
+    s32 field_94;   // at 0x94
     s32 field_98;   // at 0x98
     s32 field_9C;   // at 0x9C
 };

@@ -7,6 +7,8 @@
 // Extern Functions
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pStub, int flags);
 extern "C" const f32 lbl_804C2A10;
 extern "C" const f32 lbl_804C2A14;
@@ -39,7 +41,7 @@ extern "C" u32 lbl_804A60C0[];
 extern "C" u8 lbl_804A47AC[];
 extern "C" u8 lbl_804A4794[];
 extern "C" f32 s_cameraMtx__Q23EGG6DrawGX[3][4];
-extern "C" u8 lbl_804C2A08[];
+extern "C" u8 lbl_804C2A08;
 extern "C" f32 FrSqrt__Q24nw4r4mathFf(f32 value);
 extern "C" int fn_801BE1A8(void* pDst, void* pSrc);
 extern "C" void fn_801BE004(void* pDst, void* pSrc1, void* pSrc2, void* pSrc3);
@@ -605,4 +607,94 @@ extern "C" void fn_8022F890(Unk8022F1EC* pObj) {
     PSMTXConcat(s_cameraMtx__Q23EGG6DrawGX, mtx1, mtx0);
     DrawDL__Q23EGG6DrawGXFQ33EGG6DrawGX2DLRCQ34nw4r4math5MTX348_GXColor(
         1, mtx0, color);
+}
+
+// TODO(fork): 96.31% scheduling: f0 is loaded before the colour bytes and the call zero before them (retail after)
+/**
+ * @brief Initializes the object and refills its queue
+ */
+extern "C" void fn_80230108(Unk8022F1EC* pObj) {
+    u8 r = ((u8*)&lbl_804C2A08)[0];
+    u8 g = ((u8*)&lbl_804C2A08)[1];
+    u8 b = ((u8*)&lbl_804C2A08)[2];
+    u8 a = ((u8*)&lbl_804C2A08)[3];
+    pObj->field_10 = lbl_804C2A28;
+    pObj->field_14 = lbl_804C2A60;
+    *(Color4*)((u8*)pObj + 0x1C) = (Color4){r, g, b, a};
+    pObj->field_20 = lbl_804C2A14;
+    pObj->field_24 = 0;
+    pObj->field_28 = lbl_804C2A28;
+    fn_8022FAE8(pObj, 0);
+
+    Unk80230478* pObject = (Unk80230478*)pObj->field_30;
+
+    {
+        TListNodeList80230574* pList = pObject->mpNodeList[0];
+
+        pList->mHead.mpNext = NULL;
+        pList->mHead.mpPrev = NULL;
+        pList->field_0x1C = 0;
+        pList->mpFreeNode = pList->mpNodeArray;
+
+        TListNode80230654* pNode = pList->mpNodeArray;
+        do {
+            pNode->mpNext = pNode + 1;
+            pNode++;
+        } while (pNode < pList->mpLastNode);
+
+        pNode->mpNext = NULL;
+        pList->field_0x20 = 0;
+        pList->field_0x24 = 0;
+    }
+
+    {
+        TListNodeList80230574* pList = pObject->mpNodeList[1];
+
+        pList->mHead.mpNext = NULL;
+        pList->mHead.mpPrev = NULL;
+        pList->field_0x1C = 0;
+        pList->mpFreeNode = pList->mpNodeArray;
+
+        TListNode80230654* pNode = pList->mpNodeArray;
+        do {
+            pNode->mpNext = pNode + 1;
+            pNode++;
+        } while (pNode < pList->mpLastNode);
+
+        pNode->mpNext = NULL;
+        pList->field_0x20 = 0;
+        pList->field_0x24 = 0;
+    }
+
+    TListNodeList80230574* pList;
+    void* pObject2;
+    TListNode80230654* pFreeNode;
+    s32 offset;
+    s32 i = pObject->mNumValues - 1;
+
+    offset = i * 4;
+    do {
+        pList = pObject->mpNodeList[1];
+        pFreeNode = pList->mpFreeNode;
+        pObject2 = *(void**)((u8*)pObject->mpObject + offset);
+
+        if (pFreeNode != NULL) {
+            pList->mpFreeNode = pFreeNode->mpNext;
+        }
+
+        if (pFreeNode != NULL) {
+            *pFreeNode->mpValue = (u32)pObject2;
+            pFreeNode->mpNext = pList->mHead.mpNext;
+            pFreeNode->mpPrev = &pList->mHead;
+
+            if (pList->mHead.mpNext != NULL) {
+                pList->mHead.mpNext->mpPrev = pFreeNode;
+            }
+
+            pList->mHead.mpNext = pFreeNode;
+        }
+
+        i--;
+        offset -= 4;
+    } while (i >= 0);
 }

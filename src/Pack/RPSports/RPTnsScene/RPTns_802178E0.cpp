@@ -16,8 +16,12 @@ extern "C" void* lbl_803C3C78[];
 extern "C" void fn_80217328();
 extern "C" void* fn_80218F34(void* pObj) DECOMP_DONT_INLINE;
 extern "C" void fn_8021BE50(void* pObj, u32 arg, u32 flag);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int flag);
 extern "C" void fn_8024B728(void* pObj);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
 
 /**
@@ -231,6 +235,18 @@ extern "C" void fn_802190DC() {}
  * @brief Unused stub
  */
 extern "C" void fn_80219D7C() {}
+
+/**
+ * @brief Constructor
+ */
+extern "C" void* fn_80219CD8(void* pObj) {
+    __ct__15RP_DEBUG_STUB_2Fv(pObj);
+    f32 value = lbl_804C2440;
+    *(void**)pObj = lbl_803C3C78;
+    *(u32*)((u8*)pObj + 0x4) = 0;
+    *(f32*)((u8*)pObj + 0x8) = value;
+    return pObj;
+}
 
 /**
  * @brief Dummy class describing the object's first virtual slots
@@ -504,6 +520,30 @@ struct Unk12 {
     u32 words[3];
 };
 
+// TODO(fork): 98.37% registers: retail keeps the first array element in f2 and
+// lbl_804C2404 in f0; this spelling assigns the two the other way round.
+/**
+ * @brief Initializes the object's transform fields
+ */
+extern "C" void fn_80218E84(Unk802178E0* pObj) {
+    *(u32*)((u8*)pObj + 0x4) = 0;
+    f32 f44 = lbl_804C2400;
+    f32 posX = lbl_804A4770[0];
+    f32 f48 = lbl_804C2404;
+    *(f32*)((u8*)pObj + 0x8) = posX;
+    *(f32*)((u8*)pObj + 0xC) = lbl_804A4770[1];
+    *(f32*)((u8*)pObj + 0x10) = lbl_804A4770[2];
+    *(f32*)((u8*)pObj + 0x14) = lbl_804A4770[0];
+    *(f32*)((u8*)pObj + 0x18) = lbl_804A4770[1];
+    *(f32*)((u8*)pObj + 0x1C) = lbl_804A4770[2];
+    *(Unk12*)((u8*)pObj + 0x20) = *(Unk12*)&lbl_804A47AC[0];
+    *(Unk12*)((u8*)pObj + 0x2C) = *(Unk12*)&lbl_804A47AC[3];
+    *(Unk12*)((u8*)pObj + 0x38) = *(Unk12*)&lbl_804A47AC[6];
+    pObj->field_44 = f44;
+    pObj->field_48 = f48;
+    ((Vt80217B2C*)pObj)->v1();
+}
+
 /**
  * @brief Constructor
  */
@@ -530,6 +570,9 @@ extern "C" void fn_80219DB4(Unk802178E0* pObj, u32 value) {
     fn_8024B728(pObj->mpField0C);
 }
 
+// TODO(fork): 95.37% scheduling: retail walks the trail from &trail[31] with the decrement at the end
+// (addi r5, r30, 0x2c4) and keeps the zero store between the two fsubs; the post-decrement spelling that
+// starts at 31 makes MWCC unroll the loop, so the walk stays pre-decrement from &trail[32].
 // 0x802178E0
 extern "C" void fn_802178E0(Unk802178E0* pObj, f32 t, Vec3* pOffset) {
     Vec3 pos = *(Vec3*)fn_8021CB54(pObj->mpField04);
@@ -540,6 +583,7 @@ extern "C" void fn_802178E0(Unk802178E0* pObj, f32 t, Vec3* pOffset) {
     TrailEntry* pCur = pObj->mpField2D8;
     f32 zero = lbl_804C2360;
     pos.x = pos.x + t * (pCur->x - pos.x);
+    pos.y = zero;
     pos.z = pos.z + t * (pCur->z - pos.z);
     TrailEntry* pEntry = &pObj->trail[32];
     while (--pEntry >= pObj->trail) {

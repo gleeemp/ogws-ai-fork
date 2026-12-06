@@ -139,6 +139,7 @@ extern "C" void fn_803380DC(u8* pThis, u32 arg0, u32 arg1, u32 arg2,
  *
  * @param pThis Unknown object
  */
+// TODO(fork): 97.08% registers: retail reloads *(pThis+8) for the 0x44 store, swaps the arg2/arg3 saves (r23/r29) and puts the index in r24, the value pointer in r28.
 extern "C" void fn_80337EA4(u8* pThis, u32, u32 arg1, u32 arg3, u32 arg2,
                             u32 arg4, u32, u32 arg6) {
     if (fn_801F93FC(lbl_804BF740) == 0) {
@@ -189,7 +190,7 @@ extern "C" void fn_80337EA4(u8* pThis, u32, u32 arg1, u32 arg3, u32 arg2,
     *(u32*)(pLane + 0x3D8) = 0;
     *(u32*)(pLane + 0x3DC) = value;
 
-    *(u32*)(pLane + 0x3D8) = fn_801F93FC(lbl_804BF740);
+    *(u32*)(*(u8**)(pThis + 0x14) + 0x3D8) = fn_801F93FC(lbl_804BF740);
     *(u32*)(*(u8**)(pThis + 0x1C) + 0x294C) = 3;
 
     fn_80327330(*(void**)(pThis + 0x1C), *(u8**)(pThis + 0x14) + 0x38C);
@@ -221,8 +222,9 @@ extern "C" void fn_80337EA4(u8* pThis, u32, u32 arg1, u32 arg3, u32 arg2,
     *(u32*)(*(u8**)(pObj + 0x4) + 0x44) = 2;
     *(u8*)(pThis + 0x51) = 0;
     *(u8*)(pThis + 0x52) = arg6;
-    *(f32*)(pThis + 0x58) = lbl_804C62A0;
-    *(f32*)(pThis + 0x54) = lbl_804C62A0;
+    f32 zero = lbl_804C62A0;
+    *(f32*)(pThis + 0x58) = zero;
+    *(f32*)(pThis + 0x54) = zero;
     *(u32*)(pThis + 0x68) = 0;
     *(u8*)(*(u8**)(pThis + 0x1C) + 0x1FF3) = 0;
     *(u8*)(pThis + 0x50) = 1;

@@ -124,6 +124,8 @@ extern "C" f32 lbl_804C49AC;
 extern "C" f32 lbl_804C49B0;
 extern "C" f32 lbl_804C49B4;
 
+// TODO(fork): 95.39% registers: retail keeps the scaled vec.y in f1 for pOut->z (no stack reload) and
+// sets the hidden flag with `li r4, 1` where we move through r3; both are allocation, not source shape.
 /**
  * @brief Computes a player-relative vector on the ground plane
  *
@@ -149,8 +151,9 @@ extern "C" void fn_802B8728(u8* pObj, nw4r::math::VEC3* pOut, f32 pos) {
 
     scale *= fn_8029683C(t, lbl_804C49AC, lbl_804C49B4);
 
-    u16 mode = *(u16*)(*(u8**)((u8*)lbl_804BF8D0 + 0x334) + 0x6C) + 0xFFFA;
-    if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+    s32 mode = *(u16*)(*(u8**)((u8*)lbl_804BF8D0 + 0x334) + 0x6C) + 0xFFFA;
+    BOOL bHidden = (u16)mode <= 5 && ((1 << mode) & 0x31) != 0;
+    if (bHidden) {
         scale = 0.0f;
     }
 

@@ -35,7 +35,7 @@ extern "C" void fn_80262D54(void* pObj, f32 arg);
 extern "C" void fn_80262320(void* pObj);
 extern "C" void fn_8024F074(void* pObj);
 extern "C" void fn_8024F00C(void* pObj);
-extern "C" void fn_801C4528(void* pObj, s32 arg);
+extern "C" RPSysLytTextBox* fn_801C4528(void* pObj, s32 arg);
 extern "C" void fn_801BF32C(void* pOut, void* pIn, f32 scale);
 extern "C" s32 fn_8027402C(void* pObj);
 extern "C" void fn_80262364(void* pObj, void* pVec, f32 arg);
@@ -665,6 +665,8 @@ extern "C" s32 fn_8028A2E8(u8* pObj) {
 }
 
 //! @brief Updates the batting count text
+// TODO(fork): 99.86% registers: the 0x1C/0x2C pointer loads come out of the scheduler in the other order
+// (retail loads 0x1C into r30 before the cmpwi and 0x2C into r31 after it); the bodies and calls match.
 extern "C" s32 fn_8028A424(u8* pObj) {
     switch (*(s32*)(pObj + 0x14)) {
     case 0:
@@ -674,24 +676,22 @@ extern "C" s32 fn_8028A424(u8* pObj) {
         break;
     case 1:
         if (*(f32*)(pObj + 0x18) >= lbl_804C3E0C) {
-            s32 idx = *(s32*)(pObj + 0x20);
             u8* pB = *(u8**)(pObj + 0x2C);
             u8* pA = *(u8**)(pObj + 0x1C);
+            s32 idx = *(s32*)(pObj + 0x20);
             switch (idx) {
             case 0: {
                 wchar_t buf[0x20];
                 fn_8027402C(lbl_804BF818);
                 RPSysStringUtility::GetStringFullSizeNumber((s32)pA, buf, 0x20, false);
-                fn_801C4528(pB, 0);
-                ((RPSysLytTextBox*)pB)->setText(buf, 0);
+                fn_801C4528(pB, 0)->setText(buf, 0);
                 break;
             }
             case 1: {
                 wchar_t buf[0x20];
                 fn_8027402C(lbl_804BF818);
                 RPSysStringUtility::GetStringFullSizeNumber((s32)pA, buf, 0x20, false);
-                fn_801C4528(pB, 2);
-                ((RPSysLytTextBox*)pB)->setText(buf, 0);
+                fn_801C4528(pB, 2)->setText(buf, 0);
                 break;
             }
             }

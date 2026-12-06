@@ -62,6 +62,8 @@ struct Unk802B831C {
  */
 extern "C" void fn_802B831C() {}
 
+// TODO(fork): 96.25% registers: retail keeps pPos in r5 and pObj in r4 (a dead
+// copy), and the three stores use r5; register allocation only.
 /**
  * @brief Places the camera behind the object it follows
  *
@@ -77,8 +79,8 @@ extern "C" void fn_802B8320(Unk802B831C* pObj) {
 
     fn_80295768(pObj->pRow, -0.4886922f);
 
-    pRow = pObj->pRow;
     pPos = pObj->pPos;
+    pRow = pObj->pRow;
 
     offset.x = 0.0f;
     offset.y = 30.0f;

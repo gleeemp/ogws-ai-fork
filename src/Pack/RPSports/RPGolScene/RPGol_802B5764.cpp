@@ -22,7 +22,7 @@ extern "C" f32 lbl_804C44AC;
 extern "C" f32 lbl_804C4644;
 extern "C" f32 lbl_804C4838;
 extern "C" f32 lbl_804C483C;
-extern "C" f32 lbl_804C4840;
+extern "C" const f32 lbl_804C4840;
 extern "C" f32 lbl_804C4844;
 extern "C" f32 lbl_804C4848;
 extern "C" f32 lbl_804C484C;
@@ -128,6 +128,59 @@ extern "C" u32 fn_802B5AC0() {
 extern "C" void fn_802B5AC8(void* pObj, f32 value, f32* pOut) {
     (void)pObj;
     *pOut = lbl_804C486C * value;
+}
+
+/**
+ * @brief Clamps a value and forwards it
+ *
+ * @param value Value
+ * @param p1 Argument
+ * @param p2 Argument
+ * @param p3 Argument
+ * @param p4 Argument
+ * @param p5 Argument
+ */
+extern "C" void fn_802B5AD8(f32 value, void* p1, void* p2, void* p3, void* p4,
+                            void* p5) {
+    (void)p3;
+
+    fn_802A7A64(p1, p2, p4, p5,
+                fn_802A3CF4(lbl_804C4870,
+                            value > lbl_804C4840 ? lbl_804C4840 : value),
+                lbl_804C4874, lbl_804C4848, lbl_804C4878, lbl_804C4838);
+}
+
+/**
+ * @brief Constructor
+ *
+ * @param pObj Object
+ */
+extern "C" u8* fn_802B5B64(u8* pObj) {
+    fn_802A7B80(pObj, 1);
+
+    *(u8**)pObj = lbl_803C8138;
+
+    lbl_804A9230[0] = lbl_804C4840;
+    lbl_804A9230[1] = lbl_804C4840;
+    lbl_804A9230[2] = lbl_804C4860;
+    lbl_804A9230[3] = lbl_804C486C;
+    lbl_804A9230[4] = lbl_804C4840;
+    lbl_804A9230[5] = lbl_804C4840;
+    lbl_804A9230[6] = lbl_804C4840;
+    lbl_804A9230[7] = lbl_804C4840;
+    lbl_804A9230[8] = lbl_804C4840;
+    lbl_804A9230[9] = lbl_804C4840;
+    lbl_804A9230[10] = lbl_804C4840;
+    lbl_804A9230[11] = lbl_804C4840;
+    lbl_804A9230[12] = lbl_804C4840;
+    lbl_804A9230[13] = lbl_804C4840;
+    lbl_804A9230[14] = lbl_804C4840;
+    lbl_804A9230[15] = lbl_804C4840;
+    lbl_804A9230[16] = lbl_804C4840;
+
+    fn_802AA6B0();
+
+    return pObj;
 }
 
 /**

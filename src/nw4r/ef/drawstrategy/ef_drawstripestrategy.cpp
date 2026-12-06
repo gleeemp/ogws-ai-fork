@@ -236,6 +236,8 @@ void DrawStripeStrategy::CalcAhead_ParticleBoth_Origin(
     }
 }
 
+// TODO(fork): 99.57% registers: every instruction matches; retail keeps the
+// count in r25 and the loop pointer in r24, we get the opposite pair.
 void DrawStripeStrategy::DrawStripeTube(AheadContextStripe* pContext, int i) {
     const EmitterDrawSetting& rSetting =
         *pContext->mCommon.mParticleManager->mResource->GetEmitterDrawSetting();
@@ -268,6 +270,14 @@ void DrawStripeStrategy::DrawStripeTube(AheadContextStripe* pContext, int i) {
 
     switch (rSetting.typeOption2 & 7) {
     case 0:
+    default: {
+        GXSetCullMode(GX_CULL_FRONT);
+        DrawStripeTube_ConnectNone(pContext, i);
+        GXSetCullMode(GX_CULL_BACK);
+        DrawStripeTube_ConnectNone(pContext, i);
+        break;
+    }
+
     case 1: {
         GXSetCullMode(GX_CULL_FRONT);
         DrawStripeTube_ConnectRing(pContext, i);
@@ -281,14 +291,6 @@ void DrawStripeStrategy::DrawStripeTube(AheadContextStripe* pContext, int i) {
         DrawStripeTube_ConnectEmitter(pContext, i);
         GXSetCullMode(GX_CULL_BACK);
         DrawStripeTube_ConnectEmitter(pContext, i);
-        break;
-    }
-
-    default: {
-        GXSetCullMode(GX_CULL_FRONT);
-        DrawStripeTube_ConnectNone(pContext, i);
-        GXSetCullMode(GX_CULL_BACK);
-        DrawStripeTube_ConnectNone(pContext, i);
         break;
     }
     }

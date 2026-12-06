@@ -47,7 +47,7 @@ static void __GXGetTexTileShift(GXTexFmt fmt, u32* rowTileS, u32* colTileS) {
     case GX_TF_C8:
     case GX_TF_I8:
     case GX_TF_IA4:
-    case GX_TF_A8:
+    case GX_CTF_A8:
     case GX_TF_Z8:
     case GX_CTF_RA4:
     case GX_CTF_R8:

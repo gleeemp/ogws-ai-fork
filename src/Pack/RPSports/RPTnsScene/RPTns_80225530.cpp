@@ -4,6 +4,8 @@
 extern "C" void fn_801BE340(void* pObj);
 extern "C" void fn_80249284(void* pObj);
 extern "C" void fn_80225A00(void* pObj, int arg1, int arg2);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, int flag);
 
 /**
@@ -133,6 +135,25 @@ extern "C" f32 lbl_804C2774;
 extern "C" f32 lbl_804C26F8;
 extern "C" f32 lbl_804C2778;
 extern "C" UnkTnsVec3 lbl_804A6030[3];
+
+/**
+ * @brief Initialises the three skill vectors
+ */
+// TODO(fork): 80.33% registers: retail materialises one address per element
+// (addi r5/r4/r3 off the base) for the y/z stores and keeps the base for x;
+// mwcc folds the three element addresses into the base (15 instructions
+// against retail's 18).
+extern "C" void fn_802278D0() {
+    lbl_804A6030[0].x = lbl_804C2774;
+    lbl_804A6030[0].y = lbl_804C26F8;
+    lbl_804A6030[0].z = lbl_804C2778;
+    lbl_804A6030[1].x = lbl_804C26F8;
+    lbl_804A6030[1].y = lbl_804C26F8;
+    lbl_804A6030[1].z = lbl_804C26F8;
+    lbl_804A6030[2].x = lbl_804C26F8;
+    lbl_804A6030[2].y = lbl_804C26F8;
+    lbl_804A6030[2].z = lbl_804C26F8;
+}
 
 extern void* lbl_804BF768;
 extern void* lbl_804BF770;

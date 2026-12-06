@@ -328,7 +328,7 @@ extern "C" u8 fn_801E5400(Unk801E51B4* pObj);
 extern "C" void fn_801E6B54(Unk801E51B4* pObj);
 extern "C" void fn_801C9C8C(void* pObj);
 extern "C" void fn_801CB3B8(void* pObj);
-extern "C" void fn_801C8A08(void* pObj);
+extern "C" void fn_801C8A08(void* pObj, void* pArg);
 extern "C" void fn_801CA3DC(void* pObj, void* pData);
 
 /**
@@ -402,7 +402,7 @@ extern "C" void fn_801E6D18(Unk801E51B4* pObj) {
     pObj->pLayout->calc();
 
     if (NULL != pObj->field_110) {
-        fn_801C8A08(&pObj->sub_134);
+        fn_801C8A08(&pObj->sub_134, pObj->field_110);
         fn_801CA3DC(&pObj->sub_38C, pObj->field_110);
     }
 

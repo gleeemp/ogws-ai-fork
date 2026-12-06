@@ -1,7 +1,18 @@
 #include <Pack/types_pack.h>
 
+/**
+ * @brief 36-byte block copied verbatim
+ */
+struct Unk36 {
+    u32 words[9];
+};
+
 // Extern Functions
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __ct__15RP_DEBUG_STUB_2Fv(void* pObj);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
 extern "C" void fn_80221908(void* pObj);
 extern "C" s32 fn_80248BB8(void* pObj);
@@ -122,4 +133,27 @@ extern "C" void fn_802224DC(u8* pObj, s32 arg) {
     *(s32*)(pObj + 0x58) = 1;
     *(s32*)(pObj + 0x5C) = 2;
     *(s32*)(pObj + 0x64) = 1;
+}
+
+// TODO(fork): 73.98% registers: the 25B4 load is not hoisted to the top and the 36-byte
+// copy schedule still differs; struct assignment got it from 69.39%.
+extern "C" void fn_802229B8(u8* pObj) {
+    f32 f2 = lbl_804C25AC;
+    f32 f1 = lbl_804C25A8;
+    *(s32*)(pObj + 0x8) = 3;
+    *(f32*)(pObj + 0xC) = f2;
+    *(f32*)(pObj + 0x10) = f2;
+    *(f32*)(pObj + 0x14) = f2;
+    *(f32*)(pObj + 0x18) = f1;
+    *(f32*)(pObj + 0x24) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x28) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x2C) = lbl_804A4770[2];
+    *(Unk36*)(pObj + 0x30) = *(Unk36*)lbl_804A47AC;
+    *(f32*)(pObj + 0x1C) = f2;
+    *(f32*)(pObj + 0x20) = f2;
+    *(f32*)(pObj + 0x54) = f2;
+    *(u32*)(pObj + 0x58) = 0;
+    *(u32*)(pObj + 0x5C) = 0;
+    *(f32*)(pObj + 0x60) = lbl_804C25B4;
+    *(u32*)(pObj + 0x64) = 1;
 }

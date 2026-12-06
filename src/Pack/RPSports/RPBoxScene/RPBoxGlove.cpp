@@ -4,6 +4,11 @@
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 
+#include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpRenderer.h>
+#include <Pack/RPGraphics/RPGrpShadowTexture.h>
+#include <Pack/RPGraphics/RPGrpView.h>
+
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 #include <Pack/RPKernel/RPSysEffectBase.h>
@@ -432,6 +437,8 @@ extern "C" u8* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pObj,
 // Extern Data
 extern void* spCurrent__17RPGrpModelManager;
 
+// TODO(fork): 92.53% scheduling: retail reloads the entry pointer before the flag22 branch and re-tests
+// `i > 1` once more before fn_802D97CC; this body commons the reload, so 81 instructions against retail's 83.
 /**
  * @brief Refreshes the visibility of the four glove entries
  */
@@ -485,11 +492,13 @@ extern "C" void fn_802E43EC(void* pObj) {
             }
         }
 
-        *(u8*)(*(u8**)(pEntry + 8) + 2) = flag23;
+        u8* pE = *(u8**)(pEntry + 8);
+
+        pE[2] = flag23;
         if (flag22) {
-            *(u16*)(*(u8**)(pEntry + 8) + 8) |= 1;
+            *(u16*)(pE + 8) |= 1;
         } else {
-            *(u16*)(*(u8**)(pEntry + 8) + 8) &= ~1;
+            *(u16*)(pE + 8) &= ~1;
         }
 
         pEntry += 4;
@@ -1152,12 +1161,12 @@ extern f32 lbl_804C4FF0;
 extern "C" void fn_802E42C8(void* pObj, f32* pMtx) __attribute__((never_inline));
 extern "C" void fn_802E42C8(void* pObj, f32* pMtx) {
     Vec3 v;
-    u8* p = *(u8**)((u8*)pObj + 0xC);
+    RPGrpModel* pModel = *(RPGrpModel**)((u8*)pObj + 0xC);
     u16 index = *(u16*)(lbl_804A97A8 + 0x12) + 1;
-    void* pRet = ((void* (*)(void*, u16))(*(void***)(p + 0x44))[0x10])(p, index);
+    const nw4r::math::MTX34* pWorldMtx = pModel->GetWorldMtx(index);
     f32 scale = lbl_804C4FF0;
 
-    fn_802E2A84(1, pMtx, pRet, 1);
+    fn_802E2A84(1, pMtx, (void*)pWorldMtx, 1);
     v.x = pMtx[1];
     v.y = pMtx[5];
     v.z = pMtx[9];
@@ -1408,8 +1417,8 @@ extern "C" void fn_802E5728(u8* pThis) {
     u8* pDst = pThis + 8;
 
     for (int i = 2; i <= 3; i++) {
-        u8* pModel = *(u8**)(pDst + 8);
-        ((void (*)(u8*, u8*))(*(void***)(pModel + 0x44))[6])(pModel, pThis);
+        RPGrpModel* pModel = *(RPGrpModel**)(pDst + 8);
+        pModel->SetCallback((IRPGrpModelCallback*)pThis);
         CreateBoundingInfo__10RPGrpModelFUl(*(u8**)(pDst + 8), 1);
         CreateRecord__10RPGrpModelFUs(*(u8**)(pDst + 8), size);
         pDst += 4;
@@ -1496,8 +1505,8 @@ extern "C" void fn_802E467C(u8* pThis) {
     lbl_804BF970 = 1;
 
     {
-        u8* p20 = *(u8**)(pThis + 0x20);
-        ((void (*)(void*))(*(void***)(p20 + 0x14))[7])(p20);
+        RPGrpShadowTexture* pShadow = *(RPGrpShadowTexture**)(pThis + 0x20);
+        pShadow->ResetList();
     }
 
     {
@@ -1510,8 +1519,8 @@ extern "C" void fn_802E467C(u8* pThis) {
     }
 
     {
-        ((void (*)(void*, void*))(*(void***)(*(u8**)(pThis + 0xC) + 0x44))[6])(
-            *(void**)(pThis + 0xC), pThis);
+        ((RPGrpModel*)*(void**)(pThis + 0xC))
+            ->SetCallback((IRPGrpModelCallback*)pThis);
 
         u8* pMtx = *(u8**)(*(u8**)(*(u8**)(pThis + 0xC) + 0x40) + 8);
         if (pMtx != NULL) {
@@ -1519,19 +1528,18 @@ extern "C" void fn_802E467C(u8* pThis) {
                 pMtx, 0, *(u8**)(pThis + 4) + 0x11C);
         }
 
-        ((void (*)(void*, u16))(*(void***)(*(u8**)(pThis + 0xC) + 0x44))[9])(
-            *(void**)(pThis + 0xC), *(u16*)lbl_804A97A8);
+        ((RPGrpModel*)*(void**)(pThis + 0xC))
+            ->SetCallbackJointIndex(*(u16*)lbl_804A97A8);
         Calc__10RPGrpModelFv(*(void**)(pThis + 0xC));
         AppendModel(*(u8**)(pThis + 0xC));
 
         u16 index = *(u16*)(lbl_804A97A8 + 0x12) + 1;
-        u8* pRet =
-            (u8*)((u8* (*)(void*, u16))(*(void***)(*(u8**)(pThis + 0xC) + 0x44))[16])(
-                *(void**)(pThis + 0xC), index);
+        const nw4r::math::MTX34* pWorldMtx =
+            ((RPGrpModel*)*(void**)(pThis + 0xC))->GetWorldMtx(index);
         u8* pMtx2 = *(u8**)(*(u8**)(*(u8**)(pThis + 8) + 0x40) + 8);
         if (pMtx2 != NULL) {
             SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
-                pMtx2, 0, pRet);
+                pMtx2, 0, pWorldMtx);
         }
         Calc__10RPGrpModelFv(*(void**)(pThis + 8));
         AppendModel(*(u8**)(pThis + 8));
@@ -1546,9 +1554,9 @@ extern "C" void fn_802E467C(u8* pThis) {
             for (s32 i = 2; i <= 3; i++) {
                 u8* p0C = *(u8**)(pThis + 0xC);
                 u16 id = *(u16*)(lbl_804A97A8 + (i == 2 ? 5 : 8) * 2);
-                u8* pRet = (u8*)((u8* (*)(void*, u16))(*(void***)(p0C + 0x44))[16])(
-                    p0C, id);
-                nw4r::math::MTX34 mtx = *(nw4r::math::MTX34*)pRet;
+                const nw4r::math::MTX34* pWorldMtx =
+                    ((RPGrpModel*)p0C)->GetWorldMtx(id);
+                nw4r::math::MTX34 mtx = *pWorldMtx;
                 u8* pMtx = *(u8**)(*(u8**)(*(u8**)(pEntry + 8) + 0x40) + 8);
                 if (pMtx != NULL) {
                     SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
@@ -1570,9 +1578,9 @@ extern "C" void fn_802E467C(u8* pThis) {
             for (s32 i = 4; i <= 5; i++) {
                 u8* p0C = *(u8**)(pThis + 0xC);
                 u16 id = *(u16*)(lbl_804A97A8 + (i == 4 ? 5 : 8) * 2);
-                u8* pRet = (u8*)((u8* (*)(void*, u16))(*(void***)(p0C + 0x44))[16])(
-                    p0C, id);
-                nw4r::math::MTX34 mtx = *(nw4r::math::MTX34*)pRet;
+                const nw4r::math::MTX34* pWorldMtx =
+                    ((RPGrpModel*)p0C)->GetWorldMtx(id);
+                nw4r::math::MTX34 mtx = *pWorldMtx;
                 u8* pMtx = *(u8**)(*(u8**)(*(u8**)(pEntry + 8) + 0x40) + 8);
                 if (pMtx != NULL) {
                     SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
@@ -1771,10 +1779,8 @@ extern "C" void fn_802E4BDC(u8* pThis) {
                 *(void***)(*(u8**)(p0C + 0x2C) + 0x68))[8])(
                 *(void**)(p0C + 0x2C), 0, 1, 0, lbl_804C4FF8 - f31);
 
-            ((void (*)(void*, u16))(*(void***)(p0C + 0x44))[9])(
-                p0C, *(u16*)lbl_804A97A8);
-            ((void (*)(void*, void*))(*(void***)(p0C + 0x44))[6])(
-                p0C, pThis);
+            ((RPGrpModel*)p0C)->SetCallbackJointIndex(*(u16*)lbl_804A97A8);
+            ((RPGrpModel*)p0C)->SetCallback((IRPGrpModelCallback*)pThis);
 
             {
                 u8* pMtx = *(u8**)(*(u8**)(p0C + 0x40) + 8);
@@ -1909,6 +1915,8 @@ public:
     virtual void v14(s32 arg0, u16 arg1);
 };
 
+// TODO(fork): 90.94% scheduling: retail hoists both sdata2 float constants above the -1 stores and keeps the
+// dead byte stores of the 4-byte colour array at the end; ours interleaves the loads and drops the array.
 /**
  * @brief Wires the glove's shadow texture into the draw path
  */
@@ -2042,7 +2050,7 @@ extern "C" void fn_802E51F8(u8* pThis) {
     }
 
     u8* p4 = *(u8**)(pThis + 4);
-    if ((*(u16*)(p4 + 0x1E) & 0x40) == 0) {
+    if ((*(u16*)(p4 + 0x1E) & 0x20) == 0) {
         u8 color[4];
         color[0] = lbl_804C4FD0;
         color[1] = lbl_804C4FD1;
@@ -2641,7 +2649,7 @@ extern "C" void fn_802E5920(u8* pThis, u8* pArg) {
     }
     *(u8**)(pThis + 0x20) = pTex;
 
-    ((void (*)(void*))(*(void***)(pTex + 0x14))[6])(pTex);
+    ((RPGrpShadowTexture*)pTex)->InitList();
 
     f32 f4 = lbl_804C5000;
     f32 f3 = lbl_804C4FD8;
@@ -2806,10 +2814,11 @@ extern "C" void fn_802EC618(u8* pThis) {
     pMgr = *(u8**)(*(u8**)&lbl_804BF958 + 0x9C);
     f32 value = lbl_804C51A8;
 
-    u8* pTarget = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x18);
-    void* pArg = (void*)(*(u32*)(*(u8**)(pMgr + 0x428) + 0x18));
+    RPGrpView* pView = *(RPGrpView**)((u8*)spCurrent__13RPGrpRenderer + 0x18);
+    RPGrpCamera* pCamera =
+        (RPGrpCamera*)(*(u32*)(*(u8**)(pMgr + 0x428) + 0x18));
 
-    ((void (*)(void*))(*(void***)(pTarget + 0x1C))[4])(pArg);
+    pView->AttachCamera(pCamera);
 
     *(u32*)(pThis + 0x10) = -1;
     *(u32*)(pThis + 0xC) = -1;
@@ -2842,6 +2851,7 @@ extern "C" void fn_802EC618(u8* pThis) {
  */
 extern "C" void fn_802EB834(void* pObject, s32 state) {
     u8* pThis = (u8*)pObject;
+    RPGrpRenderer* pRenderer;
     u8* pObj;
     u8* pEntry;
     u8* pData;
@@ -2867,17 +2877,19 @@ extern "C" void fn_802EB834(void* pObject, s32 state) {
         *(u16*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x14) + 0x4) |= 1;
         break;
     case 2:
-        pData = *(u8**)(*(u8**)(*(u8**)&lbl_804BF958 + 0x9C) + 0x428);
+        pRenderer = RPGrpRenderer::GetCurrent();
 
         for (i = 0; i < 2; i++) {
-            pObj = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x14 +
-                           (u8)(i + 3) * 4);
+            pData = *(u8**)(*(u8**)(*(u8**)&lbl_804BF958 + 0x9C) + 0x428);
             pEntry = *(u8**)(pData + 0x1C + (u8)i * 4);
 
-            ((void (*)(void*))(*(void***)(pObj + 0x1C))[4])(pEntry);
+            pRenderer->GetView((u8)(i + 3))->AttachCamera((RPGrpCamera*)pEntry);
 
-            *(u32*)(pEntry + 0x214) = *(u32*)(pObj + 0x10);
+            // the call above may replace the camera list, so read it again
             pData = *(u8**)(*(u8**)(*(u8**)&lbl_804BF958 + 0x9C) + 0x428);
+            pEntry = *(u8**)(pData + 0x1C + (u8)i * 4);
+            *(u32*)(pEntry + 0x214) =
+                *(u32*)((u8*)pRenderer->GetView((u8)(i + 3)) + 0x10);
         }
         break;
     case 3:
@@ -2885,11 +2897,10 @@ extern "C" void fn_802EB834(void* pObject, s32 state) {
         *(u16*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x1C) + 0x4) |= 1;
 
         pObj = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x1C);
-        ((void (*)(void*))(*(void***)(pObj + 0x1C))[4])(*(void**)(pThis + 0x40));
+        ((RPGrpView*)pObj)->AttachCamera(*(RPGrpCamera**)(pThis + 0x40));
 
-        pEntry = *(u8**)(pThis + 0x48);
         *(u32*)(pThis + 0x44) = *(u32*)(*(u8**)&lbl_804BF958 + 0xE0);
-        *(u32*)(pEntry + 0x214) = *(u32*)(pThis + 0x44);
+        *(u32*)(*(u8**)(pThis + 0x48) + 0x214) = *(u32*)(pThis + 0x44);
         break;
     case 4:
         *(u16*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x20) + 0x4) |= 1;
@@ -2898,28 +2909,25 @@ extern "C" void fn_802EB834(void* pObject, s32 state) {
         *(u16*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x2C) + 0x4) |= 1;
 
         pObj = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x20);
-        ((void (*)(void*))(*(void***)(pObj + 0x1C))[4])(*(void**)(pThis + 0x40));
+        ((RPGrpView*)pObj)->AttachCamera(*(RPGrpCamera**)(pThis + 0x40));
 
-        pEntry = *(u8**)(pThis + 0x48);
         *(u32*)(pThis + 0x44) = *(u32*)(*(u8**)&lbl_804BF958 + 0xE4);
-        *(u32*)(pEntry + 0x214) = *(u32*)(pThis + 0x44);
+        *(u32*)(*(u8**)(pThis + 0x48) + 0x214) = *(u32*)(pThis + 0x44);
 
         pObj = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x24);
-        ((void (*)(void*))(*(void***)(pObj + 0x1C))[4])(*(void**)(pThis + 0x54));
+        ((RPGrpView*)pObj)->AttachCamera(*(RPGrpCamera**)(pThis + 0x54));
 
-        pEntry = *(u8**)(pThis + 0x5C);
         *(u32*)(pThis + 0x58) = *(u32*)(*(u8**)&lbl_804BF958 + 0xE8);
-        *(u32*)(pEntry + 0x214) = *(u32*)(pThis + 0x58);
+        *(u32*)(*(u8**)(pThis + 0x5C) + 0x214) = *(u32*)(pThis + 0x58);
         break;
     case 5:
         *(u16*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x1C) + 0x4) |= 1;
 
         pObj = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x1C);
-        ((void (*)(void*))(*(void***)(pObj + 0x1C))[4])(*(void**)(pThis + 0x40));
+        ((RPGrpView*)pObj)->AttachCamera(*(RPGrpCamera**)(pThis + 0x40));
 
-        pEntry = *(u8**)(pThis + 0x48);
         *(u32*)(pThis + 0x44) = *(u32*)(*(u8**)&lbl_804BF958 + 0xE0);
-        *(u32*)(pEntry + 0x214) = *(u32*)(pThis + 0x44);
+        *(u32*)(*(u8**)(pThis + 0x48) + 0x214) = *(u32*)(pThis + 0x44);
         break;
     }
 
@@ -3460,6 +3468,8 @@ extern f32 lbl_804C5100;
 extern f32 lbl_804C5104;
 extern f32 lbl_804A9904[7];
 
+// TODO(fork): 91.73% registers: retail keeps the lerp constant and the 0/1 clamp bounds live in f31
+// (frame 0x50 against our 0x40) and multiplies by the 1.0f symbol; our allocation runs out of them.
 /**
  * @brief Computes the glove's blend factor and stores it as a byte
  */
@@ -3517,14 +3527,14 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
         d = b * (lbl_804A9904[1] - lbl_804A9904[4]) + lbl_804A9904[1];
         e = u * lbl_804A9904[2] - c;
         f = d - *(f32*)(p + 0x418) * e;
-        m = 1 - f;
-        s = *(f32*)(p + 0x404) * m + 1 * f;
+        m = lbl_804C50F4 - f;
+        s = *(f32*)(p + 0x404) * m + lbl_804C50F4 * f;
     }
 
-    if (s < 0) {
-        s = 0;
-    } else if (s > 1) {
-        s = 1;
+    if (s < lbl_804C50F0) {
+        s = lbl_804C50F0;
+    } else if (s > lbl_804C50F4) {
+        s = lbl_804C50F4;
     }
 
     dotVec.x = *(f32*)(*(u8**)(p + 0x220) + 0x124);

@@ -382,8 +382,6 @@ extern f64 lbl_804C3D88;
 extern u16 sTVModeWidths__Q23EGG6Screen[];
 extern u16 sTVModeHeights__Q23EGG6Screen[];
 extern u32 sTVMode__Q23EGG6Screen;
-extern void __ct__11RPGrpCameraFv(void* pObj);
-extern void __ct__Q23EGG6ScreenFv(void* pObj);
 extern void fn_801AE1B4(void* pObj, int a1, int a2, int a3, int a4, int a5);
 extern void fn_801C4994();
 extern void fn_801BFE4C(void* pObj);

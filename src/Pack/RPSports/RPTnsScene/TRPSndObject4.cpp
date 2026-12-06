@@ -157,6 +157,8 @@ extern "C" void fn_8021E890(u8* p, u32 id, u32 arg);
 extern "C" void fn_8021E800(u8* p, u32 id, u32 arg);
 extern "C" void fn_8021E750(u8* p, const char* pLabel, u32 arg);
 extern "C" void* fn_802207F0(void* p, int x);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* p, int flag);
 extern "C" void
 SetPosition__Q34nw4r3snd12Sound3DActorFRCQ34nw4r4math4VEC3(void* p,
@@ -205,11 +207,17 @@ extern "C" void* GetSoundPlayer__Q34nw4r3snd18SoundArchivePlayerFUl(void* p,
                                                                    u32 i);
 extern "C" void StopAllSound__Q34nw4r3snd11SoundPlayerFi(void* p, int f);
 extern "C" void __destroy_arr(void* p, void* pfn, int count, int size);
+// TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
+// emits for an array member of a class, not for a hand-written call.
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* p, int flag);
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside
+// the class's own constructor.
 extern u8 __vt__19RPSndAudioActorBase[];
 extern u8 sActorList__19RPSndAudioActorBase[];
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
                                                            void* p);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__Q23EGG8DisposerFv(void* p, int flag);
 extern "C" void
 ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(

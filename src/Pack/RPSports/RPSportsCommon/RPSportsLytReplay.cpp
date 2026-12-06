@@ -182,6 +182,16 @@ extern "C" u32 lbl_8038A2F0[];
 /**
  * @brief Sets up a message on this object's text box
  */
+// TODO(fork): 77.24% scheduling: retail defers the 0x20 store and the message load in the setMessage argument setup
+extern "C" void fn_80206030(u8* pObj, u32 index) {
+    RPSysLayout* pLayout = *(RPSysLayout**)(pObj + 0x64);
+    RPSysLytTextBox* pTextBox =
+        pLayout->findTextBox(*(const char**)(lbl_803C34A8 + 0xC));
+    u32* pEntry = lbl_8038A2F0 + index * 2;
+    *(RPSysLytTextBox**)(pObj + 0x20) = pTextBox;
+    pTextBox->setMessage((RPSysMessage*)*(u32*)(pObj + 0x74), pEntry[0],
+                         pEntry[1], 0);
+}
 
 /**
  * @brief Binds this object's animation to the layout

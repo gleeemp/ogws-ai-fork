@@ -203,6 +203,7 @@ extern "C" void fn_80305B7C(Unk80305B7C* pObj) {
 /**
  * @brief Applies one frame of acceleration to the object
  */
+// TODO(fork): 97.09% registers: retail reloads unk08 for the negation (lfs f0,8(r3); fneg) and tests the bool with extrwi., ours reuses f1 and emits rlwinm.
 extern "C" void fn_80305BE8(Unk80305BE8* pObj, f32 f1, u32 idx) {
     f32 f2;
     f32 f3;
@@ -234,7 +235,7 @@ extern "C" void fn_80305BE8(Unk80305BE8* pObj, f32 f1, u32 idx) {
         break;
     case 5: {
         bool le = pObj->unk08 <= lbl_804C5828;
-        if (!le) {
+        if (le) {
             pObj->unk14 |= 1;
             pObj->unk04 = -pObj->unk08;
         } else {

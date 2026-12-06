@@ -511,9 +511,9 @@ extern "C" void fn_802B7C0C(u8* pObj, u32 type, f32 frame) {
         pSub = pSelf->VF_0x60(0x2F, 0);
         f = lbl_804C4944 * frame + lbl_804C4940;
         break;
-    case 5:
-        return;
     default:
+        return;
+    case 5:
         return;
     }
     if (pSub != NULL) {
@@ -565,9 +565,9 @@ extern "C" void fn_802B7AD0(u8* pObj, u32 type, f32 frame) {
     case 12:
         pSub = pSelf->VF_0x80(0x35, 0);
         break;
-    case 5:
-        return;
     default:
+        return;
+    case 5:
         return;
     }
     if (pSub != NULL) {

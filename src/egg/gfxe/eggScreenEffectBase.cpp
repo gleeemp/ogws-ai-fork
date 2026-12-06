@@ -41,6 +41,8 @@ void ScreenEffectBase::Clean() {
     }
 }
 
+// TODO(fork): 98.41% registers: the stores match; retail copies the
+// spBufferSet base into r3 before each stwx, we reuse r31.
 TextureBuffer* ScreenEffectBase::captureEfb(BufferType type, bool alpha) const {
     const Screen::DataEfb& rEfb = mScreen.GetDataEfb();
     TextureBuffer* pTexture = NULL;
@@ -85,7 +87,9 @@ TextureBuffer* ScreenEffectBase::captureEfb(BufferType type, bool alpha) const {
 
             } else {
                 sWorkSpaceHideV[GX_VIEWPORT_L] = rEfb.vp.x;
+                sWorkSpaceV[GX_VIEWPORT_L] = sWorkSpaceHideV[GX_VIEWPORT_L];
                 sWorkSpaceHideV[GX_VIEWPORT_T] = rEfb.vp.y;
+                sWorkSpaceV[GX_VIEWPORT_T] = sWorkSpaceHideV[GX_VIEWPORT_T];
                 sWorkSpaceHideV[GX_VIEWPORT_W] = sWorkSpaceV[GX_VIEWPORT_W];
                 sWorkSpaceHideV[GX_VIEWPORT_H] = sWorkSpaceV[GX_VIEWPORT_H];
             }

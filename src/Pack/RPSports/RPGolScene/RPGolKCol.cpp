@@ -232,15 +232,19 @@ extern "C" f32 lbl_804C4318;
  * @param pB Second point
  * @param pDir Direction
  */
+// TODO(fork): 96.93% registers: retail computes dy (f2) before dx (f6) and folds pDir[0]*dx into
+// fnmadds, this body folds the other way; the then-branch FPRs (f1 = pA[1], f0 = pA[0], f2 = pB[1])
+// are one slot off.
 extern "C" void fn_802A3FBC(f32* pDst, u8*, const f32* pA, const f32* pB, const f32* pDir) {
     if (lbl_804C4318 == pDir[1]) {
-        pDst[1] = pB[1];
+        f32 z = pB[1];
+        pDst[1] = pA[1];
         pDst[0] = pA[0];
-        pDst[2] = pA[1];
+        pDst[2] = z;
         return;
     }
-    f32 dx = pA[0] - pB[0];
     f32 dy = pA[1] - pB[2];
+    f32 dx = pA[0] - pB[0];
     f32 t = pDir[2] * dy - pDir[0] * dx;
     t /= pDir[1];
     pDst[0] = pA[0];
@@ -340,13 +344,15 @@ extern "C" void fn_802A5248(u8* pObj, const f32* pPos, f32) {
         s32 dy = (s32)(pPos[1] - *(f32*)(pObj + 0x20));
         if (!(dy & *(u32*)(pObj + 0x2C))) {
             u32 mask = *(u32*)(pObj + 0x28);
-            u32 shift = *(u32*)(pObj + 0x30);
             s32 base = *(s32*)(pObj + 0x10);
+            u32 shift = *(u32*)(pObj + 0x30);
             u32 x = (u32)dx >> shift;
             u32 y = (u32)dy >> shift;
-            u32 count = (u32)~(mask | mask) >> shift;
+            u32 count = ~mask >> shift;
             for (u32 i = 0; i <= count; i++) {
-                fn_802A4760(pObj, base, (s32)((x | (y << *(u32*)(pObj + 0x38)) | (i << *(u32*)(pObj + 0x34))) * 4), shift, dx, dy);
+                s32 offset = x | (y << *(u32*)(pObj + 0x38));
+                offset = offset | (i << *(u32*)(pObj + 0x34));
+                fn_802A4760(pObj, base, (s32)(offset * 4), shift, dx, dy);
             }
         }
     }

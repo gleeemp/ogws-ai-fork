@@ -40,6 +40,49 @@ extern "C" const wchar_t* fn_801F72D4(f32 value) {
 }
 
 /**
+ * @brief Entry of the player data arrays
+ */
+struct Unk801F7558Entry {
+    u8 pad_00[0x8];                     // at 0x0
+    void* mpPlayer;                     // at 0x8
+    u32 unk_0C;                         // at 0xC
+    s32 mIndex;                         // at 0x10
+    u8 pad_14[0x18 - 0x14];              // at 0x14
+    RPSportsPlayerData* mpData;         // at 0x18
+    RPSportsPlayerData* mpDefaultData;  // at 0x1C
+};
+
+/**
+ * @brief Player object, as seen by this unit
+ */
+struct Unk801F7558Player {
+    u8 pad_00[0x10];                        // at 0x0
+    RPSportsPlayerData* mpSportsPlayerData; // at 0x10
+};
+
+/**
+ * @brief Copies a player's data into an entry, or sets up its default data
+ *
+ * @param pEntry Entry to update
+ * @param pPlayer Player to copy, or NULL
+ * @param index Index stored in the entry
+ */
+extern "C" void fn_801F7558(Unk801F7558Entry* pEntry, void* pPlayer, s32 index) {
+    if (pPlayer != NULL) {
+        pEntry->mpPlayer = pPlayer;
+
+        RPSportsPlayerData* pData = new RPSportsPlayerData();
+        pEntry->mpData = pData;
+        *pData = *((Unk801F7558Player*)pEntry->mpPlayer)->mpSportsPlayerData;
+    } else {
+        pEntry->mpDefaultData = new RPSportsPlayerData();
+        pEntry->mpDefaultData->reset();
+    }
+
+    pEntry->mIndex = index;
+}
+
+/**
  * @brief Gets the best Golf score on the specified course
  *
  * @param pObj Object

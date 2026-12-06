@@ -221,12 +221,18 @@ extern "C" void fn_8027E47C(u8* pThis) {
 }
 
 extern "C" void fn_8027E49C(u8* pThis) {
-    u8* p = *(u8**)(pThis + 0x1CC);
-    u8* q100 = *(u8**)(*(u8**)(p + 0x100));
-    u8* q104 = *(u8**)(p + 0x104);
-    u8* q108 = *(u8**)(p + 0x108);
-    u8* q10C = *(u8**)(p + 0x10C);
-    u8* q2B0 = *(u8**)(p + 0x2B0);
+    u8* q108;
+    u8* q10C;
+    u8* q2B0;
+    u8* p;
+    u8* q100;
+    u8* q104;
+    p = *(u8**)(pThis + 0x1CC);
+    q104 = *(u8**)(p + 0x104);
+    q108 = *(u8**)(p + 0x108);
+    q10C = *(u8**)(p + 0x10C);
+    q100 = *(u8**)(*(u8**)(p + 0x100));
+    q2B0 = *(u8**)(p + 0x2B0);
     float v = *(float*)(pThis + 0x1D4) - *(float*)(pThis + 0x1DC);
     *(float*)(pThis + 0x1D4) = v;
     if (v < lbl_804C3CD0) {

@@ -1,11 +1,98 @@
 #include <Pack/RPSports/RPTnsScene.h>
 
+#include <egg/gfxe/eggDrawGX.h>
+#include <egg/gfxe/eggLightManager.h>
 #include <revolution/GX.h>
 
 // Declarations of functions defined in other units
 extern "C" void fn_802392B8(void* pObj);
 extern "C" void fn_8023B1F0(void* pValue, void* pArg0, void* pArg1);
 extern "C" void fn_8023B3A8(void* pValue, void* pArg0, void* pArg1);
+
+// Declarations of functions and data defined in other units
+extern "C" void* fn_801ADE90(void* pObj, u32 arg);
+extern "C" void* spCurrent__17RPGrpModelManager;
+extern "C" u8 lbl_8038B940[];
+
+/**
+ * @brief Vertex data of the tennis marker path
+ */
+struct Unk802392B8Vtx {
+    u8 pos[0x40]; // at 0x0
+    u8 nrm[0x40]; // at 0x40
+    u8 tex[0x40]; // at 0x80
+};
+
+/**
+ * @brief Player marker draw path, as seen by fn_802392B8
+ */
+struct Unk802392B8Obj {
+    u8 pad_00[0x14]; // at 0x0
+    EGG::ResTIMG* pTex; // at 0x14
+};
+
+/**
+ * @brief Sets up the vertex arrays and the lighting of the tennis marker path
+ *
+ * @param pObj Scene object
+ */
+// TODO(fork): 99.59% scheduling: GXSetArray(GX_VA_POS, ...) uses `mr r4, r31` where retail has
+// `addi r4, r31, 0`; the rest of the instruction stream matches.
+extern "C" void fn_802392B8(void* pObjV) {
+    Unk802392B8Obj* pObj = (Unk802392B8Obj*)pObjV;
+    GXLightID lightMask;
+    GXColor ambColor;
+    EGG::LightManager* pLightMgr;
+    Unk802392B8Vtx* const pVtx = (Unk802392B8Vtx*)lbl_8038B940;
+
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+    GXSetVtxDesc(GX_VA_NRM, GX_INDEX8);
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_S16, 14);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_NRM, GX_NRM_XYZ, GX_S16, 14);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_S16, 14);
+
+    GXSetArray(GX_VA_POS, pVtx->pos, 6);
+    GXSetArray(GX_VA_NRM, pVtx->nrm, 6);
+    GXSetArray(GX_VA_TEX0, pVtx->tex, 4);
+
+    pLightMgr =
+        (EGG::LightManager*)fn_801ADE90(spCurrent__17RPGrpModelManager, 0);
+
+    pLightMgr->LoadLightSetGD(0, (u32*)&lightMask, NULL, NULL, NULL,
+                              &ambColor);
+
+    GXSetChanAmbColor(GX_COLOR0A0, ambColor);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, GX_SRC_REG, lightMask,
+                  GX_DF_CLAMP, GX_AF_SPOT);
+    GXSetChanCtrl(GX_COLOR1A1, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL,
+                  GX_DF_NONE, GX_AF_NONE);
+
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY,
+                      GX_FALSE, 125);
+
+    EGG::DrawGX::LoadTexture(pObj->pTex, GX_TEXMAP0);
+
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_TEXC,
+                    GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
+                    GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_RASA, GX_CA_TEXA,
+                    GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
+                    GX_TRUE, GX_TEVPREV);
+
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    GXSetCurrentMtx(GX_PNMTX0);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+}
 
 /**
  * @brief Value of one entry of the list this unit walks

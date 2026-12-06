@@ -89,5 +89,7 @@ extern "C" void fn_8026D774(void* pObj, Unk8026D570* pArg, f32 f) {
         idx = n - 1;
     }
 
+    // TODO(fork): retail takes the table from pArg (r4) but passes pObj as `this` (r3), so this is a manual
+    // dispatch: a virtual call on pArg would move pArg into r3.
     ((void (*)(void*, void*, s32))(*(void***)pArg)[0x2c / 4])(pObj, pArg, idx);
 }

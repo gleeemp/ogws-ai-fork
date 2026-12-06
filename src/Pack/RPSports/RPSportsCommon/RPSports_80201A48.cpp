@@ -1,5 +1,6 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
+#include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPKernel/RPSysLytAnmObj.h>
@@ -691,5 +692,36 @@ extern "C" void fn_80202538(Unk80201A48* pObj) {
     }
 
     pObj->field_0x258 += 1.0f;
+    pObj->pLayout->calc();
+}
+
+// Extern Functions
+extern "C" u16 fn_801F8010(void* pObj);
+
+// Extern Data
+extern void* lbl_804BF740;
+
+/**
+ * @brief Selects the animation to play for the current Mii
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020280C(Unk80201A48* pObj) {
+    void* pPlayer = fn_801F9390(lbl_804BF740, -1);
+    RPSysAvatar* pAvatar = (RPSysAvatar*)fn_801F84B8(pPlayer);
+    RPSysKokeshiGenInfo info = pAvatar->GetGenInfo();
+
+    if (fn_801F8010(pPlayer) <= 1) {
+        if (*(u8*)((u8*)pPlayer + 0x28) != 0) {
+            fn_801C48F4(pObj, (u8*)pObj + 0x8C);
+        } else {
+            fn_801C48F4(pObj, (u8*)pObj + 0xAC);
+        }
+    } else if (*(u8*)((u8*)pPlayer + 0x29) != 0) {
+        fn_801C48F4(pObj, (u8*)pObj + 0x6C);
+    } else {
+        fn_801C48F4(pObj, (u8*)pObj + 0xAC);
+    }
+
     pObj->pLayout->calc();
 }

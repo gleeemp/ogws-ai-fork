@@ -230,6 +230,8 @@ extern "C" void fn_8025967C(Unk802590E0* pObj) {
     *(u8*)((u8*)pObj + 0x154) = 1;
 }
 
+// TODO(fork): 90.38% scheduling: instruction set and size match retail (63 instructions, 0xFC bytes); only
+// the position of the two argument loads for fn_801C141C and of the 0x11C store differ.
 /**
  * @brief Resets the object's state
  *
@@ -263,7 +265,7 @@ extern "C" void fn_80259688(Unk802590E0* pObj) {
         *(f32*)((u8*)pObj + 0x148) = zero;
     }
 
-    fn_801C141C(pObj->pObj_0x40, *(u8*)((u8*)pObj + 0xF5))[3] = 0xC;
+    fn_801C141C(pObj->pObj_0x40, *(u8*)((u8*)pObj + 0xF5));
     *(u8*)(*(u8**)(pObj->pObj_0x40 + 0xA8) + 3) = 0xC;
     *(u8*)(*(u8**)(pObj->pObj_0x40 + 0xA8) + 4) = 0xC;
     *(u8*)(*(u8**)(pObj->pObj_0x40 + 0xA4) + 3) = 0xC;

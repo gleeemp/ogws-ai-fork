@@ -55,9 +55,39 @@ struct Unk8024E334Obj {
     void* unkA0;    // at 0xA0
 };
 
-struct Unk8024E334Anm {
-    u8 pad00[0x54];         // at 0x00
-    void (*pFn)(void* pArg); // at 0x54
+/**
+ * @brief Base of the callback object registered in lbl_804BF840
+ */
+struct UnkCallbackBase {
+    u8 pad00[0x28]; // at 0x00
+};
+
+/**
+ * @brief Callback object registered in lbl_804BF840, whose virtual table
+ * follows its base
+ */
+class UnkCallback : UnkCallbackBase {
+public:
+    virtual void v08(); // at 0x08
+    virtual void v0C(); // at 0x0C
+    virtual void v10(); // at 0x10
+    virtual void v14(); // at 0x14
+    virtual void v18(); // at 0x18
+    virtual void v1C(); // at 0x1C
+    virtual void v20(); // at 0x20
+    virtual void v24(); // at 0x24
+    virtual void v28(); // at 0x28
+    virtual void v2C(); // at 0x2C
+    virtual void v30(); // at 0x30
+    virtual void v34(); // at 0x34
+    virtual void v38(); // at 0x38
+    virtual void v3C(); // at 0x3C
+    virtual void v40(); // at 0x40
+    virtual void v44(); // at 0x44
+    virtual void v48(); // at 0x48
+    virtual void v4C(); // at 0x4C
+    virtual void v50(); // at 0x50
+    virtual void v54(); // at 0x54
 };
 
 /**
@@ -68,8 +98,8 @@ struct Unk8024E334Anm {
 extern "C" void fn_8024E334(Unk8024E334Obj* pObj) {
     changeScene__13RPSndAudioMgrFv(spInstance__13RPSndAudioMgr);
     ((Unk8024E334Lyt*)pObj->unkA0)->v24();
-    void* pShadow = lbl_804BF840;
-    ((Unk8024E334Anm*)*(void**)((u8*)pShadow + 0x28))->pFn(pShadow);
+    UnkCallback* pCallback = (UnkCallback*)lbl_804BF840;
+    pCallback->v54();
     fn_80285634();
     fn_801C16CC();
     fn_801BFAE4();
@@ -155,6 +185,8 @@ public:
     virtual void v10(void); // at 0x10
 };
 
+// TODO(fork): 95.69% registers: pObj and the sound manager hold r29/r31 in retail,
+// the other way round here; the loads that precede the first call are ordered differently.
 /**
  * @brief Initializes the sound and effect resources of the match
  *
@@ -169,8 +201,8 @@ extern "C" void fn_8024E5F0(Unk8024E5F0Obj* pObj) {
         spInstance__13RPSndAudioMgr, (const char*)(lbl_8038C8A0 + 0x3A), false,
         NULL);
     ((Unk8024E5F0Mgr*)spInstance__13RPSndAudioMgr)->v98(0, 0, NULL);
-    void* pShadow = lbl_804BF840;
-    (*(void (**)(void*))(*(u8**)((u8*)pShadow + 0x28) + 0x44))(pShadow);
+    UnkCallback* pCallback = (UnkCallback*)lbl_804BF840;
+    pCallback->v44();
     ((Unk8024E5F0VObj*)pObj->unkA0)->v10();
     void* pEffect = pObj->unk34;
     void* pArg = fn_801C15D4(pSndMgr, lbl_804BDE14, 0);
@@ -187,9 +219,35 @@ struct Unk8024E554Obj {
     void* unkA0;             // at 0xA0
 };
 
-struct Unk8024E554Vtb {
-    u8 pad00[0x48];          // at 0x00
-    void (*pFn)(void* pArg); // at 0x48
+/**
+ * @brief Data prefix of the object that receives the dispatch
+ */
+struct Unk8024E554ShadowData {
+    u8 pad00[0x28]; // at 0x00
+};
+
+/**
+ * @brief Dispatched object of fn_8024E554, whose virtual table follows its data
+ */
+class Unk8024E554Shadow : public Unk8024E554ShadowData {
+public:
+    virtual void v00(); // at 0x08
+    virtual void v04(); // at 0x0C
+    virtual void v08(); // at 0x10
+    virtual void v0C(); // at 0x14
+    virtual void v10(); // at 0x18
+    virtual void v14(); // at 0x1C
+    virtual void v18(); // at 0x20
+    virtual void v1C(); // at 0x24
+    virtual void v20(); // at 0x28
+    virtual void v24(); // at 0x2C
+    virtual void v28(); // at 0x30
+    virtual void v2C(); // at 0x34
+    virtual void v30(); // at 0x38
+    virtual void v34(); // at 0x3C
+    virtual void v38(); // at 0x40
+    virtual void v3C(); // at 0x44
+    virtual void v40(); // at 0x48
 };
 
 /**
@@ -218,8 +276,7 @@ extern "C" void fn_8024E554(Unk8024E554Obj* pObj) {
     fn_801BFC5C();
     ((Unk8024E554Lyt*)pObj->unkA0)->v3();
     fn_801BFD48(pObj->unkA0, 0x4000, 0);
-    Unk8024E554Vtb* pVtbl = (Unk8024E554Vtb*)*(void**)((u8*)pShadow + 0x28);
-    pVtbl->pFn(pShadow);
+    ((Unk8024E554Shadow*)pShadow)->v40();
     fn_801BFD48((u8*)pShadow + 0x2C, 0x3FFD, 0);
 }
 
@@ -229,6 +286,8 @@ extern "C" void fn_8024E554(Unk8024E554Obj* pObj) {
  * @param pObj Object to destroy
  * @param size Size passed to the deleting destructor
  */
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 
 extern "C" void* fn_8024E8E0(EGG::Scene* pObj, int size) {
@@ -253,6 +312,8 @@ extern "C" void* fn_8024E8E0(EGG::Scene* pObj, int size) {
  * @param pObj Object to destroy
  * @param size Size passed to the deleting destructor
  */
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void* __dt__Q23EGG8DisposerFv(void* pDisposer, int freeFlag);
 
 extern "C" void* fn_8024E940(EGG::Disposer* pObj, int size) {

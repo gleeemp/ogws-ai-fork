@@ -123,9 +123,12 @@ void RPBowBackgroundNpcManager::Reset() {
  * @param pOutPosition[out] Output position
  * @param pOutStateFlag[out] Output state flag
  */
+// TODO(fork): 96.78% registers: every instruction matches except the saved-register choice, where
+// retail gives the 0x4330 conversion scratch r24 and the five live values r27-r31; we give it r31
+// and the values r26-r30.
 void RPBowBackgroundNpcManager::UpdateMovement(nw4r::math::VEC3* pOutPosition, bool* pOutStateFlag) {
-    bool stateFlag = true;
     BackgroundNpcConfig* pConfig = &gBackgroundNpcParams;
+    bool stateFlag = true;
 
     if (mMovement.stateTimer < 0) {
         mMovement.stateTimer = 0;

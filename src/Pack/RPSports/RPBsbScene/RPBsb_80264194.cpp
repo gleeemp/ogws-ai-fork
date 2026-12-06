@@ -177,6 +177,7 @@ extern "C" void fn_80265264(Vec* pOut, Unk80264194Model* pModel);
 /**
  * @brief Picks a free slot for the three heaviest of the last models
  */
+// TODO(fork): 96.20% scheduling: retail reserves 0x10 more frame (0x90) and puts the weights array at 0x38, so every stack offset shifts; the clamp is fmadds in both.
 extern "C" void fn_80264194(Unk80264194* pObj, const Vec* pVec) {
     f32 weights[3];
 
@@ -206,7 +207,7 @@ extern "C" void fn_80264194(Unk80264194* pObj, const Vec* pVec) {
         }
 
         pObj->m94[i] = 0;
-        weights[i - 6] = -dot + 1.0f;
+        weights[i - 6] = -1.0f * dot + 1.0f;
     }
 
     for (s32 i = 6; i <= 8; i++) {
@@ -224,12 +225,13 @@ extern "C" void fn_80264194(Unk80264194* pObj, const Vec* pVec) {
         }
 
         Unk80264194Model* pModel = pObj->mpModels[i];
+        s32 slot = rank + 6;
         for (s32 j = 0; j < 3; j++) {
-            if (pObj->m94[rank + 6] == 0) {
-                pObj->m94[rank + 6] = pModel->m114;
+            if (pObj->m94[slot] == 0) {
+                pObj->m94[slot] = pModel->m114;
                 break;
             }
-            rank++;
+            slot++;
         }
     }
 }
@@ -237,6 +239,7 @@ extern "C" void fn_80264194(Unk80264194* pObj, const Vec* pVec) {
 /**
  * @brief Picks a free slot for the four nearest of the first models
  */
+// TODO(fork): 96.31% scheduling: same 0x10 frame gap, weights array at 0x28 against our 0x20; everything else pairs.
 extern "C" void fn_80264390(Unk80264194* pObj, const Vec* pVec) {
     f32 weights[4];
 
@@ -247,8 +250,8 @@ extern "C" void fn_80264390(Unk80264194* pObj, const Vec* pVec) {
         dir.x = pVec->x;
         dir.y = pVec->y;
         dir.z = pVec->z;
-        dir.y = 0.0f;
         tmp.y = 0.0f;
+        dir.y = 0.0f;
 
         if (tmp.x != 0.0f || tmp.y != 0.0f || tmp.z != 0.0f) {
             PSVECNormalize(&tmp, &tmp);
@@ -266,7 +269,7 @@ extern "C" void fn_80264390(Unk80264194* pObj, const Vec* pVec) {
         }
 
         pObj->m70[i] = 0;
-        weights[i - 2] = -dot + 1.0f;
+        weights[i - 2] = -1.0f * dot + 1.0f;
     }
 
     for (s32 i = 2; i <= 5; i++) {
@@ -287,12 +290,13 @@ extern "C" void fn_80264390(Unk80264194* pObj, const Vec* pVec) {
         }
 
         Unk80264194Model* pModel = pObj->mpModels[i];
+        s32 slot = rank + 2;
         for (s32 j = 0; j < 4; j++) {
-            if (pObj->m70[rank + 2] == 0) {
-                pObj->m70[rank + 2] = pModel->m114;
+            if (pObj->m70[slot] == 0) {
+                pObj->m70[slot] = pModel->m114;
                 break;
             }
-            rank++;
+            slot++;
         }
     }
 }
@@ -864,7 +868,7 @@ extern "C" s32 fn_802656A4(u8* pTable, s32 row, s32 column) {
 extern "C" s32 fn_802656BC(u8* pTable, s32 row) {
     s32 sum = 0;
     for (s32 i = 1; i <= lbl_804BE1EC; i++) {
-        sum += ((s32*)(pTable + row * 0x28 + 0x10))[i];
+        sum += ((s32*)(pTable + row * 0x28))[i + 4];
     }
     return sum;
 }

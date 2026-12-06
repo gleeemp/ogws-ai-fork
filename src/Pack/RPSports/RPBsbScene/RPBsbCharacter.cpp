@@ -1,5 +1,9 @@
 #include <types.h>
 
+#include <egg/math.h>
+
+#include <Pack/RPKernel/RPSysKokeshi.h>
+
 // Forward declarations
 struct UnkCharacter;
 
@@ -15,7 +19,7 @@ struct Vec3 {
 /**
  * @brief Quaternion used by fn_8025BF00
  */
-struct Quaternion {
+struct UnkQuaternion {
     f32 x; // at 0x0
     f32 y; // at 0x4
     f32 z; // at 0x8
@@ -60,6 +64,33 @@ struct Unk8025ABEC {
 };
 
 /**
+ * @brief Object whose 0x30 and 0x54 vtable slots fn_8025C1D0 reads
+ */
+class Unk8025C1D0Vt {
+public:
+    virtual void VF_0x08();  // at 0x8
+    virtual void VF_0x0C();  // at 0xC
+    virtual void VF_0x10();  // at 0x10
+    virtual void VF_0x14();  // at 0x14
+    virtual void VF_0x18();  // at 0x18
+    virtual void VF_0x1C();  // at 0x1C
+    virtual void VF_0x20();  // at 0x20
+    virtual void VF_0x24();  // at 0x24
+    virtual void VF_0x28();  // at 0x28
+    virtual void VF_0x2C();  // at 0x2C
+    virtual void VF_0x30(Vec3* pOut);  // at 0x30
+    virtual void VF_0x34();  // at 0x34
+    virtual void VF_0x38();  // at 0x38
+    virtual void VF_0x3C();  // at 0x3C
+    virtual void VF_0x40();  // at 0x40
+    virtual void VF_0x44();  // at 0x44
+    virtual void VF_0x48();  // at 0x48
+    virtual void VF_0x4C();  // at 0x4C
+    virtual void VF_0x50();  // at 0x50
+    virtual bool VF_0x54();  // at 0x54
+};
+
+/**
  * @brief Object with a vtable pointer read by fn_8025C1D0
  */
 struct Unk8025C1D0 {
@@ -83,7 +114,7 @@ struct Unk8025AE38 {
 extern Vec3 lbl_804A6AA4;
 extern Vec3 lbl_804A6EF4;
 extern u8 lbl_804BF798;
-extern u8 lbl_804A6F9C[];
+extern Vec3 lbl_804A6F9C[3];
 extern Unk3Words lbl_803C552C;
 extern f32 lbl_804BDF30;
 extern f32 lbl_804BDF58;
@@ -112,13 +143,12 @@ extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                               u32 count);
 extern "C" void fn_801BEA7C(void* pObj);
 extern "C" void fn_801BEC2C(Vec3* pOut, void* pMtx, int column);
-extern "C" void fn_801BEB14(void* pMtx, Quaternion* pQuat);
+extern "C" void fn_801BEB14(void* pMtx, UnkQuaternion* pQuat);
 extern "C" void fn_801BEC64(Vec3* pOut, int axis, void* pSrc, f32 f);
-extern "C" void fn_801BF088(Quaternion* pOut, Vec3* pA, Vec3* pB);
+extern "C" void fn_801BF088(UnkQuaternion* pOut, Vec3* pA, Vec3* pB);
 extern "C" void fn_801BF1CC(Vec3* pOut, Vec3* pA, Vec3* pB);
 extern "C" void fn_801BF308(Vec3* pOut, Vec3* pA, Vec3* pB);
 extern "C" void fn_801BF32C(Vec3* pOut, Vec3* pVec, f32 f);
-extern "C" void PSVECNormalize(f32* pSrc, f32* pDst);
 
 /**
  * @brief Empty stub
@@ -157,6 +187,24 @@ extern "C" void fn_8025ABEC(Vec3* pOut, Unk8025ABEC* pObj) {
     } else {
         *pOut = lbl_804A6AA4;
     }
+}
+
+/**
+ * @brief Updates the object's vector from the global vector
+ *
+ * @param pObj Object
+ * @param f Value stored at offset 0x40
+ */
+extern "C" void fn_8025A244(UnkCharacter* pObj, f32 f) {
+    pObj->field_0x0C = pObj->field_0x08;
+    pObj->field_0x40 = f;
+    u32 word1, word0;
+    u32* pWord = (u32*)&lbl_803C552C;
+    word0 = *pWord++;
+    word1 = *pWord++;
+    pObj->field_0x28.word_0 = word0;
+    pObj->field_0x28.word_4 = word1;
+    pObj->field_0x28.word_8 = *pWord;
 }
 
 /**
@@ -249,7 +297,7 @@ extern "C" void fn_8025BF00(Unk8025BF00* pThis, Vec3* pVec, f32 f1, f32 f2,
         pThis->field_0x2C4.y = z;
         pThis->field_0x2C4.z = y;
         pThis->field_0x2C4.x = -x;
-        PSVECNormalize((f32*)&pThis->field_0x2C4, (f32*)&pThis->field_0x2C4);
+        PSVECNormalize((Vec*)&pThis->field_0x2C4, (Vec*)&pThis->field_0x2C4);
     }
 
     fn_801BEC64(&pThis->field_0x2C4, 1, p5, f2);
@@ -257,7 +305,7 @@ extern "C" void fn_8025BF00(Unk8025BF00* pThis, Vec3* pVec, f32 f1, f32 f2,
 
     Vec3 f;
     Vec3 e;
-    Quaternion g;
+    UnkQuaternion g;
     Vec3 h;
     Vec3 a;
     Vec3 b;
@@ -347,15 +395,19 @@ extern "C" void fn_8025C188(Vec3* pOut, UnkCharacter* pObj, Vec3* pVec) {
  * @param pOut Output vector
  * @param pObj Object
  */
+// TODO(fork): 99.84% registers: the first call still reads the vtable with a
+// raw cast and puts its temporary in r5 where retail uses r12.
 extern "C" void fn_8025C1D0(Vec3* pOut, Unk8025C1D0* pObj) {
     Vec3 v;
     u8* pVt = pObj->mpVtable;
+    // TODO(fork): the table entries pass a Vec3 as `this` (r3) and the interface object in r4, so these are two
+    // manual dispatches: a virtual call on the interface moves it to r3 and loses the match.
     ((void (*)(Vec3*, void*))(*(void***)pVt)[0x30 / 4])(&v, pVt);
     if (lbl_804BF798) {
         pOut->y = lbl_804C3448 * v.x;
         pOut->x = v.y;
         pOut->z = v.z;
-    } else if (((int (*)(void*))(*(void***)pVt)[0x54 / 4])(pVt)) {
+    } else if (((Unk8025C1D0Vt*)pVt)->VF_0x54()) {
         *pOut = v;
     } else {
         f32 x = lbl_804A6EF4.x;
@@ -406,7 +458,7 @@ extern "C" void fn_8025AE54(Unk8025AE54* pThis, Mtx34* pMtx, Vec3* pOutA,
     v.z = pMtx->m[2][3];
 
     fn_801BEC2C(&a, pMtx, 1);
-    PSVECNormalize((f32*)&a, (f32*)&a);
+    PSVECNormalize((Vec*)&a, (Vec*)&a);
     fn_801BF32C(&n, &a, lbl_804BDF30);
     fn_801BF308(&t, &v, &n);
     *pOutA = t;
@@ -414,4 +466,126 @@ extern "C" void fn_8025AE54(Unk8025AE54* pThis, Mtx34* pMtx, Vec3* pOutA,
     fn_801BF32C(&u, &a, ((Unk8025AE54Obj*)pThis->mpUnk2A8)->mUnk70);
     fn_801BF308(&w, pOutA, &u);
     *pOutB = w;
+}
+
+/**
+ * @brief Object holding the table called by fn_8025AF38
+ */
+class Unk8025AF38VObj {
+public:
+    u8 pad_00[0x44]; // at 0x0
+
+    virtual void VF_0x08();
+    virtual void VF_0x0C();
+    virtual void VF_0x10();
+    virtual void VF_0x14();
+    virtual void VF_0x18();
+    virtual void VF_0x1C();
+    virtual void VF_0x20();
+    virtual void VF_0x24();
+    virtual void VF_0x28();
+    virtual void VF_0x2C();
+    virtual void VF_0x30();
+    virtual void VF_0x34();
+    virtual void VF_0x38();
+    virtual void VF_0x3C(u16 value, void* pUnk); // at 0x3C
+};
+
+/**
+ * @brief Second level object reached through the field at 0x40
+ */
+struct Unk8025AF38Inner {
+    u8 pad_00[0xA8];          // at 0x0
+    Unk8025AF38VObj* mpUnkA8; // at 0xA8
+};
+
+/**
+ * @brief Object operated on by fn_8025AF38
+ */
+struct Unk8025AF38 {
+    u8 pad_00[0x40];       // at 0x0
+    Unk8025AF38Inner* mpInner; // at 0x40
+    u8 pad_44[0xBC];       // at 0x44
+    u32 mUnk100;           // at 0x100
+    u8 pad_104[0x208];     // at 0x104
+    f32 mUnk30C;           // at 0x30C
+};
+
+// Extern Data
+extern "C" s8 lbl_804BF7C1;
+extern "C" u8 lbl_804A6F90[];
+
+// Extern Functions
+extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
+                                  u32 elemSize, u32 count);
+extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
+extern "C" void fn_802588A0(void* pObj, void* pMtx, int value);
+extern "C" void fn_80258AC4(void* pObj, EGG::Matrix34f* pMtxIn,
+                           nw4r::math::MTX34* pOut);
+extern "C" void fn_801BEFC4(nw4r::math::MTX34* pOut,
+                           const nw4r::math::MTX34* pA,
+                           const nw4r::math::MTX34* pB, f32 t);
+
+/**
+ * @brief Updates the body matrix from the joint matrices of the avatar
+ *
+ * @param pThis Object
+ * @param pMtx Output matrix
+ */
+extern "C" void fn_8025AF38(Unk8025AF38* pThis, nw4r::math::MTX34* pMtx) {
+    EGG::Matrix34f jointMtx;
+    EGG::Matrix34f refMtx;
+    EGG::Matrix34f handMtx;
+    EGG::Matrix34f basis;
+    EGG::Matrix34f mtx;
+    EGG::Matrix34f outMtx;
+    Vec3 v8;
+    Vec3 tmp;
+    s32 i;
+
+    ((RPSysKokeshi*)pThis->mpInner)->GetHeadJointMtx(&jointMtx);
+
+    fn_801BEC2C(&v8, &jointMtx, 3);
+
+    pThis->mpInner->mpUnkA8->VF_0x3C((u16)pThis->mUnk100, &handMtx);
+
+    fn_802588A0(pThis, &handMtx, 2);
+
+    handMtx.m[0][3] = v8.x;
+    handMtx.m[1][3] = v8.y;
+    handMtx.m[2][3] = v8.z;
+
+    pThis->mpInner->mpUnkA8->VF_0x3C(0, &refMtx);
+
+    if (!lbl_804BF7C1) {
+        __construct_array(lbl_804A6F9C, (void*)fn_8025A4D0,
+                          (void*)fn_801BEA7C, 0xC, 3);
+        __register_global_object(NULL, (void*)fn_8025B194, lbl_804A6F90);
+        lbl_804BF7C1 = 1;
+    }
+
+    for (i = 0; i < 3; i++) {
+        fn_801BEC2C(&tmp, &refMtx, i);
+        lbl_804A6F9C[i] = tmp;
+    }
+
+    basis.m[0][0] = lbl_804A6F9C[1].x;
+    basis.m[1][0] = lbl_804A6F9C[1].y;
+    basis.m[2][0] = lbl_804A6F9C[1].z;
+    basis.m[0][1] = lbl_804A6F9C[2].x;
+    basis.m[1][1] = lbl_804A6F9C[2].y;
+    basis.m[2][1] = lbl_804A6F9C[2].z;
+    basis.m[0][2] = lbl_804A6F9C[0].x;
+    basis.m[1][2] = lbl_804A6F9C[0].y;
+    basis.m[2][2] = lbl_804A6F9C[0].z;
+    basis.m[0][3] = v8.x;
+    basis.m[1][3] = v8.y;
+    basis.m[2][3] = v8.z;
+
+    fn_802588A0(pThis, &basis, 2);
+
+    fn_801BEFC4(&outMtx, &handMtx, &basis, pThis->mUnk30C);
+
+    mtx = outMtx;
+    fn_80258AC4(pThis, &mtx, pMtx);
 }

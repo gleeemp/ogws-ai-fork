@@ -110,7 +110,7 @@ struct SceneFields {
     u8 b5;                       // at 0xB5
     u8 b6;                       // at 0xB6
     u8 b7;                       // at 0xB7
-    u32 b8;                      // at 0xB8
+    s32 b8;                      // at 0xB8
 };
 
 /**

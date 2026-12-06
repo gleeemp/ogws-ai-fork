@@ -241,11 +241,112 @@ public:
     virtual void v4();
 };
 
+// TODO(fork): 96% scheduling: with the counter initialised before the stores MWCC reuses r31 for the zero
+// constant, so one `li` is missing; declared between or after the stores it emits both but schedules the
+// counter's `li r31, 0` one slot off retail (93.33). Retail: li r0, stw 0x5C, li r31, stfs 0x60, stb x2.
+extern "C" void fn_801FC378(UnkIntroMedal* pObj) {
+    unbindAllAnmObj__11RPSysLayoutFv((void*)pObj->field_04);
+    f32 value = lbl_804C2104;
+    int i = 0;
+    pObj->field_5C = 0;
+    pObj->field_60 = value;
+    ((u8*)pObj)[0x64] = 0;
+    ((u8*)pObj)[0x65] = 0;
+    while (i < 3) {
+        pObj->ptrs[i]->v4();
+        i++;
+    }
+}
+
 
 extern "C" void fn_801F90D0(void* pObj);
 
 
-extern "C" u8 lbl_804A48A0[];
+extern "C" u32 lbl_804A48A0[];
+
+extern "C" void fn_801FC648(void) {
+    lbl_804A48A0[0] = 1;
+    lbl_804A48A0[1] = 0;
+    lbl_804A48A0[2] = 1;
+    lbl_804A48A0[3] = 29610;
+    lbl_804A48A0[4] = 0;
+    lbl_804A48A0[5] = 1;
+    lbl_804A48A0[6] = 1;
+    lbl_804A48A0[7] = 1;
+    lbl_804A48A0[8] = 29611;
+    lbl_804A48A0[9] = 0;
+    lbl_804A48A0[10] = 1;
+    lbl_804A48A0[11] = 2;
+    lbl_804A48A0[12] = 1;
+    lbl_804A48A0[13] = 29612;
+    lbl_804A48A0[14] = 0;
+    lbl_804A48A0[15] = 0;
+    lbl_804A48A0[16] = 0;
+    lbl_804A48A0[17] = 2;
+    lbl_804A48A0[18] = 29620;
+    lbl_804A48A0[19] = 0;
+    lbl_804A48A0[20] = 0;
+    lbl_804A48A0[21] = 1;
+    lbl_804A48A0[22] = 1;
+    lbl_804A48A0[23] = 29621;
+    lbl_804A48A0[24] = 0;
+    lbl_804A48A0[25] = 0;
+    lbl_804A48A0[26] = 2;
+    lbl_804A48A0[27] = 1;
+    lbl_804A48A0[28] = 29622;
+    lbl_804A48A0[29] = 0;
+    lbl_804A48A0[30] = 2;
+    lbl_804A48A0[31] = 0;
+    lbl_804A48A0[32] = 1;
+    lbl_804A48A0[33] = 29630;
+    lbl_804A48A0[34] = 0;
+    lbl_804A48A0[35] = 2;
+    lbl_804A48A0[36] = 1;
+    lbl_804A48A0[37] = 1;
+    lbl_804A48A0[38] = 29631;
+    lbl_804A48A0[39] = 0;
+    lbl_804A48A0[40] = 2;
+    lbl_804A48A0[41] = 2;
+    lbl_804A48A0[42] = 1;
+    lbl_804A48A0[43] = 29632;
+    lbl_804A48A0[44] = 0;
+    lbl_804A48A0[45] = 4;
+    lbl_804A48A0[46] = 0;
+    lbl_804A48A0[47] = 1;
+    lbl_804A48A0[48] = 29650;
+    lbl_804A48A0[49] = 0;
+    lbl_804A48A0[50] = 4;
+    lbl_804A48A0[51] = 1;
+    lbl_804A48A0[52] = 1;
+    lbl_804A48A0[53] = 29652;
+    lbl_804A48A0[54] = 0;
+    lbl_804A48A0[55] = 4;
+    lbl_804A48A0[56] = 2;
+    lbl_804A48A0[57] = 1;
+    lbl_804A48A0[58] = 29651;
+    lbl_804A48A0[59] = 0;
+    lbl_804A48A0[60] = 3;
+    lbl_804A48A0[61] = 0;
+    lbl_804A48A0[62] = 1;
+    lbl_804A48A0[63] = 29642;
+    lbl_804A48A0[64] = 0;
+    lbl_804A48A0[65] = 3;
+    lbl_804A48A0[66] = 1;
+    lbl_804A48A0[67] = 1;
+    lbl_804A48A0[68] = 29641;
+    lbl_804A48A0[69] = 0;
+    lbl_804A48A0[70] = 3;
+    lbl_804A48A0[71] = 2;
+    lbl_804A48A0[72] = 1;
+    lbl_804A48A0[73] = 29640;
+    lbl_804A48A0[74] = 0;
+    lbl_804A48A0[75] = 5;
+    lbl_804A48A0[76] = 3;
+    lbl_804A48A0[77] = 0;
+    lbl_804A48A0[78] = 0;
+    lbl_804A48A0[79] = 0;
+}
+
 extern "C" s32 lbl_804BF750;
 extern "C" const char* lbl_803C3018[];
 extern "C" void* __ct__11RPSysEffectFPCcUlUl(void* pMem, const char* pName, u32 arg1, u32 arg2);

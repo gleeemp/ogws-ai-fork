@@ -211,7 +211,7 @@ extern "C" void fn_8029484C(void*, u8* pObj) {
 
         f32 cos, sin;
         SinCosFIdx__Q24nw4r4mathFPfPff(&sin, &cos,
-                                      angle * 0.5f * 0.7111111f);
+                                      angle / 2.0f * 0.7111111f);
         *(f32*)(pSub + 0x14) = sin / cos;
     }
 }
@@ -236,7 +236,7 @@ extern "C" void fn_80294900(void*, u8* pObj) {
 
         f32 cos, sin;
         SinCosFIdx__Q24nw4r4mathFPfPff(&sin, &cos,
-                                      angle * 0.5f * 0.7111111f);
+                                      angle / 2.0f * 0.7111111f);
         *(f32*)(pSub + 0x14) = sin / cos;
     }
 }

@@ -12,6 +12,9 @@ static const PostEffectBase::BlendMode sBlendModeTable[4] = {
         PostEffectBase::cBlendMode_AddAlpha, PostEffectBase::cBlendMode_Normal,
 };
 
+// TODO(fork): 98.07% scheduling: retail spills the colorScale conversion to two
+// temp slots (0x10 and 0x8, frame 0x50, f31 at 0x40); ours spills it once
+// (frame 0x40, f31 at 0x30). Every operand and the loop pointer agree.
 void DrawPathBloom::internalCalc() {
     if (mFlags & 0x1) {
         mpPostEffectMask->mIntensity = (219.0f * mData.threshold + 16.0f) / 255.0f;
@@ -31,9 +34,10 @@ void DrawPathBloom::internalCalc() {
         mData.unk50[0] = 2.0f * mData.unk30[0];
         mpPostEffectBlur1->mNumBlurData = mData.numBlurData;
 
-        for (int i = 0; i < mData.numBlurData; i++) {
-            // The per-pass blur powers run across the 8-float blocks.
-            u8 blurScale = (u8)(255.0f * (&mData.unk30[1])[i * 8]);
+        // The per-pass blur powers run across the 8-float blocks.
+        const f32* pBlurPower = &mData.unk30[1];
+        for (int i = 0; i < mData.numBlurData; i++, pBlurPower += 8) {
+            u8 blurScale = (u8)(255.0f * *pBlurPower);
             mpPostEffectBlur1->getBlurData(i)->mColor =
                     (GXColor){blurScale, blurScale, blurScale, blurScale};
             mpPostEffectBlur1->getBlurData(i)->mRadius = mData.unk30[0];
@@ -121,7 +125,7 @@ DrawPathBloom::~DrawPathBloom() {
 static const struct {
     char unk[5];
     char type[5];
-} sDrawPathBloomType = {"bbml", "PBLM"};
+} sDrawPathBloomType = {"bblm", "PBLM"};
 
 const char* DrawPathBloom::GetBinaryType() const {
     return sDrawPathBloomType.type;
@@ -141,9 +145,14 @@ void DrawPathBloom::SetBinaryInner(const Bin& rBinary) {
     }
 }
 
-void DrawPathBloom::GetBinaryInner(Bin* pBin) const {
-    EGG_ASSERT(pBin);
-    pBin->data = mData;
+// TODO(fork): 99.17% layout/types: the copy matches; the unit's string pool
+// puts __FILE__ at +0 and "pData" at +0x15, retail has +0xA and +0x1F because
+// its pool opens with "bblm\0PBLM\0" (10 bytes) - the first two are literals
+// there, not a static 10-byte object.
+void DrawPathBloom::GetBinaryInner(Bin* pData) const {
+#line 445
+    EGG_ASSERT(pData);
+    pData->data = mData;
 }
 
 } // namespace EGG

@@ -22,11 +22,17 @@ extern "C" u8 lbl_804BF783;
 extern "C" u8 lbl_804A649C[];
 extern "C" u8 lbl_804A6490[];
 extern "C" void __destroy_arr(void* pArray, void* pDtor, int count, int size);
+// TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
+// emits for an array member of a class, not for a hand-written call.
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
+// TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
+// null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__Q23EGG8DisposerFv(void* pObj, int freeFlag);
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList, void* pObj);
 
 // Extern Data
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside
+// the class's own constructor.
 extern "C" u8 __vt__19RPSndAudioActorBase[];
 extern "C" u8 sActorList__19RPSndAudioActorBase[];
 

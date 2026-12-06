@@ -3,6 +3,9 @@
 #include <egg/math/eggVector.h>
 #include <nw4r/math/math_types.h>
 
+#include <Pack/RPAudio/RPSndObject.h>
+#include <Pack/RPSystem/RPSysSceneCreator.h>
+
 // Extern Data
 extern f32 lbl_804BF950;
 extern f32 lbl_804BF954;
@@ -215,6 +218,31 @@ extern "C" void fn_802977C8(void*);
 extern "C" void fn_8028EBCC(void);
 extern "C" s32 fn_802AB138(void*);
 extern "C" s32 fn_802AB198(void*, s32, s32);
+extern "C" s32 fn_8029CFF0(u8*);
+extern "C" s32 fn_802ABD08();
+
+extern "C" void fn_802C3060(void* pThis) {
+    fn_802AB30C(pThis);
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0 &&
+        fn_8029CFF0(lbl_804BF8C4) == 0) {
+        fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x8) + 0xB8);
+    }
+
+    if (fn_802AB198(pThis, fn_802ABD08() < 0x102, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        RPSndObjMgr::stopAllActorSound(0x50);
+    }
+
+    if (fn_802AB230(pThis, 0x28, 0) != 0) {
+        return;
+    }
+
+    RPSysSceneCreator::instance()->changeSceneAfterFade(-1, true);
+}
 
 extern "C" void fn_802C3148(void* pThis) {
     fn_802AB30C(pThis);
@@ -297,5 +325,95 @@ extern "C" s32 fn_8029CB74(void);
 extern "C" u32 OSGetTick(void);
 extern "C" s32 fn_8028ED30(void*);
 extern "C" void fn_8028EBCC(void);
+
+extern "C" s32 fn_8029D0E0(void);
+
+// fabricated: RPSndAudioMgr's vtable is only partially declared in its header
+struct SndAudioMgrVt {
+    virtual void v08();
+    virtual void v0C();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1C();
+    virtual void v20();
+    virtual void v24();
+    virtual void v28();
+    virtual void v2C();
+    virtual void v30();
+    virtual void v34();
+    virtual void v38();
+    virtual void v3C();
+    virtual void v40();
+    virtual void v44();
+    virtual void v48();
+    virtual void v4C();
+    virtual void v50();
+    virtual void v54();
+    virtual void v58();
+    virtual void v5C();
+    virtual void v60();
+    virtual void v64();
+    virtual void v68();
+    virtual void v6C();
+    virtual void v70();
+    virtual void v74();
+    virtual void v78();
+    virtual void v7C();
+    virtual void v80();
+    virtual void v84();
+    virtual void v88();
+    virtual void v8C();
+    virtual void v90();
+    virtual void v94();
+    virtual void v98();
+    virtual void v9C();
+    virtual void vA0();
+    virtual void vA4();
+    virtual void vA8();
+    virtual void vAC();
+    virtual void vB0();
+    virtual void vB4();
+    virtual void vB8(void*, unsigned int);
+};
+
+extern "C" void fn_802C3240(void* pThis) {
+    fn_802AB30C(pThis);
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        u8* p = lbl_804BF948;
+        fn_802BABE8(p, 8, 1);
+
+        *(s32*)(*(u8**)(p + 0xBC) + 0x74) = fn_8029D0E0() * 3 - fn_8029D0E0();
+
+        u8* pSnd = spInstance__13RPSndAudioMgr;
+
+        const u8* name;
+        if (*(u8*)(pSnd + 0x970) != 0) {
+            name = (const u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
+                *(void**)(pSnd + 0x100), 0x3D);
+
+            if (name[7] == 'B' && name[8] == 'G' && name[9] == 'M') {
+                goto skip;
+            }
+        }
+
+        ((SndAudioMgrVt*)pSnd)->vB8(pSnd + 0x928, 0x3D);
+
+    skip:
+        fn_8029E644(*(void**)(lbl_804BF8D0 + 0x334));
+    }
+
+    s32 state = fn_802BAACC(lbl_804BF948, 8);
+    if (fn_802AB198(pThis, state == 0, 0) != 0) {
+        return;
+    }
+
+    if (fn_802A25EC(lbl_804BF8D0) != 0) {
+        fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x8) + 0xA4);
+    } else {
+        fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x8) + 0x90);
+    }
+}
 
 
