@@ -60,6 +60,19 @@ public:
         return LIGHT_TEX_MAX;
     }
 
+    const LightManager* getLightManager() const {
+        return mpLightManager;
+    }
+
+    u16 getLightObjectNum() const { // fabricated
+        return mLightObjNum;
+    }
+
+    LightObject* getLightObject(u16 index) const {
+        EGG_ASSERT_LINE(179, index < mLightObjNum);
+        return mppLightObjs[index];
+    }
+
     LightTexture* getLightTexture(u16 index) const {
         EGG_ASSERT_LINE(112, index < mTexNum);
         return mppLightTextures[index];
@@ -78,8 +91,10 @@ private:
     static const int LIGHT_TEX_MAX = 32;
     static const int LIGHT_OBJ_MAX = 32;
 
+public:
+    u8 mFlags; // at 0x4
+
 private:
-    u8 mFlags;                          // at 0x4
     u16 mTexNum;                        // at 0x6
     LightTexture** mppLightTextures;    // at 0x8
     const LightManager* mpLightManager; // at 0xC

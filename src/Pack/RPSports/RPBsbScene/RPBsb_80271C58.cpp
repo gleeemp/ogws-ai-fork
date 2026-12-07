@@ -1,15 +1,17 @@
-#include <Pack/types_pack.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbRangeBoard.h>
+
+#include <Pack/RPSports/RPBsbScene/RPBsb_80272A5C.h>
 
 // Extern Functions
 extern "C" void fn_80278AF4(void* pObj, s32 arg);
 
 // Extern Data
-extern void* lbl_804BF708;
+extern "C" RPBsbInputMode* lbl_804BF708;
 extern f32 lbl_804BF808;
 extern f32 lbl_804C3838;
 
-extern "C" s32 fn_80271EE8(void* pObj) {
-    return *(u32*)(*(u8**)((u8*)pObj + 0x100) + 0x14) == 0;
+extern "C" s32 fn_80271EE8(RPBsbRangeBoard* pObj) {
+    return pObj->mpUnk100->mUnk14 == 0;
 }
 
 extern "C" void fn_80271EFC(void) {}
@@ -24,13 +26,9 @@ extern "C" void fn_80271F0C(void) {}
 
 extern "C" void fn_80271F10(void) {}
 
-extern "C" void fn_80272090(void* pObj) {
-    u8* pSelf = (u8*)pObj;
-    f32 value = lbl_804C3838;
-    s32 zero = 0;
-
-    *(s32*)(pSelf + 0xFC) = zero;
-    *(f32*)(pSelf + 0xF8) = value;
+extern "C" void fn_80272090(RPBsbRangeBoard* pObj) {
+    pObj->mUnkFC = 0;
+    pObj->mUnkF8 = 0.0f;
 }
 
 extern "C" f32 fn_8027287C(void) {
@@ -43,19 +41,14 @@ extern "C" s32 fn_80272900(void) {
     return 0;
 }
 
-extern "C" void fn_8027281C(void* pObj) {
-    u8* pSelf = (u8*)pObj;
-
-    if (*(s32*)((u8*)lbl_804BF708 + 0x8) != 1) {
-        *(s32*)(*(u8**)(pSelf + 0x108) + 0x274) = *(s32*)(pSelf + 0x120);
-        fn_80278AF4(*(void**)(pSelf + 0x108), 0xD);
+extern "C" void fn_8027281C(RPBsbRangeBoard* pObj) {
+    if (lbl_804BF708->mMode != 1) {
+        pObj->mpUnk108->mpUnk274 = pObj->mpUnk120;
+        fn_80278AF4(pObj->mpUnk108, 0xD);
     }
 
-    f32 value = lbl_804C3838;
-    s32 zero = 0;
-
-    *(s32*)(pSelf + 0xFC) = zero;
-    *(f32*)(pSelf + 0xF8) = value;
+    pObj->mUnkFC = 0;
+    pObj->mUnkF8 = 0.0f;
 }
 
 // BEGIN fn_80271C58
@@ -66,13 +59,13 @@ extern "C" f32 fn_801F8360(void* p, int idx);
 extern "C" void* fn_801F93FC(void* pMgr);
 extern "C" void* fn_801F9410(void* pMgr);
 extern "C" u32 fn_801F7EA8();
-extern "C" s32 fn_80271C58(u8* pObj) {
+extern "C" s32 fn_80271C58(RPBsbRangeBoard* pObj) {
     void* pMgr = lbl_804BF740;
     fn_801F93FC(pMgr);
     fn_801F9410(pMgr);
-    u8* p = *(u8**)(pObj + 0x100);
-    if (*(s32*)(p + 0x10) == 0) {
-        if (*(s32*)(p + 0x14) == 0) {
+    RPBsbRangeBoardObj100* p = pObj->mpUnk100;
+    if (p->mUnk10 == 0) {
+        if (p->mUnk14 == 0) {
             f32 a = fn_801F8360(fn_801F9390(pMgr, 0), 0);
             f32 b = fn_801F8360(fn_801F9390(pMgr, 1), 0);
             if (a <= lbl_804C3870) {
@@ -83,7 +76,7 @@ extern "C" s32 fn_80271C58(u8* pObj) {
         } else if (fn_801F8360(fn_801F9390(pMgr, 0), 0) <= lbl_804C3870) {
             return 1;
         }
-    } else if (*(s32*)(p + 0x10) == 1) {
+    } else if (p->mUnk10 == 1) {
         fn_801F9390(pMgr, -1);
         if ((s32)(u8)fn_801F7EA8() <= 5) {
             return 1;
@@ -93,85 +86,47 @@ extern "C" s32 fn_80271C58(u8* pObj) {
 }
 // END fn_80271C58
 
-/**
- * @brief Calls the 20th virtual of two objects and the 8th of two more
- */
-struct Pad28 { u8 pad_00[0x28]; };
-class Sec54 : public Pad28 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-};
-class Main24 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-};
-extern "C" void fn_80272884(u8* pObj) {
-    ((Sec54*)*(void**)(pObj + 0x108))->v19();
-    ((Sec54*)*(void**)(pObj + 0x10C))->v19();
-    ((Main24*)*(void**)(pObj + 0x138))->v7();
-    ((Main24*)*(void**)(pObj + 0x13C))->v7();
+extern "C" void fn_80272884(RPBsbRangeBoard* pObj) {
+    pObj->mpUnk108->unk54();
+    pObj->mpUnk10C->unk54();
+    pObj->mpUnk138->unk24();
+    pObj->mpUnk13C->unk24();
 }
 
-extern "C" void fn_802729E4(u8* pObj) {
-    ((Sec54*)*(void**)(pObj + 0x108))->v15();
-    ((Sec54*)*(void**)(pObj + 0x10C))->v15();
-    ((Main24*)*(void**)(pObj + 0x138))->v2();
-    ((Main24*)*(void**)(pObj + 0x13C))->v2();
+extern "C" void fn_802729E4(RPBsbRangeBoard* pObj) {
+    pObj->mpUnk108->unk44();
+    pObj->mpUnk10C->unk44();
+    pObj->mpUnk138->unk10();
+    pObj->mpUnk13C->unk10();
 }
 
 extern "C" void fn_801C4914(void* pObj);
 extern "C" void fn_80268954(void* pObj);
-extern "C" void fn_80272908(u8* pObj) {
+extern "C" void fn_80272908(RPBsbRangeBoard* pObj) {
     fn_801C4914(pObj);
-    *(s32*)(pObj + 0xFC) = 0;
-    fn_80268954(*(void**)(pObj + 0x118));
-    ((Sec54*)*(void**)(pObj + 0x108))->v16();
-    ((Sec54*)*(void**)(pObj + 0x10C))->v16();
+    pObj->mUnkFC = 0;
+    fn_80268954(pObj->mpUnk118);
+    pObj->mpUnk108->unk48();
+    pObj->mpUnk10C->unk48();
     for (s32 i = 0; i < 2; i++) {
-        ((Main24*)*(void**)(pObj + i * 4 + 0x12C))->v1();
+        pObj->mpUnk12C[i]->unk0C();
     }
-    ((Main24*)*(void**)(pObj + 0x138))->v3();
-    ((Main24*)*(void**)(pObj + 0x13C))->v3();
-    ((Main24*)*(void**)(pObj + 0xEC))->v3();
+    pObj->mpUnk138->unk14();
+    pObj->mpUnk13C->unk14();
+    pObj->mpUnkEC->unk14();
 }
 
 // BEGIN fn_80271D74
 extern "C" u32 fn_801F7E8C(void* p);
 extern "C" u32 fn_801F7E70(void* p);
-extern "C" s32 fn_80271D74(u8* pObj) {
-    void* pGlobal = lbl_804BF708;
+extern "C" s32 fn_80271D74(RPBsbRangeBoard* pObj) {
+    RPBsbInputMode* pGlobal = lbl_804BF708;
     void* pMgr = lbl_804BF740;
     void* p30 = fn_801F93FC(pMgr);
     void* p31 = fn_801F9410(pMgr);
-    u8* p = *(u8**)(pObj + 0x100);
-    if (*(s32*)(p + 0x10) == 0) {
-        if (*(s32*)(p + 0x14) == 0) {
+    RPBsbRangeBoardObj100* p = pObj->mpUnk100;
+    if (p->mUnk10 == 0) {
+        if (p->mUnk14 == 0) {
             f32 a = fn_801F8360(fn_801F9390(pMgr, 0), 0);
             f32 b = fn_801F8360(fn_801F9390(pMgr, 1), 0);
             if (a <= lbl_804C3838) {
@@ -182,7 +137,7 @@ extern "C" s32 fn_80271D74(u8* pObj) {
         } else if (fn_801F8360(fn_801F9390(pMgr, 0), 0) <= lbl_804C3838) {
             return 1;
         }
-    } else if (*(s32*)((u8*)pGlobal + 8) != 1 && p30 == 0) {
+    } else if (pGlobal->mMode != 1 && p30 == 0) {
         s32 sum = 0;
         for (s32 i = 0; i < (s32)p31; i++) {
             void* q = fn_801F9390(pMgr, i);
@@ -319,28 +274,28 @@ extern "C" void fn_8027383C(void* p, int id);
 extern "C" void fn_801FBEB4(void* p);
 extern "C" s32 fn_801FBE84(void* p);
 extern "C" void fn_801F5634(void* p, int a, int b, void* pBuf);
-extern "C" void fn_80272644(u8* pObj) {
-    u8* pGlobal = (u8*)lbl_804BF708;
+extern "C" void fn_80272644(RPBsbRangeBoard* pObj) {
+    RPBsbInputMode* pGlobal = lbl_804BF708;
     u8* pMgr = (u8*)lbl_804BF730;
-    f32 f31 = *(f32*)(pObj + 0xF0);
+    f32 f31 = pObj->mUnkF0;
     u8* pD = *(u8**)(pMgr + 0x6C);
-    s32 n = *(s32*)(pGlobal + 8);
-    *(s32*)(*(u8**)(pObj + 0x120) + 0x54) = 0;
-    fn_8025E4CC(*(void**)(pObj + 0x120), 0, f31, lbl_804C3838);
-    ((VAnm11Cb*)*(void**)(pObj + 0x11C))->vf30(f31);
-    f32 f = *(f32*)(pObj + 0xF8) + f31;
-    *(f32*)(pObj + 0xF8) = f;
-    switch (*(s32*)(pObj + 0xFC)) {
+    s32 n = pGlobal->mMode;
+    pObj->mpUnk120->mUnk54 = 0;
+    fn_8025E4CC(pObj->mpUnk120, 0, f31, lbl_804C3838);
+    pObj->mpUnk11C->unk30(f31);
+    f32 f = pObj->mUnkF8 + f31;
+    pObj->mUnkF8 = f;
+    switch (pObj->mUnkFC) {
     case 0:
         if (f > lbl_804BE308) {
-            fn_8027383C(*(void**)(pObj + 0x134), 0x4E);
+            fn_8027383C(pObj->mpUnk134, 0x4E);
             if (n == 1) {
-                fn_801C48F4(pObj, pObj + 0x6C);
+                fn_801C48F4(pObj, &pObj->mState6C);
             } else {
                 if (*(void**)((u8*)lbl_804BF730 + 0x74) != NULL) {
                     fn_801FBEB4(*(void**)((u8*)lbl_804BF730 + 0x74));
                 }
-                (*(s32*)(pObj + 0xFC))++;
+                pObj->mUnkFC++;
             }
         }
         break;
@@ -354,17 +309,17 @@ extern "C" void fn_80272644(u8* pObj) {
             buf[2] = lbl_804C3876;
             buf[3] = lbl_804C3877;
             fn_801F5634(pD, 5, 1, buf);
-            (*(s32*)(pObj + 0xFC))++;
+            pObj->mUnkFC++;
         }
         break;
     }
     case 2:
-        fn_80278AF4(*(void**)(pObj + 0x108), 3);
-        *(u8*)(*(u8**)(pObj + 0x120) + 0x124) = 0;
+        fn_80278AF4(pObj->mpUnk108, 3);
+        pObj->mpUnk120->mUnk124 = 0;
         if (fn_80271D74(pObj)) {
-            fn_801C48F4(pObj, pObj + 0x4C);
+            fn_801C48F4(pObj, &pObj->mState4C);
         } else {
-            fn_801C48F4(pObj, pObj + 0x6C);
+            fn_801C48F4(pObj, &pObj->mState6C);
         }
         break;
     }

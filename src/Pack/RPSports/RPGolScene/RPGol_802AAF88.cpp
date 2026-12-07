@@ -28,6 +28,8 @@ extern "C" void fn_801FBE84(void* pObj);
 extern "C" void fn_801FBEB4(void* pObj);
 extern "C" void fn_801F560C(void* pObj);
 extern "C" void fn_801F5634(void* pObj, int arg1, int arg2, void* pArg);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 
 // Extern Data

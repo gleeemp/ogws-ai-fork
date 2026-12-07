@@ -890,7 +890,7 @@ extern void btm_ble_clear_white_list_complete(UINT8 *p, UINT16 evt_len);
 /* Vendor Specific Command complete evt handler */
 extern void btm_vsc_complete (UINT8 *p, UINT16 cc_opcode, UINT16 evt_len);
 extern void btm_discovery_db_init (void);
-extern void btm_discovery_db_reset (void);
+extern void btm_discovery_db_reset (void) __attribute__((never_inline));
 extern void btm_inq_db_reset (void);
 extern void btm_vendor_specific_evt (UINT8 *p, UINT8 evt_len);
 extern UINT8 btm_get_hci_version (void);

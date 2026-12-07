@@ -19,6 +19,12 @@ public:
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_Bloom));
     }
 
+    // fabricated: no surviving source shows this path being reached from the
+    // manager; the binary interface is what the .pblm file is loaded into
+    EGG::DrawPathBloom* GetBloom() const {
+        return mpBloom;
+    }
+
 private:
     char unkC[0x10 - 0xC];
     EGG::DrawPathBloom* mpBloom; // at 0x10

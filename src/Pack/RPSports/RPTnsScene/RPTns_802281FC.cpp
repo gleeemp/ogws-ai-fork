@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 #include <nw4r/math.h>
 #include <revolution/MTX.h>
@@ -13,6 +14,13 @@ f32 FrSqrt__Q24nw4r4mathFf(f32 x);
 f64 acos(f64 x);
 f64 asin(f64 x);
 void* fn_801BE9BC(void* pMem);
+void fn_801BE098(nw4r::math::MTX34* pMtx, const nw4r::math::VEC3* pPos,
+                 const nw4r::math::MTX33* pRot);
+void fn_801BDF7C(nw4r::math::MTX34* pDst, const nw4r::math::MTX34* pSrc);
+void fn_801BE7C0(UnkViewClipper* pClipper, const nw4r::math::MTX34* pMtx,
+                 const nw4r::math::VEC3* pVec, f32 radius);
+u32 fn_801BE574(UnkViewClipper* pClipper, nw4r::math::VEC3* pVec, f32* pDist);
+void fn_80229564(void* pObj, f32* pVec, f32* pRot);
 
 // Extern Data
 extern s32 sTVMode__Q23EGG6Screen;
@@ -29,70 +37,20 @@ extern const f32 lbl_804C279C;
 extern const f32 lbl_804C27D8;
 extern const f32 lbl_804C27DC;
 extern const f32 lbl_804C27F8;
-extern void* lbl_803C42A8[];
-extern void* lbl_803C42E0[];
-extern Vec lbl_804A4770;
-extern u32 lbl_804A47AC[];
+extern u8 lbl_803C42A8[];
+extern u8 lbl_803C42E0[];
+extern nw4r::math::VEC3 lbl_804A4770;
+extern UnkRow lbl_804A47AC[3];
 }
 
 /**
- * @brief 12-byte union that forces struct copies to use lwz/stw
+ * @brief Vtable slot of an object of an unidentified class
+ *
+ * TODO(fork): placeholder; fn_8022A740 forwards its argument to the slot at
+ * 0x48 of the object it is given, which is a member of the Sports context, and
+ * nothing in this unit says which class that object belongs to.
  */
-union U12 {
-    struct {
-        f32 x, y, z;
-    };
-    f32 m[3];
-    u32 w[3];
-};
-
-/**
- * @brief Object operated on by this unit
- */
-struct Unk802281FC {
-    void* pVtable;         // offset 0x0, size 0x4
-    void* pOwner;          // offset 0x4, size 0x4
-    nw4r::math::VEC3 vec08; // offset 0x8, size 0xC
-    u32 field_0x14;         // offset 0x14, size 0x4
-    u32 field_0x18;         // offset 0x18, size 0x4
-    u32 field_0x1C;         // offset 0x1C, size 0x4
-    u32 field_0x20;         // offset 0x20, size 0x4
-    u32 field_0x24;         // offset 0x24, size 0x4
-    u32 field_0x28;         // offset 0x28, size 0x4
-    u32 field_0x2C;         // offset 0x2C, size 0x4
-    u32 field_0x30;         // offset 0x30, size 0x4
-    s32 field_0x34;         // offset 0x34, size 0x4
-    union {
-        s32 i; // offset 0x38, size 0x4
-        f32 f;
-    } field_0x38;
-    f32 field_0x3C; // offset 0x3C, size 0x4
-    f32 field_0x40; // offset 0x40, size 0x4
-    f32 field_0x44; // offset 0x44, size 0x4
-    f32 field_0x48; // offset 0x48, size 0x4
-    f32 field_0x4C; // offset 0x4C, size 0x4
-    f32 field_0x50; // offset 0x50, size 0x4
-    f32 field_0x54; // offset 0x54, size 0x4
-    f32 field_0x58; // offset 0x58, size 0x4
-    f32 field_0x5C; // offset 0x5C, size 0x4
-    void* field_0x60; // offset 0x60, size 0x4
-    void* field_0x64; // offset 0x64, size 0x4
-    void* field_0x68; // offset 0x68, size 0x4
-    void* field_0x6C; // offset 0x6C, size 0x4
-    s32 field_0x70;   // offset 0x70, size 0x4
-    s32 field_0x74;   // offset 0x74, size 0x4
-    f32 field_0x78;   // offset 0x78, size 0x4
-    f32 field_0x7C;   // offset 0x7C, size 0x4
-    f32 field_0x80;   // offset 0x80, size 0x4
-    f32 field_0x84;   // offset 0x84, size 0x4
-    f32 field_0x88;   // offset 0x88, size 0x4
-    f32 field_0x8C;   // offset 0x8C, size 0x4
-};
-
-/**
- * @brief Object with a virtual function table
- */
-class Unk802281FCVt {
+class Unk8022A740Vt {
 public:
     virtual void v0();
     virtual void v1();
@@ -111,190 +69,27 @@ public:
     virtual void v14();
     virtual void v15();
     virtual void v16();
-    virtual void v17();
-    virtual void v18();
-};
-
-// Forward declarations
-
-/**
- * @brief Float view of the direction fields of the object
- */
-struct Unk802283D4View {
-    u8 pad_00[0x2C];   // offset 0x0, size 0x2C
-    f32 field_0x2C;    // offset 0x2C, size 0x4
-    f32 field_0x30;    // offset 0x30, size 0x4
-    f32 field_0x34;    // offset 0x34, size 0x4
 };
 
 /**
- * @brief Virtual function thunk
+ * @brief Forwards to the virtual function at 0x1C
  *
  * @param pObj Object
  */
-extern "C" void fn_80228518(Unk802281FCVt* pObj) {
-    pObj->v5();
+extern "C" void fn_80228518(Unk803C42A8* pObj) {
+    pObj->unk1C();
 }
 
 /**
- * @brief Unused stub
- */
-extern "C" void fn_80228528() {}
-
-/**
- * @brief Virtual function thunk
+ * @brief Forwards to the virtual function at 0xC
  *
  * @param pObj Object
  */
-extern "C" void fn_8022852C(Unk802281FCVt* pObj) {
-    pObj->v1();
-}
-
-/**
- * @brief Unused stub
- */
-extern "C" void fn_8022853C() {}
-
-/**
- * @brief Destructor
- *
- * @param pObj Object
- * @param freeFlag Whether to free the object
- */
-extern "C" void* fn_8022863C(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
-    if (pObj != NULL) {
-        __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
-
-/**
- * @brief Unused stub
- */
-extern "C" void fn_80228694() {}
-
-/**
- * @brief Unused stub
- */
-extern "C" void fn_80228698() {}
-
-/**
- * @brief Unused stub
- */
-extern "C" void fn_8022869C() {}
-
-/**
- * @brief Copies the object's vectors into the given outputs
- *
- * @param pObj Object
- * @param pOutPos Output position
- * @param pOutVec Output vector
- * @param pOutAngle Output angle
- */
-extern "C" void fn_802286A0(Unk802281FC* pObj, Vec* pOutPos,
-                            nw4r::math::MTX33* pOutMtx, f32* pOutAngle) {
-    pOutPos->x = pObj->vec08.x;
-    pOutPos->y = pObj->vec08.y;
-    pOutPos->z = pObj->vec08.z;
-
-    U12* pSrc = (U12*)((u8*)pObj + 0x14);
-    U12* pDst = (U12*)pOutMtx;
-    pDst[0] = pSrc[0];
-    pDst[1] = pSrc[1];
-    pDst[2] = pSrc[2];
-
-    *pOutAngle = pObj->field_0x38.f;
-}
-
-/**
- * @brief Updates the selected index
- *
- * @param pObj Object
- * @param index New index
- * @param force Whether to apply it even when unchanged
- * @return Whether the index changed
- */
-extern "C" s32 fn_802287E4(Unk802281FC* pObj, s32 index, s32 force) {
-    if (force != 0 && index == pObj->field_0x34) {
-        return 0;
-    }
-
-    pObj->field_0x38.i = index;
-    return 1;
-}
-
-/**
- * @brief Destructor
- *
- * @param pObj Object
- * @param freeFlag Whether to free the object
- */
-extern "C" void* fn_80228D80(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
-    if (pObj != NULL) {
-        __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
-
-/**
- * @brief Unused stub
- */
-extern "C" void fn_80229EAC() {}
-
-/**
- * @brief Virtual function thunk
- *
- * @param pObj Object
- * @param arg Argument
- */
-extern "C" void fn_8022A740(Unk802281FCVt* pObj, u32 arg) {
-    (void)arg;
-    pObj->v16();
-}
-
-/**
- * @brief Constructs the object and initialises its transform
- *
- * @param pObj Object
- * @return Object
- */
-extern "C" Unk802281FC* fn_80228540(Unk802281FC* pObj) {
-    __ct__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj);
-
-    pObj->pVtable = (void*)lbl_803C42A8;
-
-    pObj->vec08.x = lbl_804A4770.x;
-    pObj->vec08.y = lbl_804A4770.y;
-    pObj->vec08.z = lbl_804A4770.z;
-
-    *(U12*)((u8*)pObj + 0x14) = *(U12*)&lbl_804A47AC[0];
-    *(U12*)((u8*)pObj + 0x20) = *(U12*)&lbl_804A47AC[3];
-    *(U12*)((u8*)pObj + 0x2C) = *(U12*)&lbl_804A47AC[6];
-
-    *(void**)((u8*)pObj + 0x40) = &lbl_804A4770;
-    pObj->pOwner = NULL;
-
-    pObj->field_0x38.f = lbl_804C2798;
-    pObj->field_0x3C = lbl_804C279C;
-    pObj->field_0x44 = lbl_804A4770.x;
-    pObj->field_0x48 = lbl_804A4770.y;
-    pObj->field_0x4C = lbl_804A4770.z;
-    pObj->field_0x50 = lbl_804A4770.x;
-    pObj->field_0x54 = lbl_804A4770.y;
-    pObj->field_0x58 = lbl_804A4770.z;
-    pObj->field_0x5C = lbl_804C2788;
-
-    return pObj;
+// mwcc inlines this thunk into fn_80228B30 without the attribute, which retail
+// does not do.
+extern "C" void fn_8022852C(Unk803C42A8* pObj) __attribute__((never_inline));
+extern "C" void fn_8022852C(Unk803C42A8* pObj) {
+    pObj->unk0C();
 }
 
 /**
@@ -303,270 +98,316 @@ extern "C" Unk802281FC* fn_80228540(Unk802281FC* pObj) {
  * @param pObj Object
  * @return Object
  */
-extern "C" void* fn_8022A0C4(Unk802281FC* pObj) {
+// TODO(fork): R13 kept, the base constructor is called by its mangled name and
+// the vtable is stored by hand: seven sibling units call this function as
+// fn_80228540, so giving it the class's own body would rename the symbol.
+extern "C" Unk803C42A8* fn_80228540(Unk803C42A8* pObj) {
+    __ct__15RP_DEBUG_STUB_2Fv(pObj);
+
+    *(void**)pObj = lbl_803C42A8;
+
+    pObj->mPos.x = lbl_804A4770.x;
+    pObj->mPos.y = lbl_804A4770.y;
+    pObj->mPos.z = lbl_804A4770.z;
+
+    *(UnkRow*)&pObj->mRot.m[0][0] = lbl_804A47AC[0];
+    *(UnkRow*)&pObj->mRot.m[1][0] = lbl_804A47AC[1];
+    *(UnkRow*)&pObj->mRot.m[2][0] = lbl_804A47AC[2];
+
+    pObj->mpUnk40 = &lbl_804A4770;
+    pObj->mpOwner = NULL;
+
+    pObj->mUnk38 = lbl_804C2798;
+    pObj->mUnk3C = lbl_804C279C;
+    pObj->mUnk44 = lbl_804A4770;
+    pObj->mUnk50 = lbl_804A4770;
+    pObj->mUnk5C = lbl_804C2788;
+
+    return pObj;
+}
+
+/**
+ * @brief Constructor of the actor with a clip test
+ *
+ * @param pObj Object
+ * @return Object
+ */
+// TODO(fork): R13 kept with the base constructor's mangled name and the stored
+// vtable, for the reason fn_80228540 gives.
+extern "C" void* fn_8022A0C4(Unk803C42E0* pObj) {
     fn_80228540(pObj);
 
-    pObj->field_0x74 = 0;
-    pObj->pVtable = (void*)lbl_803C42E0;
+    pObj->mUnk74 = 0;
+    *(void**)pObj = lbl_803C42E0;
 
-    void* pMem = ::operator new(0x4C);
-    if (pMem != NULL) {
-        pMem = fn_801BE9BC(pMem);
+    UnkViewClipper* pClipper = (UnkViewClipper*)::operator new(0x4C);
+    if (pClipper != NULL) {
+        pClipper = (UnkViewClipper*)fn_801BE9BC(pClipper);
     }
 
-    pObj->field_0x60 = pMem;
+    pObj->mpClipper = pClipper;
 
     return pObj;
 }
 
 /**
- * @brief Destructor
+ * @brief Virtual function thunk
  *
  * @param pObj Object
- * @param freeFlag Whether to free the object
+ * @param arg Argument
  */
-extern "C" void* fn_8022A120(RP_DEBUG_STUB_2* pObj, s32 freeFlag) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
-        }
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
+extern "C" void fn_8022A740(Unk8022A740Vt* pObj, u32 arg) {
+    (void)arg;
+    pObj->v16();
 }
 
 /**
- * @brief Resets the state and every owned sub-object
- *
- * @param pObj Object
+ * @brief Destroys the object and frees it when asked to
  */
+Unk803C42D0::~Unk803C42D0() {}
 
 /**
- * @brief Resets the object to its initial state
+ * @brief Queues the given index as the next actor to switch to
  *
- * @param pObj Object
+ * @param index New index
+ * @param force Whether to queue it even when unchanged
+ * @return Whether the index was queued
  */
-extern "C" void fn_80229FF8(Unk802281FC* pObj) {
-    pObj->field_0x74 = 5;
-
-    pObj->vec08.x = lbl_804A4770.x;
-    pObj->vec08.y = lbl_804A4770.y;
-    pObj->vec08.z = lbl_804A4770.z;
-
-    U12* pDst = (U12*)((u8*)pObj + 0x14);
-    U12* pSrc = (U12*)lbl_804A47AC;
-    pDst[0] = pSrc[0];
-    pDst[1] = pSrc[1];
-    pDst[2] = pSrc[2];
-
-    pObj->field_0x70 = 2;
-
-    if (*(s32*)((u8*)pObj->pOwner + 0x4) == 1) {
-        *(f32*)((u8*)pObj + 0x14) = lbl_804C27D8;
-        *(f32*)((u8*)pObj + 0x34) = lbl_804C27D8;
+extern "C" s32 fn_802287E4(Unk803C42D0* pObj, s32 index, s32 force) {
+    if (force != 0 && index == pObj->mCurrentIndex) {
+        return 0;
     }
 
-    pObj->field_0x78 = lbl_804C27DC;
-    pObj->field_0x7C = lbl_804A4770.x;
-    pObj->field_0x80 = lbl_804A4770.y;
-    pObj->field_0x84 = lbl_804A4770.z;
-    pObj->field_0x88 = lbl_804C27DC;
-    pObj->field_0x8C = lbl_804C27DC;
+    pObj->mPendingIndex = index;
+    return 1;
 }
 
 /**
- * @brief Switches the current sub-object and notifies it
+ * @brief Fills the given position, rotation matrix and angle of this actor
  *
- * @param pObj Object
+ * @param pPos Output position
+ * @param pMtx Output rotation matrix
+ * @param pAngle Output angle
  */
-extern "C" void fn_80228A9C(Unk802281FC* pObj) {
-    s32 index = pObj->field_0x38.i;
+void Unk803C42A8::unk20(nw4r::math::VEC3* pPos, nw4r::math::MTX33* pMtx,
+                        f32* pAngle) {
+    pPos->x = mPos.x;
+    pPos->y = mPos.y;
+    pPos->z = mPos.z;
+
+    *(UnkRow*)&pMtx->m[0][0] = *(UnkRow*)&mRot.m[0][0];
+    *(UnkRow*)&pMtx->m[1][0] = *(UnkRow*)&mRot.m[1][0];
+    *(UnkRow*)&pMtx->m[2][0] = *(UnkRow*)&mRot.m[2][0];
+
+    *pAngle = mUnk38;
+}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42A8::unk18() {}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42A8::unk14() {}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42A8::unk10() {}
+
+/**
+ * @brief Destroys the object and frees it when asked to
+ */
+Unk803C42A8::~Unk803C42A8() {}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42A8::unk0C() {}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42A8::unk1C() {}
+
+/**
+ * @brief Destroys the object and frees it when asked to
+ */
+Unk803C42E0::~Unk803C42E0() {}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42E0::unk10() {}
+
+/**
+ * @brief Resets the state of this actor to the default pose
+ */
+void Unk803C42E0::unk14() {
+    mPos = lbl_804A4770;
+    *(UnkRow*)&mRot.m[0][0] = lbl_804A47AC[0];
+    *(UnkRow*)&mRot.m[1][0] = lbl_804A47AC[1];
+    *(UnkRow*)&mRot.m[2][0] = lbl_804A47AC[2];
+
+    if (mpOwner->mMode == 1) {
+        mRot.m[0][0] = lbl_804C27D8;
+        mRot.m[2][2] = lbl_804C27D8;
+    }
+
+    mUnk64 = lbl_804C27DC;
+    mUnk68 = lbl_804C27DC;
+    mUnk6C = lbl_804C27DC;
+    mUnk7C = lbl_804A4770;
+    mUnk88 = lbl_804C27DC;
+    mUnk8C = lbl_804C27DC;
+
+    fn_80229564(this, &mPos.x, &mRot.m[0][0]);
+
+    f32 ratio = lbl_804C27F8;
+    f32 len = __fabsf(mRot.m[2][1]);
+    if (len > lbl_804C27DC) {
+        ratio = mPos.y / len;
+    }
+
+    mUnk50.x = mPos.x - mRot.m[2][0] * ratio;
+    mUnk50.y = mPos.y - mRot.m[2][1] * ratio;
+    mUnk50.z = mPos.z - mRot.m[2][2] * ratio;
+}
+
+/**
+ * @brief Unused stub
+ */
+void Unk803C42E0::unk0C() {
+    mUnk74 = 5;
+
+    mPos = lbl_804A4770;
+    *(UnkRow*)&mRot.m[0][0] = lbl_804A47AC[0];
+    *(UnkRow*)&mRot.m[1][0] = lbl_804A47AC[1];
+    *(UnkRow*)&mRot.m[2][0] = lbl_804A47AC[2];
+
+    mUnk70 = 2;
+
+    if (mpOwner->mMode == 1) {
+        mRot.m[0][0] = lbl_804C27D8;
+        mRot.m[2][2] = lbl_804C27D8;
+    }
+
+    mUnk78 = lbl_804C27DC;
+    mUnk7C = lbl_804A4770;
+    mUnk88 = lbl_804C27DC;
+    mUnk8C = lbl_804C27DC;
+}
+
+/**
+ * @brief Switches the actor waiting in the queue to the current one
+ */
+extern "C" void fn_80228A9C(Unk803C42D0* pObj) {
+    s32 index = pObj->mPendingIndex;
     if (index >= 0) {
-        void* pCur = (void*)pObj->field_0x2C;
-        pObj->field_0x34 = index;
-        pObj->field_0x30 = (u32)pCur;
-        pObj->field_0x2C = *(u32*)((u8*)pObj + 0xC + index * 4);
+        Unk803C42A8* pPrevious = pObj->mpCurrent;
+        pObj->mCurrentIndex = index;
+        pObj->mpPrevious = pPrevious;
+        pObj->mpCurrent = pObj->mpActors[index];
 
-        ((Unk802281FCVt*)pCur)->v4();
-        ((Unk802281FCVt*)pObj->field_0x2C)->v3();
+        pPrevious->unk18();
+        pObj->mpCurrent->unk14();
 
-        pObj->field_0x38.i = -1;
+        pObj->mPendingIndex = -1;
     }
 
-    ((Unk802281FCVt*)pObj->field_0x2C)->v2();
+    pObj->mpCurrent->unk10();
 }
 
 /**
- * @brief Node of a linked list of objects with a position
+ * @brief Resets the actor list and the extents of this scene
  */
-struct UnkA750Node {
-    void** field_0x0;      // offset 0x0, size 0x4
-    UnkA750Node* field_0x4; // offset 0x4, size 0x4
-    u8 pad_8[0x18];
-    f32 x; // offset 0x20, size 0x4
-    f32 y; // offset 0x24, size 0x4
-    f32 z; // offset 0x28, size 0x4
-};
+// TODO(fork): 90.93% scheduling: the store order and the loop match retail, but
+// mwcc hoists the load of lbl_804C27A4 above the `li 0` that retail emits
+// first. Writing the current-index store between them costs 0.2%.
+extern "C" void fn_80228B30(Unk803C42D0* pObj) {
+    Unk803C42A8** ppActor = (Unk803C42A8**)((u8*)pObj + 0x28);
+    do {
+        fn_8022852C(*ppActor);
+        ppActor--;
+    } while (ppActor >= (Unk803C42A8**)((u8*)pObj + 0xC));
+
+    pObj->mCurrentIndex = 0;
+    pObj->mpCurrent = pObj->mpActors[0];
+    pObj->mPendingIndex = 0;
+    pObj->mUnk40 = lbl_804C27A4;
+    pObj->mUnk48 = lbl_804C27A4;
+    pObj->mUnk44 = lbl_804C27A4;
+}
 
 /**
- * @brief List holding a current node
+ * @brief Sizes the two soft extents of this scene from the current TV mode
  */
-struct UnkA750List {
-    u8 pad_0[0xC];
-    UnkA750Node* field_0xC; // offset 0xC, size 0x4
-    u8 pad_10[0x10];
-    UnkA750Node* field_0x20; // offset 0x20, size 0x4
-    UnkA750Node* field_0x24; // offset 0x24, size 0x4
-};
-
-/**
- * @brief Owner of the list
- */
-struct UnkA750Owner {
-    u8 pad_0[0xC];
-    UnkA750List* field_0xC; // offset 0xC, size 0x4
-};
-
-
-
-extern "C" void fn_80228798(Unk802281FC* pObj) {
+extern "C" void fn_80228798(Unk803C42D0* pObj) {
     f32 width = sTVModeWidths__Q23EGG6Screen[sTVMode__Q23EGG6Screen];
 
-    pObj->field_0x44 = lbl_804C27A0 * width;
-    pObj->field_0x40 = pObj->field_0x44;
-    pObj->field_0x48 = lbl_804C27A4;
+    pObj->mUnk44 = lbl_804C27A0 * width;
+    pObj->mUnk40 = pObj->mUnk44;
+    pObj->mUnk48 = lbl_804C27A4;
 }
 
-
-extern "C" void fn_801BE098(nw4r::math::MTX34* pDst, f32* pPos, f32* pRot);
-extern "C" void fn_801BDF7C(nw4r::math::MTX34* pDst, nw4r::math::MTX34* pSrc);
-extern "C" void fn_801BE7C0(void* pObj, nw4r::math::MTX34* pMtx, void* pArg, f32 value);
-extern "C" u32 fn_801BE574(void* pObj, s32 arg1, s32 arg2);
-
-extern "C" bool fn_8022870C(Unk802281FC* pObj, void* pArg, f32 value) {
-    u8* pUnk = (u8*)pObj->field_0x2C;
+/**
+ * @brief Hands the current actor's transform to the clip test
+ *
+ * @param pObj Scene
+ * @param pVec Reference point of the test
+ * @param value Radius of the test
+ * @return Whether the test passed
+ */
+extern "C" bool fn_8022870C(Unk803C42D0* pObj, const nw4r::math::VEC3* pVec,
+                            f32 value) {
+    Unk803C42A8* pActor = pObj->mpCurrent;
 
     nw4r::math::MTX34 mtx1;
     nw4r::math::MTX34 mtx2;
-    fn_801BE098(&mtx1, (f32*)(pUnk + 0x8), (f32*)(pUnk + 0x14));
+    fn_801BE098(&mtx1, &pActor->mPos, &pActor->mRot);
     fn_801BDF7C(&mtx2, &mtx1);
 
-    fn_801BE7C0(*(void**)((u8*)pObj + 0x4C), &mtx2, pArg, value);
-    return fn_801BE574(*(void**)((u8*)pObj + 0x4C), 0, 0) == 0;
+    fn_801BE7C0(pObj->mpClipper, &mtx2, pVec, value);
+    return fn_801BE574(pObj->mpClipper, NULL, NULL) == 0;
 }
 
 /**
- * @brief Takes the next node from the list
+ * @brief Takes the next payload from the list of the given object
  *
  * @param pObj Object
- * @return Next node, or NULL at the end
+ * @return Next payload, or NULL at the end
  */
-static UnkA750Node* NextNode(Unk802281FC* pObj) {
-    UnkA750Node* pNext;
-    UnkA750List* pList = ((UnkA750Owner*)*(void**)((u8*)pObj + 0x8))->field_0xC;
-    pNext = pList->field_0x24;
+static Unk8022A750Data* NextNode(Unk8022A750Obj* pObj) {
+    Unk8022A750Node* pNext;
+    Unk8022A750List* pList = pObj->mpUnk8->mpList;
+    pNext = pList->mpNext;
     if (pNext == NULL) {
         return NULL;
     }
 
-    pList->field_0x20 = pNext;
-    pList->field_0x24 = pNext->field_0x4;
-    return (UnkA750Node*)*pNext->field_0x0;
+    pList->mpPrev = pNext;
+    pList->mpNext = pNext->mpNext;
+    return *pNext->ppUnk0;
 }
 
 /**
- * @brief Stores a position in the given node of the list
+ * @brief Stores a position in every payload of the given object's list
  *
  * @param pObj Object
  * @param pPos Position
  */
-extern "C" void fn_8022A750(Unk802281FC* pObj, const nw4r::math::VEC3* pPos) {
-    UnkA750List* pList = ((UnkA750Owner*)*(void**)((u8*)pObj + 0x8))->field_0xC;
-    pList->field_0x20 = NULL;
-    pList->field_0x24 = pList->field_0xC;
+extern "C" void fn_8022A750(Unk8022A750Obj* pObj,
+                            const nw4r::math::VEC3* pPos) {
+    Unk8022A750List* pList = pObj->mpUnk8->mpList;
+    pList->mpPrev = NULL;
+    pList->mpNext = pList->mpFirst;
 
-    UnkA750Node* pNode;
-    while ((pNode = NextNode(pObj)) != NULL) {
-        pNode->x = pPos->x;
-        pNode->y = pPos->y;
-        pNode->z = pPos->z;
+    Unk8022A750Data* pData;
+    while ((pData = NextNode(pObj)) != NULL) {
+        pData->mPos.x = pPos->x;
+        pData->mPos.y = pPos->y;
+        pData->mPos.z = pPos->z;
     }
-}
-
-extern "C" void fn_80229564(Unk802281FC* pObj, f32* pVec, f32* pRot);
-
-/**
- * @brief Float view of the transform fields of the object
- */
-struct Unk80229EB0View {
-    u8 pad_00[0x8];    // offset 0x0, size 0x8
-    f32 field_0x8;     // offset 0x8, size 0x4
-    f32 field_0xC;     // offset 0xC, size 0x4
-    f32 field_0x10;    // offset 0x10, size 0x4
-    f32 field_0x14;    // offset 0x14, size 0x4
-    f32 field_0x18;    // offset 0x18, size 0x4
-    f32 field_0x1C;    // offset 0x1C, size 0x4
-    f32 field_0x20;    // offset 0x20, size 0x4
-    f32 field_0x24;    // offset 0x24, size 0x4
-    f32 field_0x28;    // offset 0x28, size 0x4
-    f32 field_0x2C;    // offset 0x2C, size 0x4
-    f32 field_0x30;    // offset 0x30, size 0x4
-    f32 field_0x34;    // offset 0x34, size 0x4
-    u8 pad_38[0x2C];   // offset 0x38, size 0x2C
-    f32 field_0x64;    // offset 0x64, size 0x4
-    f32 field_0x68;    // offset 0x68, size 0x4
-    f32 field_0x6C;    // offset 0x6C, size 0x4
-    u8 pad_70[0xC];    // offset 0x70, size 0xC
-    f32 field_0x7C;    // offset 0x7C, size 0x4
-    f32 field_0x80;    // offset 0x80, size 0x4
-    f32 field_0x84;    // offset 0x84, size 0x4
-    f32 field_0x88;    // offset 0x88, size 0x4
-    f32 field_0x8C;    // offset 0x8C, size 0x4
-};
-
-/**
- * @brief Resets the object's transform to the default pose
- *
- * @param pObj Object
- */
-extern "C" void fn_80229EB0(Unk802281FC* pObj) {
-    Unk80229EB0View* pView = (Unk80229EB0View*)pObj;
-
-    pView->field_0x8 = lbl_804A4770.x;
-    pView->field_0xC = lbl_804A4770.y;
-    pView->field_0x10 = lbl_804A4770.z;
-
-    *(U12*)((u8*)pObj + 0x14) = *(U12*)&lbl_804A47AC[0];
-    *(U12*)((u8*)pObj + 0x20) = *(U12*)&lbl_804A47AC[3];
-    *(U12*)((u8*)pObj + 0x2C) = *(U12*)&lbl_804A47AC[6];
-
-    if (*(s32*)((u8*)pObj->pOwner + 0x4) == 1) {
-        pView->field_0x14 = lbl_804C27D8;
-        pView->field_0x34 = lbl_804C27D8;
-    }
-
-    pView->field_0x64 = lbl_804C27DC;
-    pView->field_0x68 = lbl_804C27DC;
-    pView->field_0x6C = lbl_804C27DC;
-    pView->field_0x7C = lbl_804A4770.x;
-    pView->field_0x80 = lbl_804A4770.y;
-    pView->field_0x84 = lbl_804A4770.z;
-    pView->field_0x88 = lbl_804C27DC;
-    pView->field_0x8C = lbl_804C27DC;
-
-    fn_80229564(pObj, &pView->field_0x8, &pView->field_0x14);
-
-    f32 ratio = lbl_804C27F8;
-    f32 len = __fabsf(pView->field_0x30);
-    if (len > lbl_804C27DC) {
-        ratio = pView->field_0xC / len;
-    }
-
-    pObj->field_0x50 = pView->field_0x8 - pView->field_0x2C * ratio;
-    pObj->field_0x54 = pView->field_0xC - pView->field_0x30 * ratio;
-    pObj->field_0x58 = pView->field_0x10 - pView->field_0x34 * ratio;
 }

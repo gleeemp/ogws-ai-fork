@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 #include <revolution/MTX.h>
+#include <nw4r/math/math_types.h>
 
 // Extern Functions
 extern "C" void fn_8023E094(void* pObj);
@@ -145,4 +146,45 @@ extern "C" void fn_8023E8EC(void) {
     lbl_804A610C[0] = lbl_804C2C80;
     lbl_804A610C[1] = lbl_804C2C80;
     lbl_804A610C[2] = lbl_804C2CAC;
+}
+
+extern "C" void fn_801BD990(nw4r::math::VEC3* pOut, f32* pA, f32* pB);
+extern "C" void fn_801BDDE0(f32* pOut, f32* pA, nw4r::math::MTX34* pB);
+extern "C" f32 lbl_804C2CE0;
+extern "C" f32 lbl_804C2CE4;
+extern "C" f32 lbl_804C2CE8;
+
+/**
+ * @brief Object with two vectors, a matrix and an axis
+ */
+struct Unk8023E738 {
+    f32 mPos[3];  // at 0x0
+    f32 mDir[3];  // at 0xC
+    f32 mMtx[9];  // at 0x18
+    f32 mAxis[3]; // at 0x3C
+};
+
+// TODO(fork): 72.9% scheduling: the 0x10 store is kept twice and the scale constant lands in f3; retail
+// keeps the scale in f9 and stores 0x10 once, after 0x44.
+extern "C" void fn_8023E738(Unk8023E738* pObj) {
+    f32 scale = lbl_804C2CE0;
+    pObj->mDir[0] *= scale;
+    pObj->mDir[1] *= scale;
+    pObj->mDir[2] *= scale;
+    pObj->mAxis[0] *= scale;
+    pObj->mAxis[1] *= scale;
+    pObj->mAxis[2] *= scale;
+    pObj->mDir[1] += lbl_804C2CE4;
+    pObj->mPos[0] += pObj->mDir[0];
+    pObj->mPos[1] += pObj->mDir[1];
+    pObj->mPos[2] += pObj->mDir[2];
+
+    f32 mag = PSVECMag((Vec*)pObj->mAxis);
+    if (mag > lbl_804C2CAC) {
+        nw4r::math::VEC3 axis;
+        nw4r::math::MTX34 mtx;
+        fn_801BD990(&axis, pObj->mMtx, pObj->mAxis);
+        MTX34RotAxisFIdx(&mtx, &axis, lbl_804C2CE8 * mag);
+        fn_801BDDE0(pObj->mMtx, pObj->mMtx, &mtx);
+    }
 }

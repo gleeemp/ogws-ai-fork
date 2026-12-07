@@ -6,10 +6,16 @@
 // Extern Functions
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                               u32 count);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__Q23EGG8DisposerFv(EGG::Disposer* pObj, s32 freeFlag);
+// TODO(fork): mangled ctor/dtor kept: this unit passes its address to __construct_array/
+// __destroy_arr/__register_global_object, and a constructor's address has no C++ spelling.
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle);
 extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList,
                                                           void* pObj);
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside the
+// class's own constructor.
 extern u8 __vt__19RPSndAudioActorBase[];
 extern u8 lbl_803C954C[];
 extern u8 sActorList__19RPSndAudioActorBase[];

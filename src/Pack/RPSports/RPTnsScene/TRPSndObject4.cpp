@@ -2,8 +2,13 @@
 
 #include <egg/gfxe.h>
 #include <nw4r/math.h>
+#include <nw4r/snd.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndObject.h>
+#include <Pack/RPAudio/RPSndSpeakerMgr.h>
+#include <Pack/RPAudio/RPSndUtility.h>
+#include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelRecord.h>
 
@@ -263,50 +268,58 @@ extern "C" u8* fn_8022071C(u8* p, int index) {
  * @brief Returns the sound handle at offset 0x8
  */
 extern "C" u8* fn_8021CB48(u8* p) {
-    return *(u8**)(p + 0xC) + 0x14;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return (u8*)&pObj->mpUnk0C->mVecs[1];
 }
 
 /**
  * @brief Returns the sound handle at offset 0x14
  */
 extern "C" u8* fn_8021CB54(u8* p) {
-    return *(u8**)(p + 0xC) + 0x8;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return (u8*)&pObj->mpUnk0C->mVecs[0];
 }
 
 /**
  * @brief Returns a float member
  */
 extern "C" f32 fn_8021E6B8(u8* p) {
-    return *(f32*)(p + 0x44);
+    TRPSndObject<4>* pObj = (TRPSndObject<4>*)p;
+    return pObj->mVolume.getValue();
 }
 
 /**
  * @brief Forwards a fade to the volume helper
  */
 extern "C" void fn_8021E6C0(u8* p, f32 value, u32 frames) {
-    moveValue__17RPSndMoveValueF32FfUl((RPSndMoveValueF32*)(p + 0x30), value,
-                                       frames);
+    TRPSndObject<4>* pObj = (TRPSndObject<4>*)p;
+    pObj->mVolume.moveValue(value, frames);
 }
 
 /**
  * @brief Updates an object through its manager
  */
 extern "C" void fn_8021DB78(u8* p) {
-    fn_80249740(*(void**)(p + 0x1C));
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    fn_80249740(pObj->mpUnk1C);
 }
 
 /**
  * @brief Calls a function pointer stored on a member object
  */
 extern "C" void fn_8022072C(u8* p) {
+    // TODO(fork): R13 kept, the virtual at 0xD0 of this object's vtable (the
+    // +0x78 vptr) is not declared in RPSndObject.h yet.
     ((UnkVtbl*)p)->v50();
 }
 /**
  * @brief Calls a virtual function unless a flag is set
  */
 extern "C" void fn_8021CBF4(u8* p) {
-    if ((*(u32*)(p + 0xC0) & 0x8) == 0) {
-        ((UnkVirt*)*(void**)(p + 0x8))->v5();
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    if ((pObj->mFlagsC0 & 0x8) == 0) {
+        // TODO(fork): R13 kept, the class at +0x8 is not identified yet
+        ((UnkVirt*)pObj->mpUnk08)->v5();
     }
 }
 
@@ -314,27 +327,24 @@ extern "C" void fn_8021CBF4(u8* p) {
  * @brief Returns an entry of a global table
  */
 extern "C" u32 fn_8021CA74(u8* p) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pTable = *(u8**)(lbl_804BF768 + 0x18);
-    return *(u32*)(pTable + ((index ^ 3) << 2) + 4);
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return ((RPTnsSndMgr*)lbl_804BF768)->mpTable[(pObj->mUnk40 ^ 3) + 1];
 }
 
 /**
  * @brief Returns an entry of a global table
  */
 extern "C" u32 fn_8021CA94(u8* p) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pTable = *(u8**)(lbl_804BF768 + 0x18);
-    return *(u32*)(pTable + ((index ^ 1) << 2) + 4);
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return ((RPTnsSndMgr*)lbl_804BF768)->mpTable[(pObj->mUnk40 ^ 1) + 1];
 }
 
 /**
  * @brief Returns an entry of a global table
  */
 extern "C" u32 fn_8021CAB4(u8* p) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pTable = *(u8**)(lbl_804BF768 + 0x18);
-    return *(u32*)(pTable + ((index ^ 2) << 2) + 4);
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return ((RPTnsSndMgr*)lbl_804BF768)->mpTable[(pObj->mUnk40 ^ 2) + 1];
 }
 
 
@@ -342,27 +352,25 @@ extern "C" u32 fn_8021CAB4(u8* p) {
  * @brief Returns a masked entry of a global table
  */
 extern "C" u32 fn_8021CAD4(u8* p) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pEntry = *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0) + index * 4;
-    return *(u32*)(pEntry + 0x18) & 2;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return ((RPTnsSndMgr*)lbl_804BF768)->mpInfoHolder->mpInfo->mFlags[pObj->mUnk40] & 2;
 }
 
 /**
  * @brief Returns a masked entry of a global table
  */
 extern "C" u32 fn_8021CAF8(u8* p) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pEntry = *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0) + index * 4;
-    return *(u32*)(pEntry + 0x18) & 1;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    return ((RPTnsSndMgr*)lbl_804BF768)->mpInfoHolder->mpInfo->mFlags[pObj->mUnk40] & 1;
 }
 
 /**
  * @brief Returns the XOR of a table entry and a global flag
  */
 extern "C" u32 fn_8021CB1C(u8* p) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pBase = *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0);
-    return *(u32*)(pBase + 0x14) ^ (*(u32*)(pBase + index * 4 + 0x18) & 1);
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    RPTnsSndInfoArray* pInfo = ((RPTnsSndMgr*)lbl_804BF768)->mpInfoHolder->mpInfo;
+    return pInfo->mUnk14 ^ (pInfo->mFlags[pObj->mUnk40] & 1);
 }
 
 /**
@@ -394,16 +402,12 @@ extern "C" void fn_80220900() {
  */
 extern "C" const char* fn_8022073C(u8* /* unused */, const char* pLabel,
                                    u32 offset) {
-    s32 id = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
+    s32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(
         pLabel);
     if ((u32)(id + 0x10000) == 0xFFFF) {
         return NULL;
     }
-    return GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
+    return RPSndUtility::getPlayer()->GetSoundArchive().GetSoundLabelString(
         id + offset);
 }
 
@@ -462,6 +466,8 @@ extern "C" u8* fn_8022098C(void* p, int index) {
  */
 extern "C" void* fn_8021E24C(void* p, int flag) {
     if (p != NULL) {
+        // TODO(fork): R13 kept, p->~RP_DEBUG_STUB_2() passes freeFlag -1; only the
+        // class's own body reproduces retail's flag 0.
         __dt__15RP_DEBUG_STUB_2Fv(p, 0);
         if (flag > 0) {
             ::operator delete(p);
@@ -474,9 +480,10 @@ extern "C" void* fn_8021E24C(void* p, int flag) {
  * @brief Sets the position of every 3D sound actor
  */
 extern "C" void fn_8021D138(u8* p, const void* pPos) {
+    TRPSndObject<4>* pObj = (TRPSndObject<4>*)p;
     for (int i = 0; i < 4; i++) {
-        SetPosition__Q34nw4r3snd12Sound3DActorFRCQ34nw4r4math4VEC3(
-            *(void**)(p + i * 4), pPos);
+        pObj->mSound3DActors[i]->SetPosition(
+            *(const nw4r::math::VEC3*)pPos);
     }
 }
 
@@ -484,10 +491,8 @@ extern "C" void fn_8021D138(u8* p, const void* pPos) {
  * @brief Copies or mirrors a position vector
  */
 extern "C" void fn_8021D26C(u8* p, f32* pOut, const f32* pIn) {
-    u32 index = *(u32*)(p + 0x40);
-    u8* pEntry =
-        *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0) + index * 4;
-    if (*(u32*)(pEntry + 0x18) & 1) {
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    if (((RPTnsSndMgr*)lbl_804BF768)->mpInfoHolder->mpInfo->mFlags[pObj->mUnk40] & 1) {
         pOut[0] = -pIn[0];
         pOut[1] = pIn[1];
         pOut[2] = -pIn[2];
@@ -505,20 +510,24 @@ extern "C" void fn_8021D26C(u8* p, f32* pOut, const f32* pIn) {
  * @brief Updates the sound actors
  */
 extern "C" void fn_8021D200(u8* p) {
-    ((UnkVirt*)*(void**)(p + 0x10))->v3();
-    fn_802228D4(*(void**)(p + 0x14));
-    ((UnkVirt*)*(void**)(p + 0xC))->v2();
-    ((UnkVirt*)*(void**)(p + 0x8))->v2();
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    // TODO(fork): R13 kept, the classes at +0x8/+0xC/+0x10 are not identified yet.
+    ((UnkVirt*)pObj->mpUnk10)->v3();
+    fn_802228D4(pObj->mpUnk14);
+    ((UnkVirt*)pObj->mpUnk0C)->v2();
+    ((UnkVirt*)pObj->mpUnk08)->v2();
 }
 
 /**
  * @brief Stops the sound actors
  */
 extern "C" void fn_8021D194(u8* p) {
-    ((UnkVirt*)*(void**)(p + 0x10))->v4();
-    ((UnkVirt*)*(void**)(p + 0xC))->v3();
-    fn_8022281C(*(void**)(p + 0x14));
-    ((UnkVirt*)*(void**)(p + 0x8))->v3();
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    // TODO(fork): R13 kept, see fn_8021D200.
+    ((UnkVirt*)pObj->mpUnk10)->v4();
+    ((UnkVirt*)pObj->mpUnk0C)->v3();
+    fn_8022281C(pObj->mpUnk14);
+    ((UnkVirt*)pObj->mpUnk08)->v3();
 }
 
 
@@ -550,15 +559,14 @@ const nw4r::math::VEC3* (TRPSndAudioActorBaseWithHandles<4, 4>::*spGet3DPosition
  * @brief Stops every held sound
  */
 extern "C" void fn_8021E6C8(u8* p, int x) {
-    u8* pHandle = p;
-    for (int i = 0; i < *(int*)(p + 0x50); i++) {
-        u8* pSound = *(u8**)(pHandle + 0x58);
+    for (int i = 0; i < ((TRPSndObject<4>*)p)->mHandleCount; i++) {
+        nw4r::snd::detail::BasicSound* pSound =
+            ((TRPSndObject<4>*)p)->mSoundHandles[i].detail_GetAttachedSound();
         if (pSound != NULL) {
             if (pSound != NULL) {
-                ((UnkVirtArg*)pSound)->v4((void*)x);
+                pSound->Stop(x);
             }
         }
-        pHandle += 4;
     }
 }
 
@@ -567,117 +575,105 @@ extern "C" void fn_8021E6C8(u8* p, int x) {
  * @brief Updates one sound actor
  */
 extern "C" void fn_8021C9D4(u8* p, void* arg) {
-    fn_802224DC(*(void**)(p + 0x14));
-    ((UnkVirt*)*(void**)(p + 0xC))->v11();
-    u8* pObj = fn_80221D74(*(void**)(p + 0x14));
-    if (pObj != NULL) {
-        ((UnkVirtArg*)*(void**)(p + 0x10))->v8(pObj);
-        *(u32*)(pObj + 0x1EC) = (u32)arg;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    fn_802224DC(pObj->mpUnk14);
+    // TODO(fork): R13 kept, see fn_8021D200.
+    ((UnkVirt*)pObj->mpUnk0C)->v11();
+    RPTnsSndUnkObj* pObj2 = (RPTnsSndUnkObj*)fn_80221D74(pObj->mpUnk14);
+    if (pObj2 != NULL) {
+        ((UnkVirtArg*)pObj->mpUnk10)->v8(pObj2);
+        pObj2->mpUnk1EC = arg;
     }
-    ((UnkVirtArg*)*(void**)(p + 0x8))->v7(arg);
+    ((UnkVirtArg*)pObj->mpUnk08)->v7(arg);
 }
 
+
+/**
+ * @brief Mirrors a position vector when the manager flag for this object is set
+ */
+static inline void MirrorVec(RPTnsSndObject* pObj, nw4r::math::VEC3& rDst,
+                             const nw4r::math::VEC3& rSrc) {
+    if (((RPTnsSndMgr*)lbl_804BF768)->mpInfoHolder->mpInfo->mFlags[pObj->mUnk40] &
+        1) {
+        rDst.x = -rSrc.x;
+        rDst.y = rSrc.y;
+        rDst.z = -rSrc.z;
+    } else {
+        rDst.x = rSrc.x;
+        rDst.y = rSrc.y;
+        rDst.z = rSrc.z;
+    }
+}
 
 /**
  * @brief Mirrors the sound actor positions
  */
 extern "C" void fn_8021D44C(u8* p) {
-    fn_80220BB0(*(void**)(lbl_804BF768 + 0x18), *(u32*)(p + 0x40), 5);
-    ((UnkVirt*)*(void**)(p + 0xC))->v5();
-
-#define MIRROR_VEC(dst, off)                                                  \
-    do {                                                                      \
-        u8* pEntry = *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0) +          \
-                     *(u32*)(p + 0x40) * 4;                                    \
-        u8* pSrc = *(u8**)(p + 0xC);                                           \
-        if (*(u32*)(pEntry + 0x18) & 1) {                                      \
-            *(f32*)(p + dst) = -*(f32*)(pSrc + off);                           \
-            *(f32*)(p + dst + 4) = *(f32*)(pSrc + off + 4);                    \
-            *(f32*)(p + dst + 8) = -*(f32*)(pSrc + off + 8);                   \
-        } else {                                                              \
-            *(f32*)(p + dst) = *(f32*)(pSrc + off);                            \
-            *(f32*)(p + dst + 4) = *(f32*)(pSrc + off + 4);                    \
-            *(f32*)(p + dst + 8) = *(f32*)(pSrc + off + 8);                    \
-        }                                                                     \
-    } while (0)
-
-    MIRROR_VEC(0x44, 0x8);
-    MIRROR_VEC(0x50, 0x20);
-    MIRROR_VEC(0x5C, 0x2C);
-    MIRROR_VEC(0x68, 0x38);
-
-#undef MIRROR_VEC
-
-    *(u32*)(p + 0xBC) = 0;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    fn_80220BB0(((RPTnsSndMgr*)lbl_804BF768)->mpTable, pObj->mUnk40, 5);
+    // TODO(fork): R13 kept, see fn_8021D200.
+    ((UnkVirt*)pObj->mpUnk0C)->v5();
+    MirrorVec(pObj, pObj->mVecs[0], pObj->mpUnk0C->mVecs[0]);
+    MirrorVec(pObj, pObj->mVecs[1], pObj->mpUnk0C->mVecs[2]);
+    MirrorVec(pObj, pObj->mVecs[2], pObj->mpUnk0C->mVecs[3]);
+    MirrorVec(pObj, pObj->mVecs[3], pObj->mpUnk0C->mVecs[4]);
+    pObj->mUnkBC = 0;
 }
 
 
-#define MIRROR_VEC2(dst, off)                                                 \
-    do {                                                                      \
-        u8* pEntry = *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0) +          \
-                     *(u32*)(p + 0x40) * 4;                                    \
-        u8* pSrc = *(u8**)(p + 0xC);                                           \
-        if (*(u32*)(pEntry + 0x18) & 1) {                                      \
-            *(f32*)(p + dst) = -*(f32*)(pSrc + off);                           \
-            *(f32*)(p + dst + 4) = *(f32*)(pSrc + off + 4);                    \
-            *(f32*)(p + dst + 8) = -*(f32*)(pSrc + off + 8);                   \
-        } else {                                                              \
-            *(f32*)(p + dst) = *(f32*)(pSrc + off);                            \
-            *(f32*)(p + dst + 4) = *(f32*)(pSrc + off + 4);                    \
-            *(f32*)(p + dst + 8) = *(f32*)(pSrc + off + 8);                    \
-        }                                                                     \
-    } while (0)
 
 /**
  * @brief Resets and mirrors the sound actor positions
  */
 extern "C" void fn_8021D8AC(u8* p) {
-    *(u32*)(p + 0x80) = 2;
-    *(u32*)(p + 0x3C) = 1;
-    *(u32*)(p + 0xBC) = 0;
-    u8* q = *(u8**)(p + 0xC4);
-    *(u32*)(q + 0x8) = *(u32*)q;
-    u32 v = *(u32*)q;
-    *(u32*)(q + 0xC) = v;
-    *(u32*)(q + 0x10) = v;
-    *(u32*)(p + 0xC8) = 0;
-    *(u32*)(p + 0xCC) = 0;
-    ((UnkVirt*)*(void**)(p + 0xC))->v5();
-    MIRROR_VEC2(0x44, 0x8);
-    MIRROR_VEC2(0x50, 0x20);
-    MIRROR_VEC2(0x5C, 0x2C);
-    MIRROR_VEC2(0x68, 0x38);
-    *(u32*)(p + 0xC0) = 1;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    pObj->mUnk80 = 2;
+    pObj->mUnk3C = 1;
+    pObj->mUnkBC = 0;
+    u32* q = pObj->mpUnkC4;
+    q[2] = q[0];
+    u32 v = q[0];
+    q[3] = v;
+    q[4] = v;
+    pObj->mpPairs[0] = NULL;
+    pObj->mpPairs[1] = NULL;
+    // TODO(fork): R13 kept, see fn_8021D200.
+    ((UnkVirt*)pObj->mpUnk0C)->v5();
+    MirrorVec(pObj, pObj->mVecs[0], pObj->mpUnk0C->mVecs[0]);
+    MirrorVec(pObj, pObj->mVecs[1], pObj->mpUnk0C->mVecs[2]);
+    MirrorVec(pObj, pObj->mVecs[2], pObj->mpUnk0C->mVecs[3]);
+    MirrorVec(pObj, pObj->mVecs[3], pObj->mpUnk0C->mVecs[4]);
+    pObj->mFlagsC0 = 1;
     fn_8021BB1C(p, lbl_804C2544);
 }
 
-#undef MIRROR_VEC2
 
 
 /**
  * @brief Starts a sound with remote parameters
  */
 extern "C" void fn_8021C8B8(u8* p, u32* pFlag, u32 soundId, u32 index) {
-    u32 flag = *pFlag;
-    if (flag != 0) {
-        if (flag != 0) {
-            ((UnkVirtArg*)(void*)flag)->v4(NULL);
+    nw4r::snd::detail::BasicSound* pSound =
+        ((nw4r::snd::SoundHandle*)pFlag)->detail_GetAttachedSound();
+    if (pSound != NULL) {
+        if (pSound != NULL) {
+            pSound->Stop(0);
         }
     }
-    detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-        *(void**)(p + index * 4), pFlag, soundId, NULL, NULL, NULL);
-    void* pMgr = spInstance__13RPSndAudioMgr;
-    u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-        pMgr,
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
-        soundId);
+    ((TRPSndObject<4>*)p)
+        ->mSound3DActors[index]
+        ->detail_StartSound((nw4r::snd::SoundHandle*)pFlag, soundId, NULL, NULL,
+                            NULL);
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+    u32 param = pMgr->getUserParam(
+        RPSndUtility::getPlayer()->GetSoundArchive(), soundId);
     if ((param & 0xFFFF0000) != 0) {
         f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
         f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
         f32 fC = (f32)(param >> 24) / 127.0f;
-        setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-            spInstance__15RPSndSpeakerMgr, pFlag, *(u32*)(p + 0x80), fA, fC, fB);
+        RPSndSpeakerMgr::instance()->setRemoteSend(
+            (nw4r::snd::SoundHandle*)pFlag, ((TRPSndObject<4>*)p)->mRemoteFlag,
+            fA, fC, fB);
     }
 }
 
@@ -686,26 +682,27 @@ extern "C" void fn_8021C8B8(u8* p, u32* pFlag, u32 soundId, u32 index) {
  * @brief Prepares a sound with remote parameters
  */
 extern "C" void fn_8021E4B4(u8* p, u32* pFlag, u32 soundId, u32 index) {
-    u32 flag = *pFlag;
-    if (flag != 0) {
-        if (flag != 0) {
-            ((UnkVirtArg*)(void*)flag)->v4(NULL);
+    nw4r::snd::detail::BasicSound* pSound =
+        ((nw4r::snd::SoundHandle*)pFlag)->detail_GetAttachedSound();
+    if (pSound != NULL) {
+        if (pSound != NULL) {
+            pSound->Stop(0);
         }
     }
-    detail_PrepareSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-        *(void**)(p + index * 4), pFlag, soundId, NULL, NULL, NULL);
-    void* pMgr = spInstance__13RPSndAudioMgr;
-    u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-        pMgr,
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
-        soundId);
+    ((TRPSndObject<4>*)p)
+        ->mSound3DActors[index]
+        ->detail_PrepareSound((nw4r::snd::SoundHandle*)pFlag, soundId, NULL, NULL,
+                              NULL);
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+    u32 param = pMgr->getUserParam(
+        RPSndUtility::getPlayer()->GetSoundArchive(), soundId);
     if ((param & 0xFFFF0000) != 0) {
         f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
         f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
         f32 fC = (f32)(param >> 24) / 127.0f;
-        setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-            spInstance__15RPSndSpeakerMgr, pFlag, *(u32*)(p + 0x80), fA, fC, fB);
+        RPSndSpeakerMgr::instance()->setRemoteSend(
+            (nw4r::snd::SoundHandle*)pFlag, ((TRPSndObject<4>*)p)->mRemoteFlag,
+            fA, fC, fB);
     }
 }
 
@@ -713,26 +710,25 @@ extern "C" void fn_8021E4B4(u8* p, u32* pFlag, u32 soundId, u32 index) {
  * @brief Starts a sound with remote parameters
  */
 extern "C" void fn_8021E3A4(u8* p, void* pFlag, u32 a, u32 b, u32 index) {
-    u32 flag = *(u32*)pFlag;
-    if (flag != 0) {
-        if (flag != 0) {
-            ((UnkVirtArg*)(void*)flag)->v4(NULL);
+    nw4r::snd::detail::BasicSound* pSound =
+        ((nw4r::snd::SoundHandle*)pFlag)->detail_GetAttachedSound();
+    if (pSound != NULL) {
+        if (pSound != NULL) {
+            pSound->Stop(0);
         }
     }
-    detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-        *(void**)(p + index * 4), pFlag, a, NULL, NULL, NULL);
-    void* pMgr = spInstance__13RPSndAudioMgr;
-    u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-        pMgr,
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
-        a);
+    ((TRPSndObject<4>*)p)
+        ->mSound3DActors[index]
+        ->detail_StartSound((nw4r::snd::SoundHandle*)pFlag, a, NULL, NULL, NULL);
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+    u32 param = pMgr->getUserParam(
+        RPSndUtility::getPlayer()->GetSoundArchive(), a);
     if ((param & 0xFFFF0000) != 0) {
         f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
         f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
         f32 fC = (f32)(param >> 24) / 127.0f;
-        setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-            spInstance__15RPSndSpeakerMgr, pFlag, b, fA, fC, fB);
+        RPSndSpeakerMgr::instance()->setRemoteSend(
+            (nw4r::snd::SoundHandle*)pFlag, b, fA, fC, fB);
     }
 }
 
@@ -740,20 +736,18 @@ extern "C" void fn_8021E3A4(u8* p, void* pFlag, u32 a, u32 b, u32 index) {
  * @brief Holds a sound with remote parameters
  */
 extern "C" void fn_8021E2BC(u8* p, void* pFlag, u32 a, u32 b, u32 index) {
-    detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-        *(void**)(p + index * 4), pFlag, a, NULL, NULL, NULL);
-    void* pMgr = spInstance__13RPSndAudioMgr;
-    u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-        pMgr,
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
-        a);
+    ((TRPSndObject<4>*)p)
+        ->mSound3DActors[index]
+        ->detail_HoldSound((nw4r::snd::SoundHandle*)pFlag, a, NULL, NULL, NULL);
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+    u32 param = pMgr->getUserParam(
+        RPSndUtility::getPlayer()->GetSoundArchive(), a);
     if ((param & 0xFFFF0000) != 0) {
         f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
         f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
         f32 fC = (f32)(param >> 24) / 127.0f;
-        setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-            spInstance__15RPSndSpeakerMgr, pFlag, b, fA, fC, fB);
+        RPSndSpeakerMgr::instance()->setRemoteSend(
+            (nw4r::snd::SoundHandle*)pFlag, b, fA, fC, fB);
     }
 }
 
@@ -761,20 +755,19 @@ extern "C" void fn_8021E2BC(u8* p, void* pFlag, u32 a, u32 b, u32 index) {
  * @brief Holds a sound with remote parameters
  */
 extern "C" void fn_8021E5D0(u8* p, void* pFlag, u32 a, u32 index) {
-    detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-        *(void**)(p + index * 4), pFlag, a, NULL, NULL, NULL);
-    void* pMgr = spInstance__13RPSndAudioMgr;
-    u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-        pMgr,
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
-        a);
+    ((TRPSndObject<4>*)p)
+        ->mSound3DActors[index]
+        ->detail_HoldSound((nw4r::snd::SoundHandle*)pFlag, a, NULL, NULL, NULL);
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+    u32 param = pMgr->getUserParam(
+        RPSndUtility::getPlayer()->GetSoundArchive(), a);
     if ((param & 0xFFFF0000) != 0) {
         f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
         f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
         f32 fC = (f32)(param >> 24) / 127.0f;
-        setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-            spInstance__15RPSndSpeakerMgr, pFlag, *(u32*)(p + 0x80), fA, fC, fB);
+        RPSndSpeakerMgr::instance()->setRemoteSend(
+            (nw4r::snd::SoundHandle*)pFlag, ((TRPSndObject<4>*)p)->mRemoteFlag,
+            fA, fC, fB);
     }
 }
 
@@ -789,17 +782,18 @@ public:
  * @brief Returns the sound handle for an index and calls the start hook
  */
 extern "C" u8* fn_8021F224(u8* p, u32 a, s32 index, u32 b) {
-    if (index >= (s32) * (u32*)(p + 0x50)) {
+    if (index >= (s32)((TRPSndObject<4>*)p)->mHandleCount) {
         system_halt((char*)lbl_803C4070, 0xAC, (char*)lbl_803C405C);
     }
     u8* pHandle;
-    if (index < (s32) * (u32*)(p + 0x50)) {
-        pHandle = p + 0x58 + index * 4;
+    if (index < (s32)((TRPSndObject<4>*)p)->mHandleCount) {
+        pHandle = (u8*)&((TRPSndObject<4>*)p)->mSoundHandles[index];
     } else {
         pHandle = NULL;
     }
     if (pHandle != NULL) {
-        ((UnkVtbl*)p)->v46(pHandle, a, b);
+        ((TRPSndObject<4>*)p)->holdSoundWithRemotePlayer(
+            (nw4r::snd::SoundHandle*)pHandle, a, b);
         return pHandle;
     }
     return NULL;
@@ -816,28 +810,24 @@ public:
  * @brief Starts a sound by label and index
  */
 extern "C" u8* fn_8021F13C(u8* p, const char* pLabel, s32 index, u32 b) {
-    u32 id = (u32)ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
+    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(
         pLabel);
     u8* pHandle;
-    do {
-        if ((u32)(id + 0x10000) == 0xFFFF) {
-            break;
-        }
-        if (index >= (s32) * (u32*)(p + 0x50)) {
+    if ((u32)(id + 0x10000) != 0xFFFF) {
+        if (index >= (s32)((TRPSndObject<4>*)p)->mHandleCount) {
             system_halt((char*)lbl_803C4070, 0xAC, (char*)lbl_803C405C);
         }
-        if (index < (s32) * (u32*)(p + 0x50)) {
-            pHandle = p + 0x58 + index * 4;
+        if (index < (s32)((TRPSndObject<4>*)p)->mHandleCount) {
+            pHandle = (u8*)&((TRPSndObject<4>*)p)->mSoundHandles[index];
         } else {
             pHandle = NULL;
         }
         if (pHandle != NULL) {
-            ((UnkVtbl*)p)->v46(pHandle, id, b);
+            ((TRPSndObject<4>*)p)->holdSoundWithRemotePlayer(
+                (nw4r::snd::SoundHandle*)pHandle, id, b);
             return pHandle;
         }
-    } while (0);
+    }
     return NULL;
 }
 
@@ -851,27 +841,29 @@ public:
  * @brief Starts a sound by index if the player is available
  */
 extern "C" u8* fn_8021FB08(u8* p, u32 a, s32 index, u32 b) {
-    if (*(u8*)(p + 0x20) != 0) {
+    if (((TRPSndObject<4>*)p)->mIsSilenced != 0) {
         return NULL;
     }
-    IsAvailable__Q34nw4r3snd18SoundArchivePlayerCFv(
-        *(void**)((u8*)spInstance__13RPSndAudioMgr + 0x69C));
-    if (index >= (s32) * (u32*)(p + 0x50)) {
+    RPSndAudioMgr::instance()->getPlayer().IsAvailable();
+    if (index >= (s32)((TRPSndObject<4>*)p)->mHandleCount) {
         system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
     }
     u8* pHandle;
-    if (index < (s32) * (u32*)(p + 0x50)) {
-        pHandle = p + 0x58 + index * 4;
-        if (*(void**)(p + 0x58 + index * 4) != NULL) {
-            if (*(void**)(p + 0x58 + index * 4) != NULL) {
-                ((UnkVirtArg*)*(void**)(p + 0x58 + index * 4))->v4(NULL);
+    if (index < (s32)((TRPSndObject<4>*)p)->mHandleCount) {
+        pHandle = (u8*)&((TRPSndObject<4>*)p)->mSoundHandles[index];
+        nw4r::snd::detail::BasicSound* pSound =
+            ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
+        if (pSound != NULL) {
+            if (pSound != NULL) {
+                pSound->Stop(0);
             }
         }
     } else {
         pHandle = NULL;
     }
     if (pHandle != NULL) {
-        ((UnkVtbl*)p)->v45(pHandle, a, b);
+        ((TRPSndObject<4>*)p)->startSoundWithRemotePlayer(
+            (nw4r::snd::SoundHandle*)pHandle, a, b);
         return pHandle;
     }
     return NULL;
@@ -882,24 +874,22 @@ extern "C" u8* fn_8021FB08(u8* p, u32 a, s32 index, u32 b) {
  * @brief Stops every held sound with a matching id
  */
 extern "C" void fn_8021E750(u8* p, const char* pLabel, u32 arg) {
-    u32 id = (u32)ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
+    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(
         pLabel);
     if ((u32)(id + 0x10000) == 0xFFFF) {
         return;
     }
-    u8* pHandle = p;
-    for (int i = 0; i < *(int*)(p + 0x50); i++) {
-        u8* pSound = *(u8**)(pHandle + 0x58);
+    TRPSndObject<4>* pObj = (TRPSndObject<4>*)p;
+    for (int i = 0; i < pObj->mHandleCount; i++) {
+        nw4r::snd::detail::BasicSound* pSound =
+            pObj->mSoundHandles[i].detail_GetAttachedSound();
         if (pSound != NULL) {
-            if (id == (pSound != NULL ? *(s32*)(pSound + 0x78) : -1)) {
+            if (id == (pSound != NULL ? pSound->GetId() : -1)) {
                 if (pSound != NULL) {
-                    ((UnkVirtArg*)pSound)->v4((void*)arg);
+                    pSound->Stop(arg);
                 }
             }
         }
-        pHandle += 4;
     }
 }
 
@@ -944,56 +934,41 @@ extern "C" u8* fn_8021F434(u8* p, u32 id, u32 a) {
 }
 
 
-#define MIRROR_VEC3(dst, off)                                                 \
-    do {                                                                      \
-        u8* pEntry = *(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0) +          \
-                     *(u32*)(p + 0x40) * 4;                                    \
-        u8* pSrc = *(u8**)(p + 0xC);                                           \
-        if (*(u32*)(pEntry + 0x18) & 1) {                                      \
-            *(f32*)(p + dst) = -*(f32*)(pSrc + off);                           \
-            *(f32*)(p + dst + 4) = *(f32*)(pSrc + off + 4);                    \
-            *(f32*)(p + dst + 8) = -*(f32*)(pSrc + off + 8);                   \
-        } else {                                                              \
-            *(f32*)(p + dst) = *(f32*)(pSrc + off);                            \
-            *(f32*)(p + dst + 4) = *(f32*)(pSrc + off + 4);                    \
-            *(f32*)(p + dst + 8) = *(f32*)(pSrc + off + 8);                    \
-        }                                                                     \
-    } while (0)
 
 /**
  * @brief Updates the sound actor state
  */
 extern "C" void fn_8021D634(u8* p) {
-    u8* q = *(u8**)(p + 0xC4);
-    *(u32*)(q + 0x8) = *(u32*)q;
-    u32 v = *(u32*)q;
-    *(u32*)(q + 0xC) = v;
-    *(u32*)(q + 0x10) = v;
-    *(u32*)(p + 0xC8) = 0;
-    *(u32*)(p + 0xCC) = 0;
-    ((UnkVirt*)*(void**)(p + 0xC))->v5();
-    MIRROR_VEC3(0x44, 0x8);
-    MIRROR_VEC3(0x50, 0x20);
-    MIRROR_VEC3(0x5C, 0x2C);
-    MIRROR_VEC3(0x68, 0x38);
-    ((UnkVirt*)*(void**)(p + 0x10))->v2();
-    if (fn_80216D98(
-            *(void**)(*(u8**)(lbl_804BF768 + 0x24) + 0x1A0),
-            *(u32*)(p + 0x40)) != 0) {
-        *(u32*)(p + 0xBC) = 1;
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
+    u32* q = pObj->mpUnkC4;
+    q[2] = q[0];
+    u32 v = q[0];
+    q[3] = v;
+    q[4] = v;
+    pObj->mpPairs[0] = NULL;
+    pObj->mpPairs[1] = NULL;
+    // TODO(fork): R13 kept, see fn_8021D200.
+    ((UnkVirt*)pObj->mpUnk0C)->v5();
+    MirrorVec(pObj, pObj->mVecs[0], pObj->mpUnk0C->mVecs[0]);
+    MirrorVec(pObj, pObj->mVecs[1], pObj->mpUnk0C->mVecs[2]);
+    MirrorVec(pObj, pObj->mVecs[2], pObj->mpUnk0C->mVecs[3]);
+    MirrorVec(pObj, pObj->mVecs[3], pObj->mpUnk0C->mVecs[4]);
+    ((UnkVirt*)pObj->mpUnk10)->v2();
+    if (fn_80216D98(((RPTnsSndMgr*)lbl_804BF768)->mpInfoHolder->mpInfo,
+                    pObj->mUnk40) != 0) {
+        pObj->mUnkBC = 1;
     } else {
-        *(u32*)(p + 0xBC) = 2;
+        pObj->mUnkBC = 2;
     }
     int i = 5;
-    u8* q2 = p + 0x28;
+    void** pPair = (void**)&pObj->mpRecord2;
     for (; i >= 0; i--) {
-        ((UnkVirt*)*(void**)(q2 + 0xD0))->v4();
-        ((UnkVirt*)*(void**)(q2 + 0xD4))->v4();
-        q2 -= 8;
+        ((UnkVirt*)pPair[52])->v4();
+        ((UnkVirt*)pPair[53])->v4();
+        pPair -= 2;
     }
 }
 
-#undef MIRROR_VEC3
 
 
 class VtblE920 {
@@ -1006,25 +981,28 @@ public:
  * @brief Stops the sound at an index and starts another
  */
 extern "C" u8* fn_8021E920(u8* p, u32 a, s32 index, u32 b) {
-    if (*(u8*)(p + 0x20) != 0) {
+    if (((TRPSndObject<4>*)p)->mIsSilenced != 0) {
         return NULL;
     }
-    if (index >= (s32) * (u32*)(p + 0x50)) {
+    if (index >= (s32)((TRPSndObject<4>*)p)->mHandleCount) {
         system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
     }
     u8* pHandle;
-    if (index < (s32) * (u32*)(p + 0x50)) {
-        pHandle = p + 0x58 + index * 4;
-        if (*(void**)(p + 0x58 + index * 4) != NULL) {
-            if (*(void**)(p + 0x58 + index * 4) != NULL) {
-                ((UnkVirtArg*)*(void**)(p + 0x58 + index * 4))->v4(NULL);
+    if (index < (s32)((TRPSndObject<4>*)p)->mHandleCount) {
+        pHandle = (u8*)&((TRPSndObject<4>*)p)->mSoundHandles[index];
+        nw4r::snd::detail::BasicSound* pSound =
+            ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
+        if (pSound != NULL) {
+            if (pSound != NULL) {
+                pSound->Stop(0);
             }
         }
     } else {
         pHandle = NULL;
     }
     if (pHandle != NULL) {
-        ((UnkVtbl*)p)->v47(pHandle, a, b);
+        ((TRPSndObject<4>*)p)->prepareSoundWithRemotePlayer(
+            (nw4r::snd::SoundHandle*)pHandle, a, b);
         return pHandle;
     }
     return NULL;
@@ -1035,17 +1013,16 @@ extern "C" u8* fn_8021E920(u8* p, u32 a, s32 index, u32 b) {
  * @brief Stops every held sound with a matching id
  */
 extern "C" void fn_8021E800(u8* p, u32 id, u32 arg) {
-    u8* q = p;
-    for (int i = 0; i < *(int*)(p + 0x50); i++) {
-        u8* pSound = *(u8**)(q + 0x58);
+    for (int i = 0; i < ((TRPSndObject<4>*)p)->mHandleCount; i++) {
+        nw4r::snd::detail::BasicSound* pSound =
+            ((TRPSndObject<4>*)p)->mSoundHandles[i].detail_GetAttachedSound();
         if (pSound != NULL) {
-            if (id == (pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF)) {
+            if (id == (pSound != NULL ? pSound->GetId() : 0xFFFFFFFF)) {
                 if (pSound != NULL) {
-                    ((UnkVirtArg*)pSound)->v4((void*)arg);
+                    pSound->Stop(arg);
                 }
             }
         }
-        q += 4;
     }
 }
 
@@ -1053,17 +1030,16 @@ extern "C" void fn_8021E800(u8* p, u32 id, u32 arg) {
  * @brief Stops every held sound with a matching id
  */
 extern "C" void fn_8021E890(u8* p, u32 id, u32 arg) {
-    u8* q = p;
-    for (int i = 0; i < *(int*)(p + 0x50); i++) {
-        u8* pSound = *(u8**)(q + 0x58);
+    for (int i = 0; i < ((TRPSndObject<4>*)p)->mHandleCount; i++) {
+        nw4r::snd::detail::BasicSound* pSound =
+            ((TRPSndObject<4>*)p)->mSoundHandles[i].detail_GetAttachedSound();
         if (pSound != NULL) {
-            if (id == (pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF)) {
+            if (id == (pSound != NULL ? pSound->GetId() : 0xFFFFFFFF)) {
                 if (pSound != NULL) {
-                    ((UnkVirtArg*)pSound)->v4((void*)arg);
+                    pSound->Stop(arg);
                 }
             }
         }
-        q += 4;
     }
 }
 
@@ -1073,16 +1049,15 @@ extern "C" void fn_8021E890(u8* p, u32 id, u32 arg) {
  */
 extern "C" void fn_8021DAC4(u8* p, u16 frames, RPGrpModel* pModel1,
                             RPGrpModel* pModel2) {
+    RPTnsSndObject* pObj = (RPTnsSndObject*)p;
     RPGrpModelRecord* pRec = new RPGrpModelRecord(frames, pModel1);
-    *(RPGrpModelRecord**)(p + 0x24) = pRec;
+    pObj->mpRecord1 = pRec;
     pRec->Clear();
     pRec = new RPGrpModelRecord(frames, pModel2);
-    *(RPGrpModelRecord**)(p + 0x28) = pRec;
+    pObj->mpRecord2 = pRec;
     pRec->Clear();
-    (*(RPGrpModel**)(*(u8**)(p + 0x1C) + 0x4))->CreateRecord(frames);
-    (*(RPGrpModelRecord**)((u8*)(*(RPGrpModel**)(*(u8**)(p + 0x1C) + 0x4)) +
-                           0x38))
-        ->Clear();
+    ((RPTnsSndModelHolder*)pObj->mpUnk1C)->mpModel->CreateRecord(frames);
+    ((RPTnsSndModelHolder*)pObj->mpUnk1C)->mpModel->mpRecord->Clear();
 }
 
 
@@ -1090,36 +1065,34 @@ extern "C" void fn_8021DAC4(u8* p, u16 frames, RPGrpModel* pModel1,
  * @brief Starts a sound by label and index
  */
 extern "C" u8* fn_8021EA20(u8* p, const char* pLabel, s32 index, u32 b) {
-    if (*(u8*)(p + 0x20) != 0) {
+    if (((TRPSndObject<4>*)p)->mIsSilenced != 0) {
         return NULL;
     }
-    u32 id = (u32)ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
+    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(
         pLabel);
     u8* pHandle;
-    do {
-        if ((u32)(id + 0x10000) == 0xFFFF) {
-            break;
-        }
-        if (index >= (s32) * (u32*)(p + 0x50)) {
+    if ((u32)(id + 0x10000) != 0xFFFF) {
+        if (index >= (s32)((TRPSndObject<4>*)p)->mHandleCount) {
             system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
         }
-        if (index < (s32) * (u32*)(p + 0x50)) {
-            pHandle = p + 0x58 + index * 4;
-            if (*(void**)(p + 0x58 + index * 4) != NULL) {
-                if (*(void**)(p + 0x58 + index * 4) != NULL) {
-                    ((UnkVirtArg*)*(void**)(p + 0x58 + index * 4))->v4(NULL);
+        if (index < (s32)((TRPSndObject<4>*)p)->mHandleCount) {
+            pHandle = (u8*)&((TRPSndObject<4>*)p)->mSoundHandles[index];
+            nw4r::snd::detail::BasicSound* pSound =
+                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                if (pSound != NULL) {
+                    pSound->Stop(0);
                 }
             }
         } else {
             pHandle = NULL;
         }
         if (pHandle != NULL) {
-            ((UnkVtbl*)p)->v47(pHandle, id, b);
+            ((TRPSndObject<4>*)p)->prepareSoundWithRemotePlayer(
+                (nw4r::snd::SoundHandle*)pHandle, id, b);
             return pHandle;
         }
-    } while (0);
+    }
     return NULL;
 }
 
@@ -1159,19 +1132,13 @@ extern "C" void DetachSound__Q34nw4r3snd14SeqSoundHandleFv(void* pHandle);
  * @brief Updates the volume of every held seq sound
  */
 extern "C" void fn_8022066C(void* pObj) {
-    if (((Unk2066CStartable*)((u8*)pObj + 0x30))->mUnk08() != 0) {
-        Unk2066CList* pList = (Unk2066CList*)pObj;
-        for (s32 i = 0; i < pList->mCount; i++) {
-            if (pList->mpItems[i] != NULL) {
-                u8 handle[8];
-                __ct__Q34nw4r3snd14SeqSoundHandleFPQ34nw4r3snd11SoundHandle(
-                    handle, &pList->mpItems[i]);
-                f32 volume = pList->mVolume;
-                if (*(void**)handle != NULL) {
-                    SetTrackVolume__Q44nw4r3snd6detail8SeqSoundFUlf(
-                        *(void**)handle, 0xFFFF, volume);
-                }
-                DetachSound__Q34nw4r3snd14SeqSoundHandleFv(handle);
+    if (((TRPSndObject<4>*)pObj)->mVolume.update() != 0) {
+        TRPSndObject<4>* pT = (TRPSndObject<4>*)pObj;
+        for (s32 i = 0; i < pT->mHandleCount; i++) {
+            if (pT->mSoundHandles[i].IsAttachedSound()) {
+                nw4r::snd::SeqSoundHandle seqHandle(&pT->mSoundHandles[i]);
+                f32 volume = pT->mVolume.getValue();
+                seqHandle.SetTrackVolume(0xFFFF, volume);
             }
         }
     }
@@ -1181,38 +1148,35 @@ extern "C" void fn_8022066C(void* pObj) {
  * @brief Starts a sound by label and index
  */
 extern "C" u8* fn_8021F9DC(u8* p, const char* pLabel, s32 index, u32 b) {
-    if (*(u8*)(p + 0x20) != 0) {
+    if (((TRPSndObject<4>*)p)->mIsSilenced != 0) {
         return NULL;
     }
-    IsAvailable__Q34nw4r3snd18SoundArchivePlayerCFv(
-        *(void**)((u8*)spInstance__13RPSndAudioMgr + 0x69C));
-    u32 id = (u32)ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-        GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-            spSoundArchivePlayer__12RPSndUtility),
+    RPSndAudioMgr::instance()->getPlayer().IsAvailable();
+    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(
         pLabel);
     u8* pHandle;
-    do {
-        if ((u32)(id + 0x10000) == 0xFFFF) {
-            break;
-        }
-        if (index >= (s32) * (u32*)(p + 0x50)) {
+    if ((u32)(id + 0x10000) != 0xFFFF) {
+        if (index >= (s32)((TRPSndObject<4>*)p)->mHandleCount) {
             system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
         }
-        if (index < (s32) * (u32*)(p + 0x50)) {
-            pHandle = p + 0x58 + index * 4;
-            if (*(void**)(p + 0x58 + index * 4) != NULL) {
-                if (*(void**)(p + 0x58 + index * 4) != NULL) {
-                    ((UnkVirtArg*)*(void**)(p + 0x58 + index * 4))->v4(NULL);
+        if (index < (s32)((TRPSndObject<4>*)p)->mHandleCount) {
+            pHandle = (u8*)&((TRPSndObject<4>*)p)->mSoundHandles[index];
+            nw4r::snd::detail::BasicSound* pSound =
+                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                if (pSound != NULL) {
+                    pSound->Stop(0);
                 }
             }
         } else {
             pHandle = NULL;
         }
         if (pHandle != NULL) {
-            ((UnkVtbl*)p)->v45(pHandle, id, b);
+            ((TRPSndObject<4>*)p)->startSoundWithRemotePlayer(
+                (nw4r::snd::SoundHandle*)pHandle, id, b);
             return pHandle;
         }
-    } while (0);
+    }
     return NULL;
 }
 
@@ -1312,6 +1276,8 @@ extern "C" void fn_8021D2D0(u8* p) {
 /**
  * @brief Starts a sound by label with the least-played slot fallback
  */
+// TODO(fork): 97.97 registers: retail merges the second `return NULL` with the shared tail block, ours
+// emits its own copy (135 instructions against 133), which shifts every later slot.
 extern "C" u8* fn_8021EB40(u8* p, const char* pLabel, u32 a) {
     if (*(u8*)(p + 0x20) != 0) {
         return NULL;
@@ -1355,7 +1321,7 @@ found:
     }
 found2:
     if (pHandle == NULL) {
-        u8 info[0x28];
+        nw4r::snd::SoundArchive::SoundInfo info;
         void* pArchive =
             GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
                 spSoundArchivePlayer__12RPSndUtility);
@@ -1363,12 +1329,12 @@ found2:
         u32 soundId =
             pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, soundId, info);
+            pArchive, soundId, &info);
         s32 k;
         s32 bestIndex;
         s32 best;
         u8* q;
-        best = *(s32*)(info + 8);
+        best = info.playerPriority;
         q = p + 4;
         bestIndex = 0;
         for (k = 1; k < *(s32*)(p + 0x50); k++) {
@@ -1376,8 +1342,8 @@ found2:
             soundId =
                 pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
             ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-                pArchive, soundId, info);
-            s32 v = *(s32*)(info + 8);
+                pArchive, soundId, &info);
+            s32 v = info.playerPriority;
             if (best > v) {
                 best = v;
                 bestIndex = k;
@@ -1385,8 +1351,8 @@ found2:
             q += 4;
         }
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, id, info);
-        if (best > *(s32*)(info + 8)) {
+            pArchive, id, &info);
+        if (best > info.playerPriority) {
             pHandle = p + 0x58 + bestIndex * 4;
         } else {
             pHandle = NULL;
@@ -1403,6 +1369,8 @@ found2:
 /**
  * @brief Starts a sound by id with the least-played slot fallback
  */
+// TODO(fork): 99.52 registers: pHandle is r28 here and r24 in retail; the three `static inline` find helpers
+// (as RPBox_802EEB1C writes them) fix the register and reach 99.70, the rest is the loop counter colour.
 extern "C" u8* fn_8021ED54(u8* p, u32 id, u32 a) {
     if (*(u8*)(p + 0x20) != 0) {
         return NULL;
@@ -1439,7 +1407,7 @@ found:
     }
 found2:
     if (pHandle == NULL) {
-        u8 info[0x28];
+        nw4r::snd::SoundArchive::SoundInfo info;
         void* pArchive =
             GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
                 spSoundArchivePlayer__12RPSndUtility);
@@ -1447,12 +1415,12 @@ found2:
         u32 soundId =
             pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, soundId, info);
+            pArchive, soundId, &info);
         s32 k;
         s32 bestIndex;
         s32 best;
         u8* q;
-        best = *(s32*)(info + 8);
+        best = info.playerPriority;
         q = p + 4;
         bestIndex = 0;
         for (k = 1; k < *(s32*)(p + 0x50); k++) {
@@ -1460,8 +1428,8 @@ found2:
             soundId =
                 pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
             ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-                pArchive, soundId, info);
-            s32 v = *(s32*)(info + 8);
+                pArchive, soundId, &info);
+            s32 v = info.playerPriority;
             if (best > v) {
                 best = v;
                 bestIndex = k;
@@ -1469,8 +1437,8 @@ found2:
             q += 4;
         }
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, id, info);
-        if (best > *(s32*)(info + 8)) {
+            pArchive, id, &info);
+        if (best > info.playerPriority) {
             pHandle = p + 0x58 + bestIndex * 4;
         } else {
             pHandle = NULL;
@@ -1487,6 +1455,8 @@ found2:
 /**
  * @brief Starts a sound by id with the least-played slot fallback
  */
+// TODO(fork): 99.52 registers: pHandle is r28 here and r24 in retail; the three `static inline` find helpers
+// (as RPBox_802EEB1C writes them) fix the register and reach 99.70, the rest is the loop counter colour.
 extern "C" u8* fn_8021EF48(u8* p, u32 id, u32 a) {
     if (*(u8*)(p + 0x20) != 0) {
         return NULL;
@@ -1523,7 +1493,7 @@ found:
     }
 found2:
     if (pHandle == NULL) {
-        u8 info[0x28];
+        nw4r::snd::SoundArchive::SoundInfo info;
         void* pArchive =
             GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
                 spSoundArchivePlayer__12RPSndUtility);
@@ -1531,12 +1501,12 @@ found2:
         u32 soundId =
             pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, soundId, info);
+            pArchive, soundId, &info);
         s32 k;
         s32 bestIndex;
         s32 best;
         u8* q;
-        best = *(s32*)(info + 8);
+        best = info.playerPriority;
         q = p + 4;
         bestIndex = 0;
         for (k = 1; k < *(s32*)(p + 0x50); k++) {
@@ -1544,8 +1514,8 @@ found2:
             soundId =
                 pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
             ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-                pArchive, soundId, info);
-            s32 v = *(s32*)(info + 8);
+                pArchive, soundId, &info);
+            s32 v = info.playerPriority;
             if (best > v) {
                 best = v;
                 bestIndex = k;
@@ -1553,8 +1523,8 @@ found2:
             q += 4;
         }
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, id, info);
-        if (best > *(s32*)(info + 8)) {
+            pArchive, id, &info);
+        if (best > info.playerPriority) {
             pHandle = p + 0x58 + bestIndex * 4;
         } else {
             pHandle = NULL;
@@ -1799,6 +1769,8 @@ found:
 /**
  * @brief Starts a sound by id with the least-played slot fallback
  */
+// TODO(fork): 98.01 registers: retail merges the second `return NULL` with the shared tail block, ours
+// emits its own copy, which shifts every later slot.
 extern "C" u8* fn_8021FC14(u8* p, const char* pLabel, u32 a) {
     if (*(u8*)(p + 0x20) != 0) {
         return NULL;
@@ -1845,7 +1817,7 @@ found:
     }
 found2:
     if (pHandle == NULL) {
-        u8 info[0x28];
+        nw4r::snd::SoundArchive::SoundInfo info;
         void* pArchive =
             GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
                 spSoundArchivePlayer__12RPSndUtility);
@@ -1853,12 +1825,12 @@ found2:
         u32 soundId =
             pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, soundId, info);
+            pArchive, soundId, &info);
         s32 k;
         s32 bestIndex;
         s32 best;
         u8* q;
-        best = *(s32*)(info + 8);
+        best = info.playerPriority;
         q = p + 4;
         bestIndex = 0;
         for (k = 1; k < *(s32*)(p + 0x50); k++) {
@@ -1866,8 +1838,8 @@ found2:
             soundId =
                 pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
             ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-                pArchive, soundId, info);
-            s32 v = *(s32*)(info + 8);
+                pArchive, soundId, &info);
+            s32 v = info.playerPriority;
             if (best > v) {
                 best = v;
                 bestIndex = k;
@@ -1875,8 +1847,8 @@ found2:
             q += 4;
         }
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, id, info);
-        if (best > *(s32*)(info + 8)) {
+            pArchive, id, &info);
+        if (best > info.playerPriority) {
             pHandle = p + 0x58 + bestIndex * 4;
         } else {
             pHandle = NULL;
@@ -2075,6 +2047,8 @@ found2:
 /**
  * @brief Starts a sound by id with the least-played slot fallback
  */
+// TODO(fork): 99.46 registers: pHandle is r27 here and r23 in retail; the raw vtable cast stays because the
+// UnkVtbl v48 form emits a different call sequence.
 extern "C" u8* fn_8022025C(u8* p, u32 id, u32 a, u32 b) {
     if (*(u8*)(p + 0x20) != 0) {
         return NULL;
@@ -2113,7 +2087,7 @@ found:
     }
 found2:
     if (pHandle == NULL) {
-        u8 info[0x28];
+        nw4r::snd::SoundArchive::SoundInfo info;
         void* pArchive =
             GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
                 spSoundArchivePlayer__12RPSndUtility);
@@ -2121,12 +2095,12 @@ found2:
         u32 soundId =
             pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, soundId, info);
+            pArchive, soundId, &info);
         s32 k;
         s32 bestIndex;
         s32 best;
         u8* q;
-        best = *(s32*)(info + 8);
+        best = info.playerPriority;
         q = p + 4;
         bestIndex = 0;
         for (k = 1; k < *(s32*)(p + 0x50); k++) {
@@ -2134,8 +2108,8 @@ found2:
             soundId =
                 pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
             ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-                pArchive, soundId, info);
-            s32 v = *(s32*)(info + 8);
+                pArchive, soundId, &info);
+            s32 v = info.playerPriority;
             if (best > v) {
                 best = v;
                 bestIndex = k;
@@ -2143,8 +2117,8 @@ found2:
             q += 4;
         }
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, id, info);
-        if (best > *(s32*)(info + 8)) {
+            pArchive, id, &info);
+        if (best > info.playerPriority) {
             pHandle = p + 0x58 + bestIndex * 4;
         } else {
             pHandle = NULL;
@@ -2162,6 +2136,8 @@ found2:
 /**
  * @brief Starts a sound by id with the least-played slot fallback
  */
+// TODO(fork): 99.46 registers: pHandle is r27 here and r23 in retail; the raw vtable cast stays because the
+// UnkVtbl v48 form emits a different call sequence.
 extern "C" u8* fn_80220464(u8* p, u32 id, u32 a, u32 b) {
     if (*(u8*)(p + 0x20) != 0) {
         return NULL;
@@ -2200,7 +2176,7 @@ found:
     }
 found2:
     if (pHandle == NULL) {
-        u8 info[0x28];
+        nw4r::snd::SoundArchive::SoundInfo info;
         void* pArchive =
             GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
                 spSoundArchivePlayer__12RPSndUtility);
@@ -2208,12 +2184,12 @@ found2:
         u32 soundId =
             pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, soundId, info);
+            pArchive, soundId, &info);
         s32 k;
         s32 bestIndex;
         s32 best;
         u8* q;
-        best = *(s32*)(info + 8);
+        best = info.playerPriority;
         q = p + 4;
         bestIndex = 0;
         for (k = 1; k < *(s32*)(p + 0x50); k++) {
@@ -2221,8 +2197,8 @@ found2:
             soundId =
                 pSound != NULL ? *(u32*)(pSound + 0x78) : 0xFFFFFFFF;
             ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-                pArchive, soundId, info);
-            s32 v = *(s32*)(info + 8);
+                pArchive, soundId, &info);
+            s32 v = info.playerPriority;
             if (best > v) {
                 best = v;
                 bestIndex = k;
@@ -2230,8 +2206,8 @@ found2:
             q += 4;
         }
         ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo(
-            pArchive, id, info);
-        if (best > *(s32*)(info + 8)) {
+            pArchive, id, &info);
+        if (best > info.playerPriority) {
             pHandle = p + 0x58 + bestIndex * 4;
         } else {
             pHandle = NULL;

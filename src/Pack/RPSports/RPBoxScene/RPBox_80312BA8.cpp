@@ -68,6 +68,8 @@ struct Unk80312BA8 {
 };
 
 // Extern Functions
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pStub, int freeFlag);
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
 

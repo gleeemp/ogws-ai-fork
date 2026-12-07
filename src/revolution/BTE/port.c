@@ -250,7 +250,10 @@ void PORT_ParNegCnf (tRFC_MCB *p_mcb, UINT8 dlci, UINT16 mtu, UINT8 cl, UINT8 k)
 
     if (p_mcb->flow == PORT_FC_CREDIT)
     {
-        port_get_credits (p_port, k);
+        /* port_get_credits is written out here: retail has no call to it */
+        p_port->credit_tx = k;
+        if (p_port->credit_tx == 0)
+            p_port->tx.peer_fc = TRUE;
     }
 
     if (p_port->state == PORT_STATE_OPENING)

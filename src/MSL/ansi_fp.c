@@ -662,8 +662,9 @@ double __dec2num(const decimal* d) {
             while (1) {
                 if (guessed_low) {
                     ++*ull;
-                    if (__fpclassifyd(next_guess) != 2) {
-                    } else {
+                    /* a guess one step past the largest double is infinity */
+                    switch (__fpclassifyd(next_guess)) {
+                    case FP_INFINITE:
                         goto done;
                     }
                 } else {

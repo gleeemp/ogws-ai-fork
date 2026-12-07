@@ -1,29 +1,32 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolWind.h>
+
 #include <nw4r/math/math_types.h>
 
 // Extern Functions
 extern "C" void fn_802AB32C(void* pObj, int arg);
-extern "C" void fn_802AC2A0(u32 value) __attribute__((never_inline));
+extern "C" void fn_802AC2A0(RPGolWindState* pState) __attribute__((never_inline));
 extern "C" void fn_802AC0E4(u8 arg);
 
 // Extern Data
-extern "C" u8* lbl_804BF920;
+extern "C" RPGolWindManager* lbl_804BF920;
 
 extern "C" u32 fn_802ABD08() {
-    return *(u32*)(lbl_804BF920 + 0x20);
+    return lbl_804BF920->mUnk20;
 }
 
 extern "C" void fn_802ABD14() {
-    *(u32*)(lbl_804BF920 + 0x20) = 0;
+    lbl_804BF920->mUnk20 = 0;
 }
 
 extern "C" bool fn_802ABD24() {
-    return *(u32*)(lbl_804BF920 + 0x2C) == 0;
+    return lbl_804BF920->mUnk2C == 0;
 }
 
 extern "C" bool fn_802ABD38() {
-    return *(u32*)(lbl_804BF920 + 0x2C) == 5;
+    return lbl_804BF920->mUnk2C == 5;
 }
 
 extern "C" void fn_802AC2AC() {}
@@ -79,46 +82,31 @@ extern "C" void* fn_802ABCB0(void* pObj, int freeFlag) {
 }
 
 //! Object reached through lbl_804BF920 at offset 0x14
-extern "C" int fn_802B9624(void* pObj);
-extern "C" void fn_802B9648(void* pObj, void* a, void* b, void* c);
+extern "C" int fn_802B9624(RPGolWindField* pThis);
+extern "C" void fn_802B9648(RPGolWindField* pThis, void* a, void* b, void* c);
 
 extern "C" void fn_802AC1C4(void* a, void* b, void* c) {
-    u8* pMgr = *(u8**)(lbl_804BF920 + 0x14);
-    if (fn_802B9624(pMgr) == 0) {
-        fn_802B9648(pMgr, b, a, c);
+    RPGolWindField* pField = lbl_804BF920->mpField;
+    if (fn_802B9624(pField) == 0) {
+        fn_802B9648(pField, b, a, c);
     }
 }
 
-//! Object with a virtual table and a reference count
-struct UnkGolObj {
-    virtual void vfn08(); // at 0x8
-    virtual void vfn0C(); // at 0xC
+extern "C" void fn_802AB318(RPGolWindState* pState);
 
-    u8 pad_04[0x14];  // at 0x4
-    UnkGolObj* p18;   // at 0x18
-    UnkGolObj* p1C;   // at 0x1C
-    u32 count20;      // at 0x20
-};
-
-extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-
-extern "C" void fn_802AB318(void* pObj);
-
-extern "C" void fn_802AC238(UnkGolObj* pObj) {
-    if (pObj->p1C != NULL) {
-        pObj->p18 = pObj->p1C;
-        pObj->p1C = NULL;
-        fn_802AB318(pObj->p18);
+extern "C" void fn_802AC238(RPGolWindManager* pObj) {
+    if (pObj->mpUnk1C != NULL) {
+        pObj->mpUnk18 = pObj->mpUnk1C;
+        pObj->mpUnk1C = NULL;
+        fn_802AB318(pObj->mpUnk18);
     }
-    pObj->p18->vfn0C();
-    pObj->count20++;
+    pObj->mpUnk18->VF_0x0C();
+    pObj->mUnk20++;
 }
 
-extern "C" void* fn_802AC3D0(void* pObj, int freeFlag) {
+extern "C" void* fn_802AC3D0(RPGolWindManager* pObj, int freeFlag) {
     if (pObj != NULL) {
-        if (pObj != NULL) {
-            __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
-        }
+        pObj->RPGolWindManager::~RPGolWindManager();
         if (freeFlag > 0) {
             ::operator delete(pObj);
         }
@@ -134,12 +122,12 @@ extern "C" void fn_802977C8(void* pObj);
 extern "C" void fn_8028E2EC(void* pObj, int arg);
 
 // Extern Data used by fn_802AB388
-extern "C" u8* lbl_804BF890;
+extern "C" RPGolWindCtxHolder* lbl_804BF890;
 extern "C" void* lbl_804BF850;
 
 
-extern "C" void fn_802AC2A0(u32 value) __attribute__((never_inline)) {
-    *(u32*)(lbl_804BF920 + 0x1C) = value;
+extern "C" void fn_802AC2A0(RPGolWindState* pState) __attribute__((never_inline)) {
+    lbl_804BF920->mpUnk1C = pState;
 }
 
 // Extern Functions used by fn_802ABA78
@@ -160,19 +148,19 @@ extern "C" u16 fn_801F8010();
 
 // Extern Data used by fn_802AC0E4
 extern "C" u8* lbl_804BF740;
-extern "C" u8* lbl_804BF8D0;
-extern "C" u8* lbl_804BF948;
+extern "C" RPGolPlayerManager* lbl_804BF8D0;
+extern "C" RPGolWind948* lbl_804BF948;
 
 extern "C" void fn_802AC0E4(u8 arg) {
-    u8* pObj = lbl_804BF920;
-    *(u32*)(pObj + 0x24) = 0;
-    pObj[0x28] = arg;
+    RPGolWindManager* pMgr = lbl_804BF920;
+    pMgr->mUnk24 = 0;
+    pMgr->mUnk28 = arg;
     int flag = 0;
 
     if (fn_8029D3AC() != 0) {
-        u8* pMgr = lbl_804BF8D0;
+        RPGolPlayerManager* pPlayerMgr = lbl_804BF8D0;
         fn_801F9390(lbl_804BF740,
-                     (s32)((u8*)*(u32*)(pMgr + 0x334) - (pMgr + 4)) / 0xCC,
+                     (s32)(pPlayerMgr->mpCurrentPlayer - pPlayerMgr->mPlayers),
                      0xA0A0A0A1);
         if ((u16)fn_801F8010() == 0) {
             flag = 1;
@@ -180,11 +168,11 @@ extern "C" void fn_802AC0E4(u8 arg) {
     }
 
     if (arg != 0 &&
-        (*(u8*)(*(u32*)(lbl_804BF8D0 + 0x334) + 0x38) != 0 || flag != 0)) {
-        *(u32*)(pObj + 0x2C) = 3;
+        (lbl_804BF8D0->mpCurrentPlayer->mUnk38 || flag != 0)) {
+        pMgr->mUnk2C = 3;
     } else {
-        *(u32*)(pObj + 0x2C) = 0;
-        *(u8*)(*(u32*)(lbl_804BF948 + 0xBC) + 0xB4) = 0;
+        pMgr->mUnk2C = 0;
+        lbl_804BF948->mpSound->mB4 = 0;
     }
 }
 
@@ -212,16 +200,16 @@ extern "C" UnkGolMode* lbl_804BF8C4;
 
 extern "C" void fn_802AB388(void* pObj) {
     fn_802AB30C(pObj);
-    u8* pObj2 = *(u8**)(lbl_804BF890 + 0x6B4);
+    RPGolWindCtx* pCtx = lbl_804BF890->mpCtx;
     if (fn_802AB2D4(pObj) != 0) {
         if (fn_802AB2B8(pObj) != 0) {
-            if (pObj2[0x5C] != 0) {
-                fn_802977C8(pObj2);
+            if (pCtx->m5C != 0) {
+                fn_802977C8(pCtx);
             }
             fn_8028E2EC(lbl_804BF850, 0);
         }
     }
-    fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x18);
+    fn_802AC2A0(&lbl_804BF920->mpGroup04->mStates[1]);
 }
 
 extern "C" void fn_802ABA78(void* pObj) {
@@ -234,7 +222,7 @@ extern "C" void fn_802ABA78(void* pObj) {
         fn_802AAD34(pMgr, 0, (const char*)&lbl_8038E9C0[0x32], fn_8029D978());
     }
     if (fn_802AB230(pObj, 0x3C, 0) == 0 && fn_802AB230(pObj, 0x1E, 0) == 0) {
-        fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x18);
+        fn_802AC2A0(&lbl_804BF920->mpGroup04->mStates[1]);
     }
 }
 
@@ -244,10 +232,11 @@ extern "C" f32 lbl_804C44C8;
 
 extern "C" void fn_802AB63C(void* pObj) {
     fn_802AB30C(pObj);
-    u8* pGol = *(u8**)(lbl_804BF890 + 0x6B4);
-    u8* pMgr = *(u8**)(lbl_804BF8D0 + 0x334);
+    RPGolWindCtx* pCtx = lbl_804BF890->mpCtx;
+    RPGolPlayer* pPlayer = lbl_804BF8D0->mpCurrentPlayer;
     if (fn_802AB2F4(pObj) != 0) {
-        f32 dist = PSVECSquareDistance((const Vec*)(pMgr + 0x54), *(const Vec**)(pGol + 0x4C));
+        f32 dist = PSVECSquareDistance((const Vec*)&pPlayer->mUnk54,
+                                       (const Vec*)pCtx->mpUnk4C);
         f32 len = nw4r::math::FSqrt(dist);
         f32 x = lbl_804C44C4 * len;
         f32 rounded = x >= 0.0f ? x + lbl_804C44C8 : x - lbl_804C44C8;
@@ -258,7 +247,7 @@ extern "C" void fn_802AB63C(void* pObj) {
         if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
             fn_8028E2EC(lbl_804BF850, 0);
         }
-        fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x18);
+        fn_802AC2A0(&lbl_804BF920->mpGroup04->mStates[1]);
     }
 }
 
@@ -272,97 +261,80 @@ extern "C" int fn_802AB198(void* pObj, u32 arg, int b);
 extern "C" void fn_802BABE8(void* pObj, int a, int b);
 extern "C" void fn_8028ED90(void* pObj, void* q);
 extern "C" void fn_802B51C4();
-extern "C" void fn_8029E62C(u32 pObj, int arg);
+extern "C" void fn_8029E62C(void* pObj, int arg);
 extern "C" f32 fn_8029E760(void* pObj);
 extern "C" void fn_802A2620(void* pObj);
 extern "C" void fn_8029F0A0(void* pObj, int a, int b);
-extern "C" void fn_802AC2A0(u32 value) __attribute__((never_inline));
+extern "C" void fn_802AC2A0(RPGolWindState* pState) __attribute__((never_inline));
 
-extern "C" u8* lbl_804BF890;
-extern "C" u8* lbl_804BF8D0;
-extern "C" u8* lbl_804BF920;
-extern "C" u8* lbl_804BF948;
-extern "C" u8* lbl_804BF868;
-extern "C" u8* lbl_804BF900;
+extern "C" RPGolWind868* lbl_804BF868;
+extern "C" RPGolWind900* lbl_804BF900;
 extern "C" f32 lbl_804C44C4;
 extern "C" f32 lbl_804C44C8;
-
-//! Object called through the vtable slot at 0x28 (fabricated)
-struct UnkGolVirtual {
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24();
-    virtual void v28();
-};
 
 extern "C" void fn_802AB778(void* pObj) {
     fn_802AB30C(pObj);
     if (fn_802AB2D4(pObj) != 0) {
         fn_802AB2B8(pObj);
     }
-    u8* pGol = *(u8**)(lbl_804BF890 + 0x6B4);
-    u8* pMgr = *(u8**)(lbl_804BF8D0 + 0x334);
+    RPGolWindCtx* pCtx = lbl_804BF890->mpCtx;
+    RPGolPlayer* pPlayer = lbl_804BF8D0->mpCurrentPlayer;
     if (fn_802AB230(pObj, 0x1E, 0) == 0) {
         fn_802AB2F4(pObj);
         if (fn_802AB230(pObj, 0x78, 0) == 0) {
             if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
                 fn_802BABE8(lbl_804BF948, 2, 1);
-                u8* q = *(u8**)(lbl_804BF948 + 0xBC);
-                *(u32*)(q + 0x34) = 3;
-                q[0x38] = 0;
-                q[0x40] = 1;
-                lbl_804BF868[0x6C] = 1;
-                u8* p868 = lbl_804BF868;
-                p868[0x88] = 1;
+                RPGolWindSound* q = lbl_804BF948->mpSound;
+                q->m34 = 3;
+                q->m38 = 0;
+                q->m40 = 1;
+                lbl_804BF868->m6C = 1;
+                RPGolWind868* p868 = lbl_804BF868;
+                p868->m88 = 1;
                 fn_8028ED90(p868, q);
                 fn_802B51C4();
-                lbl_804BF8D0[0x344] = 1;
-                u8* p = lbl_804BF8D0;
-                fn_8029E62C(*(u32*)(p + 0x334), 0);
-                p[0x33D] = 1;
+                lbl_804BF8D0->mUnk344 = 1;
+                RPGolPlayerManager* p = lbl_804BF8D0;
+                fn_8029E62C(p->mpCurrentPlayer, 0);
+                p->mUnk33D = 1;
                 p = lbl_804BF8D0;
-                fn_8029E62C(*(u32*)(p + 0x334), 0);
-                p[0x33D] = 1;
+                fn_8029E62C(p->mpCurrentPlayer, 0);
+                p->mUnk33D = 1;
             }
             if (fn_802AB2F4(pObj) != 0) {
-                f32 x = lbl_804C44C4 * fn_8029E760(pMgr);
+                f32 x = lbl_804C44C4 * fn_8029E760(pPlayer);
                 s16 v = nw4r::math::F32ToS16(x >= 0.0f ? x + lbl_804C44C8 : x - lbl_804C44C8);
                 (void)v;
-                UnkGolVirtual* pVirt = ((UnkGolVirtual**)(lbl_804BF900 + 0xC))[*(u32*)(lbl_804BF900 + 0x1C)];
-                pVirt->v28();
+                RPGolWind900Obj* pPanel = lbl_804BF900->mC[lbl_804BF900->m1C];
+                pPanel->VF_0x28();
                 fn_802A2620(lbl_804BF8D0);
             }
-            if (fn_802AB198(pObj, pGol[0x5C] == 0, 0) == 0) {
-                u8 local = pGol[0x5C];
+            if (fn_802AB198(pObj, pCtx->m5C == 0, 0) == 0) {
+                u8 local = pCtx->m5C;
                 if (fn_802AB2F4(pObj) != 0) {
-                    s32 m = *(s32*)(pGol + 0x98);
-                    if (m == 2 && *(s32*)(pGol + 0x9C) / 4 > 0x78) {
+                    s32 m = pCtx->m98;
+                    if (m == 2 && pCtx->m9C / 4 > 0x78) {
                         local = 0;
                     }
-                    if (m == 3 && *(s32*)(pGol + 0x9C) / 4 > 0x78) {
+                    if (m == 3 && pCtx->m9C / 4 > 0x78) {
                         local = 0;
                     }
-                    if (m == 1 && *(s32*)(pGol + 0x9C) / 4 > 0x5A) {
+                    if (m == 1 && pCtx->m9C / 4 > 0x5A) {
                         local = 0;
                     }
                 }
                 if (fn_802AB198(pObj, local, 0) == 0) {
                     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
                         fn_802BABE8(lbl_804BF948, 2, 0);
-                        fn_8029F0A0(pMgr, 0, 0);
+                        fn_8029F0A0(pPlayer, 0, 0);
                     }
                     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
-                        if (*(s32*)(pGol + 0x98) != 0) {
-                            fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x54);
-                        } else if (*(s32*)(pMgr + 0x24) == 2) {
-                            fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x2C);
+                        if (pCtx->m98 != 0) {
+                            fn_802AC2A0(&lbl_804BF920->mpGroup04->mStates[4]);
+                        } else if (pPlayer->mUnk24 == 2) {
+                            fn_802AC2A0(&lbl_804BF920->mpGroup04->mStates[2]);
                         } else {
-                            fn_802AC2A0(*(u32*)(lbl_804BF920 + 4) + 0x40);
+                            fn_802AC2A0(&lbl_804BF920->mpGroup04->mStates[3]);
                         }
                     }
                 }

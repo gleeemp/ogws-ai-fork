@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPTnsScene/RPTns_8022B7D4.h>
 #include <Pack/RPKernel/RPSysMiddleDB.h>
 #include <Pack/RPKernel/RPSysMiddleDBGenInfo.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
@@ -55,16 +56,6 @@ struct Unk8022B438 {
 // Forward declarations
 extern "C" TListNodeList* fn_8022B6B0(TListNodeList* pList, s32 numNodes);
 extern "C" void fn_8022B5B4(Unk8022B438* pObject);
-
-/**
- * @brief Object constructed by this unit, as seen by the pool
- */
-struct Unk8022B438Outer {
-    void** ppVtbl;             // at 0x0
-    u8 pad_04[0x4];
-    Unk8022B438* mpPool;       // at 0x8
-    RPSysMiddleDB* mpMiddleDB; // at 0xC
-};
 
 /**
  * @brief Node held by the pool, as seen by this unit
@@ -139,15 +130,15 @@ extern "C" Unk8022B438Outer* fn_8022B438(Unk8022B438Outer* pSelf) {
         info.SetType(RFLMiddleDBType_HiddenNewer);
         info.SetSize(0x34);
         pSelf->mpMiddleDB = new RPSysMiddleDB(&info);
-        pSelf->mpPool = (Unk8022B438*)new Unk8022B438Pool(0x30);
+        pSelf->mpPool = new Unk8022B438Pool(0x30);
 
         s32 i = 0;
         do {
             Unk8022B438Entry* pEntry =
-                (Unk8022B438Entry*)pSelf->mpPool->mpObject[i];
+                (Unk8022B438Entry*)((Unk8022B438*)pSelf->mpPool)->mpObject[i];
 
             pEntry->mpOwner = pSelf;
-            fn_8022BED4(pSelf->mpPool->mpObject[i]);
+            fn_8022BED4((Unk803C4358*)((Unk8022B438*)pSelf->mpPool)->mpObject[i]);
             i++;
         } while (i < 0x30);
     }

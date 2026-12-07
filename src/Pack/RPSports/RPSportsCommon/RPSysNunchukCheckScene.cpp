@@ -1,615 +1,756 @@
-#include <Pack/types_pack.h>
+#include <Pack/RPAudio.h>
+#include <Pack/RPGraphics.h>
+#include <Pack/RPKernel.h>
+#include <Pack/RPSystem.h>
+#include <Pack/RPUtility.h>
+
+#include <Pack/RPSports/RPSportsCommon/RPSportsObj.h>
+#include <Pack/RPSystem/RPSysNunchukCheckScene.h>
 
 // Extern Functions
-extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, s32 freeFlag);
-extern "C" void __dt__Q23EGG5SceneFv(void* pObj, s32 freeFlag);
-extern "C" void fadeActiveCursor__18RPSysCursorDrawMgrFv(void* pMgr);
-extern "C" void draw__11RPSysLayoutFv(void* pLayout);
-extern "C" void
-changeSceneAfterFade__17RPSysSceneCreatorFlb(void* pCreator, s32 sceneId,
-                                             bool fade);
-extern "C" void* fn_801DF848(void* pMem);
-extern "C" void fn_801E05A8(void* pObj, s32 arg1, s32 arg2);
+extern "C" void* fn_801D13BC(void* pButton, s32 player);
+extern "C" void fn_801D0D24(void* pButton);
+extern "C" void fn_801D0D44(void* pButton);
+extern "C" void fn_801D0D5C(void* pButton, s32 player);
+extern "C" s32 fn_801D0DB4(void* pButton, f32* pPos);
+extern "C" s32 fn_801D0D90(RPUtlLytBase* pButton);
+extern "C" void fn_801E05A8(RPSportsObj* pObj, s32 arg1, s32 arg2);
+extern "C" void fn_801E2C8C(RPSysNunchukCheckLyt* pLyt, u16 index,
+                            RPSysLytResAccessor* pAccessor,
+                            RPSysLayout* pLayout, RPSysMessage* pMessage);
+extern "C" void fn_801E333C(RPSysNunchukCheckScene* pObj) DECOMP_DONT_INLINE;
+extern "C" void fn_801E3440(RPSysNunchukCheckScene* pObj) DECOMP_DONT_INLINE;
+extern "C" void fn_801E34B4() DECOMP_DONT_INLINE;
+extern "C" void fn_801E3760(RPSysNunchukCheckScene* pObj);
+extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj);
+extern "C" void fn_801A214C(RPSysSystemWinMgr* pMenu);
+extern "C" void fn_801AF454(RPGrpRenderer* pRenderer);
+extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, s32 view,
+                            RPGrpScreen* pScreen);
+extern "C" void* fn_801DF848(void* pLyt);
 
 // Extern Data
-extern void* spInstance__18RPSysCursorDrawMgr;
-extern void* spInstance__17RPSysProjectLocal;
-extern void* spInstance__17RPSysSceneCreator;
-extern void* spInstance__16RPSysQueuedScene;
-extern void* lbl_804BF708;
 extern u8 lbl_804BF615;
 extern s32 lbl_804BDC0C;
+extern RPSysSystemWinMgr* lbl_804BF5A0;
+extern const char* lbl_804BDC98;
+extern const char* lbl_804BDC9C;
+extern const char* lbl_804BDCA0[2];
+extern const char* lbl_804BDCA8[2];
+extern u16 lbl_804C1EA0[2];
+extern char lbl_80386558[];
 
 /**
- * @brief Unknown object with a virtual interface
+ * @brief Sports menu state object read by this unit
+ * @details Its owning unit is not decompiled, so the fields are named by
+ * offset.
  */
-class Unk801E3FE8Virtual {
-public:
-    virtual void vfn_08();
-    virtual void vfn_0C();
-    virtual void vfn_10();
-    virtual void vfn_14();
+struct RPSportsMenuState {
+    char unk00[0x4 - 0x0]; // at 0x0
+    s32 mUnk04;            // at 0x4
+    s32 mUnk08;            // at 0x8
 };
 
-/**
- * @brief Unknown scene object operated on by this unit
- */
-struct Unk801E3FE8 {
-    u8 pad_00[0x50];                 // at 0x0
-    s32 field_50;                    // at 0x50
-    u8 pad_54[0xD];                  // at 0x54
-    u8 field_61;                     // at 0x61
-    u8 pad_62[0x2];                  // at 0x62
-    Unk801E3FE8Virtual* field_64;     // at 0x64
-    u8 pad_68[0x4];                  // at 0x68
-    void* field_6C;                  // at 0x6C
-    void* field_70[4];               // at 0x70
-    void* field_80[2];               // at 0x80
-    void* field_88[4];               // at 0x88
-};
+extern RPSportsMenuState* lbl_804BF708;
 
 /**
- * @brief Fades the active cursor
- */
-extern "C" void fn_801E2DB8() {
-    fadeActiveCursor__18RPSysCursorDrawMgrFv(spInstance__18RPSysCursorDrawMgr);
-}
-
-/**
- * @brief Unknown constructor
+ * @brief Creates the sports object shared by the sport scenes
  *
  * @param pObj Object
- * @param arg1 Unknown
- * @param arg2 Unknown
- * @param arg3 Unknown
- * @param arg4 Unknown
+ * @param pMenuFrame Menu frame
+ * @param pUnk30 Unknown layout object
+ * @param pUnk34 Unknown layout object
+ * @param pKokeshiMgr Mii manager
  */
-extern "C" void* fn_801E2C0C(Unk801E3FE8* pObj, s32 arg1, s32 arg2, s32 arg3,
-                            s32 arg4) {
-    *(s32*)((u8*)pObj + 0x28) = 0;
-    *(s32*)((u8*)pObj + 0xC) = -1;
-    *(s32*)((u8*)pObj + 0x24) = arg4;
-    *(s32*)((u8*)pObj + 0x2C) = arg1;
-    *(s32*)((u8*)pObj + 0x30) = arg2;
-    *(s32*)((u8*)pObj + 0x34) = arg3;
-    *(void**)((u8*)pObj + 0x20) = ::operator new[](0x90);
+extern "C" void* fn_801E2C0C(RPSportsObj* pObj, UnkLytMenuFrame* pMenuFrame,
+                             RPUtlLytBase* pUnk30, RPUtlLytBase* pUnk34,
+                             RPSysMenuKokeshiMgr* pKokeshiMgr) {
+    pObj->mpMessage = NULL;
+    pObj->mState = -1;
+    pObj->mpKokeshiMgr = pKokeshiMgr;
+    pObj->mpMenuFrame = pMenuFrame;
+    pObj->mpUnk30 = pUnk30;
+    pObj->mpUnk34 = pUnk34;
+    pObj->mpEntries = new RPSportsObjEntry[6];
 
-    void* pMem = ::operator new(0x100);
+    void* pLyt = ::operator new(0x100);
 
-    if (pMem != NULL) {
-        pMem = fn_801DF848(pMem);
+    if (pLyt != NULL) {
+        pLyt = fn_801DF848(pLyt);
     }
 
-    *(void**)((u8*)pObj + 0x38) = pMem;
+    pObj->mpPlayerSelect = (RPUtlLytBase*)pLyt;
     fn_801E05A8(pObj, 0, 0);
     return pObj;
 }
 
 /**
- * @brief Gets the state for the given id
- *
- * @param id State id
+ * @brief Fades the active cursor
  */
-extern "C" s32 fn_801E325C(void*, s32 id) {
-    switch (id) {
-    case 3:
-        return 0;
-    case 6:
-        return 1;
+void RPSysNunchukCheckScene::Exit() {
+    RPSysCursorDrawMgr::instance()->fadeActiveCursor();
+}
+
+// TODO(fork): 99.54% registers: every instruction matches except the
+// callee-saved assignment of the three mUnk01 blocks (mpAnmObjs[5..7]).
+/**
+ * @brief Updates the nunchuk check scene
+ */
+void RPSysNunchukCheckScene::Calculate() {
+    switch (mState) {
+    case 0:
+        fn_801E3A5C(this);
+        break;
     case 5:
-    case 14:
-        return 2;
-    case 7:
-        return 3;
-    case 4:
-        return 4;
+        fn_801E3440(this);
+        break;
+    case 3:
+        fn_801E34B4();
+        break;
+    }
+
+    if (isSceneDisplay()) {
+        switch (mState) {
+        case 1:
+            fn_801E3760(this);
+            fn_801E333C(this);
+            break;
+        case 2:
+            if (mUnk5C == 0) {
+                mState = 3;
+            } else if (mUnk5C > 0) {
+                mUnk5C--;
+            }
+            break;
+        case 4:
+            if (fn_801D0D90(mpButton) != 0) {
+                mState = 5;
+            }
+            break;
+        case 6:
+            lbl_804BF5A0->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
+                                          0x1B59, mpNunchukMessage, 0);
+            fn_801A214C(lbl_804BF5A0);
+            mState = 7;
+            break;
+        case 7:
+            switch (lbl_804BF5A0->getResult()) {
+            case RPSysSystemWinMgr::RESULT_YES:
+                mState = 8;
+                break;
+            case RPSysSystemWinMgr::RESULT_NO:
+                mState = 1;
+                break;
+            }
+            break;
+        case 8:
+            lbl_804BF5A0->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
+                                          0x1B5A, mpNunchukMessage, 0);
+            fn_801A214C(lbl_804BF5A0);
+            mState = 9;
+            break;
+        case 9:
+            if (lbl_804BF5A0->getResult() != RPSysSystemWinMgr::RESULT_WAIT) {
+                RPSysSceneCreator::instance()->changeSceneAfterFade(
+                    RPSysSceneCreator::ESceneID_RPSportsMainScene, false);
+            }
+            break;
+        }
+    }
+
+    mpButton->calc();
+
+    RPSysNunchukCheckLyt* pLyt;
+
+    for (u8 i = 0; i < 4; i++) {
+        pLyt = mpLyts[i];
+
+        if (pLyt->mUnk00 == 0) {
+            continue;
+        }
+
+        if (pLyt->mUnk04 > 0) {
+            pLyt->mUnk04--;
+        } else if (pLyt->mUnk04 == 0) {
+            if (pLyt->mUnk08 == pLyt->mUnk09) {
+                continue;
+            }
+
+            pLyt->mUnk09 = pLyt->mUnk08;
+
+            RPSysLytAnmObj* pAnm;
+            nw4r::lyt::Pane* pPane;
+
+            if (pLyt->mUnk08 != 0) {
+                pAnm = pLyt->mpAnmObjs[0];
+                pPane = pLyt->mpPanes[1];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->mFrameCtrl.setPlayMode(
+                    RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->mFrameCtrl.restart();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+                pLyt->mUnk04 = pAnm->mFrameCtrl.mEndFrame -
+                               pAnm->mFrameCtrl.mStartFrame;
+
+                pAnm = pLyt->mpAnmObjs[1];
+                pPane = pLyt->mpPanes[2];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->mFrameCtrl.setPlayMode(
+                    RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->mFrameCtrl.restart();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+            } else {
+                pAnm = pLyt->mpAnmObjs[2];
+                pPane = pLyt->mpPanes[1];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->mFrameCtrl.setPlayMode(
+                    RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->mFrameCtrl.restart();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+                pLyt->mUnk04 = pAnm->mFrameCtrl.mEndFrame -
+                               pAnm->mFrameCtrl.mStartFrame;
+
+                pAnm = pLyt->mpAnmObjs[3];
+                pPane = pLyt->mpPanes[2];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->mFrameCtrl.setPlayMode(
+                    RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->mFrameCtrl.restart();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+            }
+
+            {
+                pAnm = pLyt->mpAnmObjs[4];
+                s32 frame = pLyt->mUnk01;
+                pPane = pLyt->mpPanes[3];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->stop();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+            }
+
+            {
+                RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[5];
+                s32 frame = pLyt->mUnk01;
+                nw4r::lyt::Pane* pPane = pLyt->mpPanes[4];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->stop();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+            }
+
+            {
+                RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[6];
+                s32 frame = pLyt->mUnk01;
+                nw4r::lyt::Pane* pPane = pLyt->mpPanes[5];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->stop();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+            }
+
+            {
+                RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[7];
+                s32 frame = pLyt->mUnk01;
+                nw4r::lyt::Pane* pPane = pLyt->mpPanes[6];
+
+                pLyt->mpLayout->unbindAnmObj(pAnm);
+                pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
+                pAnm->stop();
+                RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
+            }
+        }
+    }
+
+    mpLayout->calc();
+}
+
+/**
+ * @brief Gets the sport ID of the specified scene
+ *
+ * @param sceneID Scene ID
+ */
+extern "C" s32 fn_801E325C(RPSysNunchukCheckScene*, s32 sceneID) {
+    switch (sceneID) {
+    case RPSysSceneCreator::ESceneID_RPBsbScene:
+        return RPSysSceneCreator::ESportID_Bsb;
+    case RPSysSceneCreator::ESceneID_RPTnsScene:
+        return RPSysSceneCreator::ESportID_Tns;
+    case RPSysSceneCreator::ESceneID_RPGolScene:
+    case RPSysSceneCreator::ESceneID_RPGolCourseSelectScene:
+        return RPSysSceneCreator::ESportID_Gol;
+    case RPSysSceneCreator::ESceneID_RPBoxScene:
+        return RPSysSceneCreator::ESportID_Box;
+    case RPSysSceneCreator::ESceneID_RPBowScene:
+        return RPSysSceneCreator::ESportID_Bow;
     default:
         return -1;
     }
 }
 
 /**
- * @brief Changes the scene depending on the current state
- *
- * @param pObj Scene object
- */
-extern "C" void fn_801E3440(Unk801E3FE8* pObj) {
-    if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0) {
-        s32 state = *(s32*)((u8*)lbl_804BF708 + 0x8);
-
-        if (state == 2) {
-            changeSceneAfterFade__17RPSysSceneCreatorFlb(
-                spInstance__17RPSysSceneCreator, 9, false);
-        } else if (state == 1) {
-            pObj->field_50 = 6;
-        } else if (state == 0) {
-            changeSceneAfterFade__17RPSysSceneCreatorFlb(
-                spInstance__17RPSysSceneCreator, 10, false);
-        }
-    } else {
-        changeSceneAfterFade__17RPSysSceneCreatorFlb(
-            spInstance__17RPSysSceneCreator,
-            *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8), false);
-    }
-}
-
-/**
- * @brief Draws this scene's layouts
- *
- * @param pObj Scene object
- */
-extern "C" void fn_801E3FE8(Unk801E3FE8* pObj) DECOMP_DONT_INLINE;
-extern "C" void fn_801E3FE8(Unk801E3FE8* pObj) {
-    if (lbl_804BF615 != 0) {
-        return;
-    }
-
-    switch (lbl_804BDC0C) {
-    case 5:
-        if (pObj->field_61 != 0) {
-            return;
-        }
-
-        draw__11RPSysLayoutFv(pObj->field_6C);
-        pObj->field_64->vfn_14();
-        break;
-    }
-}
-
-/**
- * @brief Destructor
- *
- * @param pObj Object
- * @param freeFlag Whether to free the object
- */
-extern "C" void* fn_801E47A0(void* pObj, s32 freeFlag) {
-    if (pObj != NULL) {
-        __dt__18IRPSysHostIOSocketFv((u8*)pObj + 0x44, 0);
-
-        if (pObj != NULL) {
-            __dt__Q23EGG5SceneFv(pObj, 0);
-        }
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
-
-/**
- * @brief Tests whether the current scene state is the nunchuk check
+ * @brief Tests whether the queued scene is the boxing scene
  */
 extern "C" s32 fn_801E32B0() {
-    if (*(s32*)((u8*)lbl_804BF708 + 0x8) == 2) {
-        s32 id = *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8);
+    if (lbl_804BF708->mUnk08 == 2) {
+        s32 sportID =
+            RPSysQueuedScene::instance()->getNextSceneID();
 
-        switch (id) {
-        case 3:
-            id = 0;
+        switch (sportID) {
+        case RPSysSceneCreator::ESceneID_RPBsbScene:
+            sportID = RPSysSceneCreator::ESportID_Bsb;
             break;
-        case 6:
-            id = 1;
+        case RPSysSceneCreator::ESceneID_RPTnsScene:
+            sportID = RPSysSceneCreator::ESportID_Tns;
             break;
-        case 5:
-        case 14:
-            id = 2;
+        case RPSysSceneCreator::ESceneID_RPGolScene:
+        case RPSysSceneCreator::ESceneID_RPGolCourseSelectScene:
+            sportID = RPSysSceneCreator::ESportID_Gol;
             break;
-        case 7:
-            id = 3;
+        case RPSysSceneCreator::ESceneID_RPBoxScene:
+            sportID = RPSysSceneCreator::ESportID_Box;
             break;
-        case 4:
-            id = 4;
+        case RPSysSceneCreator::ESceneID_RPBowScene:
+            sportID = RPSysSceneCreator::ESportID_Bow;
             break;
         default:
-            id = -1;
+            sportID = -1;
             break;
         }
 
-        return id == 3;
+        return sportID == RPSysSceneCreator::ESportID_Box;
     }
 
-    return *(s32*)((u8*)lbl_804BF708 + 0x4) == 3;
+    return lbl_804BF708->mUnk04 == 3;
 }
-
-/**
- * @brief Adjustor thunk for the scene draw
- */
-extern "C" void fn_801E4810(Unk801E3FE8* pObj) {
-    fn_801E3FE8((Unk801E3FE8*)((u8*)pObj - 0x24));
-}
-
-/**
- * @brief Adjustor thunk for the scene destructor
- */
-extern "C" void* fn_801E4818(void* pObj, s32 freeFlag) {
-    void* (*pDtor)(void*, s32) = fn_801E47A0;
-    return pDtor((u8*)pObj - 0x24, freeFlag);
-}
-
-/**
- * @brief Adjustor thunk for the host IO socket destructor
- */
-extern "C" void* fn_801E4820(void* pObj, s32 freeFlag) {
-    void* (*pDtor)(void*, s32) = fn_801E47A0;
-    return pDtor((u8*)pObj - 0x44, freeFlag);
-}
-
-extern "C" s32 getSceneID__17RPSysSceneCreatorFQ217RPSysSceneCreator8ESportID(
-    void* pCreator, s32 sportID);
-
-/**
- * @brief Changes the scene depending on the current state
- */
-extern "C" void fn_801E34B4() {
-    if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0) {
-        s32 state = *(s32*)((u8*)lbl_804BF708 + 0x8);
-
-        if (state == 2) {
-            changeSceneAfterFade__17RPSysSceneCreatorFlb(
-                spInstance__17RPSysSceneCreator,
-                *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8), false);
-        } else if (state == 1) {
-            void* pCreator = spInstance__17RPSysSceneCreator;
-            changeSceneAfterFade__17RPSysSceneCreatorFlb(
-                pCreator,
-                getSceneID__17RPSysSceneCreatorFQ217RPSysSceneCreator8ESportID(
-                    pCreator, *(s32*)((u8*)lbl_804BF708 + 0x4)),
-                false);
-        } else if (state == 0) {
-            changeSceneAfterFade__17RPSysSceneCreatorFlb(
-                spInstance__17RPSysSceneCreator,
-                getSceneID__17RPSysSceneCreatorFQ217RPSysSceneCreator8ESportID(
-                    spInstance__17RPSysSceneCreator,
-                    *(s32*)((u8*)lbl_804BF708 + 0x4)),
-                false);
-        }
-    } else {
-        changeSceneAfterFade__17RPSysSceneCreatorFlb(
-            spInstance__17RPSysSceneCreator,
-            *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8), false);
-    }
-}
-
-extern "C" void configureNoBgm__13RPSndAudioMgrFv(void* pMgr);
-extern void* spInstance__13RPSndAudioMgr;
-extern void* spInstance__14RPSysPlayerMgr;
-
-/**
- * @brief Initializes the nunchuk check from the current scene state
- *
- * @param pObj Scene object
- */
-extern "C" void fn_801E46B4(Unk801E3FE8* pObj) {
-    configureNoBgm__13RPSndAudioMgrFv(spInstance__13RPSndAudioMgr);
-    *(s32*)((u8*)pObj + 0x50) = 0;
-    *(u8*)((u8*)pObj + 0x54) = 0;
-    *(u16*)((u8*)pObj + 0x5A) = *(u32*)((u8*)spInstance__14RPSysPlayerMgr + 8);
-
-    if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0) {
-        s32 state = *(s32*)((u8*)lbl_804BF708 + 0x8);
-        s32 result;
-
-        if (state == 2) {
-            s32 id = *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8);
-
-            switch (id) {
-            case 3:
-                id = 0;
-                break;
-            case 6:
-                id = 1;
-                break;
-            case 5:
-            case 14:
-                id = 2;
-                break;
-            case 7:
-                id = 3;
-                break;
-            case 4:
-                id = 4;
-                break;
-            default:
-                id = -1;
-                break;
-            }
-
-            result = id == 3;
-        } else {
-            result = *(s32*)((u8*)lbl_804BF708 + 0x4) == 3;
-        }
-
-        *(u8*)((u8*)pObj + 0x60) = result;
-    } else {
-        *(u8*)((u8*)pObj + 0x60) = 0;
-    }
-}
-
-extern "C" f32* getActiveCursorPos__18RPSysCursorDrawMgrCFv(void* pMgr);
-extern "C" s32 getActiveCursorPlayer__18RPSysCursorDrawMgrCFv(void* pMgr);
-extern "C" s32 fn_801D0DB4(void* pObj, f32* pPos);
-extern "C" void fn_801D0D5C(void* pObj, s32 player);
-extern "C" void fn_801D0D24(void* pObj);
-extern "C" void fn_801D0D44(void* pObj);
-extern void* sInstance__Q23EGG17CoreControllerMgr;
-extern "C" void* getNthController__Q23EGG17CoreControllerMgrFi(void* pMgr,
-                                                               s32 index);
 
 /**
  * @brief Handles the nunchuk check's cursor input
  *
  * @param pObj Scene object
  */
-extern "C" void fn_801E333C(Unk801E3FE8* pObj) {
+extern "C" void fn_801E333C(RPSysNunchukCheckScene* pObj) DECOMP_DONT_INLINE {
     f32 pos[2];
-    f32* pPos =
-        getActiveCursorPos__18RPSysCursorDrawMgrCFv(spInstance__18RPSysCursorDrawMgr);
-    pos[0] = pPos[0];
-    pos[1] = pPos[1];
-    s32 player = getActiveCursorPlayer__18RPSysCursorDrawMgrCFv(
-        spInstance__18RPSysCursorDrawMgr);
+    const EGG::Vector2f& rPos =
+        RPSysCursorDrawMgr::instance()->getActiveCursorPos();
+    pos[0] = rPos.x;
+    pos[1] = rPos.y;
+    s32 player = RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
 
-    if (fn_801D0DB4(pObj->field_64, pos) != 0) {
-        if (*(u8*)((u8*)pObj + 0x68) == 0) {
-            fn_801D0D5C(pObj->field_64, player);
-            *(u8*)((u8*)pObj + 0x68) = 1;
+    if (fn_801D0DB4(pObj->mpButton, pos) != 0) {
+        if (pObj->mUnk68 == 0) {
+            fn_801D0D5C(pObj->mpButton, player);
+            pObj->mUnk68 = 1;
         }
 
-        void* pController = getNthController__Q23EGG17CoreControllerMgrFi(
-            sInstance__Q23EGG17CoreControllerMgr, player);
-        if (*(u32*)((u8*)pController + 0x18) & 0x800) {
-            fn_801D0D24(pObj->field_64);
-            pObj->field_50 = 4;
+        EGG::CoreController* pController =
+            EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(player);
+        if (pController->downTrigger(EGG::cCORE_BUTTON_A)) {
+            fn_801D0D24(pObj->mpButton);
+            pObj->mState = 4;
         }
-    } else if (*(u8*)((u8*)pObj + 0x68) != 0) {
-        fn_801D0D44(pObj->field_64);
-        *(u8*)((u8*)pObj + 0x68) = 0;
+    } else if (pObj->mUnk68 != 0) {
+        fn_801D0D44(pObj->mpButton);
+        pObj->mUnk68 = 0;
     }
 
-    void* pController = getNthController__Q23EGG17CoreControllerMgrFi(
-        sInstance__Q23EGG17CoreControllerMgr, player);
-    if ((*(u32*)((u8*)pController + 0x18) & 0x1400) && pObj->field_50 == 1) {
-        fn_801D0D24(pObj->field_64);
-        pObj->field_50 = 4;
+    EGG::CoreController* pController =
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(player);
+    if (pController->downTrigger(EGG::cCORE_BUTTON_B | EGG::cCORE_BUTTON_MINUS) &&
+        pObj->mState == 1) {
+        fn_801D0D24(pObj->mpButton);
+        pObj->mState = 4;
     }
 }
 
-extern "C" void reset__11RPSysLayoutFv(void* pLayout);
-
 /**
- * @brief Initializes the nunchuk check scene
+ * @brief Changes the scene after the nunchuk check
  *
  * @param pObj Scene object
  */
-extern "C" void fn_801E4054(Unk801E3FE8* pObj) {
-    *(u8*)((u8*)pObj + 0x61) = 0;
-    configureNoBgm__13RPSndAudioMgrFv(spInstance__13RPSndAudioMgr);
-    *(s32*)((u8*)pObj + 0x50) = 0;
-    *(u8*)((u8*)pObj + 0x54) = 0;
-    *(u16*)((u8*)pObj + 0x5A) = *(u32*)((u8*)spInstance__14RPSysPlayerMgr + 8);
+extern "C" void fn_801E3440(RPSysNunchukCheckScene* pObj) DECOMP_DONT_INLINE {
+    if (RPSysProjectLocal::instance()->getPack() ==
+        RPSysSceneCreator::EPackID_SportsPack) {
+        s32 state = lbl_804BF708->mUnk08;
 
-    if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0) {
-        s32 state = *(s32*)((u8*)lbl_804BF708 + 0x8);
+        if (state == 2) {
+            RPSysSceneCreator::instance()->changeSceneAfterFade(
+                RPSysSceneCreator::ESceneID_RPSportsMainScene, false);
+        } else if (state == 1) {
+            pObj->mState = 6;
+        } else if (state == 0) {
+            RPSysSceneCreator::instance()->changeSceneAfterFade(
+                RPSysSceneCreator::ESceneID_RPSportsTrainingMenuScene, false);
+        }
+    } else {
+        RPSysSceneCreator::instance()->changeSceneAfterFade(
+            RPSysQueuedScene::instance()->getNextSceneID(), false);
+    }
+}
+
+/**
+ * @brief Changes the scene after the nunchuk check, with a sport ID
+ */
+extern "C" void fn_801E34B4() DECOMP_DONT_INLINE {
+    if (RPSysProjectLocal::instance()->getPack() ==
+        RPSysSceneCreator::EPackID_SportsPack) {
+        s32 state = lbl_804BF708->mUnk08;
+
+        if (state == 2) {
+            RPSysSceneCreator::instance()->changeSceneAfterFade(
+                RPSysQueuedScene::instance()->getNextSceneID(), false);
+        } else if (state == 1) {
+            RPSysSceneCreator* pCreator = RPSysSceneCreator::instance();
+            pCreator->changeSceneAfterFade(
+                pCreator->getSceneID(
+                    (RPSysSceneCreator::ESportID)lbl_804BF708->mUnk04),
+                false);
+        } else if (state == 0) {
+            s32 sceneID = RPSysSceneCreator::instance()->getSceneID(
+                (RPSysSceneCreator::ESportID)lbl_804BF708->mUnk04);
+
+            RPSysSceneCreator::instance()->changeSceneAfterFade(sceneID, false);
+        }
+    } else {
+        RPSysSceneCreator::instance()->changeSceneAfterFade(
+            RPSysQueuedScene::instance()->getNextSceneID(), false);
+    }
+}
+
+/**
+ * @brief Draws the scene's layouts
+ *
+ * @param pObj Scene object
+ */
+void RPSysNunchukCheckScene::UserDraw() DECOMP_DONT_INLINE;
+void RPSysNunchukCheckScene::UserDraw() {
+    if (lbl_804BF615 != 0) {
+        return;
+    }
+
+    switch (lbl_804BDC0C) {
+    case 5:
+        if (mUnk61 != 0) {
+            return;
+        }
+
+        mpLayout->draw();
+        mpButton->draw();
+        break;
+    }
+}
+
+/**
+ * @brief Destructor
+ */
+RPSysNunchukCheckScene::~RPSysNunchukCheckScene() {}
+
+/**
+ * @brief Resets the nunchuk check scene
+ *
+ * @param pObj Scene object
+ */
+void RPSysNunchukCheckScene::Reset() {
+    mUnk61 = 0;
+    RPSndAudioMgr::instance()->configureNoBgm();
+    mState = 0;
+    mIconIndex = 0;
+    mPlayerNum = RPSysPlayerMgr::instance()->getPlayerNum();
+
+    if (RPSysProjectLocal::instance()->getPack() ==
+        RPSysSceneCreator::EPackID_SportsPack) {
+        s32 state = lbl_804BF708->mUnk08;
         s32 result;
 
         if (state == 2) {
-            s32 id = *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8);
+            s32 sportID =
+                RPSysQueuedScene::instance()->getNextSceneID();
 
-            switch (id) {
-            case 3:
-                id = 0;
+            switch (sportID) {
+            case RPSysSceneCreator::ESceneID_RPBsbScene:
+                sportID = RPSysSceneCreator::ESportID_Bsb;
                 break;
-            case 6:
-                id = 1;
+            case RPSysSceneCreator::ESceneID_RPTnsScene:
+                sportID = RPSysSceneCreator::ESportID_Tns;
                 break;
-            case 5:
-            case 14:
-                id = 2;
+            case RPSysSceneCreator::ESceneID_RPGolScene:
+            case RPSysSceneCreator::ESceneID_RPGolCourseSelectScene:
+                sportID = RPSysSceneCreator::ESportID_Gol;
                 break;
-            case 7:
-                id = 3;
+            case RPSysSceneCreator::ESceneID_RPBoxScene:
+                sportID = RPSysSceneCreator::ESportID_Box;
                 break;
-            case 4:
-                id = 4;
+            case RPSysSceneCreator::ESceneID_RPBowScene:
+                sportID = RPSysSceneCreator::ESportID_Bow;
                 break;
             default:
-                id = -1;
+                sportID = -1;
                 break;
             }
 
-            result = id == 3;
+            result = sportID == RPSysSceneCreator::ESportID_Box;
         } else {
-            result = *(s32*)((u8*)lbl_804BF708 + 0x4) == 3;
+            result = lbl_804BF708->mUnk04 == 3;
         }
 
-        *(u8*)((u8*)pObj + 0x60) = result;
+        mUnk60 = result;
     } else {
-        *(u8*)((u8*)pObj + 0x60) = 0;
+        mUnk60 = 0;
     }
 
-    *(u8*)((u8*)*(void**)((u8*)pObj + 0x84) + 0xB7) &= ~1;
-    *(u8*)((u8*)*(void**)((u8*)pObj + 0x80) + 0xB7) &= ~1;
-    pObj->field_64->vfn_0C();
+    mpPanes[1]->SetVisible(false);
+    mpPanes[0]->SetVisible(false);
+    mpButton->reset();
 
-    *(u8*)((u8*)pObj + 0x68) = 0;
+    mUnk68 = 0;
 
-    void* pCursor = *(void**)((u8*)pObj + 0x70);
-    *(u8*)((u8*)pCursor + 0x0) = 0;
-    *(u8*)((u8*)pCursor + 0x8) = 0;
-    *(u8*)((u8*)pCursor + 0x9) = 0;
-    *(u8*)((u8*)pCursor + 0x1) = 0;
-    *(s32*)((u8*)pCursor + 0x4) = 0;
-    *(u8*)((u8*)*(void**)((u8*)pCursor + 0xC) + 0xB7) &= ~1;
-    *(u8*)((u8*)pObj + 0x55) = 0;
+    RPSysNunchukCheckLyt* pLyt = mpLyts[0];
+    pLyt->mUnk00 = 0;
+    pLyt->mUnk08 = 0;
+    pLyt->mUnk09 = 0;
+    pLyt->mUnk01 = 0;
+    pLyt->mUnk04 = 0;
+    pLyt->mpPanes[0]->SetVisible(false);
+    mUnk55 = 0;
 
-    pCursor = *(void**)((u8*)pObj + 0x74);
-    *(u8*)((u8*)pCursor + 0x0) = 0;
-    *(u8*)((u8*)pCursor + 0x8) = 0;
-    *(u8*)((u8*)pCursor + 0x9) = 0;
-    *(u8*)((u8*)pCursor + 0x1) = 0;
-    *(s32*)((u8*)pCursor + 0x4) = 0;
-    *(u8*)((u8*)*(void**)((u8*)pCursor + 0xC) + 0xB7) &= ~1;
-    *(u8*)((u8*)pObj + 0x56) = 0;
+    pLyt = mpLyts[1];
+    pLyt->mUnk00 = 0;
+    pLyt->mUnk08 = 0;
+    pLyt->mUnk09 = 0;
+    pLyt->mUnk01 = 0;
+    pLyt->mUnk04 = 0;
+    pLyt->mpPanes[0]->SetVisible(false);
+    mUnk56 = 0;
 
-    pCursor = *(void**)((u8*)pObj + 0x78);
-    *(u8*)((u8*)pCursor + 0x0) = 0;
-    *(u8*)((u8*)pCursor + 0x8) = 0;
-    *(u8*)((u8*)pCursor + 0x9) = 0;
-    *(u8*)((u8*)pCursor + 0x1) = 0;
-    *(s32*)((u8*)pCursor + 0x4) = 0;
-    *(u8*)((u8*)*(void**)((u8*)pCursor + 0xC) + 0xB7) &= ~1;
-    *(u8*)((u8*)pObj + 0x57) = 0;
+    pLyt = mpLyts[2];
+    pLyt->mUnk00 = 0;
+    pLyt->mUnk08 = 0;
+    pLyt->mUnk09 = 0;
+    pLyt->mUnk01 = 0;
+    pLyt->mUnk04 = 0;
+    pLyt->mpPanes[0]->SetVisible(false);
+    mUnk57 = 0;
 
-    pCursor = *(void**)((u8*)pObj + 0x7C);
-    *(u8*)((u8*)pCursor + 0x0) = 0;
-    *(u8*)((u8*)pCursor + 0x8) = 0;
-    *(u8*)((u8*)pCursor + 0x9) = 0;
-    *(u8*)((u8*)pCursor + 0x1) = 0;
-    *(s32*)((u8*)pCursor + 0x4) = 0;
-    *(u8*)((u8*)*(void**)((u8*)pCursor + 0xC) + 0xB7) &= ~1;
-    *(u8*)((u8*)pObj + 0x58) = 0;
+    pLyt = mpLyts[3];
+    pLyt->mUnk00 = 0;
+    pLyt->mUnk08 = 0;
+    pLyt->mUnk09 = 0;
+    pLyt->mUnk01 = 0;
+    pLyt->mUnk04 = 0;
+    pLyt->mpPanes[0]->SetVisible(false);
+    mUnk58 = 0;
 
-    reset__11RPSysLayoutFv(*(void**)((u8*)pObj + 0x6C));
+    mpLayout->reset();
 }
 
-extern "C" void __ct__Q23EGG6ScreenFv(void* pScreen);
-extern "C" void __ct__19RPSysKokeshiGenInfoFv(void* pInfo);
-extern "C" void __dt__19RPSysKokeshiGenInfoFv(void* pInfo, s32 freeFlag);
-extern "C" void* __ct__16RPSysKokeshiIconFPC19RPSysKokeshiGenInfo(void* pIcon,
-                                                                void* pInfo);
-extern "C" void* fn_801D13BC(void* pObj, s32 arg1);
-extern "C" void fn_801AF454(void* pRenderer);
-extern "C" void fn_801AF58C(void* pRenderer, s32 arg1, void* pScreen);
-extern "C" void CreateResourceList__20RPGrpModelResManagerFUs(void* pMgr,
-                                                             u16 count);
-extern u8 __vt__11RPGrpScreen[];
-extern void* spCurrent__13RPGrpRenderer;
-extern void* spCurrent__20RPGrpModelResManager;
-extern f32 lbl_804C1EB0;
+/**
+ * @brief Loads the nunchuk check scene's resources
+ */
+void RPSysNunchukCheckScene::LoadResource() {
+    u16 i;
+
+    EGG::Archive* pArchive = RPSysResourceManager::LoadGameLocalArchive();
+    void* pFile =
+        RPSysResourceManager::GetFileFromArchive(pArchive, lbl_804BDC98);
+    RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create();
+
+    pAccessor->mountArchive(pFile);
+
+    mpLayout = RPSysLayout::create(NULL, pAccessor, lbl_804BDC9C);
+
+    for (i = 0; i < 2; i++) {
+        mpPanes[i] = mpLayout->findPane(lbl_804BDCA0[i]);
+    }
+
+    void* pMsgRes = RPSysResourceManager::GetMessageResource(lbl_80386558 + 0x3A8);
+    RPSysMessage* pMessage = new RPSysMessage(pMsgRes, NULL);
+
+    for (i = 0; i < 2; i++) {
+        RPSysLytTextBox* pTextBox = mpLayout->findTextBox(lbl_804BDCA8[i]);
+        pTextBox->setMessage(pMessage, lbl_804C1EA0[i], 0, 0);
+    }
+
+    const void* pMessageRes;
+    switch (RPSysProjectLocal::instance()->getPack()) {
+    case RPSysSceneCreator::EPackID_SportsPack:
+        pMessageRes =
+            RPSysResourceManager::GetMessageResource(lbl_80386558 + 0x3BB);
+        break;
+    }
+
+    mpNunchukMessage = new RPSysMessage(pMessageRes, NULL);
+
+    mpButton->create(pArchive);
+
+    for (i = 0; i < 4; i++) {
+        fn_801E2C8C(mpLyts[i], i, pAccessor, mpLayout, pMessage);
+    }
+
+    mIconIndex = 0;
+    while (mIconIndex < mPlayerNum) {
+        mpIcons[mIconIndex]->LoadResource();
+        mIconIndex = mIconIndex + 1;
+    }
+}
 
 /**
- * @brief Sets up the nunchuk check scene's objects
+ * @brief Configures the nunchuk check scene
  *
  * @param pObj Scene object
  */
-extern "C" void fn_801E4430(Unk801E3FE8* pObj) {
-    void* pScreen;
-    void* pRenderer = spCurrent__13RPGrpRenderer;
+void RPSysNunchukCheckScene::Configure() {
+    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
 
-    pScreen = ::operator new(0x68);
+    mpScreen = new RPGrpScreen();
+    mpScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
 
-    if (pScreen != NULL) {
-        __ct__Q23EGG6ScreenFv(pScreen);
-        f32 fovy = lbl_804C1EB0;
-
-        *(void**)((u8*)pScreen + 0x38) = __vt__11RPGrpScreen;
-        *(f32*)((u8*)pScreen + 0x1C) = fovy;
-    }
-
-    *(void**)((u8*)pObj + 0x48) = pScreen;
-
-    if (*(s32*)((u8*)pScreen + 0x4) != 0) {
-        *(u16*)((u8*)pScreen + 0x34) |= 1;
-        *(s32*)((u8*)pScreen + 0x4) = 0;
-    }
-
-    fn_801AF58C(pRenderer, 0, *(void**)((u8*)pObj + 0x48));
+    fn_801AF58C(pRenderer, 0, mpScreen);
     fn_801AF454(pRenderer);
 
-    if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0
-            ? *(s32*)((u8*)lbl_804BF708 + 0x8) == 2
+    if (RPSysProjectLocal::instance()->getPack() ==
+                RPSysSceneCreator::EPackID_SportsPack
+            ? lbl_804BF708->mUnk08 == 2
             : 0) {
-        void* pCursor = ::operator new(0x30);
+        void* pButton = ::operator new(0x30);
 
-        if (pCursor != NULL) {
-            pCursor = fn_801D13BC(pCursor, 1);
+        if (pButton != NULL) {
+            pButton = fn_801D13BC(pButton, 1);
         }
 
-        *(void**)((u8*)pObj + 0x64) = pCursor;
+        mpButton = (RPUtlLytBase*)pButton;
     } else {
-        void* pCursor = ::operator new(0x30);
+        void* pButton = ::operator new(0x30);
 
-        if (pCursor != NULL) {
-            pCursor = fn_801D13BC(pCursor, 0);
+        if (pButton != NULL) {
+            pButton = fn_801D13BC(pButton, 0);
         }
 
-        *(void**)((u8*)pObj + 0x64) = pCursor;
+        mpButton = (RPUtlLytBase*)pButton;
     }
 
     for (u8 i = 0; i < 4; i++) {
-        pObj->field_70[i] = ::operator new(0x5C);
+        mpLyts[i] = (RPSysNunchukCheckLyt*)::operator new(0x5C);
     }
 
-    CreateResourceList__20RPGrpModelResManagerFUs(
-        spCurrent__20RPGrpModelResManager, 0x100);
-    configureNoBgm__13RPSndAudioMgrFv(spInstance__13RPSndAudioMgr);
-    *(s32*)((u8*)pObj + 0x50) = 0;
-    *(u8*)((u8*)pObj + 0x54) = 0;
-    *(u16*)((u8*)pObj + 0x5A) = *(u32*)((u8*)spInstance__14RPSysPlayerMgr + 8);
+    RPGrpModelResManager::GetCurrent()->CreateResourceList(0x100);
+    RPSndAudioMgr::instance()->configureNoBgm();
+    mState = 0;
+    mIconIndex = 0;
+    mPlayerNum = RPSysPlayerMgr::instance()->getPlayerNum();
 
-    if (*(s32*)((u8*)spInstance__17RPSysProjectLocal + 0xC) == 0) {
-        s32 state = *(s32*)((u8*)lbl_804BF708 + 0x8);
+    if (RPSysProjectLocal::instance()->getPack() ==
+        RPSysSceneCreator::EPackID_SportsPack) {
+        s32 state = lbl_804BF708->mUnk08;
         s32 result;
 
         if (state == 2) {
-            s32 id = *(s32*)((u8*)spInstance__16RPSysQueuedScene + 0x8);
+            s32 sportID =
+                RPSysQueuedScene::instance()->getNextSceneID();
 
-            switch (id) {
-            case 3:
-                id = 0;
+            switch (sportID) {
+            case RPSysSceneCreator::ESceneID_RPBsbScene:
+                sportID = RPSysSceneCreator::ESportID_Bsb;
                 break;
-            case 6:
-                id = 1;
+            case RPSysSceneCreator::ESceneID_RPTnsScene:
+                sportID = RPSysSceneCreator::ESportID_Tns;
                 break;
-            case 5:
-            case 14:
-                id = 2;
+            case RPSysSceneCreator::ESceneID_RPGolScene:
+            case RPSysSceneCreator::ESceneID_RPGolCourseSelectScene:
+                sportID = RPSysSceneCreator::ESportID_Gol;
                 break;
-            case 7:
-                id = 3;
+            case RPSysSceneCreator::ESceneID_RPBoxScene:
+                sportID = RPSysSceneCreator::ESportID_Box;
                 break;
-            case 4:
-                id = 4;
+            case RPSysSceneCreator::ESceneID_RPBowScene:
+                sportID = RPSysSceneCreator::ESportID_Bow;
                 break;
             default:
-                id = -1;
+                sportID = -1;
                 break;
             }
 
-            result = id == 3;
+            result = sportID == RPSysSceneCreator::ESportID_Box;
         } else {
-            result = *(s32*)((u8*)lbl_804BF708 + 0x4) == 3;
+            result = lbl_804BF708->mUnk04 == 3;
         }
 
-        *(u8*)((u8*)pObj + 0x60) = result;
+        mUnk60 = result;
     } else {
-        *(u8*)((u8*)pObj + 0x60) = 0;
+        mUnk60 = 0;
     }
 
-    u8 info[0x60];
+    RPSysKokeshiGenInfo info;
 
-    __ct__19RPSysKokeshiGenInfoFv(info);
-    *(u16*)(info + 0x2C) = 0x80;
-    *(u16*)(info + 0x2E) = 0x80;
-    *(s32*)(info + 0x44) = 0;
-    *(s32*)(info + 0x0) = 0;
-    *(u8*)((u8*)pObj + 0x54) = 0;
+    info.SetIconWidth(0x80);
+    info.SetIconHeight(0x80);
+    info.SetIconView(RPSysKokeshiManager::IconView_Front);
+    info.SetGenType(RPSysKokeshiManager::GenType_Player);
+    mIconIndex = 0;
 
-    while (*(u8*)((u8*)pObj + 0x54) < *(s16*)((u8*)pObj + 0x5A)) {
-        *(u8*)(info + 0x4) = *(u8*)((u8*)pObj + 0x54);
+    while (mIconIndex < mPlayerNum) {
+        info.SetPlayerNo(mIconIndex);
 
-        void* pIcon = ::operator new(0xA8);
+        mpIcons[mIconIndex] = new RPSysKokeshiIcon(&info);
+        mIconIndex = mIconIndex + 1;
+    }
+}
 
-        if (pIcon != NULL) {
-            pIcon = __ct__16RPSysKokeshiIconFPC19RPSysKokeshiGenInfo(pIcon,
-                                                                    info);
+/**
+ * @brief Initializes the nunchuk check state
+ *
+ * @param pObj Scene object
+ */
+extern "C" void fn_801E46B4(RPSysNunchukCheckScene* pObj) {
+    RPSndAudioMgr::instance()->configureNoBgm();
+    pObj->mState = 0;
+    pObj->mIconIndex = 0;
+    pObj->mPlayerNum = RPSysPlayerMgr::instance()->getPlayerNum();
+
+    if (RPSysProjectLocal::instance()->getPack() ==
+        RPSysSceneCreator::EPackID_SportsPack) {
+        s32 state = lbl_804BF708->mUnk08;
+        s32 result;
+
+        if (state == 2) {
+            s32 sportID =
+                RPSysQueuedScene::instance()->getNextSceneID();
+
+            switch (sportID) {
+            case RPSysSceneCreator::ESceneID_RPBsbScene:
+                sportID = RPSysSceneCreator::ESportID_Bsb;
+                break;
+            case RPSysSceneCreator::ESceneID_RPTnsScene:
+                sportID = RPSysSceneCreator::ESportID_Tns;
+                break;
+            case RPSysSceneCreator::ESceneID_RPGolScene:
+            case RPSysSceneCreator::ESceneID_RPGolCourseSelectScene:
+                sportID = RPSysSceneCreator::ESportID_Gol;
+                break;
+            case RPSysSceneCreator::ESceneID_RPBoxScene:
+                sportID = RPSysSceneCreator::ESportID_Box;
+                break;
+            case RPSysSceneCreator::ESceneID_RPBowScene:
+                sportID = RPSysSceneCreator::ESportID_Bow;
+                break;
+            default:
+                sportID = -1;
+                break;
+            }
+
+            result = sportID == RPSysSceneCreator::ESportID_Box;
+        } else {
+            result = lbl_804BF708->mUnk04 == 3;
         }
 
-        pObj->field_88[*(u8*)((u8*)pObj + 0x54)] = pIcon;
-        *(u8*)((u8*)pObj + 0x54) = *(u8*)((u8*)pObj + 0x54) + 1;
+        pObj->mUnk60 = result;
+    } else {
+        pObj->mUnk60 = 0;
     }
-
-    __dt__19RPSysKokeshiGenInfoFv(info, -1);
 }

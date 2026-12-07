@@ -506,6 +506,50 @@ extern "C" int fn_801E7E80(Unk801E7B78* pState, s32 index) {
     return result;
 }
 
+/**
+ * @brief Enter/leave handler table of the player select state machine
+ */
+struct HandlerTable {
+    Ptmf entries[4];
+};
+
+extern "C" u8 lbl_803C25F8[];
+extern HandlerTable lbl_80386F08;
+extern Ptmf __ptmf_null;
+extern "C" void* fn_801C4074(void* pObj);
+
+/**
+ * @brief Constructor
+ *
+ * @param pObj Object
+ * @param player Player index
+ */
+extern "C" Unk801E7A58* fn_801E7A58(Unk801E7A58* pObj, s32 player) {
+    fn_801C4074(pObj);
+
+    pObj->vtable = lbl_803C25F8;
+
+    Unk801E7B78* pState = (Unk801E7B78*)::operator new(0x28);
+    if (pState != NULL) {
+        pState = fn_801E7B78(pState, (CPtmfTarget*)pObj, 2);
+    }
+    pObj->pState = pState;
+
+    HandlerTable handlers = lbl_80386F08;
+    Ptmf null = __ptmf_null;
+    handlers.entries[0] = null;
+    handlers.entries[1] = null;
+
+    Ptmf* pEntry = handlers.entries;
+    for (s32 i = 0; i < 2; i++) {
+        fn_801E7C58(pObj->pState, pEntry[0], pEntry[1], i);
+        pEntry += 2;
+    }
+
+    pObj->field_0x14 = player;
+    return pObj;
+}
+
 extern "C" void fn_801C4034(void* pAccessor, const char* pName, void* pResource);
 
 /**
@@ -566,6 +610,37 @@ struct RPSysLytAnmObjView {
 };
 
 /**
+ * @brief Rewinds one animation to its start frame
+ *
+ * @param pAnmObj Animation object
+ */
+static inline void ResetAnmFrame(RPSysLytAnmObj* pAnmObj) {
+    RPSysFrameCtrlView* pFrameCtrl = &((RPSysLytAnmObjView*)pAnmObj)->mCtrl;
+
+    pFrameCtrl->mFrame = (f32)pFrameCtrl->mStartFrame;
+    pFrameCtrl->mFlags = 0;
+}
+
+/**
+ * @brief Stops the controller of one animation
+ *
+ * @param pAnmObj Animation object
+ */
+static inline void StopAnmFrame(RPSysLytAnmObj* pAnmObj) {
+    ((RPSysLytAnmObjView*)pAnmObj)->mCtrl.mIsEnabled = 0;
+}
+
+/**
+ * @brief Moves the controller of one animation to the specified frame
+ *
+ * @param pAnmObj Animation object
+ * @param frame Frame to move to
+ */
+static inline void SetAnmFrame(RPSysLytAnmObj* pAnmObj, f32 frame) {
+    ((RPSysLytAnmObjView*)pAnmObj)->mCtrl.mFrame = frame;
+}
+
+/**
  * @brief Initializes the animation objects of the player select entry
  *
  * @param pObj Object
@@ -573,29 +648,18 @@ struct RPSysLytAnmObjView {
 extern "C" void fn_801E780C(Unk801E7A58* pObj) {
     fn_801E7C9C((Ptmf*)pObj->pState, 0);
 
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[0])->mCtrl.mFrame =
-        (f32)((RPSysLytAnmObjView*)pObj->arr_0x1C[0])->mCtrl.mStartFrame;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[0])->mCtrl.mFlags = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[0])->mCtrl.mIsEnabled = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[0])->mCtrl.mFrame = 0.0f;
-
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[1])->mCtrl.mFrame =
-        (f32)((RPSysLytAnmObjView*)pObj->arr_0x1C[1])->mCtrl.mStartFrame;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[1])->mCtrl.mFlags = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[1])->mCtrl.mIsEnabled = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[1])->mCtrl.mFrame = 0.0f;
-
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[2])->mCtrl.mFrame =
-        (f32)((RPSysLytAnmObjView*)pObj->arr_0x1C[2])->mCtrl.mStartFrame;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[2])->mCtrl.mFlags = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[2])->mCtrl.mIsEnabled = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[2])->mCtrl.mFrame = 0.0f;
-
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[3])->mCtrl.mFrame =
-        (f32)((RPSysLytAnmObjView*)pObj->arr_0x1C[3])->mCtrl.mStartFrame;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[3])->mCtrl.mFlags = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[3])->mCtrl.mIsEnabled = 0;
-    ((RPSysLytAnmObjView*)pObj->arr_0x1C[3])->mCtrl.mFrame = 0.0f;
+    ResetAnmFrame(pObj->arr_0x1C[0]);
+    StopAnmFrame(pObj->arr_0x1C[0]);
+    SetAnmFrame(pObj->arr_0x1C[0], 0.0f);
+    ResetAnmFrame(pObj->arr_0x1C[1]);
+    StopAnmFrame(pObj->arr_0x1C[1]);
+    SetAnmFrame(pObj->arr_0x1C[1], 0.0f);
+    ResetAnmFrame(pObj->arr_0x1C[2]);
+    StopAnmFrame(pObj->arr_0x1C[2]);
+    SetAnmFrame(pObj->arr_0x1C[2], 0.0f);
+    ResetAnmFrame(pObj->arr_0x1C[3]);
+    StopAnmFrame(pObj->arr_0x1C[3]);
+    SetAnmFrame(pObj->arr_0x1C[3], 0.0f);
 
     pObj->pLayout->unbindAllAnmObj();
 

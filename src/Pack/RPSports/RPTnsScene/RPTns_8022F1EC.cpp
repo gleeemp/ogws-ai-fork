@@ -698,3 +698,79 @@ extern "C" void fn_80230108(Unk8022F1EC* pObj) {
         offset -= 4;
     } while (i >= 0);
 }
+
+/**
+ * @brief Initializes the queues of the object
+ */
+extern "C" void fn_80230478(Unk80230478* pObject) {
+
+    {
+        TListNodeList80230574* pList = pObject->mpNodeList[0];
+
+        pList->mHead.mpNext = NULL;
+        pList->mHead.mpPrev = NULL;
+        pList->field_0x1C = 0;
+        pList->mpFreeNode = pList->mpNodeArray;
+
+        TListNode80230654* pNode = pList->mpNodeArray;
+        do {
+            pNode->mpNext = pNode + 1;
+            pNode++;
+        } while (pNode < pList->mpLastNode);
+
+        pNode->mpNext = NULL;
+        pList->field_0x20 = 0;
+        pList->field_0x24 = 0;
+    }
+
+    {
+        TListNodeList80230574* pList = pObject->mpNodeList[1];
+
+        pList->mHead.mpNext = NULL;
+        pList->mHead.mpPrev = NULL;
+        pList->field_0x1C = 0;
+        pList->mpFreeNode = pList->mpNodeArray;
+
+        TListNode80230654* pNode = pList->mpNodeArray;
+        do {
+            pNode->mpNext = pNode + 1;
+            pNode++;
+        } while (pNode < pList->mpLastNode);
+
+        pNode->mpNext = NULL;
+        pList->field_0x20 = 0;
+        pList->field_0x24 = 0;
+    }
+
+    TListNodeList80230574* pList;
+    void* pObject2;
+    TListNode80230654* pFreeNode;
+    s32 offset;
+    s32 i = pObject->mNumValues - 1;
+
+    offset = i * 4;
+    do {
+        pList = pObject->mpNodeList[1];
+        pFreeNode = pList->mpFreeNode;
+        pObject2 = *(void**)((u8*)pObject->mpObject + offset);
+
+        if (pFreeNode != NULL) {
+            pList->mpFreeNode = pFreeNode->mpNext;
+        }
+
+        if (pFreeNode != NULL) {
+            *pFreeNode->mpValue = (u32)pObject2;
+            pFreeNode->mpNext = pList->mHead.mpNext;
+            pFreeNode->mpPrev = &pList->mHead;
+
+            if (pList->mHead.mpNext != NULL) {
+                pList->mHead.mpNext->mpPrev = pFreeNode;
+            }
+
+            pList->mHead.mpNext = pFreeNode;
+        }
+
+        i--;
+        offset -= 4;
+    } while (i >= 0);
+}

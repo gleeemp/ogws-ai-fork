@@ -70,7 +70,10 @@ protected:
     RPGrpModelAnm* mpModelAnm;              // at 0x2C
     RPGrpModelMaterial** mppMaterials;      // at 0x30
     RPGrpModelBoundingInfo* mpBoundingInfo; // at 0x34
+public:
     RPGrpModelRecord* mpRecord;             // at 0x38
+
+protected:
     BOOL mReverseCulling;                   // at 0x3C
     EGG::ModelEx* mpModelEx;                // at 0x40
 
@@ -196,6 +199,15 @@ public:
 
     RPGrpModelAnm* GetModelAnm() const {
         return mpModelAnm;
+    }
+
+    /**
+     * @brief Sets this model's draw scene
+     *
+     * @param scene Model scene ID
+     */
+    void SetDrawScene(u8 scene) {
+        mDrawScene = scene;
     }
 
     nw4r::g3d::ScnObj* GetScnObj() const {

@@ -119,7 +119,7 @@ struct UnkOuter {
     UnkTable* mpTable; // at 0x8
 };
 
-extern "C" void fn_801C71F4(void* p, int arg);
+extern "C" UnkBig* fn_801C71F4(UnkBig* p, int arg);
 
 extern void* lbl_803C1B00[];
 extern f32 lbl_804C1BDC;
@@ -161,6 +161,20 @@ extern "C" void fn_801C729C() {}
 extern "C" void fn_801C72A0(u8* p) {
     memset(p + 0x10, 0, 0x20);
     memset(p + 0x4, 0, 0xC);
+}
+
+extern "C" void fn_801C72E8(UnkMgr* p, void* pArg) {
+    p->m30 = pArg;
+    UnkBig* pBig = (UnkBig*)::operator new(0x1B8);
+    if (pBig != NULL) {
+        pBig = fn_801C71F4(pBig, 0x100);
+    }
+    p->m34 = pBig;
+    pBig->m1A4 = 0.8f;
+    pBig->m1A8 = 0.8f;
+    UnkBig* pGear = p->m34;
+    pGear->m1AC = 1.0f;
+    pGear->m1B0 = 1.0f;
 }
 
 extern "C" void fn_801C7C48(UnkFrameState* p, f32 value) {
@@ -426,6 +440,13 @@ extern "C" void fn_801C73B4(UnkMgr* p, UnkEntry** ppEntries) {
 
 extern "C" void fn_801C7404(UnkOuter* p) {
     ((UnkOuterVirt*)p)->e4();
+}
+
+extern "C" void fn_801C7414(UnkMgr* p, UnkEntry** ppDst, UnkEntry** ppSrc) {
+    s32 i = p->mCount - 1;
+    do {
+        (*ppDst)[i] = (*ppSrc)[i];
+    } while (--i >= 0);
 }
 
 extern "C" void fn_801C734C(UnkFloatState* p, f32* pTarget, f32 threshold,

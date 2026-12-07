@@ -51,6 +51,19 @@ public:
         return mpDrawPathShadowTexture;
     }
 
+    RPGrpDrawPathXluSnap* GetDrawPathXluSnap() const {
+        return mpDrawPathXluSnap;
+    }
+
+    RPGrpDrawPathSV* GetDrawPathSV() const {
+        return mpDrawPathSV;
+    }
+
+    // fabricated: the bloom path's own accessor, the pair of the two above
+    RPGrpDrawPathBloom* GetDrawPathBloom() const {
+        return mpDrawPathBloom;
+    }
+
 private:
     RPGrpDrawPathManager(u32 pathFlags, RPGrpModelScene* pModelScene);
 

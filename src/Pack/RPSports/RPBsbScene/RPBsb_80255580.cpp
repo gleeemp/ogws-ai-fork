@@ -1,4 +1,11 @@
-#include <types.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbSound.h>
+
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPAudio/RPSndSpeakerMgr.h>
+#include <Pack/RPAudio/RPSndUtility.h>
+#include <Pack/RPUtility/RPUtlModelDebugObj.h>
+
+#include <nw4r/snd.h>
 
 // Extern Functions
 extern "C" void* fn_80256264(void* pObj, int freeFlag);
@@ -6,8 +13,9 @@ extern "C" void* fn_80254D38(void* pObj, int freeFlag);
 extern "C" void fn_801C178C(void* pObj);
 extern "C" void fn_801C177C(void* pObj);
 extern "C" void fn_801C1784(void* pObj);
-extern "C" void fn_801C1838(void* pObj, u32 arg1, u32 arg2, s32 arg3, s32 arg4,
-                           s32 arg5);
+extern "C" u16 fn_801C1838(void* pObj, const char* pName,
+                           const char* pModelName, int archive, int typeOption,
+                           int bufferOption);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pArg);
 
 // Extern Data
@@ -21,7 +29,7 @@ extern "C" u8 lbl_804BF782;
 extern "C" u8 lbl_804BF783;
 extern "C" u8 lbl_804A649C[];
 extern "C" u8 lbl_804A6490[];
-extern "C" void __destroy_arr(void* pArray, void* pDtor, int count, int size);
+extern "C" void __destroy_arr(void* pArray, void* pDtor, int size, int count);
 // TODO(fork): mangled ctor/dtor kept as a function pointer: __construct_array is what MWCC
 // emits for an array member of a class, not for a hand-written call.
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
@@ -36,143 +44,131 @@ extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList, void* pO
 extern "C" u8 __vt__19RPSndAudioActorBase[];
 extern "C" u8 sActorList__19RPSndAudioActorBase[];
 
-// Sound handle interface with the virtuals used by the sound actor functions
-class RPBsbSoundHandle {
-public:
-    virtual void v08();                  // at 0x8
-    virtual void v0C();                  // at 0xC
-    virtual void v10();                  // at 0x10
-    virtual void v14();                  // at 0x14
-    virtual void v18(void* pArg);         // at 0x18
-    virtual void v1C();                  // at 0x1C
-    virtual void v20();                  // at 0x20
-    virtual void v24();                  // at 0x24
-    virtual void v28();                  // at 0x28
-    virtual void v2C();                  // at 0x2C
-    virtual void v30();                  // at 0x30
-    virtual void v34();                  // at 0x34
-    virtual void v38(u32 arg, f32 value); // at 0x38
-    virtual void v3C(f32 value);         // at 0x3C
-
-    u8 pad_04[0x74]; // at 0x4
-    u32 mId;         // at 0x78
-};
-
-// Startable interface embedded in the sound list object
-class RPBsbStartable {
-public:
-    virtual f32 v00(); // at 0x8
-    virtual f32 v01(); // at 0xC
-};
-
-// Sound list object
-struct RPBsbSoundList {
-    u8 pad_00[0x10];              // at 0x0
-    u8 mFlag;                     // at 0x10
-    u8 pad_11[0x2B];              // at 0x11
-    RPBsbStartable mStartable;    // at 0x3C
-    s32 mCount;                   // at 0x40
-    u8 pad_44[0x4];               // at 0x44
-    RPBsbSoundHandle* mpItems[1]; // at 0x48
-    u8 pad_4C[0x1C];              // at 0x4C
-    u32 mField68;                 // at 0x68
-};
-
 extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
 extern "C" u8 lbl_803C4038[];
 extern "C" u8 lbl_803C404C[];
 extern "C" void* spSoundArchivePlayer__12RPSndUtility;
-extern "C" void* spInstance__13RPSndAudioMgr;
-extern "C" void* spInstance__15RPSndSpeakerMgr;
 extern "C" const f32 lbl_804C3324;
-extern "C" const f32 lbl_804C3354;
-extern "C" void*
-detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-    void* pStartable, void* pHandle, u32 id, void* pAmbient, void* pPlayer,
-    void* pStartInfo);
-extern "C" void*
-detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-    void* pStartable, void* pHandle, u32 id, void* pAmbient, void* pPlayer,
-    void* pStartInfo);
-extern "C" void*
-GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(void* pPlayer);
-extern "C" u32 getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-    void* pMgr, void* pArchive, u32 id);
-extern "C" void setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-    void* pMgr, void* pHandle, u32 playerFlag, f32 a, f32 b, f32 c);
 
 /**
- * @brief Finds the first free sound list slot
- *
- * @param p Object holding the item list
- * @return The free slot, or NULL
+ * @brief Draw state of a model, as this unit sets it up
  */
-static inline RPBsbSoundHandle** RPBsbFindFree(RPBsbSoundList* p) {
-    for (s32 i = 0; i < p->mCount; i++) {
-        if (p->mpItems[i] == NULL) {
-            return &p->mpItems[i];
+struct RPGrpModelDrawState {
+    u8 mViewNo;    // at 0x0
+    u8 mDrawScene; // at 0x1
+    u8 mDrawGroup; // at 0x2
+    u8 mUnk3;      // at 0x3
+    u8 mUnk4;      // at 0x4
+};
+
+/**
+ * @brief Finds the first free sound handle of the actor
+ *
+ * @param p Actor holding the handles
+ * @return The free handle, or NULL
+ */
+static inline nw4r::snd::SoundHandle* RPBsbFindFree(RPBsbSoundActor* p) {
+    for (s32 i = 0; i < p->mHandleCount; i++) {
+        if (!p->mSoundHandles[i].IsAttachedSound()) {
+            return &p->mSoundHandles[i];
         }
     }
     return NULL;
 }
 
 /**
- * @brief Finds a sound list entry by id
+ * @brief Finds the handle of the actor that plays the given sound id
  *
- * @param p Object holding the item list
+ * @param p Actor holding the handles
  * @param id Sound id
- * @return The found entry, or NULL
+ * @return The handle, or NULL
  */
-static inline RPBsbSoundHandle** RPBsbFindById(RPBsbSoundList* p, u32 id) {
-    for (s32 i = 0; i < p->mCount; i++) {
-        if (p->mpItems[i] != NULL &&
-            (p->mpItems[i] ? p->mpItems[i]->mId : (u32)-1) == id) {
-            return &p->mpItems[i];
+static inline nw4r::snd::SoundHandle* RPBsbFindById(RPBsbSoundActor* p, u32 id) {
+    for (s32 i = 0; i < p->mHandleCount; i++) {
+        if (p->mSoundHandles[i].detail_GetAttachedSound() != NULL &&
+            (p->mSoundHandles[i].detail_GetAttachedSound()
+                 ? p->mSoundHandles[i].detail_GetAttachedSound()->GetId()
+                 : (u32)-1) == id) {
+            return &p->mSoundHandles[i];
         }
     }
     return NULL;
 }
 
 /**
- * @brief Holds or starts a sound by id and sends its remote parameters
+ * @brief Holds a sound by id in the handle of the actor that plays it
  *
- * @param p Object holding the sound list
+ * @param p Actor holding the handles
  * @param id Sound id
- * @return The sound handle entry, or NULL
+ * @return The sound handle, or NULL
  */
-extern "C" RPBsbSoundHandle** fn_80255AE8(RPBsbSoundList* p, u32 id) {
-    void* pMgr;
-    RPBsbSoundHandle** ppHandle = RPBsbFindById(p, id);
+extern "C" nw4r::snd::SoundHandle* fn_80255930(RPBsbSoundActor* p, u32 id) {
+    RPSndAudioMgr* pMgr;
 
-    if (ppHandle == NULL) {
-        if (p->mFlag != 0) {
+    nw4r::snd::SoundHandle* pHandle = RPBsbFindById(p, id);
+
+    if (pHandle == NULL) {
+        if (p->isSilenced()) {
             return NULL;
         }
-        ppHandle = RPBsbFindFree(p);
+        pHandle = RPBsbFindFree(p);
     }
 
-    if (ppHandle != NULL) {
-        detail_HoldSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppHandle,
-            id, NULL, NULL, NULL);
+    if (pHandle != NULL) {
+        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
 
-        pMgr = spInstance__13RPSndAudioMgr;
-        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-            pMgr,
-            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-                spSoundArchivePlayer__12RPSndUtility),
-            id);
+        pMgr = RPSndAudioMgr::instance();
+        u32 param = pMgr->getUserParam(
+            RPSndUtility::getPlayer()->GetSoundArchive(), id);
 
         if ((param & 0xFFFF0000) != 0) {
             f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
             f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
             f32 fC = (f32)(param >> 24) / 127.0f;
-            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-                spInstance__15RPSndSpeakerMgr, ppHandle, p->mField68, fA, fC,
-                fB);
+            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
+                                                       fA, fC, fB);
         }
 
-        return ppHandle;
+        return pHandle;
+    }
+    return NULL;
+}
+
+/**
+ * @brief Holds a sound by id in the handle of the actor that plays it
+ *
+ * @param p Actor holding the handles
+ * @param id Sound id
+ * @return The sound handle, or NULL
+ */
+extern "C" nw4r::snd::SoundHandle* fn_80255AE8(RPBsbSoundActor* p, u32 id) {
+    RPSndAudioMgr* pMgr;
+
+    nw4r::snd::SoundHandle* pHandle = RPBsbFindById(p, id);
+
+    if (pHandle == NULL) {
+        if (p->isSilenced()) {
+            return NULL;
+        }
+        pHandle = RPBsbFindFree(p);
+    }
+
+    if (pHandle != NULL) {
+        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
+
+        pMgr = RPSndAudioMgr::instance();
+        u32 param = pMgr->getUserParam(
+            RPSndUtility::getPlayer()->GetSoundArchive(), id);
+
+        if ((param & 0xFFFF0000) != 0) {
+            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
+            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
+            f32 fC = (f32)(param >> 24) / 127.0f;
+            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
+                                                       fA, fC, fB);
+        }
+
+        return pHandle;
     }
     return NULL;
 }
@@ -180,72 +176,69 @@ extern "C" RPBsbSoundHandle** fn_80255AE8(RPBsbSoundList* p, u32 id) {
 /**
  * @brief Stops the sound at an index and starts a new one
  *
- * @param p Object holding the sound list
+ * @param p Actor holding the handles
  * @param id Sound id
  * @param index Sound handle index
- * @return The sound handle entry, or NULL
+ * @return The sound handle, or NULL
  */
-extern "C" RPBsbSoundHandle** fn_80255CA0(RPBsbSoundList* p, u32 id,
-                                          s32 index) {
-    void* pMgr;
+extern "C" nw4r::snd::SoundHandle* fn_80255CA0(RPBsbSoundActor* p, u32 id,
+                                               s32 index) {
+    RPSndAudioMgr* pMgr;
 
-    if (p->mFlag != 0) {
+    if (p->isSilenced()) {
         return NULL;
     }
-    if (index >= p->mCount) {
+    if (index >= p->mHandleCount) {
         system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
     }
 
-    RPBsbSoundHandle** ppHandle;
-    if (index < p->mCount) {
-        ppHandle = &p->mpItems[index];
-        RPBsbSoundHandle* pHandle = *ppHandle;
-        if (pHandle != NULL) {
-            if (pHandle != NULL) {
-                pHandle->v18(NULL);
+    nw4r::snd::SoundHandle* pHandle;
+    if (index < p->mHandleCount) {
+        pHandle = &p->mSoundHandles[index];
+        nw4r::snd::detail::BasicSound* pSound =
+            pHandle->detail_GetAttachedSound();
+        if (pSound != NULL) {
+            if (pSound != NULL) {
+                pSound->Stop(0);
             }
         }
     } else {
-        ppHandle = NULL;
+        pHandle = NULL;
     }
 
-    if (ppHandle != NULL) {
-        detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppHandle,
-            id, NULL, NULL, NULL);
+    if (pHandle != NULL) {
+        RPSndUtility::getPlayer()->StartSound(pHandle, id);
 
-        if (ppHandle != NULL) {
-            f32 value = lbl_804C3324 * p->mStartable.v00();
-            RPBsbSoundHandle* pHandle = *ppHandle;
-            if (pHandle != NULL) {
-                pHandle->v38(0, value);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C3324 * p->getOuterVolume();
+            nw4r::snd::detail::BasicSound* pSound =
+                pHandle->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                pSound->SetVolume(value, 0);
             }
         }
-        if (ppHandle != NULL) {
-            f32 value = lbl_804C3324 * p->mStartable.v01();
-            RPBsbSoundHandle* pHandle = *ppHandle;
-            if (pHandle != NULL) {
-                pHandle->v3C(value);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C3324 * p->getOuterPitch();
+            nw4r::snd::detail::BasicSound* pSound =
+                pHandle->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                pSound->SetPitch(value);
             }
         }
 
-        pMgr = spInstance__13RPSndAudioMgr;
-        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-            pMgr,
-            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-                spSoundArchivePlayer__12RPSndUtility),
-            id);
+        pMgr = RPSndAudioMgr::instance();
+        u32 param = pMgr->getUserParam(
+            RPSndUtility::getPlayer()->GetSoundArchive(), id);
 
         if ((param & 0xFFFF0000) != 0) {
             f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
             f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
             f32 fC = (f32)(param >> 24) / 127.0f;
-            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-                spInstance__15RPSndSpeakerMgr, ppHandle, p->mField68, fA, fC,
-                fB);
+            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
+                                                       fA, fC, fB);
         }
 
-        return ppHandle;
+        return pHandle;
     }
     return NULL;
 }
@@ -253,55 +246,53 @@ extern "C" RPBsbSoundHandle** fn_80255CA0(RPBsbSoundList* p, u32 id,
 /**
  * @brief Starts a sound in the first free handle
  *
- * @param p Object holding the sound list
+ * @param p Actor holding the handles
  * @param id Sound id
- * @param playerFlag Player flag for the remote send
- * @return The sound handle entry, or NULL
+ * @param playerFlag Player output line flags
+ * @return The sound handle, or NULL
  */
-extern "C" RPBsbSoundHandle** fn_80255EA8(RPBsbSoundList* p, u32 id,
-                                          u32 playerFlag) {
-    if (p->mFlag != 0) {
+extern "C" nw4r::snd::SoundHandle* fn_80255EA8(RPBsbSoundActor* p, u32 id,
+                                               u32 playerFlag) {
+    RPSndAudioMgr* pMgr;
+
+    if (p->isSilenced()) {
         return NULL;
     }
 
-    RPBsbSoundHandle** ppHandle = RPBsbFindFree(p);
-    if (ppHandle != NULL) {
-        detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppHandle,
-            id, NULL, NULL, NULL);
+    nw4r::snd::SoundHandle* pHandle = RPBsbFindFree(p);
+    if (pHandle != NULL) {
+        RPSndUtility::getPlayer()->StartSound(pHandle, id);
 
-        if (ppHandle != NULL) {
-            f32 value = lbl_804C3324 * p->mStartable.v00();
-            RPBsbSoundHandle* pHandle = *ppHandle;
-            if (pHandle != NULL) {
-                pHandle->v38(0, value);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C3324 * p->getOuterVolume();
+            nw4r::snd::detail::BasicSound* pSound =
+                pHandle->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                pSound->SetVolume(value, 0);
             }
         }
-        if (ppHandle != NULL) {
-            f32 value = lbl_804C3324 * p->mStartable.v01();
-            RPBsbSoundHandle* pHandle = *ppHandle;
-            if (pHandle != NULL) {
-                pHandle->v3C(value);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C3324 * p->getOuterPitch();
+            nw4r::snd::detail::BasicSound* pSound =
+                pHandle->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                pSound->SetPitch(value);
             }
         }
 
-        void* pMgr = spInstance__13RPSndAudioMgr;
-        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-            pMgr,
-            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-                spSoundArchivePlayer__12RPSndUtility),
-            id);
+        pMgr = RPSndAudioMgr::instance();
+        u32 param = pMgr->getUserParam(
+            RPSndUtility::getPlayer()->GetSoundArchive(), id);
 
         if ((param & 0xFFFF0000) != 0) {
             f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
             f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
             f32 fC = (f32)(param >> 24) / 127.0f;
-            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-                spInstance__15RPSndSpeakerMgr, ppHandle, playerFlag, fA, fC,
-                fB);
+            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, playerFlag, fA,
+                                                       fC, fB);
         }
 
-        return ppHandle;
+        return pHandle;
     }
     return NULL;
 }
@@ -309,53 +300,51 @@ extern "C" RPBsbSoundHandle** fn_80255EA8(RPBsbSoundList* p, u32 id,
 /**
  * @brief Starts a sound in the first free handle
  *
- * @param p Object holding the sound list
+ * @param p Actor holding the handles
  * @param id Sound id
- * @return The sound handle entry, or NULL
+ * @return The sound handle, or NULL
  */
-extern "C" RPBsbSoundHandle** fn_80256088(RPBsbSoundList* p, u32 id) {
-    if (p->mFlag != 0) {
+extern "C" nw4r::snd::SoundHandle* fn_80256088(RPBsbSoundActor* p, u32 id) {
+    RPSndAudioMgr* pMgr;
+
+    if (p->isSilenced()) {
         return NULL;
     }
 
-    RPBsbSoundHandle** ppHandle = RPBsbFindFree(p);
-    if (ppHandle != NULL) {
-        detail_StartSound__Q34nw4r3snd14SoundStartableFPQ34nw4r3snd11SoundHandleUlPQ54nw4r3snd6detail10BasicSound14AmbientArgInfoPQ44nw4r3snd6detail19ExternalSoundPlayerPCQ44nw4r3snd14SoundStartable9StartInfo(
-            (void*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0xC), ppHandle,
-            id, NULL, NULL, NULL);
+    nw4r::snd::SoundHandle* pHandle = RPBsbFindFree(p);
+    if (pHandle != NULL) {
+        RPSndUtility::getPlayer()->StartSound(pHandle, id);
 
-        if (ppHandle != NULL) {
-            f32 value = lbl_804C3324 * p->mStartable.v00();
-            RPBsbSoundHandle* pHandle = *ppHandle;
-            if (pHandle != NULL) {
-                pHandle->v38(0, value);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C3324 * p->getOuterVolume();
+            nw4r::snd::detail::BasicSound* pSound =
+                pHandle->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                pSound->SetVolume(value, 0);
             }
         }
-        if (ppHandle != NULL) {
-            f32 value = lbl_804C3324 * p->mStartable.v01();
-            RPBsbSoundHandle* pHandle = *ppHandle;
-            if (pHandle != NULL) {
-                pHandle->v3C(value);
+        if (pHandle != NULL) {
+            f32 value = lbl_804C3324 * p->getOuterPitch();
+            nw4r::snd::detail::BasicSound* pSound =
+                pHandle->detail_GetAttachedSound();
+            if (pSound != NULL) {
+                pSound->SetPitch(value);
             }
         }
 
-        void* pMgr = spInstance__13RPSndAudioMgr;
-        u32 param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-            pMgr,
-            GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-                spSoundArchivePlayer__12RPSndUtility),
-            id);
+        pMgr = RPSndAudioMgr::instance();
+        u32 param = pMgr->getUserParam(
+            RPSndUtility::getPlayer()->GetSoundArchive(), id);
 
         if ((param & 0xFFFF0000) != 0) {
             f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
             f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
             f32 fC = (f32)(param >> 24) / 127.0f;
-            setRemoteSend__15RPSndSpeakerMgrFPQ34nw4r3snd11SoundHandleUlfff(
-                spInstance__15RPSndSpeakerMgr, ppHandle, p->mField68, fA, fC,
-                fB);
+            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
+                                                       fA, fC, fB);
         }
 
-        return ppHandle;
+        return pHandle;
     }
     return NULL;
 }
@@ -363,10 +352,15 @@ extern "C" RPBsbSoundHandle** fn_80256088(RPBsbSoundList* p, u32 id) {
 /**
  * @brief Destroys and optionally frees the specified sound actor
  *
- * @param pObj Object to destroy
+ * @param pObj Actor to destroy
  * @param freeFlag Whether the object should be freed
- * @return Destroyed object
+ * @return Destroyed sound actor
  */
+// TODO(fork): R4 and R13 kept here: the typed form (the actor's own
+// destructor, `pObj->RPBsbSoundActor::~RPBsbSoundActor()`, which inlines the
+// handle set's destructor and then RPSndAudioActorBase's) lands at 97.78%
+// because retail keeps one more null test of the object before it destroys
+// the handle set, and no honest body reproduces that third test.
 extern "C" void* fn_80256374(void* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (pObj != NULL) {
@@ -374,8 +368,8 @@ extern "C" void* fn_80256374(void* pObj, int freeFlag) {
                 if ((u8*)pObj + 0x3C != NULL) {
                     *(u32*)((u8*)pObj + 0x40) = 0;
                     *(u32*)((u8*)pObj + 0x44) = 0;
-                    __destroy_arr((u8*)pObj + 0x48, (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4,
-                                  8);
+                    __destroy_arr((u8*)pObj + 0x48,
+                                  (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4, 8);
                 }
 
                 if (pObj != NULL) {
@@ -441,7 +435,7 @@ extern "C" void StopAllSound__Q34nw4r3snd11SoundPlayerFi(void* pPlayer,
  * @return Destroyed object
  */
 // Sound handle array embedded in the sound actor (vtable at actor offset 0x3C)
-struct RPBsbSoundHandles {
+struct RPBsb80256264Handles {
     void* mVtbl;       // at 0x0
     u32 mCount;        // at 0x4
     u32 mUnkC;         // at 0x8
@@ -449,17 +443,17 @@ struct RPBsbSoundHandles {
 };
 
 // Sound actor embedded at 0x10 of the destroyed object
-struct RPBsbSoundActor {
+struct RPBsb80256264Actor {
     void* mVtbl;                // at 0x0
     u8 pad_04[0x38];            // at 0x4
-    RPBsbSoundHandles mHandles; // at 0x3C
+    RPBsb80256264Handles mHandles; // at 0x3C
 };
 
 // Object destroyed by fn_80256264 (its own vtable sits after the actor)
 struct RPBsb80256264 {
-    u8 pad_00[0x10];        // at 0x0
-    RPBsbSoundActor mActor; // at 0x10
-    void* mVtbl;            // at 0x78
+    u8 pad_00[0x10];             // at 0x0
+    RPBsb80256264Actor mActor;   // at 0x10
+    void* mVtbl;                 // at 0x78
 };
 
 extern "C" void* fn_80256264(void* pArg, int freeFlag) {
@@ -507,17 +501,22 @@ extern "C" void* fn_80256264(void* pArg, int freeFlag) {
     return pObj;
 }
 
-extern "C" void fn_802564B4(void* pObj) {
-    if (*(u8*)((u8*)pObj + 0x8) != 0) {
+/**
+ * @brief Updates the frame of the model and enters it into the draw list
+ *
+ * @param pObj Object holding the model
+ */
+extern "C" void fn_802564B4(RPUtlModelDebugObj* pObj) {
+    if (pObj->mUnk8) {
         fn_801C178C(pObj);
         fn_801C177C(pObj);
     }
 }
 
 /**
- * @brief Tail call to the function that releases this object
+ * @brief Tail call to the function that calculates the model
  */
-extern "C" void fn_802564F4(void* pObj) {
+extern "C" void fn_802564F4(RPUtlModelDebugObj* pObj) {
     fn_801C1784(pObj);
 }
 
@@ -527,15 +526,20 @@ extern "C" void fn_802564F4(void* pObj) {
 extern "C" void fn_802564F8() {}
 
 /**
- * @brief Configures the object at offset 0x4
+ * @brief Creates the model and sets up its draw state
+ *
+ * @param pObj Object that owns the model
+ * @param pName Name of the model resource
+ * @param pModelName Name of the model inside the resource
  */
-extern "C" void fn_802564FC(void* pObj, u32 arg1, u32 arg2) {
-    fn_801C1838(pObj, arg1, arg2, 2, 0, 0);
+extern "C" void fn_802564FC(RPUtlModelDebugObj* pObj, const char* pName,
+                            const char* pModelName) {
+    fn_801C1838(pObj, pName, pModelName, 2, 0, 0);
 
-    u8* pUnk = *(u8**)((u8*)pObj + 0x4);
-    pUnk[0x2] = 2;
-    pUnk[0x3] = 4;
-    pUnk[0x4] = 4;
+    RPGrpModelDrawState* pModel = (RPGrpModelDrawState*)pObj->mpModel;
+    pModel->mDrawGroup = 2;
+    pModel->mUnk3 = 4;
+    pModel->mUnk4 = 4;
 }
 
 /**

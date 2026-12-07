@@ -1,5 +1,8 @@
 #include <Pack/types_pack.h>
 #include <Pack/RPKernel/RPSysAvatar.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8024F1FC.h>
+
+#include <nw4r/math.h>
 
 // Forward declarations
 struct UnkScene;
@@ -33,7 +36,7 @@ extern "C" f32 lbl_804C32B8;
 extern "C" void fn_8027169C(void* pObj, void* pArg);
 extern "C" void fn_80278C80(void* pObj, s32 arg0, s32 arg1);
 extern "C" void fn_80278C6C(void* pObj, s32 arg0, s32 arg1);
-extern "C" void* fn_802640B0(void* pObj, s32 arg);
+extern "C" Unk8024F1FCSeq* fn_802640B0(void* pObj, s32 arg);
 extern "C" void fn_80257610(void* pArg, s32 arg);
 extern "C" void fn_80275A44(void* pObj, s32 arg);
 extern "C" void fn_80257738(void* pObj, s32 arg);
@@ -52,8 +55,7 @@ extern "C" u8 lbl_804C3306;
 extern "C" u8 lbl_804C3307;
 
 // Extern Data
-extern "C" void* lbl_804BF840;
-extern "C" void* lbl_804BF730;
+
 
 /**
  * @brief Object with a table of virtual functions
@@ -271,35 +273,33 @@ extern "C" void fn_8024F5EC() {}
  *
  * @param pObj Object
  */
-extern "C" void fn_8024FE60(void* pObj) {
-    f32 f = *(f32*)((u8*)pObj + 0xF0);
+extern "C" void fn_8024FE60(Unk8024F1FCGame* pObj) {
+    f32 f = pObj->mUnkF0;
 
-    fn_80271228(pObj, *(void**)((u8*)pObj + 0x128), f);
+    fn_80271228(pObj, pObj->mpUnk128, f);
 
-    u32 v128 = *(u32*)((u8*)pObj + 0x128);
-    *(u32*)((u8*)*(void**)((u8*)pObj + 0x11C) + 0x54) = v128;
-    ((UnkVirtual28*)*(void**)((u8*)pObj + 0x11C))->v10(f);
+    u32 v128 = (u32)pObj->mpUnk128;
+    pObj->mpUnk11C->mUnk54 = v128;
+    pObj->mpUnk11C->unk30(f);
 
-    *(u32*)((u8*)*(void**)((u8*)pObj + 0x2B0) + 0x14) = v128;
-    ((UnkVirtualF*)*(void**)((u8*)pObj + 0x2B0))->v1(f);
+    pObj->mpUnk2B0->mUnk14 = v128;
+    pObj->mpUnk2B0->unk0C(f);
 
-    fn_80256B10(*(void**)*(void**)((u8*)pObj + 0x100),
-                *(void**)((u8*)pObj + 0x2B0));
+    fn_80256B10(pObj->mpData->mpUnk000, pObj->mpUnk2B0);
 
-    ((UnkVirtualF*)*(void**)((u8*)pObj + 0x2B4))->v1(f);
+    pObj->mpUnk2B4->unk0C(f);
 
-    ((UnkVirtualF*)*(void**)((u8*)pObj + 0x2B8))->v1(f);
+    pObj->mpUnk2B8->unk0C(f);
 
-    ((UnkVirtual28*)pObj)->v34(
-        *(void**)((u8*)*(void**)((u8*)pObj + 0x118) + 0xEC));
+    pObj->unk90(pObj->mpScore->mpUnk0EC);
 
-    fn_80268754(*(void**)((u8*)pObj + 0x118));
+    fn_80268754(pObj->mpScore);
 
-    *(f32*)((u8*)*(void**)((u8*)pObj + 0x278) + 0x1DC) = f;
-    ((UnkVirtual28*)*(void**)((u8*)pObj + 0x278))->v1();
+    pObj->mpUnk278->mUnk1DC = f;
+    pObj->mpUnk278->unk0C();
 
-    if (fn_8027F8F0(*(void**)((u8*)pObj + 0x278)) != 0) {
-        fn_801C48F4(pObj, (u8*)pObj + 0x1C4);
+    if (fn_8027F8F0(pObj->mpUnk278) != 0) {
+        fn_801C48F4(pObj, &pObj->mActions[4]);
     }
 }
 
@@ -309,40 +309,39 @@ extern "C" void fn_8024FE60(void* pObj) {
  *
  * @param pObj Object
  */
-extern "C" void fn_8024FFA0(void* pObj) {
-    fn_80271564(*(f32*)((u8*)pObj + 0xF0));
+extern "C" void fn_8024FFA0(Unk8024F1FCGame* pObj) {
+    fn_80271564(pObj->mUnkF0);
 
-    f32 f = *(f32*)((u8*)pObj + 0xF0);
-    u32 v128 = *(u32*)((u8*)pObj + 0x128);
+    f32 f = pObj->mUnkF0;
+    u32 v128 = (u32)pObj->mpUnk128;
 
-    *(u32*)((u8*)*(void**)((u8*)pObj + 0x11C) + 0x54) = v128;
-    ((UnkVirtual28*)*(void**)((u8*)pObj + 0x11C))->v10(f);
+    pObj->mpUnk11C->mUnk54 = v128;
+    pObj->mpUnk11C->unk30(f);
 
-    *(u32*)((u8*)*(void**)((u8*)pObj + 0x2B0) + 0x14) = v128;
-    ((UnkVirtualF*)*(void**)((u8*)pObj + 0x2B0))->v1(f);
+    pObj->mpUnk2B0->mUnk14 = v128;
+    pObj->mpUnk2B0->unk0C(f);
 
-    fn_80256B10(*(void**)*(void**)((u8*)pObj + 0x100),
-                *(void**)((u8*)pObj + 0x2B0));
+    fn_80256B10(pObj->mpData->mpUnk000, pObj->mpUnk2B0);
 
-    ((UnkVirtualF*)*(void**)((u8*)pObj + 0x2B4))->v1(f);
-    ((UnkVirtualF*)*(void**)((u8*)pObj + 0x2B8))->v1(f);
+    pObj->mpUnk2B4->unk0C(f);
+    pObj->mpUnk2B8->unk0C(f);
 
-    f32 sum = *(f32*)((u8*)pObj + 0xF8) + *(f32*)((u8*)pObj + 0xF0);
-    *(f32*)((u8*)pObj + 0xF8) = sum;
+    f32 sum = pObj->mUnkF8 + pObj->mUnkF0;
+    pObj->mUnkF8 = sum;
 
-    switch (*(s32*)((u8*)pObj + 0xFC)) {
+    switch (pObj->mUnkFC) {
     case 0:
         if (sum > lbl_804BDE38) {
             fn_80271170(pObj, 0x4E);
             fn_80270EBC(pObj);
-            fn_80274E98(*(void**)((u8*)pObj + 0x280));
-            *(f32*)((u8*)pObj + 0xF8) = lbl_804C32B8;
-            (*(s32*)((u8*)pObj + 0xFC))++;
+            fn_80274E98(pObj->mpUnk280);
+            pObj->mUnkF8 = lbl_804C32B8;
+            pObj->mUnkFC++;
         }
         break;
     case 1:
         if (sum > lbl_804BDE3C) {
-            fn_801C48F4(pObj, (u8*)pObj + 0x1A4);
+            fn_801C48F4(pObj, &pObj->mActions[3]);
         }
         break;
     }
@@ -353,54 +352,48 @@ extern "C" void fn_8024FFA0(void* pObj) {
  *
  * @param pObj Object
  */
-extern "C" void fn_802500F4(void* pObj) {
-    u8* pSelf = (u8*)pObj;
+extern "C" void fn_802500F4(Unk8024F1FCGame* pObj) {
+    pObj->mpUnk128->unk14();
+    pObj->mpUnk120->unk2C();
 
-    ((UnkVirtual*)*(void**)(pSelf + 0x128))->v3();
-    ((UnkVirtual28*)*(void**)(pSelf + 0x120))->v9();
+    fn_8027169C(pObj, pObj->mpUnk120);
 
-    fn_8027169C(pSelf, *(void**)(pSelf + 0x120));
-
-    if (fn_80271EE8(pSelf) != 0) {
+    if (fn_80271EE8(pObj) != 0) {
         fn_80283FE0(lbl_804BF840, 1, 1);
-        fn_80257738(*(void**)*(void**)(pSelf + 0x100), 0);
+        fn_80257738(pObj->mpData->mpUnk000, 0);
     }
 
-    fn_80275A44(*(void**)(pSelf + 0x108), 0);
-    *(u8*)((u8*)lbl_804BF840 + 0xAC) = 1;
+    fn_80275A44(pObj->mpUnk108, 0);
+    lbl_804BF840->mUnkAC = 1;
 
-    if (fn_80271EE8(pSelf) != 0) {
-        fn_80278C80(*(void**)(pSelf + 0x108), 1, 1);
-        fn_80278C6C(*(void**)(pSelf + 0x10C), 2, 1);
-        fn_80278AF4(*(void**)(pSelf + 0x10C), 3);
+    if (fn_80271EE8(pObj) != 0) {
+        fn_80278C80(pObj->mpUnk108, 1, 1);
+        fn_80278C6C(pObj->mpUnk10C, 2, 1);
+        fn_80278AF4(pObj->mpUnk10C, 3);
     } else {
-        u8* pEntry = (u8*)*(void**)(pSelf + 0x100) +
-                     *(s32*)(pSelf + 0x224) * 8;
-
-        if (*(u8*)(pEntry + 0x22) != 0) {
-            fn_80278C6C(*(void**)(pSelf + 0x108), 3, 1);
+        if (pObj->mpData->GetSlotFlag(pObj->mUnk224) != 0) {
+            fn_80278C6C(pObj->mpUnk108, 3, 1);
         } else {
-            fn_80278C80(*(void**)(pSelf + 0x108), 0, 1);
+            fn_80278C80(pObj->mpUnk108, 0, 1);
         }
 
-        fn_80278C6C(*(void**)(pSelf + 0x10C), 2, 1);
+        fn_80278C6C(pObj->mpUnk10C, 2, 1);
     }
 
-    fn_80278AF4(*(void**)(pSelf + 0x108), 0xE);
-    fn_80278AF4(*(void**)(pSelf + 0x10C), 3);
+    fn_80278AF4(pObj->mpUnk108, 0xE);
+    fn_80278AF4(pObj->mpUnk10C, 3);
 
-    u8* pPanel = (u8*)fn_802640B0(*(void**)(pSelf + 0x2B0), 1);
-    u8* pBase = *(u8**)(pSelf + 0x100);
-    void* pArg = *(void**)pBase;
+    Unk8024F1FCSeq* pPanel = fn_802640B0(pObj->mpUnk2B0, 1);
+    void* pArg = pObj->mpData->mpUnk000;
 
-    *(u8*)((u8*)*(void**)(pSelf + 0x11C) + 0xF4) = 0;
+    pObj->mpUnk11C->mUnkF4 = 0;
     fn_80257610(pArg, 1);
-    *(u8*)(pPanel + 0xF4) = 1;
-    fn_802651C4((u32)*(void**)(pSelf + 0x2B0));
+    pPanel->mUnkF4 = 1;
+    fn_802651C4((u32)pObj->mpUnk2B0);
 
     f32 f = lbl_804C32B8;
-    *(s32*)(pSelf + 0xFC) = 0;
-    *(f32*)(pSelf + 0xF8) = f;
+    pObj->mUnkFC = 0;
+    pObj->mUnkF8 = f;
 }
 
 extern "C" void fn_8024FE48(Unk8024FE48* pObj) {
@@ -772,17 +765,17 @@ extern "C" void fn_80250588(UnkScene* pObj) {
     fn_80271008(pObj, 0x4D);
 }
 
-extern "C" void fn_802506FC(UnkScene* pObj) {
+extern "C" void fn_802506FC(Unk8024F1FCGame* pObj) {
     u8 arr[4];
-    f32 f = pObj->unkF0;
-    void* p = *(void**)((u8*)lbl_804BF730 + 0x6C);
+    f32 f = pObj->mUnkF0;
+    void* p = lbl_804BF730->mpUnk6C;
 
     fn_80271580(pObj, f);
 
-    f32 sum = pObj->unkF8 + f;
-    pObj->unkF8 = sum;
+    f32 sum = pObj->mUnkF8 + f;
+    pObj->mUnkF8 = sum;
 
-    switch (pObj->unkFC) {
+    switch (pObj->mUnkFC) {
     case 0:
         if (sum > lbl_804BDE34) {
             arr[0] = lbl_804C3304;
@@ -790,7 +783,7 @@ extern "C" void fn_802506FC(UnkScene* pObj) {
             arr[2] = lbl_804C3306;
             arr[3] = lbl_804C3307;
             fn_801F5634(p, 5, 1, arr);
-            fn_801C48F4(pObj, (u8*)pObj + 0x164);
+            fn_801C48F4(pObj, &pObj->mActions[1]);
         }
         break;
     }
@@ -818,16 +811,16 @@ extern "C" void fn_8025198C(Unk8025198C* pObj, f32 arg) {
     fn_801C4900(pObj, (u8*)pObj + 0x204);
 }
 
-extern "C" void fn_802517D4(UnkScene* pObj) {
+extern "C" void fn_802517D4(Unk8024F1FCGame* pObj) {
     fn_80272884(pObj);
-    ((UnkVirtual*)pObj->unk280)->v7();
-    ((UnkVirtual*)pObj->unk284)->v7();
-    ((UnkVirtual*)pObj->unk27C)->v7();
-    ((UnkVirtual*)pObj->unk290)->v7();
-    ((UnkVirtual*)pObj->unk288)->v7();
-    ((UnkVirtual*)pObj->unk28C)->v7();
-    ((UnkVirtual*)pObj->unk294)->v7();
-    ((UnkVirtual*)pObj->unk2BC)->v7();
+    pObj->mpUnk280->unk24();
+    pObj->mpUnk284->unk24();
+    pObj->mpUnk27C->unk24();
+    pObj->mpUnk290->unk24();
+    pObj->mpUnk288->unk24();
+    pObj->mpUnk28C->unk24();
+    pObj->mpUnk294->unk24();
+    pObj->mpUnk2BC->unk24();
 }
 
 extern "C" void fn_801F5298(void* pObj, s32 arg1, s32 arg2, s32 arg3);
@@ -950,20 +943,20 @@ extern "C" void fn_80250AD0(UnkScene* pObj) {
     pObj->unkF8 = 0.0f;
 }
 
-extern "C" void fn_80250B74(UnkScene* pObj) {
+extern "C" void fn_80250B74(Unk8024F1FCGame* pObj) {
     fn_80271ADC(pObj);
-    pObj->unk224 = 0;
-    ((UnkVirtual*)pObj->unk288)->v3();
-    fn_801BFD48((void*)pObj->unk288, 0x3FFE, 0);
-    fn_801BFD48((void*)pObj->unk280, 0x4000, 0);
-    fn_801BFD48((void*)pObj->unk284, 0x4000, 0);
-    fn_801BFD48((void*)pObj->unk28C, 0x3FFE, 0);
-    fn_801BFD48((void*)pObj->unk2BC, 0x4000, 0);
-    ((UnkVirtual*)pObj->unk280)->v3();
-    ((UnkVirtual*)pObj->unk284)->v3();
-    ((UnkVirtual*)pObj->unk28C)->v3();
+    pObj->mUnk224 = 0;
+    pObj->mpUnk288->unk14();
+    fn_801BFD48(pObj->mpUnk288, 0x3FFE, 0);
+    fn_801BFD48(pObj->mpUnk280, 0x4000, 0);
+    fn_801BFD48(pObj->mpUnk284, 0x4000, 0);
+    fn_801BFD48(pObj->mpUnk28C, 0x3FFE, 0);
+    fn_801BFD48(pObj->mpUnk2BC, 0x4000, 0);
+    pObj->mpUnk280->unk14();
+    pObj->mpUnk284->unk14();
+    pObj->mpUnk28C->unk14();
     fn_80283FE0(lbl_804BF840, 0, 0);
-    fn_801C48F4(pObj, (u8*)pObj + 0x144);
+    fn_801C48F4(pObj, &pObj->mActions[0]);
 }
 
 
@@ -1158,23 +1151,23 @@ struct Vec3f {
 extern "C" void fn_802728FC(void* pObj);
 extern "C" void fn_80268750(void* pObj);
 
-extern "C" void fn_802518A0(UnkScene* pObj) {
+extern "C" void fn_802518A0(Unk8024F1FCGame* pObj) {
     fn_802728FC(pObj);
 
-    if (pObj->unk120 != 0) {
-        ((UnkVirtual28*)pObj->unk120)->v11();
+    if (pObj->mpUnk120 != NULL) {
+        pObj->mpUnk120->unk34();
     }
 
-    fn_80268750((void*)pObj->unk118);
-    ((UnkVirtual*)pObj->unk128)->v5();
+    fn_80268750(pObj->mpScore);
+    pObj->mpUnk128->unk1C();
 
-    if (pObj->unk11C != 0) {
-        ((UnkVirtual28*)pObj->unk11C)->v11();
+    if (pObj->mpUnk11C != NULL) {
+        pObj->mpUnk11C->unk34();
     }
 
-    f32* pDst = (f32*)((u8*)pObj->unk2B0 + 0xD0);
-    f32* pSrc = (f32*)(*(u32*)(pObj->unk100 + 8) + 8);
-    Vec3f v;
+    f32* pDst = pObj->mpUnk2B0->mUnkD0;
+    f32* pSrc = &pObj->mpData->mpUnk008->mUnk08;
+    nw4r::math::VEC3 v;
     v.x = pSrc[0];
     v.y = pSrc[1];
     v.z = pSrc[2];
@@ -1182,8 +1175,8 @@ extern "C" void fn_802518A0(UnkScene* pObj) {
     pDst[1] = v.y;
     pDst[2] = v.z;
 
-    ((UnkVirtual*)pObj->unk2B0)->v2();
-    ((UnkVirtual*)pObj->unk2B4)->v2();
-    ((UnkVirtual*)pObj->unk2B8)->v2();
+    pObj->mpUnk2B0->unk10();
+    pObj->mpUnk2B4->unk10();
+    pObj->mpUnk2B8->unk10();
 }
 

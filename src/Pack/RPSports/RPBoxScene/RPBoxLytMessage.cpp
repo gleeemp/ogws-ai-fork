@@ -21,6 +21,7 @@ void fn_80308A14(void* pArg);
 void fn_80309884(void* pArg);
 void fn_803099C8(void* pArg, u32 arg);
 void fn_80309B84(void* pArg, int arg);
+int fn_802D98BC(void* pArg, int id);
 
 // Extern Data
 u8* lbl_804BF958;
@@ -58,7 +59,7 @@ public:
  * @brief Main message object, as seen by this unit
  */
 struct Unk80305E5C {
-    u8 pad00[0x4];    // at 0x0
+    s32 m00;          // at 0x0
     s32 m04;          // at 0x4
     s32 m08;          // at 0x8
     s32 m0C;          // at 0xC
@@ -102,6 +103,10 @@ struct Unk80305E5C {
     IRPBoxLyt* mp68;  // at 0x68
     f32 m6C;          // at 0x6C
 };
+
+typedef void (Unk80305E5C::*BoxStateFunc)(f32);
+
+extern "C" BoxStateFunc lbl_80391888[10];
 
 /**
  * @brief Message object, as seen by this unit
@@ -493,13 +498,260 @@ extern "C" void fn_80307240(Unk80305E5C* pObj) {
     pObj->mp68->v04();
 }
 
-extern "C" void fn_803062C8(Unk80305E5C*) {}
+/**
+ * @brief Sub object reached through an entry, as seen by this unit
+ */
+struct Unk803062C8Sub {
+    u8 pad000[0x3E4]; // at 0x0
+    u8 m3E4;          // at 0x3E4
+};
 
-extern "C" void fn_8030673C(Unk80305E5C*) {}
+/**
+ * @brief Entry tested by fn_803062C8, as seen by this unit
+ */
+struct Unk803062C8Entry {
+    u8 pad000[0xC];                 // at 0x0
+    u16 m00C;                       // at 0xC
+    u8 pad00E[0xE8 - 0xE];          // at 0xE
+    Unk803062C8Sub* mp0E8[0x3D4 - 0xE8]; // at 0xE8
+    s32 m3D4;                       // at 0x3D4
+};
+
+/**
+ * @brief Entry list owner, as seen by this unit
+ */
+struct Unk803062C8Base {
+    u8 pad000[0x414];                  // at 0x0
+    Unk803062C8Entry* entries[2];      // at 0x414
+};
+
+static inline void SetBoxFlag(u8* pFlag, u8 i, int on) {
+    if (on != 0) {
+        *pFlag |= 1 << i;
+    } else {
+        *pFlag &= ~(1 << i);
+    }
+}
+
+// TODO(fork): 96.89% registers: one extra clrlwi in the loop head (the `i == 0` other-entry
+// index truncates the u8 counter) shifts the block by one instruction.
+extern "C" void fn_803062C8(Unk80305E5C* pObj) {
+    pObj->m00 = 0;
+    for (u8 i = 0; i < 2; i++) {
+        Unk803062C8Base* pBase = *(Unk803062C8Base**)(lbl_804BF958 + 0x9C);
+        Unk803062C8Entry* pEntry = pBase->entries[i];
+        Unk803062C8Entry* pOther = pBase->entries[i == 0];
+
+        if ((pEntry->m00C & 1) == 0) {
+            continue;
+        }
+
+        SetBoxFlag(&pObj->m28, i, fn_802D98BC(pEntry, 0));
+        int flag10;
+        if (fn_802D98BC(pEntry, 0x10) != 0) {
+            flag10 = 1;
+            pObj->m31 |= 1 << i;
+        } else {
+            flag10 = 0;
+            pObj->m31 &= ~(1 << i);
+        }
+        if (flag10 != 0) {
+            pObj->m40 = 0;
+        }
+        SetBoxFlag(&pObj->m2B, i, fn_802D98BC(pEntry, 0x14));
+        SetBoxFlag(&pObj->m2C, i, fn_802D98BC(pEntry, 0x15));
+        SetBoxFlag(&pObj->m30, i, fn_802D98BC(pEntry, 0x18));
+        int flagD;
+        if (fn_802D98BC(pEntry, 0xD) != 0) {
+            flagD = 1;
+            pObj->m32 |= 1 << i;
+        } else {
+            flagD = 0;
+            pObj->m32 &= ~(1 << i);
+        }
+        if (flagD != 0) {
+            pObj->m3B = pOther->mp0E8[pOther->m3D4]->m3E4;
+        }
+        SetBoxFlag(&pObj->m33, i, fn_802D98BC(pEntry, 0x8));
+        SetBoxFlag(&pObj->m34, i, fn_802D98BC(pEntry, 0x7));
+        if (fn_802D98BC(pEntry, 0x7) != 0) {
+            pObj->m3C = pObj->m3C + 1;
+        }
+        SetBoxFlag(&pObj->m35, i, fn_802D98BC(pEntry, 0x9));
+        SetBoxFlag(&pObj->m29, i, fn_802D98BC(pEntry, 0x2));
+        SetBoxFlag(&pObj->m2A, i, fn_802D98BC(pEntry, 0x4));
+        SetBoxFlag(&pObj->m37, i, fn_802D98BC(pEntry, 0x1A));
+        SetBoxFlag(&pObj->m39, i, fn_802D98BC(pEntry, 0x1E));
+        SetBoxFlag(&pObj->m2E, i, fn_802D98BC(pEntry, 0x16));
+        SetBoxFlag(&pObj->m2F, i, fn_802D98BC(pEntry, 0x17));
+        SetBoxFlag(&pObj->m2D, i, fn_802D98BC(pEntry, 0x19));
+        SetBoxFlag(&pObj->m3A, i, fn_802D98BC(pEntry, 0x1B));
+    }
+
+    if (pObj->m37 != 0) {
+        pObj->m38 = pObj->m37;
+    }
+
+    if (pObj->m04 == 0) {
+        if ((pObj->m44 & 1) != 0) {
+            if (pObj->m31 != 0) {
+                pObj->m40 = pObj->m40 + 1;
+            } else {
+                pObj->m40 = 0;
+            }
+        } else {
+            pObj->m40 = 0;
+        }
+    } else {
+        pObj->m40 = 0;
+    }
+}
+
+// TODO(fork): 90.99% registers: 84 instructions where retail has 89, the five being the tail's
+// per-arm reloads of m44 (retail tests in r0 and re-reads the word for each ori/and store) and
+// the second lwz of m04 for the ptmf index; this spelling keeps both in a register instead.
+extern "C" void fn_8030673C(Unk80305E5C* pObj) {
+    pObj->m44 &= ~0x18;
+    fn_803062C8(pObj);
+    pObj->m24 = lbl_804C584C;
+    pObj->m18 = pObj->m14;
+
+    if (pObj->m08 != -1) {
+        if (pObj->m04 != pObj->m08) {
+            pObj->m0C = pObj->m04;
+            pObj->m04 = pObj->m08;
+        }
+        pObj->m08 = -1;
+    }
+
+    if (pObj->m04 != pObj->m0C) {
+        pObj->m10 = pObj->m0C;
+        pObj->m18 = lbl_804C5848;
+        pObj->m14 = lbl_804C5848;
+        pObj->m1C = 0;
+    } else {
+        pObj->m14 = pObj->m14 + lbl_804C584C;
+    }
+
+    pObj->m0C = pObj->m04;
+    (pObj->*lbl_80391888[pObj->m04])(pObj->m14);
+
+    if (pObj->m44 & 0x20) {
+        pObj->m44 |= 0x40;
+    } else {
+        pObj->m44 &= ~0x40;
+    }
+
+    if (pObj->m44 & 1) {
+        pObj->m44 |= 2;
+    } else {
+        pObj->m44 &= ~2;
+    }
+
+    pObj->m44 &= ~0x2A5;
+    if (pObj->m04 == 9 || pObj->m04 == 5) {
+        pObj->m44 |= 0x100;
+    } else {
+        pObj->m44 &= ~0x100;
+    }
+}
 
 extern "C" void fn_803068A0(Unk80305E5C*) {}
 
-extern "C" void fn_80306C74(Unk80305E5C*, void*) {}
+void fn_8030AADC(void* pLyt, int id, int flag, int arg4, int arg5);
+void fn_8030AA6C(void* pLyt, int id);
+
+extern "C" void fn_80306C74(Unk80305E5C* pObj, Unk80306D54Msg* pMsg) {
+    bool flag = false;
+    int id;
+    switch (pMsg->m04) {
+    case 0:
+    case 1:
+        id = 0;
+        break;
+    case 2:
+    case 3:
+        id = 1;
+        break;
+    case 4:
+    case 5:
+        id = 2;
+        break;
+    case 6:
+    case 7:
+        id = 3;
+        break;
+    case 8:
+    case 9:
+        id = 4;
+        break;
+    case 10:
+    case 11:
+        id = 5;
+        break;
+    case 12:
+    case 13:
+        id = 6;
+        break;
+    case 14:
+    case 15:
+        id = 7;
+        break;
+    case 16:
+    case 17:
+        id = 8;
+        break;
+    case 18:
+    case 19:
+        id = 9;
+        break;
+    case 20:
+    case 21:
+        id = 10;
+        break;
+    case 22:
+    case 23:
+        id = 11;
+        break;
+    }
+
+    switch (pMsg->m04) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 5:
+    case 12:
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+        flag = true;
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+        flag = false;
+        break;
+    }
+
+    if (flag) {
+        fn_8030AADC(pObj->mp68, id, flag, pMsg->m08, pMsg->m44);
+    } else {
+        fn_8030AA6C(pObj->mp68, id);
+    }
+}
 
 extern "C" void fn_80306D54(Unk80305E5C* pObj, Unk80306D54Msg* pMsg) {
     switch (pMsg->m04) {
@@ -572,7 +824,81 @@ extern "C" void fn_80306DEC(Unk80305E5C* pObj, Unk80306D54Msg* pMsg) {
     }
 }
 
-extern "C" void fn_80306FB4(Unk80305E5C*, void*) {}
+/**
+ * @brief Message slot of the main object, at 0x10
+ */
+struct Unk80306FB4Msg {
+    s32 m00;       // at 0x0
+    u8 m04;        // at 0x4
+    u8 pad05[0x3];
+    s32 m08;       // at 0x8
+    s32 m0C;       // at 0xC
+    s32 m10;       // at 0x10
+    s32 m14;       // at 0x14
+    s32 m18;       // at 0x18
+    s32 m1C;       // at 0x1C
+    s32 m20;       // at 0x20
+    f32 m24;       // at 0x24
+    s32 m28;       // at 0x28
+    s32 m2C;       // at 0x2C
+    s32 m30;       // at 0x30
+    s32 m34;       // at 0x34
+    s32 m38;       // at 0x38
+    s32 m3C;       // at 0x3C
+    s32 m40;       // at 0x40
+    s32 m44;       // at 0x44
+};
+
+extern "C" void fn_80306FB4(Unk80305E5C* pObj, Unk80306D54Msg* pMsg) {
+    Unk80306FB4Msg* pDst = (Unk80306FB4Msg*)&pObj->m10;
+
+    pDst->m00 = pMsg->m00;
+    pDst->m04 = pMsg->m04;
+    pDst->m08 = pMsg->m08;
+    pDst->m0C = pMsg->m0C;
+    pDst->m10 = pMsg->m10;
+    pDst->m14 = pMsg->m14;
+    pDst->m18 = pMsg->m18;
+    pDst->m1C = pMsg->m1C;
+    pDst->m20 = pMsg->m20;
+    pDst->m24 = pMsg->m24;
+    pDst->m28 = pMsg->m28;
+    pDst->m2C = pMsg->m2C;
+    pDst->m30 = pMsg->m30;
+    pDst->m34 = pMsg->m34;
+    pDst->m38 = pMsg->m38;
+    pDst->m3C = pMsg->m3C;
+    pDst->m40 = pMsg->m40;
+    pDst->m44 = pMsg->m44;
+
+    switch (pMsg->m00) {
+    case 1:
+        switch (pMsg->m04) {
+        case 0:
+            fn_80309B84(pObj->mp58, 1);
+            break;
+        case 1:
+            fn_803099C8(pObj->mp58, pMsg->m20);
+            break;
+        case 2:
+            fn_80309884(pObj->mp58);
+            break;
+        case 3:
+            fn_80309B84(pObj->mp58, 0);
+            break;
+        }
+        break;
+    case 2:
+        fn_80306DEC(pObj, pMsg);
+        break;
+    case 3:
+        fn_80306D54(pObj, pMsg);
+        break;
+    case 5:
+        fn_80306C74(pObj, pMsg);
+        break;
+    }
+}
 
 extern "C" void fn_803072C0(Unk80305E5C* pObj) {
     EGG::Archive* pArchive = RPSysResourceManager::LoadGameLocalArchive(-1, NULL);

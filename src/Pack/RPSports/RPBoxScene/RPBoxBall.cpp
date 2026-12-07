@@ -1,4 +1,5 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <nw4r/math/math_types.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
@@ -75,14 +76,16 @@ DECOMP_DELETING_DTOR(fn_802F9EC0)
  * @brief Sets the state at 0x3C to 2
  */
 extern "C" void fn_802F9F00(void* p) {
-    *(u32*)((u8*)p + 0x3C) = 2;
+    RPBoxBallState3CView* pObj = (RPBoxBallState3CView*)p;
+    pObj->mState = 2;
 }
 
 /**
  * @brief Sets the state at 0x3C to 1
  */
 extern "C" void fn_802F9F0C(void* p) {
-    *(u32*)((u8*)p + 0x3C) = 1;
+    RPBoxBallState3CView* pObj = (RPBoxBallState3CView*)p;
+    pObj->mState = 1;
 }
 
 /**
@@ -115,14 +118,16 @@ extern "C" void fn_802FC7F0(void* p, int freeFlag) {
  * @brief Sets the state at 0x228 to 5
  */
 extern "C" void fn_802FC7C0(void* p) {
-    *(u32*)((u8*)p + 0x228) = 5;
+    RPBoxBallState228View* pObj = (RPBoxBallState228View*)p;
+    pObj->mState = 5;
 }
 
 /**
  * @brief Sets the state at 0x228 to 1
  */
 extern "C" void fn_802FC7CC(void* p) {
-    *(u32*)((u8*)p + 0x228) = 1;
+    RPBoxBallState228View* pObj = (RPBoxBallState228View*)p;
+    pObj->mState = 1;
 }
 
 extern "C" void* fn_802FAC00(void* p, int freeFlag) {
@@ -178,7 +183,8 @@ extern "C" void PSMTXIdentity(Mtx m);
  * @brief Returns a scaled value selected by a flag at 0x10C
  */
 extern "C" f32 fn_802FD2B8(void* p) {
-    return ((*(u16*)((u8*)p + 0x10C) & 0x20) ? lbl_804C557C : lbl_804C5580) * lbl_804C5584;
+    RPBoxBallFlagsView* pObj = (RPBoxBallFlagsView*)p;
+    return ((pObj->mFlags & 0x20) ? lbl_804C557C : lbl_804C5580) * lbl_804C5584;
 }
 
 /**
@@ -192,64 +198,72 @@ extern "C" f32 fn_802FD2DC(void*, int flag) {
  * @brief Tests whether the value at 0x110 is 6
  */
 extern "C" u32 fn_802FD2F4(void* p) {
-    return (*(u32*)((u8*)p + 0x110) != 6) ? 0 : 0xFFFF;
+    RPBoxBallFlagsView* pObj = (RPBoxBallFlagsView*)p;
+    return (pObj->mMode != 6) ? 0 : 0xFFFF;
 }
 
 /**
  * @brief Updates the flags at 0x10C
  */
 extern "C" void fn_802FD4C8(void* p) {
-    *(u16*)((u8*)p + 0x10C) |= 0x40;
-    *(u16*)((u8*)p + 0x10E) = *(u16*)((u8*)p + 0x10E) << 1;
+    RPBoxBallFlagsView* pObj = (RPBoxBallFlagsView*)p;
+    pObj->mFlags |= 0x40;
+    pObj->mUnk10E = pObj->mUnk10E << 1;
 }
 
 /**
  * @brief Resets the timer when the object is in state 2
  */
 extern "C" void fn_802FD4E4(void* p) {
-    if (*(int*)((u8*)p + 0x4) != 2) {
+    RPBoxBallFlagsView* pObj = (RPBoxBallFlagsView*)p;
+    if (pObj->mState != 2) {
         return;
     }
     f32 value = lbl_804C5580;
-    *(u16*)((u8*)p + 0x10E) = 0;
-    *(f32*)((u8*)p + 0xEC) = value;
+    pObj->mUnk10E = 0;
+    pObj->mUnkEC = value;
 }
 
 /**
  * @brief Initializes the members of this object
  */
 extern "C" void fn_802FFD24(void* p) {
+    RPBoxBallElem68* pObj = (RPBoxBallElem68*)p;
     f32 value = lbl_804C5628;
-    *(u8**)((u8*)p + 0x1C) = lbl_803C9AFC;
-    *(u32*)((u8*)p + 0x4) = -1;
-    *(u32*)((u8*)p + 0xC) = -1;
-    *(u32*)((u8*)p + 0x8) = -1;
-    *(u32*)((u8*)p + 0x0) = -1;
-    *(f32*)((u8*)p + 0x14) = value;
-    *(f32*)((u8*)p + 0x10) = value;
-    *(u32*)((u8*)p + 0x18) = 0;
+    pObj->mpUnkVtbl = lbl_803C9AFC;
+    pObj->mUnk4 = -1;
+    pObj->mUnkC = -1;
+    pObj->mUnk8 = -1;
+    pObj->mUnk0 = -1;
+    pObj->mUnk14 = value;
+    pObj->mUnk10 = value;
+    pObj->mUnk18 = 0;
 }
 
 /**
  * @brief Constructor
  */
 extern "C" void fn_802FFF58(void* p) {
-    fn_802F573C(p);
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0xC));
+    RPBoxBallUnk3C* pObj = (RPBoxBallUnk3C*)p;
+    fn_802F573C(pObj);
+    PSMTXIdentity(pObj->mMtx);
 }
 
 /**
  * @brief Constructor
  */
 extern "C" void fn_802FFFD8(void* p) {
-    fn_802F573C(p);
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0xC));
+    RPBoxBallUnk3C* pObj = (RPBoxBallUnk3C*)p;
+    fn_802F573C(pObj);
+    PSMTXIdentity(pObj->mMtx);
 }
 
 extern u8 lbl_803C9B08[];
 extern u8 lbl_803C9B20[];
 extern u8 lbl_803C9B38[];
 extern "C" void fn_802F574C(void* p, int arg);
+// TODO(fork): R13 kept: no honest form keeps the bytes. `p->~T()` passes freeFlag -1
+// where retail passes 0 (measured here: 100% -> 84.30%) and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* p, int freeFlag);
 
 /**
@@ -271,27 +285,30 @@ extern "C" void* fn_802FC528(void* p, int freeFlag) {
  * @brief Constructor
  */
 extern "C" void* fn_802FFF90(void* p) {
-    fn_802F574C(p, 0);
-    *(u8**)((u8*)p + 0x8) = lbl_803C9B08;
-    return p;
+    RPBoxBallUnk3C* pObj = (RPBoxBallUnk3C*)p;
+    fn_802F574C(pObj, 0);
+    pObj->mpUnkVtbl = lbl_803C9B08;
+    return pObj;
 }
 
 /**
  * @brief Constructor
  */
 extern "C" void* fn_80300010(void* p) {
-    fn_802F574C(p, 1);
-    *(u8**)((u8*)p + 0x8) = lbl_803C9B20;
-    return p;
+    RPBoxBallUnk3C* pObj = (RPBoxBallUnk3C*)p;
+    fn_802F574C(pObj, 1);
+    pObj->mpUnkVtbl = lbl_803C9B20;
+    return pObj;
 }
 
 /**
  * @brief Constructor
  */
 extern "C" void* fn_803000BC(void* p) {
-    fn_802F574C(p, 0);
-    *(u8**)((u8*)p + 0x8) = lbl_803C9B38;
-    return p;
+    RPBoxBallUnkB4* pObj = (RPBoxBallUnkB4*)p;
+    fn_802F574C(pObj, 0);
+    pObj->mpUnkVtbl = lbl_803C9B38;
+    return pObj;
 }
 
 extern Vec VEC3_ZERO__12RPUtlDohMath;
@@ -307,10 +324,10 @@ extern "C" void fn_802DFF60(void* p, void* arg);
  * @brief Updates every active entry of the array at 0x24
  */
 extern "C" void fn_802FB884(void* p, void* arg) {
-    void** pp = (void**)p;
+    RPBoxBallArrayView* pObj = (RPBoxBallArrayView*)p;
     for (int i = 0; i < 0x80; i++) {
-        void* pEntry = *(pp + 9 + i);
-        if (*(int*)((u8*)pEntry + 0x24) == 2) {
+        RPBoxBallEntry* pEntry = pObj->mpEntries[i];
+        if (pEntry->mState == 2) {
             fn_802FA3A4(pEntry, arg);
         }
     }
@@ -320,11 +337,11 @@ extern "C" void fn_802FB884(void* p, void* arg) {
  * @brief Updates every active entry of the array at 0x24
  */
 extern "C" void fn_802FB8EC(void* p, void* arg) {
-    void** pp = (void**)p;
+    RPBoxBallArrayView* pObj = (RPBoxBallArrayView*)p;
     for (int i = 0; i < 0x80; i++) {
-        void* pEntry = *(pp + 9 + i);
-        if (*(int*)((u8*)pEntry + 0x24) == 2) {
-            fn_802DFF60(arg, *(void**)((u8*)pEntry + 0x20));
+        RPBoxBallEntry* pEntry = pObj->mpEntries[i];
+        if (pEntry->mState == 2) {
+            fn_802DFF60(arg, pEntry->mpUnk20);
         }
     }
 }
@@ -333,12 +350,13 @@ extern "C" void fn_802FB8EC(void* p, void* arg) {
  * @brief Initializes the matrices of this object
  */
 extern "C" void fn_802FCA2C(void* p) {
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0x68));
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0x4));
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0x34));
+    RPBoxBallMtxView* pObj = (RPBoxBallMtxView*)p;
+    PSMTXIdentity(pObj->mMtx68);
+    PSMTXIdentity(pObj->mMtx4);
+    PSMTXIdentity(pObj->mMtx34);
     f32 value = lbl_804C5558;
-    *(u32*)((u8*)p + 0x0) = 0;
-    *(f32*)((u8*)p + 0x64) = value;
+    pObj->mUnk0 = 0;
+    pObj->mUnk64 = value;
 }
 
 /**
@@ -367,15 +385,16 @@ extern "C" void fn_802FD1A4(void* p) {
  * @brief Initializes this object
  */
 extern "C" void fn_802FD228(void* p, u32 a, u32 b) {
-    *(u32*)((u8*)p + 0x0) = a;
-    *(u8**)((u8*)p + 0x60) = lbl_803C9A70;
-    *(u32*)((u8*)p + 0x4) = b;
-    *(f32*)((u8*)p + 0x8) = VEC3_ZERO__12RPUtlDohMath.x;
-    *(f32*)((u8*)p + 0xC) = VEC3_ZERO__12RPUtlDohMath.y;
-    *(f32*)((u8*)p + 0x10) = VEC3_ZERO__12RPUtlDohMath.z;
-    *(f32*)((u8*)p + 0x14) = VEC3_ZERO__12RPUtlDohMath.x;
-    *(f32*)((u8*)p + 0x18) = VEC3_ZERO__12RPUtlDohMath.y;
-    *(f32*)((u8*)p + 0x1C) = VEC3_ZERO__12RPUtlDohMath.z;
+    RPBoxBallUnk64* pObj = (RPBoxBallUnk64*)p;
+    pObj->mUnk0 = a;
+    pObj->mpUnk60 = lbl_803C9A70;
+    pObj->mUnk4 = b;
+    pObj->mUnk8.x = VEC3_ZERO__12RPUtlDohMath.x;
+    pObj->mUnk8.y = VEC3_ZERO__12RPUtlDohMath.y;
+    pObj->mUnk8.z = VEC3_ZERO__12RPUtlDohMath.z;
+    pObj->mUnk14.x = VEC3_ZERO__12RPUtlDohMath.x;
+    pObj->mUnk14.y = VEC3_ZERO__12RPUtlDohMath.y;
+    pObj->mUnk14.z = VEC3_ZERO__12RPUtlDohMath.z;
 }
 
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize, u32 count);
@@ -462,37 +481,39 @@ extern "C" void fn_802FFE04(void* pObj, void* pArg) {
  * @brief Initializes this object
  */
 extern "C" void fn_80300050(void* p) {
-    fn_802F573C(p);
+    RPBoxBallUnkB4* pObj = (RPBoxBallUnkB4*)p;
+    fn_802F573C(pObj);
     f32 b;
     f32 a;
     a = lbl_804C5670;
     b = lbl_804C5674;
-    *(f32*)((u8*)p + 0x1C) = a;
-    *(f32*)((u8*)p + 0x18) = a;
-    *(f32*)((u8*)p + 0xC) = a;
-    *(f32*)((u8*)p + 0x20) = a;
-    *(f32*)((u8*)p + 0x14) = b;
-    *(s8*)((u8*)p + 0x10) = -1;
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0x54));
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0x24));
-    PSMTXIdentity(*(Mtx*)((u8*)p + 0x84));
+    pObj->mUnk1C = a;
+    pObj->mUnk18 = a;
+    pObj->mUnkC = a;
+    pObj->mUnk20 = a;
+    pObj->mUnk14 = b;
+    pObj->mUnk10 = -1;
+    PSMTXIdentity(pObj->mMtx54);
+    PSMTXIdentity(pObj->mMtx24);
+    PSMTXIdentity(pObj->mMtx84);
 }
 
 /**
  * @brief Initializes this object
  */
 extern "C" void fn_802FE3A0(void* p, u32 a) {
+    RPBoxBallSubView* pObj = (RPBoxBallSubView*)p;
     f32 value = lbl_804C55B0;
-    *(u8**)((u8*)p + 0x140) = lbl_803C9AAC;
-    *(u32*)((u8*)p + 0x0) = a;
-    *(u8**)((u8*)p + 0x20) = lbl_803C9AB8;
-    *(u32*)((u8*)p + 0x8) = -1;
-    *(u32*)((u8*)p + 0x10) = -1;
-    *(u32*)((u8*)p + 0xC) = -1;
-    *(u32*)((u8*)p + 0x4) = -1;
-    *(f32*)((u8*)p + 0x18) = value;
-    *(f32*)((u8*)p + 0x14) = value;
-    *(u32*)((u8*)p + 0x1C) = 0;
+    pObj->mpUnkVtbl140 = lbl_803C9AAC;
+    pObj->mUnk0 = a;
+    pObj->mpUnkVtbl20 = lbl_803C9AB8;
+    pObj->mUnk8 = -1;
+    pObj->mUnk10 = -1;
+    pObj->mUnkC = -1;
+    pObj->mUnk4 = -1;
+    pObj->mUnk18 = value;
+    pObj->mUnk14 = value;
+    pObj->mUnk1C = 0;
 }
 
 extern "C" void fn_802FA478(void* p);
@@ -522,10 +543,9 @@ extern "C" void* fn_802FFC18(void* p) {
  * @brief Updates every entry of the array at 0x24
  */
 extern "C" void fn_802FBB98(void* p) {
-    u8* pEntry = (u8*)p;
+    RPBoxBallArrayView* pObj = (RPBoxBallArrayView*)p;
     for (int i = 0; i < 0x80; i++) {
-        fn_802FA478(*(void**)(pEntry + 0x24));
-        pEntry += 4;
+        fn_802FA478(pObj->mpEntries[i]);
     }
 }
 
@@ -573,9 +593,13 @@ static inline bool IsKeepEntry(void* p) {
            *(s32*)((u8*)p + 0x28) == 1;
 }
 
+
 /**
  * @brief Advances the two entry cursors and stores the next entries
  */
+// TODO(fork): R4 kept: the typed rewrite (members of a 0x330-byte object) measured
+// 98.42% at best; retail's register allocation of the parameter, i and idx is not
+// reproduced, so the offset body stays until its classes are known.
 extern "C" void fn_802FAD10(u8* pObj) {
     UnkEntry278* pEntry = (UnkEntry278*)(pObj + 0x278);
     for (s32 i = 0; i < 2; i++, pEntry++) {
@@ -860,10 +884,11 @@ extern "C" void fn_802FA794(void* pArg) {
  */
 extern "C" void fn_803001BC(void* pObj, void*, void* pHolder) {
     nw4r::math::VEC3 v;
-    nw4r::math::VEC3* pB = *(nw4r::math::VEC3**)((u8*)pHolder + 0x1C);
-    nw4r::math::VEC3* pA = (nw4r::math::VEC3*)((u8*)pObj + 0x8);
+    RPBoxBallVecBView* pH = (RPBoxBallVecBView*)pHolder;
+    RPBoxBallVecAView* pA = (RPBoxBallVecAView*)pObj;
+    nw4r::math::VEC3* pB = pH->mpVec;
 
-    nw4r::math::VEC3Add(&v, pA, pB);
+    nw4r::math::VEC3Add(&v, &pA->mVec, pB);
 }
 
 struct UnkEntryFD504 {
@@ -929,23 +954,23 @@ static inline void SetMtxAxis(nw4r::math::MTX34* pMtx,
  * @brief Builds and normalizes a rotation matrix from the axis at 0x2C
  */
 extern "C" void fn_802FDA94(void* pArg, Mtx pOut) {
-    u8* p = (u8*)pArg;
+    RPBoxBallRotView* p = (RPBoxBallRotView*)pArg;
     nw4r::math::VEC3 v;
     nw4r::math::MTX34 m;
     nw4r::math::MTX34* pMtxOut = (nw4r::math::MTX34*)pOut;
 
-    v.x = *(f32*)(p + 0x80);
-    v.y = *(f32*)(p + 0x90);
-    v.z = *(f32*)(p + 0xA0);
+    v.x = p->mUnk80;
+    v.y = p->mUnk90;
+    v.z = p->mUnkA0;
 
-    PSMTXRotAxisRad(m.mtx, (Vec*)(p + 0x2C),
+    PSMTXRotAxisRad(m.mtx, (Vec*)&p->mAxis,
                     lbl_804C55B8 *
-                        ((f32)-lbl_804C5578[*(u32*)p] * *(f32*)(p + 0x68)));
-    nw4r::math::VEC3Scale(&v, &v, (f32)lbl_804C5578[*(u32*)p]);
+                        ((f32)-lbl_804C5578[p->mUnk0] * p->mUnk68));
+    nw4r::math::VEC3Scale(&v, &v, (f32)lbl_804C5578[p->mUnk0]);
     nw4r::math::VEC3TransformNormal(&v, &m, &v);
 
     SetMtxAxis(pMtxOut, &v, 0);
-    SetMtxAxis(pMtxOut, (nw4r::math::VEC3*)(p + 0x2C), 2);
+    SetMtxAxis(pMtxOut, &p->mAxis, 2);
 
     RPUtlDohMath::MTX34Normalize(pMtxOut, pMtxOut, RPUtlDohMath::AxisOrder_ZX);
 }
@@ -956,20 +981,19 @@ extern "C" void fn_801C01C8(void* pA, void* pB, f32 f);
 /**
  * @brief Pairs every object in state 2 with every later one
  */
-extern "C" void fn_802FB7E8(u8* pObj) {
+extern "C" void fn_802FB7E8(RPBoxBallArrayView* p) {
     for (s32 i = 0; i < 0x80; i++) {
-        if (*(s32*)(*(u8**)(pObj + i * 4 + 0x24) + 0x24) != 2) {
+        if (p->mpEntries[i]->mState != 2) {
             continue;
         }
 
         for (s32 j = i + 1; j < 0x80; j++) {
-            u8* pOther = *(u8**)(pObj + j * 4 + 0x24);
-            if (*(s32*)(pOther + 0x24) != 2) {
+            if (p->mpEntries[j]->mState != 2) {
                 continue;
             }
 
-            fn_801C01C8(*(void**)(*(u8**)(pObj + i * 4 + 0x24) + 0x20),
-                        *(void**)(pOther + 0x20), lbl_804C5520);
+            fn_801C01C8(p->mpEntries[i]->mpUnk20, p->mpEntries[j]->mpUnk20,
+                        lbl_804C5520);
         }
     }
 }

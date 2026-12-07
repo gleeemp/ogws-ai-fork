@@ -51,14 +51,12 @@ public:
         return sActorList;
     }
 
-protected:
+public:
     bool mIsSilenced;  // at 0x10
     UNKWORD WORD_0x14; // at 0x14
 
-public:
     NW4R_UT_LIST_LINK_DECL(); // at 0x18
 
-private:
     RPSndMoveValueF32 mVolume; // at 0x20
 
 private:
@@ -91,10 +89,10 @@ public:
         return 1.0f;
     } // at 0xC
 
-protected:
-    s32 mHandleCount;
-    s32 unkC;
-    nw4r::snd::SoundHandle mSoundHandles[N];
+public:
+    s32 mHandleCount; // at 0x4
+    s32 unkC;         // at 0x8
+    nw4r::snd::SoundHandle mSoundHandles[N]; // at 0xC
 };
 
 /******************************************************************************
@@ -135,8 +133,8 @@ public:
         }
     }
 
-protected:
-    nw4r::snd::Sound3DActor* mSound3DActors[N];
+public:
+    nw4r::snd::Sound3DActor* mSound3DActors[N]; // at 0x0
 };
 
 /******************************************************************************
@@ -173,33 +171,82 @@ public:
     virtual const nw4r::math::VEC3* get3DPosition(int idx);   // at 0x10
     virtual void set3DPosition(const nw4r::math::VEC3& rPos); // at 0x14
 
-    virtual void calc();   // at 0x18
-    virtual void update(); // at 0x1C
+    virtual void calc();
+    virtual void update();
 
     virtual nw4r::snd::SoundHandle* startSoundWithRemotePlayer(u32, u32,
                                                                s32); // at 0x20
     virtual nw4r::snd::SoundHandle*
     startSoundWithRemotePlayer(unsigned int, u32, s32); // at 0x24
-    virtual nw4r::snd::SoundHandle* startSoundWithRemotePlayer(const char*, u32,
-                                                               s32); // at 0x28
+
+    // TODO(fork): no s32 here: fn_8021FE34, the slot under this one, reads only
+    // r4 (a sound ID, compared with the ID of each attached sound) and r5.
+    virtual nw4r::snd::SoundHandle* startSoundWithRemotePlayer(u32 id,
+                                                               u32 remoteFlag);
 
     virtual nw4r::snd::SoundHandle* startSound(u32 id,
                                                u32 handle = 0); // at 0x20
     virtual nw4r::snd::SoundHandle* startSound(unsigned int id,
                                                u32 handle = 0); // at 0x24
 
-    virtual void stopSound(u32 id, int frames);            // at 0xC
-    virtual void stopSound(unsigned int id, int frames);   // at 0x10
-    virtual void stopSound(const char* pName, int frames); // at 0x14
-    virtual void stopAllSound(int frames);                 // at 0x18
+    // startSound overloads, in retail vtable order; names/signatures from the
+    // fn_ bodies in TRPSndObject4.cpp, exact u32/uint split unverified.
+    virtual nw4r::snd::SoundHandle* startSound(u32 id, s32 index, u32 arg);
+    virtual nw4r::snd::SoundHandle* startSound(const char* pName, u32 arg);
+    virtual nw4r::snd::SoundHandle* startSound(const char* pName, s32 index,
+                                               u32 arg);
 
-    virtual void setActorVolume(f32 volume, int frames); // at 0x1C
+    virtual nw4r::snd::SoundHandle* holdSound(u32 id, u32 arg, u32 arg2);
+    virtual nw4r::snd::SoundHandle* holdSound(unsigned int id, u32 arg,
+                                              u32 arg2);
 
-    // TODO.... more virtual functions....
+    /**
+     * @brief Returns the handle a sound ID plays on, starting it when it is idle
+     *
+     * TODO(fork): the two slots keep placeholder names; their bodies
+     * (fn_8021F544 and fn_8021F434, the same pair in every scene's copy of the
+     * table) pick a handle for the ID and then call the actor's slot at 0xC0.
+     *
+     * @param id Sound ID
+     * @param remoteFlag Unknown flag, passed on to the actor
+     */
+    virtual nw4r::snd::SoundHandle* VF_0x7C(u32 id, u32 remoteFlag); // at 0x7C
+    virtual nw4r::snd::SoundHandle* VF_0x80(u32 id, u32 remoteFlag); // at 0x80
 
-private:
-    bool BOOL_0x7C;
-    u32 mRemoteFlag;
+    virtual nw4r::snd::SoundHandle* holdSound(unsigned int id, u32 arg);
+    virtual nw4r::snd::SoundHandle* holdSound(u32 id, s32 index, u32 arg);
+    virtual nw4r::snd::SoundHandle* holdSound(const char* pName, u32 arg);
+    virtual nw4r::snd::SoundHandle* holdSound(const char* pName, s32 index,
+                                              u32 arg);
+
+    virtual nw4r::snd::SoundHandle* prepareSound(u32 id, u32 arg);
+    virtual nw4r::snd::SoundHandle* prepareSound(unsigned int id, u32 arg);
+    virtual nw4r::snd::SoundHandle* prepareSound(u32 id, s32 index, u32 arg);
+    virtual nw4r::snd::SoundHandle* prepareSound(const char* pName, u32 arg);
+    virtual nw4r::snd::SoundHandle* prepareSound(const char* pName, s32 index,
+                                                 u32 arg);
+
+    virtual void stopSound(u32 id, int frames);
+    virtual void stopSound(unsigned int id, int frames);
+    virtual void stopSound(const char* pName, int frames);
+    virtual void stopAllSound(int frames);
+
+    virtual void setActorVolume(f32 volume, int frames);
+
+    virtual nw4r::snd::SoundHandle* startSoundWithRemotePlayer(
+        nw4r::snd::SoundHandle* pHandle, u32 id, u32 index); // at 0xBC
+    virtual nw4r::snd::SoundHandle* holdSoundWithRemotePlayer(
+        nw4r::snd::SoundHandle* pHandle, u32 id, u32 index); // at 0xC0
+    virtual nw4r::snd::SoundHandle* prepareSoundWithRemotePlayer(
+        nw4r::snd::SoundHandle* pHandle, u32 id, u32 index); // at 0xC4
+    virtual nw4r::snd::SoundHandle* startSoundWithRemotePlayer(
+        nw4r::snd::SoundHandle* pHandle, u32 id, u32 flag, u32 index);
+    virtual nw4r::snd::SoundHandle* holdSoundWithRemotePlayer(
+        nw4r::snd::SoundHandle* pHandle, u32 id, u32 flag, u32 index);
+
+public:
+    bool BOOL_0x7C; // at 0x7C
+    u32 mRemoteFlag; // at 0x80
 };
 
 //! Shorthand for default specialization

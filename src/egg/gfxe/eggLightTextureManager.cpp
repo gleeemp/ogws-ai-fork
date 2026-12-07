@@ -240,6 +240,39 @@ const char* LightTextureManager::GetBinaryType() const {
     return sLightTextureManagerType.type;
 }
 
+// TODO(fork): 97.33% registers: the body is retail's instruction for
+// instruction, only the callee-saved register assignment differs.
+void LightTextureManager::SetBinaryInner(const Bin& rBinary) {
+    switch (rBinary.version) {
+    case 0: {
+        u8* pEntry = (u8*)&rBinary + 0x20;
+        for (int i = 0; i < rBinary.data.num; i++) {
+            for (int j = 0; j < mTexNum; j++) {
+                if (std::strcmp((const char*)(pEntry + 0x14),
+                                mppLightTextures[j]->getName()) == 0) {
+                    mppLightTextures[j]->SetBinary(pEntry);
+                    break;
+                }
+            }
+            pEntry += ((IBinary<LightTexture>::Bin*)pEntry)->size;
+        }
+        break;
+    }
+    }
+}
+
+void LightTextureManager::GetBinaryInner(Bin* pBin) const {
+    pBin->data.num = mTexNum;
+
+    IBinary<LightTexture>::Bin* pTexBin =
+        (IBinary<LightTexture>::Bin*)(pBin + 1);
+    for (int i = 0; i < mTexNum; i++) {
+        mppLightTextures[i]->GetBinary(pTexBin);
+        pBin->size += pTexBin->size;
+        pTexBin = (IBinary<LightTexture>::Bin*)((u8*)pTexBin + pTexBin->size);
+    }
+}
+
 u32 LightTextureManager::GetBinarySize() const {
     return 0x20;
 }

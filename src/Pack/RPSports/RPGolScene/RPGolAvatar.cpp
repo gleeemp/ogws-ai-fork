@@ -6,10 +6,16 @@
 #include <revolution/MTX.h>
 
 // Extern Functions
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, s32 freeFlag);
+// TODO(fork): mangled ctor kept: retail also sets a third argument here
+// (r5 = lbl_803C77B4), which the class's declared constructor does not take.
 extern "C" void __ct__12RPSysKokeshiFPC19RPSysKokeshiGenInfo(
     void* pObj, void* pGenInfo, void* pVtable);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__12RPSysKokeshiFv(void* pObj, s32 freeFlag);
 extern "C" void* fn_801FFE98();
 extern "C" void fn_8029064C(void* pModel, void* pAnm, const char* pName);

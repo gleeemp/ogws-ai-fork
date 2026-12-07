@@ -1134,6 +1134,8 @@ tBTM_STATUS BTM_CancelInquiry(void) {
     return status;
 }
 
+// TODO(fork): 97.39% registers: retail holds the `state = BTM_INQ_CLR_FILT_STATE` constant from the
+// inquiry-parameter copy instead of rematerialising it in the case body, and its copy loop uses r5, not r4
 tBTM_STATUS BTM_StartInquiry(tBTM_INQ_PARMS* p_inqparms, tBTM_INQ_RESULTS_CB* p_results_cb, tBTM_CMPL_CB* p_cmpl_cb) {
     tBTM_STATUS status;
     tBTM_INQUIRY_VAR_ST* p_inq = &btm_cb.btm_inq_vars;

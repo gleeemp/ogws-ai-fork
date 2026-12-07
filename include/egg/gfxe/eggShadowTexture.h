@@ -43,7 +43,9 @@ public:
 
     // private:
     u16 SHORT_0x70;
-    char UNK_0x72[0xB4 - 0x72];
+    char UNK_0x72[0x74 - 0x72];
+    f32 mUnk74; // at 0x74
+    char UNK_0x78[0xB4 - 0x78];
     nw4r::math::MTX34 mTexMtx; // at 0xB4
     // TO-DO: May not be base
     PostEffectBase* POST_EFF_0xE4;

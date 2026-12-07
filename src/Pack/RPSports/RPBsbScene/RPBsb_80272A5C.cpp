@@ -1,5 +1,8 @@
 #include <types.h>
 
+#include <Pack/RPSports/RPBsbScene/RPBsb_80272A5C.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
+
 // Extern Functions
 extern "C" void __ptmf_scall(void* pThis, void* pPmf);
 extern "C" void __register_global_object(void* pObject, void* pFn, void* pMem);
@@ -75,10 +78,10 @@ extern "C" void fn_80274AF4(void) {}
 extern "C" void fn_80274AF8(void) {}
 
 /**
- * @brief Returns the object at offset 0x2C
+ * @brief Returns the message at offset 0x2C
  */
-extern "C" void* fn_8027402C(u8* pObj) {
-    return *(void**)(pObj + 0x2C);
+extern "C" RPSysMessage* fn_8027402C(RPBsbGameTextLayout* pObj) {
+    return pObj->mpMessage;
 }
 
 /**
@@ -103,10 +106,10 @@ extern "C" s32 fn_80274CE8(void) {
 }
 
 /**
- * @brief Sets the state at offset 0x18
+ * @brief Sets the mode at offset 0x18
  */
-extern "C" void fn_80274A18(u8* pObj) {
-    *(s32*)(pObj + 0x18) = 2;
+extern "C" void fn_80274A18(RPBsbState* pObj) {
+    pObj->mMode = 2;
 }
 
 //! Object whose virtual function this unit calls
@@ -137,41 +140,41 @@ extern "C" void fn_8027383C(Unk8027383C* pObj) {
 /**
  * @brief Resets the state and timer
  */
-extern "C" void fn_802745B8(u8* pObj) {
+extern "C" void fn_802745B8(RPBsbLytState* pObj) {
     f32 value = lbl_804C38C0;
 
-    *(s32*)(pObj + 0x14) = 0;
-    *(f32*)(pObj + 0x18) = value;
+    pObj->mUnk14 = 0;
+    pObj->mUnk18 = value;
 }
 
 /**
  * @brief Resets the state fields
  */
-extern "C" void fn_80274ADC(u8* pObj) {
+extern "C" void fn_80274ADC(RPBsbState* pObj) {
     f32 value = lbl_804C38DC;
 
-    *(s32*)(pObj + 0x18) = 0;
-    *(s32*)(pObj + 0x20) = 0;
-    *(f32*)(pObj + 0x1C) = value;
+    pObj->mMode = 0;
+    pObj->mRequest = 0;
+    pObj->mFrame = value;
 }
 
 /**
  * @brief Resets the state fields
  */
-extern "C" void fn_80274C74(u8* pObj) {
+extern "C" void fn_80274C74(RPBsbTimerState* pObj) {
     f32 value = lbl_804C38E0;
 
-    *(s32*)(pObj + 0x14) = 0;
-    *(s32*)(pObj + 0x1C) = 0;
-    *(f32*)(pObj + 0x20) = value;
+    pObj->mState = 0;
+    pObj->mpIndex = NULL;
+    pObj->mTimer = value;
 }
 
 /**
- * @brief Updates the object when its state matches
+ * @brief Updates the object when its request matches
  */
-extern "C" void fn_80274A58(u8* pObj, s32 idx) {
-    if (*(s32*)(pObj + 0x20) == (s32)lbl_804BE380) {
-        fn_8027C000(*(void**)(pObj + 0x14), idx);
+extern "C" void fn_80274A58(RPBsbState* pObj, s32 idx) {
+    if (pObj->mRequest == (s32)lbl_804BE380) {
+        fn_8027C000(pObj->mp14, idx);
     }
 }
 
@@ -289,7 +292,7 @@ extern "C" void* fn_80274C8C(void* pObj, s32 freeFlag) {
 
 //! Object whose virtual function this unit calls
 struct Unk802743D0 {
-    virtual void VF_0x08(int arg); // at 0x8
+    virtual void unk08(int arg); // at 0x8
 };
 
 // Extern Data
@@ -300,7 +303,7 @@ extern "C" Unk802743D0* lbl_804BF818;
  */
 extern "C" void fn_802743D0(void) {
     if (lbl_804BF818 != NULL) {
-        lbl_804BF818->VF_0x08(1);
+        lbl_804BF818->unk08(1);
     }
     lbl_804BF818 = NULL;
 }
@@ -308,12 +311,12 @@ extern "C" void fn_802743D0(void) {
 /**
  * @brief Dispatches to one of the object's update functions
  */
-extern "C" void fn_80274A24(u8* pObj, s32 arg, void* pArg) {
-    if (*(s32*)(pObj + 0x20) == (s32)lbl_804BE380) {
+extern "C" void fn_80274A24(RPBsbState* pObj, s32 arg, void* pArg) {
+    if (pObj->mRequest == (s32)lbl_804BE380) {
         if (arg == 0) {
-            fn_8027BF9C(*(void**)(pObj + 0x14), pArg);
+            fn_8027BF9C(pObj->mp14, pArg);
         } else {
-            fn_8027BF34(*(void**)(pObj + 0x14), pArg);
+            fn_8027BF34(pObj->mp14, pArg);
         }
     }
 }
@@ -367,33 +370,26 @@ extern "C" void fn_80273DBC(Unk80273DBCObj* pObj) {
 /**
  * @brief Constructor
  */
-extern "C" u8* fn_80274B54(u8* pObj) {
+extern "C" RPBsbState* fn_80274B54(RPBsbState* pObj) {
     fn_801BFE4C(pObj);
     f32 value = lbl_804C38DC;
-    *(s32*)(pObj + 0x14) = 0;
-    *(void**)(pObj + 0x0) = lbl_803C6630;
-    *(s32*)(pObj + 0x18) = 0;
-    *(f32*)(pObj + 0x1C) = value;
-    *(s32*)(pObj + 0x20) = 0;
+    pObj->mUnk14 = 0;
+    // The constructor's implicit vtable store; the unit owns lbl_803C6630 as data.
+    *(void**)pObj = lbl_803C6630;
+    pObj->mMode = 0;
+    pObj->mFrame = value;
+    pObj->mRequest = 0;
     return pObj;
 }
-
-//! Object whose virtual function this unit calls
-struct Unk80274A74 {
-    virtual void VF_0x08();        // at 0x8
-    virtual void VF_0x0C();        // at 0xC
-    virtual void VF_0x10();        // at 0x10
-    virtual void VF_0x14(s32 arg); // at 0x14
-};
 
 /**
  * @brief Updates the object when it is not ready
  */
-extern "C" void fn_80274A74(Unk80274A74* pObj, s32 arg) {
-    pObj->VF_0x14(arg);
+extern "C" void fn_80274A74(RPBsbStateVt* pObj, s32 arg) {
+    pObj->unk14(arg);
 
     if (fn_801BFD0C(pObj) == 0) {
-        *(s32*)((u8*)pObj + 0x20) = arg;
+        pObj->mRequest = arg;
         fn_801BFD48(pObj, 0x4000, 0);
     }
 }
@@ -415,23 +411,24 @@ extern "C" f64 lbl_804C38C8;
  * @brief Creates the global object
  */
 extern "C" void fn_80274414(void) {
-    u8* pObj = (u8*)::operator new(0x5c);
+    RPBsbGameTextLayout* pObj = (RPBsbGameTextLayout*)::operator new(0x5c);
 
     if (pObj != NULL) {
         fn_801C46AC(pObj);
-        *(void**)pObj = lbl_803C65C0;
-        *(u32*)(pObj + 0x2C) = 0;
-        *(u32*)(pObj + 0x58) = 0;
-        *(u32*)(pObj + 0x30) = 0;
-        *(u32*)(pObj + 0x34) = 0;
-        *(u32*)(pObj + 0x38) = 0;
-        *(u32*)(pObj + 0x3C) = 0;
-        *(u32*)(pObj + 0x40) = 0;
-        *(u32*)(pObj + 0x44) = 0;
-        *(u32*)(pObj + 0x48) = 0;
-        *(u32*)(pObj + 0x4C) = 0;
-        *(u32*)(pObj + 0x50) = 0;
-        *(u32*)(pObj + 0x54) = 0;
+        // The constructor's implicit vtable store; the unit owns lbl_803C65C0 as data.
+        pObj->mpVTable = lbl_803C65C0;
+        pObj->mpMessage = NULL;
+        pObj->mUnk58 = 0;
+        pObj->mpEntries[0] = NULL;
+        pObj->mpEntries[1] = NULL;
+        pObj->mpEntries[2] = NULL;
+        pObj->mpEntries[3] = NULL;
+        pObj->mpEntries[4] = NULL;
+        pObj->mpEntries[5] = NULL;
+        pObj->mpEntries[6] = NULL;
+        pObj->mpEntries[7] = NULL;
+        pObj->mpEntries[8] = NULL;
+        pObj->mpEntries[9] = NULL;
     }
     lbl_804BF818 = (Unk802743D0*)pObj;
 }
@@ -508,80 +505,19 @@ extern "C" s32 fn_80273E8C(Unk80273E8CObj* pObj, s32 arg) {
     return 0;
 }
 
-//! Inner object whose virtual function this unit calls
-struct Unk802734E0P {
-    virtual void VF_0x08(); // at 0x8
-    virtual void VF_0x0C(); // at 0xC
-    virtual void VF_0x10(); // at 0x10
-    virtual void VF_0x14(); // at 0x14
-    virtual void VF_0x18(); // at 0x18
-    virtual void VF_0x1C(); // at 0x1C
-    virtual void VF_0x20(); // at 0x20
-    virtual void VF_0x24(); // at 0x24
-    virtual void VF_0x28(); // at 0x28
-    virtual void VF_0x2C(); // at 0x2C
-    virtual void VF_0x30(); // at 0x30
-    virtual void VF_0x34(); // at 0x34
-    virtual f32 VF_0x38(f32 value, s32 zero); // at 0x38
-};
-
-//! Holder of the inner object
-struct Unk802734E0O {
-    Unk802734E0P* mp0; // at 0x0
-};
-
-//! Prefix of the object whose vptr sits at 0x78
-struct Prefix78 {
-    u8 pad_00[0x78];
-};
-
-//! View of the object with its vptr at 0x78
-class VObj78 : public Prefix78 {
-public:
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40();
-    virtual void vf44();
-    virtual void vf48();
-    virtual void vf4C();
-    virtual void vf50();
-    virtual void vf54();
-    virtual void vf58();
-    virtual Unk802734E0O* vf5C(s32 arg, s32 zero);
-    virtual void vf60();
-    virtual void vf64();
-    virtual void vf68();
-    virtual void vf6C();
-    virtual void vf70();
-    virtual void vf74();
-    virtual void vf78();
-    virtual Unk802734E0O* vf7C(s32 arg, s32 zero);
-    virtual void vf80();
-    virtual void vf84();
-    virtual void vf88();
-};
+extern "C" void fn_8027C844(void* pObj, void* pArg);
+extern "C" void fn_8027C8E8(void* pObj, void* pArg);
+extern "C" void fn_8027C7A0(void* pObj, void* pArg);
 
 /**
  * @brief Computes a clamped value and forwards it to the inner object
  */
-extern "C" f32 fn_802734E0(u8* pObj, s32 arg4, s32 arg5, f32 farg) {
-    Unk802734E0O* pO;
+extern "C" f32 fn_802734E0(RPBsbSoundObject* pObj, s32 arg4, s32 arg5, f32 farg) {
+    RPBsbSoundValueHolder* pO;
     f32 value;
 
-    *(s32*)(pObj + 0x80) = arg5;
-    pO = ((VObj78*)pObj)->vf5C(arg4, 0);
+    pObj->mUnk80 = arg5;
+    pO = pObj->unk5C(arg4, 0);
     if (pO != NULL) {
         value = lbl_804C3890 * farg + lbl_804C388C;
         if (value < lbl_804C3888) {
@@ -590,8 +526,8 @@ extern "C" f32 fn_802734E0(u8* pObj, s32 arg4, s32 arg5, f32 farg) {
         if (value > lbl_804C3894) {
             value = lbl_804C3894;
         }
-        if (pO->mp0 != NULL) {
-            value = pO->mp0->VF_0x38(value, 0);
+        if (pO->mpValue != NULL) {
+            value = pO->mpValue->unk38(value, 0);
         }
     }
     return value;
@@ -600,13 +536,12 @@ extern "C" f32 fn_802734E0(u8* pObj, s32 arg4, s32 arg5, f32 farg) {
 /**
  * @brief Scales and clamps a value, then forwards it to the inner object
  */
-extern "C" f32 fn_80273638(u8* pObj, s32 arg4, f32 farg) {
-    Unk802734E0O* pO;
+extern "C" f32 fn_80273638(RPBsbSoundObject* pObj, s32 arg4, f32 farg) {
+    RPBsbSoundValueHolder* pO;
     f32 value;
 
-    if (farg < lbl_804C38A0) {
-    } else {
-        pO = ((VObj78*)pObj)->vf7C(arg4, 0);
+    if (!(farg < lbl_804C38A0)) {
+        pO = pObj->unk7C(arg4, 0);
         if (pO != NULL) {
             value = lbl_804C389C * farg + lbl_804C3898;
             if (value < lbl_804C3888) {
@@ -615,41 +550,37 @@ extern "C" f32 fn_80273638(u8* pObj, s32 arg4, f32 farg) {
             if (value > lbl_804C3894) {
                 value = lbl_804C3894;
             }
-            if (pO->mp0 != NULL) {
-                value = pO->mp0->VF_0x38(value, 0);
+            if (pO->mpValue != NULL) {
+                value = pO->mpValue->unk38(value, 0);
             }
         }
     }
     return value;
 }
 
-extern "C" void fn_8027C844(void* pObj, void* pArg);
-extern "C" void fn_8027C8E8(void* pObj, void* pArg);
-extern "C" void fn_8027C7A0(void* pObj, void* pArg);
-
 /**
- * @brief Advances the timer and dispatches on the state at 0x18
+ * @brief Advances the timer and dispatches on the mode at 0x18
  */
-extern "C" s32 fn_80274BA8(u8* pObj) {
-    switch (*(s32*)(pObj + 0x14)) {
+extern "C" s32 fn_80274BA8(RPBsbTimerState* pObj) {
+    switch (pObj->mState) {
     case 0:
-        *(f32*)(pObj + 0x20) = lbl_804C38E0;
+        pObj->mTimer = lbl_804C38E0;
         break;
     case 1:
-        *(f32*)(pObj + 0x20) += lbl_804C38E4;
-        if (*(f32*)(pObj + 0x20) > *(f32*)(pObj + 0x24)) {
-            switch (*(s32*)(pObj + 0x18)) {
+        pObj->mTimer += lbl_804C38E4;
+        if (pObj->mTimer > pObj->mLimit) {
+            switch (pObj->mMode) {
             case 0:
-                fn_8027C844(*(void**)(pObj + 0x28), *(void**)(pObj + 0x1C));
+                fn_8027C844(pObj->mpDispatch, pObj->mpIndex);
                 break;
             case 1:
-                fn_8027C8E8(*(void**)(pObj + 0x28), *(void**)(pObj + 0x1C));
+                fn_8027C8E8(pObj->mpDispatch, pObj->mpIndex);
                 break;
             case 2:
-                fn_8027C7A0(*(void**)(pObj + 0x28), *(void**)(pObj + 0x1C));
+                fn_8027C7A0(pObj->mpDispatch, pObj->mpIndex);
                 break;
             }
-            *(s32*)(pObj + 0x14) = 0;
+            pObj->mState = 0;
         }
         break;
     }
@@ -660,18 +591,10 @@ extern "C" s32 fn_80274BA8(u8* pObj) {
 
 extern "C" void* fn_801C4528(void* pObj, s32 color);
 
-//! Argument holding the message group and index
-struct Unk80273B90Arg {
-    u8 pad_0[0x4]; // at 0x00
-    s32 unk4;      // at 0x04
-    u32 unk8;      // at 0x08
-    u32 unkC;      // at 0x0C
-};
-
 /**
  * @brief Sets two messages on the textbox for the colour in the argument
  */
-extern "C" void fn_80273B90(RPSysLytTextBox* pObj, Unk80273B90Arg* pArg) {
+extern "C" void fn_80273B90(RPBsbGameTextLayout* pObj, RPBsbGameTextMsgArg* pArg) {
     s32 color = 0;
 
     switch (pArg->unk4) {
@@ -692,28 +615,21 @@ extern "C" void fn_80273B90(RPSysLytTextBox* pObj, Unk80273B90Arg* pArg) {
         break;
     }
     ((RPSysLytTextBox*)fn_801C4528(pObj, color))
-        ->setMessage(*(RPSysMessage**)((u8*)pObj + 0x2C), pArg->unk8, pArg->unkC,
-                     0);
+        ->setMessage(pObj->mpMessage, pArg->unk8, pArg->unkC, 0);
     ((RPSysLytTextBox*)fn_801C4528(pObj, color + 1))
-        ->setMessage(*(RPSysMessage**)((u8*)pObj + 0x2C), pArg->unk8, pArg->unkC,
-                     0);
+        ->setMessage(pObj->mpMessage, pArg->unk8, pArg->unkC, 0);
 }
 
 #include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
 
 extern "C" void fn_801C43D0(void* pObj, s32 idx, void* pTextBox);
 extern "C" u8 lbl_8038CEB0[];
 
-//! Object holding the layout at 0x18
-struct Unk80273C6CObj {
-    u8 pad_0[0x18];       // at 0x00
-    RPSysLayout* mpLayout; // at 0x18
-};
-
 /**
  * @brief Finds the ten text boxes of the layout and registers them
  */
-extern "C" void fn_80273C6C(Unk80273C6CObj* pObj) {
+extern "C" void fn_80273C6C(RPBsbGameTextLayout* pObj) {
     const char* pNames = (const char*)lbl_8038CEB0;
 
     fn_801C43D0(pObj, 0, pObj->mpLayout->findTextBox(pNames + 0xD7));
@@ -734,7 +650,7 @@ extern "C" void fn_801C4308(void* pObj, const char* pStr);
 /**
  * @brief Unbinds the animations and resets the five animation objects
  */
-extern "C" void fn_80274034(Unk80273C6CObj* pObj) {
+extern "C" void fn_80274034(RPBsbGameTextLayout* pObj) {
     pObj->mpLayout->unbindAllAnmObj();
     fn_801C4308(fn_801C4538(pObj, 0), (const char*)lbl_8038CEB0 + 0x153);
     fn_801C4308(fn_801C4538(pObj, 1), (const char*)lbl_8038CEB0 + 0x160);
@@ -743,54 +659,21 @@ extern "C" void fn_80274034(Unk80273C6CObj* pObj) {
     fn_801C4308(fn_801C4538(pObj, 4), (const char*)lbl_8038CEB0 + 0x185);
 
     for (s32 i = 0; i < 5; i++) {
-        u8* pAnm = *(u8**)((u8*)fn_801C4538(pObj, i) + 4);
+        RPSysLytAnmObj* pAnm = ((RPBsbAnmEntry*)fn_801C4538(pObj, i))->mpAnmObj;
 
-        *(f32*)(pAnm + 0x14) = (f32) * (s16*)(pAnm + 8);
-        *(u8*)(pAnm + 5) = 0;
-        *(s16*)(*(u8**)((u8*)fn_801C4538(pObj, i) + 4) + 6) = 0;
+        pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+        pAnm->mFrameCtrl.mFlags = 0;
+        ((RPBsbAnmEntry*)fn_801C4538(pObj, i))->mpAnmObj->mFrameCtrl.mIsEnabled = 0;
     }
 }
 
 /**
  * @brief Initializes the first free entry of the ten-entry array
  */
-//! Argument of fn_80273B90 with the extra flag at 0x18
-struct Unk802739E0Arg {
-    u8 pad_00[0x4]; // at 0x00
-    s32 unk4;       // at 0x04
-    u32 unk8;       // at 0x08
-    u32 unkC;       // at 0x0C
-    u8 pad_10[0x8]; // at 0x10
-    u8 unk18;       // at 0x18
-};
-
-//! Entry of the ten-slot array
-class Unk802739E0Entry {
-public:
-    virtual void vf08(); // at 0x08
-    virtual void vf0C(); // at 0x0C
-    virtual void vf10(); // at 0x10
-    virtual void vf14(); // at 0x14
-
-    u8 pad_04[0x18];        // at 0x04
-    u8 unk1C;               // at 0x1C
-    u8 pad_1D[0x60 - 0x1D]; // at 0x1D
-    Unk802739E0Arg* mp60;   // at 0x60
-    void* mp64;             // at 0x64
-};
-
-//! Object holding the ten entries and the layout
-struct Unk802739E0Obj {
-    u8 pad_00[0x18];               // at 0x00
-    RPSysLayout* mpLayout;         // at 0x18
-    u8 pad_1C[0x14];               // at 0x1C
-    Unk802739E0Entry* entries[10]; // at 0x30
-};
-
 //! Pane moved by this function
 struct Unk802739E0Pane {
-    u8 pad_00[0x2C]; // at 0x00
-    f32 x, y, z;     // at 0x2C
+    u8 pad_00[0x2C];     // at 0x00
+    nw4r::math::VEC3 mTranslate; // at 0x2C
 };
 
 extern "C" f32 lbl_804BE37C;
@@ -802,16 +685,16 @@ extern "C" f32 lbl_804BE37C;
 /**
  * @brief Initializes the first free entry of the ten-entry array
  */
-extern "C" void fn_802739E0(Unk802739E0Obj* pObj, Unk802739E0Arg* pArg,
+extern "C" void fn_802739E0(RPBsbGameTextLayout* pObj, RPBsbGameTextMsgArg* pArg,
                             void* argV) {
     for (s32 i = 0; i < 10; i++) {
-        Unk802739E0Entry* pEntry = pObj->entries[i];
+        RPBsbGameTextEntry* pEntry = pObj->mpEntries[i];
 
         if (fn_801BFD0C(pEntry) != 0) {
             continue;
         }
-        pEntry->vf14();
-        pEntry->mp60 = pArg;
+        pEntry->unk14();
+        pEntry->mpUnk60 = pArg;
         void* pAnm = NULL;
 
         switch (pArg->unk4) {
@@ -831,15 +714,12 @@ extern "C" void fn_802739E0(Unk802739E0Obj* pObj, Unk802739E0Arg* pArg,
             pAnm = fn_801C4538(pObj, 4);
             break;
         }
-        pEntry->mp64 = pAnm;
-        pEntry->unk1C = (u8)(u32)argV;
-        fn_80273B90((RPSysLytTextBox*)pObj, (Unk80273B90Arg*)pArg);
+        pEntry->mpUnk64 = pAnm;
+        pEntry->mUnk1C = (u8)(u32)argV;
+        fn_80273B90(pObj, pArg);
 
         if (pArg->unk18 != 0) {
-            struct Vec3 {
-                f32 x, y, z;
-            };
-            Vec3 v;
+            nw4r::math::_VEC3 v;
 
             v.y = lbl_804BE37C;
             v.x = lbl_804C38C0;
@@ -847,14 +727,11 @@ extern "C" void fn_802739E0(Unk802739E0Obj* pObj, Unk802739E0Arg* pArg,
             Unk802739E0Pane* pPane = (Unk802739E0Pane*)pObj->mpLayout->findPane(
                 (const char*)lbl_8038CEB0 + 0xCE);
 
-            pPane->x = v.x;
-            pPane->y = v.y;
-            pPane->z = v.z;
+            pPane->mTranslate.x = v.x;
+            pPane->mTranslate.y = v.y;
+            pPane->mTranslate.z = v.z;
         } else {
-            struct Vec3 {
-                f32 x, y, z;
-            };
-            Vec3 v;
+            nw4r::math::_VEC3 v;
 
             v.x = lbl_804C38C0;
             v.y = lbl_804C38C0;
@@ -862,9 +739,9 @@ extern "C" void fn_802739E0(Unk802739E0Obj* pObj, Unk802739E0Arg* pArg,
             Unk802739E0Pane* pPane = (Unk802739E0Pane*)pObj->mpLayout->findPane(
                 (const char*)lbl_8038CEB0 + 0xCE);
 
-            pPane->x = v.x;
-            pPane->y = v.y;
-            pPane->z = v.z;
+            pPane->mTranslate.x = v.x;
+            pPane->mTranslate.y = v.y;
+            pPane->mTranslate.z = v.z;
         }
         fn_801BFD48(pEntry, 0x4000, 0);
         break;
@@ -879,7 +756,7 @@ extern "C" f32 lbl_804C3850;
 extern "C" f32 lbl_804C3878;
 extern "C" f32 lbl_804C387C;
 extern "C" f32 lbl_804C3880;
-extern "C" void* lbl_804BF708;
+extern "C" RPBsbInputMode* lbl_804BF708;
 extern "C" void* lbl_804BF740;
 extern "C" void* fn_801F9390(void* pMgr, int idx);
 extern "C" f32 fn_801F8360(void* p, int idx);
@@ -888,11 +765,11 @@ extern "C" f32 fn_801BEB1C(f32 v);
 /**
  * @brief Updates the timer of the object from the current input value
  */
-extern "C" void fn_802731B4(u8* pObj) {
+extern "C" void fn_802731B4(RPBsbTimer* pObj) {
     if (lbl_804BF708 == NULL) {
         return;
     }
-    switch (*(s32*)((u8*)lbl_804BF708 + 8)) {
+    switch (lbl_804BF708->mMode) {
     case 2: {
         void* p = fn_801F9390(lbl_804BF740, 0);
         f32 f30 = lbl_804C3838;
@@ -906,7 +783,7 @@ extern "C" void fn_802731B4(u8* pObj) {
         } else if (f < lbl_804C3838) {
             f = lbl_804C3838;
         }
-        *(f32*)(pObj + 0x18) = f;
+        pObj->mValue = f;
         break;
     }
     }

@@ -1,3 +1,5 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbRangeBoardData.h>
+
 #include <types.h>
 
 // Extern Functions
@@ -25,89 +27,11 @@ extern "C" void* lbl_804BE5E8;
 extern "C" void* lbl_804BE5EC;
 extern "C" char lbl_8038D6FC[];
 
-// Virtual objects, one class per call shape; the slot is the count of
-// declared virtuals before the called one (the first sits at 0x08).
-class VtObj1Arg {
-public:
-    virtual void v0(void* arg);
-};
-
+// Virtual object of the widget at 0x128 and 0x204..0x208 (two slots)
 class VtObj2 {
 public:
     virtual void v0();
     virtual void v1();
-};
-
-class VtObj2Arg3 {
-public:
-    virtual void v0();
-    virtual void v1(void* a, void* b, char* c);
-};
-
-class VtObj3 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-};
-
-class VtObj3Arg3 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2(void* a, void* b, char* c);
-};
-
-class VtObj4 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-};
-
-class VtObj4Arg3 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3(void* a, void* b, char* c);
-};
-
-class VtObj5 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-};
-
-class VtObj9 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-};
-
-class VtObj10 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
 };
 
 // Element of the array at 0x124: its vptr sits at 0x28.
@@ -125,100 +49,87 @@ public:
     virtual void v8();
 };
 
-// Object at 0x11C: its vptr sits at 0x28 and the called slot is 0x2C.
-class RangeBoardDataElem30 {
-public:
-    u8 unk0[0x28];  // at 0x0
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-};
-
-extern "C" void fn_80282BC8(u8* pThis) {
-    void* p30;
-    u8* p;
+extern "C" void fn_80282BC8(Unk803C6FF0* pThis) {
+    void* pLayout;
+    Unk803C70C8Target* pTarget;
     s32 i;
 
     fn_80272908(pThis);
-    (*(VtObj4**)(pThis + 0x128))->v3();
+    pThis->mpUnk128->unk14();
 
-    p30 = fn_801F93FC(lbl_804BF740);
-    fn_80271A50(pThis, p30);
-    *(void**)(*(u8**)(pThis + 0x110) + 0x4) = fn_801F93C4(lbl_804BF740, p30);
+    pLayout = fn_801F93FC(lbl_804BF740);
+    fn_80271A50(pThis, pLayout);
+    pThis->mpUnk110->mpUnk04 = fn_801F93C4(lbl_804BF740, pLayout);
 
-    (*(RangeBoardDataElem30**)(pThis + 0x11C))->v9();
-    (*(VtObj4**)(pThis + 0x204))->v3();
-    (*(VtObj4**)(pThis + 0x208))->v3();
-    (*(VtObj4**)(pThis + 0x20C))->v3();
-    (*(VtObj2**)(pThis + 0x210))->v1();
+    pThis->mpUnk11C->unk2C();
+    pThis->mpUnk204->unk14();
+    pThis->mpUnk208->unk14();
+    pThis->mpUnk20C->unk14();
+    pThis->mpUnk210->unk0C();
 
-    *(s32*)(pThis + 0x258) = -1;
-    *(s32*)(pThis + 0x25C) = 0;
-    *(u8*)(pThis + 0x260) = 0;
-    *(u8*)(pThis + 0x261) = 0;
-    *(u8*)(*(u8**)(pThis + 0x27C) + 0x38) = 0;
-    *(u8*)(*(u8**)(pThis + 0x280) + 0x38) = 0;
+    pThis->mUnk258 = -1;
+    pThis->mUnk25C = 0;
+    pThis->mUnk260 = 0;
+    pThis->mUnk261 = 0;
+    pThis->mpPanels[0]->mUnk38 = 0;
+    pThis->mpPanels[1]->mUnk38 = 0;
 
-    fn_801BEB18(pThis + 0x218);
+    fn_801BEB18(&pThis->mUnk218);
 
-    float value = lbl_804C3D2C;
-    *(f32*)(pThis + 0x248) = value;
-    *(f32*)(pThis + 0x24C) = value;
-    *(f32*)(pThis + 0x250) = value;
+    f32 value = lbl_804C3D2C;
+    pThis->mUnk248 = value;
+    pThis->mUnk24C = value;
+    pThis->mUnk250 = value;
 
-    p = *(u8**)(*(u8**)(pThis + 0x28C) + 0x4);
-    p[3] = 6;
-    p[4] = 6;
-    p = *(u8**)(*(u8**)(pThis + 0x288) + 0x4);
-    p[3] = 7;
-    p[4] = 7;
-    p = *(u8**)(*(u8**)(pThis + 0x284) + 0x4);
-    p[3] = 8;
-    p[4] = 8;
-    p = *(u8**)(*(u8**)(pThis + 0x280) + 0x4);
-    p[3] = 9;
-    p[4] = 9;
-    p = *(u8**)(*(u8**)(pThis + 0x27C) + 0x4);
-    p[3] = 10;
-    p[4] = 10;
+    pTarget = pThis->mpPanels[4]->mpTarget;
+    pTarget->mUnk03 = 6;
+    pTarget->mUnk04 = 6;
+    pTarget = pThis->mpPanels[3]->mpTarget;
+    pTarget->mUnk03 = 7;
+    pTarget->mUnk04 = 7;
+    pTarget = pThis->mpPanels[2]->mpTarget;
+    pTarget->mUnk03 = 8;
+    pTarget->mUnk04 = 8;
+    pTarget = pThis->mpPanels[1]->mpTarget;
+    pTarget->mUnk03 = 9;
+    pTarget->mUnk04 = 9;
+    pTarget = pThis->mpPanels[0]->mpTarget;
+    pTarget->mUnk03 = 10;
+    pTarget->mUnk04 = 10;
 
-    p = pThis;
     for (i = 0; i < 5; i++) {
-        (*(VtObj5**)(p + 0x27C))->v4();
-        p += 4;
+        pThis->mpPanels[i]->unk18();
     }
 }
 
-extern "C" void fn_80282D6C(u8* pThis) {
+/**
+ * @brief Releases the targets, the panels and sets up the five panes
+ *
+ * @param pThis Range board object
+ */
+extern "C" void fn_80282D6C(Unk803C6FF0* pThis) {
     s32 i;
 
     fn_802729E4(pThis);
 
-    (*(VtObj3**)(pThis + 0x208))->v2();
-    (*(VtObj3**)(pThis + 0x204))->v2();
-    (*(VtObj3**)(pThis + 0x128))->v2();
+    pThis->mpUnk208->unk10();
+    pThis->mpUnk204->unk10();
+    pThis->mpUnk128->unk10();
 
     for (i = 0; i < 4; i++) {
-        ((RangeBoardDataElem*)(*(u8**)(pThis + 0x124) + i * 0x4F0))->v8();
+        pThis->mpTargets[i].unk28();
     }
 
-    (*(RangeBoardDataElem**)(pThis + 0x11C))->v8();
-    (*(VtObj1Arg**)(pThis + 0x210))->v0(fn_801C15C4(lbl_804BF698, 1));
-    (*(VtObj3**)(pThis + 0x20C))->v2();
+    pThis->mpUnk11C->unk28();
+    pThis->mpUnk210->unk08(fn_801C15C4(lbl_804BF698, 1));
+    pThis->mpUnk20C->unk10();
 
     char* pStr = lbl_8038D6FC;
-    (*(VtObj2Arg3**)(pThis + 0x27C))->v1(lbl_804BE5C8, lbl_804BE5DC, pStr + 0xE6);
-    (*(VtObj3Arg3**)(pThis + 0x280))->v2(lbl_804BE5CC, lbl_804BE5E0, pStr + 0xEB);
-    (*(VtObj4Arg3**)(pThis + 0x284))->v3(lbl_804BE5D0, lbl_804BE5E4, pStr + 0xEE);
-    (*(VtObj4Arg3**)(pThis + 0x288))->v3(lbl_804BE5D4, lbl_804BE5E8, pStr + 0xF7);
-    (*(VtObj4Arg3**)(pThis + 0x28C))->v3(lbl_804BE5D8, lbl_804BE5EC, pStr + 0x100);
+    pThis->mpPanels[0]->unk0C(lbl_804BE5C8, lbl_804BE5DC, pStr + 0xE6);
+    pThis->mpPanels[1]->unk10(lbl_804BE5CC, lbl_804BE5E0, pStr + 0xEB);
+    pThis->mpPanels[2]->unk14(lbl_804BE5D0, lbl_804BE5E4, pStr + 0xEE);
+    pThis->mpPanels[3]->unk14(lbl_804BE5D4, lbl_804BE5E8, pStr + 0xF7);
+    pThis->mpPanels[4]->unk14(lbl_804BE5D8, lbl_804BE5EC, pStr + 0x100);
 }
 
 // Declarations for fn_80282F08

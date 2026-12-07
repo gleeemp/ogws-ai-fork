@@ -142,6 +142,13 @@ public:
     bool isNandAccessEnable() const;
 
     /**
+     * @brief Gets this scene's effect creator
+     */
+    RPSysEffectCreator* getEffectCreator() const {
+        return mpEffectCreator;
+    }
+
+    /**
      * @brief Sets the duration of all faders
      *
      * @param frame Fade duration, in frames

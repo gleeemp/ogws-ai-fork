@@ -103,7 +103,7 @@ public:
                START_SUCCESS;
     }
 
-private:
+public:
     StartResult detail_StartSound(SoundHandle* pHandle, u32 id,
                                   detail::BasicSound::AmbientArgInfo* pArgInfo,
                                   detail::ExternalSoundPlayer* pPlayer,

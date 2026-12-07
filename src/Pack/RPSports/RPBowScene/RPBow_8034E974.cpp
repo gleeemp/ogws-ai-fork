@@ -1,3 +1,4 @@
+#include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <nw4r/math.h>
@@ -43,7 +44,6 @@ void fn_8034E974(void* pObj, int idx) {
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, s32 freeFlag);
 
 extern "C" RP_DEBUG_STUB_1* fn_8034F4D0(RP_DEBUG_STUB_1* pObj, s32 freeFlag);
-extern "C" void fn_8034F070(void* pObj);
 
 //! Number of lanes handled by this unit
 static const int LANE_COUNT = 4;
@@ -199,12 +199,133 @@ extern "C" void fn_8034F6A0(RPBowLaneHolder* pObj, u32 idx, bool state) {
 }
 
 /**
+ * @brief Object holding the models and the lane matrices
+ */
+struct RPBowLaneMtxObj {
+    u8 pad_00[0x8];                // at 0x0
+    RPGrpModel* mpModels[2];      // at 0x8
+    nw4r::math::MTX34 mMtx[10][2]; // at 0x10
+};
+
+/**
+ * @brief Copies the lane matrices of one model from the object
+ *
+ * @param pObj Object holding the models and matrices
+ * @param pModel Model to copy
+ */
+extern "C" void fn_8034F070(RPBowLaneMtxObj* pObj, RPGrpModel* pModel) {
+    for (int i = 0; i < 2; i++) {
+        if (pModel == pObj->mpModels[i]) {
+            for (u32 j = 0; j < 10; j++) {
+                nw4r::math::MTX34* pDst = pModel->ReferWorldMtx((u16)(j + 1));
+                nw4r::math::MTX34* pSrc = &pObj->mMtx[(u16)j][i];
+
+                *pDst = *pSrc;
+            }
+        }
+    }
+}
+
+// Extern Functions
+extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
+
+// Extern Data
+extern f32 lbl_804C6900;
+extern f32 lbl_804C6904;
+extern f32 lbl_804C692C;
+extern char lbl_803C5418[];
+extern char lbl_803C5428[];
+
+/**
+ * @brief Object with a shadow texture and ten matrix pairs
+ */
+struct RPBowShadowObj {
+    u8 pad_00[0x8];                      // at 0x0
+    RPGrpModel* mpModels[2];             // at 0x8
+    nw4r::math::MTX34 mMtx[10][2];       // at 0x10
+    RPGrpShadowTexture* mpShadowTexture; // at 0x3D0
+    u32 field_3D4;                      // at 0x3D4
+};
+
+/**
+ * @brief Fits the shadow texture to the ten matrices and updates the models
+ *
+ * @param pObj Object
+ */
+// TODO(fork): 99.23% registers: the centre block's paired-single registers (retail
+// packs min/max into ps2/ps0 with the 0.5f in f3) and the operand order of the two
+// adjust multiplies still differ; the slots, offsets and immediates all match.
+extern "C" void fn_8034F168(RPBowShadowObj* pObj) {
+    nw4r::math::MTX34 mtx;
+    PSMTXIdentity(mtx.mtx);
+
+    if (pObj->field_3D4 == 0) {
+        pObj->mpShadowTexture->AddModel(pObj->mpModels[0], lbl_804C6900);
+
+        nw4r::math::VEC3 min(0.0f, 0.0f, 0.0f);
+        nw4r::math::VEC3 max(0.0f, 0.0f, 0.0f);
+
+        for (int i = 0; i < 10; i++) {
+            nw4r::math::VEC3 v(pObj->mMtx[i][0].m[0][3], pObj->mMtx[i][0].m[1][3],
+                               pObj->mMtx[i][0].m[2][3]);
+
+            if (i == 0 || min.x > v.x) min.x = v.x;
+            if (i == 0 || min.y > v.y) min.y = v.y;
+            if (i == 0 || min.z > v.z) min.z = v.z;
+            if (i == 0 || max.x < v.x) max.x = v.x;
+            if (i == 0 || max.y < v.y) max.y = v.y;
+            if (i == 0 || max.z < v.z) max.z = v.z;
+        }
+
+        nw4r::math::VEC3 center = (min + max) * lbl_804C692C;
+        f32 maxDist = 0.0f;
+
+        for (int i = 0; i < 10; i++) {
+            nw4r::math::VEC3 diff =
+                nw4r::math::VEC3(pObj->mMtx[i][0].m[0][3], pObj->mMtx[i][0].m[1][3],
+                                 pObj->mMtx[i][0].m[2][3]) -
+                center;
+            f32 dist = PSVECMag(diff);
+
+            if (maxDist < dist) maxDist = dist;
+        }
+
+        RPGrpShadowTexture* pShadowTexture = pObj->mpShadowTexture;
+
+        if (!((lbl_804C6904 + maxDist) * lbl_804C692C >= 0.0f)) {
+            system_halt(lbl_803C5428, 0xBF, lbl_803C5418);
+        }
+
+        *(f32*)((u8*)pShadowTexture + 0x74) = (lbl_804C6904 + maxDist) * lbl_804C692C;
+        mtx.m[0][3] = center.x;
+        mtx.m[1][3] = center.y;
+        mtx.m[2][3] = center.z;
+    }
+
+    for (int i = 0; i < 2; i++) {
+        RPGrpModel* pModel = pObj->mpModels[i];
+
+        if (pModel != NULL) {
+            nw4r::g3d::ScnObj* pScnObj = pObj->mpModels[i]->GetScnObj();
+            if (pScnObj != NULL) {
+                pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+            }
+
+            pObj->mpModels[i]->UpdateFrame();
+            pObj->mpModels[i]->Calc();
+            pObj->mpModels[i]->Entry();
+        }
+    }
+}
+
+/**
  * @brief Destructor of the object at offset 0x4
  *
  * @param pObj Object
  */
-extern "C" void fn_8034F52C(void* pObj) {
-    fn_8034F070((u8*)pObj - 4);
+extern "C" void fn_8034F52C(void* pObj, void* pArg) {    void (*pFn)(RPBowLaneMtxObj*, RPGrpModel*) =
+        (void (*)(RPBowLaneMtxObj*, RPGrpModel*))fn_8034F070;
+    pFn((RPBowLaneMtxObj*)((u8*)pObj - 4), (RPGrpModel*)pArg);
 }
 
 /**

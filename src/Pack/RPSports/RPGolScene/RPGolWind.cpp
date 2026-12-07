@@ -1,4 +1,8 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPSports/RPGolScene/RPGolWind.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPSystem/RPSysProjectLocal.h>
+#include <revolution/MTX/mtxtypes.h>
 
 // Extern Functions
 extern "C" void fn_802AB30C(void* pThis);
@@ -7,7 +11,6 @@ extern "C" f32 fn_8020634C(f32 value);
 
 // Extern Data
 extern "C" u8* lbl_804BF920;
-extern "C" u8* spInstance__17RPSysProjectLocal;
 extern "C" f32 lbl_804C4A18;
 extern "C" f32 lbl_804C4A24;
 extern "C" f32 lbl_804C4A28;
@@ -21,8 +24,8 @@ extern "C" f64 lbl_804C4A30;
  * @param pThis Object
  * @return Whether the value is not the invalid sentinel
  */
-extern "C" int fn_802B9624(u8* pThis) {
-    s32 value = *(s32*)(pThis + 0xA4 + 4 * *(u32*)(pThis + 0xCC));
+extern "C" int fn_802B9624(RPGolWindField* pThis) {
+    s32 value = pThis->mEntries[pThis->mIndex];
     return value != -0x270F;
 }
 
@@ -33,13 +36,11 @@ extern "C" int fn_802B9624(u8* pThis) {
  * @param index Entry index
  * @param enabled Entry flag
  */
-extern "C" void fn_802BABE8(u8* pThis, s32 index, s32 enabled) {
-    u8* entry = pThis + index * 0xC;
-
-    entry[0xC] = enabled;
+extern "C" void fn_802BABE8(RPGolWind948* pThis, s32 index, s32 enabled) {
+    pThis->mEntries[index].m4 = enabled;
     if (enabled != 0) {
-        entry[0xD] = 1;
-        *(s32*)(pThis + 0xC0) = index;
+        pThis->mEntries[index].m5 = 1;
+        pThis->mC0 = index;
     }
 }
 
@@ -48,7 +49,7 @@ extern "C" void fn_802BABE8(u8* pThis, s32 index, s32 enabled) {
  */
 extern "C" void fn_802BA3E0(void* pThis) {
     fn_802AB30C(pThis);
-    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x14) + 0x40);
+    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk40);
 }
 
 /**
@@ -66,12 +67,7 @@ extern "C" void* fn_802BB350(void* pBlock, s32 freeFlag) {
     return pBlock;
 }
 
-class RPSndAudioMgr {
-public:
-    virtual ~RPSndAudioMgr();
-};
-
-extern "C" RPSndAudioMgr* lbl_804BF948;
+extern "C" RPGolWind948* lbl_804BF948;
 
 /**
  * @brief Destroys the global wind instance
@@ -82,19 +78,38 @@ extern "C" void fn_802BB390() {
 }
 
 /**
+ * @brief Sets the wind strength and returns it in the game's units
+ *
+ * @param pThis Object
+ * @param value Wind strength
+ * @return The wind value in the game's units, or the invalid sentinel
+ */
+extern "C" s32 fn_802BB458(RPGolWindParams* pThis, f32 value) {
+    pThis->m54 = value;
+    if (RP_GET_INSTANCE(RPSysProjectLocal)->getRegion() ==
+        RPSysProjectLocal::ERegion_NTSC_U) {
+        f32 scaled = (f32)(f64)value;
+        return (s32)(lbl_804C4A1C *
+                     (lbl_804C4A20 + fn_8020634C(lbl_804C4A18 * scaled)));
+    }
+
+    return -0x270F;
+}
+
+/**
  * @brief Gets the wind strength for the current project mode
  *
  * @param pThis Object
  * @return Wind strength
  */
-extern "C" f32 fn_802BB4BC(u8* pThis) {
-    switch (*(s32*)(spInstance__17RPSysProjectLocal + 8)) {
-    case 0:
-        return *(f32*)(pThis + 0x50);
-    case 1:
-        return fn_8020634C(*(f32*)(pThis + 0x50));
-    case 2:
-        return *(f32*)(pThis + 0x50);
+extern "C" f32 fn_802BB4BC(RPGolWindParams* pThis) {
+    switch (RP_GET_INSTANCE(RPSysProjectLocal)->getRegion()) {
+    case RPSysProjectLocal::ERegion_NTSC_J:
+        return pThis->m50;
+    case RPSysProjectLocal::ERegion_NTSC_U:
+        return fn_8020634C(pThis->m50);
+    case RPSysProjectLocal::ERegion_PAL:
+        return pThis->m50;
     default:
         return lbl_804C4A24;
     }
@@ -106,23 +121,23 @@ extern "C" f32 fn_802BB4BC(u8* pThis) {
  * @param pThis Object
  * @return Scaled wind strength
  */
-extern "C" f32 fn_802BB508(u8* pThis) {
-    if (*(u8*)(pThis + 0x68) == 0) {
-        f32 v = *(f32*)(pThis + 0x54);
+extern "C" f32 fn_802BB508(RPGolWindParams* pThis) {
+    if (pThis->m68 == 0) {
+        f32 v = pThis->m54;
         return lbl_804C4A28 * v;
     }
 
-    switch (*(s32*)(spInstance__17RPSysProjectLocal + 8)) {
-    case 0: {
-        f32 v = *(f32*)(pThis + 0x54);
+    switch (RP_GET_INSTANCE(RPSysProjectLocal)->getRegion()) {
+    case RPSysProjectLocal::ERegion_NTSC_J: {
+        f32 v = pThis->m54;
         return lbl_804C4A18 * v;
     }
-    case 1: {
-        f32 v = *(f32*)(pThis + 0x54);
+    case RPSysProjectLocal::ERegion_NTSC_U: {
+        f32 v = pThis->m54;
         return fn_8020634C(lbl_804C4A18 * v);
     }
-    case 2: {
-        f32 v = *(f32*)(pThis + 0x54);
+    case RPSysProjectLocal::ERegion_PAL: {
+        f32 v = pThis->m54;
         return lbl_804C4A18 * v;
     }
     default:
@@ -136,14 +151,14 @@ extern "C" f32 fn_802BB508(u8* pThis) {
  * @param pThis Object
  * @return Wind angle
  */
-extern "C" f32 fn_802BB588(u8* pThis) {
-    switch (*(s32*)(spInstance__17RPSysProjectLocal + 8)) {
-    case 0:
-        return *(f32*)(pThis + 0x4C);
-    case 1:
-        return (f32)((s32)*(f32*)(pThis + 0x4C) * 2);
-    case 2:
-        return *(f32*)(pThis + 0x4C);
+extern "C" f32 fn_802BB588(RPGolWindParams* pThis) {
+    switch (RP_GET_INSTANCE(RPSysProjectLocal)->getRegion()) {
+    case RPSysProjectLocal::ERegion_NTSC_J:
+        return pThis->m4C;
+    case RPSysProjectLocal::ERegion_NTSC_U:
+        return (f32)((s32)pThis->m4C * 2);
+    case RPSysProjectLocal::ERegion_PAL:
+        return pThis->m4C;
     default:
         return lbl_804C4A24;
     }
@@ -166,26 +181,15 @@ extern "C" void fn_80290C48(void* pArg, u32 index);
  *
  * @param pThis Object
  */
-class RPGolWindEntry {
-public:
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-};
-
-extern "C" void fn_802BAED0(u8* pThis) {
-    u8* entry = pThis;
-
+extern "C" void fn_802BAED0(RPGolWind948* pThis) {
     for (int i = 0; i < 0xE; i++) {
-        RPGolWindEntry* pObject = *(RPGolWindEntry**)(entry + 8);
-        pObject->V2();
-        entry[0xD] = 0;
-        entry[0xC] = 0;
-        *(u32*)(entry + 0x10) = 0;
-        entry += 0xC;
+        pThis->mEntries[i].mpObj->V2();
+        pThis->mEntries[i].m5 = 0;
+        pThis->mEntries[i].m4 = 0;
+        pThis->mEntries[i].m8 = 0;
     }
 
-    *(s32*)(pThis + 0xC0) = -1;
+    pThis->mC0 = -1;
 }
 
 extern "C" s32 fn_802AB230(u8* pThis, s32 arg1, s32 arg2);
@@ -215,7 +219,7 @@ extern "C" void fn_802BA33C(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x14) + 0x54);
+    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk54);
 }
 
 extern "C" void fn_8028E2EC(void* pArg, s32 arg1);
@@ -225,7 +229,6 @@ extern "C" u8* lbl_804BF8C4;
 
 
 // Extern Functions
-extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_802BDEEC(void* pObj);
 extern "C" void fn_801C4034(u32 arg1, const char* pStr, u32 value);
 extern "C" s32 fn_802ABD24(u8* pThis);
@@ -239,37 +242,15 @@ extern "C" u8* lbl_804BF868;
 extern "C" u8* lbl_804BF8D0;
 extern "C" f32 lbl_804C49E8;
 
-// Forward declarations
-class RPGolWindEntryObj {
-public:
-    virtual void V0();
-    virtual void V1(u32 arg, s32 flag);
-    virtual void V2();
-    virtual void V3(u32 value);
-    virtual void V4();
-    virtual void V5();
-    virtual void V6();
-    virtual void V7(u8 flag);
-    virtual bool V8();
-};
-
-extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
-
-extern "C" void* fn_802B8F50(void* pObj, int freeFlag) {
+extern "C" void* fn_802B8F50(RPGolWindStubObj* pObj, int freeFlag) {
     if (pObj != NULL) {
-        if ((u8*)pObj + 0x64 != NULL) {
-            if ((u8*)pObj + 0x64 != NULL) {
-                __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x64, 0);
-            }
+        if (&pObj->m64 != NULL) {
+            pObj->m64.RPGolWindStubMember::~RPGolWindStubMember();
         }
-        if ((u8*)pObj + 0x14 != NULL) {
-            if ((u8*)pObj + 0x14 != NULL) {
-                __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x14, 0);
-            }
+        if (&pObj->m14 != NULL) {
+            pObj->m14.RPGolWindStubMember::~RPGolWindStubMember();
         }
-        if (pObj != NULL) {
-            __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
-        }
+        ((RPGolWindStubMember*)pObj)->RPGolWindStubMember::~RPGolWindStubMember();
         if (freeFlag > 0) {
             ::operator delete(pObj);
         }
@@ -283,55 +264,54 @@ extern "C" u8* lbl_804BF868;
 extern "C" u8* lbl_804BF8D0;
 extern "C" f32 lbl_804C49E8;
 
-extern "C" void fn_802B8FDC(u8* pThis) {
-    u8* pFlag = *(u8**)((u8*)lbl_804BF948 + 0xBC);
+extern "C" void fn_802B8FDC(RPGolWindField* pThis) {
+    RPGolWindSound* pSound = lbl_804BF948->mpSound;
 
-    if (fn_802ABD24(pThis)) {
-        s32 timer = *(s32*)(pThis + 0x128);
+    if (fn_802ABD24((u8*)pThis)) {
+        s32 timer = pThis->m128;
 
         if (timer > 0) {
-            bool isDiff = lbl_804C49E8 != *(f32*)(*(u8**)(lbl_804BF8D0 + 0x334) + 0x74);
+            bool isDiff = lbl_804C49E8 != ((RPGolWind8D0*)lbl_804BF8D0)->mp334->m74;
             if (!isDiff) {
-                *(s32*)(pThis + 0x128) = timer - 1;
+                pThis->m128 = timer - 1;
 
                 if (timer == 0x5A) {
-                    *(u8*)(pThis + 0x12C) = 1;
-                    *(u8*)(pFlag + 0xBC) = 1;
+                    pThis->m12C = 1;
+                    pSound->mBC = 1;
                 }
 
-                if (*(s32*)(pThis + 0x128) <= 0x5A) {
+                if (pThis->m128 <= 0x5A) {
                     fn_80290C30(lbl_804BF868);
                 }
             } else {
-                if (*(u8*)(pThis + 0x12C) != 0) {
-                    *(s32*)(pThis + 0x128) = timer - 1;
+                if (pThis->m12C != 0) {
+                    pThis->m128 = timer - 1;
                 } else {
-                    *(s32*)(pThis + 0x128) = 0x6E;
+                    pThis->m128 = 0x6E;
                 }
             }
             return;
         }
     }
 
-    *(u8*)(pFlag + 0xBC) = 0;
+    pSound->mBC = 0;
 }
 
 extern "C" void fn_801C4034(u32 arg1, const char* pStr, u32 value);
 extern "C" u8 lbl_8038F020[];
 
-extern "C" void fn_802BAF54(u8* pThis, u32 arg1, u32 arg2, s32 arg3) {
-    fn_801C4034(arg1, (const char*)lbl_8038F020, *(u32*)(pThis + 0xB0));
-    fn_801C4034(arg2, (const char*)(lbl_8038F020 + 9), *(u32*)(pThis + 0xB4));
-    fn_801C4034(arg1, (const char*)(lbl_8038F020 + 0x20), *(u32*)(pThis + 0xB8));
+extern "C" void fn_802BAF54(RPGolWind948* pThis, u32 arg1, u32 arg2, s32 arg3) {
+    fn_801C4034(arg1, (const char*)lbl_8038F020, pThis->mB[0]);
+    fn_801C4034(arg2, (const char*)(lbl_8038F020 + 9), pThis->mB[1]);
+    fn_801C4034(arg1, (const char*)(lbl_8038F020 + 0x20), pThis->mB[2]);
 
-    u8* entry = pThis;
-    for (int i = 0; i < 0xE; i++, entry += 0xC) {
+    for (int i = 0; i < 0xE; i++) {
         if (i == 0xB) {
-            (*(RPGolWindEntryObj**)(entry + 8))->V1(*(u32*)(pThis + 0xB8), arg3);
+            pThis->mEntries[i].mpObj->V1(pThis->mB[2], arg3);
         } else if (i == 0 || i == 1) {
-            (*(RPGolWindEntryObj**)(entry + 8))->V1(*(u32*)(pThis + 0xB4), arg3);
+            pThis->mEntries[i].mpObj->V1(pThis->mB[1], arg3);
         } else {
-            (*(RPGolWindEntryObj**)(entry + 8))->V1(*(u32*)(pThis + 0xB0), arg3);
+            pThis->mEntries[i].mpObj->V1(pThis->mB[0], arg3);
         }
     }
 }
@@ -339,31 +319,31 @@ extern "C" void fn_802BAF54(u8* pThis, u32 arg1, u32 arg2, s32 arg3) {
 
 extern "C" void fn_802BDEEC(void* pObj);
 
-extern "C" void fn_802BAC0C(u8* pThis, u32 arg1, s32 arg2) {
-    u8* entry;
-    if (arg1 == pThis[0x4] && arg2 == 5) {
-        entry = pThis + 8;
-        for (int i = 0; i < 0xE; i++, entry += 0xC) {
-            if (entry[5] != 0 && *(u32*)(entry + 8) != 0) {
-                ((RPGolWindEntryObj*)*(void**)entry)->V4();
-                ((RPGolWindEntryObj*)*(void**)entry)->V5();
+extern "C" void fn_802BAC0C(RPGolWind948* pThis, u32 arg1, s32 arg2) {
+    RPGolWindEntry* pEntry;
+    if (arg1 == pThis->m4 && arg2 == 5) {
+        pEntry = pThis->mEntries;
+        for (int i = 0; i < 0xE; i++, pEntry++) {
+            if (pEntry->m5 != 0 && pEntry->m8 != 0) {
+                pEntry->mpObj->V4();
+                pEntry->mpObj->V5();
             }
         }
     }
 
-    if (arg1 == pThis[0x6] && arg2 == 5) {
-        entry = pThis + 8;
+    if (arg1 == pThis->m6 && arg2 == 5) {
+        pEntry = pThis->mEntries;
         for (int i = 0; i < 0xE; i++) {
-            if (entry[5] != 0 && *(u32*)(entry + 8) != 0) {
-                ((RPGolWindEntryObj*)*(void**)entry)->V6();
+            if (pEntry->m5 != 0 && pEntry->m8 != 0) {
+                pEntry->mpObj->V6();
             }
-            entry += 0xC;
+            pEntry++;
         }
     }
 
-    if (arg1 == pThis[0x6] && arg2 == 5) {
-        void* pSub = *(void**)(pThis + 0x20);
-        if (pThis[0x25] != 0 && *(u32*)(pThis + 0x28) != 0) {
+    if (arg1 == pThis->m6 && arg2 == 5) {
+        void* pSub = pThis->mEntries[2].mpObj;
+        if (pThis->mEntries[2].m5 != 0 && pThis->mEntries[2].m8 != 0) {
             fn_802BDEEC(pSub);
         }
     }
@@ -371,90 +351,78 @@ extern "C" void fn_802BAC0C(u8* pThis, u32 arg1, s32 arg2) {
 
 extern "C" u8 lbl_803C8460[];
 extern "C" u32 lbl_804BF6E8;
-extern "C" RPSndAudioMgr* lbl_804BF948;
+extern "C" RPGolWind948* lbl_804BF948;
 
 extern "C" void fn_802BB3D4() {
-    u8* pThis = (u8*)::operator new(0xCC);
+    RPGolWind948* pThis = (RPGolWind948*)::operator new(0xCC);
 
     if (pThis != NULL) {
         *(void**)pThis = lbl_803C8460;
 
-        u8* pSub = (u8*)::operator new(0xD0);
+        RPGolWindSound* pSub = (RPGolWindSound*)::operator new(0xD0);
         if (pSub != NULL) {
-            *(u8*)(pSub + 0xBC) = 0;
-            *(u32*)(pSub + 0xC0) = 1;
-            *(u8*)(pSub + 0xC4) = 1;
-            *(u8*)(pSub + 0xC5) = 0;
-            *(u32*)(pSub + 0xC8) = 0;
-            *(u8*)(pSub + 0xCC) = 1;
+            pSub->mBC = 0;
+            pSub->mC0 = 1;
+            pSub->mC4 = 1;
+            pSub->mC5 = 0;
+            pSub->mC8 = 0;
+            pSub->mCC = 1;
         }
 
-        *(u8**)(pThis + 0xBC) = pSub;
+        pThis->mpSound = pSub;
         lbl_804BF6E8 = 1;
     }
 
-    lbl_804BF948 = (RPSndAudioMgr*)pThis;
+    lbl_804BF948 = pThis;
 }
 
-struct Unk30 {
-    u32 words[12];
-};
-
-extern "C" Unk30 fn_802BDD70(u8* pSrc);
+extern "C" RPGolWindMatrix fn_802BDD70(void* pSrc);
 extern "C" f32 lbl_804C4A08;
 extern "C" f32 lbl_804C4A0C;
 
-extern "C" s32 fn_802BA7D4(u8* pThis) {
-    Unk30 m = fn_802BDD70(*(u8**)(pThis + 0x20));
-    return (s32)(((f32*)&m)[5] * lbl_804C4A08);
+extern "C" s32 fn_802BA7D4(RPGolWind948* pThis) {
+    RPGolWindMatrix m = fn_802BDD70(pThis->mEntries[2].mpObj);
+    return (s32)(m.m[5] * lbl_804C4A08);
 }
 
 // TODO(fork): 95.65% scheduling: retail schedules the r31 save after the
 // argument load of the first call.
-extern "C" s32 fn_802BA878(u8* pThis) {
-    Unk30 m = fn_802BDD70(*(u8**)(pThis + 0x20));
-    s32 value = (s32)(((f32*)&m)[0] * lbl_804C4A0C);
+extern "C" s32 fn_802BA878(RPGolWind948* pThis) {
+    RPGolWindMatrix m = fn_802BDD70(pThis->mEntries[2].mpObj);
+    s32 value = (s32)(m.m[0] * lbl_804C4A0C);
     if (value <= 0) {
         value = 1;
     }
     return value;
 }
 
-struct Vec2 {
-    f32 x;
-    f32 y;
-
-    Vec2() {}
-    Vec2(f32 argX, f32 argY) : x(argX), y(argY) {}
-};
-
 extern "C" f32 lbl_804C4A10;
 extern "C" f32 lbl_804C4A14;
 
-extern "C" Vec2 fn_802BA930(u8* pThis) {
-    if (*(u32*)(pThis + 0x28) == 0) {
-        Vec2 v;
+extern "C" RPGolWindVec2 fn_802BA930(RPGolWind948* pThis) {
+    if (pThis->mEntries[2].m8 == 0) {
+        RPGolWindVec2 v;
         v.x = lbl_804C4A10;
         v.y = lbl_804C4A14;
         return v;
     }
 
-    Unk30 m = fn_802BDD70(*(u8**)(pThis + 0x20));
-    return Vec2(((f32*)&m)[3], ((f32*)&m)[7]);
+    RPGolWindMatrix m = fn_802BDD70(pThis->mEntries[2].mpObj);
+    return RPGolWindVec2(m.m[3], m.m[7]);
 }
 
-extern "C" Unk30 fn_802BDE24(u8* pBase, s32 index);
+extern "C" RPGolWindMatrix fn_802BDE24(void* pBase, s32 index);
 
-extern "C" Vec2 fn_802BA9F8(u8* pThis) {
-    if (*(u32*)(pThis + 0x28) == 0) {
-        Vec2 v;
+extern "C" RPGolWindVec2 fn_802BA9F8(RPGolWind948* pThis) {
+    if (pThis->mEntries[2].m8 == 0) {
+        RPGolWindVec2 v;
         v.x = lbl_804C4A10;
         v.y = lbl_804C4A14;
         return v;
     }
 
-    Unk30 m = fn_802BDE24(*(u8**)(pThis + 0x20), *(u8*)(*(u8**)(pThis + 0xBC) + 0x40));
-    return Vec2(((f32*)&m)[3], ((f32*)&m)[7]);
+    RPGolWindMatrix m = fn_802BDE24(pThis->mEntries[2].mpObj, pThis->mpSound->m40);
+    return RPGolWindVec2(m.m[3], m.m[7]);
 }
 
 struct Order6 {
@@ -465,7 +433,8 @@ extern "C" Order6 lbl_8038F008;
 
 // TODO(fork): 99.20% registers: retail keeps the scaled entry offset in a
 // callee-saved temp (stmw r26, r28 = values[i] * 0xC); every instruction
-// matches otherwise.
+// matches otherwise. The typed-entry form (RPGolWindEntry*) drops this to
+// 98.42% and the indexed form to 62%, so the byte-pointer entry stays.
 extern "C" bool fn_802BAACC(u8* pThis, s32 index) {
     Order6 order = lbl_8038F008;
     u8* entry;
@@ -489,77 +458,164 @@ extern "C" bool fn_802BAACC(u8* pThis, s32 index) {
     return *(u8*)(pThis + *(s32*)(pThis + 0xC0) * 0xC + 0xD) == 0;
 }
 
-extern "C" const char* GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(void* pArchive, u32 id);
-extern "C" u8* spInstance__13RPSndAudioMgr;
-
-class RPSndAudioMgrVt {
-public:
-    virtual void V00(); virtual void V01(); virtual void V02(); virtual void V03(); virtual void V04(u32 arg); virtual void V05(); virtual void V06(); virtual void V07(); virtual void V08(); virtual void V09(); virtual void V10(); virtual void V11(); virtual void V12(); virtual void V13(); virtual void V14(); virtual void V15(); virtual void V16(); virtual void V17(); virtual void V18(); virtual void V19(); virtual void V20(); virtual void V21(); virtual void V22(); virtual void V23(); virtual void V24(); virtual void V25(); virtual void V26(); virtual void V27(); virtual void V28(); virtual void V29(); virtual void V30(); virtual void V31(); virtual void V32(); virtual void V33(); virtual void V34(); virtual void V35(); virtual void V36(); virtual void V37(); virtual void V38(); virtual void V39(); virtual void V40(); virtual void V41(); virtual void V42(); virtual void V43();
-    virtual bool V44(u8* pHandle, unsigned int id);
-};
-
-static void PlayWindSe(u8* pMgr, unsigned int id) {
-    if (*(u8*)(pMgr + 0x970) != 0) {
-        u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(*(void**)(pMgr + 0x100), id);
+static void PlayWindSe(RPSndAudioMgr* pMgr, unsigned int id) {
+    RPGolWindSndMgr* pSnd = (RPGolWindSndMgr*)pMgr;
+    if (pSnd->mIsDisableFanfare) {
+        const char* pName = pMgr->getSoundArchive().GetSoundLabelString(id);
         if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
             return;
         }
     }
 
-    ((RPSndAudioMgrVt*)pMgr)->V44(pMgr + 0x92C, id);
-}static void PlayWindSeSystem(u8* pMgr, unsigned int id) {
-    if (*(u8*)(pMgr + 0x970) != 0) {
-        u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(*(void**)(pMgr + 0x100), id);
+    pMgr->startSound((nw4r::snd::SoundHandle*)&pSnd->mpWaveSound, id);
+}
+
+static void PlayWindSeSystem(RPSndAudioMgr* pMgr, unsigned int id) {
+    RPGolWindSndMgr* pSnd = (RPGolWindSndMgr*)pMgr;
+    if (pSnd->mIsDisableFanfare) {
+        const char* pName = pMgr->getSoundArchive().GetSoundLabelString(id);
         if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
             return;
         }
     }
 
-    ((RPSndAudioMgrVt*)pMgr)->V44(pMgr + 0x928, id);
+    pMgr->startSound((nw4r::snd::SoundHandle*)&pSnd->mpSystemSound, id);
 }
-extern "C" void fn_802B90B4(u8* pThis) {
-    switch (*(s32*)(pThis + 0xA4 + *(u32*)(pThis + 0xCC) * 4)) {
+extern "C" void fn_802B90B4(RPGolWindField* pThis) {
+    switch (pThis->mEntries[pThis->mIndex]) {
     case 0x0:
-        PlayWindSe((u8*)spInstance__13RPSndAudioMgr, 0x78);
+        PlayWindSe(RPSndAudioMgr::instance(), 0x78);
         break;
     case 0xA:
-        PlayWindSe((u8*)spInstance__13RPSndAudioMgr, 0x79);
+        PlayWindSe(RPSndAudioMgr::instance(), 0x79);
         break;
     case 0x19:
-        PlayWindSe((u8*)spInstance__13RPSndAudioMgr, 0x7A);
+        PlayWindSe(RPSndAudioMgr::instance(), 0x7A);
         break;
     case 0x32:
-        PlayWindSe((u8*)spInstance__13RPSndAudioMgr, 0x7B);
+        PlayWindSe(RPSndAudioMgr::instance(), 0x7B);
         break;
     case 0x4B:
-        PlayWindSe((u8*)spInstance__13RPSndAudioMgr, 0x7C);
+        PlayWindSe(RPSndAudioMgr::instance(), 0x7C);
         break;
     case 0x64:
-        PlayWindSe((u8*)spInstance__13RPSndAudioMgr, 0x7D);
+        PlayWindSe(RPSndAudioMgr::instance(), 0x7D);
         break;
     }
 }
 
-extern "C" void fn_802B936C(u8* pThis) {
-    switch (*(s32*)(pThis + 0xA4 + *(u32*)(pThis + 0xCC) * 4)) {
+extern "C" void fn_802B936C(RPGolWindField* pThis) {
+    switch (pThis->mEntries[pThis->mIndex]) {
     case 0x0:
-        PlayWindSeSystem((u8*)spInstance__13RPSndAudioMgr, 0x44);
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x44);
         break;
     case 0xA:
-        PlayWindSeSystem((u8*)spInstance__13RPSndAudioMgr, 0x45);
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x45);
         break;
     case 0x19:
-        PlayWindSeSystem((u8*)spInstance__13RPSndAudioMgr, 0x46);
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x46);
         break;
     case 0x32:
-        PlayWindSeSystem((u8*)spInstance__13RPSndAudioMgr, 0x47);
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x47);
         break;
     case 0x4B:
-        PlayWindSeSystem((u8*)spInstance__13RPSndAudioMgr, 0x48);
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x48);
         break;
     case 0x64:
-        PlayWindSeSystem((u8*)spInstance__13RPSndAudioMgr, 0x49);
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x49);
         break;
+    }
+}
+
+extern "C" RPGolWind900* lbl_804BF900;
+
+/**
+ * @brief Plays the wind sound effect that matches the current entry's value
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802BBACC(RPGolWind10* pThis) {
+    f32 value = pThis->mEntries[pThis->mIndex];
+
+    if (9999.0f == value) {
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x40);
+    } else if (-9999.0f == value) {
+        if (lbl_804BF900->m1C == 3) {
+            PlayWindSeSystem(RPSndAudioMgr::instance(), 0x80);
+        } else {
+            PlayWindSeSystem(RPSndAudioMgr::instance(), 0x88);
+        }
+    } else if (value < 30.0f) {
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x82);
+    } else {
+        PlayWindSeSystem(RPSndAudioMgr::instance(), 0x7F);
+    }
+}
+
+extern "C" s32 fn_80297088(void* pArg);
+extern "C" void fn_801F5014(void* pArg, s32 arg1, f32 arg2, f32 arg3,
+                           s32 arg4, s32 arg5);
+extern "C" u8* lbl_804BF730;
+extern "C" u8* lbl_804BF890;
+extern "C" f32 lbl_804C4A38;
+extern "C" f32 lbl_804C4A3C;
+extern "C" f32 lbl_804C4A40;
+extern "C" f32 lbl_804C4A44;
+extern "C" f32 lbl_804C4A48;
+extern "C" f32 lbl_804C4A4C;
+extern "C" f32 lbl_804C4A50;
+
+/**
+ * @brief Plays the wind sound for the current entry and feeds the wind state
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802BB608(RPGolWind10* pThis) {
+    f32 value = pThis->mEntries[pThis->mIndex];
+
+    if (-9999.0f == value) {
+        if (lbl_804BF900->m1C == 3) {
+            fn_801F5014(*(void**)(lbl_804BF730 + 0x6C), 0, 0.0f, 0.0f, 0xA, 0);
+            PlayWindSeSystem(RPSndAudioMgr::instance(), 0x54);
+        } else {
+            fn_801F5014(*(void**)(lbl_804BF730 + 0x6C), 0, 0.0f, 0.0f, 0x9, 0);
+            PlayWindSeSystem(RPSndAudioMgr::instance(), 0x56);
+        }
+    } else {
+        s32 state = fn_80297088(((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx);
+        RPGolWindSound* pSound = lbl_804BF948->mpSound;
+        f32 v = pThis->mEntries[pThis->mIndex];
+        f32 scale;
+
+        if (-99999.0f == v) {
+            scale = 0.0f;
+        } else if (-9999.0f == v) {
+            scale = 0.0f;
+        } else if (9999.0f == v) {
+            if (RP_GET_INSTANCE(RPSysProjectLocal)->getRegion() ==
+                RPSysProjectLocal::ERegion_NTSC_U) {
+                scale = 304.8f;
+            } else {
+                scale = 300.0f;
+            }
+        } else {
+            scale = 1.0f;
+            if (v >= scale) {
+                scale = v;
+            }
+        }
+
+        pThis->mD4 += fn_802BB458((RPGolWindParams*)pSound, scale);
+        pSound->m68 = state;
+        pSound->m80 = state == 0;
+        pSound->m78 = 0;
+        pSound->m7C = state == 0 ? 7 : 0;
+        fn_802BABE8(lbl_804BF948, 9, 1);
+
+        if (9999.0f != value) {
+            fn_801F5014(*(void**)(lbl_804BF730 + 0x6C), 0, 0.0f, 0.0f, 0xB, 0);
+            PlayWindSeSystem(RPSndAudioMgr::instance(), 0x55);
+        }
     }
 }
 
@@ -587,20 +643,22 @@ extern "C" void fn_802BA410(u8* pThis) {
     if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
         fn_8028EC84(lbl_804BF860);
 
-        u8* pSnd = (u8*)spInstance__13RPSndAudioMgr;
-        u8* pHandle = *(u8**)(pSnd + 0x924);
+        RPGolWindSndMgr* pSnd = (RPGolWindSndMgr*)spInstance__13RPSndAudioMgr;
+        nw4r::snd::detail::BasicSound* pHandle = pSnd->mpStreamSound;
 
         if (pHandle == NULL ||
-            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6F) {
-            if (*(u8*)(pSnd + 0x970) == 0) {
-                u8* pCurrent = *(u8**)((u8*)spInstance__13RPSndAudioMgr + 0x924);
+            (pHandle != NULL ? pHandle->GetId() : 0xFFFFFFFF) != 0x6F) {
+            if (!pSnd->mIsDisableFanfare) {
+                nw4r::snd::detail::BasicSound* pCurrent =
+                    ((RPGolWindSndMgr*)spInstance__13RPSndAudioMgr)->mpStreamSound;
                 if (pCurrent != NULL) {
-                    ((RPSndAudioMgrVt*)pCurrent)->V04(0);
+                    pCurrent->Stop(0);
                 }
 
-                *(u32*)(pSnd + 0x940) = OSGetTick();
-                *(u32*)(pSnd + 0x944) = 0;
-                ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x924, 0x6F);
+                pSnd->m940 = OSGetTick();
+                pSnd->m944 = 0;
+                ((RPSndAudioMgr*)pSnd)->startSound(
+                    (nw4r::snd::SoundHandle*)&pSnd->mpStreamSound, (unsigned int)0x6F);
             }
         }
     }
@@ -621,10 +679,11 @@ extern "C" void fn_802BA410(u8* pThis) {
     }
 
     if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
-        u8* pHandle = *(u8**)((u8*)spInstance__13RPSndAudioMgr + 0x924);
+        nw4r::snd::detail::BasicSound* pHandle =
+            ((RPGolWindSndMgr*)spInstance__13RPSndAudioMgr)->mpStreamSound;
         if (pHandle != NULL) {
             if (pHandle != NULL) {
-                ((RPSndAudioMgrVt*)pHandle)->V04(0x3C);
+                pHandle->Stop(0x3C);
             }
         }
         fn_8028EBCC();
@@ -658,7 +717,7 @@ extern "C" void fn_802BA410(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x14) + 0x40);
+    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk40);
 }
 
 /**
@@ -666,60 +725,60 @@ extern "C" void fn_802BA410(u8* pThis) {
  *
  * @param pThis Object
  */
-extern "C" void fn_802BAD34(u8* pThis) {
-    if (*(u32*)(pThis + 0xBC) == 0) {
+extern "C" void fn_802BAD34(RPGolWind948* pThis) {
+    if (pThis->mpSound == NULL) {
         return;
     }
 
-    u8* entry = pThis + 8;
-    for (int i = 0; i < 0xE; i++, entry += 0xC) {
-        ((RPGolWindEntryObj*)*(void**)entry)->V7(entry[4]);
+    RPGolWindEntry* pEntry = pThis->mEntries;
+    for (int i = 0; i < 0xE; i++, pEntry++) {
+        pEntry->mpObj->V7(pEntry->m4);
 
-        if (entry[5] != 0) {
-            ((RPGolWindEntryObj*)*(void**)entry)->V3(*(u32*)(pThis + 0xBC));
-            *(u32*)(entry + 8) = *(u32*)(entry + 8) + 1;
+        if (pEntry->m5 != 0) {
+            pEntry->mpObj->V3((u32)pThis->mpSound);
+            pEntry->m8 = pEntry->m8 + 1;
         } else {
-            *(u32*)(entry + 8) = 0;
+            pEntry->m8 = 0;
         }
 
-        if (entry[4] == 0) {
-            if (((RPGolWindEntryObj*)*(void**)entry)->V8()) {
-                entry[5] = 0;
+        if (pEntry->m4 == 0) {
+            if (pEntry->mpObj->V8()) {
+                pEntry->m5 = 0;
             }
         }
     }
 
-    *(u8*)(pThis + 0x54) = *(u8*)(pThis + 0xD);
-    if (*(u8*)(pThis + 0xD) != 0) {
-        *(u8*)(pThis + 0x55) = 1;
-        *(u32*)(pThis + 0xC0) = 6;
+    pThis->mEntries[6].m4 = pThis->mEntries[0].m5;
+    if (pThis->mEntries[0].m5 != 0) {
+        pThis->mEntries[6].m5 = 1;
+        pThis->mC0 = 6;
     }
 
-    if (*(u8*)(pThis + 0xD) != 0) {
+    if (pThis->mEntries[0].m5 != 0) {
         bool valid = true;
-        s32 state = *(s32*)(*(u8**)(pThis + 8) + 0x18);
+        s32 state = pThis->mEntries[0].mpObj->m18;
         if (state != 3 && state != 0) {
             valid = false;
         }
         if (valid) {
-            *(u8*)(pThis + 0x54) = 0;
+            pThis->mEntries[6].m4 = 0;
         }
     }
 
-    *(u8*)(pThis + 0x84) = *(u8*)(pThis + 0x91);
-    if (*(u8*)(pThis + 0x91) != 0) {
-        *(u8*)(pThis + 0x85) = 1;
-        *(u32*)(pThis + 0xC0) = 0xA;
+    pThis->mEntries[10].m4 = pThis->mEntries[11].m5;
+    if (pThis->mEntries[11].m5 != 0) {
+        pThis->mEntries[10].m5 = 1;
+        pThis->mC0 = 0xA;
     }
 
-    if (*(u8*)(pThis + 0x91) != 0) {
+    if (pThis->mEntries[11].m5 != 0) {
         bool valid = true;
-        s32 state = *(s32*)(*(u8**)(pThis + 0x8C) + 0x114);
+        s32 state = pThis->mEntries[11].mpObj->m114;
         if (state != 3 && state != 0) {
             valid = false;
         }
         if (valid) {
-            *(u8*)(pThis + 0x84) = 0;
+            pThis->mEntries[10].m4 = 0;
         }
     }
 }
@@ -740,30 +799,32 @@ extern "C" void fn_802B9BBC(u8* pThis) {
     }
 
     if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
-        fn_8029F0A0(*(u8**)(lbl_804BF8D0 + 0x334), 0, 0);
+        fn_8029F0A0(((RPGolWind8D0*)lbl_804BF8D0)->mp334, 0, 0);
         ((void (*)(u8*, s32, s32))fn_802BABE8)((u8*)lbl_804BF948, 2, 0);
 
-        u8* pObj = *(u8**)(lbl_804BF890 + 0x6B4);
-        if (*(u8*)(pObj + 0x5C) != 0) {
+        RPGolWindCtx* pObj = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
+        if (pObj->m5C != 0) {
             fn_802977C8(pObj);
         }
 
         fn_8028E2EC(lbl_804BF850, 0);
 
-        u8* pSnd = (u8*)spInstance__13RPSndAudioMgr;
-        u8* pHandle = *(u8**)(pSnd + 0x924);
+        RPGolWindSndMgr* pSnd = (RPGolWindSndMgr*)spInstance__13RPSndAudioMgr;
+        nw4r::snd::detail::BasicSound* pHandle = pSnd->mpStreamSound;
 
         if (pHandle == NULL ||
-            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6E) {
-            if (*(u8*)(pSnd + 0x970) == 0) {
-                u8* pCurrent = *(u8**)((u8*)spInstance__13RPSndAudioMgr + 0x924);
+            (pHandle != NULL ? pHandle->GetId() : 0xFFFFFFFF) != 0x6E) {
+            if (!pSnd->mIsDisableFanfare) {
+                nw4r::snd::detail::BasicSound* pCurrent =
+                    ((RPGolWindSndMgr*)spInstance__13RPSndAudioMgr)->mpStreamSound;
                 if (pCurrent != NULL) {
-                    ((RPSndAudioMgrVt*)pCurrent)->V04(0);
+                    pCurrent->Stop(0);
                 }
 
-                *(u32*)(pSnd + 0x940) = OSGetTick();
-                *(u32*)(pSnd + 0x944) = 0;
-                ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x924, 0x6E);
+                pSnd->m940 = OSGetTick();
+                pSnd->m944 = 0;
+                ((RPSndAudioMgr*)pSnd)->startSound(
+                    (nw4r::snd::SoundHandle*)&pSnd->mpStreamSound, (unsigned int)0x6E);
             }
         }
     }
@@ -772,5 +833,412 @@ extern "C" void fn_802B9BBC(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(*(u8**)(lbl_804BF920 + 0x14) + 0x54);
+    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk54);
+}
+
+#include <Pack/RPKernel/IRPSysHostIOSocket.h>
+namespace EGG {
+class Heap;
+}
+
+// Only create() is used here; declare the class locally rather than
+// pulling in its full header.
+class RPSysLytResAccessor {
+public:
+    static RPSysLytResAccessor* create(EGG::Heap* pHeap);
+};
+
+
+extern "C" s32 fn_802AB2F4(u8* pThis);
+extern "C" s32 fn_80290C38(void* pObj, s32 index);
+extern "C" void fn_802AC0E4(s32 arg);
+extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
+extern "C" void* fn_8028ED90();
+extern "C" void fn_802B51C4();
+extern "C" void fn_8029E62C(void* pObj, int flag);
+extern "C" void fn_802A2620(void* pObj);
+extern "C" void fn_802ABD50();
+extern "C" s32 fn_802ABD38();
+
+/**
+ * @brief Updates the wind object and syncs the field manager's state
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802BA6AC(u8* pThis) {
+    fn_802AB30C(pThis);
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        fn_8028E2EC(lbl_804BF850, 0);
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        RPGolWindField* pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
+
+        for (int i = 0; i < 10; i++) {
+            pField->mEntries[i] = -0x270F;
+        }
+        pField->mIndex = 0;
+        pField->mD0 = 0;
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        fn_802B9688((u8*)((RPGolWindManager*)lbl_804BF920)->mpField);
+    }
+
+    switch (((RPGolWindMode*)lbl_804BF8C4)->m94) {
+    case 5:
+        fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk18);
+        break;
+    case 8:
+        fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk2C);
+        break;
+    }
+}
+
+/**
+ * @brief Updates the wind sound and steps the entry index
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802B9D4C(u8* pThis) {
+    fn_802AB30C(pThis);
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        ((void (*)(RPGolWindField*))fn_802B90B4)(((RPGolWindManager*)lbl_804BF920)->mpField);
+
+        RPGolWind948* p948 = (RPGolWind948*)lbl_804BF948;
+        RPGolWindSound* pSound = p948->mpSound;
+        RPGolWindField* pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
+        pSound->m64 = pField->mEntries[pField->mIndex];
+        ((void (*)(u8*, s32, s32))fn_802BABE8)((u8*)p948, 5, 1);
+    }
+
+    if (fn_802AB2F4(pThis) != 0) {
+        if (fn_80290C38(lbl_804BF868,
+                        ((RPGolWindManager*)lbl_804BF920)->mpField->mIndex) == 0x64) {
+            PlayWindSeSystem(RPSndAudioMgr::instance(), 0x58);
+        }
+    }
+
+    s32 res = fn_802BAACC((u8*)lbl_804BF948, 5);
+    if (fn_802AB198(pThis, res == 0, 0) != 0) {
+        return;
+    }
+
+    s32 arg;
+    RPGolWindField* pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
+    if (pField->mEntries[pField->mIndex] == 0) {
+        arg = 0;
+    } else {
+        arg = fn_80290C38(lbl_804BF868, pField->mIndex) < 0x10E;
+    }
+
+    if (fn_802AB198(pThis, arg, 0) != 0) {
+        return;
+    }
+
+    RPGolWindCtx* pObj = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
+    if (pObj->m98 != 0 && pObj->m9C / 4 > 0x3C) {
+        arg = 0;
+    } else {
+        arg = pObj->m5C;
+    }
+
+    if (fn_802AB198(pThis, arg, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        if (++((RPGolWindManager*)lbl_804BF920)->mpField->mIndex >= 10) {
+            fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk90);
+        } else {
+            fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk7C);
+        }
+    }
+}
+
+extern "C" void fn_802AC0E4(s32 arg);
+extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
+extern "C" void* fn_8028ED90();
+extern "C" void fn_802B51C4();
+extern "C" void fn_8029E62C(void* pObj, int flag);
+extern "C" void fn_802A2620(void* pObj);
+extern "C" void fn_802ABD50();
+extern "C" s32 fn_802ABD38();
+extern "C" u8* lbl_804BF868;
+
+// TODO(fork): 99.68% other: the instruction stream matches retail (235 vs 235);
+// the residue is the s32-to-f32 magic double, which retail's object names
+// lbl_804C49F0 and ours pools as an anonymous .sdata2 literal.
+/**
+ * @brief Initializes the wind state and updates the shot
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802B9F90(u8* pThis) {
+    fn_802AB30C(pThis);
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        RPGolWindField* pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
+        fn_802AC0E4(pField->mIndex == 0);
+        fn_80290F98(lbl_804BF868, pField->mD8[pField->mIndex],
+                    pField->m100[pField->mIndex]);
+        pField->mD4 = 0;
+        pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
+        ((void (*)(u8*, s32, s32))fn_802BABE8)((u8*)lbl_804BF948, 2, 1);
+
+        RPGolWindSound* pSound = ((RPGolWind948*)lbl_804BF948)->mpSound;
+        pSound->m34 = 0;
+        pSound->m38 = 0;
+
+        s32 sum = 0;
+        for (int i = 0; i < 10; i++) {
+            s32 value = pField->mEntries[i];
+            if (value != -0x270F) {
+                sum += value;
+            }
+        }
+        pSound->m50 = (f32)sum;
+
+        s32 offset = 0;
+        s32 entry = 0;
+        for (int i = 0; i < 5; i++) {
+            s32 state;
+            s32 value = pField->mEntries[entry];
+            if (value == -0x270F) {
+                state = 0;
+            } else if (value == 0) {
+                state = 2;
+            } else {
+                state = 3;
+                if (value == 100) {
+                    state = 4;
+                }
+            }
+            pSound->mStates[offset++] = state;
+
+            value = pField->mEntries[entry + 1];
+            if (value == -0x270F) {
+                state = 0;
+            } else if (value == 0) {
+                state = 2;
+            } else {
+                state = 3;
+                if (value == 100) {
+                    state = 4;
+                }
+            }
+            pSound->mStates[offset++] = state;
+
+            entry += 2;
+        }
+
+        pSound->mBC = 0;
+        pField->m128 = 0x6E;
+        pField->m12C = 0;
+        ((RPGolWind868*)lbl_804BF868)->m6C = 1;
+        ((RPGolWind868*)lbl_804BF868)->m88 = 1;
+        fn_8028ED90();
+        fn_802B51C4();
+
+        ((RPGolWind8D0*)lbl_804BF8D0)->m344 = 1;
+        RPGolWind8D0* p8D0 = (RPGolWind8D0*)lbl_804BF8D0;
+        fn_8029E62C(p8D0->mp334, 0);
+        p8D0->m33D = 1;
+    }
+
+    if (fn_802AB2F4(pThis) != 0) {
+        fn_802A2620(lbl_804BF8D0);
+        fn_802ABD50();
+        fn_802B8FDC(((RPGolWindManager*)lbl_804BF920)->mpField);
+    }
+
+    RPGolWindCtx* pCtx = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
+    s32 flag = 0;
+    if (pCtx->m5C == 0 || fn_802ABD38() != 0) {
+        flag = 1;
+    }
+
+    if (fn_802AB198(pThis, flag, 0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        fn_802AC0E4(0);
+
+        nw4r::snd::detail::BasicSound* pHandle =
+            ((RPGolWindSndMgr*)spInstance__13RPSndAudioMgr)->mpStreamSound;
+        if (pHandle != NULL) {
+            if (pHandle != NULL) {
+                pHandle->Stop(5);
+            }
+        }
+    }
+
+    if (fn_802AB198(pThis,
+                    ((RPGolWindManager*)lbl_804BF920)->mpField->mEntries[((RPGolWindManager*)lbl_804BF920)->mpField->mIndex] == -0x270F,
+                    0) != 0) {
+        return;
+    }
+
+    if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
+        ((void (*)(u8*))fn_802B936C)((u8*)((RPGolWindManager*)lbl_804BF920)->mpField);
+    }
+
+    if (fn_802AB230(pThis, 0x2D, 0) != 0) {
+        return;
+    }
+
+    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk68);
+}
+
+extern "C" u8 lbl_803C1BF0[];
+extern "C" u8 lbl_803C1C20[];
+extern "C" u8 lbl_803C85A0[];
+extern "C" u8 lbl_803C86C0[];
+extern "C" u8 lbl_803C86F0[];
+extern "C" u8 lbl_803C8690[];
+extern "C" u8 lbl_803C8660[];
+extern "C" u8 lbl_803C8630[];
+extern "C" u8 lbl_803C8600[];
+extern "C" u8 lbl_803C85D0[];
+extern "C" u8 lbl_803C8720[];
+extern "C" u8 lbl_803C8430[];
+extern "C" u8 lbl_803C1CD0[];
+extern "C" u8 lbl_803C1C70[];
+extern "C" u8 lbl_803C88F8[];
+
+
+// TODO(fork): 99.49% scheduling: placement new of the socket holder keeps
+// one null-test branch retail does not have (195 vs 196 instructions).
+/**
+ * @brief Creates the wind entries and their sub-objects
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802BB044(RPGolWind948* pThis, u8 arg4, u8 arg5, s32 arg6, s32 arg7,
+                            u8 arg8, void* pArg9) {
+    pThis->mC4 = arg6;
+    pThis->mC8 = arg7;
+    pThis->m4 = arg4;
+    pThis->m5 = arg5;
+    pThis->m6 = arg8;
+
+    for (int i = 0; i < 3; i++) {
+        pThis->mB[i] = (u32)RPSysLytResAccessor::create(NULL);
+    }
+
+    memset(pThis->mEntries, 0, 0xA8);
+
+    u8* pObj = (u8*)::operator new(0x78);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C1BF0;
+    }
+    pThis->mEntries[0].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0xF8);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C1C20;
+    }
+    pThis->mEntries[1].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x2F8);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C85A0;
+    }
+    pThis->mEntries[2].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x68);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C86C0;
+    }
+    pThis->mEntries[3].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x28);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C86F0;
+    }
+    pThis->mEntries[4].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x24);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C8690;
+    }
+    pThis->mEntries[5].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x2C);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C8660;
+    }
+    pThis->mEntries[6].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x28);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C8630;
+    }
+    pThis->mEntries[7].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x34);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C8600;
+    }
+    pThis->mEntries[8].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x38);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C85D0;
+    }
+    pThis->mEntries[9].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x490);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C8720;
+    }
+    pThis->mEntries[10].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x144);
+    if (pObj != NULL) {
+        *(void**)pObj = lbl_803C8430;
+        *(u8*)(pObj + 4) = 0;
+        struct SocketHolder {
+            char unk0[0xC];
+            IRPSysHostIOSocket mSocket;
+            SocketHolder() : mSocket() {}
+        };
+        new ((SocketHolder*)pObj) SocketHolder();
+        *(void**)pObj = lbl_803C1CD0;
+        *(void**)(pObj + 0xC) = lbl_803C1CD0 + 0x30;
+    }
+    pThis->mEntries[11].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x24);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C1C70;
+    }
+    pThis->mEntries[12].mpObj = (RPGolWindEntryObj*)pObj;
+
+    pObj = (u8*)::operator new(0x58);
+    if (pObj != NULL) {
+        *(u8*)(pObj + 4) = 0;
+        *(void**)pObj = lbl_803C88F8;
+    }
+    pThis->mEntries[13].mpObj = (RPGolWindEntryObj*)pObj;
+
+    for (int i = 0; i < 0xE; i++) {
+        pThis->mEntries[i].mpObj->V0();
+        pThis->mEntries[i].mpObj->m8 = pArg9;
+    }
 }

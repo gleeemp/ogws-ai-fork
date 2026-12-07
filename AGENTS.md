@@ -80,6 +80,43 @@ swapped stores, a misplaced brace, the wrong stack local passed to a call, `MAX`
 differs, check the data flow. Even 100% can hide one: objdiff does not score where a switch's jump-table entries
 point, so a case label on the wrong body passes.
 
+## Code rules profile
+
+The fork follows the rule catalogue of the `game-decomp-code-rules` skill (rule numbers R1 and up). This section is
+its project profile and overrides the skill where they differ.
+
+- **What counts.** A function counts as matched only when objdiff reports 100% *and* it passes every [match] rule:
+  R4 (no offset dereferences: `*(T*)((u8*)p + 0x40)`, `(*(T**)p)->x`, `*(T*)(*(u8**)p + 8)`), R13 (real classes:
+  no calls through hand-declared mangled names such as `calc__11RPSysLayoutFv(p)`, no raw vtable slot calls, no
+  stand-in classes whose virtuals are all `v0`..`vN` slots, cast onto an object to reach its vtable), R1 (a type is
+  defined once, in its header: no second copy with a different body in a unit),
+  R17 (no fake code: `volatile` locals or carriers, empty `if`/`else` blocks, bare `;` statements, `do { } while (0)`
+  in a body, self-assignment, a lone `+ 0` / `* 1`, `PAD_STACK`) and R18 (no inline assembly in a C/C++ body).
+  Byte-identical but failing is **MATCH-PENDING**: it is reported, not counted, and the workspace's gate refuses a
+  batch whose own added lines put a 100% function in that state. Raw offsets are still fine as scaffolding in a
+  function that does not match yet, and an old offset body that an honest fix brings to 100% lands as MATCH-PENDING
+  for cleanup.
+- **Exceptions.** When the bytes really need a form a rule forbids, write `// RULE-EXCEPTION: R17, <reason the
+  bytes give>` inside the function. An exception bends a style rule; it never licenses fake code, and every one is
+  reviewed.
+- **ORIGINAL-ASM.** Functions the original wrote in assembly (upstream's `asm` paired-single math, for example) are
+  listed apart and counted neither way.
+- **Dialect.** Metrowerks CodeWarrior for the GameCube/Wii (`GC/2.7` to `GC/3.0a5.2` per library, see
+  `configure.py`): C++98 without exceptions, `-enum int`; the SDK and C libraries are C. Write only what that
+  compiler accepts.
+- **Naming** (upstream `docs/contributing.md`): classes in PascalCase with their library prefix (`RPSys...`,
+  `EGG::`, `nw4r::`), members `mName` / `mpName`, statics `sName` / `spName`, parameters `pName` / `rName`.
+  Placeholders `fn_XXXXXXXX`, `lbl_XXXXXXXX`, `unkXX` members and `UnkXXXXXXXX` types are open naming work (R7),
+  not failures; never replace one with a confident invented name.
+- **Unknown members.** Fill unknown gaps with upstream's `char unk10[0x14 - 0x10];` form, named by offset (R27).
+  Padding named `pad`/`dummy` that only pushes known members into place is fake.
+- **Relaxed.** R2 (every global declared once, in its header) is advisory while the owning unit of a `lbl_`/`fn_`
+  symbol is undecompiled: a local `extern` of a placeholder is allowed, and moves to the header when the owner is
+  matched. R33 (a header comment per function) is not required; upstream does not write them.
+- **Order of work.** Free fixes (comments, layout) go in their own commit. Then each code-changing fix is followed by
+  the per-function check and the byte check (`main.dol: OK`). A fix that breaks a match is reverted or reshaped,
+  never kept.
+
 ## Matching workflow
 
 - Draft with m2c for orientation only, never over the asm: read the asm in `build/RSPE01_01/asm/` and the matched
@@ -119,8 +156,8 @@ The whole game is in scope. What stays:
   information left in retail builds is fine. This matters more for the SDK and libraries, not less.
 - Agents may change `src/`, `include/`, `config/RSPE01_01/` (splits, symbols) and `configure.py` (object list,
   Matching flags). Never `tools/`, `orig/` or the build's own scripts.
-- A function counts as done only when objdiff reports it at 100%, `ninja` still ends with `main.dol: OK`, and the
-  code follows the Fakematches rules. No edits to the comparison or report tools.
+- A function counts as done only when objdiff reports it at 100%, `ninja` still ends with `main.dol: OK`, it is not
+  MATCH-PENDING (Code rules profile), and the code follows the Fakematches rules. No edits to the comparison or report tools.
 
 ## Commits
 

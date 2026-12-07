@@ -183,6 +183,26 @@ extern "C" void fn_8023BBF8(UnkVt8023BBF8* pObj) {
     pObj->v7(1);
 }
 
+/**
+ * @brief One entry of the trail array reset by fn_8023BC0C
+ */
+struct Unk8023BC0C_Entry {
+    f32 x;    // at 0x0
+    f32 y;    // at 0x4
+    f32 z;    // at 0x8
+    f32 w;    // at 0xC
+    s32 type; // at 0x10
+};
+
+/**
+ * @brief Trail array view of the object, as seen by fn_8023BC0C
+ */
+struct Unk8023BC0C_View {
+    u8 pad_00[0x58];              // at 0x0
+    Unk8023BC0C_Entry entries[32]; // at 0x58
+    void* p2D8;                  // at 0x2D8
+};
+
 extern "C" void fn_8023BC0C(Unk8023A7D4* pSelf) {
     fn_80218AE4(pSelf);
     f32 x = lbl_804A60F0[0];
@@ -195,18 +215,16 @@ extern "C" void fn_8023BC0C(Unk8023A7D4* pSelf) {
     pSelf->unk4C = pSelf->unk08;
     pSelf->vec50[0] = pSelf->unk0C;
     pSelf->vec50[1] = pSelf->unk10;
-    f32 f0 = lbl_804C2C34;
-    u8* p = (u8*)pSelf + 0x2C4;
-    u8* pEnd = (u8*)pSelf + 0x58;
-    while (p >= pEnd) {
-        *(f32*)(p + 0x0) = pSelf->unk08;
-        *(f32*)(p + 0x4) = pSelf->unk0C;
-        *(f32*)(p + 0x8) = pSelf->unk10;
-        *(f32*)(p + 0xC) = f0;
-        *(s32*)(p + 0x10) = 3;
-        p -= 0x14;
-    }
-    pSelf->p2D8 = pEnd;
+    Unk8023BC0C_View* pView = (Unk8023BC0C_View*)pSelf;
+    Unk8023BC0C_Entry* pEntry = &pView->entries[31];
+    do {
+        pEntry->x = pSelf->unk08;
+        pEntry->y = pSelf->unk0C;
+        pEntry->z = pSelf->unk10;
+        pEntry->w = lbl_804C2C34;
+        pEntry->type = 3;
+    } while (--pEntry >= pView->entries);
+    pView->p2D8 = pView->entries;
 }
 
 extern "C" void fn_8023BCCC(void* pArg) {

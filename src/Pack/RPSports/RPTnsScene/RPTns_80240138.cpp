@@ -362,6 +362,82 @@ struct Unk80240D58 {
     u32 mFieldB4;   // offset 0xB4, size 0x4
 };
 
+// TODO(fork): 88.33% registers: the 0xB0 constant is loaded just before its store; retail hoists it to the
+// top and keeps it in f0 while the main sequence uses f1.
+extern "C" void fn_80240D58(Unk80240D58* pObj) {
+    pObj->mField38 = lbl_804C2DA0;
+    pObj->mField90 = lbl_804BF670[0];
+    pObj->mField94 = lbl_804BF670[1];
+    pObj->mField98 = lbl_804A4770[0];
+    pObj->mField9C = lbl_804A4770[1];
+    pObj->mFieldA0 = lbl_804A4770[2];
+    pObj->mFieldA4 = lbl_804A4770[0];
+    pObj->mFieldA8 = lbl_804A4770[1];
+    pObj->mFieldAC = lbl_804A4770[2];
+    pObj->mFieldB0 = lbl_804C2D9C;
+    pObj->mField90 = lbl_804BF670[0];
+    pObj->mField94 = lbl_804BF670[1];
+    pObj->mFieldB4 = 1;
+}
+
+extern "C" f32 lbl_804C2DD8;
+extern "C" u32 lbl_804A47AC[];
+
+/**
+ * @brief Nine-word block copied verbatim from lbl_804A47AC
+ */
+struct Unk36 {
+    u32 words[9];
+};
+
+/**
+ * @brief Object initialized with the shared transform values
+ */
+struct Unk80240DD0 {
+    u8 pad_00[0x8];
+    f32 mField08;   // offset 0x8, size 0x4
+    f32 mField0C;   // offset 0xC, size 0x4
+    f32 mField10;   // offset 0x10, size 0x4
+    Unk36 mField14; // offset 0x14, size 0x24
+    f32 mField38;   // offset 0x38, size 0x4
+    u8 pad_3C[0x24];
+    u32 mField60;   // offset 0x60, size 0x4
+    Unk36 mField64; // offset 0x64, size 0x24
+    u8 pad_88[0x8];
+    f32 mField90;   // offset 0x90, size 0x4
+    f32 mField94;   // offset 0x94, size 0x4
+    f32 mField98;   // offset 0x98, size 0x4
+    f32 mField9C;   // offset 0x9C, size 0x4
+    f32 mFieldA0;   // offset 0xA0, size 0x4
+    f32 mFieldA4;   // offset 0xA4, size 0x4
+    f32 mFieldA8;   // offset 0xA8, size 0x4
+    f32 mFieldAC;   // offset 0xAC, size 0x4
+    f32 mFieldB0;   // offset 0xB0, size 0x4
+    u32 mFieldB4;   // offset 0xB4, size 0x4
+};
+
+// TODO(fork): 84.07% registers: retail keeps lbl_804C2DA0 in f1 and lbl_804C2DD8 in f0 from the prologue
+// while this spelling loads each next to its store, so two loads land later than retail's.
+extern "C" void fn_80240DD0(Unk80240DD0* pObj) {
+    pObj->mField08 = lbl_804A4770[0];
+    pObj->mFieldB0 = lbl_804C2DD8;
+    pObj->mField0C = lbl_804A4770[1];
+    pObj->mField10 = lbl_804A4770[2];
+    pObj->mField14 = *(Unk36*)lbl_804A47AC;
+    pObj->mField64 = pObj->mField14;
+    pObj->mField38 = lbl_804C2DA0;
+    pObj->mField60 = 0;
+    pObj->mField98 = lbl_804A4770[0];
+    pObj->mField9C = lbl_804A4770[1];
+    pObj->mFieldA0 = lbl_804A4770[2];
+    pObj->mFieldA4 = lbl_804A4770[0];
+    pObj->mFieldA8 = lbl_804A4770[1];
+    pObj->mFieldAC = lbl_804A4770[2];
+    pObj->mField90 = lbl_804BF670[0];
+    pObj->mField94 = lbl_804BF670[1];
+    pObj->mFieldB4 = 0;
+}
+
 
 extern "C" float lbl_804A6178[15];
 extern "C" float lbl_804C2D98;
@@ -744,6 +820,99 @@ extern "C" void fn_80242324(Unk80242324* pObj) {
         fn_80240074(pObj->mpHolder->mpObjects[j]);
     }
 }
+extern "C" void* lbl_803C4BEC[];
+extern "C" void* lbl_803C4BE0[];
+extern "C" void fn_802415A0(Unk80242600_Holder* pObject);
+
+/**
+ * @brief Object holding four entries and the two node lists that walk them
+ */
+class RP_DEBUG_STUB_2 {
+public:
+    RP_DEBUG_STUB_2();             // defined in another unit
+    void* mpVtable;                // offset 0x0, size 0x4
+    void** mpObjects;              // offset 0x4, size 0x4
+    s32 mNumObject;                // offset 0x8, size 0x4
+    Unk8024169C_List* mpList[2];   // offset 0xC, size 0x8
+};
+
+/**
+ * @brief Entry object created by fn_80241C34
+ */
+struct Unk80241C34Entry {
+    u8 pad_00[0x38];
+    RP_DEBUG_STUB_2* mpOwner; // offset 0x38, size 0x4
+};
+
+/**
+ * @brief Object with a vtable and a holder at offset 0x8
+ */
+struct Unk80241478 {
+    void* mpVtable;               // offset 0x0, size 0x4
+    u8 pad_04[0x4];
+    RP_DEBUG_STUB_2* mpHolder;    // offset 0x8, size 0x4
+};
+
+// TODO(fork): 76.09% registers: the only byte-identical spelling calls the base constructor by its
+// mangled name (R13: `__ct__15RP_DEBUG_STUB_2Fv`); `new RP_DEBUG_STUB_2` moves that call before the
+// null check and costs a wider frame, so the class spelling stays and the rest of the shape matches.
+/**
+ * @brief Constructs this object and its holder
+ */
+extern "C" Unk80241478* fn_80241478(Unk80241478* pObj) {
+    fn_802400A4(pObj);
+    pObj->mpVtable = lbl_803C4BEC;
+
+    RP_DEBUG_STUB_2* pHolder = new RP_DEBUG_STUB_2;
+    if (pHolder != NULL) {
+        pHolder->mpVtable = lbl_803C4BE0;
+        pHolder->mNumObject = 4;
+        pHolder->mpObjects = (void**)::operator new[](0x10);
+
+        s32 offset;
+        s32 i = pHolder->mNumObject - 1;
+        offset = i * 4;
+        do {
+            Unk80241C34* pEntry = (Unk80241C34*)::operator new(0x3C);
+            if (pEntry != NULL) {
+                pEntry = fn_80241C34(pEntry);
+            }
+            *(Unk80241C34**)((u8*)pHolder->mpObjects + offset) = pEntry;
+            i--;
+            offset -= 4;
+        } while (i >= 0);
+
+        Unk8024169C_List* pList0 = (Unk8024169C_List*)::operator new(0x28);
+        if (pList0 != NULL) {
+            pList0 = fn_8024169C(pList0, pHolder->mNumObject);
+        }
+        pHolder->mpList[0] = pList0;
+
+        Unk8024169C_List* pList1 = (Unk8024169C_List*)::operator new(0x28);
+        if (pList1 != NULL) {
+            pList1 = fn_8024169C(pList1, pHolder->mNumObject);
+        }
+        pHolder->mpList[1] = pList1;
+
+        fn_802415A0((Unk80242600_Holder*)pHolder);
+    }
+    pObj->mpHolder = pHolder;
+
+    s32 offset;
+    RP_DEBUG_STUB_2* pOwner;
+    s32 i = 3;
+    offset = 0xC;
+    do {
+        pOwner = pObj->mpHolder;
+        i--;
+        ((Unk80241C34Entry*)*(void**)((u8*)pOwner->mpObjects + offset))->mpOwner =
+            pOwner;
+        offset -= 4;
+    } while (i >= 0);
+
+    return pObj;
+}
+
 /**
  * @brief Entry object created by fn_80242B3C
  */

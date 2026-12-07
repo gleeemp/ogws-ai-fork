@@ -7,6 +7,8 @@
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 // Extern Functions
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void* __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int flag);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
 

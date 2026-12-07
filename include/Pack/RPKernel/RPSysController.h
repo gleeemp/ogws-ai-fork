@@ -409,6 +409,11 @@ public:
      */
     void rumble(ERumblePattern pattern);
 
+    // fabricated: accessor for the auto-repeat cursor button state
+    u32 getCursorHold() const {
+        return mCursorHold;
+    }
+
     /**
      * @brief Tests whether this controller's base device (no extension) is a
      * Wii Remote controller

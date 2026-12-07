@@ -15,7 +15,7 @@ public:
     static void initDrawSetting(u16, u16, u16, u16);
     static void getDrawSetting(u16*, u16*, u16*, u16*, u16);
 
-    LightTexture(u16, const char*, LightTextureManager*);
+    LightTexture(u16, const char*, const LightTextureManager*);
     virtual ~LightTexture();
     virtual void configure();                  // at 0xC
     virtual void SetBinaryInner(const Bin&);   // at 0x8
@@ -26,6 +26,7 @@ public:
 
     void draw(int);
     void capture(const GXColor&, bool);
+    void addLight(const LightObject&);
 
     const char* getName() const {
         return mName;
@@ -34,13 +35,30 @@ public:
 private:
     static const int MAX_NAME_LEN = 32;
 
-    char UNK_0x30[0x32 - 0x30];
-    u16 mNumTex; // at 0x32
-    char UNK_0x34[0x4C - 0x34];
-    u8* mpBuffer4C; // at 0x4C
-    u8* mpBuffer50; // at 0x50
+    static u16 sTextureSize;
+    static u16 sDrawPosX;
+    static u16 sDrawPosY;
+    static u16 sTexWidth;
+    static u16 sTexHeight;
+    static u16 sDrawNumX;
+
+    u8 unk30; // at 0x30
+    char UNK_0x31[0x32 - 0x31];
+    u16 mLightNum; // at 0x32
+    f32 unk34;     // at 0x34
+    f32 unk38;     // at 0x38
+    f32 unk3C;     // at 0x3C
+    u16 unk40;     // at 0x40
+    u16 unk42;     // at 0x42
+    u16 unk44;     // at 0x44
+    char UNK_0x46[0x48 - 0x46];
+    u32 unk48;      // at 0x48
+    f32* mpEffectScale; // at 0x4C
+    LightObject** mpPttrn; // at 0x50
     char mName[MAX_NAME_LEN]; // at 0x54
-    char UNK_0x74[0x84 - 0x74];
+    const LightTextureManager* mpManager; // at 0x74
+    u8 unk78; // at 0x78
+    char UNK_0x79[0x84 - 0x79];
 };
 } // namespace EGG
 

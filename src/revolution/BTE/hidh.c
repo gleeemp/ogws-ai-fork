@@ -277,6 +277,7 @@ tHID_STATUS HID_HostAddDev(BD_ADDR addr, UINT16 attr_mask, UINT8* handle) {
     return HID_SUCCESS;
 }
 
+// TODO(fork): 27.78% inlining: retail inlines HID_HostCloseDev but calls hidh_conn_disconnect; in this merged TU disconnect also inlines
 tHID_STATUS HID_HostRemoveDev(UINT8 dev_handle) {
     if (!hh_cb.reg_flag)
         return HID_ERR_NOT_REGISTERED;
@@ -334,6 +335,7 @@ tHID_STATUS HID_HostWriteDev(UINT8 dev_handle, UINT8 t_type, UINT8 param, UINT16
     return status;
 }
 
+// TODO(fork): 15.73% inlining: retail calls hidh_conn_disconnect (separate original TU); here it inlines
 tHID_STATUS HID_HostCloseDev(UINT8 dev_handle) {
     if (!hh_cb.reg_flag)
         return HID_ERR_NOT_REGISTERED;
@@ -517,6 +519,7 @@ static void hidh_l2cif_connect_ind(BD_ADDR bd_addr, UINT16 l2cap_cid, UINT16 psm
     HIDH_TRACE_EVENT2("HID - Rcvd L2CAP conn ind, sent config req, PSM: 0x%04x  CID 0x%x", psm, l2cap_cid);
 }
 
+// TODO(fork): 36.25% inlining: retail inlines hidh_conn_initiate (same original TU as this function); here initiate is in hidh_conn.c
 void hidh_proc_repage_timeout(TIMER_LIST_ENT* p_tle) {
     hidh_conn_initiate((UINT32)p_tle->param);
 

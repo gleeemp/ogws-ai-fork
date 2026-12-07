@@ -101,7 +101,6 @@ static s32 convNum(char* pDst, u32 number, s32 numberBase, char charBase,
         number = -number;
     } else {
         isSigned = FALSE;
-        number = number;
     }
 
     charsWritten = digitsWritten = 0;

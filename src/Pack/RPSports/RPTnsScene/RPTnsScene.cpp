@@ -12,7 +12,7 @@ extern "C" void fn_80214884(void* pObj);
 extern "C" void fn_80214978(void* pObj);
 extern "C" void fn_80214A08(void* pObj);
 extern "C" void fn_80214AC8(void* pObj);
-extern "C" void fn_80214B64();
+extern "C" void fn_80214B64(void* pContext);
 extern "C" void fn_80214FBC();
 extern "C" void fn_80215000();
 // TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
@@ -33,7 +33,7 @@ extern "C" void* fn_802145C4(Unk80214480* pObj, int freeFlag);
 struct Unk80214480 {
     // total size: 0xA0
     u8 pad_00[0x9C];  // offset 0x0, size 0x9C
-    void* pUnk_0x9C;  // offset 0x9C, size 0x4
+    void* pContext;   // offset 0x9C, size 0x4
 };
 
 /**
@@ -47,7 +47,7 @@ extern "C" void fn_80214488() {}
  * @param pObj Unknown object
  */
 extern "C" void fn_80214480(Unk80214480* pObj) {
-    fn_8021462C(pObj->pUnk_0x9C);
+    fn_8021462C(pObj->pContext);
 }
 
 /**
@@ -56,7 +56,7 @@ extern "C" void fn_80214480(Unk80214480* pObj) {
  * @param pObj Unknown object
  */
 extern "C" void fn_8021448C(Unk80214480* pObj) {
-    fn_80214634(pObj->pUnk_0x9C);
+    fn_80214634(pObj->pContext);
 }
 
 /**
@@ -76,17 +76,17 @@ extern "C" void fn_80214494() {
  * @param pObj Unknown object
  */
 extern "C" void fn_802144D4(Unk80214480* pObj) {
-    if (*(u32*)((u8*)pObj->pUnk_0x9C + 0x10) != 0) {
-        fn_8021463C(pObj->pUnk_0x9C);
+    if (*(u32*)((u8*)pObj->pContext + 0x10) != 0) {
+        fn_8021463C(pObj->pContext);
     } else {
-        fn_80214884(pObj->pUnk_0x9C);
+        fn_80214884(pObj->pContext);
 
         for (s32 i = 3; i >= 0; i--) {
-            fn_80214838(pObj->pUnk_0x9C);
+            fn_80214838(pObj->pContext);
         }
 
-        fn_802147DC(pObj->pUnk_0x9C);
-        fn_8021463C(pObj->pUnk_0x9C);
+        fn_802147DC(pObj->pContext);
+        fn_8021463C(pObj->pContext);
     }
 }
 
@@ -96,7 +96,7 @@ extern "C" void fn_802144D4(Unk80214480* pObj) {
  * @param pObj Unknown object
  */
 extern "C" void fn_8021454C(Unk80214480* pObj) {
-    fn_80214978(pObj->pUnk_0x9C);
+    fn_80214978(pObj->pContext);
 }
 
 /**
@@ -105,8 +105,8 @@ extern "C" void fn_8021454C(Unk80214480* pObj) {
  * @param pObj Unknown object
  */
 extern "C" void fn_80214554(Unk80214480* pObj) {
-    fn_80214AC8(pObj->pUnk_0x9C);
-    fn_80214A08(pObj->pUnk_0x9C);
+    fn_80214AC8(pObj->pContext);
+    fn_80214A08(pObj->pContext);
 }
 
 /**
@@ -117,8 +117,9 @@ extern "C" void fn_80214554(Unk80214480* pObj) {
 extern "C" void fn_8021458C(Unk80214480* pObj) {
     fn_80215000();
 
-    *(void**)((u8*)pObj + 0x9C) = lbl_804BF768;
-    fn_80214B64();
+    void* pContext = lbl_804BF768;
+    pObj->pContext = pContext;
+    fn_80214B64(pContext);
 }
 
 /**

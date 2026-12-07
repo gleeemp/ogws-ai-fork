@@ -1,0 +1,379 @@
+#ifndef RP_GOL_WIND_H
+#define RP_GOL_WIND_H
+#include <Pack/types_pack.h>
+#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+
+// fabricated: layouts below are inferred from the offsets the wind update
+// functions in RPGolWind.cpp read and write; member names follow those uses.
+// Evidence for each layout is noted at its class.
+
+//! Interface of the objects owned by the wind entries (allocated in
+//! fn_802BB044, one instance per entry, each of a different concrete type;
+//! the slot order is the one the call sites in this unit use: V7 is the
+//! call at vtable offset 0x24, V8 at 0x28, and so on from the first slot
+//! at 0x8). Data members are only the state words fn_802BAD34 reads
+//! through entries 0 and 11.
+class RPGolWindEntryObj {
+public:
+    virtual void V0();
+    virtual void V1(u32 arg, s32 flag);
+    virtual void V2();
+    virtual void V3(u32 value);
+    virtual void V4();
+    virtual void V5();
+    virtual void V6();
+    virtual void V7(u8 flag);
+    virtual bool V8();
+
+    char unk04[0x8 - 0x4]; // at 0x4
+    void* m8;              // at 0x8
+    char unk0C[0x18 - 0xC];
+    s32 m18; // at 0x18
+    char unk1C[0x114 - 0x1C];
+    s32 m114; // at 0x114
+};
+
+//! One wind entry slot: the entry object plus its flags and tick count
+//! (fn_802BB044 memsets 14 of these at the wind object + 0x8).
+struct RPGolWindEntry {
+    RPGolWindEntryObj* mpObj; // at 0x0
+    u8 m4;                    // at 0x4
+    u8 m5;                    // at 0x5
+    u8 unk6[2];               // at 0x6
+    u32 m8;                   // at 0x8
+};
+
+//! 48-byte matrix copied out of an entry object by fn_802BDD70/fn_802BDE24
+//! (those functions store 12 floats at the destination).
+struct RPGolWindMatrix {
+    f32 m[12];
+};
+
+//! Wind sound state (allocated in fn_802BB3D4, size 0xD0).
+class RPGolWindSound {
+public:
+    s32 m0;                // at 0x0 (player index stored by fn_802C3E4C)
+    char unk04[0x34 - 0x4]; // at 0x4
+    s32 m34;          // at 0x34
+    u8 m38;           // at 0x38
+    char unk39[0x3C - 0x39];
+    s32 m3C;              // at 0x3C (RPGolPlayerManager.cpp copies the club index here)
+    u8 m40;               // at 0x40
+    u8 mStates[10];       // at 0x41
+    char unk4B;           // at 0x4B
+    f32 m4C;              // at 0x4C (RPGolPlayerManager.cpp stores a count here)
+    f32 m50;              // at 0x50
+    char unk54[0x5C - 0x54];
+    s32 m5C;              // at 0x5C
+    s32 m60;              // at 0x60
+    s32 m64;              // at 0x64
+    u8 m68;               // at 0x68
+    char unk69[0x6C - 0x69];
+    s32 m6C;              // at 0x6C
+    s32 m70;              // at 0x70
+    s32 m74;              // at 0x74
+    u8 m78;               // at 0x78
+    s32 m7C;              // at 0x7C
+    u8 m80;               // at 0x80
+    char unk81[0xB4 - 0x81];
+    u8 mB4;       // at 0xB4 (fn_802AC0E4 clears it)
+    char unkB5[0xBC - 0xB5];
+    u8 mBC;      // at 0xBC
+    char unkBD[3];
+    u32 mC0; // at 0xC0
+    u8 mC4;  // at 0xC4
+    u8 mC5;  // at 0xC5
+    char unkC6[2];
+    u32 mC8; // at 0xC8
+    u8 mCC;  // at 0xCC
+};
+
+//! The wind object at lbl_804BF948 (allocated 0xCC bytes in fn_802BB3D4,
+//! initialised by fn_802BB044): 14 entry slots, three allocator words,
+//! the sound state pointer, the current entry index and two words the
+//! initialiser stores at 0xC4/0xC8.
+class RPGolWind948 {
+public:
+    virtual ~RPGolWind948(); // at 0x8
+
+    u8 m4; // at 0x4
+    u8 m5; // at 0x5
+    u8 m6; // at 0x6
+    u8 unk7;
+    RPGolWindEntry mEntries[14]; // at 0x8
+    u32 mB[3];                   // at 0xB0
+    RPGolWindSound* mpSound;     // at 0xBC
+    s32 mC0;                     // at 0xC0
+    s32 mC4;                     // at 0xC4
+    s32 mC8;                     // at 0xC8
+};
+
+//! Wind entry table reached through the field manager at lbl_804BF920 + 0x14
+//! (allocated 0x130 bytes by the manager constructor in RPGol_802AC42C.cpp).
+class RPGolWindField {
+public:
+    char unk00[0x18];       // at 0x0
+    char unk18[0x2C - 0x18]; // at 0x18
+    char unk2C[0x40 - 0x2C]; // at 0x2C
+    char unk40[0x54 - 0x40]; // at 0x40
+    char unk54[0x68 - 0x54]; // at 0x54
+    char unk68[0x7C - 0x68]; // at 0x68
+    char unk7C[0x90 - 0x7C]; // at 0x7C
+    char unk90[0xA4 - 0x90]; // at 0x90
+    s32 mEntries[10];       // at 0xA4
+    s32 mIndex;             // at 0xCC
+    s32 mD0;                // at 0xD0
+    u8 mD4;                 // at 0xD4
+    u8 unkD5[3];
+    s32 mD8[10]; // at 0xD8 (indexed by mIndex in use)
+    s32 m100[10]; // at 0x100 (indexed by mIndex in use)
+    s32 m128;     // at 0x128
+    u8 m12C;      // at 0x12C
+};
+
+//! One state of a golf state group (0x14 bytes). The manager constructor in
+//! RPGol_802AC42C.cpp builds them at +0x4, +0x18, ... of every group below,
+//! each with a vtable of its own; the shot and wind functions select one by
+//! passing its address to fn_802AC2A0, and fn_802AC238 calls its slot at
+//! 0xC when the selected state is activated.
+class RPGolWindState : public RP_DEBUG_STUB_1 {
+public:
+    virtual void VF_0x0C(); // at 0xC
+    char unk04[0x14 - 0x4];
+};
+
+//! Object at the field manager's +0x10 slot (allocated 0x128 bytes by the
+//! manager constructor in RPGol_802AC42C.cpp): eight states, the float wind
+//! values written by fn_802BC904 and read by fn_802BBACC, and the shot
+//! record arrays fn_802BC904/fn_802BDC00 keep beside them.
+class RPGolWind10 {
+public:
+    char unk00[0x4];            // at 0x0
+    RPGolWindState mStates[8];  // at 0x4
+    f32 mEntries[10];           // at 0xA4
+    u32 mIndex;                 // at 0xCC
+    s32 mD0;                    // at 0xD0
+    s32 mD4;                    // at 0xD4
+    s32 mD8[10];                // at 0xD8
+    s32 m100[10];               // at 0x100
+};
+
+//! Object whose float wind values the layout draw code reads through
+//! fn_802BB4BC/fn_802BB508/fn_802BB588 (its callers in RPGolLytGolf and
+//! RPGol_802BF4F8 also read a mode word at 0x34 and a flag at 0x68).
+class RPGolWindParams {
+public:
+    char unk00[0x4C]; // at 0x0
+    f32 m4C;          // at 0x4C
+    f32 m50;          // at 0x50
+    f32 m54;          // at 0x54
+    char unk58[0x68 - 0x58];
+    u8 m68; // at 0x68
+};
+
+//! Object selected by RPGolWind900::m1C from the array at 0xC. fabricated:
+//! the class is unnamed in the binary, its full vtable is unknown and the
+//! slots are named by their vtable offset; only 0x28 is called by this unit.
+class RPGolWind900Obj {
+public:
+    virtual void VF_0x08(); // at 0x8
+    virtual void VF_0x0C(); // at 0xC
+    virtual void VF_0x10(); // at 0x10
+    virtual void VF_0x14(); // at 0x14
+    virtual void VF_0x18(); // at 0x18
+    virtual void VF_0x1C(); // at 0x1C
+    virtual void VF_0x20(); // at 0x20
+    virtual void VF_0x24(); // at 0x24
+    virtual void VF_0x28(); // at 0x28
+};
+
+//! Object at lbl_804BF900: its word at 0x1C is the current index into the
+//! pointer array at 0xC (read that way by several golf units).
+class RPGolWind900 {
+public:
+    char unk00[0xC];         // at 0x0
+    RPGolWind900Obj* mC[4];  // at 0xC
+    s32 m1C;                 // at 0x1C
+};
+
+//! State group at the manager's +0x4 slot (0x68 bytes: five states)
+class RPGolWindGroup04 {
+public:
+    char unk00[0x4];           // at 0x0
+    RPGolWindState mStates[5]; // at 0x4
+};
+
+//! State group at the manager's +0x8 slot (0xF8 bytes: eleven states)
+class RPGolWindGroup08 {
+public:
+    char unk00[0x4];            // at 0x0
+    RPGolWindState mStates[11]; // at 0x4
+    char unkE0[0xF8 - 0xE0];    // at 0xE0
+};
+
+//! State group at the manager's +0xC slot (0x140 bytes: eleven states and
+//! the shot progress fn_802BD320/fn_802BDC00 keep after them)
+class RPGolWindGroup0C {
+public:
+    char unk00[0x4];            // at 0x0
+    RPGolWindState mStates[11]; // at 0x4
+    f32 mE0;                    // at 0xE0
+    s32 mE4;                    // at 0xE4
+    s32 mE8;                    // at 0xE8
+    s32 mEC;                    // at 0xEC
+    s32 mF0[10];                // at 0xF0
+    s32 m118[10];               // at 0x118
+};
+
+//! Holder of the field manager pointer (lbl_804BF920): the four state groups
+//! and the field manager its constructor builds (fn_802AC42C in
+//! RPGol_802AC42C.cpp allocates 0x30 bytes, constructs RP_DEBUG_STUB_1 and
+//! stores vtable lbl_803C7F44). The five group pointers are its own
+//! allocations; the members after them are read by the update functions in
+//! RPGol_802AB388.cpp.
+class RPGolWindManager : public RP_DEBUG_STUB_1 {
+public:
+    RPGolWindGroup04* mpGroup04; // at 0x4
+    RPGolWindGroup08* mpGroup08; // at 0x8
+    RPGolWindGroup0C* mpGroup0C; // at 0xC
+    RPGolWind10* mpGroup10;      // at 0x10
+    RPGolWindField* mpField;     // at 0x14
+    RPGolWindState* mpUnk18;     // at 0x18 (state fn_802AC238 activates)
+    RPGolWindState* mpUnk1C;     // at 0x1C (state fn_802AC2A0 selects)
+    u32 mUnk20;                  // at 0x20
+    u32 mUnk24;                  // at 0x24
+    u8 mUnk28;                   // at 0x28
+    s32 mUnk2C;                  // at 0x2C (0 idle, 3 active, 5 the fn_802ABD38 test)
+};
+
+//! 3-float vector, the shape the SDK takes as Vec (defined below).
+struct RPGolWindVec3;
+
+//! Shot context reached through lbl_804BF890 + 0x6B4
+class RPGolWindCtx {
+public:
+    char unk00[0x4C];           // at 0x0
+    RPGolWindVec3* mpUnk4C;    // at 0x4C (fn_802AB63C measures from it)
+    char unk50[0x5C - 0x50];
+    u8 m5C;                    // at 0x5C
+    char unk5D[0x98 - 0x5D];
+    s32 m98;                   // at 0x98
+    s32 m9C;                   // at 0x9C
+};
+
+//! Holder of the shot context pointer (lbl_804BF890)
+struct RPGolWindCtxHolder {
+    char unk00[0x6B4];   // at 0x0
+    RPGolWindCtx* mpCtx; // at 0x6B4
+};
+
+//! State reached through lbl_804BF868
+struct RPGolWind868 {
+    char unk00[0x6C]; // at 0x0
+    u8 m6C;           // at 0x6C
+    char unk6D[0x88 - 0x6D];
+    u8 m88; // at 0x88
+};
+
+//! 3-float stroke position the club unit copies out of RPGolWind334+0x54.
+struct RPGolWindVec3 {
+    f32 x;
+    f32 y;
+    f32 z;
+};
+
+//! Object produced by the pointer at +0x74 of the object at lbl_804BF8D0+0x334
+//! (the club unit also reads the stroke position at +0x54, the mode at +0x6C,
+//! the hand flag at +0x80 and the player index at +0x84 of the same object).
+struct RPGolWind334 {
+    char unk00[0x36]; // at 0x0
+    u8 m36;           // at 0x36
+    char unk37[0x54 - 0x37];
+    RPGolWindVec3 m54; // at 0x54
+    char unk60[0x6C - 0x60];
+    u16 m6C;           // at 0x6C
+    char unk6E[0x74 - 0x6E];
+    f32 m74;           // at 0x74
+    s32 m78;           // at 0x78
+    char unk7C[0x80 - 0x7C];
+    u8 m80;            // at 0x80
+    char unk81[0x84 - 0x81];
+    s32 m84;           // at 0x84
+};
+
+//! Manager reached through lbl_804BF8D0
+struct RPGolWind8D0 {
+    char unk00[0x334];      // at 0x0
+    RPGolWind334* mp334;    // at 0x334
+    s32 m338;               // at 0x338
+    u8 m33C;                // at 0x33C
+    u8 m33D;                // at 0x33D
+    char unk33E[0x344 - 0x33E];
+    u8 m344; // at 0x344
+};
+
+//! 2-float value returned by fn_802BA930/fn_802BA9F8.
+struct RPGolWindVec2 {
+    f32 x;
+    f32 y;
+
+    RPGolWindVec2() {}
+    RPGolWindVec2(f32 argX, f32 argY) : x(argX), y(argY) {}
+};
+
+namespace nw4r {
+namespace snd {
+namespace detail {
+class BasicSound;
+} // namespace detail
+class SoundHandle;
+} // namespace snd
+} // namespace nw4r
+
+//! Mirror of the sound manager fields the wind code touches, at their
+//! RPSndAudioMgr offsets (include/Pack/RPAudio/RPSndAudioMgr.h): the
+//! stream handle's attached sound at 0x924, the other handles at
+//! 0x928/0x92C, the stream tick words and the fanfare-disable flag.
+struct RPGolWindSndMgr {
+    char unk00[0x924]; // at 0x0
+    nw4r::snd::detail::BasicSound* mpStreamSound; // at 0x924
+    nw4r::snd::detail::BasicSound* mpSystemSound; // at 0x928
+    nw4r::snd::detail::BasicSound* mpWaveSound;   // at 0x92C
+    char unk930[0x940 - 0x930];
+    u32 m940; // at 0x940
+    u32 m944; // at 0x944
+    char unk948[0x970 - 0x948];
+    bool mIsDisableFanfare; // at 0x970
+};
+
+//! Mode object reached through lbl_804BF8C4
+struct RPGolWindMode {
+    char unk00[0x94]; // at 0x0
+    s32 m94;          // at 0x94
+};
+
+//! Class whose deleting destructor is fn_802B8F50: derived from
+//! RP_DEBUG_STUB_1 with a stub member at +0x14 and at +0x64 (the
+//! destructor destroys them in that reverse order, then the base; the gap
+//! after each member is the rest of that 0x50-byte member object, built
+//! by fn_80290A48 from fn_802B8E18).
+//! fabricated: name, the class itself is unnamed in the binary (fn_802B8E18
+//! is its constructor, fn_802B8F50 its deleting destructor).
+class RPGolWindStubMember : public RP_DEBUG_STUB_1 {
+public:
+    virtual ~RPGolWindStubMember() {}
+
+    char unk04[0x50 - 0x4]; // at 0x4
+};
+
+class RPGolWindStubObj : public RP_DEBUG_STUB_1 {
+public:
+    virtual ~RPGolWindStubObj();
+
+    char unk04[0x14 - 0x4]; // at 0x4
+    RPGolWindStubMember m14; // at 0x14
+    RPGolWindStubMember m64; // at 0x64
+    char unkB4[0xBC - 0xB4];
+};
+
+#endif

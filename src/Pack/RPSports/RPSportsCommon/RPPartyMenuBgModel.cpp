@@ -17,7 +17,9 @@ extern "C" s32 fn_801E718C(s32 idx);
 class Unk801E4F60 : public RP_DEBUG_STUB_1 {
 public:
     // total size: 0x7C
-    u8 pad_04[0xC];                // offset 0x4, size 0xC
+    void* field_0x4;               // offset 0x4, size 0x4
+    u8 pad_08[0x4];                // offset 0x8, size 0x4
+    void* field_0xC;               // offset 0xC, size 0x4
     f32 field_0x10;                // offset 0x10, size 0x4
     f32 field_0x14;                // offset 0x14, size 0x4
     f32 field_0x18;                // offset 0x18, size 0x4
@@ -52,7 +54,38 @@ extern "C" f32 lbl_804BDCB4;
 // Declarations of functions defined in this unit
 extern "C" void fn_801E4828(Unk801E4F60* pObj);
 
-extern "C" Unk801E4F60* fn_801E4F60(Unk801E4F60* pObj, u8 a, u8 b, u8 c);
+extern "C" void fn_801C2FDC(void* pObj);
+extern "C" void fn_801AF628(RPGrpRenderer* pRenderer, u8 viewNo,
+                            RPGrpCamera* pCamera, RPGrpScreen* pScreen);
+extern "C" u8 lbl_803C2418[];
+extern "C" f32 lbl_804C1EE4;
+
+extern "C" Unk801E4F60* fn_801E4F60(Unk801E4F60* pObj, u8 a, u8 b, u8 c) {
+    fn_801C2FDC(pObj);
+    pObj->field_0x60 = a;
+    *(void**)pObj = lbl_803C2418;
+    pObj->field_0x4 = lbl_803C2418 + 0xC;
+    pObj->field_0xC = lbl_803C2418 + 0x20;
+    pObj->field_0x61 = b;
+    pObj->field_0x62 = c;
+    pObj->field_0x5C = NULL;
+
+    RPGrpCamera* pCamera = new RPGrpCamera;
+    pObj->pCamera = pCamera;
+    pCamera->mCameraType = RPGrpCamera::ECameraType_LookAt;
+
+    RPGrpScreen* pScreen = new RPGrpScreen;
+    pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+    pScreen->SetNearZ(lbl_804C1EE4);
+
+    fn_801AF628(RPGrpRenderer::GetCurrent(), pObj->field_0x60,
+                pObj->pCamera, pScreen);
+    RPGrpRenderer::GetCurrent()
+        ->GetView(pObj->field_0x60)
+        ->SetDrawScene(pObj->field_0x61);
+
+    return pObj;
+}
 
 /**
  * @brief Creates the object of this unit

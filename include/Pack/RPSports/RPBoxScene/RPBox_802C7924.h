@@ -1,0 +1,157 @@
+#ifndef RP_BOX_802C7924_H
+#define RP_BOX_802C7924_H
+#include <Pack/types_pack.h>
+
+#include <Pack/RPKernel/IRPSysHostIOSocket.h>
+
+#include <nw4r/math.h>
+
+//! @addtogroup rp_box
+//! @{
+
+// Forward declarations
+struct Unk802C9830_98;
+struct Unk802C9830_9C;
+struct Unk802C9830_A0;
+
+/**
+ * @brief Host I/O socket constructed by fn_802C9A24 (vtable at lbl_803C8958)
+ */
+class Unk802C9B34Socket : public IRPSysHostIOSocket {
+public:
+    /**
+     * @brief Constructor
+     */
+    Unk802C9B34Socket() {}
+
+    /**
+     * @brief Destructor
+     */
+    virtual ~Unk802C9B34Socket(); // at 0x8
+
+private:
+    u8 unk4[0x38 - 0x4]; // at 0x4
+};
+
+/**
+ * @brief Base of the interface reached through Unk802C9A24Obj::unkC
+ */
+class Unk802C7BB8Base {
+public:
+    u8 unk0[0x10]; // at 0x0
+};
+
+/**
+ * @brief Interface reached through Unk802C9A24Obj::unkC
+ */
+class Unk802C7BB8IF : public Unk802C7BB8Base {
+public:
+    virtual void v0();                       // at 0x8
+    virtual void v1();                       // at 0xC
+    virtual void v2();                       // at 0x10
+    virtual void v3();                       // at 0x14
+    virtual void v4();                       // at 0x18
+    virtual void v5();                       // at 0x1C
+    virtual nw4r::math::VEC3* GetVec(u32 i); // at 0x20
+};
+
+/**
+ * @brief Object constructed by fn_802C9A24 (0xA4 bytes, vtable at 0x40)
+ */
+struct Unk802C9A24Obj {
+    u16 unk0;              // at 0x0
+    u8 unk2[0x2];          // at 0x2
+    f32 unk4;              // at 0x4
+    u8 unk8[0x4];          // at 0x8
+    Unk802C7BB8IF* unkC;   // at 0xC
+    u8 unk10[0x30];        // at 0x10
+    void* unk40;           // at 0x40
+    u8 unk44;              // at 0x44
+    u8 unk45[0x3];         // at 0x45
+    u16 unk48;             // at 0x48
+    u8 unk4A[0x2];         // at 0x4A
+    f32 unk4C;             // at 0x4C
+    f32 unk50;             // at 0x50
+    f32 unk54;             // at 0x54
+    u8 unk58[0x1C];        // at 0x58
+    void* unk74;           // at 0x74
+    u32 unk78;             // at 0x78
+    u16 unk7C;             // at 0x7C
+    u8 unk7E[0x2];         // at 0x7E
+    u32 unk80;             // at 0x80
+    u8 unk84[0x4];         // at 0x84
+    u32 unk88;             // at 0x88
+    f32 unk8C;             // at 0x8C
+    u16 unk90;             // at 0x90
+    u16 unk92;             // at 0x92
+    u16 unk94;             // at 0x94
+    u16 unk96;             // at 0x96
+    Unk802C9830_98* unk98; // at 0x98
+    Unk802C9830_9C* unk9C; // at 0x9C
+    Unk802C9830_A0* unkA0; // at 0xA0
+};
+
+/**
+ * @brief Sub-object reached through Unk802C7924Obj::unk418
+ */
+struct Unk802C9BCC_Sub {
+    u8 unk0[0xB4]; // at 0x0
+    void* unkB4;   // at 0xB4
+};
+
+/**
+ * @brief Entry returned by fn_802C9BCC
+ */
+struct Unk802C9BCC_Entry {
+    u8 unk0[0x10]; // at 0x0
+};
+
+/**
+ * @brief Object holding an entry at +0x10
+ */
+struct Unk802C9BCC_EntryHolder {
+    u8 unk0[0x10];           // at 0x0
+    Unk802C9BCC_Entry entry; // at 0x10
+};
+
+/**
+ * @brief Object operated on by this unit (vtable at lbl_803C8970, 0x438+ bytes)
+ */
+struct Unk802C7924Obj {
+    u8 unk0[0x40C];                  // at 0x0
+    void* unk40C;                    // at 0x40C
+    void* unk410;                    // at 0x410
+    Unk802C9BCC_Sub* unk414;         // at 0x414
+    Unk802C9BCC_Sub* unk418;         // at 0x418
+    Unk802C9BCC_Sub* unk41C[3];      // at 0x41C
+    void* unk428;                    // at 0x428
+    Unk802C9BCC_EntryHolder* unk42C; // at 0x42C
+    Unk802C9BCC_EntryHolder* unk430; // at 0x430
+    void* unk434;                    // at 0x434
+    void* unk438;                    // at 0x438
+};
+
+/**
+ * @brief State object reached through Unk804BF958_Mgr::unkAC and unkB0
+ */
+struct Unk804BF958_State {
+    s32 unk0;      // at 0x0
+    s32 unk4;      // at 0x4
+    u8 unk8[0x14]; // at 0x8
+    s32 unk1C;     // at 0x1C
+};
+
+/**
+ * @brief Manager at lbl_804BF958
+ */
+struct Unk804BF958_Mgr {
+    u8 unk0[0x9C];            // at 0x0
+    Unk802C7924Obj* unk9C;    // at 0x9C
+    u8 unkA0[0xC];            // at 0xA0
+    Unk804BF958_State* unkAC; // at 0xAC
+    Unk804BF958_State* unkB0; // at 0xB0
+};
+
+//! @}
+
+#endif

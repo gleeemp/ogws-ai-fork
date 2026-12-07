@@ -1,5 +1,7 @@
 #include <types.h>
 
+#include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+
 // CodeWarrior runtime routines, as this unit calls them
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
@@ -163,4 +165,92 @@ extern "C" void fn_8023D778(Unk8023D650* pObject) {
         i--;
         offset -= 4;
     } while (i >= 0);
+}
+
+extern "C" void fn_80232A34(void* pObj);
+extern "C" void* fn_8023E038(void* pObject);
+extern "C" char lbl_803C4A4C[];
+
+/**
+ * @brief Fixed-size entry allocated by fn_8023D650
+ */
+struct Unk8023D650Item {
+    u8 pad_00[0x24]; // at 0x0
+};
+
+/**
+ * @brief Object owning the node lists, as constructed by fn_8023D650
+ */
+class Unk8023D650Inner : public RP_DEBUG_STUB_2 {
+public:
+    Unk8023D650Inner() {
+        mNumObject = 10;
+        mpObject = (void**)new void*[mNumObject];
+
+        s32 i = mNumObject - 1;
+        s32 offset = i * 4;
+        do {
+            void* pItem = new Unk8023D650Item;
+
+            if (pItem != NULL) {
+                pItem = fn_8023E038(pItem);
+            }
+
+            *(void**)((u8*)mpObject + offset) = pItem;
+            i--;
+            offset -= 4;
+        } while (i >= 0);
+
+        TListNodeList* pList = new TListNodeList;
+
+        if (pList != NULL) {
+            pList = fn_8023D874(pList, mNumObject);
+        }
+
+        mpNodeList[0] = pList;
+
+        pList = new TListNodeList;
+
+        if (pList != NULL) {
+            pList = fn_8023D874(pList, mNumObject);
+        }
+
+        mpNodeList[1] = pList;
+
+        fn_8023D778((Unk8023D650*)this);
+    }
+
+    virtual ~Unk8023D650Inner() {}
+
+    void** mpObject;              // at 0x4
+    s32 mNumObject;               // at 0x8
+    TListNodeList* mpNodeList[2]; // at 0xC
+};
+
+/**
+ * @brief Owner object of the list pair, as seen by fn_8023D650
+ */
+struct Unk8023D650Owner {
+    void** ppVtbl;             // at 0x0
+    u8 pad_04[4];              // at 0x4
+    Unk8023D650Inner* mpInner; // at 0x8
+};
+
+/**
+ * @brief Constructs the object and the two node lists it owns
+ */
+extern "C" Unk8023D650Owner* fn_8023D650(Unk8023D650Owner* pSelf) {
+    fn_80232A34((Unk8023D650*)pSelf);
+    pSelf->ppVtbl = (void**)lbl_803C4A4C;
+
+    pSelf->mpInner = new Unk8023D650Inner;
+
+    s32 i = 9;
+    do {
+        void* pItem = pSelf->mpInner->mpObject[i];
+
+        *(void**)pItem = pSelf;
+    } while (--i >= 0);
+
+    return pSelf;
 }

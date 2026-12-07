@@ -5,22 +5,17 @@
 #include <nw4r/math.h>
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+#include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
+#include <Pack/RPGraphics/RPGrpDrawPathSV.h>
+#include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
+#include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 
 #include <revolution/MTX/mtx.h>
 #include <revolution/MTX/mtxvec.h>
-
-//! Mirror of the field object whose lights, angles and direction are updated
-struct Unk90DB0 {
-    u8 pad_00[0x4];              // at 0x0
-    u8* ppLights[3];             // at 0x4
-    u8 pad_10[0x28];             // at 0x10
-    u8* field_0x38;              // at 0x38
-    u8 pad_3C[0x1C];             // at 0x3c
-    u8* field_0x58;              // at 0x58
-    nw4r::math::VEC3 field_0x5C; // at 0x5c
-};
 
 // Declarations of functions defined in other units
 extern "C" void fn_802ADB7C(void* pObj);
@@ -34,16 +29,18 @@ extern "C" void fn_802914E4(void* pObj);
 extern "C" void fn_802B6BD0(void* pObj, void* p5, void* p6);
 extern "C" void* fn_802B6F24(void* pObj);
 extern "C" void fn_802C6E28(void* pObj);
-extern "C" BOOL fn_8029256C(void* pObj);
 extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
 extern "C" f32 fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn);
 extern "C" void fn_802A3758(const nw4r::math::VEC2* pIn, Vec* pOut, f32 rad);
 extern "C" s32 fn_8029D0E0();
 extern "C" s32 fn_8029CB14();
 extern "C" void fn_802AE07C(void* pObj);
-extern "C" void fn_80290A48(void* pObj);
-extern "C" void fn_80290DB0(Unk90DB0* pObj);
+extern "C" void* fn_80290A48(void* pObj);
+extern "C" void fn_80290DB0(RPGolFieldManager* pObj);
 extern "C" void* fn_80293D74(void* pBlock);
+extern "C" u8* spCurrent__17RPGrpModelManager;
+// TODO(fork): R13 mangled-call kept: `p->~T()` passes freeFlag -1 where retail
+// passes 0 (fn_80291ED8 100% -> 84.30%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" BOOL fn_8029D970();
 extern "C" void fn_802AE33C(void* pObj);
@@ -58,16 +55,14 @@ extern "C" void fn_802C6E84(void* pObj, const Vec* pVec, const Mtx mtx);
 extern "C" void* fn_802A0CA8(void* pObj);
 extern "C" BOOL fn_80294590(void* pObj);
 extern "C" BOOL fn_802B5194(void* pObj);
-extern "C" void* fn_8028ED90();
+extern "C" RPGolFieldAudioObj* fn_8028ED90();
 extern "C" BOOL fn_8028ED30(void* pObj);
 extern "C" BOOL fn_8028EAFC();
 extern "C" void fn_802AE234(void* pObj);
 extern "C" void fn_80296244(void* pObj);
 extern "C" void fn_80294390(void* pObj);
 extern "C" void fn_80294184(void* pObj);
-extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
-                                                            u8 drawScene);
-extern "C" u8* spCurrent__17RPGrpModelManager;
+
 
 // Array helpers and the entry constructors/destructors of the field's arrays
 
@@ -75,45 +70,12 @@ extern "C" u8* spCurrent__17RPGrpModelManager;
 extern u32 lbl_803C78D0[4];
 
 //! Global pointers
-extern u8* lbl_804BF868;
-extern u8* lbl_804BF8C4;
-extern u8* lbl_804BF948;
-extern u8* lbl_804BF8D0;
+extern RPGolFieldManager* lbl_804BF868;
+extern RPGolField8C4* lbl_804BF8C4;
+extern RPGolField948* lbl_804BF948;
+extern RPGolField8D0* lbl_804BF8D0;
 extern u8* lbl_804BF870;
 extern u8* lbl_804BF860;
-
-class Unk80293FC4 {
-public:
-    virtual void v0(int);
-};
-
-struct Base80292FA4 {
-    u8 pad[0x14];
-};
-
-class Unk80292FA4 : public Base80292FA4 {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-};
-
-//! Base of the draw-path object the mode helpers notify
-struct Base80290CFC {
-    u32 field_0x0;
-    u32 field_0x4;
-};
-
-//! Draw-path object the mode helpers notify
-class Unk80290CFC : public Base80290CFC {
-public:
-    virtual void v0();  // vtable offset 0x8
-    virtual void v1();  // vtable offset 0xC
-    virtual void v2();  // vtable offset 0x10
-};
 
 //! Small-data constants
 extern const f32 lbl_804C3F6C;
@@ -136,57 +98,57 @@ extern f32 lbl_804BF86C;
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_80290B44(void* pObj) {
-    fn_802ADB7C(*(void**)((u8*)pObj + 0x44));
+extern "C" void fn_80290B44(RPGolFieldManager* pObj) {
+    fn_802ADB7C(pObj->mpSelectedPin);
 }
 
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_80290BA4(void* pObj) {
-    fn_801C1D04(*(void**)((u8*)pObj + 0x58));
+extern "C" void fn_80290BA4(RPGolFieldManager* pObj) {
+    fn_801C1D04(pObj->mpUnk58);
 }
 
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_80290C30(void* pObj) {
-    fn_802B8568(*(void**)((u8*)pObj + 0x68));
+extern "C" void fn_80290C30(RPGolFieldManager* pObj) {
+    fn_802B8568(pObj->mpUnk68);
 }
 
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_80290F98(void* pObj) {
-    fn_802B8D98(*(void**)((u8*)pObj + 0x68));
+extern "C" void fn_80290F98(RPGolFieldManager* pObj) {
+    fn_802B8D98(pObj->mpUnk68);
 }
 
 /**
  * @brief Returns the sub-object's field at 0x10
  */
-extern "C" void* fn_80290FA0(void* pObj) {
-    return *(void**)((u8*)*(void**)((u8*)pObj + 0x68) + 0x10);
+extern "C" void* fn_80290FA0(RPGolFieldManager* pObj) {
+    return pObj->mpUnk68->mpUnk10;
 }
 
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_802911C0(void* pObj) {
-    fn_802ADBA0(*(void**)((u8*)pObj + 0x44));
+extern "C" void fn_802911C0(RPGolFieldManager* pObj) {
+    fn_802ADBA0(pObj->mpSelectedPin);
 }
 
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_802911C8(void* pObj) {
-    fn_802AE064(*(void**)((u8*)pObj + 0x44));
+extern "C" void fn_802911C8(RPGolFieldManager* pObj) {
+    fn_802AE064(pObj->mpSelectedPin);
 }
 
 /**
  * @brief Forwards a sub-object to a handler
  */
-extern "C" void fn_8029128C(void* pObj) {
-    fn_802B8728(*(void**)((u8*)pObj + 0x68));
+extern "C" void fn_8029128C(RPGolFieldManager* pObj) {
+    fn_802B8728(pObj->mpUnk68);
 }
 
 /**
@@ -205,8 +167,8 @@ extern "C" void fn_80291690(void* pObj) {
 /**
  * @brief Returns the sub-object's field at 0x4C
  */
-extern "C" void* fn_802922EC(void* pObj) {
-    return *(void**)((u8*)*(void**)((u8*)pObj + 0x50) + 0x4C);
+extern "C" void* fn_802922EC(RPGolFieldManager* pObj) {
+    return pObj->mpSelectedTee->mpUnk4C;
 }
 
 /**
@@ -219,41 +181,41 @@ extern "C" void fn_80294178() {
 /**
  * @brief Sets the object's flag at 0xA4
  */
-extern "C" void fn_80290DA4(void* pObj) {
-    *(u8*)((u8*)pObj + 0xA4) = 1;
+extern "C" void fn_80290DA4(RPGolFieldManager* pObj) {
+    pObj->mUnkA4 = 1;
 }
 
 /**
  * @brief Tests whether the sub-object's field at 0x50 is null
  */
-extern "C" BOOL fn_802922B4(void* pObj) {
-    void* pSub = *(void**)((u8*)pObj + 0x50);
-    return *(void**)((u8*)pSub + 0x50) == NULL;
+extern "C" BOOL fn_802922B4(RPGolFieldManager* pObj) {
+    RPGolFieldTeeEntry* pSub = pObj->mpSelectedTee;
+    return pSub->mUnk50 == 0;
 }
 
 /**
  * @brief Clears the object's flag and the sound manager's flag
  */
-extern "C" void fn_80291294(void* pObj) {
-    *(u8*)((u8*)pObj + 0x7C) = 0;
-    *(u8*)((u8*)*(void**)((u8*)lbl_804BF948 + 0xBC) + 0xC5) = 0;
+extern "C" void fn_80291294(RPGolFieldManager* pObj) {
+    pObj->mUnk7C = 0;
+    lbl_804BF948->mpUnkBC->mUnkC5 = 0;
 }
 
 /**
  * @brief Forwards one element of the array at 0x34
  */
-extern "C" void fn_80291044(void* pObj, s32 index, void* p5, void* p6) {
-    fn_802B6BD0((u8*)*(void**)((u8*)pObj + 0x34) + index * 0x50, p5, p6);
+extern "C" void fn_80291044(RPGolFieldManager* pObj, s32 index, void* p5, void* p6) {
+    fn_802B6BD0(&pObj->mpMatos[index], p5, p6);
 }
 
 /**
  * @brief Returns the current element or the fallback sub-object's data
  */
-extern "C" void* fn_80292294(void* pObj) {
-    if (*(s32*)((u8*)pObj + 0x30) > 0) {
-        return fn_802B6F24(*(void**)((u8*)pObj + 0x34));
+extern "C" void* fn_80292294(RPGolFieldManager* pObj) {
+    if (pObj->mUnk30 > 0) {
+        return fn_802B6F24(pObj->mpMatos);
     }
-    return *(void**)((u8*)*(void**)((u8*)pObj + 0x44) + 0x4C);
+    return pObj->mpSelectedPin->mpUnk4C;
 }
 
 
@@ -262,17 +224,17 @@ extern "C" void* fn_80292294(void* pObj) {
  * @brief Returns the current 0x54-sized map entry's field at 0x4C
  */
 extern "C" void* fn_80290F78() {
-    s32 index = *(s32*)((u8*)lbl_804BF8C4 + 0x1144);
-    return *(void**)((u8*)*(void**)((u8*)lbl_804BF868 + 0x4C) + index * 0x54 + 0x4C);
+    s32 index = lbl_804BF8C4->mUnk1144;
+    return lbl_804BF868->mpTees[index].mpUnk4C;
 }
 
 /**
  * @brief Returns the sub-object's field at 0x48 when idle
  */
-extern "C" void* fn_802922C8(void* pObj) {
-    void* pSub = *(void**)((u8*)pObj + 0x50);
-    if (*(s32*)((u8*)pSub + 0x50) == 0) {
-        return (u8*)*(void**)((u8*)pSub + 0x48) + 0x18;
+extern "C" void* fn_802922C8(RPGolFieldManager* pObj) {
+    RPGolFieldTeeEntry* pSub = pObj->mpSelectedTee;
+    if (pSub->mUnk50 == 0) {
+        return (u8*)pSub->mpUnk48 + 0x18;
     }
     return NULL;
 }
@@ -280,56 +242,50 @@ extern "C" void* fn_802922C8(void* pObj) {
 /**
  * @brief Forwards one element of the array at 0x84
  */
-extern "C" void fn_80290C38(void* pObj, s32 index) {
-    fn_802C6E28((u8*)*(void**)((u8*)pObj + 0x84) + index * 0x70);
+extern "C" void fn_80290C38(RPGolFieldManager* pObj, s32 index) {
+    fn_802C6E28(&pObj->mpMatoPins[index]);
 }
 
 /**
  * @brief Transforms a point into an element's space and forwards it
  */
-extern "C" void fn_80290C48(void* pObj, s32 indexA, const Vec* pVec,
+extern "C" void fn_80290C48(RPGolFieldManager* pObj, s32 indexA, const Vec* pVec,
                             s32 indexB) {
-    u8* pEntry = (u8*)*(void**)((u8*)pObj + 0x34) + indexB * 0x50;
-    if (*(s32*)(pEntry + 0x18) == 2) {
-        Mtx* pMtx = (Mtx*)(pEntry + 0x20);
+    RPGolFieldMatoEntry* pEntry = &pObj->mpMatos[indexB];
+    if (pEntry->mUnk18 == 2) {
+        Mtx* pMtx = (Mtx*)pEntry->mMtx20;
         Mtx inv;
         Vec out;
         PSMTXInverse(*pMtx, inv);
         PSMTXMultVec(inv, pVec, &out);
-        fn_802C6E84((u8*)*(void**)((u8*)pObj + 0x84) + indexA * 0x70, &out,
-                    *pMtx);
+        fn_802C6E84(&pObj->mpMatoPins[indexA], &out, *pMtx);
     } else {
-        fn_802C6E84((u8*)*(void**)((u8*)pObj + 0x84) + indexA * 0x70, pVec,
-                    NULL);
+        fn_802C6E84(&pObj->mpMatoPins[indexA], pVec, NULL);
     }
 }
 
 /**
  * @brief Puts the object in the given mode and notifies the draw path
  */
-extern "C" void fn_80290CFC(void* pObj) {
-    u8* pModel = *(u8**)((u8*)pObj + 0x8);
+extern "C" void fn_80290CFC(RPGolFieldManager* pObj) {
+    RPGrpShadowTexture* pShadow = pObj->mpShadows[1];
 
-    *(s32*)((u8*)pObj + 0x10) = 2;
-    *(u16*)(pModel + 0x70) |= 0x10;
+    pObj->mUnk10 = 2;
+    pShadow->SHORT_0x70 |= 0x10;
 
-    u8* pMgr = (u8*)GetDrawPathManager__17RPGrpModelManagerCFUc(
-        spCurrent__17RPGrpModelManager, 0);
-    (*(Unk80290CFC**)(pMgr + 0x24))->v1();
+    RPGrpModelManager::GetCurrent()->GetDrawPathManager(0)->GetDrawPathSV()->On();
 }
 
 /**
  * @brief Puts the object in the given mode and notifies the draw path
  */
-extern "C" void fn_80290D50(void* pObj) {
-    u8* pModel = *(u8**)((u8*)pObj + 0x8);
+extern "C" void fn_80290D50(RPGolFieldManager* pObj) {
+    RPGrpShadowTexture* pShadow = pObj->mpShadows[1];
 
-    *(s32*)((u8*)pObj + 0x10) = 2;
-    *(u16*)(pModel + 0x70) |= 0x10;
+    pObj->mUnk10 = 2;
+    pShadow->SHORT_0x70 |= 0x10;
 
-    u8* pMgr = (u8*)GetDrawPathManager__17RPGrpModelManagerCFUc(
-        spCurrent__17RPGrpModelManager, 0);
-    (*(Unk80290CFC**)(pMgr + 0x24))->v2();
+    RPGrpModelManager::GetCurrent()->GetDrawPathManager(0)->GetDrawPathSV()->Off();
 }
 
 /**
@@ -340,7 +296,7 @@ extern "C" void fn_80294008() {
     if (pObj != NULL) {
         pObj = (u8*)fn_80293D74(pObj);
     }
-    lbl_804BF868 = pObj;
+    lbl_804BF868 = (RPGolFieldManager*)pObj;
 }
 
 
@@ -358,19 +314,16 @@ extern "C" void* fn_80291E9C(void* pObj) {
  * @brief Tears down the global object
  */
 extern "C" void fn_80293FC4() {
-    if (lbl_804BF868 != NULL) {
-        ((Unk80293FC4*)lbl_804BF868)->v0(1);
-    }
+    delete lbl_804BF868;
     lbl_804BF868 = NULL;
 }
 
 /**
  * @brief Adds a vector to the object's vector at 0x5C
  */
-extern "C" void fn_80290B4C(Unk90DB0* pObj, const f32* pVec) {
+extern "C" void fn_80290B4C(RPGolFieldManager* pObj, const f32* pVec) {
     fn_80290DB0(pObj);
-    nw4r::math::VEC3* pDst = (nw4r::math::VEC3*)((u8*)pObj + 0x5C);
-    *pDst += *(const nw4r::math::VEC3*)pVec;
+    pObj->mUnk5C += *(const nw4r::math::VEC3*)pVec;
 }
 
 /**
@@ -506,11 +459,11 @@ extern "C" void* fn_80291CA4(void* pObj, int freeFlag) {
 /**
  * @brief Destroys the sub-object at 0x64, the object itself and optionally frees it
  */
-extern "C" void* fn_80291D04(void* pObj, int freeFlag) {
+extern "C" void* fn_80291D04(RPGolFieldObj64* pObj, int freeFlag) {
     if (pObj != NULL) {
-        if ((u8*)pObj + 0x64 != NULL) {
-            if ((u8*)pObj + 0x64 != NULL) {
-                __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x64, 0);
+        if (&pObj->mUnk64 != NULL) {
+            if (&pObj->mUnk64 != NULL) {
+                __dt__15RP_DEBUG_STUB_1Fv(&pObj->mUnk64, 0);
             }
         }
         if (pObj != NULL) {
@@ -528,21 +481,19 @@ extern "C" void* fn_80291D04(void* pObj, int freeFlag) {
 /**
  * @brief Calls the update handler of every 0xEC-sized entry
  */
-extern "C" void fn_80293764(void* pObj) {
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x3C); i++) {
-        fn_802AE33C((u8*)*(void**)((u8*)pObj + 0x40) + i * 0xEC);
+extern "C" void fn_80293764(RPGolFieldManager* pObj) {
+    for (s32 i = 0; i < pObj->mUnk3C; i++) {
+        fn_802AE33C(&pObj->mpPins[i]);
     }
 }
 
 /**
  * @brief Calls the virtual handler of three sub-objects
  */
-extern "C" void fn_80292FA4(void* pObj) {
+extern "C" void fn_80292FA4(RPGolFieldManager* pObj) {
     if (fn_8029D970()) {
-        u8* p = (u8*)pObj;
         for (s32 i = 0; i < 3; i++) {
-            (*(Unk80292FA4**)(p + 4))->v5();
-            p += 4;
+            pObj->mpShadows[i]->ResetList();
         }
     }
 }
@@ -550,20 +501,20 @@ extern "C" void fn_80292FA4(void* pObj) {
 /**
  * @brief Calls the handler of every 0x54-sized entry with the given argument
  */
-extern "C" void fn_80292678(void* pObj, void* pArg) {
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x1C); i++) {
-        fn_80296C7C((u8*)*(void**)((u8*)pObj + 0x20) + i * 0x54, pArg);
+extern "C" void fn_80292678(RPGolFieldManager* pObj, void* pArg) {
+    for (s32 i = 0; i < pObj->mUnk1C; i++) {
+        fn_80296C7C(&pObj->mpTrees[i], pArg);
     }
 }
 
 /**
  * @brief Destroys the sub-object at 0x50, the object itself and optionally frees it
  */
-extern "C" void* fn_802940FC(void* pObj, int freeFlag) {
+extern "C" void* fn_802940FC(RPGolFieldPair* pObj, int freeFlag) {
     if (pObj != NULL) {
-        if ((u8*)pObj + 0x50 != NULL) {
-            if ((u8*)pObj + 0x50 != NULL) {
-                __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x50, 0);
+        if (&pObj->mUnk50 != NULL) {
+            if (&pObj->mUnk50 != NULL) {
+                __dt__15RP_DEBUG_STUB_1Fv(&pObj->mUnk50, 0);
             }
         }
         if (pObj != NULL) {
@@ -583,8 +534,7 @@ extern "C" void* fn_802940FC(void* pObj, int freeFlag) {
  */
 extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, BOOL useMaterial) {
     if (fn_8029D970()) {
-        RPGrpShadowTexture* pShadow =
-            *(RPGrpShadowTexture**)((u8*)lbl_804BF868 + index * 4 + 4);
+        RPGrpShadowTexture* pShadow = lbl_804BF868->mpShadows[index];
         if (useMaterial) {
             pShadow->AddModelUseMaterial(pModel, lbl_804C3F28);
         } else {
@@ -602,8 +552,8 @@ extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, BOOL useMaterial) {
  */
 extern "C" void fn_80291694(s32 index, f32 value) {
     if (fn_8029D970()) {
-        void* pShadow = *(void**)((u8*)lbl_804BF868 + index * 4 + 4);
-        *(u8*)((u8*)pShadow + 0x72) = (u8)(*(&lbl_804C3ED8 + 3) * value);
+        RPGrpShadowTexture* pShadow = lbl_804BF868->mpShadows[index];
+        pShadow->UNK_0x72[0] = (u8)(*(&lbl_804C3ED8 + 3) * value);
     }
 }
 
@@ -612,10 +562,10 @@ extern "C" void fn_80291694(s32 index, f32 value) {
 /**
  * @brief Finds a matching entry, stopping at an entry that returns 1
  */
-extern "C" s32 fn_802911D0(void* pObj, void* a, void* b, void* c, f32 f) {
+extern "C" s32 fn_802911D0(RPGolFieldManager* pObj, void* a, void* b, void* c, f32 f) {
     s32 result = 0;
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x1C); i++) {
-        s32 r = fn_8029653C((u8*)*(void**)((u8*)pObj + 0x20) + i * 0x54, a, b, c, f);
+    for (s32 i = 0; i < pObj->mUnk1C; i++) {
+        s32 r = fn_8029653C(&pObj->mpTrees[i], a, b, c, f);
         if (r != 0) {
             result = r;
         }
@@ -629,12 +579,12 @@ extern "C" s32 fn_802911D0(void* pObj, void* a, void* b, void* c, f32 f) {
 /**
  * @brief Counts the entries within the given radius of the point
  */
-extern "C" s32 fn_80290FAC(void* pObj, const void* pPoint, f32 radius) {
+extern "C" s32 fn_80290FAC(RPGolFieldManager* pObj, const void* pPoint, f32 radius) {
     f32 limit = radius * radius;
     s32 count = 0;
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x1C); i++) {
+    for (s32 i = 0; i < pObj->mUnk1C; i++) {
         f32 dist = PSVECSquareDistance(
-            (const Vec*)fn_80296238((u8*)*(void**)((u8*)pObj + 0x20) + i * 0x54),
+            (const Vec*)fn_80296238(&pObj->mpTrees[i]),
             (const Vec*)pPoint);
         BOOL within = dist < limit;
         if (within) {
@@ -650,22 +600,22 @@ extern "C" s32 fn_80290FAC(void* pObj, const void* pPoint, f32 radius) {
  * @param pObj Object
  * @param arg Update mode
  */
-extern "C" void fn_802936A0(void* pObj, u32 arg) {
+extern "C" void fn_802936A0(RPGolFieldManager* pObj, u32 arg) {
     if (arg == 0) {
-        *(u8*)((u8*)pObj + 0x7C) = 0;
-        *(f32*)((u8*)pObj + 0x80) = lbl_804C3F00;
+        pObj->mUnk7C = 0;
+        pObj->mUnk80 = lbl_804C3F00;
     }
-    fn_802AE234(*(void**)((u8*)pObj + 0x44));
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x1C); i++) {
-        fn_80296244((u8*)*(void**)((u8*)pObj + 0x20) + i * 0x54);
+    fn_802AE234(pObj->mpSelectedPin);
+    for (s32 i = 0; i < pObj->mUnk1C; i++) {
+        fn_80296244(&pObj->mpTrees[i]);
     }
     if (arg == 0) {
-        *(u8*)((u8*)pObj + 0x88) = 0;
-        *(u8*)((u8*)pObj + 0x89) = 0;
+        pObj->mUnk88 = 0;
+        pObj->mUnk89 = 0;
         fn_80294390(lbl_804BF870);
     }
     if (arg == 0) {
-        *(u8*)((u8*)pObj + 0x6C) = 0;
+        pObj->mUnk6C = 0;
         fn_80294184(lbl_804BF870);
     }
 }
@@ -686,14 +636,14 @@ static inline BOOL IsSpecialState(s32 state) {
  */
 // TODO(fork): 99.29% registers: the special-state flag lands in r4 where retail
 // keeps it in r3, and the lbl_804BF8C4 base the other way round
-extern "C" void fn_80292F18(Unk90DB0* pObj) {
+extern "C" void fn_80292F18(RPGolFieldManager* pObj) {
     if (fn_8028ED9C() != 0 ||
         IsSpecialState(*(s32*)((u8*)lbl_804BF8C4 + 0x94))) {
-        *(u8*)((u8*)*(void**)(pObj->field_0x58 + 8) + 0x34) = 0;
+        *(u8*)((u8*)pObj->mpUnk58->mpUnk8 + 0x34) = 0;
     } else {
-        *(u8*)((u8*)*(void**)(pObj->field_0x58 + 8) + 0x34) = 1;
+        *(u8*)((u8*)pObj->mpUnk58->mpUnk8 + 0x34) = 1;
     }
-    fn_801C1DCC(pObj->field_0x58, &pObj->field_0x5C);
+    fn_801C1DCC(pObj->mpUnk58, &pObj->mUnk5C);
 }
 
 /**
@@ -714,28 +664,27 @@ static inline BOOL KeepSmaller(f32 value, f32* pMin) {
 /**
  * @brief Finds the closest element and returns its point
  */
-extern "C" void* fn_80291060(void* pObj, const Vec* pPoint) {
+extern "C" void* fn_80291060(RPGolFieldManager* pObj, const Vec* pPoint) {
     f32 minDist = lbl_804C3F20;
     s32 best = 0;
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x30); i++) {
+    for (s32 i = 0; i < pObj->mUnk30; i++) {
         f32 dist = PSVECSquareDistance(
             pPoint,
-            (const Vec*)fn_802B6F24((u8*)*(void**)((u8*)pObj + 0x34) +
-                                   i * 0x50));
+            (const Vec*)fn_802B6F24(&pObj->mpMatos[i]));
         if (KeepSmaller(dist, &minDist)) {
             best = i;
         }
     }
-    return fn_802B6F24((u8*)*(void**)((u8*)pObj + 0x34) + best * 0x50);
+    return fn_802B6F24(&pObj->mpMatos[best]);
 }
 
 /**
  * @brief Finds the first element accepted by the handler
  */
-extern "C" BOOL fn_80291118(void* pObj, void* a, void* b, void* c, void* d,
+extern "C" BOOL fn_80291118(RPGolFieldManager* pObj, void* a, void* b, void* c, void* d,
                             s32* pOut, void* e, f32 f) {
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x30); i++) {
-        if (fn_802B6C40((u8*)*(void**)((u8*)pObj + 0x34) + i * 0x50, a, b, c, d,
+    for (s32 i = 0; i < pObj->mUnk30; i++) {
+        if (fn_802B6C40(&pObj->mpMatos[i], a, b, c, d,
                         e, f) != 0) {
             *pOut = i;
             return TRUE;
@@ -749,24 +698,23 @@ extern "C" BOOL fn_80291118(void* pObj, void* a, void* b, void* c, void* d,
 /**
  * @brief Calls the update handler of every 0xEC-sized entry with the given argument
  */
-extern "C" void fn_80290BAC(void* pObj, void* pArg, f32 f) {
-    for (s32 i = 0; i < *(s32*)((u8*)pObj + 0x3C); i++) {
-        fn_802ADD2C((u8*)*(void**)((u8*)pObj + 0x40) + i * 0xEC, pArg, f);
+extern "C" void fn_80290BAC(RPGolFieldManager* pObj, void* pArg, f32 f) {
+    for (s32 i = 0; i < pObj->mUnk3C; i++) {
+        fn_802ADD2C(&pObj->mpPins[i], pArg, f);
     }
 }
 
 /**
  * @brief Tests whether the scene is in a state that suppresses updates
  */
-extern "C" BOOL fn_8029256C(void* pObj) {
-    if (*(u8*)((u8*)lbl_804BF8D0 + 0x4F0) != 0) {
-        *(u8*)((u8*)pObj + 0x89) = 1;
-    } else if ((*(u32*)((u8*)fn_802A0CA8(*(void**)((u8*)lbl_804BF8D0 + 0x334)) +
-                      0x14) &
-                0x800) == 0) {
-        *(u8*)((u8*)pObj + 0x89) = 0;
+extern "C" BOOL fn_8029256C(RPGolFieldManager* pObj) {
+    if (lbl_804BF8D0->mUnk4F0 != 0) {
+        pObj->mUnk89 = 1;
+    } else if ((((RPGolField8D0Ref*)fn_802A0CA8(lbl_804BF8D0->mpUnk334))->mUnk14 &
+               0x800) == 0) {
+        pObj->mUnk89 = 0;
     }
-    if (*(u8*)((u8*)pObj + 0x89) != 0) {
+    if (pObj->mUnk89 != 0) {
         return TRUE;
     }
     if (fn_80294590(lbl_804BF870) != 0) {
@@ -781,12 +729,11 @@ extern "C" BOOL fn_8029256C(void* pObj) {
     if (fn_8028EAFC() != 0) {
         return TRUE;
     }
-    BOOL nonzero = *(f32*)((u8*)*(void**)((u8*)lbl_804BF8D0 + 0x334) + 0x74) !=
-                   0.0f;
+    BOOL nonzero = lbl_804BF8D0->mpUnk334->mUnk74 != 0.0f;
     if (nonzero) {
         return TRUE;
     }
-    return !*(u8*)((u8*)pObj + 0x88);
+    return !pObj->mUnk88;
 }
 
 /**
@@ -800,7 +747,7 @@ static inline BOOL IsState3() {
  * @brief Returns the current golf state from the global config
  */
 static inline u16 GetRemoteSoundState() {
-    return *(u16*)(*(u8**)((u8*)lbl_804BF8D0 + 0x334) + 0x6C);
+    return lbl_804BF8D0->mpUnk334->mUnk6C;
 }
 
 /**
@@ -815,7 +762,7 @@ static inline BOOL IsRemoteSoundState() {
  * @brief Returns the bit of the current player in the remote output flags
  */
 static inline u32 GetRemotePlayerBit() {
-    return 1 << *(u32*)(*(u8**)((u8*)lbl_804BF8D0 + 0x334) + 0x84);
+    return 1 << lbl_804BF8D0->mpUnk334->mUnk84;
 }
 
 /**
@@ -823,13 +770,13 @@ static inline u32 GetRemotePlayerBit() {
  *
  * @param pObj Object holding the remote flag at 0x7C
  */
-extern "C" void fn_802912AC(void* pObj) {
-    if (*(u8*)((u8*)fn_8028ED90() + 0x48) == 0 && !IsState3()) {
+extern "C" void fn_802912AC(RPGolFieldManager* pObj) {
+    if (fn_8028ED90()->mUnk48 == 0 && !IsState3()) {
         return;
     }
 
     if (fn_8029CB14() == 0 || IsRemoteSoundState()) {
-        if (*(u8*)((u8*)pObj + 0x7C)) {
+        if (pObj->mUnk7C) {
             RPSndAudioMgr::instance()->startSystemSeWithRemote(
                 0x25, GetRemotePlayerBit());
             RPSndAudioMgr::instance()->startSystemSeWithRemote(
@@ -842,11 +789,10 @@ extern "C" void fn_802912AC(void* pObj) {
         }
     }
 
-    *(bool*)((u8*)pObj + 0x7C) = !*(bool*)((u8*)pObj + 0x7C);
+    pObj->mUnk7C = !pObj->mUnk7C;
 
     if (IsRemoteSoundState()) {
-        *(u8*)((u8*)*(void**)((u8*)lbl_804BF948 + 0xBC) + 0xC5) =
-            *(u8*)((u8*)pObj + 0x7C);
+        lbl_804BF948->mpUnkBC->mUnkC5 = pObj->mUnk7C;
     }
 }
 
@@ -869,7 +815,7 @@ struct UnkLightObj {
  *
  * @param pObj Object holding the lights and the result vector
  */
-extern "C" void fn_80290DB0(Unk90DB0* pObj) {
+extern "C" void fn_80290DB0(RPGolFieldManager* pObj) {
     u8* pMgr = *(u8**)spCurrent__17RPGrpModelManager;
     UnkLightMgr* pLightMgr = *(UnkLightMgr**)(pMgr + 0xC);
     if (pLightMgr->numLight == 0) {
@@ -886,23 +832,23 @@ extern "C" void fn_80290DB0(Unk90DB0* pObj) {
         if (lbl_804C3F00 != f) {
             Vec v;
             fn_802A3758(&v2, &v, lbl_804C3F04 * f);
-            u8* p = pObj->ppLights[i];
+            u8* p = (u8*)pObj->mpShadows[i];
             *(f32*)(p + 0x78) = v.x;
             *(f32*)(p + 0x7C) = v.y;
             *(f32*)(p + 0x80) = v.z;
         } else {
-            u8* p = pObj->ppLights[i];
+            u8* p = (u8*)pObj->mpShadows[i];
             *(f32*)(p + 0x78) = dir.x;
             *(f32*)(p + 0x7C) = dir.y;
             *(f32*)(p + 0x80) = dir.z;
         }
     }
 
-    pObj->field_0x5C.x = lbl_804C3F00;
-    u8* p38 = pObj->field_0x38;
-    pObj->field_0x5C.y = lbl_804C3F00;
+    pObj->mUnk5C.x = lbl_804C3F00;
+    u8* p38 = (u8*)pObj->mpUnk38;
+    pObj->mUnk5C.y = lbl_804C3F00;
     f32 a = lbl_804C3F08;
-    pObj->field_0x5C.z = lbl_804C3F00;
+    pObj->mUnk5C.z = lbl_804C3F00;
     f32 b = lbl_804C3F0C;
     s32 cfg = *(s32*)((u8*)lbl_804BF8C4 + 0x98);
     if (cfg == 8) {
@@ -916,9 +862,9 @@ extern "C" void fn_80290DB0(Unk90DB0* pObj) {
     a = -a;
 
     f32 k = a * *(f32*)(p38 + 0x3C);
-    pObj->field_0x5C.x = v2.x * k + pObj->field_0x5C.x;
-    pObj->field_0x5C.z = v2.y * k + pObj->field_0x5C.z;
-    pObj->field_0x5C.y = b * *(f32*)(p38 + 0x40) + pObj->field_0x5C.y;
+    pObj->mUnk5C.x = v2.x * k + pObj->mUnk5C.x;
+    pObj->mUnk5C.z = v2.y * k + pObj->mUnk5C.z;
+    pObj->mUnk5C.y = b * *(f32*)(p38 + 0x40) + pObj->mUnk5C.y;
 }
 
 // ---------------------------------------------------------------------------
@@ -1196,6 +1142,24 @@ extern "C" BOOL hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArc
 extern "C" void fn_801DAABC(void* pObj, u32 arg);
 extern "C" void fn_802328F4(void* pObj, u32 arg);
 extern "C" void fn_801DABE8(void* pObj, u32 arg);
+extern "C" void fn_80291F34(void* pObj);
+extern "C" void fn_802917D4(void* pObj);
+extern "C" void fn_80292068(void* pObj);
+extern "C" void fn_802A7248(void* pObj, void* pFile);
+extern "C" void fn_802B8CCC(void* pObj);
+extern "C" void fn_802B76D4(void* pObj);
+extern "C" void fn_802C7234(void* pObj);
+extern "C" void fn_801C2510(void* pObj);
+extern "C" void* fn_801BF658(void* pChunk, u16 field4, void* pHeap);
+extern "C" void* fn_802B8E18(void* pObj);
+extern "C" void* fn_801C26D0(void* pObj, s32 arg);
+extern void* lbl_804BF908;
+extern void* sCurrentHeap__Q23EGG4Heap;
+extern const f32 lbl_804C3F60;
+extern const f32 lbl_804C3F64;
+extern const f32 lbl_804C3F68;
+extern u32 lbl_803C78DC[4];
+extern u32 lbl_803C78AC[4];
 extern u8* spCurrent__20RPGrpModelResManager;
 extern char lbl_8038E2BC[];
 extern u8* lbl_804BF918;
@@ -1258,4 +1222,133 @@ extern "C" void fn_80293008(void* pObj) {
         u8** ppTable2 = *(u8***)((u8*)pSub2 + 0x30);
         fn_801B284C(ppTable2[index2], 2);
     }
+}
+
+/**
+ * @brief Constructor: allocates the field's sub-objects and effects
+ *
+ * @param pObj Object
+ * @return Object
+ */
+// TODO(fork): 97.97% registers: placement-new base ctor adds a null check, and one extra lwz reload of the sub-object at 0x58 before the last float store
+extern "C" void* fn_80293D74(void* pObj) {
+    u8* p = (u8*)pObj;
+
+    new (pObj) RP_DEBUG_STUB_1;
+    *(void**)p = lbl_803C78DC;
+
+    void* pMem = ::operator new(0x50);
+    if (pMem != NULL) {
+        pMem = fn_80290A48(pMem);
+    }
+    *(void**)(p + 0x70) = pMem;
+
+    pMem = ::operator new(0x50);
+    if (pMem != NULL) {
+        pMem = fn_80290A48(pMem);
+    }
+    *(void**)(p + 0x74) = pMem;
+
+    pMem = ::operator new(0x50);
+    if (pMem != NULL) {
+        pMem = fn_80290A48(pMem);
+    }
+    *(void**)(p + 0x78) = pMem;
+
+    pMem = ::operator new(0xBC);
+    if (pMem != NULL) {
+        pMem = fn_802B8E18(pMem);
+    }
+    *(void**)(p + 0x68) = pMem;
+
+    *(void**)(p + 0x2C) = NULL;
+    *(void**)(p + 0x34) = NULL;
+    *(void**)(p + 0x38) = NULL;
+
+    u8* pSub = (u8*)::operator new(0xA4);
+    if (pSub != NULL) {
+        fn_80290A48(pSub);
+        *(void**)pSub = lbl_803C78AC;
+        fn_80290A48(pSub + 0x50);
+    }
+    *(void**)(p + 0x54) = pSub;
+
+    *(void**)(p + 0x8C) = new RPSysEffect(lbl_8038E2BC + 0x108, 1, 0);
+    *(void**)(p + 0x90) = new RPSysEffect(lbl_8038E2BC + 0x118, 1, 0);
+    *(void**)(p + 0x94) = new RPSysEffect(lbl_8038E2BC + 0x12E, 1, 0);
+    *(void**)(p + 0x98) = new RPSysEffect(lbl_8038E2BC + 0x140, 1, 0);
+    *(void**)(p + 0x9C) = new RPSysEffect(lbl_8038E2BC + 0x14F, 1, 0);
+    *(void**)(p + 0xA0) = new RPSysEffect(lbl_8038E2BC + 0x163, 1, 0);
+
+    *(u8*)(p + 0xA4) = 0;
+    *(void**)(p + 0x84) = NULL;
+
+    pMem = ::operator new(0x54);
+    if (pMem != NULL) {
+        pMem = fn_801C26D0(pMem, 1);
+    }
+    *(void**)(p + 0x58) = pMem;
+
+    *(f32*)((u8*)*(void**)(p + 0x58) + 0x50) = lbl_804C3F60;
+    *(f32*)((u8*)*(void**)(p + 0x58) + 0x20) = lbl_804C3F64;
+    *(f32*)((u8*)*(void**)(p + 0x58) + 0x38) = lbl_804C3F24;
+    *(f32*)((u8*)*(void**)(p + 0x58) + 0x3C) = lbl_804C3F68;
+    *(f32*)((u8*)*(void**)(p + 0x58) + 0x40) = lbl_804C3F28;
+
+    return pObj;
+}
+
+/**
+ * @brief Loads the field's models, map data and entries
+ *
+ * @param pObj Object
+ */
+// TODO(fork): 99.74% registers: the entry loop's counter and the second string block's own
+// base load are a register rotation only (i in r30 where retail has r31)
+extern "C" void fn_80293B90(void* pObj) {
+    u8* p = (u8*)pObj;
+    char* pArg = lbl_8038E2BC + 0xCA;
+    char* pSuffix = lbl_8038E2BC + 0xD5;
+    char* pBase = lbl_8038E2BC;
+    const char* pLang = fn_8029D978();
+    char* pName;
+
+    if (pSuffix != NULL) {
+        pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xB3, pArg, pLang,
+                            pSuffix);
+    } else {
+        pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
+    }
+    *(void**)(p + 0x18) = fn_801BF658(
+        (void*)hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
+            pName, 2),
+        1, sCurrentHeap__Q23EGG4Heap);
+    fn_80291F34(pObj);
+    fn_802917D4(pObj);
+
+    pArg = lbl_8038E2BC + 0xCA;
+    pSuffix = lbl_8038E2BC + 0xD1;
+    pLang = fn_8029D978();
+    if (pSuffix != NULL) {
+        pName = fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xB3, pArg, pLang,
+                            pSuffix);
+    } else {
+        pName = fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0, pArg, pLang);
+    }
+    fn_802A7248(lbl_804BF908,
+                (void*)hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
+                    pName, 2));
+    fn_80293008(pObj);
+    fn_80292068(pObj);
+    fn_802B8CCC(*(void**)(p + 0x68));
+    fn_802B76D4(*(void**)(p + 0x54));
+
+    s32 offset = 0;
+    for (s32 i = 0; i < 10; i++) {
+        fn_802C7234((u8*)*(void**)(p + 0x84) + offset);
+        offset += 0x70;
+    }
+
+    fn_801C2510(*(void**)(p + 0x58));
+    *(u8*)(*(u8**)((u8*)*(void**)(p + 0x58) + 8)) = 0;
 }

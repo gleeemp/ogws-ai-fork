@@ -1,4 +1,5 @@
 #include <Pack/RPKernel.h>
+#include <Pack/RPSystem/RPSysResourceManager.h>
 #include <egg/gfxe.h>
 #include <nw4r/math.h>
 #include <types.h>
@@ -8,7 +9,7 @@
  */
 class Unk801FA5B8Vt {
 public:
-    virtual void mUnk08();       // at 0x8
+    virtual void mUnk08(s32 arg); // at 0x8
     virtual void mUnk0C();       // at 0xC
     virtual void mUnk10();       // at 0x10
     virtual void mUnk14();       // at 0x14
@@ -18,11 +19,15 @@ public:
  * @brief Layout owner drawn by fn_801FA5B8
  */
 struct Unk801FA5B8Obj {
-    u8 pad_00[0xF0];           // at 0x0
+    u8 pad_00[0xC0];           // at 0x0
+    s32 unkC0;                 // at 0xC0
+    u8 pad_C4[0xF0 - 0xC4];    // at 0xC4
     RPSysLayout* mpLayout;     // at 0xF0
-    u8 pad_F4[0x4];            // at 0xF4
+    RPSysLytAnmObj* mpAnm;     // at 0xF4
     Unk801FA5B8Vt mUnkF8;      // at 0xF8
-    u8 pad_FC[0x4B0];          // at 0xFC
+    u8 pad_FC[0x5A4 - 0xFC];   // at 0xFC
+    RPSysMessage* mpMessageA;  // at 0x5A4
+    RPSysMessage* mpMessageB;  // at 0x5A8
     RPSysLytResAccessor* mpAccessor; // at 0x5AC
     Unk801FA5B8Vt* mpUnk5B0;   // at 0x5B0
 };
@@ -39,6 +44,9 @@ struct Unk801F99C0Obj {
 
 // Declarations of functions defined in other units
 extern "C" void fn_801CE28C(void* pObj, void* pPos, RPSysLayout* pLayout);
+extern "C" void fn_801F9BA0(Unk801FA5B8Obj* pObj, RPSysLayout* pLayout, s16 frame,
+                            RPSysLytAnmObj* pAnm);
+extern "C" char lbl_80388624[];
 
 /**
  * @brief Empty stub
@@ -200,3 +208,30 @@ extern "C" s32 fn_801F9784(Unk801F9784Obj* pObj) {
 
 
 
+
+/**
+ * @brief Builds the button layout, animation and messages
+ */
+extern "C" void fn_801FA9B8(Unk801FA5B8Obj* pObj, EGG::Archive* pArchive,
+                            s32 arg2) {
+    void* pFile = RPSysResourceManager::GetFileFromArchive(
+        pArchive, (const char*)(lbl_80388624 + 0x306), NULL);
+    pObj->mpAccessor->mountArchive(pFile, NULL);
+
+    pObj->mpLayout = RPSysLayout::create(NULL, pObj->mpAccessor, (const char*)(lbl_80388624 + 0x314));
+    pObj->mpAnm = pObj->mpLayout->createAnmObj(NULL, pObj->mpAccessor, (const char*)(lbl_80388624 + 0x327));
+    pObj->mpAnm->mFrameCtrl.mPlayMode = 0;
+    pObj->mpLayout->bindAnmObjToPane(pObj->mpAnm, (const char*)(lbl_80388624 + 0x345), true);
+
+    s16 startFrame = pObj->mpAnm->mFrameCtrl.mStartFrame;
+    pObj->unkC0 = pObj->mpAnm->mFrameCtrl.mEndFrame - startFrame;
+    fn_801F9BA0(pObj, pObj->mpLayout, startFrame, pObj->mpAnm);
+
+    pObj->mUnkF8.mUnk08(arg2);
+
+    void* pMessage = RPSysResourceManager::GetMessageResource((const char*)(lbl_80388624 + 0x350));
+    pObj->mpMessageB = new RPSysMessage(pMessage, NULL);
+
+    pMessage = RPSysResourceManager::GetMessageResource((const char*)(lbl_80388624 + 0x363));
+    pObj->mpMessageA = new RPSysMessage(pMessage, NULL);
+}

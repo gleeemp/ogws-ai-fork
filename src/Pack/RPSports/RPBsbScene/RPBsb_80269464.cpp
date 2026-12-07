@@ -423,12 +423,14 @@ extern "C" void fn_80269B04(Unk80269464* pObj) {
  *
  * @param pObj Object
  */
+// TODO(fork): 94.74% registers: the 18 code instructions match; retail also keeps an
+// unreachable trailing `blr` epilogue that this compiler prunes for an if/else whose
+// branches both tail-call.
 extern "C" void fn_802695C8(Unk80269464* pObj) {
     pObj->m484 = 1;
-    s32 mode = pObj->m475;
     pObj->m11C = 0;
 
-    if (mode != 0) {
+    if (pObj->m475 != 0) {
         fn_8026EA24(pObj->mp48, 1, lbl_804BE214, pObj->m488);
     } else {
         fn_8026EA24(pObj->mp48, 0, lbl_804BE214, pObj->m488);

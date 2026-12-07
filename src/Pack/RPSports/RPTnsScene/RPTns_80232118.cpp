@@ -1,5 +1,13 @@
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
+#include <Pack/RPGraphics/RPGrpDrawPathBloom.h>
+#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
+#include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+#include <Pack/RPUtility/RPUtlGameResourceMgr.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80234488.h>
 #include <Pack/types_pack.h>
+
+#include <decomp/decomp.h>
 
 // Functions of other units, as this unit calls them
 // TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
@@ -27,10 +35,6 @@ extern "C" void LoadScnFog__15RPGrpFogManagerFUsPCcf(
     void* pObj, u16 handle, const char* pName, f32 value);
 extern "C" void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 arg);
 extern "C" void fn_801DAABC(u32 arg0, u32 arg1);
-class TnsTypeObj;
-extern "C" void fn_802328F4(TnsTypeObj* pObj, u8* pName);
-extern "C" void system_halt(const char* pFile, u32 line, const char* pMsg,
-                            ...);
 extern "C" s32 fn_802341BC(void* pObj, s32 code);
 extern "C" s32 fn_80234204(void* pObj, s32 code, s32 arg);
 extern "C" void fn_801F8750(void* pObj);
@@ -58,10 +62,7 @@ extern "C" void fn_802209F4(void* pObj, s32 arg);
 // Data of other units, as this unit reads it
 extern "C" u32 lbl_803C4668[];
 extern "C" u32 lbl_803C46C0[];
-extern "C" u8 lbl_8038B6E8[];
-extern "C" void* lbl_804BF770;
-extern "C" void* spCurrent__17RPGrpModelManager;
-extern "C" void* spInstance__20RPUtlGameResourceMgr;
+extern "C" char lbl_8038B6E8[];
 extern "C" void* spInstance__13RPSndAudioMgr;
 extern "C" void* spInstance__19RPSysKokeshiManager;
 extern "C" void* spCurrent__20RPGrpModelResManager;
@@ -73,6 +74,25 @@ extern "C" void* lbl_804BF740;
 
 // Forward declarations
 extern "C" void fn_80232A20(void* pObj);
+extern "C" void fn_802328F4(EGG::IBinary<EGG::DrawPathBloom>* pBinary,
+                            const void* pFile);
+
+/**
+ * @brief Scene manager held at lbl_804BF770
+ *
+ * TODO(fork): placeholder type and member name. Evidence: the object is
+ * allocated with 0x2C bytes by fn_80216B64, and its word at 0x20 picks the
+ * bloom binary of fn_80232118 (1 is the "b" variant). The word at 0x1C is
+ * read by fn_802339B4 and fn_80233AA0 as a flag.
+ */
+class Unk804BF770 {
+public:
+    u8 unk_00[0x1C];  // at 0x0
+    s32 mUnk1C;       // at 0x1C
+    s32 mBloomName;   // at 0x20
+};
+
+extern Unk804BF770* lbl_804BF770;
 
 /**
  * @brief Object with a virtual function table, as seen by this unit
@@ -123,16 +143,6 @@ struct TnsGameMgr {
     u8* mpField24;  // at 0x24
     u8 pad28[0x8];
     u8* mpField30;  // at 0x30
-};
-
-/**
- * @brief Object with a type name, as seen by this unit
- */
-class TnsTypeObj {
-public:
-    virtual void v0(u8* pName); // at 0x08
-    virtual void v1();          // at 0x0C
-    virtual char* getName();    // at 0x10
 };
 
 /**
@@ -239,48 +249,60 @@ struct TnsSceneObj {
 
 
 // fabricated: selects between the two bloom resource names stored at lbl_8038B6E8
-static const char* nameFor(u8* pBase, s32 mode) {
+static const char* nameFor(const char* pBase, s32 mode) {
     if (mode == 1) {
-        return (const char*)pBase;
+        return pBase;
     }
-    return (const char*)(pBase + 0x1F);
+    return pBase + 0x1F;
 }
 
 /**
- * @brief Loads the type's file and passes it to the type object
+ * @brief Loads the bloom binary of the scene and hands it to its draw path
  */
 extern "C" void fn_80232118() {
-    void* pResMgr = spInstance__20RPUtlGameResourceMgr;
-    const char* pName = nameFor(lbl_8038B6E8,
-        *(s32*)((u8*)lbl_804BF770 + 0x20));
+    RPUtlGameResourceMgr* pResMgr = RPUtlGameResourceMgr::instance();
+    const char* pName = nameFor(lbl_8038B6E8, lbl_804BF770->mBloomName);
 
-    u8* pDrawPath = GetDrawPathManager__17RPGrpModelManagerCFUc(
-        spCurrent__17RPGrpModelManager, 0);
-    u8* pEntry = *(u8**)(pDrawPath + 0x2C);
-    u8* pFile = getFile__20RPUtlGameResourceMgrFPCcUl(pResMgr, pName, 0);
+    RPGrpDrawPathBloom* pBloomPath =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(0)
+            ->GetDrawPathBloom();
+    void* pFile = pResMgr->getFile(pName, 0);
 
-    ((void (*)(TnsTypeObj*, u8*))fn_802328F4)(
-        (TnsTypeObj*)(*(u8**)(pEntry + 0x10) + 0x7C), pFile);
+    // The bloom's binary interface is the draw path's second base, at 0x7C;
+    // TODO(fork): R4 kept, the base conversion that says so emits the null
+    // check retail does not have, and only this cast reproduces the bytes.
+    EGG::IBinary<EGG::DrawPathBloom>* pBinary =
+        (EGG::IBinary<EGG::DrawPathBloom>*)((u8*)pBloomPath->GetBloom() + 0x7C);
+
+    ((void (*)(EGG::IBinary<EGG::DrawPathBloom>*, const void*))fn_802328F4)(
+        pBinary, pFile);
 }
 
 /**
- * @brief Checks the type name of the object and passes the name on
+ * @brief Checks the type name of the binary and passes it on
+ *
+ * TODO(fork): stand-in for the out-of-line EGG::IBinary<EGG::DrawPathBloom>
+ * copy retail keeps in this unit; the class's own SetBinary cannot be
+ * specialized here (the compiler refuses the redefinition), so the body is
+ * written once, with the real types.
  */
-extern "C" void fn_802328F4(TnsTypeObj* pObj, u8* pName) {
-    if (pName == NULL) {
-        system_halt((const char*)(lbl_8038B6E8 + 0x115), 0x56,
-                    (const char*)(lbl_8038B6E8 + 0x122));
+extern "C" void fn_802328F4(EGG::IBinary<EGG::DrawPathBloom>* pBinary,
+                            const void* pFile) {
+    if (pFile == NULL) {
+        system_halt(lbl_8038B6E8 + 0x115, 0x56, lbl_8038B6E8 + 0x122);
     }
 
-    if (pObj->getName()[0] != pName[0] ||
-        pObj->getName()[1] != pName[1] ||
-        pObj->getName()[2] != pName[2] ||
-        pObj->getName()[3] != pName[3]) {
-        system_halt((const char*)(lbl_8038B6E8 + 0x115), 0x5D,
-                    (const char*)(lbl_8038B6E8 + 0x126));
+    const EGG::IBinary<EGG::DrawPathBloom>::Bin* pBin =
+        (const EGG::IBinary<EGG::DrawPathBloom>::Bin*)pFile;
+
+    if (pBinary->GetBinaryType()[0] != pBin->magic[0] ||
+        pBinary->GetBinaryType()[1] != pBin->magic[1] ||
+        pBinary->GetBinaryType()[2] != pBin->magic[2] ||
+        pBinary->GetBinaryType()[3] != pBin->magic[3]) {
+        system_halt(lbl_8038B6E8 + 0x115, 0x5D, lbl_8038B6E8 + 0x126);
     }
 
-    pObj->v0(pName);
+    pBinary->SetBinaryInner(*pBin);
 }
 
 /**
@@ -452,26 +474,14 @@ extern "C" TListNode* fn_80233604(TListNode* pNode) {
 }
 
 /**
- * @brief Deleting destructor
+ * @brief Destructor of the node whose vtable lbl_803C46B0 holds it
  */
-extern "C" void* fn_80233648(void* pObj, s32 flag) {
-    if (pObj != NULL) {
-        __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
-        if (flag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
+Unk803C46B0::~Unk803C46B0() {}
 
 /**
- * @brief Constructs the debug stub
+ * @brief Constructor of the message node, vtable lbl_803C46C0
  */
-extern "C" void* fn_802336A0(void* pObj) {
-    __ct__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj);
-    *(u32*)pObj = (u32)lbl_803C46C0;
-    return pObj;
-}
+Unk803C46C0::Unk803C46C0() {}
 
 /**
  * @brief Deleting destructor
@@ -659,17 +669,9 @@ extern "C" void fn_80233AA0() {
 }
 
 /**
- * @brief Deleting destructor
+ * @brief Destructor of the node whose vtable lbl_803C4658 holds it
  */
-extern "C" void* fn_8023289C(void* pObj, s32 flag) {
-    if (pObj != NULL) {
-        __dt__15RP_DEBUG_STUB_2Fv((RP_DEBUG_STUB_2*)pObj, 0);
-        if (flag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
+Unk803C4658::~Unk803C4658() {}
 
 /**
  * @brief Removes one entry from the unit's list and releases it

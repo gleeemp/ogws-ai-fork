@@ -1,5 +1,8 @@
 #include <types.h>
 
+#include <egg/gfxe/eggDrawGX.h>
+#include <egg/gfxe/eggFrustum.h>
+
 struct RPGolBytes4 {
     u8 a, b, c, d;
 };
@@ -28,6 +31,8 @@ extern "C" void SinCosFIdx__Q24nw4r4mathFPfPff(f32* pSin, f32* pCos, f32 idx);
 extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
                                                              u8 index);
 extern "C" void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 index);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, s32 arg);
 extern "C" void* hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
     const char* pName, s32 archive);
@@ -39,6 +44,77 @@ extern "C" int fn_8029CB14(void);
 extern "C" int fn_8028ED30(void* pObj);
 extern "C" void SetTexture__26RPGrpDrawPathShadowTextureFUsP18RPGrpShadowTexture(
     void* pObj, u16 index, void* pTexture);
+
+extern "C" void* lbl_804BF868;
+extern "C" void* lbl_804BF890;
+extern "C" void* lbl_804BF8D0;
+extern "C" s32 lbl_804BDC0C;
+extern "C" u8 lbl_804BF615;
+extern "C" void* spInstance__15RPSysTextWriter;
+extern "C" void fn_80290BA4(void* pObj);
+extern "C" void fn_8029B2FC(void* pObj);
+extern "C" void fn_802917A0(void* pObj);
+extern "C" void fn_802A27E0(void* pObj);
+extern "C" void fn_80291268(void* pObj);
+extern "C" void fn_8029126C(void* pObj);
+
+extern "C" s32 fn_802BA878(void* pMgr);
+extern "C" s32 fn_802BA7D4(void* pMgr);
+struct RPGolVec2 {
+    f32 x, y;
+};
+
+extern "C" RPGolVec2 fn_802BA930(void* pMgr);
+extern "C" RPGolVec2 fn_802BA9F8(void* pMgr);
+
+/**
+ * @brief Sets the screen size and position from the manager values
+ *
+ * @param pObj Object holding the screen pointer
+ */
+// TODO(fork): 91.45% scheduling/registers: retail reloads the screen pointer
+// in a scratch register and schedules the constant loads earlier.
+extern "C" void fn_80294184(u8* pObj) {
+    void* pMgr = lbl_804BF948;
+    s32 width = fn_802BA878(pMgr);
+    s32 height = fn_802BA7D4(pMgr);
+    RPGolVec2 pos = fn_802BA930(pMgr);
+
+    *(u16*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x34) |= 1;
+    *(f32*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x40) = (f32)(s16)(pos.x - (f32)(width / 2));
+
+    RPGolVec2 pos2 = fn_802BA930(pMgr);
+    *(u16*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x34) |= 1;
+    *(f32*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x44) = (f32)(s16)((f32)(height / 2) + pos2.y);
+
+    (*(EGG::Frustum**)(pObj + 0x14))->SetSizeX((f32)(u16)width);
+    (*(EGG::Frustum**)(pObj + 0x14))->SetSizeY((f32)(u16)height);
+}
+
+/**
+ * @brief Sets the screen size and position to fixed values
+ *
+ * @param pObj Object holding the screen pointer
+ */
+// TODO(fork): 89.78% scheduling/registers: same screen-pointer reload and
+// constant-load scheduling left as in fn_80294184.
+extern "C" void fn_80294390(u8* pObj) {
+    void* pMgr = lbl_804BF948;
+    s32 width = 194;
+    s32 height = 250;
+    RPGolVec2 pos = fn_802BA9F8(pMgr);
+    EGG::Frustum* pScreen = *(EGG::Frustum**)(pObj + 0xC);
+
+    *(u16*)((u8*)pScreen + 0x34) |= 1;
+    *(f32*)((u8*)pScreen + 0x40) = (f32)(s16)(pos.x - (f32)(width / 2));
+
+    RPGolVec2 pos2 = fn_802BA9F8(pMgr);
+    *(u16*)((u8*)pScreen + 0x34) |= 1;
+    *(f32*)((u8*)pScreen + 0x44) = (f32)(s16)((f32)(height / 2) + pos2.y);
+
+    (pScreen)->SetSizeX((f32)(u16)width);
+    (pScreen)->SetSizeY((f32)(u16)height);
+}
 
 /**
  * @brief Sets up the renderer's shadow settings
@@ -62,13 +138,12 @@ extern "C" void fn_80294584(void* pObj) {
  * @return 1 when ready
  */
 extern "C" int fn_80294590(void) {
-    if (fn_8029CB14()) {
-        return 1;
-    }
-
-    s32 result = 0;
-    if (*(s32*)((u8*)lbl_804BF8C4 + 0x94) == 1) {
-        if (fn_8028ED30(lbl_804BF860) != 0) {
+    s32 result;
+    if (fn_8029CB14() != 0) {
+        result = 1;
+    } else {
+        result = 0;
+        if (*(s32*)((u8*)lbl_804BF8C4 + 0x94) == 1 && fn_8028ED30(lbl_804BF860) != 0) {
             result = 1;
         }
     }
@@ -189,6 +264,55 @@ extern "C" f32 fn_80294620(void* pObj, f32 a, f32 b, f32 scale, f32 min) {
     ratioA = ratioA > min ? ratioA : min;
 
     return ratioA;
+}
+
+/**
+ * @brief Draws the shadow volume for the current path state
+ */
+// TODO(fork): 97.61% layout: every instruction matches but MWCC lays out
+// the case 4/5 call blocks differently (branch direction/targets): retail has
+// one extra `b` per case (beq body / b end). Rewriting the two case bodies as
+// `&&`, an early break, an else-break, a return or a single negated test all
+// compile to this same 90-instruction form.
+extern "C" void fn_802946DC(void) {
+    *(u32*)((u8*)spInstance__15RPSysTextWriter + 0x5C) = 0;
+    fn_80290BA4(lbl_804BF868);
+
+    switch (lbl_804BF615) {
+    case 0:
+        switch (lbl_804BDC0C) {
+        case 9:
+            EGG::DrawGX::BeginDrawShadowVolume(1);
+            fn_8029B2FC(lbl_804BF890);
+            break;
+        case 6:
+            fn_802917A0(lbl_804BF868);
+            fn_802A27E0(lbl_804BF8D0);
+            break;
+        }
+        break;
+    case 5: {
+        s32 ready = fn_80294590();
+        if (ready == 0) {
+            if (lbl_804BDC0C == 2) {
+                fn_8029126C(lbl_804BF868);
+            }
+        }
+        break;
+    }
+    case 4: {
+        s32 ready = fn_80294590();
+        if (ready == 0) {
+            if (lbl_804BDC0C == 2) {
+                fn_80291268(lbl_804BF868);
+            }
+        }
+        break;
+    }
+    case 1:
+    case 3:
+        break;
+    }
 }
 
 /**
@@ -348,6 +472,8 @@ extern "C" void fn_80295140(void) {
 }
 
 // Declarations for the draw manager constructor
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" char lbl_803C78E8[];
 extern "C" void fn_801AE1B4(void* pMgr, u32 a, u32 b, u32 c, u32 d, u32 e);

@@ -1,13 +1,17 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPUtility/RPUtlShadowDrawer.h>
 
+#include <egg/audio/eggAudioFxMgr.h>
 #include <egg/core/eggDisposer.h>
 #include <egg/core/eggScene.h>
+#include <nw4r/snd.h>
 
 // Extern Functions
 extern "C" void fn_801BFAF0();
 extern "C" void fn_801BFB4C();
+extern "C" int fn_801BFBA8();
 extern "C" void fn_801BFC5C();
 extern "C" void fn_801BFCB0(void* pArg);
 extern "C" void fn_801BFD00(void* pObj, u32 unk);
@@ -119,6 +123,46 @@ extern "C" void fn_8024E398() {
 extern "C" void fn_8024E3C4() {
     lbl_804A4508.initMtx();
     fn_801BFB4C();
+}
+
+/**
+ * @brief Callback object registered in lbl_804BF840, camera matrices at 0xB0
+ */
+struct Unk8024E3F0Callback {
+    u8 pad00[0xB0];              // at 0x00
+    nw4r::math::MTX34* mpMtx0;   // at 0xB0
+    nw4r::math::MTX34* mpMtx1;   // at 0xB4
+};
+
+/**
+ * @brief Audio manager view, camera count at 0x850
+ */
+struct Unk8024E3F0Mgr {
+    u8 pad00[0x850];  // at 0x00
+    s32 mCameraCount; // at 0x850
+};
+
+/**
+ * @brief Updates the objects and sets the audio listener matrices
+ */
+static inline void SetAudioListenerMatrix(RPSndAudioMgr* pMgr, s32 camNum,
+                                          const nw4r::math::MTX34& rMtx) {
+    if (((Unk8024E3F0Mgr*)pMgr)->mCameraCount > camNum) {
+        pMgr->setListenerMatrix(camNum, rMtx);
+    }
+}
+
+// TODO(fork): 98.26% registers: every instruction matches, only the saved registers differ (retail
+// keeps the callback in r30 and the manager in r29). The guard and the two calls were spelled ten
+// ways (helper or open code, the manager as parameter, reference, local or assignment, the matrix
+// as reference, pointer or local) and all of them compile with the callback in r29.
+extern "C" void fn_8024E3F0() {
+    fn_801BFBA8();
+
+    Unk8024E3F0Callback* pCallback = (Unk8024E3F0Callback*)lbl_804BF840;
+
+    SetAudioListenerMatrix(RPSndAudioMgr::instance(), 0, *pCallback->mpMtx0);
+    SetAudioListenerMatrix(RPSndAudioMgr::instance(), 1, *pCallback->mpMtx1);
 }
 
 /**
@@ -339,4 +383,151 @@ extern "C" void* fn_8024E940(EGG::Disposer* pObj, int size) {
 extern "C" void* fn_8024E99C(void* pObj, int size) {
     void* (*pDtor)(EGG::Scene*, int) = fn_8024E8E0;
     return pDtor((EGG::Scene*)((char*)pObj - 0x24), size);
+}
+
+// Declarations of functions defined in other units, used by fn_8024E6D8
+extern "C" void* fn_801BFE4C(void* pObj);
+extern "C" void* fn_8027A87C(void* pObj);
+extern "C" void fn_801BFD44(void* pObj, const char* pName);
+extern "C" void fn_80285678();
+extern "C" void fn_801C1710();
+
+/**
+ * @brief Sound hook object created by fn_8024E6D8
+ */
+class Unk8024E6D8FxHook : public EGG::Disposer {
+public:
+    /**
+     * @brief Constructor
+     */
+    Unk8024E6D8FxHook() {
+        mpSoundMgr = RPSndAudioMgr::instance();
+        field_0x10 = -1;
+    }
+
+    /**
+     * @brief Destructor
+     */
+    virtual ~Unk8024E6D8FxHook(); // at 0x8
+
+    /**
+     * @brief Configures the sound effects
+     *
+     * @param flag Whether the reverb is already configured
+     */
+    virtual void vf0C(s32 flag); // at 0xC
+
+private:
+    s32 field_0x10;             // offset 0x10, size 0x4
+    RPSndAudioMgr* mpSoundMgr;  // offset 0x14, size 0x4
+};
+
+/**
+ * @brief Object whose sound, effect and hook are set up by fn_8024E6D8
+ */
+struct Unk8024E6D8Obj {
+    u8 pad00[0x9C];              // at 0x00
+    void* unk9C;                 // at 0x9C
+    void* unkA0;                 // at 0xA0
+    Unk8024E6D8FxHook* unkA4;    // at 0xA4
+};
+
+/**
+ * @brief Object created by fn_8024E6D8, called through its virtual table
+ */
+class Unk8024E6D8VObj {
+public:
+    virtual void v8(); // at 0x8
+    virtual void vC(); // at 0xC
+};
+
+/**
+ * @brief Creates the callback and sets up the sound and effects
+ *
+ * @param pObj Object to set up
+ */
+// TODO(fork): 93.12% inlining: retail keeps the base-class vtable store after the
+// EGG::Disposer base ctor call and before the derived fields; ours is optimized away. The
+// second hook class in fn_80214B64 (RPTns) has the same shape, and modelling the base class
+// (empty inline ctor, out-of-line dtor, pure vf0C) does not bring the store back.
+extern "C" void fn_8024E6D8(Unk8024E6D8Obj* pObj) {
+    fn_80285678();
+    ((UnkCallback*)lbl_804BF840)->v40();
+
+    void* pNode = ::operator new(0x14);
+    if (pNode != NULL) {
+        pNode = fn_801BFE4C(pNode);
+    }
+    pObj->unk9C = pNode;
+    fn_801BFD44(pNode, (const char*)(lbl_8038C8A0 + 0x4D));
+
+    void* pObj2 = ::operator new(0x34);
+    if (pObj2 != NULL) {
+        pObj2 = fn_8027A87C(pObj2);
+    }
+    pObj->unkA0 = pObj2;
+    ((Unk8024E6D8VObj*)pObj2)->vC();
+
+    fn_801C1710();
+    RPSndAudioMgr::instance()->configureMiniGame(1);
+
+    Unk8024E6D8FxHook* pFx = new Unk8024E6D8FxHook();
+    pObj->unkA4 = pFx;
+    pFx->vf0C(0);
+}
+
+struct Unk8024E7DC {
+    u8 pad00[0x14]; // at 0x00
+    u8* mp14;       // at 0x14
+};
+
+extern "C" f32 lbl_804C32A8;
+extern "C" f32 lbl_804C32AC;
+extern "C" f32 lbl_804C32B0;
+extern "C" const nw4r::snd::FxReverbHi::ReverbHiParam* getDefaultFxReverbHi();
+extern "C" const nw4r::snd::FxChorus::ChorusParam* getDefaultFxChorus();
+
+extern "C" void fn_8024E7DC(Unk8024E7DC* pObj, int arg) {
+    if (arg != 0) {
+        return;
+    }
+
+    u8* p = pObj->mp14;
+    f32 a = lbl_804C32A8;
+    f32 b = lbl_804C32AC;
+    f32 c = lbl_804C32B0;
+    *(u32*)(p + 0x6C8) = 0x20;
+    *(f32*)(p + 0x788) = a;
+    *(f32*)(p + 0x78C) = b;
+    *(f32*)(p + 0x790) = c;
+    *(u32*)(p + 0x6F0) = 0x20;
+    *(f32*)(p + 0x7C4) = a;
+    *(f32*)(p + 0x7C8) = b;
+    *(f32*)(p + 0x7CC) = c;
+    *(u32*)(p + 0x718) = 0x20;
+    *(f32*)(p + 0x800) = a;
+    *(f32*)(p + 0x804) = b;
+    *(f32*)(p + 0x808) = c;
+    *(u32*)(p + 0x740) = 0x20;
+    *(f32*)(p + 0x83C) = a;
+    *(f32*)(p + 0x840) = b;
+    u32 sp8[4];
+    sp8[0] = 0x20;
+    *(f32*)&sp8[1] = a;
+    *(f32*)&sp8[2] = b;
+    *(f32*)&sp8[3] = c;
+    *(f32*)(p + 0x844) = c;
+
+    const nw4r::snd::FxReverbHi::ReverbHiParam* pParam = getDefaultFxReverbHi();
+    if (nw4r::snd::detail::AxManager::GetInstance().GetOutputMode() ==
+        nw4r::snd::OUTPUT_MODE_DPL2) {
+        ((EGG::AudioFxMgr*)(pObj->mp14 + 0x854))
+            ->setFxReverbHiDpl2(nw4r::snd::AUX_A,
+                                (const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*)pParam);
+    } else {
+        ((EGG::AudioFxMgr*)(pObj->mp14 + 0x854))->setFxReverbHi(nw4r::snd::AUX_A, pParam);
+    }
+
+    ((EGG::AudioFxMgr*)(pObj->mp14 + 0x854))
+        ->setFxChorus(nw4r::snd::AUX_B, getDefaultFxChorus());
 }

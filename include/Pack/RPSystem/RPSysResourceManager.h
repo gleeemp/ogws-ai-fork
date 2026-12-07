@@ -331,8 +331,11 @@ private:
 
     //! Archive containing static common assets for this pack
     EGG::Archive* mpStaticCommonArchive; // at 0x2C
+public:
     //! Archive containing static locale assets for this pack
     EGG::Archive* mpStaticLocalArchive; // at 0x30
+
+private:
     //! Archive containing static layout assets for this pack
     EGG::Archive* mpStaticLayoutArchive; // at 0x34
 

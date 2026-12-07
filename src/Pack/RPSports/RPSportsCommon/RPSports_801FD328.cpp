@@ -1,11 +1,23 @@
 #include <Pack/RPKernel/RPSysController.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
 #include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
+#include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPSystem/RPSysResourceManager.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 
 // Declarations of functions defined in other units
-extern "C" void fn_801CBA0C(void* p1, void* p2, void* p3);
+extern "C" void fn_801CBA0C(void* pObj, RPSysLayout* pLayout);
+extern "C" void fn_801CB574(void* pObj, u32 value);
+extern "C" void fn_801CB57C(void* pObj, s32 index, u32 value);
+extern "C" void fn_801CE404(void* pObj, u32 key, void* pValue);
+extern "C" void* fn_801CBB00(void* pObj);
+extern "C" void* fn_801CE528(void* pObj);
+extern "C" u8 lbl_80388DF8[];
+extern "C" const char* lbl_803C3028[];
+extern "C" char* lbl_804BDD08;
+extern "C" char* lbl_804BDD0C;
 extern "C" s8 fn_801FF2A8();
 extern "C" void fn_801D79F0(void* p);
 extern "C" void fn_801D6AE4(void* p1, s32 a, s32 b, s32 c, s32 d, ...);
@@ -76,16 +88,35 @@ struct Unk801FD8E0Layout {
 };
 
 /**
+ * @brief Scene object referenced by this unit's object, allocated in fn_801FDA24
+ */
+struct Unk801CBB00 {
+    u8 pad_00[0x30];       // at 0x0
+    u32 field30;           // at 0x30
+    u8 pad_34[0xB4 - 0x34]; // at 0x34
+    u8 fieldB4;            // at 0xB4
+    u8 fieldB5;            // at 0xB5
+};
+
+/**
  * @brief Object operated on by this unit
  */
 struct Unk801FD328 {
     u8 pad_00[0x4];              // at 0x0
     s32 state;                   // at 0x4
-    u8 pad_08[0x58 - 0x08];       // at 0x8
-    void* pArg58;                // at 0x58
+    u8 pad_08[0x24 - 0x08];       // at 0x8
+    nw4r::lyt::Pane* pPane24;     // at 0x24
+    u8 pad_28[0x34 - 0x28];       // at 0x28
+    RPSysLytAnmObj* pAnmObj34;    // at 0x34
+    u8 pad_38[0x4C - 0x38];       // at 0x38
+    s32 field4C;                  // at 0x4C
+    u8 pad_50[0x54 - 0x50];       // at 0x50
+    void* pTable54;               // at 0x54
+    Unk801CBB00* pArg58;          // at 0x58
     u8 pad_5C[0x74 - 0x5C];       // at 0x5C
     u8 flag74;                   // at 0x74
-    u8 pad_75[0x7C - 0x75];       // at 0x75
+    u8 field75;                  // at 0x75
+    u8 pad_76[0x7C - 0x76];       // at 0x76
     Unk801FD8E0Layout* pObj7C;   // at 0x7C
     f32 x80;                     // at 0x80
     f32 y84;                     // at 0x84
@@ -102,7 +133,9 @@ struct Unk801FD328 {
     Unk801FD328Sub subC8;        // at 0xC8
     u8 pad_CC[0x2F0 - 0xCC];      // at 0xCC
     RPSysLytResAccessor* pAccessor; // at 0x2F0
-    u8 pad_2F4[0x328 - 0x2F4];    // at 0x2F4
+    RPSysMessage* pMessage2F4;    // at 0x2F4
+    RPSysMessage* pMessage2F8;    // at 0x2F8
+    u8 pad_2FC[0x328 - 0x2FC];    // at 0x2FC
     s32 field328;                // at 0x328
     u8 pad_32C[0x344 - 0x32C];    // at 0x32C
     Unk801FD328Mgr* field344;    // at 0x344
@@ -192,7 +225,7 @@ extern "C" s32 fn_801FD71C(Unk801FD328* pObj) {
  */
 extern "C" void fn_801FD6E8(Unk801FD328* pObj) {
     pObj->pObj7C->flags &= ~1;
-    return fn_801CBA0C(pObj->pArg58, pObj->pLayout8C, pObj);
+    return fn_801CBA0C(pObj->pArg58, pObj->pLayout8C);
 }
 
 /**
@@ -218,4 +251,67 @@ extern "C" void fn_801FD8E0(Unk801FD328* pObj, const f32* pPos) {
     vec[1] = y;
     vec[2] = zero;
     pLayout->z = zero;
+}
+
+/**
+ * @brief Binds this object's animation to its layout panes
+ */
+extern "C" void fn_801FD914(Unk801FD328* pObj) {
+    RPSysLayout* pLayout = pObj->pLayout8C;
+    nw4r::lyt::Pane* pPane =
+        pLayout->findPane((const char*)(lbl_80388DF8 + 0x97));
+    fn_801CB574(pObj->pArg58, (u32)pPane);
+    pObj->pArg58->field30 = 0;
+    pObj->pArg58->fieldB4 = 0;
+    pObj->pArg58->fieldB5 = 0;
+    fn_801CE404(pObj->pTable54, 0, pObj->pArg58);
+    nw4r::lyt::Pane* pPane2 = pLayout->findPane(lbl_803C3028[4]);
+    pObj->pPane24 = pPane2;
+    RPSysLayout::bindAnmObjToPane(pObj->pAnmObj34, pPane2, true);
+    pObj->field4C = 0;
+    nw4r::lyt::Pane* pPane3 =
+        pLayout->findPane((const char*)(lbl_80388DF8 + 0xA2));
+    ((Unk801FD8E0Layout*)pPane3)->flags &= ~1;
+    pObj->flag74 = 1;
+    pObj->field75 = 0;
+    pObj->pObj7C = (Unk801FD8E0Layout*)pObj->pLayout8C->findPane(
+        (const char*)(lbl_80388DF8 + 0x11B));
+    pObj->pObj7C->flags &= ~1;
+    pObj->state = 3;
+    fn_801CBA0C(pObj->pArg58, pObj->pLayout8C);
+}
+
+/**
+ * @brief Creates this object's layout, table and scene
+ */
+extern "C" void fn_801FDA24(Unk801FD328* pObj, EGG::Archive* pArchive) {
+    void* pFile = RPSysResourceManager::GetFileFromArchive(
+        pArchive, (const char*)(lbl_80388DF8 + 0x124), 0);
+    pObj->pAccessor->mountArchive(pFile, NULL);
+    RPSysLayout* pLayout = RPSysLayout::create(
+        NULL, pObj->pAccessor, (const char*)(lbl_80388DF8 + 0x131));
+    pObj->pLayout8C = pLayout;
+    void* pTable = ::operator new(0x324);
+    if (pTable != NULL) {
+        pTable = fn_801CE528(pTable);
+    }
+    pObj->pTable54 = pTable;
+    void* pScene = ::operator new(0xBC);
+    if (pScene != NULL) {
+        pScene = fn_801CBB00(pScene);
+    }
+    pObj->pArg58 = (Unk801CBB00*)pScene;
+    RPSysLytAnmObj* pAnmObj =
+        pLayout->createAnmObj(NULL, pObj->pAccessor, lbl_804BDD08);
+    fn_801CB57C(pObj->pArg58, 3, (u32)pAnmObj);
+    pAnmObj = pLayout->createAnmObj(NULL, pObj->pAccessor, lbl_804BDD08);
+    fn_801CB57C(pObj->pArg58, 0, (u32)pAnmObj);
+    pObj->pAnmObj34 =
+        pLayout->createAnmObj(NULL, pObj->pAccessor, lbl_804BDD0C);
+    void* pRes = RPSysResourceManager::GetMessageResource(
+        (const char*)(lbl_80388DF8 + 0x143));
+    pObj->pMessage2F8 = new RPSysMessage(pRes, NULL);
+    pRes = RPSysResourceManager::GetMessageResource(
+        (const char*)(lbl_80388DF8 + 0x156));
+    pObj->pMessage2F4 = new RPSysMessage(pRes, NULL);
 }

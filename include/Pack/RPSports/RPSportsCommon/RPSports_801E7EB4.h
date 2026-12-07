@@ -1,0 +1,186 @@
+#ifndef RP_SPORTS_801E7EB4_H
+#define RP_SPORTS_801E7EB4_H
+#include <Pack/types_pack.h>
+
+#include <Pack/RPKernel/IRPSysHostIOSocket.h>
+
+#include <egg/core/eggController.h>
+
+// Forward declarations
+class RPSysLayout;
+class RPSysLytAnmObj;
+class RPSysLytResAccessor;
+class RPSysMessage;
+class RPSysLytMenuFrame;
+
+namespace nw4r {
+namespace lyt {
+class Pane;
+} // namespace lyt
+} // namespace nw4r
+
+struct RPSportsLogoModelCallback;
+
+typedef void (RPSportsLogoModelCallback::*Callback)(void);
+
+/**
+ * @brief Callback list with three parallel pointer-to-member-function arrays
+ * @details The same definition as in RPSportsLogoModel.cpp, shared here so
+ * this unit's state objects are the declared class instead of offset views.
+ */
+struct RPSportsLogoModelCallback {
+    s32 m0;     // at 0x0
+    s32 m4;     // at 0x4
+    s32 m8;     // at 0x8
+    s32 mC;     // at 0xC
+    u8 m10;     // at 0x10
+    u8 m11;     // at 0x11
+    u8 mPad12[2];
+    RPSportsLogoModelCallback* m14; // at 0x14
+    Callback* m18; // at 0x18
+    Callback* m1C; // at 0x1C
+    Callback* m20; // at 0x20
+    s32 m24;    // at 0x24
+    u8 m28;     // at 0x28
+};
+
+/**
+ * @brief Layout holder interface shared by the player-select sub-objects
+ * @details Five virtual slots at vtable offsets 0x8..0x18: slot 0 creates
+ * the layout from an archive or accessor, slot 1 resets the holder, slot 2
+ * calculates the layout (the frame cursor, the layout at 0x60 and the
+ * layout at 0x64 all call RPSysLayout::calc there), slot 3 draws it (all
+ * three call RPSysLayout::draw there) and slot 4 is the shared empty
+ * fn_801C348C. The concrete classes are not named in symbols.txt yet.
+ */
+class Unk801E7EB4Node {
+public:
+    virtual void unk08(void* pArg);
+    virtual void unk0C();
+    virtual void calc();
+    virtual void draw();
+    virtual void unk18();
+};
+
+/**
+ * @brief One player-select entry (0x34 bytes, constructor fn_801E7A58)
+ * @details TODO(fork): placeholder name; fields from RPSportsStaticMem's
+ * Unk801E7A58 view of the same object (floats at 0xC/0x10, pane at 0x30).
+ */
+class Unk801E7EB4Entry : public Unk801E7EB4Node {
+public:
+    RPSysLytResAccessor* mpUnk04;                  // at 0x4
+    RPSportsLogoModelCallback* mpUnk08;            // at 0x8
+    f32 mUnk0C;                                    // at 0xC
+    f32 mUnk10;                                    // at 0x10
+    char unk14[0x30 - 0x14];
+    nw4r::lyt::Pane* mpUnk30;                      // at 0x30
+};
+
+/**
+ * @brief Layout holder held by the singleton at 0x64 (constructor
+ * fn_801EB388, 0x28 bytes)
+ * @details TODO(fork): placeholder name; only its state pointer at 0x8 and
+ * the shared virtual interface are used by this unit.
+ */
+class Unk801E7EB4Advice : public Unk801E7EB4Node {
+public:
+    RPSysLytResAccessor* mpUnk04;                  // at 0x4
+    RPSportsLogoModelCallback* mpUnk08;            // at 0x8
+};
+
+/**
+ * @brief Player-select layout screen held by the singleton at 0x60
+ * (0x70 bytes, constructor fn_801E90E4)
+ * @details TODO(fork): placeholder name. Evidence: fn_801E90E4 allocates
+ * the state objects at 0x8 and 0xC/0x10 and four entries at 0x5C; the
+ * six panes at 0x44 are the bounding panes read by fn_801E8298 and the
+ * panes fn_801E8320 finds at indices 2..5.
+ */
+class Unk801E7EB4Layout : public Unk801E7EB4Node {
+public:
+    RPSysLytResAccessor* mpUnk04;                  // at 0x4
+    RPSportsLogoModelCallback* mpUnk08;            // at 0x8
+    RPSportsLogoModelCallback* mpStates[2];        // at 0xC
+    s32 mUnk14;                                    // at 0x14
+    s32 mUnk18;                                    // at 0x18
+    s32 mUnk1C;                                    // at 0x1C
+    RPSysLayout* mpLayout;                         // at 0x20
+    RPSysLytAnmObj* mpUnk24;                       // at 0x24
+    RPSysLytAnmObj* mpUnk28;                       // at 0x28
+    RPSysLytAnmObj* mpUnk2C[2];                    // at 0x2C
+    RPSysLytAnmObj* mpUnk34[2];                    // at 0x34
+    nw4r::lyt::Pane* mpUnk3C[2];                   // at 0x3C
+    nw4r::lyt::Pane* mpPanes[6];                   // at 0x44
+    Unk801E7EB4Entry* mpEntries[4];                // at 0x5C
+    s32 mUnk6C;                                    // at 0x6C
+};
+
+/**
+ * @brief A+B press object held by the singleton at 0x70 (0x160 bytes)
+ * @details TODO(fork): placeholder name; fn_801E98A0 writes the four
+ * words at 0x78, 0xC4, 0x110 and 0x15C (stride 0x4C) before calling
+ * fn_801D19DC on it. The header at 0x0..0x78 is the view the
+ * fn_801D19xx functions in RPSports_801D1408 use.
+ */
+struct Unk801E7EB4Press {
+    char unk00[0x78];
+    s32 mUnk78;                                    // at 0x78
+    char unk7C[0xC4 - 0x7C];
+    s32 mUnkC4;                                    // at 0xC4
+    char unkC8[0x110 - 0xC8];
+    s32 mUnk110;                                   // at 0x110
+    char unk114[0x15C - 0x114];
+    s32 mUnk15C;                                   // at 0x15C
+};
+
+/**
+ * @brief Player-select controller singleton (0x78 bytes, constructor
+ * fn_801EA1C4, destructor and deleting destructor fn_801EA3BC)
+ * @details TODO(fork): placeholder name; the playerSelect_02 strings and
+ * the IRPSysHostIOSocket base in its constructor and vtable
+ * (lbl_803C2638) name its role, not the class. Fields from
+ * fn_801EA1C4's stores and this unit's uses; the state object at 0x34
+ * targets this object, and the sub-objects at 0x60/0x64/0x6C share the
+ * Unk801E7EB4Node interface (0x68 is a RPSysLytMenuFrame by its
+ * fn_801D71E0/fn_801D7210 callees).
+ */
+class Unk801E7EB4Obj : public IRPSysHostIOSocket {
+public:
+    virtual ~Unk801E7EB4Obj();                     // at 0x8
+
+    s32 mUnk04;                                    // at 0x4
+    s32 mUnk08;                                    // at 0x8
+    s32 mUnk0C;                                    // at 0xC
+    s32 mUnk10;                                    // at 0x10
+    s32 mUnk14;                                    // at 0x14
+    s32 mUnk18;                                    // at 0x18
+    s32 mUnk1C;                                    // at 0x1C
+    s32 mUnk20;                                    // at 0x20
+    s32 mUnk24;                                    // at 0x24
+    s32 mUnk28;                                    // at 0x28
+    s32 mUnk2C;                                    // at 0x2C
+    u8 mUnk30;                                     // at 0x30
+    char unk31[0x34 - 0x31];
+    RPSportsLogoModelCallback* mpUnk34;            // at 0x34
+    s32 mUnk38;                                    // at 0x38
+    s32 mUnk3C;                                    // at 0x3C
+    s32 mUnk40;                                    // at 0x40
+    char unk44[0x48 - 0x44];
+    s32 mUnk48;                                    // at 0x48
+    s32 mUnk4C;                                    // at 0x4C
+    u8 mUnk50;                                     // at 0x50
+    char unk51[0x54 - 0x51];
+    f32 mUnk54;                                    // at 0x54
+    f32 mUnk58;                                    // at 0x58
+    u8 mUnk5C;                                     // at 0x5C
+    char unk5D[0x60 - 0x5D];
+    Unk801E7EB4Layout* mpUnk60;                    // at 0x60
+    Unk801E7EB4Advice* mpUnk64;                    // at 0x64
+    RPSysLytMenuFrame* mpUnk68;                    // at 0x68
+    Unk801E7EB4Node* mpUnk6C;                      // at 0x6C
+    Unk801E7EB4Press* mpUnk70;                     // at 0x70
+    RPSysMessage* mpUnk74;                         // at 0x74
+};
+
+#endif

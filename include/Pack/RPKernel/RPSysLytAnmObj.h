@@ -13,8 +13,21 @@
 /**
  * @brief Layout animation object
  */
+class RPSysPauseMenu;
+
+extern "C" void fn_801A0CE0(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A0E30(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A1130(RPSysPauseMenu* pMenu);
+extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A1A5C(RPSysPauseMenu* pMenu);
+
 class RPSysLytAnmObj {
     friend class RPSysLayout;
+    friend void fn_801A0CE0(RPSysPauseMenu* pMenu);
+    friend void fn_801A0E30(RPSysPauseMenu* pMenu);
+    friend void fn_801A1130(RPSysPauseMenu* pMenu);
+    friend u8 fn_801A16BC(RPSysPauseMenu* pMenu);
+    friend void fn_801A1A5C(RPSysPauseMenu* pMenu);
 
 public:
     /**
@@ -31,6 +44,13 @@ public:
      * @brief Resets the layout animation
      */
     void reset();
+
+    /**
+     * @brief Resets the animation position and flags
+     */
+    void resetFrame() { // fabricated
+        mFrameCtrl.reset();
+    }
 
     /**
      * @brief Rewinds to the start frame and enables the animation
@@ -107,6 +127,13 @@ public:
     }
 
     /**
+     * @brief Gets the last frame of the animation
+     */
+    s16 getEndFrame() const { // fabricated
+        return mFrameCtrl.getEndFrame();
+    }
+
+    /**
      * @brief Sets the animation update rate
      *
      * @param rate New update rate
@@ -124,7 +151,7 @@ private:
         EFlag_Looped = 1 << 1,   //!< Animation has looped at least once
     };
 
-private:
+public:
     //! Animation transform
     nw4r::lyt::AnimTransform* mpAnimTrans; // at 0x0
     //! Animation controller

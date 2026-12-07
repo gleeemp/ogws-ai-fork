@@ -45,6 +45,8 @@ extern u8* lbl_804BF8D0;
 
 // Declarations of functions defined in other units
 extern "C" f32 PSVECSquareDistance(const Vec* pA, const Vec* pB);
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj);
 extern "C" void Calc__10RPGrpModelFv(void* pModel);
 extern "C" void fn_802902CC(void* pUnk);

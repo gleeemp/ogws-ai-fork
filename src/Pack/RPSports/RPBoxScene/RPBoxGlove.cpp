@@ -4,10 +4,13 @@
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 
+#include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPGraphics/RPGrpView.h>
+
+#include <Pack/RPSports/RPBoxScene/RPBoxGlove.h>
 
 #include <Pack/RPUtility/RPUtlRandom.h>
 
@@ -180,17 +183,16 @@ extern "C" void fn_802EBEC0(void* pObj, s32 value) {
 }
 
 /**
- * @brief Initialises the object's fields
+ * @brief Initialises the glove camera's state fields
  */
-extern "C" void fn_802E9474(void* pObj, u16 arg1, u32 arg2) {
-    u8* p = (u8*)pObj;
+extern "C" void fn_802E9474(Unk802E9604Cam* pObj, u16 arg1, u32 arg2) {
     f32 value = lbl_804C50D0;
 
-    *(u32*)(p + 0x17C) = arg2;
-    *(f32*)(p + 0x20C) = value;
-    *(u16*)(p + 0x210) = arg1;
-    *(f32*)(p + 0x208) = value;
-    *(u32*)(p + 0x178) = 1;
+    pObj->mUnk17C = arg2;
+    pObj->mUnk20C = value;
+    pObj->mUnk210 = arg1;
+    pObj->mUnk208 = value;
+    pObj->mUnk178 = 1;
 }
 
 /**
@@ -239,38 +241,26 @@ extern "C" void fn_802EC910() {
     ((UnkSoundHandle*)pSound)->vFn18();
 }
 
-//! Seven-word block copied by fn_802E92F0/fn_802E9388
-struct UnkBlock1C {
-    u32 unk00; // at 0x0
-    u32 unk04; // at 0x4
-    u32 unk08; // at 0x8
-    u32 unk0C; // at 0xC
-    u32 unk10; // at 0x10
-    u32 unk14; // at 0x14
-    f32 unk18; // at 0x18
-};
-
 /**
- * @brief Copies a block into the object and marks it initialised
+ * @brief Copies a pose into the glove camera and marks it initialised
  */
-extern "C" void fn_802E92F0(void* pObj, const UnkBlock1C* pSrc) {
-    u8* p = (u8*)pObj;
-
-    *(UnkBlock1C*)(p + 0x1EC) = *pSrc;
-    *(u32*)(p + 0x1C4) = 1;
+extern "C" void fn_802E92F0(Unk802E9604Cam* pObj, const UnkBlock1C* pSrc) {
+    pObj->mUnk1EC = *pSrc;
+    pObj->mUnk1C4 = 1;
 }
 
 /**
- * @brief Copies a block into the object and marks it initialised
+ * @brief Copies a pose into the glove camera and marks it initialised
  */
-extern "C" void fn_802E9388(void* pObj, const UnkBlock1C* pSrc) {
-    u8* p = (u8*)pObj;
-
-    *(UnkBlock1C*)(p + 0x1A8) = *pSrc;
-    *(u32*)(p + 0x180) = 1;
+extern "C" void fn_802E9388(Unk802E9604Cam* pObj, const UnkBlock1C* pSrc) {
+    pObj->mUnk1A8 = *pSrc;
+    pObj->mUnk180 = 1;
 }
 
 // Extern Functions
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs
+// to has no declaration, so only the class's own constructor reproduces the base
+// call followed by the object's vtable store.
 extern "C" void* __ct__11RPGrpCameraFv(void* pObj);
 extern "C" void fn_802EBC20(void* pObj, s32 index);
 extern "C" f32 Atan2FIdx__Q24nw4r4mathFff(f32 y, f32 x);
@@ -282,19 +272,6 @@ extern f32 lbl_804C50C0;
 extern f32 lbl_804C50C4;
 extern f32 lbl_804C50C8;
 extern f32 lbl_804C50EC;
-
-//! Nine-word block copied by fn_802E9334
-struct UnkBlock24 {
-    u32 unk00; // at 0x0
-    u32 unk04; // at 0x4
-    u32 unk08; // at 0x8
-    u32 unk0C; // at 0xC
-    u32 unk10; // at 0x10
-    u32 unk14; // at 0x14
-    u32 unk18; // at 0x18
-    u32 unk1C; // at 0x1C
-    u32 unk20; // at 0x20
-};
 
 /**
  * @brief Constructor
@@ -336,41 +313,37 @@ extern "C" f32 fn_802E8C80(void* pUnused, u32 index) {
 }
 
 /**
- * @brief Copies a block into the object and clears its flag
+ * @brief Copies a pose matrix into the glove camera and clears its flag
  */
-extern "C" void fn_802E9334(void* pObj, const UnkBlock24* pSrc) {
-    u8* p = (u8*)pObj;
-
-    *(UnkBlock24*)(p + 0x1C8) = *pSrc;
-    *(u32*)(p + 0x1C4) = 0;
+extern "C" void fn_802E9334(Unk802E9604Cam* pObj,
+                            const nw4r::math::MTX33* pSrc) {
+    pObj->mUnk1C8 = *pSrc;
+    pObj->mUnk1C4 = 0;
 }
 
 /**
- * @brief Copies a block into the object and clears its flag
+ * @brief Copies a pose matrix into the glove camera and clears its flag
  */
-extern "C" void fn_802E93CC(void* pObj, const UnkBlock24* pSrc) {
-    u8* p = (u8*)pObj;
-
-    *(UnkBlock24*)(p + 0x184) = *pSrc;
-    *(u32*)(p + 0x180) = 0;
+extern "C" void fn_802E93CC(Unk802E9604Cam* pObj,
+                            const nw4r::math::MTX33* pSrc) {
+    pObj->mUnk184 = *pSrc;
+    pObj->mUnk180 = 0;
 }
 
 /**
- * @brief Copies nine floats into the object and clears its flag
+ * @brief Builds the glove camera's target matrix from its own state
  */
-extern "C" void fn_802E9420(void* pObj) {
-    u8* p = (u8*)pObj;
-
-    *(f32*)(p + 0x184) = *(f32*)(p + 0xCC);
-    *(f32*)(p + 0x188) = *(f32*)(p + 0xD0);
-    *(f32*)(p + 0x18C) = *(f32*)(p + 0xD4);
-    *(f32*)(p + 0x190) = *(f32*)(p + 0xC0);
-    *(f32*)(p + 0x194) = *(f32*)(p + 0xC4);
-    *(f32*)(p + 0x198) = *(f32*)(p + 0xC8);
-    *(f32*)(p + 0x19C) = *(f32*)(p + 0xF4);
-    *(f32*)(p + 0x1A0) = *(f32*)(p + 0xF8);
-    *(f32*)(p + 0x1A4) = *(f32*)(p + 0xFC);
-    *(u32*)(p + 0x180) = 0;
+extern "C" void fn_802E9420(Unk802E9604Cam* pObj) {
+    pObj->mUnk184._00 = pObj->mTarget.x;
+    pObj->mUnk184._01 = pObj->mTarget.y;
+    pObj->mUnk184._02 = pObj->mTarget.z;
+    pObj->mUnk184._10 = pObj->mPosition.x;
+    pObj->mUnk184._11 = pObj->mPosition.y;
+    pObj->mUnk184._12 = pObj->mPosition.z;
+    pObj->mUnk184._20 = pObj->mUp.x;
+    pObj->mUnk184._21 = pObj->mUp.y;
+    pObj->mUnk184._22 = pObj->mUp.z;
+    pObj->mUnk180 = 0;
 }
 
 // Extern Functions
@@ -814,26 +787,25 @@ extern "C" void fn_802E809C(void* pObj) {
 }
 
 /**
- * @brief Resets the object
+ * @brief Resets the glove camera
  */
-extern "C" void fn_802E958C(void* pObj) {
-    u8* p = (u8*)pObj;
+extern "C" void fn_802E958C(Unk802E9604Cam* pObj) {
     f32 value;
 
-    Identity__11RPGrpCameraFv(pObj);
+    pObj->Identity();
     value = lbl_804C50D0;
 
-    *(u32*)(p + 0x1C4) = 2;
-    *(u32*)(p + 0x180) = 2;
-    *(u32*)(p + 0x17C) = 0;
-    *(f32*)(p + 0x20C) = value;
-    *(u16*)(p + 0x210) = 0;
-    *(f32*)(p + 0x208) = value;
-    *(u32*)(p + 0x178) = 1;
-    *(u8*)(p + 0x218) = 0;
+    pObj->mUnk1C4 = 2;
+    pObj->mUnk180 = 2;
+    pObj->mUnk17C = 0;
+    pObj->mUnk20C = value;
+    pObj->mUnk210 = 0;
+    pObj->mUnk208 = value;
+    pObj->mUnk178 = 1;
+    pObj->mUnk218 = false;
 
     value = (sTVMode__Q23EGG6Screen == 0) ? lbl_804C50E8 : lbl_804C50EC;
-    *(f32*)(p + 0x21C) = value;
+    pObj->mUnk21C = value;
 }
 
 //! Seven-word block used by fn_802E7F98/fn_802E8018
@@ -1209,11 +1181,7 @@ extern "C" void* fn_802EC78C(void* pObj) {
     *(u32*)(p + 0x64) = 0;
 
     for (i = 0, offset = 0; i < 2; i++, offset += 0x14) {
-        u8* pCam = (u8*)::operator new(0x178);
-
-        if (pCam != NULL) {
-            pCam = (u8*)__ct__11RPGrpCameraFv(pCam);
-        }
+        u8* pCam = (u8*)new RPGrpCamera();
 
         *(void**)(p + offset + 0x40) = pCam;
         *(u32*)(pCam + 0x10C) = 0;
@@ -1435,8 +1403,6 @@ extern "C" void
 SetTexture__26RPGrpDrawPathShadowTextureFP18RPGrpShadowTexture(void* pDst,
                                                               void* pTex);
 extern "C" void fn_802ED6C0(void* pObj, u16 arg1, s32 arg2);
-extern "C" void* __ct__11RPSysEffectFPCcUlUl(void* pObj, const char* pName,
-                                             u32 arg2, u32 arg3);
 
 // Extern Data
 extern f32 lbl_804C5000;
@@ -2440,16 +2406,10 @@ extern "C" void fn_802E77B4(u8* pThis) {
             u8* pDst = pThis + i * 0x10 + j * 4;
             void* p;
 
-            p = ::operator new(0x80);
-            if (p != NULL) {
-                p = __ct__11RPSysEffectFPCcUlUl(p, pName, 0, 0);
-            }
+            p = new RPSysEffect(pName, 0, 0);
             *(void**)(pDst + 4) = p;
 
-            p = ::operator new(0x80);
-            if (p != NULL) {
-                p = __ct__11RPSysEffectFPCcUlUl(p, pName, 0, 0);
-            }
+            p = new RPSysEffect(pName, 0, 0);
             *(void**)(pDst + 0xC) = p;
         }
     }
@@ -2457,32 +2417,16 @@ extern "C" void fn_802E77B4(u8* pThis) {
     u8* pMain = *(u8**)(pThis + 0x0);
     s32 type = *(s32*)(pMain + 0x14);
 
-    void* p = ::operator new(0x80);
-    if (p != NULL) {
-        p = __ct__11RPSysEffectFPCcUlUl(
-            p, (const char*)lbl_803C9288[type], 0, 0);
-    }
+    void* p = new RPSysEffect((const char*)lbl_803C9288[type], 0, 0);
     *(void**)(pThis + 0x54) = p;
 
-    p = ::operator new(0x80);
-    if (p != NULL) {
-        p = __ct__11RPSysEffectFPCcUlUl(p, (const char*)(lbl_80390374 + 0x27C),
-                                       0, 0);
-    }
+    p = new RPSysEffect((const char*)(lbl_80390374 + 0x27C), 0, 0);
     *(void**)(pThis + 0x58) = p;
 
-    p = ::operator new(0x80);
-    if (p != NULL) {
-        p = __ct__11RPSysEffectFPCcUlUl(p, (const char*)(lbl_80390374 + 0x28D),
-                                       0, 0);
-    }
+    p = new RPSysEffect((const char*)(lbl_80390374 + 0x28D), 0, 0);
     *(void**)(pThis + 0x5C) = p;
 
-    p = ::operator new(0x80);
-    if (p != NULL) {
-        p = __ct__11RPSysEffectFPCcUlUl(p, (const char*)(lbl_80390374 + 0x29E),
-                                       0, 0);
-    }
+    p = new RPSysEffect((const char*)(lbl_80390374 + 0x29E), 0, 0);
     *(void**)(pThis + 0x60) = p;
 }
 
@@ -2608,6 +2552,9 @@ extern "C" void fn_802E9494(void* pObj) {
 }
 
 // Extern Functions
+// TODO(fork): mangled ctor kept: the object is a class derived from
+// EGG::ShadowTexture whose vtable this unit stores by hand, so `new` on the base
+// class would not reproduce the store.
 extern "C" u8* __ct__Q23EGG13ShadowTextureFUsUsUs(u8* pObj, u16 arg1, u16 arg2,
                                                   u16 arg3);
 extern "C" void fn_801FFE98(u8* pObj);

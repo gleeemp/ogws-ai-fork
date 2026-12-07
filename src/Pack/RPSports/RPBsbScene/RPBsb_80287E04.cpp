@@ -3,6 +3,7 @@
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPKernel/RPSysStringUtility.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80287E04.h>
 
 // Extern Functions
 extern "C" void fn_801BFE0C(void* pObj, u32 arg);
@@ -79,44 +80,44 @@ extern f32 lbl_804C3E10;
 
 extern "C" void fn_80288988() {}
 
-extern "C" void fn_80288AB4(u8* pObj) {
-    fn_801C48F4(pObj, pObj + 0x2C);
+extern "C" void fn_80288AB4(RPBsbBattingObj* pObj) {
+    fn_801C48F4(pObj, &pObj->mUnk2C);
 }
 
-extern "C" void fn_80288ABC(u8* pObj) {
-    fn_801C4900(pObj, pObj + 0x1EC);
+extern "C" void fn_80288ABC(RPBsbBattingObj* pObj) {
+    fn_801C4900(pObj, &pObj->mUnk1EC);
 }
 
-extern "C" void fn_80288AC4(u8* pObj) {
-    fn_801C4900(pObj, pObj + 0x1CC);
+extern "C" void fn_80288AC4(RPBsbBattingObj* pObj) {
+    fn_801C4900(pObj, &pObj->mUnk1CC);
 }
 
-extern "C" void fn_80288ACC(u8* pObj) {
-    fn_801C4900(pObj, pObj + 0x1AC);
+extern "C" void fn_80288ACC(RPBsbBattingObj* pObj) {
+    fn_801C4900(pObj, &pObj->mUnk1AC);
 }
 
-extern "C" void fn_80288AD4(u8* pObj) {
-    fn_801C4900(pObj, pObj + 0x22C);
+extern "C" void fn_80288AD4(RPBsbBattingObj* pObj) {
+    fn_801C4900(pObj, &pObj->mUnk22C);
 }
 
-extern "C" void fn_80288BBC(u8* pObj) {
-    fn_801C4900(pObj, pObj + 0xAC);
+extern "C" void fn_80288BBC(RPBsbBattingObj* pObj) {
+    fn_801C4900(pObj, &pObj->mUnkAC);
 }
 
-extern "C" void fn_80288BC4(u8* pObj) {
-    fn_801C4900(pObj, pObj + 0x8C);
+extern "C" void fn_80288BC4(RPBsbBattingObj* pObj) {
+    fn_801C4900(pObj, &pObj->mUnk8C);
 }
 
-extern "C" void fn_80288C24(u8* pObj) {
-    fn_801C48F4(pObj, pObj + 0x1AC);
+extern "C" void fn_80288C24(RPBsbBattingObj* pObj) {
+    fn_801C48F4(pObj, &pObj->mUnk1AC);
 }
 
-extern "C" void fn_80288E44(u8* pObj) {
+extern "C" void fn_80288E44(RPBsbBattingObj* pObj) {
     fn_801C4914(pObj);
 }
 
-extern "C" void fn_80288E48(u8* pObj, u32 arg) {
-    *(u32*)(pObj + 0x24C) = arg;
+extern "C" void fn_80288E48(RPBsbBattingObj* pObj, u32 arg) {
+    pObj->mpUnk24C = (RPBsbBattingSubObj*)arg;
 }
 
 //! @brief Destroys the object and frees it when requested
@@ -173,20 +174,20 @@ extern "C" void* fn_8028A570(void* pObj, int size) {
     return pObj;
 }
 
-extern "C" void fn_80289FCC(u8* pObj) {
-    *(u32*)(pObj + 4) = 0;
+extern "C" void fn_80289FCC(RPBsbBattingPaneHolder* pObj) {
+    pObj->mUnk4 = 0;
 }
 
-extern "C" void fn_80289FD8(u8* pObj, u32, u32 idx, u32 arg) {
-    *(u32*)(pObj + idx * 4 + 0x14) = arg;
+extern "C" void fn_80289FD8(RPBsbBattingPaneHolder* pObj, u32, u32 idx, u32 arg) {
+    pObj->mpUnk14[idx] = (RPBsbBattingSubObj*)arg;
 }
 
-extern "C" void fn_80289FE8(u8* pObj, u32 arg) {
-    *(u32*)(pObj + 0x38) = arg;
+extern "C" void fn_80289FE8(RPBsbBattingPaneHolder* pObj, u32 arg) {
+    pObj->mpUnk38 = (RPBsbBattingSubObj*)arg;
 }
 
-extern "C" u32 fn_8028A1B0(u8* pObj) {
-    return *(u32*)(pObj + 0x18);
+extern "C" u32 fn_8028A1B0(RPBsbBattingPaneHolderB* pObj) {
+    return (u32)pObj->mpUnk18[0];
 }
 
 extern "C" void fn_8028A084() {}
@@ -197,18 +198,18 @@ extern "C" void fn_8028A218() {}
 
 extern "C" void fn_8028A2E4() {}
 
-extern "C" void fn_8028A21C(u8* pObj) {
-    *(u32*)(pObj + 4) = 0;
-    *(u32*)(pObj + 0x14) = (u32)-1;
-    *(u32*)(pObj + 0x10) = (u32)-1;
+extern "C" void fn_8028A21C(RPBsbBattingPaneHolderB* pObj) {
+    pObj->mUnk4 = 0;
+    pObj->mUnk10[1] = -1;
+    pObj->mUnk10[0] = -1;
 }
 
-extern "C" void fn_8028A234(u8* pObj, u32, u32 idx, u32 arg) {
-    *(u32*)(pObj + idx * 4 + 0x18) = arg;
+extern "C" void fn_8028A234(RPBsbBattingPaneHolderB* pObj, u32, u32 idx, u32 arg) {
+    pObj->mpUnk18[idx] = (RPBsbBattingSubObj*)arg;
 }
 
-extern "C" void fn_8028A244(u8* pObj, u32 arg) {
-    *(u32*)(pObj + 0x3C) = arg;
+extern "C" void fn_8028A244(RPBsbBattingPaneHolderB* pObj, u32 arg) {
+    pObj->mpUnk3C = (RPBsbBattingSubObj*)arg;
 }
 
 struct RPBsbVec {
@@ -218,74 +219,74 @@ struct RPBsbVec {
 };
 
 //! @brief Resets the batting state object
-extern "C" void fn_802883F4(u8* pObj) {
+extern "C" void fn_802883F4(RPBsbBattingObj* pObj) {
     f32 value = lbl_804C3DAC;
 
-    *(f32*)(pObj + 0x254) = value;
-    u8* pInner = *(u8**)(pObj + 0x24C);
-    *(u8*)(pInner + 0x3FD) = 0;
-    *(f32*)(pInner + 0x3E4) = value;
+    pObj->mUnk254 = value;
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
+    pInner->mUnk3FD = 0;
+    pInner->mUnk3E4 = value;
     fn_8026230C(pInner);
     fn_8026038C(pInner, 0);
-    *(u8*)(pInner + 0x408) = 0;
-    *(u8*)(pInner + 0x409) = 0;
-    *(f32*)(pInner + 0x3DC) = lbl_804BE680;
-    *(f32*)(pInner + 0x3D8) = lbl_804BE680;
+    pInner->mUnk408 = 0;
+    pInner->mUnk409 = 0;
+    pInner->mUnk3DC = lbl_804BE680;
+    pInner->mUnk3D8 = lbl_804BE680;
     fn_8026256C(pInner, 0);
 }
 
 //! @brief Stops the batting object and resets its speed
-extern "C" void fn_80288600(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_80288600(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
 
     fn_802631C8(pInner, lbl_804C3DA8, lbl_804C3DA8);
     fn_80262334(pInner);
-    *(u8*)(pInner + 0x124) = 0;
-    *(f32*)(pObj + 0x254) = lbl_804C3DAC;
+    pInner->mUnk124 = 0;
+    pObj->mUnk254 = lbl_804C3DAC;
 }
 
 //! @brief Advances the batting swing and normalizes its direction
-extern "C" void fn_8028865C(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_8028865C(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
     RPBsbVec a;
     RPBsbVec b;
-    f32 speed = *(f32*)(pInner + 0x118);
+    f32 speed = pInner->mUnk118;
 
     fn_80258978(&a, pInner);
-    fn_801BF1CC(&b, pInner + 0xDC, &a);
+    fn_801BF1CC(&b, &pInner->mUnkDC, &a);
     bool shortSwing = b.x * b.x + b.y * b.y + b.z * b.z <= lbl_804C3DA4;
     if (!shortSwing) {
         PSVECNormalize((const Vec*)&b, (Vec*)&b);
         fn_80262364(pInner, &b, lbl_804BE724);
     }
     f32 limit = lbl_804C3DBC;
-    if (limit < (*(f32*)(pObj + 0x254) += speed)) {
+    if (limit < (pObj->mUnk254 += speed)) {
         fn_80260334(pInner);
-        fn_801C48F4(pObj, pObj + 0x2C);
+        fn_801C48F4(pObj, &pObj->mUnk2C);
     }
 }
 
 //! @brief Updates the batting aim from the swing vector
-extern "C" void fn_8028879C(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_8028879C(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
     RPBsbVec a;
     RPBsbVec b;
     RPBsbVec out;
-    f32 speed = *(f32*)(pInner + 0x118);
+    f32 speed = pInner->mUnk118;
 
     fn_80258978(&a, pInner);
-    fn_801BF1CC(&b, pInner + 0x188, &a);
+    fn_801BF1CC(&b, &pInner->mUnk188, &a);
     f32 zero = lbl_804C3DAC;
     b.y = zero;
     bool shortSwing = b.x * b.x + b.y * b.y + b.z * b.z <= lbl_804C3DA4;
     if (shortSwing) {
         out.x = out.y = out.z = zero;
         fn_80260334(pInner);
-        fn_801C48F4(pObj, pObj + 0x10C);
+        fn_801C48F4(pObj, &pObj->mUnk10C);
     } else {
         f32 mag = PSVECMag((Vec*)&b);
         PSVECNormalize((const Vec*)&b, (Vec*)&b);
-        f32 limit = *(f32*)(pInner + 0x224) * speed;
+        f32 limit = pInner->mUnk224 * speed;
         if (mag > limit) {
             RPBsbVec v;
             fn_801BF32C(&v, &b, limit);
@@ -299,35 +300,35 @@ extern "C" void fn_8028879C(u8* pObj) {
             out.y = v.y;
             out.z = v.z;
             fn_80260334(pInner);
-            fn_801C48F4(pObj, pObj + 0x10C);
+            fn_801C48F4(pObj, &pObj->mUnk10C);
         }
     }
-    *(f32*)(pInner + 0x164) = out.x;
-    *(f32*)(pInner + 0x168) = out.y;
-    *(f32*)(pInner + 0x16C) = out.z;
+    pInner->mUnk164.x = out.x;
+    pInner->mUnk164.y = out.y;
+    pInner->mUnk164.z = out.z;
 }
 
 //! @brief Updates the batting object's aim vector
-extern "C" void fn_80288738(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_80288738(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
     RPBsbVec a;
     RPBsbVec b;
 
-    *(f32*)(pObj + 0x254) = lbl_804C3DAC;
+    pObj->mUnk254 = lbl_804C3DAC;
     fn_80258978(&a, pInner);
-    fn_801BF1CC(&b, pInner + 0x188, &a);
-    *(f32*)(pInner + 0x164) = b.x;
-    *(f32*)(pInner + 0x168) = b.y;
-    *(f32*)(pInner + 0x16C) = b.z;
+    fn_801BF1CC(&b, &pInner->mUnk188, &a);
+    pInner->mUnk164.x = b.x;
+    pInner->mUnk164.y = b.y;
+    pInner->mUnk164.z = b.z;
 }
 
 //! @brief Sets up the batting cursor
-extern "C" void fn_8028890C(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_8028890C(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
 
     fn_8026038C(pInner, 0);
     fn_802622F8(pInner);
-    if (*(s32*)(pInner + 0x114) == 2) {
+    if (pInner->mUnk114 == 2) {
         fn_80260ED8(pInner, lbl_804A883C, lbl_804BE684, 1);
     } else {
         fn_80260ED8(pInner, lbl_804A8854, lbl_804BE684, 0);
@@ -335,26 +336,26 @@ extern "C" void fn_8028890C(u8* pObj) {
 }
 
 //! @brief Tests whether the batting state is ready
-extern "C" s32 fn_80288ADC(u8* pObj) {
-    if ((fn_801C4900(pObj, pObj + 0x12C) != 0 && *(s32*)(pObj + 0x250) == 3) ||
-        (fn_801C4900(pObj, pObj + 0x14C) != 0 && *(s32*)(pObj + 0x250) == 2)) {
+extern "C" s32 fn_80288ADC(RPBsbBattingObj* pObj) {
+    if ((fn_801C4900(pObj, &pObj->mUnk12C) != 0 && pObj->mUnk250 == 3) ||
+        (fn_801C4900(pObj, &pObj->mUnk14C) != 0 && pObj->mUnk250 == 2)) {
         return 1;
     }
     return 0;
 }
 
 //! @brief Tests whether the batting state is ready
-extern "C" s32 fn_80288B4C(u8* pObj) {
-    if ((fn_801C4900(pObj, pObj + 0x12C) != 0 && *(s32*)(pObj + 0x250) == 3) ||
-        (fn_801C4900(pObj, pObj + 0x14C) != 0 && *(s32*)(pObj + 0x250) == 2)) {
+extern "C" s32 fn_80288B4C(RPBsbBattingObj* pObj) {
+    if ((fn_801C4900(pObj, &pObj->mUnk12C) != 0 && pObj->mUnk250 == 3) ||
+        (fn_801C4900(pObj, &pObj->mUnk14C) != 0 && pObj->mUnk250 == 2)) {
         return 1;
     }
     return 0;
 }
 
 //! @brief Tests whether either batting pane is attached
-extern "C" s32 fn_80288BCC(u8* pObj) {
-    if (fn_801C4900(pObj, pObj + 0x16C) != 0 || fn_801C4900(pObj, pObj + 0x18C) != 0) {
+extern "C" s32 fn_80288BCC(RPBsbBattingObj* pObj) {
+    if (fn_801C4900(pObj, &pObj->mUnk16C) != 0 || fn_801C4900(pObj, &pObj->mUnk18C) != 0) {
         return 1;
     } else {
         return 0;
@@ -362,17 +363,17 @@ extern "C" s32 fn_80288BCC(u8* pObj) {
 }
 
 //! @brief Releases the batting object
-extern "C" void fn_80288C2C(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_80288C2C(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
 
-    if (fn_801C4900(pObj, pObj + 0x2C) != 0 || fn_801C4900(pObj, pObj + 0x4C) != 0) {
-        fn_801C48F4(pObj, pObj + 0x2C);
+    if (fn_801C4900(pObj, &pObj->mUnk2C) != 0 || fn_801C4900(pObj, &pObj->mUnk4C) != 0) {
+        fn_801C48F4(pObj, &pObj->mUnk2C);
         goto end;
     }
-    if (fn_801C4900(pObj, pObj + 0x20C) != 0) {
+    if (fn_801C4900(pObj, &pObj->mUnk20C) != 0) {
         goto end;
     }
-    if (fn_801C4900(pObj, pObj + 0x22C) != 0) {
+    if (fn_801C4900(pObj, &pObj->mUnk22C) != 0) {
         goto end;
     }
     if (fn_802629CC(pInner) != 0) {
@@ -380,39 +381,39 @@ extern "C" void fn_80288C2C(u8* pObj) {
     } else {
         fn_802631C8(pInner, lbl_804C3DCC, lbl_804C3DA8);
     }
-    fn_802859B8(pObj, pInner + 0x1B8, 1);
+    fn_802859B8(pObj, &pInner->mUnk1B8, 1);
 end:
-    *(u8*)(pInner + 0x124) = 0;
+    pInner->mUnk124 = 0;
     fn_80262344(pInner, lbl_804A87DC, lbl_804BE694);
 }
 
 //! @brief Resets the batting object
-extern "C" void fn_80288D1C(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_80288D1C(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
 
-    fn_8025892C(pInner, pInner + 0x1B8);
+    fn_8025892C(pInner, &pInner->mUnk1B8);
     fn_80263158(pInner);
     fn_802631C8(pInner, lbl_804C3DA8, lbl_804C3DA8);
     fn_80262334(pInner);
-    fn_801C48F4(pObj, pObj + 0x2C);
+    fn_801C48F4(pObj, &pObj->mUnk2C);
 }
 
 //! @brief Releases the current batting pane
-extern "C" void fn_80288D88(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_80288D88(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
 
-    if (*(s32*)(pInner + 0x114) == 2) {
-        fn_801C48F4(pObj, pObj + 0x20C);
+    if (pInner->mUnk114 == 2) {
+        fn_801C48F4(pObj, &pObj->mUnk20C);
     } else {
-        fn_801C48F4(pObj, pObj + 0x4C);
+        fn_801C48F4(pObj, &pObj->mUnk4C);
     }
     fn_80258820(pInner);
 }
 
 //! @brief Tests whether any batting pane is attached
-extern "C" s32 fn_80288DD8(u8* pObj) {
-    if (fn_801C4900(pObj, pObj + 0x2C) != 0 || fn_801C4900(pObj, pObj + 0x4C) != 0 ||
-        fn_801C4900(pObj, pObj + 0x20C) != 0) {
+extern "C" s32 fn_80288DD8(RPBsbBattingObj* pObj) {
+    if (fn_801C4900(pObj, &pObj->mUnk2C) != 0 || fn_801C4900(pObj, &pObj->mUnk4C) != 0 ||
+        fn_801C4900(pObj, &pObj->mUnk20C) != 0) {
         return 1;
     } else {
         return 0;
@@ -446,215 +447,200 @@ extern "C" void fn_802898C0(RPBsbPmfOuter14* pObj) {
 }
 
 //! @brief Initializes the batting state data
-extern "C" void fn_8028A030(u8* pObj) {
+extern "C" void fn_8028A030(RPBsbBattingPaneHolder* pObj) {
     f32 zero = lbl_804C3DF8;
 
-    *(u32*)(pObj + 0x4) = 0;
-    *(u32*)(pObj + 0x0) = (u32)lbl_803C7548;
-    *(u32*)(pObj + 0x8) = 0;
-    *(f32*)(pObj + 0xC) = zero;
-    *(u8*)(pObj + 0x10) = 0;
-    *(u32*)(pObj + 0x38) = 0;
-    *(u32*)(pObj + 0x3C) = 0;
-    *(u32*)(pObj + 0x14) = 0;
-    *(u32*)(pObj + 0x18) = 0;
-    *(u32*)(pObj + 0x1C) = 0;
-    *(u32*)(pObj + 0x20) = 0;
-    *(u32*)(pObj + 0x24) = 0;
-    *(u32*)(pObj + 0x28) = 0;
-    *(u32*)(pObj + 0x2C) = 0;
-    *(u32*)(pObj + 0x30) = 0;
-    *(u32*)(pObj + 0x34) = 0;
+    pObj->mUnk4 = 0;
+    pObj->mpUnk0 = (void*)lbl_803C7548;
+    pObj->mUnk8 = 0;
+    pObj->mUnkC = zero;
+    pObj->mUnk10 = 0;
+    pObj->mpUnk38 = 0;
+    pObj->mpUnk3C = 0;
+    pObj->mpUnk14[0] = 0;
+    pObj->mpUnk14[1] = 0;
+    pObj->mpUnk14[2] = 0;
+    pObj->mpUnk14[3] = 0;
+    pObj->mpUnk14[4] = 0;
+    pObj->mpUnk14[5] = 0;
+    pObj->mpUnk14[6] = 0;
+    pObj->mpUnk14[7] = 0;
+    pObj->mpUnk14[8] = 0;
 }
 
 //! @brief Copies the batting matrix into each pane and updates it
-extern "C" void fn_8028A0E4(u8* pObj) {
+extern "C" void fn_8028A0E4(RPBsbBattingPaneHolderB* pObj) {
     f32 pos[4];
     f32 mtx[12];
 
-    fn_802573EC(pos, *(void**)(pObj + 0x3C), *(u32*)(pObj + 0x8));
+    fn_802573EC(pos, pObj->mpUnk3C, pObj->mUnk8);
     fn_801BEB18(mtx);
     mtx[3] = pos[0];
     mtx[7] = pos[1];
     mtx[11] = pos[2];
     for (int i = 0; i < 9; i++) {
-        u8* pInner = *(u8**)(pObj + 0x18);
-        pObj += 4;
+        RPBsbBattingSubObj* pInner = pObj->mpUnk18[i];
         for (int j = 0; j < 12; j++) {
-            *(f32*)(pInner + 0x7C + j * 4) = mtx[j];
+            pInner->mUnk7C[j] = mtx[j];
         }
     }
 }
 
 //! @brief Finds and registers the batting layout panes
-extern "C" void fn_8028A5C8(u8* pObj) {
-    fn_801C43D0(pObj, 0, ((RPSysLayout*)*(void**)(pObj + 0x18))->findTextBox(lbl_8038DB20 + 0x252));
-    fn_801C43D0(pObj, 2, ((RPSysLayout*)*(void**)(pObj + 0x18))->findTextBox(lbl_8038DB20 + 0x25C));
-    fn_801C43D0(pObj, 4, ((RPSysLayout*)*(void**)(pObj + 0x18))->findPane(lbl_8038DB20 + 0x265));
-    fn_801C43D0(pObj, 5, ((RPSysLayout*)*(void**)(pObj + 0x18))->findPane(lbl_8038DB20 + 0x26E));
-    fn_801C43D0(pObj, 6, ((RPSysLayout*)*(void**)(pObj + 0x18))->findPane(lbl_8038DB20 + 0x27D));
-    fn_801C43D0(pObj, 7, ((RPSysLayout*)*(void**)(pObj + 0x18))->findTextBox(lbl_8038DB20 + 0x28B));
-    fn_801C43D0(pObj, 8, ((RPSysLayout*)*(void**)(pObj + 0x18))->findTextBox(lbl_8038DB20 + 0x299));
+extern "C" void fn_8028A5C8(RPBsbLytHolder* pObj) {
+    fn_801C43D0(pObj, 0, pObj->mpUnk18->findTextBox(lbl_8038DB20 + 0x252));
+    fn_801C43D0(pObj, 2, pObj->mpUnk18->findTextBox(lbl_8038DB20 + 0x25C));
+    fn_801C43D0(pObj, 4, pObj->mpUnk18->findPane(lbl_8038DB20 + 0x265));
+    fn_801C43D0(pObj, 5, pObj->mpUnk18->findPane(lbl_8038DB20 + 0x26E));
+    fn_801C43D0(pObj, 6, pObj->mpUnk18->findPane(lbl_8038DB20 + 0x27D));
+    fn_801C43D0(pObj, 7, pObj->mpUnk18->findTextBox(lbl_8038DB20 + 0x28B));
+    fn_801C43D0(pObj, 8, pObj->mpUnk18->findTextBox(lbl_8038DB20 + 0x299));
 }
 
 //! @brief Tells each of the nine panes about the layout
-extern "C" void fn_8028A088(u8* pObj, void* pArg) {
-    u8* p = pObj;
+extern "C" void fn_8028A088(RPBsbBattingPaneHolderB* pObj, void* pArg) {
     for (int i = 0; i < 9; i++) {
-        fn_802589C0(*(void**)(p + 0x18), pArg);
-        p += 4;
+        fn_802589C0(pObj->mpUnk18[i], pArg);
     }
 }
 
 //! @brief Returns the pane selected by the two indices
-extern "C" void* fn_8028A1B8(u8* pObj) {
-    u32 idx1 = *(u32*)(pObj + 0x8);
-    u8* p = pObj + idx1 * 4;
-    u32 idx2 = *(u32*)(p + 0x10);
-    p = pObj + idx2 * 4;
-    return *(void**)(p + 0x18);
+extern "C" void* fn_8028A1B8(RPBsbBattingPaneHolderB* pObj) {
+    u32 idx1 = pObj->mUnk8;
+    u32 idx2 = pObj->mUnk10[idx1];
+    return pObj->mpUnk18[idx2];
 }
 
 //! @brief Advances the pane index and wraps at nine
-extern "C" void fn_8028A1D8(u8* pObj) {
-    s32 idx = *(s32*)(pObj + 0x8);
-    u8* p = pObj + idx * 4;
-    *(s32*)(p + 0x10) = *(s32*)(p + 0x10) + 1;
-    idx = *(s32*)(pObj + 0x8);
-    p = pObj + idx * 4;
-    if (*(s32*)(p + 0x10) < 9) {
+extern "C" void fn_8028A1D8(RPBsbBattingPaneHolderB* pObj) {
+    s32 idx = pObj->mUnk8;
+    pObj->mUnk10[idx] = pObj->mUnk10[idx] + 1;
+    idx = pObj->mUnk8;
+    if (pObj->mUnk10[idx] < 9) {
         return;
     }
-    *(s32*)(p + 0x10) = 0;
+    pObj->mUnk10[idx] = 0;
 }
 
 //! @brief Initializes the batting state data with a vtable
-extern "C" void fn_8028A28C(u8* pObj) {
+extern "C" void fn_8028A28C(RPBsbBattingPaneHolderB* pObj) {
     f32 value = lbl_804C3E00;
 
-    *(u32*)(pObj + 0x0) = (u32)lbl_803C7560;
-    *(u32*)(pObj + 0x4) = 0;
-    *(u32*)(pObj + 0x8) = 0;
-    *(f32*)(pObj + 0xC) = value;
-    *(u32*)(pObj + 0x3C) = 0;
-    *(u32*)(pObj + 0x18) = 0;
-    *(u32*)(pObj + 0x1C) = 0;
-    *(u32*)(pObj + 0x20) = 0;
-    *(u32*)(pObj + 0x24) = 0;
-    *(u32*)(pObj + 0x28) = 0;
-    *(u32*)(pObj + 0x2C) = 0;
-    *(u32*)(pObj + 0x30) = 0;
-    *(u32*)(pObj + 0x34) = 0;
-    *(u32*)(pObj + 0x38) = 0;
-    *(u32*)(pObj + 0x14) = (u32)-1;
-    *(u32*)(pObj + 0x10) = (u32)-1;
+    pObj->mpUnk0 = (void*)lbl_803C7560;
+    pObj->mUnk4 = 0;
+    pObj->mUnk8 = 0;
+    pObj->mUnkC = value;
+    pObj->mpUnk3C = 0;
+    pObj->mpUnk18[0] = 0;
+    pObj->mpUnk18[1] = 0;
+    pObj->mpUnk18[2] = 0;
+    pObj->mpUnk18[3] = 0;
+    pObj->mpUnk18[4] = 0;
+    pObj->mpUnk18[5] = 0;
+    pObj->mpUnk18[6] = 0;
+    pObj->mpUnk18[7] = 0;
+    pObj->mpUnk18[8] = 0;
+    pObj->mUnk10[1] = -1;
+    pObj->mUnk10[0] = -1;
 }
 
 //! @brief Tests whether any pane is visible
-extern "C" s32 fn_80289ACC(u8* pObj) {
-    u8* p = pObj;
-    u8* pInner;
+extern "C" s32 fn_80289ACC(RPBsbBattingPaneHolder* pObj) {
+    RPBsbBattingSubObj* pInner;
     for (int i = 0; i < 9; i++) {
-        pInner = *(u8**)(p + 0x14);
-        if (fn_802628DC(pInner) != 0 && *(u8*)(pInner + 0x3FF) != 0) {
+        pInner = pObj->mpUnk14[i];
+        if (fn_802628DC(pInner) != 0 && pInner->mUnk3FF != 0) {
             return 1;
         }
-        p += 4;
     }
     return 0;
 }
 
 //! @brief Copies the batting matrix into each pane
-extern "C" void fn_80289CC0(u8* pObj) {
+extern "C" void fn_80289CC0(RPBsbBattingPaneHolder* pObj) {
     f32 pos[4];
     f32 mtx[12];
 
-    fn_802573EC(pos, *(void**)(pObj + 0x38), *(u32*)(pObj + 0x8));
+    fn_802573EC(pos, pObj->mpUnk38, pObj->mUnk8);
     fn_801BEB18(mtx);
     mtx[3] = pos[0];
     mtx[7] = pos[1];
     mtx[11] = pos[2];
     for (int i = 0; i < 9; i++) {
-        u8* pInner = *(u8**)(pObj + 0x14);
+        RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
         for (int j = 0; j < 12; j++) {
-            *(f32*)(pInner + 0x7C + j * 4) = mtx[j];
+            pInner->mUnk7C[j] = mtx[j];
         }
         fn_80263158(pInner);
-        pObj += 4;
     }
 }
 
 //! @brief Releases each attached pane
-extern "C" void fn_80289D9C(u8* pObj) {
-    u8* p = pObj;
+extern "C" void fn_80289D9C(RPBsbBattingPaneHolder* pObj) {
     for (int i = 0; i < 9; i++) {
-        u8* pInner = *(u8**)(p + 0x14);
+        RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
         if (pInner != NULL && fn_80262930(pInner) != 0) {
             fn_802629F0(pInner);
         }
-        p += 4;
     }
 }
 
 //! @brief Updates every pane and advances the batting state machine
-extern "C" void fn_80289E0C(u8* pObj, f32 arg) {
-    u8* p = pObj;
+extern "C" void fn_80289E0C(RPBsbBattingPaneHolder* pObj, f32 arg) {
     s32 flag = 0;
 
     for (int i = 0; i < 9; i++) {
-        u8* pInner = *(u8**)(p + 0x14);
+        RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
         fn_80262D54(pInner, arg);
         if (fn_802628DC(pInner) != 0) {
             flag = 1;
         }
-        p += 4;
     }
-    switch (*(s32*)(pObj + 0x4)) {
+    switch (pObj->mUnk4) {
     case 0:
         if (flag != 0) {
-            fn_8024F074(*(void**)(pObj + 0x3C));
-            *(s32*)(pObj + 0x4) = *(s32*)(pObj + 0x4) + 1;
+            fn_8024F074(pObj->mpUnk3C);
+            pObj->mUnk4 = pObj->mUnk4 + 1;
         }
         break;
     case 1:
         if (flag == 0) {
             f32 value = lbl_804C3DF8;
-            *(s32*)(pObj + 0x4) = *(s32*)(pObj + 0x4) + 1;
-            *(f32*)(pObj + 0xC) = value;
+            pObj->mUnk4 = pObj->mUnk4 + 1;
+            pObj->mUnkC = value;
         }
         break;
     case 2:
-        if (*(f32*)(pObj + 0xC) > lbl_804BE798) {
-            fn_8024F00C(*(void**)(pObj + 0x3C));
-            *(u8*)(pObj + 0x10) = 0;
-            *(s32*)(pObj + 0x4) = 0;
+        if (pObj->mUnkC > lbl_804BE798) {
+            fn_8024F00C(pObj->mpUnk3C);
+            pObj->mUnk10 = 0;
+            pObj->mUnk4 = 0;
         }
         break;
     }
-    *(f32*)(pObj + 0xC) = *(f32*)(pObj + 0xC) + arg;
+    pObj->mUnkC = pObj->mUnkC + arg;
 }
 
 //! @brief Advances the batting state machine
-extern "C" s32 fn_8028A2E8(u8* pObj) {
-    switch (*(s32*)(pObj + 0x14)) {
+extern "C" s32 fn_8028A2E8(RPBsbLytSeqObj* pObj) {
+    switch (pObj->mUnk14) {
     case 0:
-        fn_801C42F0(*(void**)(pObj + 0x1C), *(void**)(pObj + 0x20));
-        fn_801C42F0(*(void**)(pObj + 0x18), *(void**)(pObj + 0x20));
-        fn_801C42F0(*(void**)(pObj + 0x18), *(void**)(pObj + 0x24));
-        fn_801C42FC(*(void**)(pObj + 0x18), *(void**)(pObj + 0x20));
-        fn_801C42FC(*(void**)(pObj + 0x18), *(void**)(pObj + 0x24));
-        fn_801C41F0(*(void**)(pObj + 0x18));
-        *(s32*)(pObj + 0x14) = *(s32*)(pObj + 0x14) + 1;
+        fn_801C42F0(pObj->mpUnk1C, pObj->mpUnk20);
+        fn_801C42F0(pObj->mpUnk18, pObj->mpUnk20);
+        fn_801C42F0(pObj->mpUnk18, pObj->mpUnk24);
+        fn_801C42FC(pObj->mpUnk18, pObj->mpUnk20);
+        fn_801C42FC(pObj->mpUnk18, pObj->mpUnk24);
+        fn_801C41F0(pObj->mpUnk18);
+        pObj->mUnk14 = pObj->mUnk14 + 1;
         break;
     case 1: {
-        u8* p = *(u8**)(pObj + 0x18);
-        u8* q = *(u8**)(p + 4);
-        if ((q[5] & 1) != 0) {
-            fn_801C42F0(p, *(void**)(pObj + 0x20));
-            fn_801C42FC(*(void**)(pObj + 0x1C), *(void**)(pObj + 0x20));
-            fn_801C4248(*(void**)(pObj + 0x1C));
+        RPBsbLytHolder* p = pObj->mpUnk18;
+        if ((p->mpUnk4->mUnk5 & 1) != 0) {
+            fn_801C42F0(p, pObj->mpUnk20);
+            fn_801C42FC(pObj->mpUnk1C, pObj->mpUnk20);
+            fn_801C4248(pObj->mpUnk1C);
             fn_801BFD20(pObj);
-            *(s32*)(pObj + 0x14) = *(s32*)(pObj + 0x14) + 1;
+            pObj->mUnk14 = pObj->mUnk14 + 1;
         }
         break;
     }
@@ -667,120 +653,116 @@ extern "C" s32 fn_8028A2E8(u8* pObj) {
 //! @brief Updates the batting count text
 // TODO(fork): 99.86% registers: the 0x1C/0x2C pointer loads come out of the scheduler in the other order
 // (retail loads 0x1C into r30 before the cmpwi and 0x2C into r31 after it); the bodies and calls match.
-extern "C" s32 fn_8028A424(u8* pObj) {
-    switch (*(s32*)(pObj + 0x14)) {
+extern "C" s32 fn_8028A424(RPBsbCountTextObj* pObj) {
+    switch (pObj->mUnk14) {
     case 0:
-        fn_801C41F0(*(void**)(pObj + 0x24));
-        *(f32*)(pObj + 0x18) = lbl_804C3E08;
-        *(s32*)(pObj + 0x14) = *(s32*)(pObj + 0x14) + 1;
+        fn_801C41F0(pObj->mpUnk24);
+        pObj->mUnk18 = lbl_804C3E08;
+        pObj->mUnk14 = pObj->mUnk14 + 1;
         break;
     case 1:
-        if (*(f32*)(pObj + 0x18) >= lbl_804C3E0C) {
-            u8* pB = *(u8**)(pObj + 0x2C);
-            u8* pA = *(u8**)(pObj + 0x1C);
-            s32 idx = *(s32*)(pObj + 0x20);
+        if (pObj->mUnk18 >= lbl_804C3E0C) {
+            RPBsbLytHolder* pB = pObj->mpUnk2C;
+            s32 pA = pObj->mUnk1C;
+            s32 idx = pObj->mUnk20;
             switch (idx) {
             case 0: {
                 wchar_t buf[0x20];
                 fn_8027402C(lbl_804BF818);
-                RPSysStringUtility::GetStringFullSizeNumber((s32)pA, buf, 0x20, false);
+                RPSysStringUtility::GetStringFullSizeNumber(pA, buf, 0x20, false);
                 fn_801C4528(pB, 0)->setText(buf, 0);
                 break;
             }
             case 1: {
                 wchar_t buf[0x20];
                 fn_8027402C(lbl_804BF818);
-                RPSysStringUtility::GetStringFullSizeNumber((s32)pA, buf, 0x20, false);
+                RPSysStringUtility::GetStringFullSizeNumber(pA, buf, 0x20, false);
                 fn_801C4528(pB, 2)->setText(buf, 0);
                 break;
             }
             }
             fn_801BFD20(pObj);
-            *(s32*)(pObj + 0x14) = *(s32*)(pObj + 0x14) + 1;
+            pObj->mUnk14 = pObj->mUnk14 + 1;
         }
         break;
     case 2:
         break;
     }
-    *(f32*)(pObj + 0x18) = *(f32*)(pObj + 0x18) + lbl_804C3E10;
+    pObj->mUnk18 = pObj->mUnk18 + lbl_804C3E10;
     return 0;
 }
 
 //! @brief Sets up the batting swing object
-extern "C" void fn_8028898C(u8* pObj) {
-    u8* pInner = *(u8**)(pObj + 0x24C);
+extern "C" void fn_8028898C(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pInner = pObj->mpUnk24C;
     nw4r::math::VEC3 a;
     nw4r::math::VEC3 b;
 
     fn_802631C8(pInner, lbl_804C3DA8, lbl_804C3DA8);
     fn_80262320(pInner);
     fn_80260334(pInner);
-    if (*(s32*)(pInner + 0x114) == 2) {
+    if (pInner->mUnk114 == 2) {
         fn_80260ED8(pInner, lbl_804A87D0 + 0x6C, lbl_804BE684, 1);
     } else {
         fn_80260ED8(pInner, lbl_804A87D0 + 0x84, lbl_804BE684, 0);
     }
     fn_80262344(pInner, lbl_804A87D0 + 0xC, lbl_804C3DA8);
     fn_80258978(&a, pInner);
-    fn_801BF1CC(&b, pInner + 0xDC, &a);
+    fn_801BF1CC(&b, &pInner->mUnkDC, &a);
     bool shortSwing = b.LenSq() <= lbl_804C3DA4;
     if (!shortSwing) {
         PSVECNormalize((const Vec*)&b, (Vec*)&b);
         fn_80262364(pInner, &b, lbl_804C3DA8);
     }
     f32 value = lbl_804C3DAC;
-    *(f32*)(pInner + 0x164) = *(f32*)(pInner + 0x168) = *(f32*)(pInner + 0x16C) = value;
-    *(u8*)(pInner + 0x3E1) = 0;
-    *(f32*)(pInner + 0x3D8) = lbl_804BE680;
+    pInner->mUnk164.x = pInner->mUnk164.y = pInner->mUnk164.z = value;
+    pInner->mUnk3E1 = 0;
+    pInner->mUnk3D8 = lbl_804BE680;
 }
 
 //! @brief Resets every pane's batting vector
-extern "C" void fn_80289F24(u8* pObj) {
+extern "C" void fn_80289F24(RPBsbBattingPaneHolder* pObj) {
     f32 zero = lbl_804C3DF8;
     RPBsbVec v;
-    u8* p = pObj;
 
     v.x = zero;
     v.y = zero;
     v.z = zero;
     for (int i = 0; i < 9; i++) {
-        u8* pInner = *(u8**)(p + 0x14);
-        ((void (*)(u8*))((void**)*(u32*)(pInner + 0x28))[0xB])(pInner);
-        *(f32*)(pInner + 0x170) = v.x;
-        *(f32*)(pInner + 0x174) = v.y;
-        *(f32*)(pInner + 0x178) = v.z;
-        p += 4;
+        RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
+        // TODO(fork): R13 kept, the embedded sub-object's vtable word at
+        // 0x28 and slot 0xB have no known real class to call through.
+        ((void (*)(RPBsbBattingSubObj*))((void**)pInner->mpUnk28)[0xB])(pInner);
+        pInner->mUnk170.x = v.x;
+        pInner->mUnk170.y = v.y;
+        pInner->mUnk170.z = v.z;
     }
-    *(u8*)(pObj + 0x10) = 0;
+    pObj->mUnk10 = 0;
 }
 
 //! @brief Finds the pane with the given id and hands it the argument
-extern "C" void fn_80289B44(u8* pObj, s32 arg, void* pArg, s32 group) {
-    u8* pSlot = NULL;
+extern "C" void fn_80289B44(RPBsbBattingPaneHolder* pObj, s32 arg, void* pArg, s32 group) {
+    RPBsbBattingSubObj* pSlot = NULL;
 
-    *(u8*)(pObj + 0x10) = 1;
-    u8* p = pObj;
+    pObj->mUnk10 = 1;
     for (int i = 0; i < 9; i++) {
-        pSlot = *(u8**)(p + 0x14);
-        if (arg == *(s32*)(pSlot + 0x10C)) {
+        pSlot = pObj->mpUnk14[i];
+        if (arg == pSlot->mUnk10C) {
             break;
         }
-        p += 4;
     }
     fn_802630E8(pSlot, pArg);
 
     if (group != 0) {
         for (s32 id = 1; id <= 3; id++) {
-            u8* pEntry = pObj;
             bool found = false;
             for (int i = 0; i < 9; i++) {
-                u8* pInner = *(u8**)(pEntry + 0x14);
-                if (id == *(s32*)(pInner + 0x40C)) {
+                RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
+                if (id == pInner->mUnk40C) {
                     fn_802630E8(pInner, pArg);
                     found = true;
                     break;
                 }
-                pEntry += 4;
             }
             if (!found) {
                 break;
@@ -788,23 +770,22 @@ extern "C" void fn_80289B44(u8* pObj, s32 arg, void* pArg, s32 group) {
         }
     } else {
         for (int i = 0; i < 9; i++) {
-            u8* pInner = *(u8**)(pObj + 0x14);
+            RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
             if (fn_80262930(pInner) != 0) {
                 fn_802630E8(pInner, pArg);
             }
-            pObj += 4;
         }
     }
 }
 
 //! @brief Updates the batting swing state
-extern "C" void fn_80288470(u8* pObj) {
+extern "C" void fn_80288470(RPBsbBattingObj* pObj) {
     RPBsbVec v;
-    u8* p8;
-    u8* p = *(u8**)(pObj + 0x24C);
-    u8* pInner = *(u8**)(p + 0x54);
-    f32 speed = *(f32*)(p + 0x118);
-    p8 = *(u8**)(pInner + 0x8);
+    RPBsbBattingLeafObj* p8;
+    RPBsbBattingSubObj* p = pObj->mpUnk24C;
+    RPBsbBattingSub54Obj* pInner = p->mpUnk54;
+    f32 speed = p->mUnk118;
+    p8 = pInner->mpUnk8;
 
     fn_80254AD0(&v, p8);
     v.y = lbl_804C3DAC;
@@ -813,13 +794,13 @@ extern "C" void fn_80288470(u8* pObj) {
     s32 ret = fn_802629CC(p);
 
     s32 flag = 0;
-    if (*(u8*)(p8 + 0xAD) != 0) {
-        *(u8*)(p + 0x124) = 1;
-        *(u32*)(p + 0x3F0) = 0;
-        *(f32*)(pObj + 0x254) += speed;
+    if (p8->mUnkAD != 0) {
+        p->mUnk124 = 1;
+        p->mUnk3F0 = 0;
+        pObj->mUnk254 += speed;
 
         f32 limit;
-        switch (*(s32*)(p + 0x114)) {
+        switch (p->mUnk114) {
         case 1:
             limit = lbl_804BE730;
             break;
@@ -831,12 +812,12 @@ extern "C" void fn_80288470(u8* pObj) {
             break;
         }
 
-        if (*(f32*)(pObj + 0x254) > limit) {
-            s32 a = *(s32*)(p + 0x400);
-            s32 b = *(s32*)(p + 0x404);
+        if (pObj->mUnk254 > limit) {
+            s32 a = p->mUnk400;
+            s32 b = p->mUnk404;
 
             if (ret != 0) {
-                switch (*(s32*)(p + 0x114)) {
+                switch (p->mUnk114) {
                 case 1:
                     if (a >= 0 && a < 2) {
                         flag = 1;
@@ -859,8 +840,8 @@ extern "C" void fn_80288470(u8* pObj) {
         }
     }
 
-    if (flag != 0 && *(u8*)(p8 + 0xA9) == 0) {
-        fn_801C48F4(pObj, pObj + 0x6C);
+    if (flag != 0 && p8->mUnkA9 == 0) {
+        fn_801C48F4(pObj, &pObj->mUnk6C);
     }
 }
 

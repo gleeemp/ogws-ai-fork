@@ -49,10 +49,10 @@ DSError TRKTargetAccessMemory(void* dst, u32 addr, u32* count, BOOL read,
                               BOOL instruction);
 
 DSError TRKDoSetOption(TRKMessageBuffer* buf) {
-    u8 option = buf->data[0xC];
+    u8 option = TRKMessageBufferGet(buf, u8, 0xC);
     const char* msg = "\nMetroTRK Option : SerialIO - \0Enable\n\0Disable\n";
 
-    if (buf->data[8] == 1) {
+    if (TRKMessageBufferGet(buf, u8, 8) == 1) {
         usr_puts_serial(msg + 0);
         if (option != 0) {
             usr_puts_serial(msg + 0x20);
@@ -101,14 +101,14 @@ DSError TRKDoStep(TRKMessageBuffer* buf) {
     DSError err;
 
     TRKSetBufferPosition(buf, 0);
-    command = buf->data[8];
-    start = *(u32*)(buf->data + 0x10);
-    end = *(u32*)(buf->data + 0x14);
+    command = TRKMessageBufferGet(buf, u8, 8);
+    start = TRKMessageBufferGet(buf, u32, 0x10);
+    end = TRKMessageBufferGet(buf, u32, 0x14);
 
     switch (command) {
     case 0:
     case 0x10:
-        options = buf->data[0xC];
+        options = TRKMessageBufferGet(buf, u8, 0xC);
         if (options < 1) {
             TRK_SEND_ACK(0x11);
             return kNoError;
@@ -168,9 +168,9 @@ DSError TRKDoWriteRegisters(TRKMessageBuffer* buf) {
     u16 start;
     u16 end;
 
-    command = buf->data[8];
-    start = *(u16*)(buf->data + 0xC);
-    end = *(u16*)(buf->data + 0x10);
+    command = TRKMessageBufferGet(buf, u8, 8);
+    start = TRKMessageBufferGet(buf, u16, 0xC);
+    end = TRKMessageBufferGet(buf, u16, 0x10);
     TRKSetBufferPosition(buf, 0);
 
     if (start > end) {
@@ -250,7 +250,7 @@ DSError TRKDoReadRegisters(TRKMessageBuffer* buf) {
     u32 count;
     DSError err;
 
-    if (*(u16*)(buf->data + 0xC) > *(u16*)(buf->data + 0x10)) {
+    if (TRKMessageBufferGet(buf, u16, 0xC) > TRKMessageBufferGet(buf, u16, 0x10)) {
         TRK_SEND_ACK(0x14);
         return kNoError;
     }
@@ -314,9 +314,9 @@ DSError TRKDoWriteMemory(TRKMessageBuffer* buf) {
     u32 addr;
     u16 len;
 
-    command = buf->data[8];
-    addr = *(u32*)(buf->data + 0x10);
-    len = *(u16*)(buf->data + 0xC);
+    command = TRKMessageBufferGet(buf, u8, 8);
+    addr = TRKMessageBufferGet(buf, u32, 0x10);
+    len = TRKMessageBufferGet(buf, u16, 0xC);
 
     if (command & 2) {
         TRK_SEND_ACK(0x12);
@@ -378,9 +378,9 @@ DSError TRKDoReadMemory(TRKMessageBuffer* buf) {
     u32 addr;
     u16 len;
 
-    command = buf->data[8];
-    addr = *(u32*)(buf->data + 0x10);
-    len = *(u16*)(buf->data + 0xC);
+    command = TRKMessageBufferGet(buf, u8, 8);
+    addr = TRKMessageBufferGet(buf, u32, 0x10);
+    len = TRKMessageBufferGet(buf, u16, 0xC);
 
     if (command & 2) {
         TRK_SEND_ACK(0x12);

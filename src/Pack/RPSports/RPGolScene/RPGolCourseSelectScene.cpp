@@ -58,6 +58,8 @@ struct UnkCourseSelect {
 };
 
 // Declarations of functions defined in other units
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 extern "C" void fn_802AEA24(void* pObj) DECOMP_DONT_INLINE;
 extern "C" u32 fn_801CEA8C();

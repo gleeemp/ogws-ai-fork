@@ -4,357 +4,257 @@
 #include <Pack/RPAudio.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
+#include <Pack/RPKernel/RPSysController.h>
+#include <Pack/RPKernel/RPSysCursorDrawMgr.h>
+#include <Pack/RPKernel/RPSysEffectBase.h>
+#include <Pack/RPKernel/RPSysEffectCreator.h>
+#include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
+#include <Pack/RPKernel/RPSysLytResAccessor.h>
+#include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsButtonA.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_801FE230.h>
+#include <Pack/RPSystem/RPSysResourceManager.h>
+#include <Pack/RPSystem/RPSysSaveDataMgr.h>
+
+#include <egg/core.h>
+#include <egg/gfxe/eggScreen.h>
+#include <nw4r/lyt.h>
+
 // Extern Functions
-extern "C" void fn_801CFD64(void* pObj);
-extern "C" void fn_801CFE90(void* pObj);
-extern "C" void fn_801CFFE8(void* pObj);
-extern "C" void fn_801CE228(void* pObj, void* pArg);
-extern "C" void fn_801C9778(void* pObj, u32 arg);
-extern "C" void* __nw(u32 size);
-extern "C" void fn_801D0044(void* pObj, void* pArg, u32 arg);
-extern "C" void* create__19RPSysLytResAccessorFPQ23EGG4Heap(void* pHeap);
-extern "C" void fn_801D6E40(void* pLayout, u32 arg, u32 arg2, void* pMsg, u32 id, u32 id2, ...);
-extern "C" void fn_801CE31C(void* pLayout, s32 idx, s32 mode, void* pArg);
-extern "C" void* fn_801CE134(void* pLayout, s32 idx);
-extern "C" void fn_801C8A08(void* pObj, void* pArg);
-extern "C" void fn_801D6224(void* pLayout, s32, s32, void* pMsg, u32 id, u32 id2, ...);
-extern "C" void fn_801FDDB0(void* pObj);
+extern "C" void fn_801CFD64(UnkButtonA* pButton);
+extern "C" void fn_801CFE90(UnkButtonA* pButton);
+extern "C" void fn_801CFFE8(UnkButtonA* pButton);
+extern "C" void fn_801D0044(UnkButtonA* pButton, void* pArg, u32 arg);
+extern "C" void fn_801CE228(Unk801CDD90* pTable, RPSysLayout* pLayout);
+extern "C" s32 fn_801CE31C(Unk801CDD90* pTable, s32 index, s32 mode,
+                           RPSysLayout* pLayout);
+extern "C" void* fn_801CE134(Unk801CDD90* pTable, s32 index);
+extern "C" void fn_801CE28C(Unk801CDD90* pTable, Vec2 pos,
+                            RPSysLayout* pLayout);
+extern "C" void fn_801C9778(Unk801FE230Cursor* pCursor, u32 mode);
+extern "C" void fn_801D6E40(void* pObj, u32 arg, u32 arg2, RPSysMessage* pMsg,
+                            u32 id, u32 id2, ...);
 extern "C" void fn_801D715C(void* pObj);
-extern "C" void fn_801CE28C(void* pLayout, Vec2 pos, void* pArg);
-extern "C" s32 fn_801F93C4(void* pMgr, s32 index);
-extern "C" s32 fn_801CFCD4(void* pObj);
-extern "C" s32 fn_801CFCC4(void* pObj);
-extern "C" void fn_801CFCE8(void* pObj);
-extern "C" void fn_801CFEA8(void* pObj);
-extern "C" void fn_80206AE8(void* pObj);
-extern "C" void fn_80206A30(void* pObj, s32 freeFlag);
+extern "C" void fn_801D6224(void* pObj, s32, s32, RPSysMessage* pMsg, u32 id,
+                            u32 id2, ...);
+extern "C" void fn_801FDDB0(Unk801FE230* pThis);
+extern "C" void fn_801FDFB4(Unk801FE230* pThis, RPSysLayout* pLayout);
+extern "C" void fn_801FDEA4(Unk801FE230* pThis, RPSysLayout* pLayout);
 extern "C" void fn_801F90E0(void* pOut, void* pMgr, s32 index);
-extern "C" void fn_80206370(void* pObj, void* pObj2, s32 count);
-extern "C" void fn_802005BC(void* pIcon, const void* pBlock);
-extern "C" void fn_801FFFBC(void* pIcon);
-extern "C" void fn_801FDFB4(void* pObj, void* pLayout);
-extern "C" void fn_801FDEA4(void* pObj, void* pLayout);
-extern "C" void* findTextBox__11RPSysLayoutFPCc(void* pLayout, const char* pName);
-extern "C" void* findPane__11RPSysLayoutFPCc(void* pLayout, const char* pName);
-extern "C" void setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(void* pTextBox, void* pMsg, u32 id, u32 id2, s32 arg, ...);
-extern "C" void draw__11RPSysLayoutFv(void* pLayout);
-extern "C" u32 fn_801F9390(void* pMgr, u32 id);
-extern "C" void* fn_801F84B8(u32 arg);
-extern "C" void fn_801AF40C();
-extern "C" void fn_801F18E8(void* pObj);
-extern "C" void drawKokeshiIcon__11RPSysLayoutFP11RPGrpScreenPQ34nw4r3lyt4PaneP16RPSysKokeshiIcon8_GXColor(
-    void* pLayout, void* pPane, void* pIcon, struct UnkGXColor color);
-
-/**
- * @brief Color, as seen by this unit
- */
-struct UnkGXColor {
-    u8 r; // at 0x0
-    u8 g; // at 0x1
-    u8 b; // at 0x2
-    u8 a; // at 0x3
-};
-
-/**
- * @brief Sub-object with a flag byte, as seen by this unit
- */
-struct UnkSub {
-    u8 pad_00[0xB7];  // at 0x0
-    u8 unkB7_1 : 7;   // at 0xB7
-    u8 unkB7_0 : 1;   // at 0xB7
-};
-
-extern "C" void fn_801FF234(f32* pOut, void*, const f32* pIn) __attribute__((never_inline));
-extern "C" Vec2* getActiveCursorPos__18RPSysCursorDrawMgrCFv(void* pMgr);
-
-/**
- * @brief Icon parameter block, as seen by this unit
- */
-struct UnkIconBody {
-    u32 unk00; // at 0x0
-    u32 unk04; // at 0x4
-    u32 unk08; // at 0x8
-    u32 unk0C; // at 0xC
-    u32 unk10; // at 0x10
-    u32 unk14; // at 0x14
-    u32 unk18; // at 0x18
-    u32 unk1C; // at 0x1C
-};
-
-/**
- * @brief Copies an icon's parameters onto the icon
- */
-extern "C" void fn_802005BC(void* pIcon, const void* pBlock) {
-    const UnkIconBody* pSrc = (const UnkIconBody*)((const u8*)pBlock + 0x4);
-    *(UnkIconBody*)((u8*)pIcon + 0x44) = *pSrc;
-}
-
-/**
- * @brief Does nothing
- */
-extern "C" void fn_801FF948() {}
-
-/**
- * @brief Does nothing
- */
-extern "C" void fn_801FFEBC() {}
-
-/**
- * @brief Sets a byte of the object's sub-object
- */
-extern "C" void fn_801FF94C(u8* pObj, u8 value) {
-    *((u8*)(*(u32*)(pObj + 0x4)) + 0x21) = value;
-}
-
-/**
- * @brief Sets one of four flags, or a flag at an index
- */
-extern "C" void fn_801FF958(u8* pObj, s32 index) {
-    if (index < 0) {
-        pObj[0xF] = 1;
-        pObj[0xE] = 1;
-        pObj[0xD] = 1;
-        pObj[0xC] = 1;
-    } else {
-        pObj[index + 0xC] = 1;
-    }
-}
-
-/**
- * @brief Clears four flags
- */
-extern "C" void fn_801FF988(u8* pObj) {
-    pObj[0xF] = 0;
-    pObj[0xE] = 0;
-    pObj[0xD] = 0;
-    pObj[0xC] = 0;
-}
-
-/**
- * @brief Tests whether a field is zero
- */
-extern "C" u32 fn_801FF9A0(u32* pObj) {
-    return pObj[2] == 0;
-}
-
-/**
- * @brief Tests whether a field is zero or three
- */
-extern "C" s32 fn_801FF9B0(s32* pObj) {
-    s32 value = pObj[2];
-    s32 result = 1;
-    if (value != 0 && value != 3) {
-        result = 0;
-    }
-    return result;
-}
-
-/**
- * @brief Sets the sub-object's position
- */
-extern "C" void fn_801FEE6C(u8* pObj, const Vec2* pSrc) {
-    u8* pDst = *(u8**)(pObj + 0xA4);
-    f32 x = pSrc->x;
-    f32 y = pSrc->y;
-    *(f32*)(pDst + 0x2C) = x;
-    *(f32*)(pDst + 0x30) = y;
-    Vec v;
-    v.x = x;
-    v.y = y;
-    v.z = 0.0f;
-    *(f32*)(pDst + 0x34) = v.z;
-}
-
-/**
- * @brief Tests whether a field is three
- */
-extern "C" s32 fn_801FEEA0(u32* pObj) {
-    return pObj[1] == 3;
-}
-
-/**
- * @brief Tests whether a field is one
- */
-extern "C" s32 fn_801FEEB4(u32* pObj) {
-    return pObj[1] == 1;
-}
-
-/**
- * @brief Sets a float member
- */
-extern "C" void fn_801FFCF8(u8* pObj, f32 value) {
-    *(f32*)(pObj + 0x10) = value;
-}
-
-/**
- * @brief Sets a word member
- */
-extern "C" void fn_801FFE88(u8* pObj, u32 value) {
-    *(u32*)(pObj + 0x4) = value;
-}
-
-/**
- * @brief Sets a word member
- */
-extern "C" void fn_801FFE90(u8* pObj, u32 value) {
-    *(u32*)(pObj + 0x0) = value;
-}
-
-/**
- * @brief Initializes the members of a small struct
- */
-extern "C" void fn_801FFE98(u8* pObj) {
-    *(u32*)(pObj + 0x0) = 0;
-    *(u32*)(pObj + 0x4) = 0;
-    *(f32*)(pObj + 0xC) = 0.0f;
-    *(f32*)(pObj + 0x10) = 1.0f;
-    *(u32*)(pObj + 0x8) = 0;
-}
-
-/**
- * @brief Resets flags and a counter
- */
-extern "C" void fn_801FFEC0(u8* pObj) {
-    u32 flags = *(u32*)(pObj + 0x6C);
-    *(u32*)(pObj + 0x18) = 0;
-    *(u32*)(pObj + 0x6C) = flags | 1;
-    *(u32*)(pObj + 0x84) = 0x3C;
-}
-
-/**
- * @brief Releases the sub-object and resets the state
- */
-extern "C" void fn_801FFC74(u8* pObj) {
-    fn_801CFFE8(*(void**)(pObj + 0x4));
-    *(u32*)(pObj + 0x8) = 0;
-}
-
-/**
- * @brief Creates the sub-object
- */
-extern "C" void fn_801FFCAC(u8* pObj, void* pArg) {
-    void* pNew = __nw(0x24);
-    *(void**)(pObj + 0x4) = pNew;
-    fn_801D0044(pNew, pArg, 0);
-}
-
-/**
- * @brief Initializes the sub-object
- */
-extern "C" void fn_801FF9D0(u8* pObj, u32, u32 value) {
-    fn_801CFD64(*(void**)(pObj + 0x4));
-    *(u32*)(pObj + 0x0) = value;
-    *(u32*)(pObj + 0x8) = 1;
-}
-
-/**
- * @brief Draws the sub-object
- */
-extern "C" void fn_801FFA18(u8* pObj) {
-    fn_801CFE90(*(void**)(pObj + 0x4));
-}
-
-/**
- * @brief Clears the object's display state
- */
-extern "C" void fn_801FEF64(u8* pObj) {
-    u8* pSub = *(u8**)(pObj + 0xA4);
-    pSub[0xB7] &= ~1;
-    fn_801CE228(*(void**)(pObj + 0x24), *(void**)(pObj + 0xBC));
-    fn_801CE228(*(void**)(pObj + 0x64), *(void**)(pObj + 0xBC));
-    fn_801C9778(pObj + 0xC8, 0);
-}
-
-/**
- * @brief Initializes the layout accessor and the cursor state
- */
-extern "C" void fn_801FF904(u8* pObj) {
-    *(void**)(pObj + 0x320) = create__19RPSysLytResAccessorFPQ23EGG4Heap(NULL);
-    *(u32*)(pObj + 0x90) = 0;
-    *(u32*)(pObj + 0x94) = 0;
-    *(u32*)(pObj + 0x88) = 0;
-}
+extern "C" void fn_801FF234(nw4r::math::VEC2* pOut, const Unk801FE230*,
+                            const nw4r::math::VEC2* pIn)
+    __attribute__((never_inline));
+extern "C" u32 lbl_80388F90[];
+extern "C" char lbl_80389028[];
 
 // Extern Data
-extern u8* lbl_804BF708;
-extern u32 lbl_80388F90[];
-extern u32 lbl_80388FA8[];
-extern u8* spActiveController__19RPSysCoreController;
-extern u8* spInstance__18RPSysCursorDrawMgr;
-extern void* lbl_803C3138[];
-extern u32 lbl_80388F68[];
-extern char lbl_80389028[];
-extern u8* lbl_804BF720;
-extern u32 lbl_803C34D8;
-extern char lbl_803895C0[];
-extern u8* spInstance__18RPSysCursorDrawMgr;
-extern void* lbl_803C3138[];
-extern u32 lbl_80388F68[];
-extern char lbl_80389028[];
-extern u8* lbl_804BF720;
-extern u32 lbl_803C34D8;
-extern char lbl_803895C0[];
-extern void* lbl_804BF740;
-extern void* spCurrentScreen__13RPGrpRenderer;
-extern u8 lbl_804C218C;
-extern u8 lbl_804C218D;
-extern u8 lbl_804C218E;
+extern Unk801FE230Sys* lbl_804BF708;
+extern Unk801FE230EffectRes* lbl_804BF720;
 extern s32 sTVMode__Q23EGG6Screen;
 extern u16 sTVModeWidths__Q23EGG6Screen[2];
 extern u16 sTVModeHeights__Q23EGG6Screen[2];
 
 /**
- * @brief Starts the training menu
+ * @brief Sets the object's cursor pane position
+ *
+ * @param pThis Training menu object
+ * @param pPos New position
  */
-extern "C" void fn_801FEFC0(u8* pObj) {
-    fn_801FDDB0(pObj);
-    if (*(s32*)(pObj + 0x33C) != -1) {
-        *(s32*)(pObj + 0x20) = 3;
+extern "C" void fn_801FEE6C(Unk801FE230* pThis, const nw4r::math::VEC2* pPos) {
+    pThis->mpPane->SetTranslate(nw4r::math::VEC3(pPos->x, pPos->y, 0.0f));
+}
+
+/**
+ * @brief Tests whether the object's state is the third one
+ *
+ * @param pThis Training menu object
+ */
+extern "C" s32 fn_801FEEA0(Unk801FE230* pThis) {
+    return pThis->mUnk04 == 3;
+}
+
+/**
+ * @brief Tests whether the object's state is the first one
+ *
+ * @param pThis Training menu object
+ */
+extern "C" s32 fn_801FEEB4(Unk801FE230* pThis) {
+    return pThis->mUnk04 == 1;
+}
+
+/**
+ * @brief Clears the object's display state
+ *
+ * @param pThis Training menu object
+ */
+extern "C" void fn_801FEF64(Unk801FE230* pThis) {
+    pThis->mpPane->SetVisible(false);
+    fn_801CE228(pThis->mpUnk24, pThis->mpLayout);
+    fn_801CE228(pThis->mpUnk64, pThis->mpLayout);
+    fn_801C9778(&pThis->mCursor, 0);
+}
+
+/**
+ * @brief Starts the training menu
+ *
+ * @param pThis Training menu object
+ */
+extern "C" void fn_801FEFC0(Unk801FE230* pThis) {
+    fn_801FDDB0(pThis);
+    if (pThis->mUnk33C != -1) {
+        pThis->mUnk20 = 3;
     } else {
-        *(s32*)(pObj + 0x20) = 5;
+        pThis->mUnk20 = 5;
     }
-    *(u32*)(pObj + 0x4) = 2;
+    pThis->mUnk04 = 2;
 
-    u8* pAnm = *(u8**)(pObj + 0xC4);
-    s32 height = *(s16*)(pAnm + 0xA) - *(s16*)(pAnm + 0x8);
-    f32 scale = *(f32*)(pAnm + 0x10);
-    *(s32*)(pObj + 0x84) = (s32)((f32)height / scale);
-    *(f32*)(pAnm + 0x14) = (f32) * (s16*)(pAnm + 0x8);
-    *(u8*)(pAnm + 0x5) = 0;
-    *(u16*)(pAnm + 0x6) = 1;
+    RPSysLytAnmObj* pAnmObj = pThis->mpAnmObj;
+    s32 frameNum =
+        pAnmObj->mFrameCtrl.mEndFrame - pAnmObj->mFrameCtrl.mStartFrame;
+    f32 rate = pAnmObj->mFrameCtrl.mUpdateRate;
+    pThis->mUnk84 = (s32)((f32)frameNum / rate);
+    pAnmObj->restart();
 
-    u8* pSub = *(u8**)(pObj + 0xA4);
-    pSub[0xB7] = (pSub[0xB7] & 0xFE) | 1;
-    fn_801D715C(*(void**)(pObj + 0xC0));
-    fn_801D6E40(*(void**)(pObj + 0xC0), 0, 1, *(void**)(pObj + 0x324), lbl_80388F90[2],
+    pThis->mpPane->SetVisible(true);
+    fn_801D715C(pThis->mpUnkC0);
+    fn_801D6E40(pThis->mpUnkC0, 0, 1, pThis->mpCourseMsg, lbl_80388F90[2],
                 lbl_80388F90[3], 0);
 }
 
 /**
- * @brief Initializes the controller state from the global input data
+ * @brief Positions the object's layout cursor
+ *
+ * @param pThis Training menu object
+ * @param pPos Cursor position
  */
-extern "C" void fn_801FF500(u8* pObj) {
-    u8* pData = lbl_804BF708;
-    s32 mode = *(s32*)(pData + 0x8);
-    s32 state = *(s32*)(pData + 0x4);
-    s32 offset = *(s32*)(pData + 0xC);
+extern "C" void fn_801FF1F4(Unk801FE230* pThis, const Vec2* pPos) {
+    fn_801CE28C(pThis->mpUnk24, *pPos, pThis->mpLayout);
+}
 
-    *(s32*)(pObj + 0x33C) = -1;
-    *(u8*)(pObj + 0x32C) = 1;
-    *(u8*)(pObj + 0x32D) = 1;
-    *(u8*)(pObj + 0x32E) = 1;
-    *(u8*)(pObj + 0x32F) = 1;
-    *(u8*)(pObj + 0x330) = 1;
-    *(u8*)(pObj + 0x331) = 1;
-    *(u8*)(pObj + 0x332) = 1;
-    *(u8*)(pObj + 0x333) = 1;
-    *(u8*)(pObj + 0x334) = 1;
-    *(u8*)(pObj + 0x335) = 1;
-    *(u8*)(pObj + 0x336) = 1;
-    *(u8*)(pObj + 0x337) = 1;
-    *(u8*)(pObj + 0x338) = 1;
-    *(u8*)(pObj + 0x339) = 1;
-    *(u8*)(pObj + 0x33A) = 1;
+/**
+ * @brief Converts a cursor position into normalized screen coordinates
+ *
+ * @param pOut Normalized position
+ * @param pThis Training menu object (unused)
+ * @param pIn Cursor position
+ */
+extern "C" void fn_801FF234(nw4r::math::VEC2* pOut, const Unk801FE230*,
+                            const nw4r::math::VEC2* pIn)
+    __attribute__((never_inline)) {
+    pOut->x = pIn->x / (f32)(u16)((u32)sTVModeWidths__Q23EGG6Screen
+                                      [sTVMode__Q23EGG6Screen] >>
+                                  1);
+    pOut->y = pIn->y / (f32)(u16)((u32)sTVModeHeights__Q23EGG6Screen
+                                      [sTVMode__Q23EGG6Screen] >>
+                                  1);
+}
+
+/**
+ * @brief Updates the cursor position
+ *
+ * @param pThis Training menu object
+ * @return Whether the cursor is on screen
+ */
+extern "C" s32 fn_801FF2A8(Unk801FE230* pThis) {
+    EGG::CoreStatus status = *RPSysCoreController::getActiveController()
+                                  ->getCoreStatus();
+
+    pThis->mCursorPos.x = -5000.0f;
+    pThis->mCursorPos.y = -5000.0f;
+    if (status.dpd_valid_fg > 0) {
+        const nw4r::math::VEC2& rPos =
+            RPSysCursorDrawMgr::instance()->getActiveCursorPos();
+        pThis->mCursorPos.x = rPos.x;
+        pThis->mCursorPos.y = rPos.y;
+        nw4r::math::VEC2 pos = pThis->mCursorPos;
+        nw4r::math::VEC2 norm;
+        fn_801FF234(&norm, pThis, &pos);
+        pThis->mCursorNorm.x = norm.x;
+        pThis->mCursorNorm.y = norm.y;
+        return 1;
+    }
+    return 0;
+}
+
+/**
+ * @brief Opens the training games in the save data
+ *
+ * @param pThis Training menu object
+ */
+extern "C" void fn_801FF36C(Unk801FE230* pThis) {
+    pThis->mpSaveDataMgr = NULL;
+    pThis->mpSaveDataMgr = RPSysSaveDataMgr::instance();
+
+    RPSportsSystemData data = pThis->mpSaveDataMgr->getSportsSystemData();
+
+    s32 selected = 0;
+    for (s32 i = 0; i < 15; i++) {
+        if (data.isGameOpen(i)) {
+            if (i % 3 != 0) {
+                selected = i;
+            }
+        }
+    }
+
+    if (data.isGameOpenDemo(selected) != 1) {
+        if (selected % 3 != 0) {
+            data.setGameOpenDemo(selected, true);
+            pThis->mUnk33C = selected;
+        }
+    } else {
+        pThis->mUnk33C = -1;
+    }
+
+    for (s32 row = 0; row < 5; row++) {
+        for (s32 col = 0; col < 3; col++) {
+            s32 idx = col + row * 3;
+            if (col == 0) {
+                pThis->mGameOpen[idx] = 1;
+                data.setGameOpenDemo(idx, true);
+            } else if (data.isGameOpenDemo(idx) == 1) {
+                pThis->mGameOpen[idx] = 1;
+            } else {
+                pThis->mGameOpen[idx] = 0;
+            }
+        }
+    }
+
+    for (s32 i = 0; i < 15; i++) {
+        data.setGameOpen(i, false);
+    }
+
+    pThis->mpSaveDataMgr->setSportsSystemData(data);
+    pThis->mpSaveDataMgr->saveAsync();
+}
+
+/**
+ * @brief Initializes the selected training game from the global state
+ *
+ * @param pThis Training menu object
+ */
+extern "C" void fn_801FF500(Unk801FE230* pThis) {
+    Unk801FE230Sys* pSys = lbl_804BF708;
+    s32 mode = pSys->mState;
+    s32 state = pSys->mMode;
+    s32 offset = pSys->mOffset;
+
+    pThis->mUnk33C = -1;
+    pThis->mGameOpen[0] = 1;
+    pThis->mGameOpen[1] = 1;
+    pThis->mGameOpen[2] = 1;
+    pThis->mGameOpen[3] = 1;
+    pThis->mGameOpen[4] = 1;
+    pThis->mGameOpen[5] = 1;
+    pThis->mGameOpen[6] = 1;
+    pThis->mGameOpen[7] = 1;
+    pThis->mGameOpen[8] = 1;
+    pThis->mGameOpen[9] = 1;
+    pThis->mGameOpen[10] = 1;
+    pThis->mGameOpen[11] = 1;
+    pThis->mGameOpen[12] = 1;
+    pThis->mGameOpen[13] = 1;
+    pThis->mGameOpen[14] = 1;
 
     switch (state) {
     case 0:
@@ -375,177 +275,256 @@ extern "C" void fn_801FF500(u8* pObj) {
     }
 
     if (mode == 2) {
-        *(u32*)(pObj + 0x88) = 0;
+        pThis->mUnk88 = 0;
         return;
     }
-    *(u32*)(pObj + 0x88) = offset + state * 3;
+    pThis->mUnk88 = offset + state * 3;
 }
-
-/**
- * @brief Input data, as seen by this unit
- */
-struct UnkInput {
-    u32 words[0x21]; // at 0x0
-};
-
-/**
- * @brief Positions the layout's cursor
- */
-extern "C" void fn_801FF1F4(u8* pObj, const Vec2* pPos) {
-    fn_801CE28C(*(void**)(pObj + 0x24), *pPos, *(void**)(pObj + 0xBC));
-}
-
-/**
- * @brief Updates the cursor position
- */
-extern "C" s32 fn_801FF2A8(u8* pObj) {
-    UnkInput input = *(UnkInput*)(spActiveController__19RPSysCoreController + 0x14);
-
-    *(f32*)(pObj + 0xA8) = -5000.0f;
-    *(f32*)(pObj + 0xAC) = -5000.0f;
-    if (((s8*)&input)[0x5E] > 0) {
-        Vec2* pPos = getActiveCursorPos__18RPSysCursorDrawMgrCFv(spInstance__18RPSysCursorDrawMgr);
-        *(Vec2*)(pObj + 0xA8) = *pPos;
-        Vec2 src = *(Vec2*)(pObj + 0xA8);
-        Vec2 dst;
-        fn_801FF234((f32*)&dst, pObj, (const f32*)&src);
-        *(f32*)(pObj + 0xB0) = dst.x;
-        *(f32*)(pObj + 0xB4) = dst.y;
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @brief Updates the training game availability and saves it
- */
-extern "C" void fn_801FF36C(u8* pObj) {
-    *(RPSysSaveDataMgr**)(pObj + 0x340) = NULL;
-    *(RPSysSaveDataMgr**)(pObj + 0x340) = RPSysSaveDataMgr::instance();
-
-    RPSportsSystemData data = (*(RPSysSaveDataMgr**)(pObj + 0x340))->getSportsSystemData();
-
-    s32 selected = 0;
-    for (s32 i = 0; i < 15; i++) {
-        if (data.isGameOpen(i)) {
-            if (i % 3 != 0) {
-                selected = i;
-            }
-        }
-    }
-
-    if (data.isGameOpenDemo(selected) != 1) {
-        if (selected % 3 != 0) {
-            data.setGameOpenDemo(selected, true);
-            *(s32*)(pObj + 0x33C) = selected;
-        }
-    } else {
-        *(s32*)(pObj + 0x33C) = -1;
-    }
-
-    for (s32 row = 0; row < 5; row++) {
-        for (s32 col = 0; col < 3; col++) {
-            s32 idx = col + row * 3;
-            if (col == 0) {
-                *(u8*)(pObj + 0x32C + idx) = 1;
-                data.setGameOpenDemo(idx, true);
-            } else if (data.isGameOpenDemo(idx) == 1) {
-                *(u8*)(pObj + 0x32C + idx) = 1;
-            } else {
-                *(u8*)(pObj + 0x32C + idx) = 0;
-            }
-        }
-    }
-
-    for (s32 i = 0; i < 15; i++) {
-        data.setGameOpen(i, false);
-    }
-
-    (*(RPSysSaveDataMgr**)(pObj + 0x340))->setSportsSystemData(data);
-    (*(RPSysSaveDataMgr**)(pObj + 0x340))->saveAsync();
-}
-
-/**
- * @brief Menu object, as seen by this unit
- */
-struct UnkMenuObj {
-    u8 pad_00[0xC];     // at 0x0
-    void* textBoxes[5]; // at 0xC
-};
-
-/**
- * @brief Sub-object with virtual functions, as seen by this unit
- */
-class UnkVirtual {
-public:
-    virtual void v0(void* pArg); // at 0x8
-    virtual void v1();           // at 0xC
-};
 
 /**
  * @brief Creates the training menu layout and its resources
+ *
+ * @param pThis Training menu object
+ * @param pArchive Local game archive
+ * @param pHeap Heap to create the layout objects in
+ * @param pEffectArchive Common archive that holds the effect resources
  */
-extern "C" void fn_801FF6F0(u8* pObj, EGG::Archive* pArchive, void* arg,
-                            EGG::Archive* pEffectArchive) {
-    void* pFile = RPSysResourceManager::GetFileFromArchive(pArchive, lbl_80389028 + 0x4C3, NULL);
-    (*(RPSysLytResAccessor**)(pObj + 0x320))->mountArchive(pFile, NULL);
+extern "C" void fn_801FF6F0(Unk801FE230* pThis, EGG::Archive* pArchive,
+                            EGG::Heap* pHeap, EGG::Archive* pEffectArchive) {
+    void* pFile = RPSysResourceManager::GetFileFromArchive(pArchive,
+                                                          lbl_80389028 + 0x4C3,
+                                                          NULL);
+    pThis->mpAccessor->mountArchive(pFile, NULL);
 
-    *(RPSysLayout**)(pObj + 0xBC) =
-        RPSysLayout::create(NULL, *(RPSysLytResAccessor**)(pObj + 0x320), lbl_80389028 + 0x4D0);
-    *(RPSysLytAnmObj**)(pObj + 0xC4) =
-        (*(RPSysLayout**)(pObj + 0xBC))
-            ->createAnmObj(NULL, *(RPSysLytResAccessor**)(pObj + 0x320), lbl_80389028 + 0x4E2);
-    (*(u8**)(pObj + 0xC4))[0x4] = 0;
-    (*(RPSysLayout**)(pObj + 0xBC))
-        ->bindAnmObjToPane(*(RPSysLytAnmObj**)(pObj + 0xC4), lbl_80389028 + 0x3C8, true);
+    pThis->mpLayout = RPSysLayout::create(NULL, pThis->mpAccessor,
+                                          lbl_80389028 + 0x4D0);
 
-    u8* pAnmBytes = *(u8**)(pObj + 0xC4);
-    s32 height = *(s16*)(pAnmBytes + 0xA) - *(s16*)(pAnmBytes + 0x8);
-    f32 scale = *(f32*)(pAnmBytes + 0x10);
-    *(s32*)(pObj + 0x84) = (s32)((f32)height / scale);
+    pThis->mpAnmObj = pThis->mpLayout->createAnmObj(
+        NULL, pThis->mpAccessor, lbl_80389028 + 0x4E2);
+    pThis->mpAnmObj->mFrameCtrl.mPlayMode = 0;
+    pThis->mpLayout->bindAnmObjToPane(pThis->mpAnmObj, lbl_80389028 + 0x3C8,
+                                      true);
 
-    ((UnkVirtual*)(pObj + 0xC8))->v0(arg);
+    s32 frameNum = pThis->mpAnmObj->mFrameCtrl.mEndFrame -
+                   pThis->mpAnmObj->mFrameCtrl.mStartFrame;
+    f32 rate = pThis->mpAnmObj->mFrameCtrl.mUpdateRate;
+    pThis->mUnk84 = (s32)((f32)frameNum / rate);
+
+    pThis->mCursor.create(pHeap);
 
     void* pMsgRes = RPSysResourceManager::GetMessageResource(lbl_80389028 + 0x4FF);
-    *(RPSysMessage**)(pObj + 0x328) = new RPSysMessage(pMsgRes, NULL);
+    pThis->mpTitleMsg = new RPSysMessage(pMsgRes, NULL);
 
-    fn_801FDFB4(pObj, *(void**)(pObj + 0xBC));
+    fn_801FDFB4(pThis, pThis->mpLayout);
 
-    void* pMsgRes2 = RPSysResourceManager::GetMessageResource(lbl_80389028 + 0x512);
-    *(RPSysMessage**)(pObj + 0x324) = new RPSysMessage(pMsgRes2, NULL);
+    void* pMsgRes2 =
+        RPSysResourceManager::GetMessageResource(lbl_80389028 + 0x512);
+    pThis->mpCourseMsg = new RPSysMessage(pMsgRes2, NULL);
 
-    void* pRes1 = RPSysResourceManager::GetFileFromArchive(pEffectArchive, lbl_80389028 + 0x525, NULL);
-    void* pRes2 = RPSysResourceManager::GetFileFromArchive(pEffectArchive, lbl_80389028 + 0x542, NULL);
-    RPSysEffectCreator* pCreator = *(RPSysEffectCreator**)(lbl_804BF720 + 0x34);
+    void* pRes1 = RPSysResourceManager::GetFileFromArchive(
+        pEffectArchive, lbl_80389028 + 0x525, NULL);
+    void* pRes2 = RPSysResourceManager::GetFileFromArchive(
+        pEffectArchive, lbl_80389028 + 0x542, NULL);
+    RPSysEffectCreator* pCreator = lbl_804BF720->mpCreator;
     pCreator->setEffectResource(pRes1, pRes2);
 
-    if (sTVMode__Q23EGG6Screen == 1) {
-        *(RPSysEffect**)(pObj + 0x344) = new RPSysEffect(lbl_80389028 + 0x55F, 2, 0);
+    if (sTVMode__Q23EGG6Screen == EGG::Screen::TV_MODE_WIDE) {
+        pThis->mpEffect = new RPSysEffect(lbl_80389028 + 0x55F, 2, 0);
     } else {
-        *(RPSysEffect**)(pObj + 0x344) = new RPSysEffect(lbl_80389028 + 0x56E, 2, 0);
+        pThis->mpEffect = new RPSysEffect(lbl_80389028 + 0x56E, 2, 0);
     }
 }
 
 /**
- * @brief Icon entry, as seen by this unit
+ * @brief Initializes the object's layout accessor and cursor counters
+ *
+ * @param pThis Training menu object
  */
-struct UnkIconEntry {
-    u32 unk00;      // at 0x0
-    u32 data[7];    // at 0x4
-    s32 index;      // at 0x20
-};
-
-extern "C" void fn_801FF234(f32* pOut, void*, const f32* pIn)
-    __attribute__((never_inline)) {
-    pOut[0] = pIn[0] / (f32)(u16)((u32)sTVModeWidths__Q23EGG6Screen[sTVMode__Q23EGG6Screen] >> 1);
-    pOut[1] = pIn[1] / (f32)(u16)((u32)sTVModeHeights__Q23EGG6Screen[sTVMode__Q23EGG6Screen] >> 1);
+extern "C" void fn_801FF904(Unk801FE230* pThis) {
+    pThis->mpAccessor = RPSysLytResAccessor::create(NULL);
+    pThis->mUnk90 = 0;
+    pThis->mUnk94 = 0;
+    pThis->mUnk88 = 0;
 }
 
-extern u32 lbl_80389610[10];
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_801FF948() {}
 
-struct OffsetTable {
-    s32 values[10];
-};
+/**
+ * @brief Sets the visible flag of the part's button
+ *
+ * @param pThis Menu part
+ * @param value New flag
+ */
+extern "C" void fn_801FF94C(Unk801FE230Part* pThis, u8 value) {
+    pThis->mpButton->unk21 = value;
+}
 
-extern "C" void ChangeExpression__19RPSysKokeshiManagerFP10RPGrpModel13RFLExpression(void* pModel, s32 expr);
+/**
+ * @brief Sets one of four flags, or a flag at an index
+ *
+ * @param pThis Menu part
+ * @param index Flag index
+ */
+extern "C" void fn_801FF958(u8* pObj, s32 index) {
+    if (index < 0) {
+        pObj[0xF] = 1;
+        pObj[0xE] = 1;
+        pObj[0xD] = 1;
+        pObj[0xC] = 1;
+    } else {
+        pObj[index + 0xC] = 1;
+    }
+}
 
+/**
+ * @brief Clears four flags
+ *
+ * @param pThis Menu part
+ */
+extern "C" void fn_801FF988(u8* pObj) {
+    pObj[0xF] = 0;
+    pObj[0xE] = 0;
+    pObj[0xD] = 0;
+    pObj[0xC] = 0;
+}
+
+/**
+ * @brief Tests whether the part's state is zero
+ *
+ * @param pThis Menu part
+ */
+extern "C" u32 fn_801FF9A0(s32* pObj) {
+    return pObj[2] == 0;
+}
+
+/**
+ * @brief Tests whether the part's state is zero or three
+ *
+ * @param pThis Menu part
+ */
+extern "C" s32 fn_801FF9B0(s32* pObj) {
+    s32 value = pObj[2];
+    s32 result = 1;
+    if (value != 0 && value != 3) {
+        result = 0;
+    }
+    return result;
+}
+
+/**
+ * @brief Attaches one of the part's panes to its button
+ *
+ * @param pThis Menu part
+ * @param value Pane index
+ */
+extern "C" void fn_801FF9D0(Unk801FE230Part* pThis, u32, u32 value) {
+    fn_801CFD64(pThis->mpButton);
+    pThis->mUnk00 = value;
+    pThis->mState = 1;
+}
+
+/**
+ * @brief Draws the part's button
+ *
+ * @param pThis Menu part
+ */
+extern "C" void fn_801FFA18(Unk801FE230Part* pThis) {
+    fn_801CFE90(pThis->mpButton);
+}
+
+/**
+ * @brief Releases the part's button and clears its state
+ *
+ * @param pThis Menu part
+ */
+extern "C" void fn_801FFC74(Unk801FE230Part* pThis) {
+    fn_801CFFE8(pThis->mpButton);
+    pThis->mState = 0;
+}
+
+/**
+ * @brief Creates the part's button
+ *
+ * @param pThis Menu part
+ * @param pArg Heap or archive the button is created from
+ */
+extern "C" void fn_801FFCAC(Unk801FE230Part* pThis, void* pArg) {
+    // TODO(fork): retail allocates 0x24 bytes; UnkButtonA is declared 0x30.
+    UnkButtonA* pButton = static_cast<UnkButtonA*>(::operator new(0x24));
+    pThis->mpButton = pButton;
+    fn_801D0044(pButton, pArg, 0);
+}
+
+/**
+ * @brief Sets the expression switcher's interval
+ *
+ * @param pThis Expression switcher
+ * @param value New interval
+ */
+extern "C" void fn_801FFCF8(Unk801FE230Expression* pThis, f32 value) {
+    pThis->mInterval = value;
+}
+
+/**
+ * @brief Sets a word of the expression switcher
+ *
+ * @param pThis Expression switcher
+ * @param value New value
+ */
+extern "C" void fn_801FFE88(Unk801FE230Expression* pThis, u32 value) {
+    pThis->mUnk04 = value;
+}
+
+/**
+ * @brief Sets the expression switcher's model
+ *
+ * @param pThis Expression switcher
+ * @param pModel New model
+ */
+extern "C" void fn_801FFE90(Unk801FE230Expression* pThis, RPGrpModel* pModel) {
+    pThis->mpModel = pModel;
+}
+
+/**
+ * @brief Initializes the expression switcher
+ *
+ * @param pThis Expression switcher
+ */
+extern "C" void fn_801FFE98(Unk801FE230Expression* pThis) {
+    pThis->mpModel = NULL;
+    pThis->mUnk04 = 0;
+    pThis->mTimer = 0.0f;
+    pThis->mInterval = 1.0f;
+    pThis->mState = 0;
+}
+
+/**
+ * @brief Does nothing
+ */
+extern "C" void fn_801FFEBC() {}
+
+/**
+ * @brief Resets the medal's counters
+ *
+ * @param pThis Medal object
+ */
+extern "C" void fn_801FFEC0(Unk801FE230Medal* pThis) {
+    u32 flags = pThis->mUnk6C;
+    pThis->mUnk18 = 0;
+    pThis->mUnk6C = flags | 1;
+    pThis->mUnk84 = 0x3C;
+}
+
+/**
+ * @brief Copies a parameter block onto a game icon
+ *
+ * @param pIcon Game icon
+ * @param pParams Parameter block
+ */
+extern "C" void fn_802005BC(Unk801FE230Icon* pIcon,
+                            const Unk801FE230IconParams* pParams) {
+    pIcon->mData = pParams->mData;
+}

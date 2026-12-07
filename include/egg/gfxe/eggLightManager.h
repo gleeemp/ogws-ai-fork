@@ -77,6 +77,9 @@ public:
     LightTextureManager* GetLightTextureManager() const {
         return m_pLightTextureManager;
     }
+    const GXColor& GetAmbientColor() const {
+        return m_ambientColor;
+    }
 
 private:
     u16 m_numLight; // at 0x4
@@ -100,6 +103,18 @@ private:
     LightTextureManager* m_pLightTextureManager; // at 0x20
     nw4r::g3d::ResAnmScn m_resAnmScn; // at 0x24
     s16 m_resIndex;                  // at 0x28
+
+public:
+    //! Number of ambient sets in this manager
+    u16 GetAmbientNum() const {
+        return m_numLightObj;
+    }
+
+    AmbientData& GetAmbientSet(int idx) const {
+#line 174
+        EGG_ASSERT(0 <= idx && idx < GetAmbientNum());
+        return m_pAmbientSet[idx];
+    }
 };
 
 } // namespace EGG

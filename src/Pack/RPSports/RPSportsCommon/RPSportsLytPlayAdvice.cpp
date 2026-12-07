@@ -1,5 +1,9 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytPicture.h>
+#include <Pack/RPKernel/RPSysLytTextBox.h>
+
 // Declarations of functions defined in other units
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" s32 fn_801EA678(void* pObj, s32 id);
@@ -55,6 +59,59 @@ extern "C" s32 fn_801EABF4(Unk801EAB9C* pObj, s32 value) {
     fn_801EB5E0(pObj->pUnk_0x8, 4);
 
     return 1;
+}
+
+/**
+ * @brief Object operated on by fn_801EAC58
+ */
+struct Unk801EAC58 {
+    u8 pad_00[0x8];
+    void* pUnk_0x8;        // offset 0x8
+    u8 field_0xC;          // offset 0xC
+    u8 pad_0D[0x3];
+    RPSysLayout* pLayout;  // offset 0x10
+};
+
+/**
+ * @brief Holder of the message object, as seen by fn_801EAC58
+ */
+struct Unk801EAC58MsgHolder {
+    u8 pad_00[0x74];
+    RPSysMessage* pMessage;  // offset 0x74
+};
+
+extern "C" const char lbl_80387510[];
+extern "C" void* lbl_804BF710;
+
+/**
+ * @brief Shows the advice message for the given state
+ *
+ * @param pObj Object
+ * @param value Value selecting the message
+ * @param field_0xC Value stored at offset 0xC
+ */
+extern "C" void fn_801EAC58(Unk801EAC58* pObj, s32 value, u8 field_0xC) {
+    if (!fn_801EA678(pObj->pUnk_0x8, 0)) {
+        return;
+    }
+
+    RPSysMessage* pMessage = ((Unk801EAC58MsgHolder*)lbl_804BF710)->pMessage;
+    RPSysLytTextBox* pTextBox = pObj->pLayout->findTextBox(lbl_80387510 + 0x7A);
+    RPSysLytPicture* pPicture1 = pObj->pLayout->findPicture(lbl_80387510 + 0x86);
+    RPSysLytPicture* pPicture2 = pObj->pLayout->findPicture(lbl_80387510 + 0x91);
+
+    if (value == 0) {
+        pTextBox->setMessage(pMessage, 0x385, 0, 0);
+        pPicture1->SetVisible(true);
+        pPicture2->SetVisible(false);
+    } else {
+        pTextBox->setMessage(pMessage, 0x384, 0, 0);
+        pPicture1->SetVisible(false);
+        pPicture2->SetVisible(true);
+    }
+
+    pObj->field_0xC = field_0xC;
+    fn_801EB5E0(pObj->pUnk_0x8, 1);
 }
 
 /**

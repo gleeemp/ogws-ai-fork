@@ -209,6 +209,35 @@ void fn_80249D24(Unk8024846C* pObj) {
     } while (i >= 0);
 }
 
+extern "C" void fn_802400A4(void* pObj);
+extern "C" u32 lbl_803C4E58[];
+extern "C" u32 lbl_803C4E7C[];
+
+/**
+ * @brief Constructor: four children of 0x60 bytes, stored back to front
+ */
+// TODO(fork): 92.75% registers: mwcc strength-reduces the descending index into a
+// moving pointer; retail keeps both i and i*4 induction variables.
+void* fn_80249D6C(Unk8024846C* pObj) {
+    fn_802400A4(pObj);
+    pObj->field_0x00 = (u32)lbl_803C4E58;
+
+    s32 i = 3;
+    do {
+        UnkChild8024846C* pChild = (UnkChild8024846C*)::operator new(0x60);
+        if (pChild != NULL) {
+            fn_802400A4(pChild);
+            pChild->field_0x00 = (u32)lbl_803C4E7C;
+            pChild->field_0x58 = 0;
+        }
+        ((UnkChild8024846C**)&pObj->field_0x08)[i] = pChild;
+        pChild->field_0x5C = (u8*)pObj;
+    } while (--i >= 0);
+
+    pObj->field_0x1C.s = 1;
+    return pObj;
+}
+
 /**
  * @brief Counts down the value at 0x18 and releases four children
  */

@@ -238,14 +238,15 @@ extern "C" void fn_801F4C88(UnkSub* pSub) {
 /**
  * @brief Starts the state object on an entry with an explicit colour
  */
+// TODO(fork): 66.00% scheduling: retail hoists the colour loads above the first stores (-1 in r11);
+// ours keeps them after the stores (-1 in r8)
 extern "C" void fn_801F4A34(UnkSub* pSub, s16 entry, s16 duration, u8* pColor) {
+    pSub->m08 = -1;
+    pSub->m04 = -1;
     u8 r = pColor[0];
     u8 g = pColor[1];
     u8 b = pColor[2];
     u8 a = pColor[3];
-
-    pSub->m08 = -1;
-    pSub->m04 = -1;
     pSub->m24 = entry;
     pSub->m26 = -1;
     pSub->m2C = duration;

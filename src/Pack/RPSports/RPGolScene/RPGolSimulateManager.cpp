@@ -1,9 +1,6 @@
 #include <Pack/RPSports/RPGolScene.h>
 
-// Forward declarations
-struct RPGolSimulateManager;
-struct RPGolSimulateManagerObj;
-struct RPGolSimulateManagerItem;
+#include <Pack/RPSports/RPGolScene/RPGolSimulateManager.h>
 
 // Extern Functions
 extern "C" void fn_80299890(RPGolSimulateManagerObj* pObj, int flag);
@@ -17,12 +14,16 @@ extern "C" RPGolSimulateManagerItem* fn_8029BA88(
     RPGolSimulateManagerItem* pThis);
 extern "C" void fn_8029ADBC();
 extern "C" void fn_8029B050(RPGolSimulateManager* pObj);
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 size, u32 count);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 size, u32 count);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_80296FD8(RPGolSimulateManagerObj* pObj);
 extern "C" void fn_8029A724(RPGolSimulateManagerObj* pObj);
@@ -37,54 +38,6 @@ extern "C" void fn_802B0798(RPGolSimulateManagerItem* pItem, int idx);
 // Extern Data
 extern "C" u8* lbl_804BF8D0;
 extern "C" u8 lbl_803C8068[];
-
-/**
- * @brief Object of the four-element array owned by the manager
- */
-struct RPGolSimulateManagerObj {
-    // total size: 0x1AC
-    u8 pad_00[0x5C];            // at 0x0
-    u8 field_5C;                // at 0x5C
-    u8 pad_5D[0x138 - 0x5D];    // at 0x5D
-    u32 field_138;              // at 0x138
-    u8 pad_13C[0x1AC - 0x13C];  // at 0x13C
-};
-
-/**
- * @brief Item of the four-element array owned by the manager
- */
-struct RPGolSimulateManagerItem {
-    // total size: 0x60
-    u8 pad_00[0x60]; // at 0x0
-};
-
-/**
- * @brief Golf simulation manager
- */
-struct RPGolSimulateManager {
-    // total size: 0x6BC
-    u8 pad_00[0x4];                    // at 0x0
-    RPGolSimulateManagerObj objects[4]; // at 0x4
-    RPGolSimulateManagerObj* pCurrent;  // at 0x6B4
-    RPGolSimulateManagerItem* pItems;   // at 0x6B8
-};
-
-/**
- * @brief Object whose destructor is called through its vtable
- */
-struct RPGolSimulateManagerBase {
-public:
-    /**
-     * @brief Destructor
-     */
-    virtual ~RPGolSimulateManagerBase();
-};
-
-//! Instance of the golf simulation manager
-extern "C" RPGolSimulateManagerBase* lbl_804BF890;
-
-//! Vtable of the golf simulation manager
-extern "C" u8 lbl_803C7A50[];
 
 /**
  * @brief Creates the instance of the manager

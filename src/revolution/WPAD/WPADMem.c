@@ -61,7 +61,6 @@ s32 WPADReadMemoryAsync(s32 chan, void* dst, u16 size, u32 addr,
                         WPADCallback cb) {
     WPADCB* p = _wpdcb[chan];
     BOOL handshakeFinished;
-    BOOL success;
     s32 status;
     BOOL enabled;
 
@@ -73,9 +72,10 @@ s32 WPADReadMemoryAsync(s32 chan, void* dst, u16 size, u32 addr,
     if (status != WPAD_ERR_NO_CONTROLLER) {
         if (!handshakeFinished) {
             status = WPAD_ERR_COMMUNICATION_ERROR;
+        } else if (WPADiSendReadData(&p->stdCmdQueue, dst, size, addr, cb)) {
+            status = WPAD_ERR_OK;
         } else {
-            success = WPADiSendReadData(&p->stdCmdQueue, dst, size, addr, cb);
-            status = success ? WPAD_ERR_OK : WPAD_ERR_COMMUNICATION_ERROR;
+            status = WPAD_ERR_COMMUNICATION_ERROR;
         }
     }
 

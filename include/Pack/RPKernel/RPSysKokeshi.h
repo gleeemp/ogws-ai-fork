@@ -69,6 +69,21 @@ private:
      */
     void Construct();
 
+public:
+    /**
+     * @brief Gets the face model
+     */
+    RPGrpModel* GetNigaoeModel() const {
+        return mpNigaoeModel;
+    }
+
+    /**
+     * @brief Gets the body model
+     */
+    RPGrpModel* GetBodyModel() const {
+        return mpBodyModel;
+    }
+
 private:
     //! Face model
     RPGrpModel* mpNigaoeModel; // at 0xA4

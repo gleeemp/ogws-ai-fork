@@ -196,8 +196,8 @@ typedef UINT8 (tBTM_FILTER_CB) (BD_ADDR bd_addr, DEV_CLASS dc);
 /* BTM_IsInquiryActive return values (Bit Mask)
  * Note: These bit masks are associated with the inquiry modes (BTM_*_INQUIRY) */
 #define BTM_INQUIRY_INACTIVE        0x0     /* no inquiry in progress */
-#define BTM_GENERAL_INQUIRY_ACTIVE  0x1     /* a general inquiry is in progress */
-#define BTM_LIMITED_INQUIRY_ACTIVE  0x2     /* a limited inquiry is in progress */
+#define BTM_LIMITED_INQUIRY_ACTIVE  0x1     /* a limited inquiry is in progress */
+#define BTM_GENERAL_INQUIRY_ACTIVE  0x2     /* a general inquiry is in progress */
 #define BTM_PERIODIC_INQUIRY_ACTIVE 0x4     /* a periodic inquiry is active */
 #define BTM_SSP_INQUIRY_ACTIVE      0x8     /* SSP is active, so inquiry is disallowed (work around for FW bug) */
 
@@ -2032,7 +2032,7 @@ extern "C" {
 ** Returns          TRUE if device is up, else FALSE
 **
 *******************************************************************************/
-    BTM_API extern BOOLEAN BTM_IsDeviceUp (void);
+    BTM_API extern BOOLEAN BTM_IsDeviceUp (void) __attribute__((never_inline));
 
 
 /*******************************************************************************

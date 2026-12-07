@@ -638,6 +638,11 @@ public:
         return mShutDownStatusRP == SHUTDOWN_STATUS_FINISH;
     }
 
+    //! Tests whether fanfare sounds are disabled
+    bool isFanfareDisabled() const {
+        return mIsDisableFanfare;
+    }
+
 private:
     //! Sound archive file path
     char mArchivePath[PATH_MAX]; // at 0x8A0

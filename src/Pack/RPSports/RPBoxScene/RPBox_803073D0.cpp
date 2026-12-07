@@ -1,6 +1,8 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void* __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void* __ct__18IRPSysHostIOSocketFv(void* pObj);
 extern "C" void* __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);

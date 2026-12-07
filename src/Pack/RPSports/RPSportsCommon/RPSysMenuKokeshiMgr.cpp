@@ -1,17 +1,15 @@
 #include <types.h>
 
+#include <Pack/RPKernel/RPSysKokeshiCtrlMgr.h>
+#include <Pack/RPKernel/RPSysKokeshi.h>
+#include <Pack/RPKernel/RPSysKokeshiManager.h>
+#include <Pack/RPSystem/RPSysResourceManager.h>
+#include <Pack/RPSystem/RPSysSaveDataMgr.h>
+
 // Forward declarations
 struct RPSysMenuKokeshiMgr;
 
 // Extern Functions
-extern "C" int isIdle__19RPSysKokeshiCtrlMgrCFl(void* pCtrl, long channel);
-extern "C" int isLoadError__19RPSysKokeshiCtrlMgrCFl(void* pCtrl,
-                                                     long channel);
-extern "C" int notifyReleaseResource__19RPSysKokeshiCtrlMgrFl(void* pCtrl,
-                                                              long channel);
-extern "C" int resetResource__19RPSysKokeshiCtrlMgrFl(void* pCtrl,
-                                                      long channel);
-extern "C" void __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
 extern "C" void* spInstance__19RPSysKokeshiManager;
 extern "C" void SetMaterialType__19RPSysKokeshiManagerFP10RPGrpModelQ213RPGrpModelRfl12MaterialType(
     void* pMgr, void* pModel, int type);
@@ -20,25 +18,6 @@ extern "C" void SetMatTevColorEffect__19RPSysKokeshiManagerFP10RPGrpModelUcUcUcU
 extern "C" void SetBrightnessColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor(
     void* pMgr, void* pModel, u8* pColor);
 extern "C" void fn_801D8F84(void* pHead);
-extern "C" void* spInstance__16RPSysSaveDataMgr;
-extern "C" void getPartyPlayerData__16RPSysSaveDataMgrCFl(void* pOut,
-                                                          void* pMgr,
-                                                          long index);
-extern "C" void getSportsPlayerData__16RPSysSaveDataMgrCFl(void* pOut,
-                                                           void* pMgr,
-                                                           long index);
-extern "C" void getCreateID__17RPPartyPlayerDataCFP11RFLCreateID(void* pThis,
-                                                                void* pID);
-extern "C" void getCreateID__18RPSportsPlayerDataCFP11RFLCreateID(void* pThis,
-                                                                 void* pID);
-extern "C" short GetOfficialDBIndexFromCreateID__19RPSysKokeshiManagerFPC11RFLCreateID(
-    void* pID);
-extern "C" void reset__17RPPartyPlayerDataFv(void* pThis);
-extern "C" void reset__18RPSportsPlayerDataFv(void* pThis);
-extern "C" void setPartyPlayerData__16RPSysSaveDataMgrFRC17RPPartyPlayerDatal(
-    void* pMgr, void* pData, long index);
-extern "C" void setSportsPlayerData__16RPSysSaveDataMgrFRC18RPSportsPlayerDatal(
-    void* pMgr, void* pData, long index);
 
 /**
  * @brief Material of a Kokeshi avatar model
@@ -76,8 +55,8 @@ struct KokeshiEntry {
 /**
  * @brief Sports menu Kokeshi avatar manager
  */
-struct RPSysMenuKokeshiMgr {
-    u8 pad_0x00[0x8];        // at 0x0
+struct RPSysMenuKokeshiMgr : public IRPSysHostIOSocket {
+    u8 unk04[0x8 - 0x4];     // at 0x4
     KokeshiEntry mEntries[4];  // at 0x8
     u8 mField48;            // at 0x48
     u8 pad_0x49[3];         // at 0x49
@@ -89,18 +68,15 @@ struct RPSysMenuKokeshiMgr {
     u8 mColor[4];           // at 0x59
     f32 mField60;           // at 0x60
     f32 mField64;           // at 0x64
-    struct {
-        u8 pad_0x0[0xC0];  // at 0x0
-        f32 mFieldC0;      // at 0xC0
-        f32 mFieldC4;      // at 0xC4
-        f32 mFieldC8;      // at 0xC8
-    }* mpCamera;            // at 0x68
+    RPGrpCamera* mpCamera;  // at 0x68
     struct {
         u32* mpFirst;       // at 0x0
         u32* mpSecond;      // at 0x4
     } mArrays[6];           // at 0x6C
     u8** mModels[6];         // at 0x9C
-    void* mpCtrl;           // at 0xB4
+    RPSysKokeshiCtrlMgr* mpCtrl;  // at 0xB4
+
+    virtual ~RPSysMenuKokeshiMgr();
 };
 
 extern "C" void fn_801DA26C(RPSysMenuKokeshiMgr* pThis, int index, u8 slot)
@@ -140,43 +116,38 @@ extern "C" u8 fn_801D9590(RPSysMenuKokeshiMgr* pThis) {
  * @brief Tests whether the Kokeshi controller failed to load a resource
  */
 extern "C" int fn_801D9598(RPSysMenuKokeshiMgr* pThis, long channel) {
-    return isLoadError__19RPSysKokeshiCtrlMgrCFl(pThis->mpCtrl, channel);
+    return pThis->mpCtrl->isLoadError(channel);
 }
 
 /**
  * @brief Resets a Kokeshi controller resource
  */
-extern "C" int fn_801D95A0(RPSysMenuKokeshiMgr* pThis, long channel) {
-    return resetResource__19RPSysKokeshiCtrlMgrFl(pThis->mpCtrl, channel);
+extern "C" void fn_801D95A0(RPSysMenuKokeshiMgr* pThis, long channel) {
+    pThis->mpCtrl->resetResource(channel);
 }
 
 /**
  * @brief Tests whether the Kokeshi controller is busy
  */
 extern "C" bool fn_801D95A8(RPSysMenuKokeshiMgr* pThis, long channel) {
-    return isIdle__19RPSysKokeshiCtrlMgrCFl(pThis->mpCtrl, channel);
+    return pThis->mpCtrl->isIdle(channel);
 }
 
 /**
  * @brief Releases a Kokeshi controller resource
  */
-extern "C" int fn_801D95D8(RPSysMenuKokeshiMgr* pThis, long channel) {
-    return notifyReleaseResource__19RPSysKokeshiCtrlMgrFl(pThis->mpCtrl,
-                                                          channel);
+extern "C" void fn_801D95D8(RPSysMenuKokeshiMgr* pThis, long channel) {
+    pThis->mpCtrl->notifyReleaseResource(channel);
 }
 
 /**
  * @brief Scales an offset by the menu scale into a 3D vector
  */
 extern "C" void fn_801D929C(f32* pOut, RPSysMenuKokeshiMgr* pThis,
-                           u8* pSource) DECOMP_DONT_INLINE;
+                           nw4r::lyt::Pane* pPane) DECOMP_DONT_INLINE;
 extern "C" void fn_801D929C(f32* pOut, RPSysMenuKokeshiMgr* pThis,
-                           u8* pSource) {
-    struct Vec2 {
-        f32 x;
-        f32 y;
-    };
-    Vec2 vec = *(Vec2*)(pSource + 0x44);
+                           nw4r::lyt::Pane* pPane) {
+    nw4r::math::VEC2 vec = pPane->GetScale();
 
     pOut[0] = vec.x;
     pOut[1] = vec.y;
@@ -189,41 +160,26 @@ extern "C" void fn_801D929C(f32* pOut, RPSysMenuKokeshiMgr* pThis,
 }
 
 /**
- * @brief Destroys this menu and optionally frees it
- *
- * @param pThis Menu
- * @param freeFlag Whether the menu should be freed
- * @return Destroyed menu
+ * @brief Destructor
  */
-extern "C" void* fn_801DA294(RPSysMenuKokeshiMgr* pThis, int freeFlag) {
-    if (pThis != NULL) {
-        __dt__18IRPSysHostIOSocketFv(pThis, 0);
-
-        if (freeFlag > 0) {
-            ::operator delete(pThis);
-        }
-    }
-
-    return pThis;
-}
+RPSysMenuKokeshiMgr::~RPSysMenuKokeshiMgr() {}
 
 /**
  * @brief Resets the party player data of every save slot
  */
 extern "C" void fn_801D9314(RPSysMenuKokeshiMgr* pThis) {
     pThis->mField50 = 0;
-    void* pMgr = spInstance__16RPSysSaveDataMgr;
+    RPSysSaveDataMgr* pMgr = RPSysSaveDataMgr::instance();
 
     for (int i = 0; i < 100; i++) {
-        u8 data[0xD0];
-        u8 id[8];
+        RPPartyPlayerData data = pMgr->getPartyPlayerData(i);
+        RFLCreateID id;
 
-        getPartyPlayerData__16RPSysSaveDataMgrCFl(data, pMgr, i);
-        getCreateID__17RPPartyPlayerDataCFP11RFLCreateID(data, id);
+        data.getCreateID(&id);
 
         bool valid = false;
         for (int j = 0; j < 8; j++) {
-            if (id[j] != 0) {
+            if (id.data[j] != 0) {
                 valid = true;
             }
         }
@@ -231,15 +187,13 @@ extern "C" void fn_801D9314(RPSysMenuKokeshiMgr* pThis) {
         if (!valid) {
             continue;
         }
-        if (i == GetOfficialDBIndexFromCreateID__19RPSysKokeshiManagerFPC11RFLCreateID(
-                     id)) {
+        if (i == RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(&id)) {
             continue;
         }
 
         pThis->mField50 = 1;
-        reset__17RPPartyPlayerDataFv(data);
-        setPartyPlayerData__16RPSysSaveDataMgrFRC17RPPartyPlayerDatal(pMgr,
-                                                                       data, i);
+        data.reset();
+        pMgr->setPartyPlayerData(data, i);
     }
 }
 
@@ -248,18 +202,17 @@ extern "C" void fn_801D9314(RPSysMenuKokeshiMgr* pThis) {
  */
 extern "C" void fn_801D944C(RPSysMenuKokeshiMgr* pThis) {
     pThis->mField50 = 0;
-    void* pMgr = spInstance__16RPSysSaveDataMgr;
+    RPSysSaveDataMgr* pMgr = RPSysSaveDataMgr::instance();
 
     for (int i = 0; i < 100; i++) {
-        u8 data[0x460];
-        u8 id[8];
+        RPSportsPlayerData data = pMgr->getSportsPlayerData(i);
+        RFLCreateID id;
 
-        getSportsPlayerData__16RPSysSaveDataMgrCFl(data, pMgr, i);
-        getCreateID__18RPSportsPlayerDataCFP11RFLCreateID(data, id);
+        data.getCreateID(&id);
 
         bool valid = false;
         for (int j = 0; j < 8; j++) {
-            if (id[j] != 0) {
+            if (id.data[j] != 0) {
                 valid = true;
             }
         }
@@ -267,15 +220,13 @@ extern "C" void fn_801D944C(RPSysMenuKokeshiMgr* pThis) {
         if (!valid) {
             continue;
         }
-        if (i == GetOfficialDBIndexFromCreateID__19RPSysKokeshiManagerFPC11RFLCreateID(
-                     id)) {
+        if (i == RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(&id)) {
             continue;
         }
 
         pThis->mField50 = 1;
-        reset__18RPSportsPlayerDataFv(data);
-        setSportsPlayerData__16RPSysSaveDataMgrFRC18RPSportsPlayerDatal(
-            pMgr, data, i);
+        data.reset();
+        pMgr->setSportsPlayerData(data, i);
     }
 }
 
@@ -288,9 +239,9 @@ extern "C" void fn_801D9D44(RPSysMenuKokeshiMgr* pThis) {
     pThis->mField60 = -2.0f;
     pThis->mField64 = 14.0f;
 
-    pThis->mpCamera->mFieldC0 = 0.0f;
-    pThis->mpCamera->mFieldC4 = 0.0f;
-    pThis->mpCamera->mFieldC8 = 50.0f;
+    pThis->mpCamera->mPosition.x = 0.0f;
+    pThis->mpCamera->mPosition.y = 0.0f;
+    pThis->mpCamera->mPosition.z = 50.0f;
 
     for (int source = 0; source < 6; source++) {
         for (int i = 0; i < pThis->mCount[source]; i++) {
@@ -355,21 +306,21 @@ extern "C" u8* fn_801D92E4(RPSysMenuKokeshiMgr* pThis, int source, int slot) {
 }
 
 /**
- * @brief Finds an entry of a 16-byte record array by its two keys
+ * @brief Finds an entry of the model table by its two keys
  *
- * @param pEntry First record
- * @param key Key at offset 0xC
- * @param id Key at offset 0x10
+ * @param pThis Menu
+ * @param key Key at offset 0x4 of the entry
+ * @param id Key at offset 0x8 of the entry
  * @param count Number of records
  * @return 1 when found, 0 otherwise
  */
-extern "C" int fn_801D9700(u8* pEntry, int key, u32 id, int count) {
-    for (; count > 0; count--) {
-        if (key == *(int*)(pEntry + 0xC) && id == *(u16*)(pEntry + 0x10)) {
+extern "C" int fn_801D9700(RPSysMenuKokeshiMgr* pThis, int key, u32 id,
+                           int count) {
+    for (int i = 0; i < count; i++) {
+        if (key == pThis->mEntries[i].mSource &&
+            id == pThis->mEntries[i].mSlot) {
             return 1;
         }
-
-        pEntry += 0x10;
     }
 
     return 0;
@@ -507,11 +458,6 @@ extern "C" void fn_801DAD1C(RPSysMenuKokeshiMgr* pThis, int index, int arg) {
     fn_801DA2EC((RPSysMenuKokeshiMgr*)((u8*)pThis - 4), index, arg);
 }
 
-extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
-                                                             u8 index);
-extern void* spCurrent__17RPGrpModelManager;
-extern "C" void CalcMatrix__11RPGrpCameraFv(void* pCamera);
-extern "C" void calc__19RPSysKokeshiCtrlMgrFv(void* pCtrl);
 extern "C" void fn_801D8DF0(void* pHead, void* pMtx, void* pOffset);
 extern "C" void fn_801D8E6C(void* pHead, u32 flag);
 extern "C" void fn_801D9078(void* pMtx, RPSysMenuKokeshiMgr* pThis,
@@ -546,12 +492,11 @@ extern "C" void fn_801D9BC0(RPSysMenuKokeshiMgr* pThis) {
     }
 
     u8 alpha = pThis->mAlpha;
-    u8* pDraw = *(u8**)(*(u8**)(
-        (u8*)GetDrawPathManager__17RPGrpModelManagerCFUc(
-            spCurrent__17RPGrpModelManager, 1) + 0x20) + 0xC);
-    pDraw[0x7D] = alpha;
+    RPGrpDrawPathManager* pPathMgr =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(1);
+    pPathMgr->GetDrawPathXluSnap()->GetXluSnap()->BYTE_0x7D = alpha;
 
-    CalcMatrix__11RPGrpCameraFv(pThis->mpCamera);
+    pThis->mpCamera->CalcMatrix();
 
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < pThis->mCount[i]; j++) {
@@ -564,8 +509,9 @@ extern "C" void fn_801D9BC0(RPSysMenuKokeshiMgr* pThis) {
 
                 if (pThis->mArrays[i].mpSecond[j] != 0) {
                     KokeshiVec3 tmp;
-                    fn_801D929C(&tmp.x, pThis,
-                                (u8*)pThis->mArrays[i].mpSecond[j]);
+                    fn_801D929C(
+                        &tmp.x, pThis,
+                        (nw4r::lyt::Pane*)pThis->mArrays[i].mpSecond[j]);
                     offset = tmp;
                 }
 
@@ -578,62 +524,14 @@ extern "C" void fn_801D9BC0(RPSysMenuKokeshiMgr* pThis) {
         }
     }
 
-    calc__19RPSysKokeshiCtrlMgrFv(pThis->mpCtrl);
+    pThis->mpCtrl->calc();
 }
-
-/**
- * @brief Four-byte identification value
- */
-struct KokeshiID {
-    u8 b[4]; // at 0x0
-};
-
-/**
- * @brief Object whose first virtuals expose and take the identification value
- */
-struct KokeshiIDHolder {
-    virtual void v1(KokeshiID* pID); // at 0x8
-    virtual void v2();               // at 0xC
-    virtual const char* v3();        // at 0x10
-};
 
 extern "C" {
-extern void CreateLightTexture__19RPSysKokeshiManagerFUc(u8 source);
-extern void* GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
-    void* pArchive, const char* pName, u32* pSize);
-extern void* fn_801ADE90(void* pModelMgr, u8 source);
-extern void* spCurrent__17RPGrpModelManager;
-extern void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pModelMgr,
-                                                         u8 source);
-extern void __ct__24RPSysKokeshiOverloadInfoFv(void* pInfo);
-extern void __dt__24RPSysKokeshiOverloadInfoFv(void* pInfo, s32 freeFlag);
 extern void fn_801D9E50(RPSysMenuKokeshiMgr* pThis);
+extern EGG::LightManager* fn_801ADE90(RPGrpModelManager* pModelMgr,
+                                     u8 source);
 }
-
-/**
- * @brief Overload information handed to every Kokeshi model
- */
-struct RPSysKokeshiOverloadInfo {
-    u16 mType; // at 0x0
-};
-
-/**
- * @brief Virtual interface of a Kokeshi model
- */
-class KokeshiModelVirtual {
-public:
-    virtual void vfn_08();                       // at 0x8
-    virtual void vfn_0C(RPSysKokeshiOverloadInfo* pInfo); // at 0xC
-    virtual void vfn_10(u8 source);              // at 0x10
-};
-
-/**
- * @brief Draw path manager of one Kokeshi
- */
-struct KokeshiDrawPathMgr {
-    u8 pad_0x0[0x18]; // at 0x0
-    void* mpPath;     // at 0x18
-};
 
 extern "C" {
 extern u8 lbl_80384F70[];
@@ -641,77 +539,78 @@ extern void system_halt(char* pFile, int line, char* pMsg, ...);
 }
 
 /**
- * @brief Checks the identification value against another one and commits it
+ * @brief Checks the magic of a light texture binary and applies it
  */
-extern "C" void fn_801DAABC(KokeshiIDHolder* pThis,
-                            KokeshiID* pOther) DECOMP_DONT_INLINE {
+extern "C" void fn_801DAABC(
+    EGG::LightTextureManager* pThis,
+    EGG::IBinary<EGG::LightTextureManager>::Bin* pOther) DECOMP_DONT_INLINE {
     if (pOther == NULL) {
         system_halt((char*)(lbl_80384F70 + 0x45), 0x56,
                     (char*)(lbl_80384F70 + 0x52));
     }
 
-    if (pThis->v3()[0] != pOther->b[0] || pThis->v3()[1] != pOther->b[1] ||
-        pThis->v3()[2] != pOther->b[2] || pThis->v3()[3] != pOther->b[3]) {
+    if (pThis->GetBinaryType()[0] != pOther->magic[0] ||
+        pThis->GetBinaryType()[1] != pOther->magic[1] ||
+        pThis->GetBinaryType()[2] != pOther->magic[2] ||
+        pThis->GetBinaryType()[3] != pOther->magic[3]) {
         system_halt((char*)(lbl_80384F70 + 0x45), 0x5d,
                     (char*)(lbl_80384F70 + 0x56));
     }
 
-    pThis->v1(pOther);
+    pThis->SetBinaryInner(*pOther);
 }
 
 /**
- * @brief Checks the identification value against another one and commits it
+ * @brief Checks the magic of a light manager binary and applies it
  */
-extern "C" void fn_801DABE8(KokeshiIDHolder* pThis,
-                            KokeshiID* pOther) DECOMP_DONT_INLINE {
+extern "C" void fn_801DABE8(
+    EGG::LightManager* pThis,
+    EGG::IBinary<EGG::LightManager>::Bin* pOther) DECOMP_DONT_INLINE {
     if (pOther == NULL) {
         system_halt((char*)(lbl_80384F70 + 0x45), 0x56,
                     (char*)(lbl_80384F70 + 0x52));
     }
 
-    if (pThis->v3()[0] != pOther->b[0] || pThis->v3()[1] != pOther->b[1] ||
-        pThis->v3()[2] != pOther->b[2] || pThis->v3()[3] != pOther->b[3]) {
+    if (pThis->GetBinaryType()[0] != pOther->magic[0] ||
+        pThis->GetBinaryType()[1] != pOther->magic[1] ||
+        pThis->GetBinaryType()[2] != pOther->magic[2] ||
+        pThis->GetBinaryType()[3] != pOther->magic[3]) {
         system_halt((char*)(lbl_80384F70 + 0x45), 0x5d,
                     (char*)(lbl_80384F70 + 0x56));
     }
 
-    pThis->v1(pOther);
+    pThis->SetBinaryInner(*pOther);
 }
 
 /**
  * @brief Loads every Kokeshi model of the current party and sets its source
  */
-extern "C" void fn_801DA100(RPSysMenuKokeshiMgr* pThis, void* pArchive) {
-    CreateLightTexture__19RPSysKokeshiManagerFUc(pThis->mSource);
+extern "C" void fn_801DA100(RPSysMenuKokeshiMgr* pThis, EGG::Archive* pArchive) {
+    RPSysKokeshiManager::CreateLightTexture(pThis->mSource);
 
-    void* pFile = GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
+    void* pFile = RPSysResourceManager::GetFileFromArchive(
         pArchive, (const char*)lbl_80384F70, NULL);
 
-    fn_801DABE8((KokeshiIDHolder*)fn_801ADE90(spCurrent__17RPGrpModelManager,
-                                              pThis->mSource),
-                (KokeshiID*)pFile);
+    fn_801DABE8(fn_801ADE90(RPGrpModelManager::GetCurrent(), pThis->mSource),
+                (EGG::IBinary<EGG::LightManager>::Bin*)pFile);
 
-    void* pFile2 =
-        GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
-            pArchive, (const char*)(lbl_80384F70 + 0x1F), NULL);
+    void* pFile2 = RPSysResourceManager::GetFileFromArchive(
+        pArchive, (const char*)(lbl_80384F70 + 0x1F), NULL);
 
-    u8* pFlags;
+    EGG::LightTextureManager* pLightTexMgr;
 
-    KokeshiDrawPathMgr* pMgr = (KokeshiDrawPathMgr*)
-        GetDrawPathManager__17RPGrpModelManagerCFUc(
-            spCurrent__17RPGrpModelManager, pThis->mSource);
+    RPGrpDrawPathLightMap* pLightMap =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(pThis->mSource)
+            ->GetDrawPathLightMap();
 
-    void* pPath = pMgr->mpPath;
+    pLightMap->GetLightTextureManager()->mFlags |= 4;
 
-    pFlags = *(u8**)((u8*)pPath + 0xC);
-    pFlags[4] |= 4;
-
-    fn_801DAABC((KokeshiIDHolder*)*(void**)((u8*)pPath + 0xC),
-                (KokeshiID*)pFile2);
+    pLightTexMgr = pLightMap->GetLightTextureManager();
+    fn_801DAABC(pLightTexMgr,
+                (EGG::IBinary<EGG::LightTextureManager>::Bin*)pFile2);
 
     RPSysKokeshiOverloadInfo info;
-    __ct__24RPSysKokeshiOverloadInfoFv(&info);
-    info.mType = 4;
+    info.SetClothesType(4);
 
     for (s32 i = 0; i < 6; i++) {
         for (s32 j = 0; j < pThis->mCount[i]; j++) {
@@ -719,17 +618,19 @@ extern "C" void fn_801DA100(RPSysMenuKokeshiMgr* pThis, void* pArchive) {
                 continue;
             }
 
-            ((KokeshiModelVirtual*)pThis->mModels[i][j])->vfn_0C(&info);
+            ((RPSysKokeshi*)pThis->mModels[i][j])->LoadResource(&info);
 
-            *(u8*)((u8*)((KokeshiModel*)pThis->mModels[i][j])->mpMatA4 + 1) =
-                pThis->mSource;
-            *(u8*)((u8*)((KokeshiModel*)pThis->mModels[i][j])->mpMatA8 + 1) =
-                pThis->mSource;
+            ((RPSysKokeshi*)pThis->mModels[i][j])
+                ->GetNigaoeModel()
+                ->SetDrawScene(pThis->mSource);
+            ((RPSysKokeshi*)pThis->mModels[i][j])
+                ->GetBodyModel()
+                ->SetDrawScene(pThis->mSource);
 
-            ((KokeshiModelVirtual*)pThis->mModels[i][j])->vfn_10(pThis->mSource);
+            ((RPSysKokeshi*)pThis->mModels[i][j])
+                ->ApplyLightTexture(pThis->mSource);
         }
     }
 
     fn_801D9E50(pThis);
-    __dt__24RPSysKokeshiOverloadInfoFv(&info, -1);
 }

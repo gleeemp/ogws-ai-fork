@@ -1,5 +1,8 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
+#include <Pack/RPSports/RPSportsCommon/RPSports_80201A48.h>
+
+#include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
@@ -20,7 +23,7 @@ void fn_801FF9D0(void* pObj, void* pPane, f32 arg2, f32 arg3, int arg4);
 void fn_801FFC74(void* pObj);
 
 // Extern Data
-extern void* lbl_804BF730;
+extern Unk80201A48Mgr* lbl_804BF730;
 extern void* lbl_804BF740;
 extern f32 lbl_804BDD28;
 extern char lbl_80389958[];
@@ -51,21 +54,21 @@ struct Unk80201A48 {
     u32 field_0x78;        // offset 0x78, size 0x4
     u8 pad_7C[0x170 - 0x7C]; // offset 0x7C, size 0xF4
     RPSysLayout* pLayout;  // offset 0x170, size 0x4
-    void* pAnmObj;         // offset 0x174, size 0x4
+    RPSysLytAnmObj* pAnmObj; // offset 0x174, size 0x4
     u8 pad_178[0x17C - 0x178]; // offset 0x178, size 0x4
-    void* field_0x17C;     // offset 0x17C, size 0x4
-    void* field_0x180;     // offset 0x180, size 0x4
+    RPSysLytAnmObj* pAnmObj17C; // offset 0x17C, size 0x4
+    RPSysLytAnmObj* pAnmObj180; // offset 0x180, size 0x4
     void* field_0x184;     // offset 0x184, size 0x4
     u8 pad_188[0x190 - 0x188]; // offset 0x188, size 0x8
     Unk80201A48Sub* pSub;  // offset 0x190, size 0x4
     void* field_0x194;     // offset 0x194, size 0x4
     u8 pad_198[0x19C - 0x198]; // offset 0x198, size 0x4
     nw4r::lyt::Pane* pIcon; // offset 0x19C, size 0x4
-    void* field_0x1A0;     // offset 0x1A0, size 0x4
-    void* field_0x1A4;     // offset 0x1A4, size 0x4
+    nw4r::lyt::Pane* pPane1A0; // offset 0x1A0, size 0x4
+    nw4r::lyt::Pane* pPane1A4; // offset 0x1A4, size 0x4
     void* field_0x1A8;     // offset 0x1A8, size 0x4
     u8 pad_1AC[0x224 - 0x1AC]; // offset 0x1AC, size 0x78
-    void* field_0x224[9];  // offset 0x224, size 0x24
+    RPSysEffect* mEffects[9]; // offset 0x224, size 0x24
     u32 field_0x248;       // offset 0x248, size 0x4
     s32 field_0x24C;       // offset 0x24C, size 0x4
     s32 field_0x250;       // offset 0x250, size 0x4
@@ -313,7 +316,7 @@ extern "C" void fn_80201C80(Unk80201A48* pObj) {
 
     pObj->field_0x258 = 0.0f;
 
-    pAnmObj = *(void**)((u8*)lbl_804BF730 + 0x7C);
+    pAnmObj = lbl_804BF730->mpAnmObj7C;
     index = fn_801F93FC(lbl_804BF740);
 
     fn_801FFC74(pAnmObj);
@@ -327,9 +330,6 @@ extern "C" void fn_801C8A08(void* pObj, u32 arg);
 extern "C" u32 fn_801CDE0C(void* pObj);
 extern "C" void fn_8020DED4(void* pObj);
 extern "C" void fn_8020EDBC(void* pObj, void* pLayout);
-
-// Extern Data
-extern void* spInstance__13RPSndAudioMgr;
 
 /**
  * @brief Two-word value passed to fn_802041D0
@@ -392,7 +392,7 @@ extern "C" void fn_80204284(Unk8020431C* pObj) {
     color.a = (u8)pObj->field_0x78;
 
     RPSysLayout::drawKokeshiIcon(pObj->pScreen, pObj->pPane, pObj->pIcon, color);
-    *(u8*)((u8*)pObj->pPane + 0xB4) = (u8)pObj->field_0x78;
+    pObj->pPane->SetAlpha((u8)pObj->field_0x78);
 }
 
 /**
@@ -432,7 +432,7 @@ extern "C" void fn_80201BA8(Unk80201A48* pObj) {
     int count = fn_801F9410(pMgr);
 
     if (pObj->field_0x258 > lbl_804BDD18) {
-        if (fn_801FF9B0(*(void**)((u8*)lbl_804BF730 + 0x7C)) != 0) {
+        if (fn_801FF9B0(lbl_804BF730->mpAnmObj7C) != 0) {
             pObj->field_0x250 = 2;
 
             if (count == 1) {
@@ -455,19 +455,7 @@ extern "C" void fn_801C4914(void* pObj);
 extern "C" void fn_801F1C2C(void* pObj);
 
 // Extern Data
-extern void* lbl_804BF708;
-
-/**
- * @brief Object whose virtual function is called for each element of the array
- */
-class Unk80202E20Obj {
-public:
-    virtual void vfn0(); // at 0x8
-    virtual void vfn1(); // at 0xC
-    virtual void vfn2(); // at 0x10
-    virtual void vfn3(); // at 0x14
-    virtual void vfn4(); // at 0x18
-};
+extern Unk80201A48Mode* lbl_804BF708;
 
 /**
  * @brief Resets this object's animation state
@@ -489,8 +477,8 @@ extern "C" void fn_80202E20(Unk80201A48* pObj) {
     pObj->field_0x250 = -1;
     fn_801C4914(pObj);
 
-    state = *(s32*)((u8*)lbl_804BF730 + 0x54);
-    cursor = *(s32*)((u8*)lbl_804BF708 + 0xC);
+    state = lbl_804BF730->mMode;
+    cursor = lbl_804BF708->mCursor;
     pObj->field_0x24C = 0;
 
     switch (state) {
@@ -507,8 +495,7 @@ extern "C" void fn_80202E20(Unk80201A48* pObj) {
     }
 
     for (i = 0; i < 9; i++) {
-        Unk80202E20Obj* pEntry = (Unk80202E20Obj*)pObj->field_0x224[i];
-        pEntry->vfn4();
+        pObj->mEffects[i]->forceKill();
     }
 }
 
@@ -558,19 +545,15 @@ extern "C" void fn_80202708(Unk80201A48* pObj) {
     pObj->field_0x258 = 0.0f;
 
     pObj->pLayout->findTextBox((const char*)lbl_803C31E4[0x14 / 4])
-        ->setMessage((RPSysMessage*)(*(void**)((u8*)lbl_804BF730 + 0x60)), 0x7405, 0, 0);
+        ->setMessage(lbl_804BF730->mpMessage, 0x7405, 0, 0);
     pObj->pLayout->findTextBox((const char*)lbl_803C31E4[0x18 / 4])
-        ->setMessage((RPSysMessage*)(*(void**)((u8*)lbl_804BF730 + 0x60)), 0x7405, 0, 0);
+        ->setMessage(lbl_804BF730->mpMessage, 0x7405, 0, 0);
 
-    if (*(u8*)((u8*)fn_801F9390(lbl_804BF740, -1) + 0x28) == 0) {
-        void* pMgr = spInstance__13RPSndAudioMgr;
+    if (((Unk80201A48Entry*)fn_801F9390(lbl_804BF740, -1))->mUnk28 == 0) {
+        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
         const char* pName = lbl_80389958 + 0x527;
 
-        if (*(u8*)((u8*)pMgr + 0x970) == 0 || pName[7] != 'B' || pName[8] != 'G' ||
-            pName[9] != 'M') {
-            ((RPSndAudioMgr*)pMgr)->startSound((nw4r::snd::SoundHandle*)((u8*)pMgr + 0x928),
-                                               pName);
-        }
+        pMgr->startSystemSe(pName);
     }
 }
 
@@ -599,20 +582,6 @@ struct Unk80202C08Obj {
 extern f32 lbl_804BDD1C;
 extern f32 lbl_804BDD20;
 
-/**
- * @brief Animation object fields used by fn_80201A48
- */
-struct Unk80201A48Anm {
-    u8 pad_00[0x4];  // offset 0x0, size 0x4
-    u8 field_0x4;    // offset 0x4, size 0x1
-    u8 field_0x5;    // offset 0x5, size 0x1
-    u16 field_0x6;   // offset 0x6, size 0x2
-    s16 field_0x8;   // offset 0x8, size 0x2
-    u8 pad_A[0x10 - 0xA]; // offset 0xA, size 0x6
-    f32 field_0x10;  // offset 0x10, size 0x4
-    f32 field_0x14;  // offset 0x14, size 0x4
-};
-
 // Extern Functions
 extern "C" u8 fn_801F7FE4();
 
@@ -631,58 +600,46 @@ struct Unk802023B0Table {
 extern f32 lbl_804BDD24;
 
 /**
- * @brief Object returned by fn_801F9390
- */
-struct Unk80202538Player {
-    u8 pad_00[0x28]; // offset 0x0, size 0x28
-    u8 field_0x28;   // offset 0x28, size 0x1
-};
-
-/**
  * @brief Advances the state of the training result screen
  *
  * @param pObj Object
  */
 extern "C" void fn_80202538(Unk80201A48* pObj) {
-    Unk80202538Player* pPlayer = (Unk80202538Player*)fn_801F9390(lbl_804BF740, -1);
+    Unk80201A48Entry* pPlayer = (Unk80201A48Entry*)fn_801F9390(lbl_804BF740, -1);
 
     switch (pObj->field_0x248) {
     case 0:
         if (pObj->field_0x258 > lbl_804BDD24) {
-            void* pMgr = spInstance__13RPSndAudioMgr;
+            RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
             const char* pName = lbl_80389958 + 0x506;
 
-            if (*(u8*)((u8*)pMgr + 0x970) == 0 || pName[7] != 'B' || pName[8] != 'G' ||
-                pName[9] != 'M') {
-                ((RPSndAudioMgr*)pMgr)->startSound(
-                    (nw4r::snd::SoundHandle*)((u8*)pMgr + 0x928), pName);
-            }
+            pMgr->startSystemSe(pName);
 
-            ((Unk80201A48Anm*)pObj->field_0x17C)->field_0x10 = 1.0f;
-            Unk80201A48Anm* pAnm = (Unk80201A48Anm*)pObj->field_0x17C;
+            pObj->pAnmObj17C->mFrameCtrl.mUpdateRate = 1.0f;
+            RPSysFrameCtrl* pFrameCtrl = &pObj->pAnmObj17C->mFrameCtrl;
 
-            pAnm->field_0x14 = pAnm->field_0x8;
-            pAnm->field_0x5 = 0;
-            pAnm->field_0x6 = 1;
+            pFrameCtrl->mFrame = pFrameCtrl->mStartFrame;
+            pFrameCtrl->mFlags = 0;
+            pFrameCtrl->mIsEnabled = 1;
             pObj->field_0x248++;
         }
         break;
     case 1:
-        if (((Unk80201A48Anm*)pObj->field_0x17C)->field_0x5 & 1) {
-            RPSysLayout::unbindAnmObjToPane((RPSysLytAnmObj*)pObj->field_0x17C,
-                                           (nw4r::lyt::Pane*)pObj->field_0x1A4, true);
-            RPSysLayout::bindAnmObjToPane((RPSysLytAnmObj*)pObj->field_0x180,
-                                         (nw4r::lyt::Pane*)pObj->field_0x1A4, true);
-            ((Unk80201A48Anm*)pObj->field_0x180)->field_0x4 = 2;
-            ((Unk80201A48Anm*)pObj->field_0x180)->field_0x10 = 1.0f;
+        if (pObj->pAnmObj17C->mFrameCtrl.mFlags & 1) {
+            RPSysLayout::unbindAnmObjToPane(pObj->pAnmObj17C,
+                                           pObj->pPane1A4, true);
+            RPSysLayout::bindAnmObjToPane(pObj->pAnmObj180,
+                                         pObj->pPane1A4, true);
+            pObj->pAnmObj180->mFrameCtrl.mPlayMode = 2;
+            pObj->pAnmObj180->mFrameCtrl.mUpdateRate = 1.0f;
 
-            Unk80201A48Anm* pAnm = (Unk80201A48Anm*)pObj->field_0x180;
+            RPSysFrameCtrl* pFrameCtrl = &pObj->pAnmObj180->mFrameCtrl;
 
-            pAnm->field_0x14 = pAnm->field_0x8;
-            pAnm->field_0x5 = 0;
-            pAnm->field_0x6 = 1;
+            pFrameCtrl->mFrame = pFrameCtrl->mStartFrame;
+            pFrameCtrl->mFlags = 0;
+            pFrameCtrl->mIsEnabled = 1;
 
-            if (pPlayer->field_0x28 != 0) {
+            if (pPlayer->mUnk28 != 0) {
                 fn_801C48F4(pObj, (u8*)pObj + 0x8C);
             } else {
                 fn_801C48F4(pObj, (u8*)pObj + 0xAC);
@@ -707,17 +664,17 @@ extern void* lbl_804BF740;
  * @param pObj Object
  */
 extern "C" void fn_8020280C(Unk80201A48* pObj) {
-    void* pPlayer = fn_801F9390(lbl_804BF740, -1);
+    Unk80201A48Entry* pPlayer = (Unk80201A48Entry*)fn_801F9390(lbl_804BF740, -1);
     RPSysAvatar* pAvatar = (RPSysAvatar*)fn_801F84B8(pPlayer);
     RPSysKokeshiGenInfo info = pAvatar->GetGenInfo();
 
     if (fn_801F8010(pPlayer) <= 1) {
-        if (*(u8*)((u8*)pPlayer + 0x28) != 0) {
+        if (pPlayer->mUnk28 != 0) {
             fn_801C48F4(pObj, (u8*)pObj + 0x8C);
         } else {
             fn_801C48F4(pObj, (u8*)pObj + 0xAC);
         }
-    } else if (*(u8*)((u8*)pPlayer + 0x29) != 0) {
+    } else if (pPlayer->mUnk29 != 0) {
         fn_801C48F4(pObj, (u8*)pObj + 0x6C);
     } else {
         fn_801C48F4(pObj, (u8*)pObj + 0xAC);

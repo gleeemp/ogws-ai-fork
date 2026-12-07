@@ -1,12 +1,19 @@
 #include <types.h>
 
+#include <Pack/RPSports/RPGolScene/RPGolClub.h>
+#include <Pack/RPSports/RPGolScene/RPGolMapObjBase.h>
+#include <Pack/RPSports/RPGolScene/RPGolPlayer.h>
+#include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolWind.h>
+
 #include <egg/gfxe/eggDrawGX.h>
 #include <nw4r/math.h>
 #include <revolution/MTX/vec.h>
 
 // Declarations of functions defined in other units
 extern "C" void fn_8029E684(void* pObj);
-extern "C" void fn_802A245C(void* pObj);
+extern "C" void fn_802A245C(RPGolPlayerManager* pObj);
 extern "C" void fn_802A0320(void* pObj, int arg);
 extern "C" void* spInstance__13RPSndAudioMgr;
 extern "C" void fn_8029E62C(void* pObj, int flag);
@@ -18,69 +25,18 @@ extern "C" void __destroy_arr(void* pArray, void (*pDtor)(void*), int size,
                               int count);
 extern "C" void fn_8029047C(void* pObj);
 extern "C" void fn_802A20EC(void* pObj);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 
 // Declarations of data defined in other units
 extern "C" {
-void* lbl_804BF8D0;
+RPGolPlayerManager* lbl_804BF8D0;
 void* lbl_804BF850;
 void* lbl_804BF860;
 void* lbl_804BF870;
-void* lbl_804BF8C4;
+RPGolWindMode* lbl_804BF8C4;
 }
-
-/**
- * @brief Player entry of the player manager
- */
-struct GolPlayerEntry {
-    // total size: 0xCC
-    u8 pad_0x00[0x4];   // offset 0x0, size 0x4
-    u8 field_0x04;     // offset 0x4, size 0x1
-    u8 pad_0x05[0x36];  // offset 0x5, size 0x36
-    u8 field_0x3B;     // offset 0x3B, size 0x1
-    u8 pad_0x3C[0x90];  // offset 0x3C, size 0x90
-};
-
-/**
- * @brief Player manager, up to its player count
- */
-struct Unk802A25EC {
-    // total size: 0x33C
-    GolPlayerEntry players[4]; // offset 0x0, size 0x330
-    u8 pad_0x330[0x8];          // offset 0x330, size 0x8
-    s32 mPlayerCount;          // offset 0x338, size 0x4
-};
-
-/**
- * @brief Player manager, up to the field used by the timer function
- */
-struct Unk802A2210 {
-    // total size: 0x4F8
-    u8 pad_0x00[0x4F4];  // offset 0x0, size 0x4F4
-    s32 mTimer;         // offset 0x4F4, size 0x4
-};
-
-/**
- * @brief Player manager with the pointers used by the update functions
- */
-struct Unk802A2798 {
-    // total size: 0x340
-    u8 pad_0x00[0x334];   // offset 0x0, size 0x334
-    void* mpCurrent;     // offset 0x334, size 0x4
-    u8 pad_0x338[0x4];    // offset 0x338, size 0x4
-    u8 field_0x33C;      // offset 0x33C, size 0x1
-    u8 field_0x33D;      // offset 0x33D, size 0x1
-    u8 pad_0x33E[0x6];    // offset 0x33E, size 0x6
-    u8 field_0x344;      // offset 0x344, size 0x1
-};
-
-/**
- * @brief Object with a vtable handled by the destroy function
- */
-class Unk804BF8D0 {
-public:
-    virtual void v0(int arg);
-};
 
 /**
  * @brief Sound object handled by the audio manager
@@ -99,10 +55,13 @@ public:
  *
  * @param pObj Object
  */
-extern "C" void fn_802A221C(void* pObj) {
+// TODO(fork): R4 kept, the wave sound handle is a private member of
+// RPSndAudioMgr and the call stops the sound two inline levels below the
+// public API, so the handle's offset is the only way to reach it.
+extern "C" void fn_802A221C(RPGolPlayerManager* pObj) {
     void* pSound;
 
-    *(u8*)((u8*)pObj + 0x4F0) = 0;
+    pObj->mUnk4F0 = 0;
 
     pSound = *(void**)((u8*)spInstance__13RPSndAudioMgr + 0x92C);
 
@@ -119,21 +78,21 @@ extern "C" void fn_802A221C(void* pObj) {
  * @param pObj Object
  * @param arg Update argument
  */
-extern "C" void fn_802A30F8(void* pObj, int arg) {
-    int mode = *(int*)((u8*)lbl_804BF8C4 + 0x94);
+extern "C" void fn_802A30F8(RPGolPlayerManager* pObj, int arg) {
+    int mode = lbl_804BF8C4->m94;
 
     if ((u32)(mode - 9) <= 3 && arg == 0) {
         fn_802A245C(pObj);
     }
 
-    fn_802A0320(*(void**)((u8*)pObj + 0x334), arg);
+    fn_802A0320(pObj->mpCurrentPlayer, arg);
 
-    *(u8*)((u8*)pObj + 0x33C) = 1;
-    *(s32*)((u8*)pObj + 0x340) = 0;
-    *(s32*)((u8*)pObj + 0x4F4) = 0;
+    pObj->mUnk33C = 1;
+    pObj->mUnk340 = 0;
+    pObj->mUnk4F4 = 0;
 
     if (arg == 0) {
-        *(u8*)((u8*)pObj + 0x344) = 0;
+        pObj->mUnk344 = 0;
     }
 }
 
@@ -142,27 +101,23 @@ extern "C" void fn_802A30F8(void* pObj, int arg) {
  *
  * @param pObj Object
  */
-extern "C" void fn_802A2210(Unk802A2210* pObj) {
-    pObj->mTimer = 30;
+extern "C" void fn_802A2210(RPGolPlayerManager* pObj) {
+    pObj->mUnk4F4 = 30;
 }
 
 /**
  * @brief Forwards the current player to another function
  */
 extern "C" void fn_802A230C() {
-    fn_8029E684(*(void**)((u8*)lbl_804BF8D0 + 0x334));
+    fn_8029E684(lbl_804BF8D0->mpCurrentPlayer);
 }
 
 extern "C" s32 fn_8029CC54(s32 arg0, s32 arg1);
 
-extern "C" void fn_802A2318(u8* pObj, s32 count) {
-    u8* p;
-
+extern "C" void fn_802A2318(RPGolPlayerManager* pObj, s32 count) {
     if (count == 0) {
-        p = pObj;
-        for (s32 i = 0; i < *(s32*)(pObj + 0x338); i++) {
-            *(s32*)(p + 0x34C) = i;
-            p += 4;
+        for (s32 i = 0; i < pObj->mPlayerCount; i++) {
+            pObj->mRank[i] = i;
         }
         return;
     }
@@ -171,33 +126,29 @@ extern "C" void fn_802A2318(u8* pObj, s32 count) {
     fn_802A2318(pObj, rank);
 
     s32 order[4];
-    for (s32 i = 0; i < *(s32*)(pObj + 0x338); i++) {
+    for (s32 i = 0; i < pObj->mPlayerCount; i++) {
         order[i] = fn_8029CC54(rank, i);
     }
 
     s32 result[4];
-    for (s32 n = 0; n < *(s32*)(pObj + 0x338); n++) {
+    for (s32 n = 0; n < pObj->mPlayerCount; n++) {
         s32 min = 0x3E7;
         s32 minIdx;
 
-        p = pObj;
-        for (s32 i = 0; i < *(s32*)(pObj + 0x338); i++) {
-            s32 idx = *(s32*)(p + 0x34C);
+        for (s32 i = 0; i < pObj->mPlayerCount; i++) {
+            s32 idx = pObj->mRank[i];
             if (order[idx] < min) {
                 min = order[idx];
                 minIdx = idx;
             }
-            p += 4;
         }
 
         result[n] = minIdx;
         order[minIdx] = 0x3E7;
     }
 
-    p = pObj;
-    for (s32 i = 0; i < *(s32*)(pObj + 0x338); i++) {
-        *(s32*)(p + 0x34C) = result[i];
-        p += 4;
+    for (s32 i = 0; i < pObj->mPlayerCount; i++) {
+        pObj->mRank[i] = result[i];
     }
 }
 
@@ -209,34 +160,32 @@ extern "C" void* lbl_804BF868;
  *
  * @param pArg Object
  */
-extern "C" void fn_802A245C(void* pArg) {
-    u8* pObj = (u8*)pArg;
-    s32 count = *(s32*)(pObj + 0x338);
+extern "C" void fn_802A245C(RPGolPlayerManager* pObj) {
+    s32 count = pObj->mPlayerCount;
 
-    *(u8**)(pObj + 0x334) = pObj + count * 0xCC + 4;
+    pObj->mpCurrentPlayer = &pObj->mPlayers[count];
 
     s32 i;
     f32 best = 1.1754944e-38f;
     s32 flag = 1;
 
-    for (i = 0; i < *(s32*)(pObj + 0x338); i++) {
-        u8* pEntry = pObj + *(s32*)(pObj + i * 4 + 0x34C) * 0xCC;
-        u8* p = pEntry + 4;
+    for (i = 0; i < pObj->mPlayerCount; i++) {
+        RPGolPlayer* p = &pObj->mPlayers[pObj->mRank[i]];
 
-        if (*(u8*)(pEntry + 0x3B) != 0) {
+        if (p->mUnk37 != 0) {
             continue;
         }
 
-        if (*(u32*)(p + 0x78) == 0) {
-            *(u8**)(pObj + 0x334) = p;
+        if (p->mUnk78 == 0) {
+            pObj->mpCurrentPlayer = p;
             break;
         }
 
         f32 len = nw4r::math::FSqrt(
-            PSVECSquareDistance((const Vec*)(p + 0x60),
+            PSVECSquareDistance((const Vec*)&p->mUnk60,
                                 (const Vec*)fn_80292294(lbl_804BF868)));
 
-        u32 mode = *(u16*)(p + 0x6E) + 0xFFFA;
+        u32 mode = p->mUnk6E + 0xFFFA;
         s32 active = 0;
         if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
             active = 1;
@@ -247,7 +196,7 @@ extern "C" void fn_802A245C(void* pArg) {
 
         if ((len > best && !stolen) || lost) {
             best = len;
-            *(u8**)(pObj + 0x334) = p;
+            pObj->mpCurrentPlayer = p;
 
             if (active == 0) {
                 flag = 0;
@@ -261,11 +210,11 @@ extern "C" void fn_802A245C(void* pArg) {
  *
  * @param pObj Object
  */
-extern "C" int fn_802A25EC(Unk802A25EC* pObj) {
+extern "C" int fn_802A25EC(RPGolPlayerManager* pObj) {
     int ret = 1;
 
     for (int i = 0; i < pObj->mPlayerCount; i++) {
-        if (pObj->players[i].field_0x3B == 0) {
+        if (pObj->mPlayers[i].mUnk37 == 0) {
             ret = 0;
         }
     }
@@ -278,12 +227,12 @@ extern "C" int fn_802A25EC(Unk802A25EC* pObj) {
  *
  * @param pObj Object
  */
-extern "C" void fn_802A2798(Unk802A2798* pObj) {
-    if (pObj->field_0x33D != 0) {
-        fn_8029E62C(pObj->mpCurrent, 0);
+extern "C" void fn_802A2798(RPGolPlayerManager* pObj) {
+    if (pObj->mUnk33D != 0) {
+        fn_8029E62C(pObj->mpCurrentPlayer, 0);
     }
 
-    fn_8029EA94(pObj->mpCurrent);
+    fn_8029EA94(pObj->mpCurrentPlayer);
 }
 
 /**
@@ -306,7 +255,7 @@ extern "C" int fn_802A2710() {
         return 1;
     }
 
-    return *(u8*)((u8*)lbl_804BF8D0 + 0x344) == 0;
+    return lbl_804BF8D0->mUnk344 == 0;
 }
 
 /**
@@ -316,11 +265,15 @@ extern "C" int fn_802A2710() {
  * @param freeFlag Whether the object should be freed
  * @return Destroyed object
  */
-extern "C" void* fn_802A3374(void* pObj, int freeFlag) {
+extern "C" void* fn_802A3374(RPGolPlayerManager* pObj, int freeFlag) {
     if (pObj != NULL) {
-        __destroy_arr((u8*)pObj + 0x35C, fn_8029047C, 0xC, 0x21);
-        __destroy_arr((u8*)pObj + 0x4, fn_802A20EC, 0xCC, 4);
+        __destroy_arr(pObj->mTrail, fn_8029047C, 0xC, 0x21);
+        __destroy_arr(pObj->mPlayers, fn_802A20EC, 0xCC, 4);
 
+        // TODO(fork): R13 kept, an explicit destructor call passes the free
+        // flag -1 (fn_802A3374 100% -> 99.97%) where retail passes 0, and the
+        // class's own destructor cannot be written here: its symbol is this
+        // function.
         if (pObj != NULL) {
             __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
         }
@@ -337,10 +290,7 @@ extern "C" void* fn_802A3374(void* pObj, int freeFlag) {
  * @brief Destroys the player manager singleton
  */
 extern "C" void fn_802A3408() {
-    if (lbl_804BF8D0 != NULL) {
-        ((Unk804BF8D0*)lbl_804BF8D0)->v0(1);
-    }
-
+    delete lbl_804BF8D0;
     lbl_804BF8D0 = NULL;
 }
 
@@ -352,18 +302,22 @@ extern "C" int fn_8029CB14();
  *
  * @param pObj Object
  */
-extern "C" void fn_802A2250(u8* pObj) {
+extern "C" void fn_802A2250(RPGolPlayerManager* pObj) {
     if (fn_8029CB74(pObj) == 0) {
-        *(u8*)(pObj + 0x4F0) = 0;
-    } else if (*(void**)(pObj + 0x334) != pObj + 4 ||
-               *(s32*)(*(u8**)(pObj + 0x334) + 0x78) != 1) {
-        *(u8*)(pObj + 0x4F0) = 0;
+        pObj->mUnk4F0 = 0;
+    } else if (pObj->mpCurrentPlayer != &pObj->mPlayers[0] ||
+               pObj->mpCurrentPlayer->mUnk78 != 1) {
+        pObj->mUnk4F0 = 0;
     } else {
-        u8* p = pObj;
+        // TODO(fork): R4 kept, retail walks the entries from the manager's own
+        // address (base r3 = this, flag at 0x3C); a typed pointer to
+        // &mPlayers[0] moves the flag to 0x38 and reuses the register the
+        // comparison above already holds (fn_802A2250 100% -> 97.32%).
+        u8* p = (u8*)pObj;
 
-        for (s32 i = *(s32*)(pObj + 0x338); i > 0; i--) {
+        for (s32 i = pObj->mPlayerCount; i > 0; i--) {
             if (*(u8*)(p + 0x3C) == 0) {
-                *(u8*)(pObj + 0x4F0) = 0;
+                pObj->mUnk4F0 = 0;
                 return;
             }
 
@@ -371,9 +325,9 @@ extern "C" void fn_802A2250(u8* pObj) {
         }
 
         if (fn_8029CB14() != 0) {
-            *(u8*)(pObj + 0x4F0) = 0;
+            pObj->mUnk4F0 = 0;
         } else {
-            *(u8*)(pObj + 0x4F0) = 1;
+            pObj->mUnk4F0 = 1;
         }
     }
 }
@@ -382,7 +336,7 @@ extern "C" int fn_8029D3AC();
 extern "C" int fn_801F93FC(void* pMgr);
 extern "C" int fn_8029CB1C();
 extern "C" void fn_802A08A0(void* pEntry, s32 index);
-extern "C" void fn_802A2318(u8* pObj, s32 arg);
+extern "C" void fn_802A2318(RPGolPlayerManager* pObj, s32 arg);
 extern "C" void* lbl_804BF740;
 
 /**
@@ -390,57 +344,56 @@ extern "C" void* lbl_804BF740;
  *
  * @param pObj Object
  */
-extern "C" void fn_802A3178(u8* pObj) {
-    *(void**)(pObj + 0x334) = pObj + 4;
+extern "C" void fn_802A3178(RPGolPlayerManager* pObj) {
+    pObj->mpCurrentPlayer = &pObj->mPlayers[0];
 
     if (fn_8029D3AC() != 0) {
-        *(void**)(pObj + 0x334) =
-            (u8*)*(void**)(pObj + 0x334) + fn_801F93FC(lbl_804BF740) * 0xCC;
-    } else if ((u32)(*(s32*)((u8*)lbl_804BF8C4 + 0x94) - 9) <= 3) {
+        pObj->mpCurrentPlayer += fn_801F93FC(lbl_804BF740);
+    } else if ((u32)(lbl_804BF8C4->m94 - 9) <= 3) {
         fn_802A2318(pObj, fn_8029CB1C());
-        *(void**)(pObj + 0x334) = pObj + *(s32*)(pObj + 0x34C) * 0xCC + 4;
+        pObj->mpCurrentPlayer = &pObj->mPlayers[pObj->mRank[0]];
     }
 
-    *(u8*)(pObj + 0x33C) = 0;
-    *(u8*)(pObj + 0x33D) = 0;
-    *(s32*)(pObj + 0x348) = 0;
+    pObj->mUnk33C = 0;
+    pObj->mUnk33D = 0;
+    pObj->mUnk348 = 0;
 
-    u8* p = pObj + 4;
+    RPGolPlayer* p = pObj->mPlayers;
     for (s32 i = 0; i < 4; i++) {
         fn_802A08A0(p, i);
-        p += 0xCC;
+        p++;
     }
 
-    *(u8*)(pObj + 0x4F0) = 0;
+    pObj->mUnk4F0 = 0;
 }
 
-extern "C" void* lbl_804BF948;
+extern "C" RPGolWind948* lbl_804BF948;
 extern "C" void* lbl_804BF868;
-extern "C" void* lbl_804BF900;
+extern "C" RPGolClub* lbl_804BF900;
 extern "C" s32 fn_80290FA0(void* pObj);
 extern "C" s32 fn_8029256C(void* pObj);
 extern "C" void fn_802BB458(void* pObj);
 extern "C" void fn_8029E6D8(void* pObj);
 extern "C" int fn_8029CB14();
 
-extern "C" void fn_802A2620(u8* pObj) {
-    u8* p = *(u8**)(pObj + 0x334);
-    u8* q = *(u8**)((u8*)lbl_804BF948 + 0xBC);
+extern "C" void fn_802A2620(RPGolPlayerManager* pObj) {
+    RPGolPlayer* p = pObj->mpCurrentPlayer;
+    RPGolWindSound* q = lbl_804BF948->mpSound;
 
-    *(u8*)(q + 0x38) = 0.0f != *(f32*)(p + 0x74);
+    q->m38 = 0.0f != p->mUnk74;
 
-    u16 mode = *(u16*)(*(u8**)(pObj + 0x334) + 0x6C);
-    *(u8*)(q + 0x68) = mode == 6 || mode == 10 || mode == 11;
+    u16 mode = pObj->mpCurrentPlayer->mUnk6C;
+    q->m68 = mode == 6 || mode == 10 || mode == 11;
 
-    fn_8029E6D8(*(void**)(pObj + 0x334));
+    fn_8029E6D8(pObj->mpCurrentPlayer);
     fn_802BB458(q);
-    *(f32*)(q + 0x4C) = (f32)(s32)fn_80290FA0(lbl_804BF868);
-    *(s32*)(q + 0x3C) = *(s32*)((u8*)lbl_804BF900 + 0x1C);
+    q->m4C = (f32)(s32)fn_80290FA0(lbl_804BF868);
+    q->m3C = lbl_804BF900->mIndex;
     u32 isClear = fn_8029256C(lbl_804BF868) == 0;
-    *(u8*)(q + 0xCC) = isClear;
+    q->mCC = isClear;
 
     if (fn_8029CB14() != 0) {
-        *(u8*)(q + 0x38) = 1;
+        q->m38 = 1;
     }
 }
 
@@ -449,28 +402,28 @@ extern "C" void fn_802A2620(u8* pObj) {
  *
  * @param pObj Object
  */
-extern "C" void fn_802A27E0(u8* pObj) {
-    if (*(u8*)(pObj + 0x33C) == 0) {
+extern "C" void fn_802A27E0(RPGolPlayerManager* pObj) {
+    if (pObj->mUnk33C == 0) {
         return;
     }
 
     bool draw = false;
     bool near = false;
     bool active = false;
-    u8* p = *(u8**)(pObj + 0x334);
-    u32 mode = *(u16*)(p + 0x6C) + 0xFFFA;
+    RPGolPlayer* p = pObj->mpCurrentPlayer;
+    u32 mode = p->mUnk6C + 0xFFFA;
 
     if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
         active = true;
     }
     if (active) {
-        bool ne = 0.0f != *(f32*)(p + 0x74);
+        bool ne = 0.0f != p->mUnk74;
         if (!ne) {
             near = true;
         }
     }
     if (near) {
-        if (*(u8*)(pObj + 0x33D) != 0) {
+        if (pObj->mUnk33D != 0) {
             draw = true;
         }
     }
@@ -480,8 +433,7 @@ extern "C" void fn_802A27E0(u8* pObj) {
                                   EGG::DrawGX::ZMODE_XLU);
 
         GXColor color = {0x20, 0x40, 0xFF, 0x6E};
-        EGG::DrawGX::DrawLineStrip((const nw4r::math::VEC3*)(pObj + 0x35C),
-                                  0x21, color, 0x12);
+        EGG::DrawGX::DrawLineStrip(pObj->mTrail, 0x21, color, 0x12);
     }
 }
 
@@ -642,8 +594,6 @@ extern "C" void fn_802A28DC(u8* pObj) {
 }
 
 extern "C" void fn_802A0B94(void* pObj);
-extern "C" u32 createModel__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
-    const char* pName, int archive);
 extern "C" void fn_802908E8(void* pObj, u16 model, const char* pName, int a4,
                             int a5, int a6, int a7, int a8, int a9);
 extern "C" void fn_80290588(void* pObj, u16 model, int a3, const char* pName,
@@ -654,31 +604,29 @@ extern "C" char lbl_8038E668[];
 /**
  * @brief Creates the models of the player manager
  */
-extern "C" void fn_802A3254(u8* pObj) {
-    u8* p = pObj + 4;
+extern "C" void fn_802A3254(RPGolPlayerManager* pObj) {
+    RPGolPlayer* p = pObj->mPlayers;
     for (s32 i = 0; i < 4; i++) {
         fn_802A0B94(p);
-        p += 0xCC;
+        p++;
     }
 
-    u32 model =
-        createModel__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
-            lbl_8038E668, 0);
+    RPGrpHandle model = RPGolResourceManager::createModel(
+        lbl_8038E668, RPGolResourceManager::EArchive_GameCommon);
 
     for (s32 i = 0; i < 3; i++) {
-        fn_802908E8(*(u8**)(pObj + 0x4E8) + i * 0x50, (u16)model,
-                    lbl_8038E668 + 0x13, 0, 0, 1, 0, 0, 1);
+        fn_802908E8(&pObj->mTrailObjs[i], (u16)model, lbl_8038E668 + 0x13, 0, 0,
+                    1, 0, 0, 1);
 
-        u8* pModel = *(u8**)(*(u8**)(pObj + 0x4E8) + i * 0x50 + 4);
-        u8* pRes = *(u8**)(pModel + 0x30);
-        u32* pFlags = *(u32**)pRes;
-        *(u16*)((u8*)pFlags + 0x36) = 0xC4;
-        *pFlags |= 0x10;
+        RPGrpModelMaterial* pMat =
+            pObj->mTrailObjs[i].mpModel->GetMaterial((u16)0);
+        pMat->SetTevColorAlpha(RPGrpModelMaterial::ETevColor_Reg0, 0xC4);
+        pMat->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
     }
 
-    fn_802908E8(*(u8**)(pObj + 0x4EC), (u16)model, lbl_8038E668 + 0x20, 0, 0, 1,
-                0, 0, 1);
-    fn_80290588(*(u8**)(pObj + 0x4EC), (u16)model, 1, lbl_8038E668 + 0x20, 1);
+    fn_802908E8(pObj->mpBallObj, (u16)model, lbl_8038E668 + 0x20, 0, 0, 1, 0,
+                0, 1);
+    fn_80290588(pObj->mpBallObj, (u16)model, 1, lbl_8038E668 + 0x20, 1);
 
     fn_802B240C();
 }
@@ -868,8 +816,6 @@ extern "C" void fn_802A2F14(u8* pObj) {
     }
 }
 
-extern "C" void* __nw__FUl(u32 size);
-extern "C" void* __nwa__FUl(u32 size);
 extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 elemSize, u32 count);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
@@ -882,13 +828,20 @@ extern "C" void* fn_80290A48(void* pObj);
 extern "C" void fn_80290AE4();
 extern "C" s32 fn_801F9410(void* pMgr);
 extern "C" u8 lbl_803C7DD0[];
+// TODO(fork): R13 kept, the base constructor can only be called from a
+// constructor of RPGolPlayerManager, and this function's own symbol is the
+// placeholder fn_802A344C, so the class's constructor cannot be written here.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 
 /**
  * @brief Creates the player manager singleton
  */
 extern "C" void fn_802A344C() {
-    u8* p = (u8*)__nw__FUl(0x4F8);
+    // TODO(fork): R4 and R13 kept, the whole body is the class's constructor:
+    // its vtable store and its base-constructor call belong to a constructor
+    // whose symbol is fn_802A344C itself, so the members it builds cannot be
+    // reached through the class without changing the bytes (100% -> 95.65%).
+    u8* p = (u8*)::operator new(0x4F8);
 
     if (p != NULL) {
         __ct__15RP_DEBUG_STUB_1Fv(p);
@@ -909,10 +862,10 @@ extern "C" void fn_802A344C() {
         fn_802B25D0();
 
         *(void**)(p + 0x4E8) =
-            __construct_new_array(__nwa__FUl(0x100), (void*)fn_80290A48,
+            __construct_new_array(::operator new[](0x100), (void*)fn_80290A48,
                                   (void*)fn_80290AE4, 0x50, 3);
 
-        void* q = __nw__FUl(0x50);
+        void* q = ::operator new(0x50);
         if (q != NULL) {
             q = fn_80290A48(q);
         }
@@ -921,5 +874,5 @@ extern "C" void fn_802A344C() {
         *(s32*)(p + 0x338) = fn_801F9410(lbl_804BF740);
     }
 
-    lbl_804BF8D0 = p;
+    lbl_804BF8D0 = (RPGolPlayerManager*)p;
 }

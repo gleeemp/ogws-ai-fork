@@ -88,9 +88,13 @@ extern const f64 lbl_804C4D28;
 extern "C" u16 sTVModeWidths__Q23EGG6Screen[];
 extern "C" u16 sTVModeHeights__Q23EGG6Screen[];
 extern "C" s32 sTVMode__Q23EGG6Screen;
+// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside the
+// class's own constructor.
 extern "C" char __vt__11RPGrpScreen[];
 
 // Extern Functions for fn_802CB344
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__Q23EGG6ScreenFv(void* pObj);
 extern "C" void fn_801AF454(void* pRenderer);
 extern "C" void fn_801AF58C(void* pRenderer, u32 index, void* pObj);

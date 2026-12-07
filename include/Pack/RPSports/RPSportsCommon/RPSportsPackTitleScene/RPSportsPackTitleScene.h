@@ -21,7 +21,6 @@ private:
     };
 
 private:
-    char unk44[0x54 - 0x44];
     UnkStruct unk60[(0x84 - 0x54) / sizeof(UnkStruct)];
     char unk84[0xA0 - 0x84];
 };

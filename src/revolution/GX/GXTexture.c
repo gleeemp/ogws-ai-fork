@@ -136,6 +136,8 @@ void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles,
     *cmpTiles = (fmt == GX_TF_RGBA8 || fmt == GX_TF_Z24X8) ? 2 : 1;
 }
 
+// TODO(fork): 93.89% registers: retail keeps the image0/image3 words in r3/r0 and stores them in the other order,
+// and holds the flags constant in r5; ours picks r4 and the reverse store order.
 void GXInitTexObj(GXTexObj* obj, void* image, u16 w, u16 h, GXTexFmt fmt,
                   GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, GXBool mipmap) {
     GXTexObjImpl* t = (GXTexObjImpl*)obj;
@@ -145,7 +147,7 @@ void GXInitTexObj(GXTexObj* obj, void* image, u16 w, u16 h, GXTexFmt fmt,
     u32 rowC, colC;
     u8 lmax;
 
-    memset(obj, 0, sizeof(GXTexObj));
+    memset(t, 0, sizeof(GXTexObj));
 
     TX_INSERT(t->mode0, wrap_s, 0, 2);
     TX_INSERT(t->mode0, wrap_t, 2, 2);
@@ -581,14 +583,15 @@ void __SetSURegs(u32 texStage, u32 tevStage) {
     gxdt->lastWriteWasXF = GX_FALSE;
 }
 
+// TODO(fork): 98.44% registers: every instruction matches except the __GXData base, which retail
+// keeps in r29 (and reloads into r28 before the second loop); ours lands in r30 and reloads r29.
 void __GXSetSUTexRegs(void) {
-    u32 i;
-    u32 nind;
-    u32 stage;
+    u32* pTref;
     u32 nstage;
     u32 tmap;
     u32 tcoord;
-    u32* pTref;
+    u32 nind;
+    u32 i;
 
     if (gxdt->texCoordScale == 0xFF) {
         return;
@@ -626,10 +629,15 @@ void __GXSetSUTexRegs(void) {
 
     pTref = gxdt->tref;
     for (i = 0; i < nstage; i++) {
+        u32* p;
+
         tmap = gxdt->texmapId[i] & ~0x100;
-        {
-            u32* p = pTref + i / 2;
-            tcoord = (i & 1) ? ((*p >> 15) & 7) : ((*p >> 3) & 7);
+        p = pTref + i / 2;
+
+        if (i & 1) {
+            tcoord = (*p >> 15) & 7;
+        } else {
+            tcoord = (*p >> 3) & 7;
         }
 
         if (tmap == 0xFF) {

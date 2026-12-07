@@ -178,14 +178,16 @@ tBTM_INQ_INFO *BTM_InqDbNext(tBTM_INQ_INFO *p_cur)
 tBTM_STATUS BTM_ClearInqDb(BD_ADDR p_bda)
 {
     tBTM_INQUIRY_VAR_ST     *p_inq = &btm_cb.btm_inq_vars;
-    tINQ_DB_ENT             *p_ent = p_inq->inq_db;
     UINT16                   xx;
+    tINQ_DB_ENT             *p_ent;
 
     /* If an inquiry or remote name is in progress return busy */
     if (p_inq->inq_active != BTM_INQUIRY_INACTIVE ||
         p_inq->remname_active ||
         p_inq->inqfilt_active)
         return (BTM_BUSY);
+
+    p_ent = p_inq->inq_db;
 
     for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++)
     {
@@ -204,6 +206,104 @@ tBTM_STATUS BTM_ClearInqDb(BD_ADDR p_bda)
     }
 
     return (BTM_SUCCESS);
+}
+
+void btm_clr_inq_db(BD_ADDR p_bda)
+{
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tINQ_DB_ENT         *p_ent = p_inq->inq_db;
+    UINT16               xx;
+
+    for (xx = 0; xx < BTM_INQ_DB_SIZE; xx++, p_ent++)
+    {
+        if (p_ent->in_use)
+        {
+            if (p_bda == NULL ||
+                (!memcmp(p_ent->inq_info.results.remote_bd_addr, p_bda, BD_ADDR_LEN)))
+            {
+                p_ent->in_use = FALSE;
+
+                if (btm_cb.btm_inq_vars.p_inq_change_cb)
+                    (*btm_cb.btm_inq_vars.p_inq_change_cb)(&p_ent->inq_info, FALSE);
+            }
+        }
+    }
+}
+
+static void btm_clr_inq_result_flt(void)
+{
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+
+    if (p_inq->p_bd_db)
+    {
+        GKI_freebuf(p_inq->p_bd_db);
+        p_inq->p_bd_db = NULL;
+    }
+    p_inq->num_bd_entries = 0;
+    p_inq->max_bd_entries = 0;
+}
+
+void btm_inq_db_reset(void)
+{
+    tBTM_REMOTE_DEV_NAME rem_name;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    UINT8                num_responses;
+    UINT8                temp_inq_active;
+    tBTM_STATUS          status;
+
+    btu_stop_timer(&p_inq->inq_timer_ent);
+
+    if (p_inq->inq_active != BTM_INQUIRY_INACTIVE)
+    {
+        temp_inq_active = p_inq->inq_active;
+        p_inq->inq_active = BTM_INQUIRY_INACTIVE;
+
+        if (temp_inq_active == BTM_LIMITED_INQUIRY_ACTIVE || temp_inq_active == BTM_GENERAL_INQUIRY_ACTIVE)
+        {
+            if (p_inq->p_inq_cmpl_cb)
+            {
+                num_responses = 0;
+                (*p_inq->p_inq_cmpl_cb)(&num_responses);
+            }
+        }
+    }
+
+    if (p_inq->remname_active & BTM_RMT_NAME_EXT)
+    {
+        btu_stop_timer(&p_inq->rmt_name_timer_ent);
+        p_inq->remname_active = BTM_RMT_NAME_INACTIVE;
+        memset(p_inq->remname_bda, 0, BD_ADDR_LEN);
+
+        if (p_inq->p_remname_cmpl_cb)
+        {
+            rem_name.status = BTM_DEV_RESET;
+
+            (*p_inq->p_remname_cmpl_cb)(&rem_name);
+            p_inq->p_remname_cmpl_cb = NULL;
+        }
+    }
+
+    if (p_inq->inqfilt_active)
+    {
+        p_inq->inqfilt_active = FALSE;
+
+        if (p_inq->p_inqfilter_cmpl_cb)
+        {
+            status = BTM_DEV_RESET;
+            (*p_inq->p_inqfilter_cmpl_cb)(&status);
+        }
+    }
+
+    p_inq->state = BTM_INQ_INACTIVE_STATE;
+    p_inq->pending_filt_complete_event = 0;
+    p_inq->p_inq_results_cb = NULL;
+    btm_clr_inq_db(NULL);
+    btm_clr_inq_result_flt();
+
+    p_inq->discoverable_mode = BTM_NON_DISCOVERABLE;
+    p_inq->connectable_mode = BTM_NON_CONNECTABLE;
+    p_inq->page_scan_type = BTM_SCAN_TYPE_STANDARD;
+    p_inq->inq_scan_type = BTM_SCAN_TYPE_STANDARD;
 }
 
 /*******************************************************************************
@@ -270,48 +370,170 @@ tBTM_STATUS btm_set_inq_event_filter (UINT8 filter_cond_type,
                                              tBTM_INQ_FILT_COND *p_filt_cond)
 {
     UINT8    condition_buf[DEV_CLASS_LEN * 2];
-    UINT8   *p_cond = condition_buf;                    /* points to the condition to pass to HCI */
-    UINT8    condition_length = DEV_CLASS_LEN * 2;
     UINT8   *p_buf;
+    UINT8    condition_length = DEV_CLASS_LEN * 2;
+    UINT8   *p_cond = condition_buf;                    /* points to the condition to pass to HCI */
 
     p_buf = (UINT8 *)GKI_getpoolbuf(2);
 
-    if (!p_buf)
-        return (BTM_NO_RESOURCES);
-
-    /* Load the correct filter condition to pass to the lower layer */
-    switch (filter_cond_type)
+    if (p_buf != NULL)
     {
-    case BTM_FILTER_COND_DEVICE_CLASS:
-        /* copy the device class and device class fields into contiguous memory to send to HCI */
-        memcpy (condition_buf, p_filt_cond->cod_cond.dev_class, DEV_CLASS_LEN);
-        memcpy (&condition_buf[DEV_CLASS_LEN],
-                p_filt_cond->cod_cond.dev_class_mask, DEV_CLASS_LEN);
+        /* Load the correct filter condition to pass to the lower layer */
+        switch (filter_cond_type)
+        {
+        case BTM_FILTER_COND_DEVICE_CLASS:
+            /* copy the device class and device class fields into contiguous memory to send to HCI */
+            memcpy (condition_buf, p_filt_cond->cod_cond.dev_class, DEV_CLASS_LEN);
+            memcpy (&condition_buf[DEV_CLASS_LEN],
+                    p_filt_cond->cod_cond.dev_class_mask, DEV_CLASS_LEN);
 
-        /* condition length should already be set as the default */
-        break;
+            /* condition length should already be set as the default */
+            break;
 
-    case BTM_FILTER_COND_BD_ADDR:
-        p_cond = p_filt_cond->bdaddr_cond;
+        case BTM_FILTER_COND_BD_ADDR:
+            p_cond = p_filt_cond->bdaddr_cond;
 
-        /* condition length should already be set as the default */
-        break;
+            /* condition length should already be set as the default */
+            break;
 
-    case BTM_CLR_INQUIRY_FILTER:
-        condition_length = 0;
-        break;
+        case BTM_CLR_INQUIRY_FILTER:
+            condition_length = 0;
+            break;
 
-    default:
-        return (BTM_ILLEGAL_VALUE);     /* Bad parameter was passed in */
+        default:
+            return (BTM_ILLEGAL_VALUE);     /* Bad parameter was passed in */
+        }
+
+        btm_cb.btm_inq_vars.inqfilt_active = TRUE;
+
+        /* Filter the inquiry results for the specified condition type and value */
+        btsnd_hcic_set_event_filter(p_buf, HCI_FILTER_INQUIRY_RESULT, filter_cond_type,
+                                    p_cond, condition_length);
+
+        return (BTM_CMD_STARTED);
     }
 
-    btm_cb.btm_inq_vars.inqfilt_active = TRUE;
+    return (BTM_NO_RESOURCES);
+}
 
-    /* Filter the inquiry results for the specified condition type and value */
-    btsnd_hcic_set_event_filter(p_buf, HCI_FILTER_INQUIRY_RESULT, filter_cond_type,
-                                p_cond, condition_length);
+static LAP const general_inq_lap = {0x9e, 0x8b, 0x33};
+static LAP const limited_inq_lap = {0x9e, 0x8b, 0x00};
 
-    return (BTM_CMD_STARTED);
+static void btm_initiate_inquiry (tBTM_INQUIRY_VAR_ST *p_inq)
+{
+    const LAP      *lap;
+    tBTM_INQ_PARMS *p_inqparms = &p_inq->inqparms;
+
+    /* Make sure the number of responses doesn't overflow the database configuration */
+    p_inqparms->max_resps = (UINT8)((p_inqparms->max_resps <= BTM_INQ_DB_SIZE) ? p_inqparms->max_resps : BTM_INQ_DB_SIZE);
+
+    lap = (p_inq->inq_active & BTM_LIMITED_INQUIRY_ACTIVE) ? &limited_inq_lap : &general_inq_lap;
+
+    if (p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE)
+    {
+        if (!btsnd_hcic_per_inq_mode (p_inq->per_max_delay,
+                                      p_inq->per_min_delay,
+                                      *lap, p_inqparms->duration,
+                                      p_inqparms->max_resps))
+            /* RSPE01_01 predates the mode parameter: retail passes the status alone. */
+            ((void (*)(UINT8))btm_process_inq_complete)(BTM_NO_RESOURCES);
+    }
+    else
+    {
+        btm_clr_inq_result_flt();
+
+        /* Allocate memory to hold bd_addrs responding */
+        if ((p_inq->p_bd_db = (tINQ_BDADDR *)GKI_getbuf(GKI_MAX_BUF_SIZE)) != NULL)
+        {
+            p_inq->max_bd_entries = (UINT16)(GKI_MAX_BUF_SIZE / sizeof(tINQ_BDADDR));
+            memset(p_inq->p_bd_db, 0, GKI_MAX_BUF_SIZE);
+        }
+
+        if (!btsnd_hcic_inquiry(*lap, p_inqparms->duration, 0))
+            /* RSPE01_01 predates the mode parameter: retail passes the status alone. */
+            ((void (*)(UINT8))btm_process_inq_complete)(BTM_NO_RESOURCES);
+    }
+}
+
+void btm_event_filter_complete (UINT8 *p)
+{
+    tHCI_STATUS        hci_status;
+    tBTM_STATUS        status;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_CMPL_CB       *p_cb = p_inq->p_inqfilter_cmpl_cb;
+
+    /* If the filter complete event is from an old or cancelled request, ignore it */
+    if (p_inq->pending_filt_complete_event != 0)
+    {
+        --p_inq->pending_filt_complete_event;
+        return;
+    }
+
+    /* Only process the inquiry filter; Ignore the connection filter until it
+       is used by the upper layers */
+    if (p_inq->inqfilt_active == TRUE)
+    {
+        /* Extract the returned status from the buffer */
+        STREAM_TO_UINT8 (hci_status, p);
+        if (hci_status != HCI_SUCCESS)
+        {
+            BTM_TRACE_WARNING1 ("BTM Warning: Set Event Filter Failed (HCI returned 0x%x)", hci_status);
+
+            status = BTM_ERR_PROCESSING;
+        }
+        else
+            status = BTM_SUCCESS;
+
+        /* If the set filter was initiated externally (via BTM_SetInqEventFilter), call the
+           callback function to notify the initiator that it has completed */
+        if (p_inq->state == BTM_INQ_INACTIVE_STATE)
+        {
+            p_inq->inqfilt_active = FALSE;
+
+            if (p_cb)
+                (*p_cb)(&status);
+        }
+        else    /* An inquiry is active (the set filter command was internally generated),
+                   process the next state of the process (Set a new filter or start the inquiry). */
+        {
+            if (status != BTM_SUCCESS)
+            {
+                /* Process the inquiry complete (Error Status) */
+                /* RSPE01_01 predates the mode parameter: retail passes the status alone. */
+                ((void (*)(UINT8))btm_process_inq_complete)(BTM_ERR_PROCESSING);
+
+                /* btm_process_inq_complete() does not restore the following settings on periodic inquiry */
+                p_inq->inqfilt_active = FALSE;
+                p_inq->inq_active = BTM_INQUIRY_INACTIVE;
+                p_inq->state = BTM_INQ_INACTIVE_STATE;
+
+                return;
+            }
+
+            /* Check to see if a new filter needs to be set up */
+            if (p_inq->state == BTM_INQ_CLR_FILT_STATE)
+            {
+                if ((status = btm_set_inq_event_filter(p_inq->inqparms.filter_cond_type, &p_inq->inqparms.filter_cond)) == BTM_CMD_STARTED)
+                {
+                    p_inq->state = BTM_INQ_SET_FILT_STATE;
+                }
+                else    /* Error setting the filter: Call the initiator's callback function to indicate a failure */
+                {
+                    p_inq->inqfilt_active = FALSE;
+
+                    /* Process the inquiry complete (Error Status) */
+                    /* RSPE01_01 predates the mode parameter: retail passes the status alone. */
+                    ((void (*)(UINT8))btm_process_inq_complete)(BTM_ERR_PROCESSING);
+                }
+            }
+            else    /* Initiate the Inquiry or Periodic Inquiry */
+            {
+                p_inq->state = BTM_INQ_ACTIVE_STATE;
+                p_inq->inqfilt_active = FALSE;
+                btm_initiate_inquiry(p_inq);
+            }
+        }
+    }
 }
 
 tINQ_DB_ENT *btm_inq_db_new (BD_ADDR p_bda)
@@ -367,6 +589,106 @@ static tINQ_DB_ENT *btm_inq_db_find (BD_ADDR p_bda)
 
     /* If here, not found */
     return ((tINQ_DB_ENT *)NULL);
+}
+
+void btm_process_inq_results (UINT8 *p, UINT8 inq_res_mode)
+{
+    UINT8            num_resp;
+    UINT8            xx;
+    BD_ADDR          bda;
+    tINQ_DB_ENT     *p_i;
+    tBTM_INQ_RESULTS *p_cur;
+    BOOLEAN          is_new = TRUE;
+    tBTM_INQUIRY_VAR_ST *p_inq = &btm_cb.btm_inq_vars;
+    tBTM_INQ_RESULTS_CB *p_inq_results_cb = p_inq->p_inq_results_cb;
+    UINT8            page_scan_rep_mode = 0;
+    UINT8            page_scan_per_mode = 0;
+    UINT8            page_scan_mode = 0;
+    UINT8            rssi = 0;
+    DEV_CLASS        dc;
+    UINT16           clock_offset;
+
+    /* Only process the results if the inquiry is still active */
+    if (!p_inq->inq_active)
+        return;
+
+    STREAM_TO_UINT8 (num_resp, p);
+
+    for (xx = 0; xx < num_resp; xx++)
+    {
+        STREAM_TO_BDADDR   (bda, p);
+        STREAM_TO_UINT8    (page_scan_rep_mode, p);
+        STREAM_TO_UINT8    (page_scan_per_mode, p);
+
+        if (inq_res_mode == BTM_INQ_RESULT_STANDARD)
+            STREAM_TO_UINT8 (page_scan_mode, p);
+
+        STREAM_TO_DEVCLASS (dc, p);
+        STREAM_TO_UINT16   (clock_offset, p);
+
+        if (inq_res_mode != BTM_INQ_RESULT_STANDARD)
+            STREAM_TO_UINT8 (rssi, p);
+
+        /* Check if this address has already been processed for this inquiry */
+        if (btm_inq_find_bdaddr (bda))
+            continue;
+
+        /* Host can be registered to verify coming BDA or DC */
+        if (btm_cb.p_inq_filter_cb)
+        {
+            if (!(*btm_cb.p_inq_filter_cb) (bda, dc))
+                continue;
+        }
+
+        /* If existing entry, use that, else get a new one (possibly reusing the oldest) */
+        p_i = btm_inq_db_find (bda);
+        if (!p_i)
+        {
+            p_i = btm_inq_db_new (bda);
+            is_new = TRUE;
+        }
+        else if (p_i->inq_count == p_inq->inq_counter)
+            is_new = FALSE;
+
+        if (is_new == TRUE)
+        {
+            /* Save the info */
+            p_cur = &p_i->inq_info.results;
+            p_cur->page_scan_rep_mode = page_scan_rep_mode;
+            p_cur->page_scan_per_mode = page_scan_per_mode;
+            p_cur->page_scan_mode     = page_scan_mode;
+            p_cur->dev_class[0]       = dc[0];
+            p_cur->dev_class[1]       = dc[1];
+            p_cur->dev_class[2]       = dc[2];
+            p_cur->clock_offset       = clock_offset | BTM_CLOCK_OFFSET_VALID;
+
+            if (inq_res_mode != BTM_INQ_RESULT_STANDARD)
+                p_cur->rssi = (INT8)rssi;
+            else
+                p_cur->rssi = BTM_INQ_RES_IGNORE_RSSI;
+
+            p_i->time_of_resp = GKI_get_tick_count ();
+
+            p_i->inq_count = p_inq->inq_counter;   /* Mark entry for current inquiry */
+            ++p_inq->inq_cmpl_info.num_resp;       /* A new response was found */
+
+            if (!(p_inq->inq_active & BTM_PERIODIC_INQUIRY_ACTIVE) &&
+                p_inq->inqparms.max_resps &&
+                p_inq->inq_cmpl_info.num_resp == p_inq->inqparms.max_resps)
+            {
+                btsnd_hcic_inq_cancel ();
+            }
+
+            p_i->inq_info.appl_knows_rem_name = FALSE;
+
+            if (p_inq_results_cb)
+                /* RSPE01_01 predates the EIR parameter: retail passes the results alone. */
+                ((void (*)(tBTM_INQ_RESULTS *))p_inq_results_cb) (p_cur);
+
+            if (p_inq->p_inq_change_cb)
+                (*p_inq->p_inq_change_cb) (&p_i->inq_info, TRUE);
+        }
+    }
 }
 
 void btm_process_inq_complete (UINT8 status, UINT8 mode)
@@ -465,6 +787,62 @@ tBTM_STATUS BTM_PmRegister (UINT8 mask, UINT8 *p_pm_id, tBTM_PM_STATUS_CBACK *p_
     }
 
     return BTM_NO_RESOURCES;
+}
+
+static const UINT8 btm_pm_mode_off[3] = {0, 0, 1};
+static const UINT8 btm_pm_mode_msk[3] = {0x40, 0x80, 0x01};
+
+static tBTM_STATUS btm_pm_snd_md_req(UINT8 pm_id, int link_ind, tBTM_PM_PWR_MD *p_mode);
+
+tBTM_STATUS BTM_SetPowerMode(UINT8 pm_id, BD_ADDR remote_bda, tBTM_PM_PWR_MD *p_mode)
+{
+    UINT8       *p_features;
+    int          ind;
+    int          acl_ind;
+    tBTM_PM_MCB *p_cb = NULL;
+    tBTM_PM_MODE mode;
+
+    if (pm_id >= BTM_MAX_PM_RECORDS)
+        pm_id = BTM_PM_SET_ONLY_ID;
+
+    if (!p_mode)
+        return BTM_ILLEGAL_VALUE;
+
+    mode = p_mode->mode & ~BTM_PM_MD_FORCE;
+
+    acl_ind = btm_pm_find_acl_ind(remote_bda);
+    if (acl_ind == MAX_L2CAP_LINKS)
+        return BTM_UNKNOWN_ADDR;
+
+    p_cb = &btm_cb.pm_mode_db[acl_ind];
+
+    if (mode != BTM_PM_MD_ACTIVE)
+    {
+        /* check if the requested mode is supported */
+        ind        = mode - BTM_PM_MD_HOLD; /* make it base 0 */
+        p_features = BTM_ReadLocalFeatures();
+
+        if (!(p_features[btm_pm_mode_off[ind]] & btm_pm_mode_msk[ind]))
+            return BTM_MODE_UNSUPPORTED;
+    }
+
+    if (mode == p_cb->state) /* the requested mode is current mode */
+    {
+        /* already in the requested mode and the current interval has less latency than the max */
+        if (mode == BTM_PM_MD_ACTIVE || (p_mode->max >= p_cb->interval && p_mode->min <= p_cb->interval))
+            return BTM_SUCCESS;
+    }
+
+    if (pm_id != BTM_PM_SET_ONLY_ID && btm_cb.pm_reg_db[pm_id].mask & BTM_PM_REG_SET)
+    {
+        p_cb->req_mode[pm_id] = *p_mode;
+        p_cb->chg_ind         = TRUE;
+    }
+
+    if (p_cb->state == BTM_PM_STS_HOLD || p_cb->state == BTM_PM_STS_PENDING || btm_cb.pm_pend_link != MAX_L2CAP_LINKS)
+        return BTM_CMD_STORED;
+
+    return btm_pm_snd_md_req(pm_id, acl_ind, p_mode);
 }
 
 /*******************************************************************************

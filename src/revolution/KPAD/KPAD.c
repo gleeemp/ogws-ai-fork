@@ -930,6 +930,8 @@ s32 select_1obj_first(KPADInsideStatus* kp) {
     return 0;
 }
 
+// TODO(fork): 99.10% registers: dx/dy land in f28/f27 and the normalised products in f7/f4, where retail keeps
+// them in f27/f28 and multiplies in place.
 s32 select_2obj_first(KPADInsideStatus* kp) {
     f32 max = kp_err_first_inpr;
     KPADPoint* pA;
@@ -946,35 +948,37 @@ s32 select_2obj_first(KPADInsideStatus* kp) {
 
     pA = kp->points;
     do {
-        pB = pA + 1;
-        do {
-            if (pA->valid != 0 || pB->valid != 0) {
-                continue;
-            }
-            dx = pB->pos.x - pA->pos.x;
-            dy = pB->pos.y - pA->pos.y;
-            len = (f32)sqrt(dx * dx + dy * dy);
-            inv = 1.0f / len;
-            v.x = kp->rot_sin * (dy * inv) + kp->rot_cos * (dx * inv);
-            v.y = kp->rot_cos * (dy * inv) - kp->rot_sin * (dx * inv);
-            dist = kp->dist_scale * inv;
-            if (dist <= kp->dist_min || dist >= kp_err_dist_max) {
-                continue;
-            }
-            proj = kp->screen_w * v.x + kp->screen_h * v.y;
-            if (proj < 0.0f) {
-                proj = -proj;
-                if (proj > max) {
-                    max = proj;
-                    pFirst = pB;
-                    pSecond = pA;
+        if (pA->valid == 0) {
+            pB = pA + 1;
+            do {
+                if (pB->valid != 0) {
+                    continue;
                 }
-            } else if (proj > max) {
-                max = proj;
-                pFirst = pA;
-                pSecond = pB;
-            }
-        } while (++pB <= kp->points + 3);
+                dx = pB->pos.x - pA->pos.x;
+                dy = pB->pos.y - pA->pos.y;
+                len = (f32)sqrt(dx * dx + dy * dy);
+                inv = 1.0f / len;
+                v.x = kp->rot_sin * (dx * inv) + kp->rot_cos * (dy * inv);
+                v.y = kp->rot_cos * (dx * inv) - kp->rot_sin * (dy * inv);
+                dist = kp->dist_scale * inv;
+                if (dist <= kp->dist_min || dist >= kp_err_dist_max) {
+                    continue;
+                }
+                proj = kp->screen_w * v.x + kp->screen_h * v.y;
+                if (proj < 0.0f) {
+                    proj = -proj;
+                    if (proj > max) {
+                        max = proj;
+                        pFirst = pB;
+                        pSecond = pA;
+                    }
+                } else if (proj > max) {
+                    max = proj;
+                    pFirst = pA;
+                    pSecond = pB;
+                }
+            } while (++pB <= kp->points + 3);
+        }
     } while (++pA < kp->points + 3);
 
     if (max == kp_err_first_inpr) {
@@ -986,6 +990,8 @@ s32 select_2obj_first(KPADInsideStatus* kp) {
     return 2;
 }
 
+// TODO(fork): 98.04% registers: retail holds inv/dist in f4 (multiplying in place) and orders the two n muls before
+// the dist mul; ours keeps inv in f3, which moves dist and the final score into other registers.
 s32 select_2obj_continue(KPADInsideStatus* kp) {
     f32 best = 2.0f;
     KPADPoint* pA;
@@ -1004,53 +1010,54 @@ s32 select_2obj_continue(KPADInsideStatus* kp) {
 
     pA = kp->points;
     do {
-        pB = pA + 1;
-        do {
-            if (pA->valid != 0 || pB->valid != 0) {
-                continue;
-            }
-            dx = pB->pos.x - pA->pos.x;
-            dy = pB->pos.y - pA->pos.y;
-            len = (f32)sqrt(dx * dx + dy * dy);
-            inv = 1.0f / len;
-            n.x = dx * inv;
-            n.y = dy * inv;
-            dist = inv * kp->dist_scale;
-            if (dist <= kp->dist_min || dist >= kp_err_dist_max) {
-                continue;
-            }
-            dist -= kp->f_0x49C;
-            if (dist < 0.0f) {
-                dist *= kp->dist_speed_neg;
-            } else {
-                dist *= kp->dist_speed_pos;
-            }
-            if (dist >= 1.0f) {
-                continue;
-            }
-            proj = kp->rot_x * n.x + kp->rot_y * n.y;
-            if (proj < 0.0f) {
-                proj = -proj;
-                neg = TRUE;
-            } else {
-                neg = FALSE;
-            }
-            if (proj <= kp_err_next_inpr) {
-                continue;
-            }
-            score = dist + (1.0f - proj) / (1.0f - kp_err_next_inpr);
-            if (score >= best) {
-                continue;
-            }
-            best = score;
-            if (neg) {
-                pFirst = pB;
-                pSecond = pA;
-            } else {
-                pFirst = pA;
-                pSecond = pB;
-            }
-        } while (++pB <= kp->points + 3);
+        if (pA->valid == 0) {
+            pB = pA + 1;
+            do {
+                if (pB->valid != 0) {
+                    continue;
+                }
+                dx = pB->pos.x - pA->pos.x;
+                dy = pB->pos.y - pA->pos.y;
+                len = (f32)sqrt(dx * dx + dy * dy);
+                inv = 1.0f / len;
+                n.x = dx * inv;
+                n.y = dy * inv;
+                dist = inv * kp->dist_scale;
+                if (dist <= kp->dist_min || dist >= kp_err_dist_max) {
+                    continue;
+                }
+                dist -= kp->f_0x49C;
+                if (dist < 0.0f) {
+                    dist *= kp->dist_speed_neg;
+                } else {
+                    dist *= kp->dist_speed_pos;
+                }
+                if (dist >= 1.0f) {
+                    continue;
+                }
+                proj = kp->rot_x * n.x + kp->rot_y * n.y;
+                if (proj < 0.0f) {
+                    proj = -proj;
+                    neg = TRUE;
+                } else {
+                    neg = FALSE;
+                }
+                if (proj <= kp_err_next_inpr) {
+                    continue;
+                }
+                score = dist + (1.0f - proj) / (1.0f - kp_err_next_inpr);
+                if (score < best) {
+                    best = score;
+                    if (neg) {
+                        pFirst = pB;
+                        pSecond = pA;
+                    } else {
+                        pFirst = pA;
+                        pSecond = pB;
+                    }
+                }
+            } while (++pB <= kp->points + 3);
+        }
     } while (++pA < kp->points + 3);
 
     if (best == 2.0f) {

@@ -1,52 +1,57 @@
-#include <Pack/types_pack.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbAreaHit.h>
+
+#include <nw4r/math.h>
 
 // Extern Functions
 extern "C" void __ptmf_scall(void* pThis, void* pPmf);
-extern "C" void fn_801C48F4(void* pObj, void* pArg);
-extern "C" void fn_801C4900(void* pObj, void* pArg);
-extern "C" void fn_801BFD48(void* pObj, u32 arg1, u32 arg2);
+extern "C" void fn_801C48F4(RPBsbAreaHit* pObj, void* pAction);
+extern "C" void fn_801C4900(RPBsbAreaHit* pObj, void* pAction);
+extern "C" void fn_801BFD48(RPBsbAreaHitChecker* pChecker, u32 arg1, u32 arg2);
 extern "C" s32 fn_801F8470();
 extern "C" void fn_801F8750(void* pObj);
-extern "C" void fn_801F9390(void* pObj, int arg);
-extern "C" void fn_801F9150(void* pArg0, void* pArg1, int arg2);
+extern "C" void fn_801F9390(void* pMgr, int arg);
+extern "C" void fn_801F9150(void* pMgr, void* pArg, int arg2);
 extern "C" void fn_80206A10(void* pArg0, int arg1, u32 arg2);
 extern "C" void fn_80206A30(void* pArg0, int arg1);
 extern "C" void fn_80206AE8(void* pArg0);
-extern "C" void fn_8025307C(void* pObj);
-extern "C" void fn_80253DBC(void* pObj, int arg);
-extern "C" void fn_80254AD0(void* pArg0, void* pArg1);
-extern "C" void fn_80253470(void* pObj);
-extern "C" s32 fn_802571A0(void* pArg0, void* pArg1);
-extern "C" void fn_802574C0(void* pObj, void* pArg);
-extern "C" void fn_80257568(void* pObj, void* pArg);
+extern "C" void fn_8025307C(RPBsbField* pField);
+extern "C" void fn_80253DBC(RPBsbField* pField, int arg);
+extern "C" void fn_80253470(RPBsbField* pField);
+extern "C" void fn_80254AD0(nw4r::math::VEC3* pOut, RPBsbFieldData* pData);
+extern "C" s32 fn_802571A0(void* pBound, void* pArg);
+extern "C" void fn_802574C0(RPBsbAreaHitBound* pBound, void* pTarget);
+extern "C" void fn_80257568(RPBsbAreaHitBound* pBound, void* pTarget);
 extern "C" void fn_8025889C(void* pObj);
 extern "C" void fn_8025F390(void* pObj, int arg);
 extern "C" void fn_80268750(void* pObj);
 extern "C" void fn_8026884C(void* pObj);
-extern "C" void fn_8026C4DC(void* pObj);
-extern "C" void fn_80270FE0(u8* pObj, int arg);
-extern "C" void fn_80270F58(u8* pObj, int arg);
-extern "C" void fn_80271010(u8* pObj, int arg);
-extern "C" void fn_80271170(u8* pObj, int arg);
-extern "C" void fn_80271564(void* pObj, f32 arg);
-extern "C" void fn_8027169C(void* pObj, void* pArg);
-extern "C" void fn_802717CC(void* pObj, void* pArg);
-extern "C" void fn_802718C8(void* pObj, f32 arg);
-extern "C" void fn_802718EC(void* pObj, void* pArg);
-extern "C" void fn_80271ADC(void* pObj);
-extern "C" void fn_80272884(void* pObj);
+extern "C" void fn_8026C4DC(RPBsbAreaHitOwner* pOwner);
+extern "C" void fn_80270FE0(RPBsbAreaHit* pObj, int arg);
+extern "C" void fn_80270F58(RPBsbAreaHit* pObj, int arg);
+extern "C" void fn_80271010(RPBsbAreaHit* pObj, int arg);
+extern "C" void fn_80271170(RPBsbAreaHit* pObj, int arg);
+extern "C" void fn_80271564(RPBsbAreaHit* pObj, f32 arg);
+extern "C" void fn_8027169C(RPBsbAreaHit* pObj, void* pTarget);
+extern "C" void fn_802717CC(RPBsbAreaHit* pObj, void* pTarget);
+extern "C" void fn_802718C8(RPBsbAreaHit* pObj, f32 arg);
+extern "C" void fn_802718EC(RPBsbAreaHit* pObj, void* pField);
+extern "C" void fn_80271ADC(RPBsbAreaHit* pObj);
+extern "C" void fn_80272884(RPBsbAreaHit* pObj);
 extern "C" void fn_80278AF4(void* pObj, int arg);
-extern "C" void fn_802728FC(void* pObj);
+extern "C" void fn_802728FC(RPBsbAreaHit* pObj);
 extern "C" void fn_80272D30(void* pObj, int arg);
 extern "C" s32 fn_80273E2C(void* pObj);
-extern "C" void fn_802817A4(u8* pObj);
-extern "C" void fn_80281A88(u8* pObj, void* pArg1, void* pArg2);
-extern "C" void fn_80281DA0(u8* pObj, void* pArg1, u32 arg2);
-extern "C" void fn_80281F7C(u8* pObj);
-extern "C" void fn_80283E98(void* pObj);
-extern "C" void fn_80283EA4(void* pObj, s32 arg1, s32 arg2);
-extern "C" void fn_80283EAC(void* pObj, s32 arg);
-extern "C" void fn_80283EB4(void* pObj);
+extern "C" void fn_802817A4(RPBsbAreaHit* pObj);
+extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
+                            nw4r::math::VEC3* pUnk);
+extern "C" void fn_80281DA0(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
+                            u32 arg2);
+extern "C" void fn_80281F7C(RPBsbAreaHit* pObj);
+extern "C" void fn_80283E98(RPBsbAreaHitChecker* pChecker);
+extern "C" void fn_80283EA4(RPBsbAreaHitChecker* pChecker, s32 arg1,
+                            s32 arg2);
+extern "C" void fn_80283EAC(RPBsbAreaHitChecker* pChecker, s32 arg);
+extern "C" void fn_80283EB4(RPBsbAreaHitChecker* pChecker);
 
 // Extern Data
 extern s32 lbl_804BE598;
@@ -59,7 +64,7 @@ extern f32 lbl_804BE604;
 extern f32 lbl_804BE608;
 extern f32 lbl_804BF830;
 extern f32 lbl_804BF838;
-extern void* lbl_804BF730;
+extern RPBsbAreaHitManager* lbl_804BF730;
 extern void* lbl_804BF740;
 extern f64 lbl_804C3D08;
 
@@ -69,20 +74,24 @@ extern "C" void fn_8028298C() {}
 
 extern "C" void fn_80282A80() {}
 
-extern "C" u16 fn_80282A00(u8* pObj) {
-    return (u16)(*(u32*)(pObj + 0x270) * 10);
+//! @brief Returns the hit count of the object scaled by ten
+extern "C" u16 fn_80282A00(RPBsbAreaHit* pObj) {
+    return (u16)(pObj->mUnk270 * 10);
 }
 
-extern "C" void fn_80282A78(u8* pObj) {
-    fn_8025307C(*(void**)(pObj + 0x128));
+//! @brief Stops the field this hit belongs to
+extern "C" void fn_80282A78(RPBsbAreaHit* pObj) {
+    fn_8025307C(pObj->mpField);
 }
 
-extern "C" void fn_80282A84(u8* pObj) {
-    fn_8025889C(*(void**)(pObj + 0x11c));
+//! @brief Stops the object at 0x11C
+extern "C" void fn_80282A84(RPBsbAreaHit* pObj) {
+    fn_8025889C(pObj->mpUnk11C);
 }
 
-extern "C" void fn_80282990(u8* pObj) {
-    fn_801C48F4(pObj, pObj + 0x144);
+//! @brief Points the action setter at the second table of the object
+extern "C" void fn_80282990(RPBsbAreaHit* pObj) {
+    fn_801C48F4(pObj, &pObj->mSubActions[0]);
 }
 
 //! @brief Converts the global integer to a float
@@ -112,24 +121,24 @@ extern "C" void fn_80281740(RPSportsOuter* pObj) {
 }
 
 //! @brief Resets the object's hit state
-extern "C" void fn_80282894(u8* pObj) {
-    *(u32*)(pObj + 0xFC) = 0;
-    *(f32*)(pObj + 0xF8) = 0.0f;
-    *(u8*)(pObj + 0x261) = 0;
-    *(u8*)(*(u32*)(pObj + 0x27C) + 0x38) = 0;
-    *(u8*)(*(u32*)(pObj + 0x280) + 0x38) = 0;
+extern "C" void fn_80282894(RPBsbAreaHit* pObj) {
+    pObj->mUnkFC = 0;
+    pObj->mUnkF8 = 0.0f;
+    pObj->mUnk261 = 0;
+    pObj->mpUnk27C[0]->mUnk38 = 0;
+    pObj->mpUnk27C[1]->mUnk38 = 0;
 }
 
 //! @brief Resets the object and flags it when it was idle
-extern "C" void fn_802824D0(u8* pObj) {
-    *(u32*)(pObj + 0xFC) = 0;
-    *(f32*)(pObj + 0xF8) = 0.0f;
-    if (*(u8*)(pObj + 0x260) != 0) {
+extern "C" void fn_802824D0(RPBsbAreaHit* pObj) {
+    pObj->mUnkFC = 0;
+    pObj->mUnkF8 = 0.0f;
+    if (pObj->mUnk260 != 0) {
         return;
     }
-    *(u8*)(pObj + 0x261) = 1;
-    *(u8*)(*(u32*)(pObj + 0x27C) + 0x38) = 1;
-    *(u8*)(*(u32*)(pObj + 0x280) + 0x38) = 1;
+    pObj->mUnk261 = 1;
+    pObj->mpUnk27C[0]->mUnk38 = 1;
+    pObj->mpUnk27C[1]->mUnk38 = 1;
 }
 
 //! @brief Destroys the object and frees it when requested
@@ -140,95 +149,38 @@ extern "C" void* fn_802816D0(void* pObj, int size) {
     return pObj;
 }
 
-//! @brief Dummy object used to read virtual function tables like the original
-struct RPSportsVObj {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-};
-
 //! @brief Updates the area hit object
-extern "C" void fn_80282910(u8* pObj) {
-    fn_80283EB4(*(void**)(pObj + 0x204));
-    ((RPSportsVObj*)*(void**)(pObj + 0x128))->v3();
+extern "C" void fn_80282910(RPBsbAreaHit* pObj) {
+    fn_80283EB4(pObj->mpUnk204);
+    pObj->mpField->VF_14();
 }
 
 //! @brief Initializes the area hit object
-extern "C" void fn_80282954(u8* pObj) {
+extern "C" void fn_80282954(RPBsbAreaHit* pObj) {
     fn_80281F7C(pObj);
-    fn_801C48F4(pObj, pObj + 0x2C);
+    fn_801C48F4(pObj, &pObj->mActions[0]);
 }
 
 //! @brief Advances the timer and tells the hit checker about the remaining time
-extern "C" void fn_802825F8(u8* pObj) {
-    s32 count = ++*(s32*)(pObj + 0x254);
-    fn_80283EAC(*(void**)(pObj + 0x204), lbl_804BE5F0 - count);
-    *(u8*)(pObj + 0x260) = 0;
+extern "C" void fn_802825F8(RPBsbAreaHit* pObj) {
+    s32 count = ++pObj->mUnk254;
+    fn_80283EAC(pObj->mpUnk204, lbl_804BE5F0 - count);
+    pObj->mUnk260 = 0;
 }
 
-//! @brief Object with a virtual table after a 0x28-byte base
-struct RPSportsPad28 {
-    u8 mPad[0x28];
-};
-
-//! @brief Dummy object used to read virtual function tables like the original
-struct RPSportsVObj28 {
-    RPSportsPad28 mBase;
-
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10(f32 arg);
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33(f32 arg);
-};
-
 //! @brief Updates the hit effects with the current speed
-extern "C" void fn_802828BC(u8* pObj) {
-    f32 speed = *(f32*)(pObj + 0xF0);
+extern "C" void fn_802828BC(RPBsbAreaHit* pObj) {
+    f32 speed = pObj->mUnkF0;
     fn_80271564(pObj, speed);
-    ((RPSportsVObj28*)*(void**)(pObj + 0x11C))->v10(*(f32*)(pObj + 0xF0));
-    fn_801C48F4(pObj, pObj + 0x164);
+    pObj->mpUnk11C->unk30(pObj->mUnkF0);
+    fn_801C48F4(pObj, &pObj->mSubActions[1]);
 }
 
 //! @brief Updates the hit effect and resets its region when it finished
-extern "C" void fn_80282644(u8* pObj) {
-    ((RPSportsVObj28*)pObj)->v33(*(f32*)(pObj + 0xF0));
-    if (*(u8*)(*(u32*)(pObj + 0x11C) + 0x485) != 0) {
-        fn_801C48F4(pObj, pObj + 0x1A4);
+extern "C" void fn_80282644(RPBsbAreaHit* pObj) {
+    pObj->unk8C(pObj->mUnkF0);
+    if (pObj->mpUnk11C->mUnk485 != 0) {
+        fn_801C48F4(pObj, &pObj->mSubActions[3]);
     }
 }
 
@@ -244,179 +196,175 @@ extern "C" void* fn_802813CC(void* pObj, int size) {
 }
 
 //! @brief Resets the hit state and releases the checker
-extern "C" void fn_80282124(u8* pObj) {
-    *(u32*)(pObj + 0xFC) = 0;
-    *(f32*)(pObj + 0xF8) = 0.0f;
-    fn_80283E98(*(void**)(pObj + 0x204));
-    *(u8*)(pObj + 0x261) = 0;
-    *(u8*)(*(u32*)(pObj + 0x27C) + 0x38) = 0;
-    *(u8*)(*(u32*)(pObj + 0x280) + 0x38) = 0;
+extern "C" void fn_80282124(RPBsbAreaHit* pObj) {
+    pObj->mUnkFC = 0;
+    pObj->mUnkF8 = 0.0f;
+    fn_80283E98(pObj->mpUnk204);
+    pObj->mUnk261 = 0;
+    pObj->mpUnk27C[0]->mUnk38 = 0;
+    pObj->mpUnk27C[1]->mUnk38 = 0;
 }
 
 //! @brief Releases the three hit checkers
-extern "C" void fn_80282A10(u8* pObj) {
+extern "C" void fn_80282A10(RPBsbAreaHit* pObj) {
     fn_80272884(pObj);
-    ((RPSportsVObj*)*(void**)(pObj + 0x204))->v7();
-    ((RPSportsVObj*)*(void**)(pObj + 0x208))->v7();
-    ((RPSportsVObj*)*(void**)(pObj + 0x20C))->v7();
+    pObj->mpUnk204->unk24();
+    pObj->mpUnk208->unk24();
+    pObj->mpUnk20C->unk24();
 }
 
 //! @brief Registers the hit region with the sports manager
-extern "C" void fn_80282998(u8* pObj) {
+extern "C" void fn_80282998(RPBsbAreaHit* pObj) {
     u8 local[0x30];
     void* pMgr = lbl_804BF740;
 
     fn_80206AE8(local);
-    fn_80206A10(local, 0, *(u32*)(pObj + 0x270));
+    fn_80206A10(local, 0, pObj->mUnk270);
     fn_801F9150(pMgr, local, -1);
     fn_80206A30(local, -1);
 }
 
 //! @brief Connects the hit object to its target and updates it
-extern "C" void fn_8028269C(u8* pObj) {
-    void* pTarget = *(void**)(pObj + 0x128);
-    ((RPSportsVObj*)pTarget)->v3();
-    void* pOwner = *(void**)(pObj + 0x130);
-    *(u32*)((u8*)pOwner + 0x14) = (u32)pTarget;
+extern "C" void fn_8028269C(RPBsbAreaHit* pObj) {
+    RPBsbField* pField = pObj->mpField;
+    pField->VF_14();
+    RPBsbAreaHitOwner* pOwner = pObj->mpUnk130;
+    pOwner->mpField = pField;
     fn_8026C4DC(pOwner);
-    fn_8026884C(*(void**)(pObj + 0x118));
-    fn_802718EC(pObj, pTarget);
+    fn_8026884C(pObj->mpUnk118);
+    fn_802718EC(pObj, pField);
 }
 
 //! @brief Sets the speed, updates the effects and frees the hit regions
-extern "C" void fn_80282B2C(u8* pObj, f32 arg) {
-    *(f32*)(pObj + 0xF0) = arg;
-    ((RPSportsVObj28*)pObj)->v1();
-    u8* p = pObj;
+extern "C" void fn_80282B2C(RPBsbAreaHit* pObj, f32 arg) {
+    pObj->mUnkF0 = arg;
+    pObj->unk0C();
     for (int i = 0; i < 5; i++) {
-        ((RPSportsVObj*)*(void**)(p + 0x27C))->v5();
-        p += 4;
+        pObj->mpUnk27C[i]->unk1C();
     }
     fn_802718C8(pObj, arg);
-    fn_801C4900(pObj, pObj + 0xCC);
+    fn_801C4900(pObj, &pObj->mActions[5]);
 }
 
 //! @brief Releases the hit effects and the five hit regions
-extern "C" void fn_80282A8C(u8* pObj) {
+extern "C" void fn_80282A8C(RPBsbAreaHit* pObj) {
     fn_802728FC(pObj);
-    ((RPSportsVObj28*)*(void**)(pObj + 0x11C))->v11();
-    ((RPSportsVObj28*)*(void**)(pObj + 0x120))->v11();
-    fn_80268750(*(void**)(pObj + 0x118));
-    ((RPSportsVObj*)*(void**)(pObj + 0x128))->v5();
-    u8* p = pObj;
+    pObj->mpUnk11C->unk34();
+    pObj->mpUnk120->unk34();
+    fn_80268750(pObj->mpUnk118);
+    pObj->mpField->VF_1C();
     for (int i = 0; i < 5; i++) {
-        ((RPSportsVObj*)*(void**)(p + 0x27C))->v6();
-        p += 4;
+        pObj->mpUnk27C[i]->unk20();
     }
 }
 
 //! @brief Initializes the hit checkers and clears the hit state
-extern "C" void fn_80281F7C(u8* pObj) {
+extern "C" void fn_80281F7C(RPBsbAreaHit* pObj) {
     fn_80271ADC(pObj);
-    ((RPSportsVObj*)*(void**)(pObj + 0x20C))->v3();
-    fn_801BFD48(*(void**)(pObj + 0x20C), 0x3FFE, 0);
-    fn_802717CC(pObj, *(void**)(pObj + 0x11C));
-    fn_8027169C(pObj, *(void**)(pObj + 0x120));
-    fn_80253DBC(*(void**)(pObj + 0x128), 0);
-    fn_8025F390(*(void**)(*(u32*)(pObj + 0x120) + 0x2A8), 1);
-    void* pUnk = *(void**)(*(u32*)(pObj + 0x100));
-    fn_80257568(pUnk, *(void**)(pObj + 0x120));
-    fn_802574C0(pUnk, *(void**)(pObj + 0x11C));
-    *(u32*)(pObj + 0x254) = 0;
-    *(u32*)(pObj + 0x270) = 0;
-    *(u32*)(pObj + 0x274) = 0;
-    *(f32*)(pObj + 0x278) = 0.0f;
-    *(f32*)(pObj + 0x26C) = 0.0f;
-    *(f32*)(pObj + 0x268) = 0.0f;
-    *(f32*)(pObj + 0x264) = 0.0f;
+    pObj->mpUnk20C->unk14();
+    fn_801BFD48(pObj->mpUnk20C, 0x3FFE, 0);
+    fn_802717CC(pObj, pObj->mpUnk11C);
+    fn_8027169C(pObj, pObj->mpUnk120);
+    fn_80253DBC(pObj->mpField, 0);
+    fn_8025F390(pObj->mpUnk120->mpUnk2A8, 1);
+    RPBsbAreaHitBound* pBound = pObj->mpUnk100->mpBound;
+    fn_80257568(pBound, pObj->mpUnk120);
+    fn_802574C0(pBound, pObj->mpUnk11C);
+    pObj->mUnk254 = 0;
+    pObj->mUnk270 = 0;
+    pObj->mUnk274 = 0;
+    pObj->mUnk278 = 0.0f;
+    pObj->mUnk264.z = 0.0f;
+    pObj->mUnk264.y = 0.0f;
+    pObj->mUnk264.x = 0.0f;
 }
 
 //! @brief Advances the hit timer and runs the hit sequence
-extern "C" void fn_8028204C(u8* pObj) {
-    ((RPSportsVObj28*)pObj)->v33(*(f32*)(pObj + 0xF0));
-    f32 timer = *(f32*)(pObj + 0xF8) + *(f32*)(pObj + 0xF0);
-    *(f32*)(pObj + 0xF8) = timer;
-    switch (*(s32*)(pObj + 0xFC)) {
+extern "C" void fn_8028204C(RPBsbAreaHit* pObj) {
+    pObj->unk8C(pObj->mUnkF0);
+    f32 timer = pObj->mUnkF8 + pObj->mUnkF0;
+    pObj->mUnkF8 = timer;
+    switch (pObj->mUnkFC) {
     case 0:
         if (timer > lbl_804BE604) {
-            fn_801F8750(*(void**)((u8*)lbl_804BF730 + 0x70));
+            fn_801F8750(lbl_804BF730->mpUnk70);
             fn_80270FE0(pObj, 5);
-            *(u8*)(*(u32*)(*(u32*)(pObj + 0x100)) + 0x5C) = 0;
-            *(f32*)(pObj + 0xF8) = 0.0f;
-            *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
+            pObj->mpUnk100->mpBound->mUnk5C = 0;
+            pObj->mUnkF8 = 0.0f;
+            pObj->mUnkFC++;
         }
         break;
     case 1:
         if (timer > lbl_804BE608) {
             fn_80271010(pObj, 1);
-            fn_801C48F4(pObj, pObj + 0xCC);
+            fn_801C48F4(pObj, &pObj->mActions[5]);
         }
         break;
     }
 }
 
 //! @brief Updates the hit target and runs the collision response
-extern "C" void fn_80282508(u8* pObj) {
-    u8 local[0x18];
-    void* pField;
-    void* pTarget = *(void**)(pObj + 0x128);
-    pField = *(void**)((u8*)pTarget + 0x8);
+extern "C" void fn_80282508(RPBsbAreaHit* pObj) {
+    nw4r::math::VEC3 pos;
+    RPBsbFieldData* pData;
+    RPBsbField* pField = pObj->mpField;
+    pData = pField->mpData;
 
-    fn_80254AD0(local, pField);
-    void* pUnk = *(void**)(*(u32*)(pObj + 0x100));
-    ((RPSportsVObj28*)pObj)->v33(*(f32*)(pObj + 0xF0));
-    if (*(u8*)((u8*)pField + 0xAC) != 0) {
-        if (*(u8*)(*(u32*)(pObj + 0x120) + 0x280) != 0) {
-            *(u8*)(pObj + 0x260) = 0;
+    fn_80254AD0(&pos, pData);
+    RPBsbAreaHitBound* pBound = pObj->mpUnk100->mpBound;
+    pObj->unk8C(pObj->mUnkF0);
+    if (pData->mUnkAC != 0) {
+        if (pObj->mpUnk120->mUnk280 != 0) {
+            pObj->mUnk260 = 0;
         } else {
-            *(u8*)(pObj + 0x260) = 1;
+            pObj->mUnk260 = 1;
         }
-        fn_801C48F4(pObj, pObj + 0x1C4);
-    } else if (fn_802571A0(pUnk, local) != 0) {
-        fn_80253DBC(pTarget, 0);
-        fn_80253470(pTarget);
-        *(f32*)(pObj + 0xF8) = lbl_804BF838;
-        fn_801C48F4(pObj, pObj + 0x1E4);
+        fn_801C48F4(pObj, &pObj->mSubActions[4]);
+    } else if (fn_802571A0(pBound, &pos) != 0) {
+        fn_80253DBC(pField, 0);
+        fn_80253470(pField);
+        pObj->mUnkF8 = lbl_804BF838;
+        fn_801C48F4(pObj, &pObj->mSubActions[5]);
     }
 }
 
 //! @brief Advances the hit timer and runs the second hit sequence
-extern "C" void fn_80282180(u8* pObj) {
-    void* pField = *(void**)(*(u32*)(pObj + 0x128) + 0x8);
-    ((RPSportsVObj28*)pObj)->v33(*(f32*)(pObj + 0xF0));
-    f32 timer = *(f32*)(pObj + 0xF8) + *(f32*)(pObj + 0xF0);
-    *(f32*)(pObj + 0xF8) = timer;
-    switch (*(s32*)(pObj + 0xFC)) {
+extern "C" void fn_80282180(RPBsbAreaHit* pObj) {
+    RPBsbFieldData* pData = pObj->mpField->mpData;
+    pObj->unk8C(pObj->mUnkF0);
+    f32 timer = pObj->mUnkF8 + pObj->mUnkF0;
+    pObj->mUnkF8 = timer;
+    switch (pObj->mUnkFC) {
     case 0:
-        if (fn_80273E2C(*(void**)(pObj + 0x104)) == 0) {
-            *(f32*)(pObj + 0xF8) = 0.0f;
-            *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
+        if (fn_80273E2C(pObj->mpUnk104) == 0) {
+            pObj->mUnkF8 = 0.0f;
+            pObj->mUnkFC++;
         }
         break;
     case 1:
         if (timer > lbl_804BE600) {
-            if (lbl_804BE5F0 - *(s32*)(pObj + 0x254) == 0) {
-                fn_801C48F4(pObj, pObj + 0xAC);
+            if (lbl_804BE5F0 - pObj->mUnk254 == 0) {
+                fn_801C48F4(pObj, &pObj->mActions[4]);
             } else {
-                fn_801C48F4(pObj, pObj + 0x164);
+                fn_801C48F4(pObj, &pObj->mSubActions[1]);
             }
         }
         break;
     }
-    u8 local[0x10];
-    fn_80254AD0(local, pField);
-    fn_80281A88(pObj, local, pObj + 0x264);
+    nw4r::math::VEC3 pos;
+    fn_80254AD0(&pos, pData);
+    fn_80281A88(pObj, &pos, &pObj->mUnk264);
 }
 
 //! @brief Updates the hit region and plays the hit animations for its state
-extern "C" void fn_80282274(u8* pObj) {
-    if (*(u8*)(pObj + 0x260) != 0) {
-        *(u32*)(pObj + 0x25C) = 0;
+extern "C" void fn_80282274(RPBsbAreaHit* pObj) {
+    if (pObj->mUnk260 != 0) {
+        pObj->mUnk25C = 0;
     } else {
-        fn_80281DA0(pObj, pObj + 0x264, *(u32*)(pObj + 0x258));
+        fn_80281DA0(pObj, &pObj->mUnk264, pObj->mUnk258);
     }
-    fn_80283EA4(*(void**)(pObj + 0x204), lbl_804BE5F0 - *(s32*)(pObj + 0x254), *(s32*)(pObj + 0x25C));
-    switch (*(s32*)(pObj + 0x25C)) {
+    fn_80283EA4(pObj->mpUnk204, lbl_804BE5F0 - pObj->mUnk254, pObj->mUnk25C);
+    switch (pObj->mUnk25C) {
     case 3:
         fn_80270F58(pObj, 0x2C);
         fn_80270F58(pObj, 0x3D);
@@ -437,31 +385,31 @@ extern "C" void fn_80282274(u8* pObj) {
         fn_80270F58(pObj, 0x3E);
         break;
     }
-    *(u32*)(pObj + 0xFC) = 0;
+    pObj->mUnkFC = 0;
 }
 
 //! @brief Updates the hit target position and advances the hit state
 // TODO(fork): 95.79% layout/types: the mode switch needs cases 0, 4, 5 and
 // 8 and above in one body; the set beyond 8 is a guess.
-extern "C" void fn_80282398(u8* pObj) {
-    void* pTarget = *(void**)(pObj + 0x128);
-    void* pField = *(void**)((u8*)pTarget + 0x8);
-    void* pOther = *(void**)((u8*)pTarget + 0x7C);
+extern "C" void fn_80282398(RPBsbAreaHit* pObj) {
+    RPBsbField* pField = pObj->mpField;
+    RPBsbFieldData* pData = pField->mpData;
+    RPBsbFieldData2* pData2 = pField->mpData2;
 
-    ((RPSportsVObj28*)pObj)->v33(*(f32*)(pObj + 0xF0));
-    f32 timer = *(f32*)(pObj + 0xF8) + *(f32*)(pObj + 0xF0);
-    *(f32*)(pObj + 0xF8) = timer;
-    switch (*(s32*)(pObj + 0xFC)) {
+    pObj->unk8C(pObj->mUnkF0);
+    f32 timer = pObj->mUnkF8 + pObj->mUnkF0;
+    pObj->mUnkF8 = timer;
+    switch (pObj->mUnkFC) {
     case 0: {
-        u8 local[0xC];
-        fn_80254AD0(local, pField);
-        *(f32*)(pObj + 0x264) = *(f32*)(local + 0x0);
-        *(f32*)(pObj + 0x268) = *(f32*)(local + 0x4);
-        *(f32*)(pObj + 0x26C) = *(f32*)(local + 0x8);
-        if (*(u8*)((u8*)pField + 0xAA) != 0) {
-            switch (*(s32*)((u8*)pOther + 0xC)) {
+        nw4r::math::VEC3 pos;
+        fn_80254AD0(&pos, pData);
+        pObj->mUnk264.x = pos.x;
+        pObj->mUnk264.y = pos.y;
+        pObj->mUnk264.z = pos.z;
+        if (pData->mUnkAA != 0) {
+            switch (pData2->mUnk0C) {
             case 4:
-                *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
+                pObj->mUnkFC++;
                 break;
             case 0:
             case 5:
@@ -469,7 +417,7 @@ extern "C" void fn_80282398(u8* pObj) {
             case 9:
             case 10:
             case 11:
-                *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
+                pObj->mUnkFC++;
                 break;
             }
         }
@@ -478,55 +426,55 @@ extern "C" void fn_80282398(u8* pObj) {
     case 1:
         break;
     }
-    if (*(f32*)(pObj + 0xF8) > lbl_804BE5FC) {
-        fn_801C48F4(pObj, pObj + 0x1E4);
+    if (pObj->mUnkF8 > lbl_804BE5FC) {
+        fn_801C48F4(pObj, &pObj->mSubActions[5]);
     }
-    u8 local2[0xC];
-    fn_80254AD0(local2, pField);
-    fn_80281A88(pObj, local2, pObj + 0x264);
+    nw4r::math::VEC3 pos;
+    fn_80254AD0(&pos, pData);
+    fn_80281A88(pObj, &pos, &pObj->mUnk264);
 }
 
 //! @brief Updates the hit reaction sequence
-extern "C" void fn_80282704(u8* pObj) {
+extern "C" void fn_80282704(RPBsbAreaHit* pObj) {
     s32 state;
     fn_801F9390(lbl_804BF740, -1);
     s32 flag = fn_801F8470();
-    f32 speed = *(f32*)(pObj + 0xF0);
+    f32 speed = pObj->mUnkF0;
     fn_80271564(pObj, speed);
-    ((RPSportsVObj28*)*(void**)(pObj + 0x11C))->v10(speed);
-    f32 timer = *(f32*)(pObj + 0xF8) + speed;
-    *(f32*)(pObj + 0xF8) = timer;
-    switch (*(s32*)(pObj + 0xFC)) {
+    pObj->mpUnk11C->unk30(speed);
+    f32 timer = pObj->mUnkF8 + speed;
+    pObj->mUnkF8 = timer;
+    switch (pObj->mUnkFC) {
     case 0: {
-        if (*(s32*)(pObj + 0x254) < 4) {
+        if (pObj->mUnk254 < 4) {
             state = 1;
-        } else if (*(s32*)(pObj + 0x254) < 7) {
+        } else if (pObj->mUnk254 < 7) {
             state = (flag == 0) ? 0 : 2;
         } else {
             state = (flag == 0) ? 2 : 0;
         }
-        if (*(s32*)(pObj + 0x258) == state) {
-            fn_801C48F4(pObj, pObj + 0x184);
+        if (pObj->mUnk258 == state) {
+            fn_801C48F4(pObj, &pObj->mSubActions[2]);
         } else {
-            *(s32*)(pObj + 0x258) = state;
+            pObj->mUnk258 = state;
             fn_802817A4(pObj);
-            fn_80278AF4(*(void**)(pObj + 0x108), 7);
+            fn_80278AF4(pObj->mpUnk108, 7);
             fn_80270F58(pObj, 0x27);
-            *(f32*)(pObj + 0xF8) = 0.0f;
-            *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
+            pObj->mUnkF8 = 0.0f;
+            pObj->mUnkFC++;
         }
         break;
     }
     case 1:
         if (timer > lbl_804BE5F4) {
-            fn_80278AF4(*(void**)(pObj + 0x108), 8);
-            *(f32*)(pObj + 0xF8) = 0.0f;
-            *(s32*)(pObj + 0xFC) = *(s32*)(pObj + 0xFC) + 1;
+            fn_80278AF4(pObj->mpUnk108, 8);
+            pObj->mUnkF8 = 0.0f;
+            pObj->mUnkFC++;
         }
         break;
     case 2:
         if (timer > lbl_804BE5F8) {
-            fn_801C48F4(pObj, pObj + 0x184);
+            fn_801C48F4(pObj, &pObj->mSubActions[2]);
         }
         break;
     }

@@ -8,11 +8,14 @@
 
 namespace EGG {
 
+// TODO(fork): 99.99% layout/types: retail's unit string pool also holds "pAABB",
+// "min" and "max" before "m_pMdl", so the two assert messages sit at 0x27/0x2e
+// and ours at 0x19/0x20; nothing else differs.
 ModelBoundingInfo::ModelBoundingInfo(u32 flags, ModelEx* pMdl)
     : m_pMdl(pMdl), unk4(1.0f), m_pAABB(NULL), m_pSphere(NULL) {
 
 #line 148
-    EGG_ASSERT(pMdl);
+    EGG_ASSERT(m_pMdl);
     EGG_ASSERT(m_pMdl->getNumShape() > 0);
 
     m_pMdl->attachBoundingInfo(this);
@@ -44,11 +47,13 @@ ModelBoundingInfo::ModelBoundingInfo(u32 flags, ModelEx* pMdl)
     }
 
     if (flags & cBoundFlag_AABB) {
-        m_pAABB = createShape<AABBShape>(flags & cBoundFlag_AABBSet);
+        m_pAABB = createShape<AABBShape>(
+            flags & (cBoundFlag_AABB | cBoundFlag_AABBSet));
     }
 
     if (flags & cBoundFlag_Sphere) {
-        m_pSphere = createShape<SphereShape>(flags & cBoundFlag_SphereSet);
+        m_pSphere = createShape<SphereShape>(
+            flags & (cBoundFlag_Sphere | cBoundFlag_SphereSet));
     }
 
     calc();

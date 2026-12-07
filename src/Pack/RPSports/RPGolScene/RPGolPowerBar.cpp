@@ -1,174 +1,22 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPKernel/RPSysController.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
-
-/**
- * @brief Screen ratio pair
- */
-struct RPGolPowerBarRatio {
-    f32 width;  // at 0x0
-    f32 height; // at 0x4
-};
-
-/**
- * @brief Golf power bar screen object
- *
- * Field offsets come from the retail binary; only the members this unit
- * touches are named.
- */
-struct RPGolPowerBar {
-    u8 _00[0x04];       // at 0x0
-    f32 field_0x04;     // at 0x4
-    f32 field_0x08;     // at 0x8
-    f32 field_0x0C;     // at 0xC
-    f32 field_0x10;     // at 0x10
-    f32 field_0x14;     // at 0x14
-    f32 field_0x18;     // at 0x18
-    f32 field_0x1C;     // at 0x1C
-    f32 field_0x20;     // at 0x20
-    f32 field_0x24;     // at 0x24
-    f32 field_0x28;     // at 0x28
-    f32 field_0x2C;     // at 0x2C
-    f32 field_0x30;     // at 0x30
-    f32 field_0x34;     // at 0x34
-    f32 field_0x38;     // at 0x38
-    f32 field_0x3C;     // at 0x3C
-    u8 field_0x40;      // at 0x40
-    f32 field_0x44;     // at 0x44
-    f32 field_0x48;     // at 0x48
-    f32 field_0x4C;     // at 0x4C
-    f32 field_0x50;     // at 0x50
-    f32 field_0x54;     // at 0x54
-    f32 field_0x58;     // at 0x58
-    f32 field_0x5C;     // at 0x5C
-    f32 field_0x60;     // at 0x60
-    u8 _64[0x04];       // at 0x64
-    f32 field_0x68;     // at 0x68
-    f32 field_0x6C;     // at 0x6C
-    f32 field_0x70;     // at 0x70
-    f32 field_0x74;     // at 0x74
-    f32 field_0x78;     // at 0x78
-    f32 field_0x7C;     // at 0x7C
-    f32 field_0x80;     // at 0x80
-    f32 field_0x84;     // at 0x84
-    f32 field_0x88;     // at 0x88
-    u32 field_0x8C;     // at 0x8C
-    u32 field_0x90;     // at 0x90
-    u32 field_0x94;     // at 0x94
-    f32 field_0x98;     // at 0x98
-    f32 (*mpPairs)[2]; // at 0x9C (array of 8-byte pairs)
-    u32 field_0xA0;     // at 0xA0 (array length)
-    u32 field_0xA4;     // at 0xA4
-    u8 field_0xA8;      // at 0xA8
-    u8 _A9[0x03];       // at 0xA9
-    f32 field_0xAC;     // at 0xAC
-    f32 field_0xB0;     // at 0xB0
-    f32 field_0xB4;     // at 0xB4
-    f32 field_0xB8;     // at 0xB8
-    f32 field_0xBC;     // at 0xBC
-    f32 field_0xC0;     // at 0xC0
-    f32 field_0xC4;     // at 0xC4
-    f32 field_0xC8;     // at 0xC8
-    f32 field_0xCC;     // at 0xCC
-    f32 field_0xD0;     // at 0xD0
-    f32 field_0xD4;     // at 0xD4
-    f32 field_0xD8;     // at 0xD8
-    f32 field_0xDC;     // at 0xDC
-    f32 field_0xE0;     // at 0xE0
-    f32 field_0xE4;     // at 0xE4
-    f32 field_0xE8;     // at 0xE8
-    f32 field_0xEC;     // at 0xEC
-    f32 field_0xF0;     // at 0xF0
-    f32 field_0xF4;     // at 0xF4
-    f32 field_0xF8;     // at 0xF8
-    f32 field_0xFC;     // at 0xFC
-    f32 field_0x100;    // at 0x100
-    f32 field_0x104;    // at 0x104
-    u8 _108[0x80];      // at 0x108
-    u32 field_0x188;    // at 0x188
-    s32 field_0x18C;    // at 0x18C
-    u8 field_0x190;     // at 0x190
-    u8 _191[0x03];      // at 0x191
-    f32 field_0x194;    // at 0x194
-    f32 field_0x198;    // at 0x198
-    f32 field_0x19C;    // at 0x19C
-    f32 field_0x1A0;    // at 0x1A0
-    s32 field_0x1A4;    // at 0x1A4
-    f32 field_0x1A8;    // at 0x1A8
-    f32 field_0x1AC;    // at 0x1AC
-    f32 field_0x1B0;    // at 0x1B0
-    f32 field_0x1B4;    // at 0x1B4
-    f32 field_0x1B8;    // at 0x1B8
-    u32 field_0x1BC;    // at 0x1BC
-};
-
-/**
- * @brief Panel object reached through the static panel array
- *
- * The vtable pointer sits after the object data, at 0x68.
- */
-class RPGolPowerBarPanel {
-public:
-    u8 _00[0x68];  // at 0x0
-
-    virtual void v00();                        // at 0x8
-    virtual void v01();                        // at 0xC
-    virtual void v02();                        // at 0x10
-    virtual void v03();                        // at 0x14
-    virtual void v04();                        // at 0x18
-    virtual void v05();                        // at 0x1C
-    virtual void v06();                        // at 0x20
-    virtual void v07();                        // at 0x24
-    virtual void v08();                        // at 0x28
-    virtual void v09();                        // at 0x2C
-    virtual void v10();                        // at 0x30
-    virtual void v11();                        // at 0x34
-    virtual void v12();                        // at 0x38
-    virtual void v13();                        // at 0x3C
-    virtual void v14();                        // at 0x40
-    virtual void v15();                        // at 0x44
-    virtual void v16();                        // at 0x48
-    virtual void v17();                        // at 0x4C
-    virtual void v18();                        // at 0x50
-    virtual void v54(f32 value, int a, int b);  // at 0x54
-};
-
-/**
- * @brief One entry of the static panel array
- */
-struct RPGolPowerBarEntry {
-    u8 _00[0x04];    // at 0x0
-    u8* field_0x04;  // at 0x4
-    u8 _08[0x48];    // at 0x8
-};
-
-/**
- * @brief Small dynamic array of screen ratio pairs
- */
-struct RPGolPowerBarArray {
-    RPGolPowerBarRatio* mpData; // at 0x0
-    s32 mCount;                 // at 0x4
-    s32 mIndex;                 // at 0x8
-};
-
-/**
- * @brief Power bar object that owns the screen ratio array
- */
-struct RPGolPowerBarObject {
-    void* mpVtable;           // at 0x0
-    u8 _04[0x98];             // at 0x4
-    RPGolPowerBarArray array; // at 0x9C
-};
+#include <Pack/RPSports/RPGolScene/RPGolClub.h>
+#include <Pack/RPSports/RPGolScene/RPGolMapObjBase.h>
+#include <Pack/RPSports/RPGolScene/RPGolPowerBar.h>
 
 extern "C" {
 
 extern u8 lbl_804A8DF8[];
 extern u8 lbl_803C8108[];
-extern u8 lbl_804A8E08[];
+extern RPGolMapObjBase lbl_804A8E08[];
 extern const char lbl_8038EE00[];
 
 extern u8* lbl_804BF8D0;
-extern u8* lbl_804BF900;
+extern RPGolClub* lbl_804BF900;
 extern RPSysEffect* lbl_804BF930;
 extern RPSysEffect* lbl_804BF934;
 extern u8 lbl_804BF938;
@@ -178,6 +26,9 @@ extern const f32 lbl_804C4698;
 extern const f32 lbl_804C46C4;
 extern const f32 lbl_804C4724;
 extern const f32 lbl_804C480C;
+extern const f32 lbl_804C47C4;
+extern void fn_802B4474(RPGolPowerBar* pPowerBar, void* pStatus);
+extern s32 fn_802B3BA0(RPGolPowerBar* pPowerBar, void* pStatus, void* pOut);
 
 extern void fn_80290A48(void* pObj);
 extern void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
@@ -188,19 +39,18 @@ extern void fn_80290AE4();
 extern void __construct_array(void* pArray, void* pCtor, void* pDtor,
                               u32 elemSize, u32 count);
 extern void __register_global_object(void* pObject, void* pDtor, void* pLink);
-extern void* fn_802A0CA8(u8* pObj);
-extern void setExAccParam__19RPSysCoreControllerFiff(void* pController,
-                                                   int idx, f32 threshold,
-                                                   f32 rate);
+extern RPSysCoreController* fn_802A0CA8(u8* pObj);
 extern void fn_802B4A14(RPGolPowerBar* pPowerBar);
 extern void fn_802B499C(RPGolPowerBar* pPowerBar);
 extern void fn_802B4BAC(RPGolPowerBar* pPowerBar);
-extern RPGolPowerBarArray* fn_802B4D90(RPGolPowerBarArray* pArray, s32 count);
+extern RPGolPowerBarRatios* fn_802B4D90(RPGolPowerBarRatios* pArray, s32 count);
 
 extern void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                           u32 count);
 extern void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                   u32 elemSize, u32 count);
+// TODO(fork): mangled ctor/dtor kept: this unit passes its address to __construct_array/
+// __destroy_arr/__register_global_object, and a constructor's address has no C++ spelling.
 extern void __ct__Q33EGG6Screen11TVModeRatioFv(RPGolPowerBarRatio* pRatio);
 
 } // extern "C"
@@ -272,6 +122,33 @@ extern "C" void fn_802B4F10() {
 }
 
 /**
+ * @brief Static initializer of the power bar's global objects
+ */
+extern "C" void fn_802B4E60() {
+    __construct_array(
+        lbl_804A8DF8 + 0x10, reinterpret_cast<void*>(fn_80290A48),
+        reinterpret_cast<void*>(fn_80290AE4), 0x50, 8);
+    __register_global_object(NULL, reinterpret_cast<void*>(fn_802B4F10),
+                            &lbl_804A8DF8[0]);
+
+    fn_80290A48(lbl_804A8DF8 + 0x2A0);
+    __register_global_object(lbl_804A8DF8 + 0x2A0,
+                            reinterpret_cast<void*>(fn_80290AE4),
+                            lbl_804A8DF8 + 0x290);
+
+    fn_80290A48(lbl_804A8DF8 + 0x300);
+    __register_global_object(lbl_804A8DF8 + 0x300,
+                            reinterpret_cast<void*>(fn_80290AE4),
+                            lbl_804A8DF8 + 0x2F0);
+
+    fn_80290A48(lbl_804A8DF8 + 0x360);
+    __register_global_object(lbl_804A8DF8 + 0x360,
+                            reinterpret_cast<void*>(fn_80290AE4),
+                            lbl_804A8DF8 + 0x350);
+}
+
+
+/**
  * @brief Kills and flushes both power bar effects
  */
 extern "C" void fn_802B2350() {
@@ -289,6 +166,46 @@ extern "C" void fn_802B25D0() {
     lbl_804BF934 = new RPSysEffect(lbl_8038EE00 + 0x9B, 2, 0);
 }
 
+
+/**
+ * @brief Clears the power bar's transient state
+ */
+// TODO(fork): 99.21% registers: retail keeps the loop counter in r4 and the row
+// pointer it builds in r5; every plain spelling of the reset loop (offset
+// accumulator, index multiply, while, declarations before the ratio) compiles
+// to the same instructions with the counter in r5 and the row pointer in r4.
+extern "C" void fn_802B4A14(RPGolPowerBar* pPowerBar) {
+    RPGolPowerBarRatio ratio;
+    s32 i;
+    s32 offset;
+
+    ratio.width = lbl_804C4694;
+    ratio.height = lbl_804C4694;
+
+    for (i = 0, offset = 0; i < pPowerBar->mRatios.mCount; i++) {
+        RPGolPowerBarRatio* pPairs = pPowerBar->mRatios.mpData;
+        *(f32*)((u8*)pPairs + offset) = ratio.width;
+        *(f32*)((u8*)pPairs + offset + 4) = ratio.height;
+        offset += 8;
+    }
+    pPowerBar->mRatios.mIndex = 0;
+    pPowerBar->field_0x08 = lbl_804C4694;
+    pPowerBar->field_0x0C = lbl_804C4694;
+    pPowerBar->field_0x18 = lbl_804C4694;
+    pPowerBar->field_0x1C = lbl_804C4694;
+    pPowerBar->field_0x20 = lbl_804C4694;
+    pPowerBar->field_0x24 = lbl_804C4694;
+    pPowerBar->field_0x28 = lbl_804C4694;
+    pPowerBar->field_0x2C = lbl_804C4694;
+    pPowerBar->field_0x30 = lbl_804C4694;
+    pPowerBar->field_0x34 = lbl_804C4694;
+    pPowerBar->field_0x3C = lbl_804C4694;
+    pPowerBar->field_0x38 = lbl_804C4694;
+    pPowerBar->field_0x8C = 0;
+    pPowerBar->field_0x90 = 0;
+    pPowerBar->field_0x94 = 0;
+    pPowerBar->field_0x98 = lbl_804C4694;
+}
 
 /**
  * @brief Resets the power bar's gauge values
@@ -315,7 +232,7 @@ extern "C" void fn_802B499C(RPGolPowerBar* pPowerBar) {
     pPowerBar->field_0xF8 = lbl_804C4694;
     pPowerBar->field_0x10 = lbl_804C4694;
 
-    if (*(s32*)(lbl_804BF900 + 0x1C) != 3) {
+    if (lbl_804BF900->mIndex != 3) {
         return;
     }
 
@@ -328,14 +245,12 @@ extern "C" void fn_802B499C(RPGolPowerBar* pPowerBar) {
  */
 extern "C" void fn_802B4CB0() {
     for (int i = 0; i < 4; i++) {
-        void* pController = fn_802A0CA8(lbl_804BF8D0 + i * 0xCC + 4);
+        RPSysCoreController* pController =
+            fn_802A0CA8(lbl_804BF8D0 + i * 0xCC + 4);
 
-        setExAccParam__19RPSysCoreControllerFiff(pController, 1, lbl_804C46C4,
-                                                 lbl_804C480C);
-        setExAccParam__19RPSysCoreControllerFiff(pController, 2, lbl_804C46C4,
-                                                 lbl_804C4724);
-        setExAccParam__19RPSysCoreControllerFiff(pController, 3, lbl_804C46C4,
-                                                 lbl_804C4698);
+        pController->setExAccParam(1, lbl_804C46C4, lbl_804C480C);
+        pController->setExAccParam(2, lbl_804C46C4, lbl_804C4724);
+        pController->setExAccParam(3, lbl_804C46C4, lbl_804C4698);
     }
 }
 
@@ -377,7 +292,10 @@ extern "C" f32 fn_802B2A40(RPGolPowerBar* pPowerBar, s32 flag) {
  *
  * @param size Size passed to the deleting destructor
  */
-extern "C" RPGolPowerBarObject* fn_802B4E04(RPGolPowerBarObject* pThis,
+// TODO(fork): R13 kept, this is the deleting destructor the compiler generates
+// for RPGolPowerBar: retail destroys the base with flag 0, which an explicit
+// `pThis->~RPGolPowerBar()` (flag -1) and `delete` (flag 1) do not reproduce.
+extern "C" RPGolPowerBar* fn_802B4E04(RPGolPowerBar* pThis,
                                            s32 size) {
     if (pThis != NULL) {
         if (pThis != NULL) {
@@ -395,11 +313,16 @@ extern "C" RPGolPowerBarObject* fn_802B4E04(RPGolPowerBarObject* pThis,
 /**
  * @brief Constructs the power bar object
  */
-extern "C" RPGolPowerBarObject* fn_802B4D48(RPGolPowerBarObject* pThis) {
+// TODO(fork): R13 kept, retail leaves this constructor unnamed (no __ct__
+// symbol at 0x802B4D48), so no class's own constructor can emit the base call;
+// the table call keeps its function-pointer spelling, since a plain call of
+// fn_802B4D90 there scores 28.50%.
+extern "C" RPGolPowerBar* fn_802B4D48(RPGolPowerBar* pThis) {
     __ct__15RP_DEBUG_STUB_1Fv(pThis);
     pThis->mpVtable = lbl_803C8108;
 
-    (*(RPGolPowerBarArray* (*)(RPGolPowerBarArray*, s32))fn_802B4D90)(&pThis->array, 0x20);
+    (*(RPGolPowerBarRatios* (*)(RPGolPowerBarRatios*, s32))fn_802B4D90)(
+        &pThis->mRatios, 0x20);
 
     return pThis;
 }
@@ -410,7 +333,7 @@ extern "C" RPGolPowerBarObject* fn_802B4D48(RPGolPowerBarObject* pThis) {
  * @param count Number of elements
  * @return The array
  */
-extern "C" RPGolPowerBarArray* fn_802B4D90(RPGolPowerBarArray* pArray,
+extern "C" RPGolPowerBarRatios* fn_802B4D90(RPGolPowerBarRatios* pArray,
                                            s32 count) {
     if (count > 0) {
         pArray->mpData = reinterpret_cast<RPGolPowerBarRatio*>(
@@ -456,12 +379,8 @@ extern "C" void fn_802B2644(RPGolPowerBar* pPowerBar) {
     fn_802B499C(pPowerBar);
 
     for (u16 i = 0; i < 8; i++) {
-        RPGolPowerBarEntry* pEntry =
-            reinterpret_cast<RPGolPowerBarEntry*>(lbl_804A8E08 + i * 0x50);
-        RPGolPowerBarPanel* pPanel = *reinterpret_cast<RPGolPowerBarPanel**>(
-            pEntry->field_0x04 + 0x2C);
-
-        pPanel->v54(lbl_804C4694, 2, 0);
+        lbl_804A8E08[i].mpModel->GetModelAnm()->SetFrame(
+            RPGrpModelAnm::Anm_TexPat, 0, lbl_804C4694);
     }
 
     pPowerBar->field_0x40 = 0;
@@ -500,12 +419,8 @@ extern "C" void fn_802B4AAC(RPGolPowerBar* pPowerBar, u8 arg) {
     fn_802B499C(pPowerBar);
 
     for (u16 i = 0; i < 8; i++) {
-        RPGolPowerBarEntry* pEntry =
-            reinterpret_cast<RPGolPowerBarEntry*>(lbl_804A8E08 + i * 0x50);
-        RPGolPowerBarPanel* pPanel = *reinterpret_cast<RPGolPowerBarPanel**>(
-            pEntry->field_0x04 + 0x2C);
-
-        pPanel->v54(lbl_804C4694, 2, 0);
+        lbl_804A8E08[i].mpModel->GetModelAnm()->SetFrame(
+            RPGrpModelAnm::Anm_TexPat, 0, lbl_804C4694);
     }
 
     pPowerBar->field_0x40 = 0;
@@ -517,7 +432,7 @@ extern "C" void fn_802B4AAC(RPGolPowerBar* pPowerBar, u8 arg) {
  * @brief Sets the power bar's gauge geometry for the current TV mode
  */
 extern "C" void fn_802B4BAC(RPGolPowerBar* pPowerBar) {
-    if (*(s32*)(lbl_804BF900 + 0x1C) == 3) {
+    if (lbl_804BF900->mIndex == 3) {
         pPowerBar->field_0x48 = -0.17453292f;
         pPowerBar->field_0x4C = 0.7853982f;
         pPowerBar->field_0x58 = 0.1f;
@@ -552,4 +467,71 @@ extern "C" void fn_802B4BAC(RPGolPowerBar* pPowerBar) {
     }
 
     pPowerBar->field_0x50 = 0.5f * pPowerBar->field_0x4C;
+}
+
+/**
+ * @brief Updates the power bar gauge from every controller sample
+ *
+ * @param pPowerBar Power bar
+ * @param pCtrl Controller
+ * @param pOut Output passed to the gauge update
+ * @return Whether the gauge update hit on any sample
+ */
+extern "C" s32 fn_802B4794(RPGolPowerBar* pPowerBar,
+                             RPSysCoreController* pCtrl, void* pOut) {
+    s32 sample = pCtrl->getReadLength();
+    s32 result = 0;
+    s32 hit;
+
+    while (--sample >= 0) {
+        EGG::CoreStatus* pStatus1 = pCtrl->getExCoreStatus(1, sample);
+        EGG::CoreStatus* pStatus2 = pCtrl->getExCoreStatus(2, sample);
+        EGG::CoreStatus* pStatus3 = pCtrl->getExCoreStatus(3, sample);
+
+        fn_802B4474(pPowerBar, pStatus1);
+
+        if (pStatus2->acc_value > pPowerBar->field_0x18) {
+            pPowerBar->field_0x18 = pStatus2->acc_value;
+        }
+        if (pStatus2->acc_value > pPowerBar->field_0x1C) {
+            pPowerBar->field_0x1C = pStatus2->acc_value;
+        }
+
+        pPowerBar->field_0x20 *= lbl_804C47C4;
+        pPowerBar->field_0x24 *= lbl_804C47C4;
+        pPowerBar->field_0x20 += pStatus2->acc_speed;
+        pPowerBar->field_0x24 += pStatus2->acc_speed;
+        if (pPowerBar->field_0x20 > pPowerBar->field_0x28) {
+            pPowerBar->field_0x28 = pPowerBar->field_0x20;
+        }
+        f32 current = pPowerBar->field_0x24;
+        if (current > pPowerBar->field_0x2C) {
+            pPowerBar->field_0x2C = current;
+        }
+
+        f32 scale =
+            pPowerBar->field_0x18 *
+            lbl_804BF900->mItems[lbl_804BF900->mIndex]->V12();
+
+        f32 prop = pPowerBar->field_0x28 * scale;
+        f32 value =
+            pPowerBar->field_0x1C *
+            lbl_804BF900->mItems[lbl_804BF900->mIndex]->V12();
+        f32 top = pPowerBar->field_0x2C * value;
+        pPowerBar->field_0x98 = prop - pPowerBar->field_0x08;
+        if (prop > pPowerBar->field_0x08) {
+            pPowerBar->field_0x08 = prop;
+        }
+        if (top > pPowerBar->field_0x0C) {
+            pPowerBar->field_0x0C = top;
+        }
+
+        hit = 0;
+        if (fn_802B3BA0(pPowerBar, pStatus3, pOut) != 0 || result != 0) {
+            hit = 1;
+        }
+        result = hit;
+    }
+
+    return result;
 }

@@ -800,7 +800,7 @@ void bta_hh_write_dev_act(tBTA_HH_DEV_CB *p_cb, tBTA_HH_DATA *p_data)
                        p_data->api_sndcmd.rpt_id,
                        p_data->api_sndcmd.p_data)) != HID_SUCCESS)
     {
-        APPL_TRACE_ERROR1("HID_HostWriteDev Error ", status);
+        APPL_TRACE_ERROR1("HID_HostWriteDev Error %d", status);
         cbdata.status = BTA_HH_ERR;
 
         if (p_data->api_sndcmd.t_type != HID_TRANS_CONTROL &&

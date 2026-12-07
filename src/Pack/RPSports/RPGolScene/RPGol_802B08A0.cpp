@@ -1,198 +1,140 @@
-#include <Pack/RPSports/RPGolScene.h>
+#include <Pack/types_pack.h>
+
+#include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPSports/RPGolScene/RPGolClub.h>
+#include <Pack/RPSports/RPGolScene/RPGolMapObjBase.h>
+#include <Pack/RPSports/RPGolScene/RPGolPlayerModel.h>
 
 // Declarations of functions defined in other units
-extern "C" void fn_8028F9FC(void* pObj, void* pArg);
+extern "C" void fn_8028F9FC(RPGolMapObjBase* pObj, int flag);
 
-// Extern Data
-extern void* lbl_804BF900;
-
-/**
- * @brief Animation object used by this unit
- * @details The vptr of the class sits after its data members, so the first
- * vtable entry is at 0x68 and the calls of this unit use entries up to 0x54.
- */
-class Unk802B08E8Draw {
-public:
-    u8 pad_00[0x68]; // at 0x0
-
-    virtual void VF_0x08();                             // at 0x8
-    virtual void VF_0x0C();                             // at 0xC
-    virtual void VF_0x10();                             // at 0x10
-    virtual void VF_0x14();                             // at 0x14
-    virtual void VF_0x18(u32 arg0, u32 arg1, u16 arg2); // at 0x18
-    virtual void VF_0x1C(u32 arg0, u8 arg1, u32 arg2);  // at 0x1C
-    virtual void VF_0x20(u32 arg0, u32 arg1, u16 arg2, f32 arg3); // at 0x20
-    virtual void VF_0x24();                             // at 0x24
-    virtual void VF_0x28();                             // at 0x28
-    virtual void VF_0x2C();                             // at 0x2C
-    virtual void VF_0x30();                             // at 0x30
-    virtual void VF_0x34();                             // at 0x34
-    virtual void VF_0x38();                             // at 0x38
-    virtual void VF_0x3C();                             // at 0x3C
-    virtual void VF_0x40();                             // at 0x40
-    virtual void VF_0x44();                             // at 0x44
-    virtual void VF_0x48();                             // at 0x48
-    virtual void VF_0x4C();                             // at 0x4C
-    virtual void VF_0x50();                             // at 0x50
-    virtual void VF_0x54(u32 arg0, u16 arg1, f32 arg2); // at 0x54
-};
+// Declarations of data defined in other units
+extern "C" RPGolClub* lbl_804BF900;
 
 /**
- * @brief Object holding the animation objects of the scene
- */
-struct Unk802B08E8Holder {
-    u8 pad_00[0x2C];        // at 0x0
-    Unk802B08E8Draw* pDraw; // at 0x2C
-};
-
-/**
- * @brief Middle object of the chain this unit walks to reach the animations
- */
-struct Unk802B08E8Middle {
-    u8 pad_00[0x4];                 // at 0x0
-    Unk802B08E8Holder* pHolder;     // at 0x4
-};
-
-/**
- * @brief Scene object handled by this unit
- */
-struct Unk802B08A0 {
-    u8 pad_00[0xBC];           // at 0x0
-    Unk802B08E8Middle* pUnk_0xBC; // at 0xBC
-    u8 pad_C0[0x4];            // at 0xC0
-    void* pUnk_0xC4;           // at 0xC4
-    u8 pad_C8[0x4];            // at 0xC8
-    f32 field_0xCC;            // at 0xCC
-};
-
-/**
- * @brief State object of the golf match
- */
-struct Unk802B0DD0State {
-    u8 pad_00[0x1C];  // at 0x0
-    s32 field_0x1C;   // at 0x1C
-};
-
-/**
- * @brief Sets the visibility flag of both objects of the scene
+ * @brief Sets the reverse culling of two of the golfer's part models
  *
- * @param pObj Scene object
- * @param pArg Flag to set
+ * @param pObj Mii golfer
+ * @param flag Whether the models are drawn with reverse culling
  */
-extern "C" void fn_802B08A0(Unk802B08A0* pObj, void* pArg) {
-    fn_8028F9FC(pObj->pUnk_0xBC, pArg);
-    fn_8028F9FC(pObj->pUnk_0xC4, pArg);
+extern "C" void fn_802B08A0(RPGolPlayerModel* pObj, int flag) {
+    fn_8028F9FC(pObj->mpUnkBC, flag);
+    fn_8028F9FC(pObj->mpUnkC4, flag);
 }
 
 /**
- * @brief Stops the six animations of the scene object
+ * @brief Removes the six blended character animations of the golfer
  *
- * @param pObj Scene object
+ * @param pObj Mii golfer
  */
-extern "C" void fn_802B08E8(Unk802B08A0* pObj) {
-    Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+extern "C" void fn_802B08E8(RPGolPlayerModel* pObj) {
+    RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
     for (u32 i = 0; i < 6; i++) {
-        pDraw->VF_0x1C(0, i, 0);
+        pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, i, 0);
     }
 }
 
 /**
- * @brief Plays the three animations of one camera of the match
+ * @brief Sets the frame of the three character animations of the club in hand
  *
- * @param pObj Scene object
+ * @param pObj Mii golfer
  * @param frame Frame to play from
  */
-extern "C" void fn_802B0DD0(Unk802B08A0* pObj, f32 frame) {
-    Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
-    u16 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
+extern "C" void fn_802B0DD0(RPGolPlayerModel* pObj, f32 frame) {
+    RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
+    u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
 
-    pDraw->VF_0x54(0, base, frame);
-    pDraw->VF_0x54(0, base + 1, frame);
-    pDraw->VF_0x54(0, base + 2, frame);
+    pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, base, frame);
+    pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, base + 1, frame);
+    pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, base + 2, frame);
 }
 
 /**
- * @brief Plays the six animations of the scene with a cross-fade
+ * @brief Cross-fades the two animation sets of the golfer
  *
- * @param pObj Scene object
- * @param a First animation weight
- * @param b Second animation weight
- * @param c Third animation weight
+ * @details The weights of the first three animations are scaled by
+ * 1.0f - mUnkCC and those of the last three by mUnkCC.
+ *
+ * @param pObj Mii golfer
+ * @param a Weight of the first animation of each set
+ * @param b Weight of the second animation of each set
+ * @param c Weight of the third animation of each set
  */
-extern "C" void fn_802B0950(Unk802B08A0* pObj, f32 a, f32 b, f32 c) {
-    f32 f = pObj->field_0xCC;
-    f32 t = 1.0f - f;
+extern "C" void fn_802B0950(RPGolPlayerModel* pObj, f32 a, f32 b, f32 c) {
+    f32 blend = pObj->mUnkCC;
+    f32 invBlend = 1.0f - blend;
 
     {
-        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
-        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+        u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
+        RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
-        if (a * t <= 0.0f) {
-            pDraw->VF_0x1C(0, 0, 0);
+        if (a * invBlend <= 0.0f) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, 0, 0);
         } else {
-            pDraw->VF_0x18(0, 0, base);
-            pDraw->VF_0x20(0, 0, 0, a * t);
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 0, base);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 0, a * invBlend, 0);
         }
     }
 
     {
-        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
-        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+        u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
+        RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
-        if (b * t <= 0.0f) {
-            pDraw->VF_0x1C(0, 1, 0);
+        if (b * invBlend <= 0.0f) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, 1, 0);
         } else {
-            pDraw->VF_0x18(0, 1, base + 1);
-            pDraw->VF_0x20(0, 1, 0, b * t);
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 1, base + 1);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 1, b * invBlend, 0);
         }
     }
 
     {
-        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
-        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+        u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
+        RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
-        if (c * t <= 0.0f) {
-            pDraw->VF_0x1C(0, 2, 0);
+        if (c * invBlend <= 0.0f) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, 2, 0);
         } else {
-            pDraw->VF_0x18(0, 2, base + 2);
-            pDraw->VF_0x20(0, 2, 0, c * t);
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 2, base + 2);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 2, c * invBlend, 0);
         }
     }
 
     {
-        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
-        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+        u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
+        RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
-        if (a * f <= 0.0f) {
-            pDraw->VF_0x1C(0, 3, 0);
+        if (a * blend <= 0.0f) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, 3, 0);
         } else {
-            pDraw->VF_0x18(0, 3, base + 3);
-            pDraw->VF_0x20(0, 3, 0, a * f);
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 3, base + 3);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 3, a * blend, 0);
         }
     }
 
     {
-        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
-        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+        u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
+        RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
-        if (b * f <= 0.0f) {
-            pDraw->VF_0x1C(0, 4, 0);
+        if (b * blend <= 0.0f) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, 4, 0);
         } else {
-            pDraw->VF_0x18(0, 4, base + 4);
-            pDraw->VF_0x20(0, 4, 0, b * f);
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 4, base + 4);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 4, b * blend, 0);
         }
     }
 
     {
-        u32 base = (((Unk802B0DD0State*)lbl_804BF900)->field_0x1C == 3) ? 6 : 0;
-        Unk802B08E8Draw* pDraw = pObj->pUnk_0xBC->pHolder->pDraw;
+        u16 base = (lbl_804BF900->mIndex == 3) ? 6 : 0;
+        RPGrpModelAnm* pAnm = pObj->mpUnkBC->mpModel->GetModelAnm();
 
-        if (c * f <= 0.0f) {
-            pDraw->VF_0x1C(0, 5, 0);
+        if (c * blend <= 0.0f) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, 5, 0);
         } else {
-            pDraw->VF_0x18(0, 5, base + 5);
-            pDraw->VF_0x20(0, 5, 0, c * f);
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 5, base + 5);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 5, c * blend, 0);
         }
     }
 }

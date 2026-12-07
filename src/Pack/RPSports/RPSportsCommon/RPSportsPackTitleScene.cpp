@@ -128,6 +128,55 @@ extern "C" void fn_8020B160(void* pObj);
 extern "C" void fn_801D2634(void* pObj);
 extern "C" void* spInstance__13RPSndAudioMgr;
 extern "C" void fn_801EB86C(u8* pObj);
+extern "C" s32 fn_801EB7A0(void* pObj);
+extern "C" void fn_801A40BC(void* pObj, int a1, int a2, int a3, int a4);
+extern "C" u8* spActiveController__19RPSysCoreController;
+
+/**
+ * @brief Runs the time stamp screen of the title screen
+ *
+ * @param pObj Scene
+ */
+extern "C" void fn_801EB86C(u8* pObj) {
+    // TODO(fork): 87.12% registers: retail keeps pObj=r31, p=r30, found=r29 and
+    // i=r28, uses subic. for both countdowns where we get addic., and lays the
+    // found-block out of line.
+    if (--*(s32*)(pObj + 0x98) < 0) {
+        *(s32*)(pObj + 0x98) = 0;
+
+        bool found = false;
+        u8* p = pObj + 0x78;
+        for (int i = 3; i >= 0; i--) {
+            if (fn_801EB7A0(p) == 3) {
+                found = true;
+            }
+            p -= 0xC;
+        }
+
+        if (found) {
+            *(s32*)(pObj + 0x44) = 0x14;
+            fn_801A40BC(*(void**)(pObj + 0x50), 1, 0x96, 0, 0);
+
+            u8* q = pObj + 0x24;
+            int j = 3;
+            do {
+                *(u32*)(q + 0x58) = 0;
+                *(u32*)(q + 0x5C) = 0;
+                q -= 0xC;
+            } while (--j >= 0);
+            return;
+        }
+    }
+
+    u32 buttons = *(u32*)(spActiveController__19RPSysCoreController + 0x14);
+    u8* pPad = *(u8**)(*(u8**)(pObj + 0x94) + 0x8);
+    *(u32*)(pPad + 0x48) = (buttons >> 11) & 1;
+    *(u32*)(pPad + 0x4C) = (buttons >> 10) & 1;
+    if (*(s32*)(pPad + 0x3C) == 3) {
+        *(s32*)(pObj + 0x44) = 0x16;
+        *(s32*)(pObj + 0x98) = 0xA;
+    }
+}
 
 class Unk801EBA74Snd {
 public:

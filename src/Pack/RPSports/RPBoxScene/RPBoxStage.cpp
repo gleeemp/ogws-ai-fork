@@ -3,6 +3,8 @@
 
 // Extern Functions
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize, u32 count);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 extern "C" void fn_802D907C(void* p);
 extern "C" void fn_802D930C(void* p);
@@ -633,6 +635,20 @@ extern "C" Unk802DFB30* fn_802DFB30(Unk802DFB30* pObj, u16 id) {
     pFlags->unk40 = id;
 
     return pObj;
+}
+
+extern "C" void fn_802DFEDC(Unk802DD558* pObj, void* pArg) {
+    fn_801C0FF4(pArg, pObj->unk8C, lbl_804C4F34);
+
+    switch (pObj->unk88) {
+    case 0:
+        break;
+    case 1:
+        for (int i = 0; i < 5; i++) {
+            fn_801C0FF4(pArg, pObj->arr90[i], lbl_804C4F34);
+        }
+        break;
+    }
 }
 
 /**

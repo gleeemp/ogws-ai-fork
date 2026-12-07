@@ -137,11 +137,13 @@ extern "C" const f32 lbl_804C3ED4 = 1.0f;
 extern "C" f32 lbl_804A8900[];
 
 // Declarations of functions defined in other units
+// TODO(fork): mangled ctor/dtor kept: the class these belong to has no
+// declaration, so a base-constructor call or `p->~T()` cannot reproduce retail's
+// vtable store or its destructor free flag 0.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int flag);
 extern "C" void SetMtx__Q34nw4r3g3d6ScnObjFQ44nw4r3g3d6ScnObj13ScnObjMtxTypePCQ34nw4r4math5MTX34(
     void* pScnObj, int type, const void* pMtx);
-extern "C" void __ct__12RPGrpTextureFPCQ23EGG7ResTIMG(void* pSelf, void* pRes);
 
 /**
  * @brief Dispatches to the model's virtual function with a boolean argument
@@ -238,10 +240,9 @@ extern "C" void fn_8028FA1C(void* pObj, u8 value) {
  * @param pRes Texture resource
  */
 extern "C" void fn_8028FBFC(void* pObj, void* pArg, void* pRes) {
-    u8 texture[0x30];
-    __ct__12RPGrpTextureFPCQ23EGG7ResTIMG(texture, pRes);
+    RPGrpTexture texture((const EGG::ResTIMG*)pRes);
     RPGrpModel* pModel = *(RPGrpModel**)((u8*)pObj + 0x4);
-    pModel->ReplaceTexture((const char*)pArg, *(RPGrpTexture*)texture, true);
+    pModel->ReplaceTexture((const char*)pArg, texture, true);
 }
 
 /**

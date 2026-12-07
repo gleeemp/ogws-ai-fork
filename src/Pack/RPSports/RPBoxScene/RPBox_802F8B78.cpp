@@ -111,6 +111,8 @@ extern "C" void fn_802F8B78(Unk802F8B78* pObj, void* pArg, u8 arg2) {
 }
 
 // Extern Functions
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" void fn_802F7C84(void* pObj);
 extern "C" void fn_802F85E8(void* pObj);
@@ -553,6 +555,8 @@ extern "C" void* fn_802F9C98(void* pObj, int size) {
     return pObj;
 }
 
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
 extern "C" void __ct__18IRPSysHostIOSocketFv(void* pObj);
 extern "C" u8 lbl_803CA180[];

@@ -266,6 +266,183 @@ extern "C" void fn_801CA18C(Unk801CB0D8* pObj, s32 value) {
     pPane->m50 = (pObj->m228 * pObj->m230) / limit[1];
 }
 
+//! Animation frame values read from the animation data
+struct AnimValues {
+    f32 m00; // at 0x0
+    f32 m04; // at 0x4
+    f32 m08; // at 0x8
+    f32 m0C; // at 0xC
+    f32 m10; // at 0x10
+    f32 m14; // at 0x14
+    f32 m18; // at 0x18
+    f32 m1C; // at 0x1C
+    f32 m20; // at 0x20
+    f32 m24; // at 0x24
+    f32 m28; // at 0x28
+    f32 m2C; // at 0x2C
+};
+
+//! Animation data applied to the layout state
+struct Unk801CA3DCData {
+    u8 pad00[0x4C];     // at 0x0
+    f32 m4C;            // at 0x4C
+    f32 m50;            // at 0x50
+    u8 pad54[0x30];     // at 0x54
+    AnimValues mValues; // at 0x84
+    u8 padB4[0x2];      // at 0xB4
+    u8 mB6;             // at 0xB6
+    char mName[0x100];  // at 0xB8
+};
+
+//! Layout animation state object
+struct Unk801CA3DC {
+    u8 pad00[0x8];     // at 0x0
+    s32 m8;            // at 0x8
+    s32 mC;            // at 0xC
+    s32 m10;           // at 0x10
+    s32 m14;           // at 0x14
+    s32 m18;           // at 0x18
+    s32 m1C;           // at 0x1C
+    Name101 mName0;    // at 0x20
+    u8 pad85[0x3];     // at 0x85
+    AnimState mState0; // at 0x88
+    Name101 mName1;    // at 0xA8
+    u8 pad10D[0x3];    // at 0x10D
+    AnimState mState1; // at 0x110
+    Name101 mName2;    // at 0x130
+    AnimState mState2; // at 0x198
+    void* m1B8[1];     // at 0x1B8
+    Name101 mName3;    // at 0x1BC
+    AnimState mState3; // at 0x224
+    s32 m244;          // at 0x244
+    s32 m248;          // at 0x248
+    RPSysLayout* m24C; // at 0x24C
+};
+
+/**
+ * @brief Copies the animation frame values of the data into a state
+ *
+ * @param rState Destination state
+ * @param pData Animation data
+ */
+static inline void SetState(AnimState& rState, Unk801CA3DCData* pData) {
+    AnimValues values = pData->mValues;
+
+    rState.m00 = pData->m4C;
+    rState.m04 = pData->m50;
+    rState.m10 = values.m0C;
+    rState.m14 = values.m1C;
+    rState.m08 = values.m00;
+    rState.m0C = values.m14;
+    rState.m1C = pData->mB6 % 3;
+    rState.m1D = pData->mB6 / 3;
+}
+
+// TODO(fork): 30.76% big: control flow and field mapping are in place, the
+// 0x880-byte frame (retail) and the per-branch two-step copies still differ.
+/**
+ * @brief Applies one animation frame of the data to the layout state
+ *
+ * @param pObj Layout state object
+ * @param pData Animation data
+ */
+extern "C" void fn_801CA3DC(Unk801CA3DC* pObj, Unk801CA3DCData* pData) {
+    if (pObj->m1B8[0] == NULL) {
+        return;
+    }
+
+    if (pObj->m8 != 1 && pObj->m18 != 2) {
+        return;
+    }
+
+    if (pObj->m14 != 1) {
+        pObj->mName3.flag = 1;
+        strcpy(pObj->mName3.text, pData->mName);
+        SetState(pObj->mState3, pData);
+        return;
+    }
+
+    {
+        Name101 name1 = pObj->mName1;
+        Name101 nameTmp = name1;
+        AnimState state1 = pObj->mState1;
+
+        if (nameTmp.flag != 0 && pObj->m18 == 2) {
+            pObj->mName2.flag = 1;
+            strcpy(pObj->mName2.text, pData->mName);
+            SetState(pObj->mState2, pData);
+            pObj->mName3 = pObj->mName1;
+            pObj->mState3 = state1;
+            return;
+        }
+    }
+
+    {
+        Name101 nameTmp = pObj->mName1;
+        AnimState stateTmp = pObj->mState1;
+
+        if (nameTmp.flag != 0 &&
+            strcmp(pData->mName, pObj->mName1.text) == 0) {
+            pObj->m1C = 0;
+
+            Name101 name = pObj->mName1;
+            AnimState state = pObj->mState1;
+
+            pObj->mName0 = name;
+            pObj->mState0 = state;
+            pObj->mName1.flag = 1;
+            strcpy(pObj->mName1.text, pData->mName);
+            SetState(pObj->mState1, pData);
+
+            pObj->mName3 = pObj->mName1;
+            pObj->mState3 = pObj->mState0;
+        }
+    }
+
+    if (pObj->m18 == 1) {
+        pObj->mName1.flag = 1;
+        strcpy(pObj->mName1.text, pData->mName);
+        SetState(pObj->mState1, pData);
+
+        if (pObj->m1C > 0) {
+            Name101 name = pObj->mName0;
+            if (name.flag != 0) {
+                pObj->mName3 = pObj->mName0;
+                pObj->mState3 = pObj->mState0;
+                return;
+            }
+        }
+
+        pObj->mName3 = pObj->mName1;
+        pObj->mState3 = pObj->mState1;
+        return;
+    }
+
+    {
+        Name101 name = pObj->mName1;
+        AnimState state = pObj->mState1;
+
+        if (name.flag != 0 && pObj->m18 == 3) {
+            pObj->mName3.flag = 1;
+            strcpy(pObj->mName3.text, pData->mName);
+            SetState(pObj->mState3, pData);
+
+            pObj->mName1.flag = 1;
+            strcpy(pObj->mName1.text, pData->mName);
+            SetState(pObj->mState1, pData);
+
+            pObj->mName2.flag = 1;
+            strcpy(pObj->mName2.text, pData->mName);
+            SetState(pObj->mState2, pData);
+            return;
+        }
+    }
+
+    pObj->mName3.flag = 1;
+    strcpy(pObj->mName3.text, pData->mName);
+    SetState(pObj->mState3, pData);
+}
+
 /**
  * @brief Draws the layout when the scene is in a drawable state
  *

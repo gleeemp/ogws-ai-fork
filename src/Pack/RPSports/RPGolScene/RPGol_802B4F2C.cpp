@@ -28,6 +28,8 @@ struct Unk802B4F2C {
 };
 
 // Declarations of functions defined in other units
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int freeFlag);
 extern "C" u32 fn_8029D438();
 extern "C" void fn_80290778(u32 a, u32 b, u32 c, RPGrpHandle model, void* pName, u32, u32,

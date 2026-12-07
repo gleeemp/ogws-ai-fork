@@ -1,4 +1,9 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPKernel/RPSysController.h>
+#include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsButtonA.h>
 #include <nw4r/math/math_types.h>
 
 // Extern Functions
@@ -45,25 +50,6 @@ struct UnkButtonTransform {
     nw4r::math::MTX34 unk84; // at 0x84
     u8 pad_B4[0x2];          // at 0xB4
     u8 unkB6;                // at 0xB6
-};
-
-/**
- * @brief Button object, as seen by this unit
- */
-struct UnkButtonA {
-    void* unk00;    // at 0x0
-    void* unk04;    // at 0x4
-    void* unk08;    // at 0x8
-    s32 unk0C;      // at 0xC
-    u32 unk10;      // at 0x10
-    void* unk14;    // at 0x14
-    void* unk18;    // at 0x18
-    void* unk1C;    // at 0x1C
-    u8 unk20;       // at 0x20
-    u8 unk21;       // at 0x21
-    u8 pad_22[0x6]; // at 0x22
-    u32 unk28;      // at 0x28
-    void* unk2C;    // at 0x2C
 };
 
 /**
@@ -133,20 +119,6 @@ extern "C" void fn_801D0164(f32* pSrc, f32* pDst, f32 z) {
     pDst[0] = x;
     pDst[1] = y;
     pDst[2] = z;
-}
-
-/**
- * @brief Copies two floats from an object
- */
-extern "C" void fn_801D0D10(f32* pDst, u8* pSrc) {
-    f32 x;
-    f32 y;
-
-    y = *(f32*)(pSrc + 0xA0);
-    x = *(f32*)(pSrc + 0x90);
-
-    pDst[1] = y;
-    pDst[0] = x;
 }
 
 /**
@@ -331,6 +303,125 @@ extern "C" void fn_801D11B0(UnkButtonA* pButton) {
     pButton->unk28 = 0;
 }
 
+// Extern Functions (button sound setup)
+
+/**
+ * @brief Binds the button's animation object to every pane and resolves
+ * the button's sounds
+ *
+ * @param pButton Button object
+ */
+// TODO(fork): 84.45% scheduling: the six bind+setup blocks reload the
+// animation object differently (retail groups the unk05/unk06 stores under
+// one load) and interleave the lbl_804C1D14 load earlier.
+extern "C" void fn_801D0334(UnkButtonA* pButton) DECOMP_DONT_INLINE {
+    pButton->unk0C = 5;
+    unbindAllAnmObj__11RPSysLayoutFv(pButton->unk14);
+
+    void* pPane = findPane__11RPSysLayoutFPCc(
+        pButton->unk14, (const char*)(lbl_80383ED0 + 0xE0));
+    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
+        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+
+    pPane = findPane__11RPSysLayoutFPCc(pButton->unk14,
+                                        (const char*)(lbl_80383ED0 + 0xF1));
+    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
+        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+
+    pPane = findPane__11RPSysLayoutFPCc(pButton->unk14,
+                                        (const char*)(lbl_80383ED0 + 0xC4));
+    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
+        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+
+    pPane = findPane__11RPSysLayoutFPCc(pButton->unk14,
+                                        (const char*)(lbl_80383ED0 + 0x102));
+    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
+        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+
+    pPane = findPane__11RPSysLayoutFPCc(pButton->unk14,
+                                        (const char*)(lbl_80383ED0 + 0x112));
+    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
+        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+
+    pPane = findPane__11RPSysLayoutFPCc(pButton->unk14,
+                                        (const char*)(lbl_80383ED0 + 0x122));
+    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
+        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
+        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
+    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+
+    u8* pSnd = (u8*)RP_GET_INSTANCE(RPSndAudioMgr);
+    u32 id1 = ((nw4r::snd::SoundArchive*)*(void**)(pSnd + 0x100))
+                  ->ConvertLabelStringToSoundId((const char*)(lbl_80383ED0 + 0x130));
+
+    if ((u32)(id1 + 0x10000) == 0xFFFF) {
+        system_halt("@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc", 0xCE,
+                    "@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc@0",
+                    (const char*)(lbl_80383ED0 + 0x130));
+    }
+
+    if ((*(s32(**)(void*, void*, u32))(*(u8**)pSnd + 0xB4))(pSnd,
+                                                             pSnd + 0x928,
+                                                             id1) != 0) {
+        ((RPSndAudioMgr*)pSnd)->setRemote(1);
+    }
+
+    u32 id2 = ((nw4r::snd::SoundArchive*)*(void**)(pSnd + 0x100))
+                  ->ConvertLabelStringToSoundId((const char*)(lbl_80383ED0 + 0x14E));
+
+    if ((u32)(id2 + 0x10000) == 0xFFFF) {
+        system_halt("@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc", 0xCE,
+                    "@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc@0",
+                    (const char*)(lbl_80383ED0 + 0x14E));
+    }
+
+    if ((*(s32(**)(void*, void*, u32))(*(u8**)pSnd + 0xB4))(pSnd,
+                                                             pSnd + 0x928,
+                                                             id2) != 0) {
+        ((RPSndAudioMgr*)pSnd)->setRemote(1);
+    }
+}
+
 /**
  * @brief Advances the state machine of the button
  *
@@ -487,4 +578,209 @@ extern "C" void fn_801D1278(UnkButtonA* pButton, void* pArg) {
     setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
         pTextBox, pButton->unk2C, lbl_804C1D08[(s32)pButton->unk08].unk0,
         lbl_804C1D08[(s32)pButton->unk08].unk2, 0);
+}
+
+/**
+ * @brief Back button controller, as seen by fn_801D06E4/fn_801D09B0/fn_801D0E64
+ * @details Its layout is at 0x14 and its four animation objects at 0x18.
+ * TODO(fork): placeholder name and layout; only the members these functions
+ * read are declared.
+ */
+class UnkBackButton {
+public:
+    /**
+     * @brief Binds an animation to a pane, rewinds it and plays it backwards
+     *
+     * @param pName Pane name
+     */
+    void bindPlay(const char* pName) {
+        RPSysLayout::bindAnmObjToPane(mAnm[2], mpLayout->findPane(pName),
+                                      true);
+        mAnm[2]->setFrame(0.0f);
+        RPSysLytAnmObj* pAnm = mAnm[2];
+        pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
+        mAnm[2]->setRate(-1.0f);
+        mAnm[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
+    }
+
+    /**
+     * @brief Binds an animation to a pane and rewinds it to its first frame
+     *
+     * @param pName Pane name
+     */
+    void bindSetup(const char* pName) {
+        RPSysLayout::bindAnmObjToPane(mAnm[2], mpLayout->findPane(pName),
+                                      true);
+        mAnm[2]->setFrame(0.0f);
+        mAnm[2]->mFrameCtrl.restart();
+        mAnm[2]->setRate(1.0f);
+        mAnm[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    }
+
+    /**
+     * @brief Rebinds one animation to its pane and restarts it
+     *
+     * @param index Animation index
+     * @param state New state
+     */
+    void resetAnm(int index, s32 state) {
+        mState = state;
+        mpLayout->unbindAllAnmObj();
+        RPSysLayout::bindAnmObjToPane(
+            mAnm[index],
+            mpLayout->findPane((const char*)(lbl_80383ED0 + 0xD1)), true);
+        mAnm[index]->setFrame(0.0f);
+        mAnm[index]->mFrameCtrl.restart();
+        mAnm[index]->setRate(1.0f);
+        mAnm[index]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    }
+
+    u8 unk00[0xC];          // at 0x0
+    s32 mState;             // at 0xC
+    s32 mStep;              // at 0x10
+    RPSysLayout* mpLayout;  // at 0x14
+    RPSysLytAnmObj* mAnm[4]; // at 0x18
+    s32 mController;        // at 0x28
+};
+
+/**
+ * @brief Binds the caption animation to six panes and plays them backwards
+ *
+ * @param pButton Back button controller
+ */
+extern "C" void fn_801D06E4(UnkBackButton* pButton) DECOMP_DONT_INLINE {
+    pButton->mState = 4;
+    pButton->mpLayout->unbindAllAnmObj();
+
+    pButton->bindPlay((const char*)(lbl_80383ED0 + 0xE0));
+    pButton->bindPlay((const char*)(lbl_80383ED0 + 0xF1));
+    pButton->bindPlay((const char*)(lbl_80383ED0 + 0xC4));
+    pButton->bindPlay((const char*)(lbl_80383ED0 + 0x102));
+    pButton->bindPlay((const char*)(lbl_80383ED0 + 0x112));
+    pButton->bindPlay((const char*)(lbl_80383ED0 + 0x122));
+}
+
+// Extern Functions (cursor sound)
+extern "C" void fn_801D0D10(f32* pDst, u8* pSrc) DECOMP_DONT_INLINE;
+
+// Extern Data (cursor sound)
+extern const char* lbl_804BDC54;
+
+/**
+ * @brief Binds the caption animation to six panes and starts the cursor sound
+ *
+ * @param pButton Back button controller
+ */
+extern "C" void fn_801D09B0(UnkBackButton* pButton) DECOMP_DONT_INLINE {
+    pButton->mState = 3;
+    pButton->mpLayout->unbindAllAnmObj();
+
+    pButton->bindSetup((const char*)(lbl_80383ED0 + 0xE0));
+    pButton->bindSetup((const char*)(lbl_80383ED0 + 0xF1));
+    pButton->bindSetup((const char*)(lbl_80383ED0 + 0xC4));
+    pButton->bindSetup((const char*)(lbl_80383ED0 + 0x102));
+    pButton->bindSetup((const char*)(lbl_80383ED0 + 0x112));
+    pButton->bindSetup((const char*)(lbl_80383ED0 + 0x122));
+
+    u8* pSnd = (u8*)RP_GET_INSTANCE(RPSndAudioMgr);
+    nw4r::math::VEC2 pos;
+
+    fn_801D0D10(&pos.x, (u8*)pButton->mpLayout->findPane(lbl_804BDC54));
+
+    pos.x = pos.x / (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+    pos.y = pos.y / (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+
+    ((RPSndAudioMgr*)pSnd)->startPointCursorSe(
+        (const char*)(lbl_80383ED0 + 0x16C), pos, 0.5f, 0);
+    RP_GET_CORE_CTRL(pButton->mController)
+        ->rumble(RPSysCoreController::ERumblePattern_Cursor);
+}
+
+/**
+ * @brief Drives the back button state machine
+ *
+ * @param pButton Back button controller
+ */
+extern "C" void fn_801D0E64(UnkBackButton* pButton) {
+    if (pButton->mStep != pButton->mState) {
+        switch (pButton->mStep) {
+    case 0:
+        pButton->resetAnm(1, 0);
+        pButton->mAnm[1]->mFrameCtrl.mIsEnabled = 0;
+        break;
+
+    case 1:
+        pButton->resetAnm(1, 1);
+        break;
+
+    case 2:
+        pButton->resetAnm(0, 2);
+        pButton->mAnm[0]->mFrameCtrl.mIsEnabled = 0;
+        break;
+
+    case 3:
+        fn_801D09B0(pButton);
+        break;
+
+    case 4:
+        fn_801D06E4(pButton);
+        break;
+
+    case 5:
+        fn_801D0334((UnkButtonA*)pButton);
+        break;
+
+    case 6:
+        pButton->resetAnm(0, 6);
+        break;
+        }
+    }
+
+    switch (pButton->mState) {
+    case 0:
+        break;
+
+    case 1:
+        if (pButton->mAnm[1]->isFinished()) {
+            pButton->mStep = 2;
+        }
+        break;
+
+    case 4:
+        if (pButton->mAnm[2]->isFinished()) {
+            pButton->mStep = 2;
+        }
+        break;
+
+    case 5:
+        if (pButton->mAnm[3]->isFinished()) {
+            pButton->mStep = 2;
+        }
+        break;
+
+    case 6:
+        if (pButton->mAnm[0]->isFinished()) {
+            pButton->mStep = 0;
+        }
+        break;
+    }
+
+    pButton->mpLayout->calc();
+}
+
+/**
+ * @brief Copies two floats from an object
+ *
+ * @param pDst Destination
+ * @param pSrc Source object
+ */
+extern "C" void fn_801D0D10(f32* pDst, u8* pSrc) DECOMP_DONT_INLINE {
+    f32 x;
+    f32 y;
+
+    y = *(f32*)(pSrc + 0xA0);
+    x = *(f32*)(pSrc + 0x90);
+
+    pDst[1] = y;
+    pDst[0] = x;
 }

@@ -13,6 +13,8 @@ struct Unk804BF870;
 
 // Declarations of functions defined in other units
 extern "C" void fn_80297924(void* pObj);
+// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
+// declared, so only its own constructor gives the base call plus retail's vtable store.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj);
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj,
                                            int freeFlag);

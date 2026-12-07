@@ -10,6 +10,8 @@ extern "C" void fn_8028E40C(void* pObj);
 extern "C" void fn_8028E584(void* pObj);
 extern "C" void fn_8028E814();
 extern "C" void fn_8028E858(void* pObj);
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 
 //! Object owned by the scene handled by this unit

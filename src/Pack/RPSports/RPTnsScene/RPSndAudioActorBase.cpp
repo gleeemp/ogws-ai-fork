@@ -91,8 +91,16 @@ extern "C" Unk34nw4r3snd11SoundHandle* __ct__Q34nw4r3snd11SoundHandleFv(
     return pHandle;
 }
 
-// TODO(fork): 93.69% layout/types: a 0x10 dead stack copy retail has before
-// the reverb setup is missing, which also shrinks the frame from 0x30.
+/**
+ * @brief Light value given to each of the audio manager's effect slots
+ */
+struct UnkTnsLightValue { // fabricated
+    s32 m00; // offset 0x0, size 0x4
+    f32 m04; // offset 0x4, size 0x4
+    f32 m08; // offset 0x8, size 0x4
+    f32 m0C; // offset 0xC, size 0x4
+};
+
 /**
  * @brief Configures the audio effects of the object's audio manager
  *
@@ -104,22 +112,28 @@ extern "C" void fn_80214E40(u8* pObj, s32 arg) {
     case 0: {
         u8* pAudio = *(u8**)(pObj + 0x14);
 
-        *(s32*)(pAudio + 0x6C8) = 0x20;
-        *(f32*)(pAudio + 0x788) = lbl_804C2340;
-        *(f32*)(pAudio + 0x78C) = lbl_804C2344;
-        *(f32*)(pAudio + 0x790) = lbl_804C2348;
-        *(s32*)(pAudio + 0x6F0) = 0x20;
-        *(f32*)(pAudio + 0x7C4) = lbl_804C2340;
-        *(f32*)(pAudio + 0x7C8) = lbl_804C2344;
-        *(f32*)(pAudio + 0x7CC) = lbl_804C2348;
-        *(s32*)(pAudio + 0x718) = 0x20;
-        *(f32*)(pAudio + 0x800) = lbl_804C2340;
-        *(f32*)(pAudio + 0x804) = lbl_804C2344;
-        *(f32*)(pAudio + 0x808) = lbl_804C2348;
-        *(s32*)(pAudio + 0x740) = 0x20;
-        *(f32*)(pAudio + 0x83C) = lbl_804C2340;
-        *(f32*)(pAudio + 0x840) = lbl_804C2344;
-        *(f32*)(pAudio + 0x844) = lbl_804C2348;
+        UnkTnsLightValue value;
+        value.m00 = 0x20;
+        value.m04 = lbl_804C2340;
+        value.m08 = lbl_804C2344;
+        value.m0C = lbl_804C2348;
+
+        *(s32*)(pAudio + 0x6C8) = value.m00;
+        *(f32*)(pAudio + 0x788) = value.m04;
+        *(f32*)(pAudio + 0x78C) = value.m08;
+        *(f32*)(pAudio + 0x790) = value.m0C;
+        *(s32*)(pAudio + 0x6F0) = value.m00;
+        *(f32*)(pAudio + 0x7C4) = value.m04;
+        *(f32*)(pAudio + 0x7C8) = value.m08;
+        *(f32*)(pAudio + 0x7CC) = value.m0C;
+        *(s32*)(pAudio + 0x718) = value.m00;
+        *(f32*)(pAudio + 0x800) = value.m04;
+        *(f32*)(pAudio + 0x804) = value.m08;
+        *(f32*)(pAudio + 0x808) = value.m0C;
+        *(s32*)(pAudio + 0x740) = value.m00;
+        *(f32*)(pAudio + 0x83C) = value.m04;
+        *(f32*)(pAudio + 0x840) = value.m08;
+        *(f32*)(pAudio + 0x844) = value.m0C;
 
         u8* pAudio2;
         const nw4r::snd::FxReverbHi::ReverbHiParam* pReverb =

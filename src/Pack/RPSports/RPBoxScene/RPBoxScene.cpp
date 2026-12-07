@@ -3,6 +3,8 @@
 #include <Pack/types_pack.h>
 
 // Extern Functions
+// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
+// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
 extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 extern "C" void fn_801F7FB0(void);
 extern "C" void fn_801F9390(void* pObj);

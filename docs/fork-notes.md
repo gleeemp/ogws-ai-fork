@@ -13,35 +13,39 @@ Snapshot: **2026-12-06**. Numbers will be updated as the work continues.
 
 | | Matched | Linked (complete) |
 | --- | --- | --- |
-| Code | 57.06% (1,981,680 bytes) | 30.91% |
+| Code | 58% (2,014,156 bytes) | 30.91% |
+| Code, under the code rules | 53.91% (1,868,180 bytes) | |
 | Data | 37.98% | 54.82% |
-| Functions | 11,917 / 14,122 (84.39%) | |
+| Functions | 12,005 / 14,122 (85.01%) | |
 | Units | | 584 / 1,150 |
 
 "Matched" is objdiff's 100% per function. "Linked" means the unit is built as `Matching` in `configure.py` and the
 linked `main.dol` is still byte-identical to retail (`config/RSPE01_01/build.sha1`). Every merge into this fork's
-main branch was checked that way.
+main branch was checked that way. "Under the code rules" counts only matched functions whose source also reads as
+source: no members read by raw offset, no calls through hand-declared mangled names or raw vtable slots, no type
+defined twice, no code that exists only to steer the compiler (see `AGENTS.md`, "Code rules profile"). The gap
+between the two Code rows is cleanup work in progress.
 
 By category (matched code / linked code / functions matched):
 
 | Category | Matched code | Linked code | Functions |
 | --- | --- | --- | --- |
 | NW4R | 89.43% | 82.08% | 2,211 / 2,250 |
-| EGG | 73.04% | 52.76% | 779 / 851 |
-| RVL SDK | 84.33% | 47.10% | 2,682 / 2,870 |
+| EGG | 73.35% | 52.76% | 782 / 851 |
+| RVL SDK | 84.90% | 47.10% | 2,695 / 2,870 |
 | RVLFaceLib | 100% | 100% | 204 / 204 |
 | homeButtonMiniLib | 100% | 100% | 132 / 132 |
-| RPKernel | 64.74% | 40.17% | 488 / 545 |
+| RPKernel | 64.85% | 40.17% | 490 / 545 |
 | RPSystem | 92.87% | 48.29% | 344 / 353 |
 | RPGraphics | 73.07% | 17.84% | 351 / 369 |
 | RPAudio | 88.05% | 39.62% | 82 / 83 |
-| RPUtility | 35.15% | 2.50% | 341 / 446 |
-| RPSportsCommon | 30.07% | 0% | 867 / 1,197 |
-| Tennis | 26.54% | 0.23% | 720 / 1,045 |
-| Baseball | 41.91% | 1.19% | 999 / 1,270 |
-| Golf | 35.36% | 0.76% | 719 / 994 |
-| Boxing | 18.98% | 0% | 551 / 884 |
-| Bowling | 15.86% | 0% | 447 / 629 |
+| RPUtility | 37.29% | 2.50% | 346 / 446 |
+| RPSportsCommon | 33.95% | 0% | 893 / 1,197 |
+| Tennis | 28.17% | 0.23% | 732 / 1,045 |
+| Baseball | 42.52% | 1.19% | 1,003 / 1,270 |
+| Golf | 38.04% | 0.76% | 734 / 994 |
+| Boxing | 19.44% | 0% | 556 / 884 |
+| Bowling | 16.31% | 0% | 450 / 629 |
 
 What is left is mostly large functions: of the open functions, 412 are under 40 instructions, 1,437 are 40-150,
 738 are 150-500 and 111 are larger. Small functions are 95% matched; functions over 150 instructions about a third.

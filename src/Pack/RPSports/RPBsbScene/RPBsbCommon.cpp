@@ -616,14 +616,19 @@ extern "C" s32 fn_80275AB8(u8* pThis, float* pPos) {
 /**
  * @brief Updates the camera orbit angle and applies it
  */
+// TODO(fork): 98.65% frame-only: every instruction and the call set match; the frame is 0x50 where retail has
+// 0x70, so every r1 offset differs. The three buffers are 3-float vectors, not MTX34s (retail's slots 0x08, 0x14,
+// 0x20, 0x2c, 0x38 are 0xC apart), and the rotated vector is written back over the first one.
 extern "C" void fn_80275BA4(u8* pThis) {
-    float mtx[12];
-    fn_801BF1CC(mtx, (float*)(pThis + 0x230), (float*)(pThis + 0x218));
+    float vec[3];
+    fn_801BF1CC(vec, (float*)(pThis + 0x230), (float*)(pThis + 0x218));
+    float limit = lbl_804C3928;
     float angle = *(float*)(pThis + 0x3A4) + lbl_804BE4EC;
-    if (angle > lbl_804C3928) {
-        angle -= lbl_804C3928;
-    }
     *(float*)(pThis + 0x3A4) = angle;
+    if (angle > limit) {
+        angle = angle - limit;
+        *(float*)(pThis + 0x3A4) = angle;
+    }
     float axis[3];
     axis[0] = lbl_804C391C;
     axis[1] = lbl_804C392C;
@@ -631,14 +636,13 @@ extern "C" void fn_80275BA4(u8* pThis) {
     float quat[4];
     fn_801BEB18(quat);
     fn_801BEAF4(quat, axis, *(float*)(pThis + 0x3A4));
-    float mtx2[12];
-    fn_801BEC50(mtx2, quat, mtx);
-    float pos[3];
-    pos[0] = mtx2[0];
-    pos[1] = mtx2[1];
-    pos[2] = mtx2[2];
+    float rotated[3];
+    fn_801BEC50(rotated, quat, vec);
+    vec[0] = rotated[0];
+    vec[1] = rotated[1];
+    vec[2] = rotated[2];
     float out[3];
-    fn_801BF308(out, (float*)(pThis + 0x218), pos);
+    fn_801BF308(out, (float*)(pThis + 0x218), vec);
     u8* pObj = *(u8**)(pThis + 0x26C);
     *(float*)(pObj + 0x20) = out[0];
     *(float*)(pObj + 0x24) = out[1];
