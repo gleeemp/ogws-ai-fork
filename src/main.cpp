@@ -4,7 +4,6 @@
 
 // Stubbed for release
 void OSReport(const char* /* msg */, ...) {
-    ;
 }
 
 #if defined(__MWERKS__)

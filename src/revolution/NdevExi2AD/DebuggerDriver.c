@@ -52,7 +52,9 @@ void DBInitComm(u8** flagOut, OSInterruptHandler handler) {
     OSRestoreInterrupts(enabled);
 }
 
-// Non-matching
+// TODO(fork): 86.67% scheduling: 5 of 21 words differ. Retail loads the __DBMtrHandler address in r3
+// and stores it before loading the interrupt number; ours uses r5 and loads the number first. The
+// reference gets that order from a lower optimization level for this one function.
 void DBInitInterrupts(void) {
     __OSMaskInterrupts(OS_INTR_MASK(OS_INTR_EXI_2_EXI) |
                        OS_INTR_MASK(OS_INTR_EXI_2_TC));

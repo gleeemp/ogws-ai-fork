@@ -269,8 +269,10 @@ protected:
     Size mSize;            // at 0x4C
 
     math::MTX34 mMtx;    // at 0x54
+public:
     math::MTX34 mGlbMtx; // at 0x84
 
+protected:
     u8 mAlpha;        // at 0xB4
     u8 mGlbAlpha;     // at 0xB5
     u8 mBasePosition; // at 0xB6

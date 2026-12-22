@@ -20,6 +20,22 @@ public:
     IRPGrpDrawObject() : mpNext(NULL) {}
 
     /**
+     * @brief Sets the next renderable in the linked list
+     *
+     * @param pNext Next renderable
+     */
+    void SetNext(IRPGrpDrawObject* pNext) {
+        mpNext = pNext;
+    }
+
+    /**
+     * @brief Gets the next renderable in the linked list
+     */
+    IRPGrpDrawObject* GetNext() const {
+        return mpNext;
+    }
+
+    /**
      * @brief Destructor
      */
     virtual ~IRPGrpDrawObject() {} // at 0x8

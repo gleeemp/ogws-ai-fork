@@ -9,6 +9,8 @@
 
 namespace EGG {
 
+class LightManager;
+
 class LightObject : IBinary<LightObject> {
 public:
     struct BinData {
@@ -38,22 +40,78 @@ public:
     virtual const char* GetBinaryType() const; // 0x10
     virtual u32 GetBinarySize() const;         // 0x14
 
-    virtual u8 GetVersion() const { // 0x18
-        return VERSION;
-    }
+    virtual u8 GetVersion() const; // 0x18
 
     void Reset();
     void Calc();
     void CalcView(const nw4r::math::MTX34& rCameraMtx);
+    void InitGX(GXLightObj* pLightObj) const;
+
+    void CopyToG3D_World(nw4r::g3d::LightObj& rLightObj) const;
+    void CopyToG3D_View(nw4r::g3d::LightObj& rLightObj,
+                        const nw4r::math::MTX34& rMtx) const;
+    void CopyFromG3D(const nw4r::g3d::ResAnmLight& rAnmLight, f32 frame,
+                     LightObject* pLightObj = NULL, bool b = false);
 
     void CalcFinalDirColor(const EGG::LightTexture& rTexture,
-                           nw4r::math::VEC3* pDir, GXColor* pColor);
+                           nw4r::math::VEC3* pDir, GXColor* pColor) const;
 
     void CalcDirDist();
+    void CalcAt();
 
-    void SetPosAt(const nw4r::math::VEC3& rPos, const nw4r::math::VEC3& rAt);
+    u16 getFlags() const {
+        return mFlags;
+    }
+
+    // Used by LightTexture::addLight
+    u16 GetIndex() const {
+        return mAmbIndex;
+    }
+    bool IsEnable() const {
+        return mFlags & cFlag_0;
+    }
+    bool IsFlag5() const {
+        return mFlags & cFlag_5;
+    }
+    f32 GetIntensity() const {
+        return mIntensity;
+    }
+    const GXColor& GetDarknessColor() const {
+        return mDarknessColor;
+    }
+
+    void SetIndex(u16 index) {
+        mAmbIndex = index;
+    }
+
+    f32 GetDistance() const {
+        return mDistance;
+    }
+
+    // The caller sets the position only; SetPosAt also moves the target.
+    void SetPos(f32 x, f32 y, f32 z) {
+        mPos.x = x;
+        mPos.y = y;
+        mPos.z = z;
+    }
+
+    void SetPos(const nw4r::math::VEC3& rPos) {
+        mPos = rPos;
+    }
+
+    void SetAt(const nw4r::math::VEC3& rAt) {
+        mAt = rAt;
+    }
+
+    void SetPosAt(const nw4r::math::VEC3& rPos, const nw4r::math::VEC3& rAt) {
+        SetPos(rPos);
+        SetAt(rAt);
+        CalcDirDist();
+    }
 
 private:
+    friend class LightManager;
+
     enum {
         cFlag_0 = 1 << 0,
         cFlag_5 = 1 << 5,
@@ -74,15 +132,15 @@ private:
 
 private:
     u16 mAmbIndex;            // at 0x4
-    Vector3f mAt;             // at 0x8
-    Vector3f mPos;            // at 0x14
-    Vector3f mDir;            // at 0x20
+    nw4r::math::VEC3 mAt;     // at 0x8
+    nw4r::math::VEC3 mPos;    // at 0x14
+    nw4r::math::VEC3 mDir;    // at 0x20
     GXColor mBrightnessColor; // at 0x2C
     f32 mIntensity;           // at 0x30
-    LightType mLightType;     // at 0x34
+    u32 mViewMode;            // at 0x34
     f32 mDistance;            // at 0x38
     GXColor mDarknessColor;   // at 0x3C
-    UNKWORD unk40;
+    LightType mLightType;     // at 0x40
     f32 mCutoff;              // at 0x44
     f32 mRefDistance;         // at 0x48
     f32 mRefBrightness;       // at 0x4C
@@ -99,7 +157,10 @@ private:
     u16 mFlags; // at 0x76
     u32 unk78;
     nw4r::math::VEC3 mLightVector; // at 0x7C
-    GXColor mLightColor;           // at 0x88
+    GXColor mLightColor;          // at 0x88
+    nw4r::math::VEC3 mViewPos;     // at 0x8C
+    nw4r::math::VEC3 mViewAt;      // at 0x98
+    nw4r::math::VEC3 mViewDir;     // at 0xA4
 
     // /* 0x6C */ nw4r::math::VEC3 field_0x6C;
     // /* 0x78 */ GXColor mLightColor;

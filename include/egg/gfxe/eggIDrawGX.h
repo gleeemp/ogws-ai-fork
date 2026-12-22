@@ -61,6 +61,9 @@ protected:
         cFlag_Dither = 1 << 2,
     };
 
+    static u32 getDrawFlag() {
+        return sDrawFlag;
+    }
     static void setDrawFlag(u32 flag) {
         sDrawFlag = flag;
     }

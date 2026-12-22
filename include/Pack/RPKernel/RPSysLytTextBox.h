@@ -79,6 +79,13 @@ public:
                     const wchar_t* pText);
 
     /**
+     * @brief Gets the alpha of the front text color
+     */
+    u8 getTextAlpha() const {
+        return mTextColors[nw4r::lyt::TEXTCOLOR_TOP].a;
+    }
+
+    /**
      * @brief Copies the front color from the specified textbox
      *
      * @param rOther Textbox to copy from

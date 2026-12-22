@@ -5,6 +5,15 @@
 namespace nw4r {
 namespace ef {
 
+static f32 ToFloat(u32 value) {
+    return static_cast<f32>(value) / 65536.0f;
+}
+
+static void MixRandomSeed(Emitter* pEmitter) {
+    u32& randomSeed = reinterpret_cast<u32&>(pEmitter->mRandom);
+    randomSeed = randomSeed * 0x343FD + 0x269EC3;
+}
+
 void EmitterFormCylinder::EmissionSub(
     Emitter* pEmitter, ParticleManager* pManager, int count, u32 flags,
     f32* pParams, u16 life, f32 lifeRnd, const math::MTX34* pSpace, f32 sizeX,
@@ -14,7 +23,10 @@ void EmitterFormCylinder::EmissionSub(
         math::VEC3 pos;
         math::VEC3 vel;
 
-        f32 dist = pEmitter->mRandom.RandFloat();
+        u32 randomSeed = static_cast<u32>(pEmitter->mRandom.Rand());
+        u32 seed = *reinterpret_cast<u32*>(&pEmitter->mRandom);
+        f32 dist = ToFloat(seed >> 16);
+
         f32 inner = pParams[1] / 100.0f;
 
         if (flags & EmitterDesc::EMIT_FLAG_24) {
@@ -24,7 +36,9 @@ void EmitterFormCylinder::EmissionSub(
         }
 
         if (!(flags & EmitterDesc::EMIT_FLAG_17)) {
-            angle = (pParams[3] - pParams[2]) * pEmitter->mRandom.RandFloat();
+            u32 angleSeed = seed * 0x343FD + 0x269EC3;
+            *reinterpret_cast<u32*>(&pEmitter->mRandom) = angleSeed;
+            angle = (pParams[3] - pParams[2]) * ToFloat(angleSeed >> 16);
         }
 
         f32 sa = std::sinf(angleOffset + angle);
@@ -37,7 +51,8 @@ void EmitterFormCylinder::EmissionSub(
         if (flags & EmitterDesc::EMIT_FLAG_17) {
             pos.y = height;
         } else {
-            pos.y = (pEmitter->mRandom.RandFloat() * 2.0f - 1.0f) * sizeY;
+            u16 heightRandom = pEmitter->mRandom.Rand();
+            pos.y = (ToFloat(heightRandom) * 2.0f - 1.0f) * sizeY;
         }
 
         pos.z = fromYAxis.z * dist * sizeZ;

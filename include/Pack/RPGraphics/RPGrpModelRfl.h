@@ -157,6 +157,10 @@ public:
         nw4r::math::MTX34Copy(&lbl_804A4608, &rMtx);
     }
 
+    bool IsFlagRfl(u16 flag) const {
+        return mFlagsRfl & flag;
+    }
+
 private:
     enum {
         EFlag_ReverseCulling = 1 << 4,

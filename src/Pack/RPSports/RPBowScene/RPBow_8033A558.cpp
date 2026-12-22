@@ -1,0 +1,332 @@
+#include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
+
+namespace Bowling {
+
+// Declarations of functions defined in other units
+extern "C" void fn_803154C4(void* pItem, int freeFlag);
+extern "C" void fn_80315520(void* pItem, int freeFlag);
+extern "C" void fn_803256C4(Unk803CA770* pLane, void* pWork);
+extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 size, u32 count);
+extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
+                                             int freeFlag);
+
+// Declarations of data defined in other units
+extern u8 lbl_804BCE80[];
+extern u8 lbl_80392D28[];
+
+/**
+ * @brief Item a lane's ppItems array points at
+ *
+ * fn_8033A564 reads the last two floats of the first item as the length and the origin of the
+ * lane it lays out its triangles on; fn_8032A7E4 builds one of those triangles.
+ */
+struct Unk8032A7E4Item {
+    char unk_00[0x168];  // at 0x0
+    f32 field_0x168;     // at 0x168
+    f32 field_0x16C;     // at 0x16C
+};
+
+/**
+ * @brief The global work block lbl_804BCE80
+ *
+ * 0x2D0 bytes in .bss. fn_803256C4 fills it, fn_8033A564 reads its floats, and three other units
+ * read single floats out of it, so its members keep their offsets until a shared declaration
+ * exists.
+ */
+struct Unk804BCE80 {
+    char unk_00[0x10];  // at 0x0
+    f32 field_0x10;     // at 0x10
+    f32 field_0x14;     // at 0x14
+    f32 field_0x18;     // at 0x18
+    char unk_1C[0x20 - 0x1C];  // at 0x1C
+    f32 field_0x20;     // at 0x20
+    f32 field_0x24;     // at 0x24
+    f32 field_0x28;     // at 0x28
+    f32 field_0x2C;     // at 0x2C
+    char unk_30[0x34 - 0x30];  // at 0x30
+    f32 field_0x34;     // at 0x34
+    char unk_38[0x8C - 0x38];  // at 0x38
+    f32 field_0x8C;     // at 0x8C
+    f32 field_0x90;     // at 0x90
+    f32 field_0x94;     // at 0x94
+    char unk_98[0xA8 - 0x98];  // at 0x98
+    f32 field_0xA8;     // at 0xA8
+    char unk_AC[0x158 - 0xAC]; // at 0xAC
+    //! Four buffers of the lane's shot model
+    char unk_158[0x6C];  // at 0x158
+};
+
+extern "C" void fn_8032A7E4(Unk8032A7E4Item* pItem, f32* pVec, f32 f1, f32 f2, f32 f3,
+                            void* p5, void* p6, void* p7, void* p8);
+extern "C" void fn_80327858(Unk803CA770* pLane, int arg1, int arg2, void* pArg, f32 fArg);
+
+// Constants of the lane layout
+extern const f32 lbl_804C62BC;
+extern const f32 lbl_804C62C4;
+extern const f32 lbl_804C62D4;
+extern const f32 lbl_804C62D8;
+extern const f32 lbl_804C62E4;
+extern const f32 lbl_804C62F8;
+extern const f32 lbl_804C6320;
+extern const f32 lbl_804C6324;
+extern const f32 lbl_804C6328;
+extern const f32 lbl_804C632C;
+extern const f32 lbl_804C6338;
+extern const f32 lbl_804C633C;
+extern const f32 lbl_804C6340;
+extern const f32 lbl_804C6344;
+extern const f32 lbl_804C6348;
+extern const f32 lbl_804C634C;
+extern const f32 lbl_804C6350;
+extern const f32 lbl_804C6354;
+extern const f32 lbl_804C6358;
+extern const f32 lbl_804C635C;
+extern const f32 lbl_804C6360;
+extern const f32 lbl_804C6364;
+extern const f32 lbl_804C6368;
+extern const f32 lbl_804C636C;
+extern const f32 lbl_804C6370;
+extern const f32 lbl_804C6374;
+extern const f32 lbl_804C6378;
+} // namespace Bowling
+
+
+namespace Bowling {
+/**
+ * @brief Returns one of the two objects the lane selects by a flag
+ *
+ * @param pLane Lane object
+ * @return Address 0xC8 bytes into the selected object
+ */
+extern "C" u8* fn_8033B66C(Unk803CA770* pLane) {
+    if (pLane->field_0x29D8 != 0) {
+        return (u8*)pLane->pUnk_0x20E0 + 0xC8;
+    }
+
+    return (u8*)pLane->pUnk_0x20DC + 0xC8;
+}
+} // namespace Bowling
+
+namespace Bowling {
+/**
+ * @brief Unused stub, slot 0x2C of the lane's vtable
+ */
+extern "C" void fn_8033B668() {}
+} // namespace Bowling
+
+namespace Bowling {
+/**
+ * @brief Destroys and optionally frees the specified lane object
+ *
+ * @param pLane Lane object to destroy
+ * @param freeFlag Whether the object should be freed
+ * @return Destroyed object
+ */
+extern "C" Unk803CA770* fn_8033B5D8(Unk803CA770* pLane, int freeFlag) {
+    if (pLane != NULL) {
+        // The destructive destructor double checks the pointer it receives
+        if (pLane != NULL) {
+            __destroy_arr(pLane->unkDB8, (void*)fn_803154C4, 0x108, 0xF);
+            __destroy_arr(pLane->unk20, (void*)fn_80315520, 0xE8, 0xF);
+            // TODO(fork): R13 kept, the base destructor's call (flag 0) is what the compiler
+            // emits inside a destructor body, and that body needs the two element classes'
+            // destructors out of line, which still live in RPBow_80313028.cpp by hand.
+            __dt__18IRPSysHostIOSocketFv(pLane, 0);
+        }
+
+        if (freeFlag > 0) {
+            ::operator delete(pLane);
+        }
+    }
+
+    return pLane;
+}
+} // namespace Bowling
+
+namespace Bowling {
+// ---------------------------------------------------------------------------
+// fn_8033AC68: configures the lane from gBowlingPhysicsData (partial attempt:
+// the first 0x2080..0x20C8 field block; the 0x200-byte copy that follows is
+// field-by-field in retail and is not reproduced yet).
+// ---------------------------------------------------------------------------
+
+/**
+ * @brief Initializes the lane's shot configuration
+ *
+ * @param pLane Lane object
+ * @param pArg Physics data pointer
+ */
+extern "C" void fn_8033AC68(Unk803CA770* pLane, void* pArg) {
+    fn_80327858(pLane, 1, 0x5B, pArg, lbl_804C62BC);
+
+    pLane->field_0x2088 = 0;
+    pLane->field_0x20A8 = 0;
+    pLane->field_0x20F5 = 0;
+    pLane->field_0x2080 = lbl_804C6338;
+    pLane->field_0x2084 = lbl_804C633C;
+    pLane->field_0x2090 = lbl_804C62C4;
+    pLane->field_0x208C = lbl_804C62F8;
+    pLane->field_0x2094 = lbl_804C62F8;
+    pLane->field_0x2098 = lbl_804C6340;
+    pLane->field_0x209C = lbl_804C6344;
+    pLane->field_0x20A4 = lbl_804C62D4;
+    pLane->field_0x20A0 = lbl_804C6348;
+    pLane->field_0x20AC = lbl_804C634C;
+    pLane->field_0x20B0 = lbl_804C6350;
+    pLane->field_0x20B4 = lbl_804C6354;
+    pLane->field_0x20D0 = lbl_804C6358;
+    pLane->field_0x20CC = lbl_804C635C;
+    pLane->field_0x20D4 = lbl_804C6360;
+    pLane->field_0x20D8 = lbl_804C62D8;
+    pLane->pUnk_0x20DC = (void*)0x118;
+    pLane->pUnk_0x20E0 = (void*)0x21C;
+    pLane->field_0x20E4 = lbl_804C6364;
+    pLane->field_0x20E8 = lbl_804C6368;
+    pLane->field_0x20EC = lbl_804C636C;
+    pLane->field_0x20F0 = lbl_804C62D8;
+    pLane->field_0x20F4 = 0x96;
+    pLane->field_0x20F6 = 0;
+    pLane->field_0x20F7 = 0xFF;
+    pLane->field_0x20B8 = lbl_804C6370;
+    pLane->field_0x20BC = lbl_804C62E4;
+    pLane->field_0x20C0 = lbl_804C6374;
+    pLane->field_0x20C4 = lbl_804C62D4;
+    pLane->field_0x20C8 = lbl_804C6378;
+}
+} // namespace Bowling
+
+namespace Bowling {
+// ---------------------------------------------------------------------------
+// fn_8033A564: builds 24 transform entries (2 blocks of 12) at +0x20F8 from
+// 12 matrices of a rodata table and 11 origin vectors at +0x2954.
+// ---------------------------------------------------------------------------
+
+/**
+ * @brief Builds the lane's transform entries and segment origins
+ *
+ * @param pLane Lane object
+ */
+extern "C" void fn_8033A564(Unk803CA770* pLane) {
+    Unk804BCE80* g = (Unk804BCE80*)lbl_804BCE80;
+
+    u32 n = pLane->field_0x294C + 1;
+    if (pLane->field_0x2088 >= 1) {
+        n = pLane->field_0x2088;
+    }
+
+    f32 f = (f32)(n - 1);
+    g->field_0x14 =
+        (lbl_804C62E4 * (f * pLane->field_0x2080) + pLane->field_0x208C) * lbl_804C62F8;
+    if (g->field_0x14 < pLane->field_0x2090) {
+        g->field_0x14 = pLane->field_0x2090;
+    }
+
+    f32 q = (f32)(pLane->field_0x294C - 3) / lbl_804C6320;
+    if (q < lbl_804C62BC) {
+        q = lbl_804C62BC;
+    }
+    if (q > lbl_804C62D4) {
+        q = lbl_804C62D4;
+    }
+    g->field_0xA8 = lbl_804C6328 * q + lbl_804C6324;
+
+    int count = 0;
+    for (int i = 0; i < (int)n; i++) {
+        f32 fi = (f32)i;
+        f32 f28 = -fi * pLane->field_0x2084 - g->field_0x18;
+        f32 f27 = lbl_804C62E4 * (-fi * pLane->field_0x2080);
+
+        for (int j = 0; j <= i; j++) {
+            f32 vec[3] = {f27, lbl_804C62BC, f28};
+            fn_8032A7E4(pLane->ppItems[count], vec, g->field_0x8C, g->field_0x90, g->field_0x94,
+                        &g->unk_158[0x2C], &g->unk_158[0x6C], &g->unk_158[0], &g->unk_158[0x4C]);
+            count++;
+            f27 += pLane->field_0x2080;
+        }
+    }
+    pLane->field_0x14 = count;
+
+    f32* pf = pLane->pFloats;
+    pf[0] = g->field_0x10;
+    pf[1] = g->field_0x20;
+    pf[2] = g->field_0x24;
+    pf[3] = g->field_0x28;
+    pf[4] = g->field_0x2C;
+    pf[5] = g->field_0x34;
+
+    // Twelve 3x3 matrices in .rodata, copied whole
+    struct Table12 {
+        u32 v[108];
+    };
+    Table12 table = *(const Table12*)lbl_80392D28;
+
+    CollisionTriangleState* pTri = pLane->field_0x20F8;
+    for (int m = 0; m < 2; m++) {
+        for (int k = 0; k < 12; k++) {
+            f32 f7 = pLane->field_0x20A4;
+            f32 f9 = pLane->field_0x20A0;
+            f32 f8;
+            if (m == 0) {
+                f8 = -lbl_804C62E4 * g->field_0x14 + f7;
+            } else {
+                f8 = lbl_804C62E4 * g->field_0x14 + f7;
+            }
+
+            const f32* pMtx = (const f32*)&table.v[k * 9];
+            nw4r::math::VEC3 row0(f7 * pMtx[0], f9 * pMtx[1], lbl_804C632C * pMtx[2]);
+            nw4r::math::VEC3 row1(f7 * pMtx[3], f9 * pMtx[4], lbl_804C632C * pMtx[5]);
+            nw4r::math::VEC3 row2(f7 * pMtx[6], f9 * pMtx[7], lbl_804C632C * pMtx[8]);
+            pTri->vec0 = row0;
+            pTri->vec1 = row1;
+            pTri->vec2 = row2;
+
+            nw4r::math::VEC3 t0 = row1 - row0;
+            nw4r::math::VEC3 t1 = row2 - row0;
+            VEC3Cross(&pTri->cross0, &t0, &t1);
+            VEC3Normalize(&pTri->cross0, &pTri->cross0);
+            VEC3Cross(&pTri->cross1, &t0, &pTri->cross0);
+            nw4r::math::VEC3 t2 = row2 - row1;
+            VEC3Cross(&pTri->cross2, &t2, &pTri->cross0);
+            nw4r::math::VEC3 t3 = row0 - row2;
+            VEC3Cross(&pTri->cross3, &t3, &pTri->cross0);
+            VEC3Normalize(&pTri->cross1, &pTri->cross1);
+            VEC3Normalize(&pTri->cross2, &pTri->cross2);
+            VEC3Normalize(&pTri->cross3, &pTri->cross3);
+            nw4r::math::VEC3 t4 = row0 - row1;
+            pTri->edgeBias = -nw4r::math::VEC3Dot(&t4, &pTri->cross2);
+
+            pTri++;
+        }
+    }
+
+    for (u32 i = 0; i < 2; i++) {
+        for (u32 j = 0; j < 5; j++) {
+            u32 idx = i * 5 + j;
+            f32 v = (pLane->ppItems[0]->field_0x168 / lbl_804C62C4) * (f32)idx -
+                    pLane->ppItems[0]->field_0x16C;
+            pLane->field_0x2954[idx].x = lbl_804C62BC;
+            pLane->field_0x2954[idx].y = v;
+            pLane->field_0x2954[idx].z = lbl_804C62BC;
+        }
+    }
+    {
+        f32 v = (pLane->ppItems[0]->field_0x168 / lbl_804C62C4) * 10.0f -
+                pLane->ppItems[0]->field_0x16C;
+        pLane->field_0x2954[10].x = lbl_804C62BC;
+        pLane->field_0x2954[10].y = v;
+        pLane->field_0x2954[10].z = lbl_804C62BC;
+    }
+}
+} // namespace Bowling
+
+namespace Bowling {
+/**
+ * @brief Passes the global work block to the lane's shot model
+ *
+ * @param pLane Lane object
+ */
+extern "C" void fn_8033A558(Unk803CA770* pLane) {
+    fn_803256C4(pLane, &lbl_804BCE80);
+}
+} // namespace Bowling

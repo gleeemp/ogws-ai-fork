@@ -36,11 +36,15 @@ public:
         mNumBlurGatherData = num;
     }
 
+    BlurGatherData& getBlurGatherData(int i) {
+        return mBlurGatherData[i];
+    }
+
     bool textureReady() const {
         return mpCapTexture != NULL && (mFlags & 0x1) == 0;
     }
 
-private:
+public:
     u8 mNumBlurGatherData; // at 0x20
     u8 mFlags;             // at 0x21
     f32 FLOAT_0x24;

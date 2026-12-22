@@ -115,6 +115,13 @@ public:
      */
     bool isLowBattery() const;
 
+    /**
+     * @brief Tests whether the controller information read failed
+     */
+    bool isInfoFailed() const {
+        return mFlags & EFlag_GetInfoFail;
+    }
+
 private:
     /**
      * @brief Information flags
@@ -402,6 +409,11 @@ public:
      */
     void rumble(ERumblePattern pattern);
 
+    // fabricated: accessor for the auto-repeat cursor button state
+    u32 getCursorHold() const {
+        return mCursorHold;
+    }
+
     /**
      * @brief Tests whether this controller's base device (no extension) is a
      * Wii Remote controller
@@ -481,6 +493,13 @@ public:
      * @return Success
      */
     bool requestCoreInfoAsync();
+
+    /**
+     * @brief Accesses this controller's information
+     */
+    RPSysCoreInfo& getCoreInfo() {
+        return mCoreInfo;
+    }
 
     /**
      * @brief Accesses the active (main player) controller
@@ -608,10 +627,13 @@ private:
     //! Controller event
     EEvent mEvent; // at 0x904
     //! Assigned player ID
+public:
     s32 mPlayerNo; // at 0x908
 
     //! Held cursor buttons
     u32 mCursorHold; // at 0x90C
+
+private:
     //! How long the cursor buttons have been held
     u32 mCursorHoldTime; // at 0x910
     //! Cursor buttons held during the previous frame

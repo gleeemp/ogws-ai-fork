@@ -41,36 +41,32 @@ void RPSysParticleManager::Calc() {
 
     RP_NW4R_LIST_FOREACH (nw4r::ef::Particle, it,
                           GetParticleList()->mActiveList) {
+        u32 lifeStatus = it->GetLifeStatus();
+
         if (it->mTick != 1) {
             continue;
         }
 
-        if (it->GetLifeStatus() ==
-                nw4r::ef::ReferencedObject::NW4R_EF_LS_WAIT ||
-            it->GetLifeStatus() ==
-                nw4r::ef::ReferencedObject::NW4R_EF_LS_CLOSING) {
+        if (lifeStatus - nw4r::ef::ReferencedObject::NW4R_EF_LS_ACTIVE <= 1) {
+            if (mModifyFlags & EFlag_ModifyLife) {
+                it->mLife = mModifyLife;
+            }
 
-            continue;
+            nw4r::ef::ParticleParameter* pParameter = it->GetParticleParameter();
+            if (pParameter == NULL) {
+                continue;
+            }
+
+            if (mModifyFlags & EFlag_ModifySize) {
+                pParameter->mSize = mModifySize;
+            }
+
+            if (mModifyFlags & EFlag_ModifyRotate) {
+                pParameter->mRotate = mModifyRotate;
+            }
+
+            pPrev = it;
         }
-
-        if (mModifyFlags & EFlag_ModifyLife) {
-            it->mLife = mModifyLife;
-        }
-
-        nw4r::ef::ParticleParameter* pParameter = it->GetParticleParameter();
-        if (pParameter == NULL) {
-            continue;
-        }
-
-        if (mModifyFlags & EFlag_ModifySize) {
-            pParameter->mSize = mModifySize;
-        }
-
-        if (mModifyFlags & EFlag_ModifyRotate) {
-            pParameter->mRotate = mModifyRotate;
-        }
-
-        pPrev = it;
     }
 }
 
@@ -89,9 +85,14 @@ void RPSysParticleManager::SetParticleLife(u16 life) {
  *
  * @param rSize New size
  */
+// TODO(fork): 50% scheduling: the first mismatch is at +0x4, where the target stores the flag
+// word before its float loads and ours hoists the loads above the flag store; the reference
+// keeps that order with a scheduling pragma, which the gate refuses.
 void RPSysParticleManager::SetParticleSize(const nw4r::math::VEC2& rSize) {
     mModifyFlags |= EFlag_ModifySize;
-    mModifySize = rSize;
+    f32 y = rSize.y;
+    mModifySize.x = rSize.x;
+    mModifySize.y = y;
 }
 
 /**

@@ -266,7 +266,10 @@ protected:
     u32 mFSStickTrig;    // at 0xC
     u32 mFSStickRelease; // at 0x10
 
+public:
     CoreStatus mCoreStatus[KPAD_MAX_SAMPLES]; // at 0x14
+
+protected:
     s32 mKPADReadLength;                      // at 0x854
     Vector3f mAccelPrev;                      // at 0x858
 

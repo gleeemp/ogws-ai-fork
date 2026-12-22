@@ -17,10 +17,17 @@
 //! @addtogroup rp_audio
 //! @{
 
+// Forward declarations
+struct RPSportsObj;
+
+// Defined in RPSports_801DF984.cpp
+extern "C" void fn_801DFBF0(RPSportsObj* pObj, int arg0, int arg1);
+
 /**
  * @brief Audio manager
  */
 class RPSndAudioMgr : public EGG::ExpAudioMgr {
+    friend void fn_801DFBF0(RPSportsObj* pObj, int arg0, int arg1);
     RP_SINGLETON_DECL_EX(RPSndAudioMgr);
 
 public:
@@ -159,12 +166,71 @@ public:
     }
 
     /**
+     * @brief ID of the stream sound currently attached to the stream handle
+     *
+     * @return Sound ID, or -1 when no stream is attached
+     */
+    u32 getStreamSoundId() {
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        return pSound != NULL ? pSound->GetId() : -1;
+    }
+    /**
      * @brief Attempts to start the specified stream ("STRM_") sound
      *
      * @param id Sound ID
      * @return Success
      */
     bool startStream(u32 id) {
+        if (mHandleStream.detail_GetAttachedSound() != NULL &&
+            getStreamSoundId() == id) {
+            return false;
+        }
+
+        if (mIsDisableFanfare) {
+            return false;
+        }
+
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        if (pSound != NULL) {
+            pSound->Stop(0);
+        }
+
+        unk940 = OSGetTick();
+        mStreamPlayTick = 0;
+
+        return startSound(&mHandleStream, id);
+    }
+    /**
+     * @brief Attempts to start the specified stream ("STRM_") sound
+     *
+     * Same as startStream(u32), but calls the unsigned int startSound
+     * overload (vtable slot 0xB8). Kept as a separate name: an overload
+     * would make int literal arguments ambiguous.
+     *
+     * @param id Sound ID
+     * @return Success
+     */
+    bool startStreamUnsigned(unsigned int id) {
+        if (mHandleStream.detail_GetAttachedSound() != NULL &&
+            getStreamSoundId() == id) {
+            return false;
+        }
+
+        if (mIsDisableFanfare) {
+            return false;
+        }
+
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        if (pSound != NULL) {
+            pSound->Stop(0);
+        }
+
+        unk940 = OSGetTick();
+        mStreamPlayTick = 0;
+
         return startSound(&mHandleStream, id);
     }
     /**
@@ -176,6 +242,26 @@ public:
     bool startStream(const char* pName) {
         return startStream(changeNameToIdRP(pName));
     }
+    /**
+     * @brief Stops the BGM sound, fading out over the given frames
+     *
+     * @param frames Fade frames
+     */
+    void stopBgm(int frames) { // fabricated: name not recovered
+        if (mHandleBgm.IsAttachedSound()) {
+            mHandleBgm.Stop(frames);
+        }
+    }
+    /**
+     * @brief Stops the stream sound, fading out over the given frames
+     *
+     * @param frames Fade frames
+     */
+    void stopStream(int frames) {
+        if (mHandleStream.IsAttachedSound()) {
+            mHandleStream.Stop(frames);
+        }
+    }
 
     /**
      * @brief Attempts to start the specified system sound effect
@@ -184,7 +270,30 @@ public:
      * @return Success
      */
     bool startSystemSe(u32 id) {
-        return startSystemSe(getSoundArchive().GetSoundLabelString(id));
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleSystemSe, id);
+    }
+    /**
+     * @brief Attempts to start the specified system sound effect
+     *
+     * @param id Sound ID
+     * @return Success
+     */
+    bool startSystemSe(unsigned int id) {
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleSystemSe, id);
     }
     /**
      * @brief Attempts to start the specified system sound effect
@@ -210,7 +319,7 @@ public:
      * @param playerFlag Player output line flags
      * @return Success
      */
-    bool startSystemSeWithRemote(u32 id, u32 playerFlag) {
+    bool startSystemSeWithRemote(unsigned int id, u32 playerFlag) {
         bool success = startSound(&mHandleSystemSe, id);
         if (success) {
             setRemote(playerFlag);
@@ -227,7 +336,12 @@ public:
      * @return Success
      */
     bool startSystemSeWithRemote(const char* pName, u32 playerFlag) {
-        return startSystemSeWithRemote(changeNameToIdRP(pName), playerFlag);
+        bool success = startSound(&mHandleSystemSe, changeNameToIdRP(pName));
+        if (success) {
+            setRemote(playerFlag);
+        }
+
+        return success;
     }
 
     /**
@@ -237,7 +351,14 @@ public:
      * @return Success
      */
     bool startWaveSound(u32 id) {
-        return startWaveSound(getSoundArchive().GetSoundLabelString(id));
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleWaveSound, id);
     }
     /**
      * @brief Attempts to start the specified wave sound
@@ -246,8 +367,10 @@ public:
      * @return Success
      */
     bool startWaveSound(const char* pName) {
-        if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
-            return false;
+        if (mIsDisableFanfare) {
+            if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
+                return false;
+            }
         }
 
         return startSound(&mHandleWaveSound, pName);
@@ -572,6 +695,38 @@ private:
         return 0xFFFFFFFF;
     }
 
+public:
+    //! Tests whether the audio system has finished shutting down
+    bool isShutDownFinish() const {
+        return mShutDownStatusRP == SHUTDOWN_STATUS_FINISH;
+    }
+
+    //! Tests whether fanfare sounds are disabled
+    bool isFanfareDisabled() const {
+        return mIsDisableFanfare;
+    }
+
+    //! Gets the handle of the stream sound channel
+    nw4r::snd::SoundHandle* getStreamHandle() { // fabricated: no symbol
+        return &mHandleStream;
+    }
+
+    //! Records the tick at which the current stream started
+    void resetStreamTick() { // fabricated: no symbol
+        unk940 = OSGetTick();
+        mStreamPlayTick = 0;
+    }
+
+    //! Gets the handle of the system sound effect channel
+    nw4r::snd::SoundHandle* getSystemSeHandle() { // fabricated: no symbol
+        return &mHandleSystemSe;
+    }
+
+    //! Gets the handle of the wave sound channel
+    nw4r::snd::SoundHandle* getWaveSoundHandle() { // fabricated: no symbol
+        return &mHandleWaveSound;
+    }
+
 private:
     //! Sound archive file path
     char mArchivePath[PATH_MAX]; // at 0x8A0
@@ -650,6 +805,33 @@ private:
 
     //! Audio system state
     EState mState; // at 0xFA8
+};
+
+/**
+ * @brief Dummy view of the audio manager's vtable
+ * @details The slots inherited from EGG::ExpAudioMgr are not declared here, so
+ * this view names each slot by the byte offset it occupies: V44 is the slot at
+ * 0xB8 (the first virtual is at 0x8).
+ */
+class RPSndAudioMgrVt { // fabricated
+public:
+    virtual void V00(); virtual void V01(); virtual void V02();
+    virtual void V03(); virtual void V04(u32 arg); virtual void V05();
+    virtual void V06(); virtual void V07(); virtual void V08();
+    virtual void V09(); virtual void V10(); virtual void V11();
+    virtual void V12(); virtual void V13(); virtual void V14();
+    virtual void V15(); virtual void V16(); virtual void V17();
+    virtual void V18(); virtual void V19(); virtual void V20();
+    virtual void V21(); virtual void V22(); virtual void V23();
+    virtual void V24(); virtual void V25(); virtual void V26();
+    virtual void V27(); virtual void V28(); virtual void V29();
+    virtual void V30(); virtual void V31(); virtual void V32();
+    virtual void V33(); virtual void V34(); virtual void V35();
+    virtual void V36(); virtual void V37(); virtual void V38();
+    virtual void V39(); virtual void V40(); virtual void V41();
+    virtual void V42(); virtual bool V43(u8* pHandle, u32 id); // at 0xB4
+    virtual bool V44(u8* pHandle, u32 id); // at 0xB8
+    virtual void V45(u8* pHandle, const char* pName = NULL); // at 0xBC
 };
 
 //! @}

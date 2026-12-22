@@ -1,5 +1,7 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
+#include <string.h>
 
 #define nullptr 0
 
@@ -12,24 +14,16 @@ extern u32 lbl_804BF9F4;
 void fn_8034CFC4(NpcIdleState* pIdleState, int param_2, int param_3);
 NpcIdleStateSub* fn_8034C95C(NpcIdleState* pIdleState);
 
+extern "C" void* fn_8034DC98(void* pObj, s32 freeFlag);
+// TODO(fork): R13 kept, the 8-byte adjustor thunk tail-calls ~RPBowBackgroundNpcManager with the
+// caller's delete flag still in r4; p->~T() sets that flag itself (0 or -1), so no source form keeps it.
+extern "C" void* __dt__Q27Bowling25RPBowBackgroundNpcManagerFv(RPBowBackgroundNpcManager* pObj, s32 freeFlag);
+
 BackgroundNpcConfig gBackgroundNpcParams;
 
-class RPGrpModelAccessor : public RPGrpModel {
-public:
-    static RPGrpModelAnm* GetModelAnm(RPGrpModel* pModel) {
-        return pModel->*(&RPGrpModelAccessor::mpModelAnm);
-    }
-
-    static void SetScale(RPGrpModel* pModel, const nw4r::math::VEC3& rScale) {
-        pModel->*(&RPGrpModelAccessor::mBaseScale) = rScale;
-    }
-};
-
-/**
- * @brief Unknown stub
- */
-void RPBowBackgroundNpcManager::fn_8034E96C() {
-    ;
+//! @brief Adjustor thunk
+extern "C" void* fn_8034E96C(void* pObj, s32 freeFlag) {
+    return __dt__Q27Bowling25RPBowBackgroundNpcManagerFv((RPBowBackgroundNpcManager*)((u8*)pObj - 4), freeFlag);
 }
 
 /**
@@ -83,9 +77,7 @@ void RPBowBackgroundNpcManager::SetModelGroups(int managerIndex, NpcModelGroup* 
 /**
  * @brief Unknown stub
  */
-void RPBowBackgroundNpcManager::fn_8034E83C() {
-    ;
-}
+void RPBowBackgroundNpcManager::fn_8034E83C() {}
 
 /**
  * @brief Resets the manager state
@@ -97,7 +89,7 @@ void RPBowBackgroundNpcManager::Reset() {
 
     for (int i = 0; i < 2; i++) {
         NpcModelGroup* pGroup = mModelGroups[mModelGroupSet][i];
-        RPGrpModelAnm* pAnimation = RPGrpModelAccessor::GetModelAnm(pGroup->mModelA8);
+        RPGrpModelAnm* pAnimation = pGroup->mModelA8->GetModelAnm();
         pAnimation->StartBlend(RPGrpModelAnm::Anm_Chr, 0, 60.0f, 0.0f);
     }
 
@@ -122,9 +114,12 @@ void RPBowBackgroundNpcManager::Reset() {
  * @param pOutPosition[out] Output position
  * @param pOutStateFlag[out] Output state flag
  */
+// TODO(fork): 96.78% registers: every instruction matches except the saved-register choice, where
+// retail gives the 0x4330 conversion scratch r24 and the five live values r27-r31; we give it r31
+// and the values r26-r30.
 void RPBowBackgroundNpcManager::UpdateMovement(nw4r::math::VEC3* pOutPosition, bool* pOutStateFlag) {
-    bool stateFlag = true;
     BackgroundNpcConfig* pConfig = &gBackgroundNpcParams;
+    bool stateFlag = true;
 
     if (mMovement.stateTimer < 0) {
         mMovement.stateTimer = 0;
@@ -174,7 +169,7 @@ void RPBowBackgroundNpcManager::UpdateMovement(nw4r::math::VEC3* pOutPosition, b
                 mMovement.animationState = 1;
                 for (int i = 0; i < 2; i++) {
                     NpcModelGroup* pGroup = mModelGroups[mModelGroupSet][i];
-                    RPGrpModelAnm* pAnimation = RPGrpModelAccessor::GetModelAnm(pGroup->mModelA8);
+                    RPGrpModelAnm* pAnimation = pGroup->mModelA8->GetModelAnm();
 
                     pAnimation->StartBlend(RPGrpModelAnm::Anm_Chr, 1, 60.0f, 0.0f);
                 }
@@ -215,7 +210,7 @@ void RPBowBackgroundNpcManager::UpdateMovement(nw4r::math::VEC3* pOutPosition, b
                 mMovement.animationState = 0;
                 for (int i = 0; i < 2; i++) {
                     NpcModelGroup* pGroup = mModelGroups[mModelGroupSet][i];
-                    RPGrpModelAnm* pAnimation = RPGrpModelAccessor::GetModelAnm(pGroup->mModelA8);
+                    RPGrpModelAnm* pAnimation = pGroup->mModelA8->GetModelAnm();
 
                     pAnimation->StartBlend(RPGrpModelAnm::Anm_Chr, 0, 60.0f, 0.0f);
                 }
@@ -308,7 +303,7 @@ void RPBowBackgroundNpcManager::Render() {
         if (GET_BODY(pGroup)->GetScnObj() != nullptr) {
             GET_BODY(pGroup)->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, i == 0 ? &mtx : &mtx3);
         }
-        RPGrpModelAccessor::SetScale(GET_BODY(pGroup), scale);
+        GET_BODY(pGroup)->SetBaseScale(scale);
         GET_BODY(pGroup)->UpdateFrame();
         GET_BODY(pGroup)->Calc();
 
@@ -329,21 +324,21 @@ void RPBowBackgroundNpcManager::Render() {
         if (GET_FACE(pGroup)->GetScnObj() != nullptr) {
             GET_FACE(pGroup)->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &headMtx);
         }
-        RPGrpModelAccessor::SetScale(GET_FACE(pGroup), scale);
+        GET_FACE(pGroup)->SetBaseScale(scale);
         GET_FACE(pGroup)->UpdateFrame();
         GET_FACE(pGroup)->Calc();
 
         if (GET_LHAND(pGroup)->GetScnObj() != nullptr) {
             GET_LHAND(pGroup)->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &leftHandMtx);
         }
-        RPGrpModelAccessor::SetScale(GET_LHAND(pGroup), scale);
+        GET_LHAND(pGroup)->SetBaseScale(scale);
         GET_LHAND(pGroup)->UpdateFrame();
         GET_LHAND(pGroup)->Calc();
 
         if (GET_RHAND(pGroup)->GetScnObj() != nullptr) {
             GET_RHAND(pGroup)->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &rightHandMtx);
         }
-        RPGrpModelAccessor::SetScale(GET_RHAND(pGroup), scale);
+        GET_RHAND(pGroup)->SetBaseScale(scale);
         GET_RHAND(pGroup)->UpdateFrame();
         GET_RHAND(pGroup)->Calc();
 
@@ -361,22 +356,16 @@ void RPBowBackgroundNpcManager::Render() {
 /**
  * @brief Unknown stub
  */
-void RPBowBackgroundNpcManager::fn_8034DD14() {
-    ;
+void RPBowBackgroundNpcManager::fn_8034DD14() {}
+
+//! @brief Adjustor thunk
+extern "C" void* fn_8034DD0C(void* pObj, s32 freeFlag) {
+    return fn_8034DC98((u8*)pObj - 4, freeFlag);
 }
 
 /**
  * @brief Unknown stub
  */
-void RPBowBackgroundNpcManager::fn_8034DD0C() {
-    ;
-}
-
-/**
- * @brief Unknown stub
- */
-void RPBowBackgroundNpcManager::fn_8034DD08() {
-    ;
-}
+void RPBowBackgroundNpcManager::fn_8034DD08() {}
 
 } // namespace Bowling

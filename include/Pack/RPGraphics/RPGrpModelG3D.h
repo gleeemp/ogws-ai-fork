@@ -102,11 +102,11 @@ public:
     }
 
     virtual void SetShapeVisible(u32 idx, bool enable) override { // at 0x34
-        GetScnMdlSimple()->GetResMdl().GetResShp(idx).SetVisible(enable);
+        GetScnMdlSimple()->GetResMdl().GetResShp(static_cast<int>(idx)).SetVisible(enable);
     }
 
     virtual bool IsShapeVisible(u32 idx) const override { // at 0x38
-        return GetScnMdlSimple()->GetResMdl().GetResShp(idx).IsVisible();
+        return GetScnMdlSimple()->GetResMdl().GetResShp(static_cast<int>(idx)).IsVisible();
     }
 
     virtual void CalcBeforeDraw() override; // at 0x80

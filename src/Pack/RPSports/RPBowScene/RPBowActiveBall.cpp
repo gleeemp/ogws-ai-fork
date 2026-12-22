@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
 
 // Returns a packed 32-bit color (RGBA) from the model
 u32 fn_801C389C(RPGrpModel* pModel, int unk1, int unk2);

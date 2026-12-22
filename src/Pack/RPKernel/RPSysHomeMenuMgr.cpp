@@ -90,18 +90,14 @@ void RPSysHomeMenuMgr::BanIcon::draw() {
     screen.SetProjectionType(RPGrpScreen::PROJ_ORTHO);
     screen.SetProjectionGX();
 
-    f32 x = BANICON_X;
-    f32 y = BANICON_Y;
+    f32 ratio = f32(RPGrpScreen::GetSizeXMax()) /
+                f32(RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD));
 
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeYMax(RPGrpScreen::TV_MODE_STD);
-
-    nw4r::ut::Rect rect(                                //
-        x * (current / standard) * 0.5f - BANICON_SIZE, //
-        -y * 0.5f + BANICON_SIZE,                       //
-        x * (current / standard),                       //
-        y                                               //
-    );
+    nw4r::ut::Rect rect;
+    rect.right = BANICON_X * ratio;
+    rect.bottom = BANICON_Y;
+    rect.left = rect.right * 0.5f - BANICON_SIZE;
+    rect.top = -rect.bottom * 0.5f + BANICON_SIZE;
 
     screen.BeginDrawQuadTexture(false);
 
@@ -389,7 +385,13 @@ void RPSysHomeMenuMgr::checkMenuStart() {
 void RPSysHomeMenuMgr::checkMenuEnd() {
     mIsVisible = true;
 
-    switch (HBMCalc(&mHBMControllerData)) {
+    HBMSelectBtnNum result = HBMCalc(&mHBMControllerData);
+
+    if (result < HBM_SELECT_HOMEBTN) {
+        return;
+    }
+
+    switch (result) {
     case HBM_SELECT_BTN2: {
         mMenuState = EMenuState_Reset;
         RP_GET_INSTANCE(RPSysSceneMgr)->softReset(true);
@@ -437,7 +439,6 @@ void RPSysHomeMenuMgr::checkMenuEnd() {
         break;
     }
 
-    case HBM_SELECT_NULL:
     default: {
         break;
     }
@@ -463,10 +464,9 @@ bool RPSysHomeMenuMgr::softReset() {
  * @brief Updates this manager's state
  */
 void RPSysHomeMenuMgr::update() {
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD);
-
-    mHBMDataInfo.adjust.x = current / standard;
+    mHBMDataInfo.adjust.x =
+        static_cast<f32>(RPGrpScreen::GetSizeXMax()) /
+        static_cast<f32>(RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD));
     mHBMDataInfo.adjust.y = 1.0f;
 
     if (mIsActive) {

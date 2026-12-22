@@ -23,7 +23,6 @@ static u8 DSPInitCode[128] = {
 static void waitMicroSec(u32 usec) {
     u32 start = OSGetTick();
     do {
-        ;
     } while (OS_TICKS_TO_USEC(OS_TICKS_DELTA(OSGetTick(), start)) < usec);
 }
 
@@ -116,7 +115,6 @@ void __OSInitAudioSystem(void) {
 
     start = OSGetTick();
     do {
-        ;
     } while (OS_TICKS_DELTA(OSGetTick(), start) < 2194);
 
     *(u32*)&DSP_HW_REGS[DSP_AR_DMA_MMADDR_H] = 0x01000000;
@@ -190,7 +188,6 @@ void __OSStopAudioSystem(void) {
 
     start = OSGetTick();
     do {
-        ;
     } while (OS_TICKS_DELTA(OSGetTick(), start) < 44);
 
     // Reset DSP

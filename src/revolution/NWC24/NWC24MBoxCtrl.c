@@ -18,6 +18,9 @@
 #define RECV_MAIL_FMT NWC24i_VF_DRIVE ":/mb/r%07d.msg"
 #define SEND_MAIL_FMT NWC24i_VF_DRIVE ":/mb/s%07d.msg"
 
+#define RECV_TMP_FILE "/shared2/wc24/mbox/recvtmp.msg"
+#define DL_COUNT_FILE "/shared2/wc24/mbox/dlcnt.bin"
+
 typedef struct NWC24iMountInfo {
     s32 count;        // at 0x0
     NWC24MsgBoxId id; // at 0x4
@@ -57,59 +60,6 @@ static u32 PackNWC24Data(const NWC24Data* pData);
 static NWC24Err CopyMsgObjToMBCFmt(const NWC24iMsgObj* pSrc,
                                    NWC24iMBCEntry* pDst);
 
-DECOMP_FORCEACTIVE(NWC24MBoxCtrl_c,
-                   "/wc24send.ctl",
-                   "/wc24recv.ctl",
-                   "/wc24recv.mbx",
-                   "/wc24send.mbx",
-                   "/shared2/wc24/mbox/recvtmp.msg",
-                   "/shared2/wc24/mbox/dlcnt.bin");
-
-NWC24Err NWC24iOpenMBox(void) {
-    NWC24Err result;
-    NWC24iMBCHeader* pHeader;
-    char* pPath;
-    const char* pMBoxDir;
-
-    pPath = NWC24WorkP->pathWork;
-
-    Mail_memset(&NWC24WorkP->sendCtrl, 0, sizeof(NWC24iMBCHeader));
-    result = GetCachedMBCHeader(NWC24_MSGBOX_SEND, &pHeader);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    Mail_memset(&NWC24WorkP->recvCtrl, 0, sizeof(NWC24iMBCHeader));
-    result = GetCachedMBCHeader(NWC24_MSGBOX_RECV, &pHeader);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = GetMBoxFilePath(NWC24_MSGBOX_SEND, pPath, NWC24i_PATH_WORK_SIZE);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = IsFileThere(pPath);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = GetMBoxFilePath(NWC24_MSGBOX_RECV, pPath, NWC24i_PATH_WORK_SIZE);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    result = IsFileThere(pPath);
-    if (result != NWC24_OK) {
-        return result;
-    }
-
-    MountInfo.count = 0;
-    MountInfo.id = NWC24_MSGBOX_SEND;
-
-    return NWC24_OK;
-}
 
 NWC24Err NWC24iMBoxGetCtrlFilePath(NWC24MsgBoxId id, char* pDst, s32 maxlen) {
     const char* pMBoxDir = NWC24GetMBoxDir();
@@ -138,6 +88,63 @@ NWC24Err NWC24iMBoxGetCtrlFilePath(NWC24MsgBoxId id, char* pDst, s32 maxlen) {
     }
 
     return NWC24_OK;
+}
+
+NWC24Err NWC24iOpenMBox(void) {
+    NWC24Err result;
+    NWC24iMBCHeader* pHeader;
+    char* pPath;
+    const char* pMBoxDir;
+
+    pPath = NWC24WorkP->pathWork;
+
+    Mail_memset(&NWC24WorkP->sendCtrl, 0, sizeof(NWC24iMBCHeader));
+    result = GetCachedMBCHeader(NWC24_MSGBOX_SEND, &pHeader);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    Mail_memset(&NWC24WorkP->recvCtrl, 0, sizeof(NWC24iMBCHeader));
+    result = GetCachedMBCHeader(NWC24_MSGBOX_RECV, &pHeader);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = GetMBoxFilePath(NWC24_MSGBOX_RECV, pPath, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = IsFileThere(pPath);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = GetMBoxFilePath(NWC24_MSGBOX_SEND, pPath, NWC24i_PATH_WORK_SIZE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    result = IsFileThere(pPath);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    MountInfo.count = 0;
+    MountInfo.id = NWC24_MSGBOX_SEND;
+
+    return NWC24_OK;
+}
+
+NWC24Err NWC24iMBoxCheckWorkFiles(void) {
+    NWC24Err result;
+
+    result = IsFileThere(RECV_TMP_FILE);
+    if (result != NWC24_OK) {
+        return result;
+    }
+
+    return IsFileThere(DL_COUNT_FILE);
 }
 
 NWC24Err NWC24iMBoxOpenNewMsg(NWC24MsgBoxId id, NWC24File* pFile, u32* pMsgId) {
@@ -551,7 +558,6 @@ static NWC24Err DeleteMsgFile(NWC24MsgBoxId id, u32 msgId) {
 static NWC24Err DuplicationCheck(NWC24iMBCHeader* pHeader,
                                  const NWC24iMsgObj* pMsg, NWC24File* pFile,
                                  NWC24MsgBoxId id) {
-    NWC24Err result;
     NWC24Err deleteErr;
     u32 offset;
     u32 checkedCount;
@@ -559,7 +565,7 @@ static NWC24Err DuplicationCheck(NWC24iMBCHeader* pHeader,
     u32 bestOffset;
     u32 oldestMsgId;
     NWC24iMBCEntry* pEntry;
-    char* pPath;
+    NWC24Err result;
 
     result = NWC24_OK;
     checkedCount = 0;
@@ -644,20 +650,7 @@ static NWC24Err DuplicationCheck(NWC24iMBCHeader* pHeader,
     pHeader->oldestMsgId = oldestMsgId;
 
     if (bestMsgId != 0) {
-        pEntry = &NWC24WorkP->mbcEntry;
-
-        result = NWC24FSeek(pFile, bestOffset, NWC24_SEEK_BEG);
-        result = NWC24FRead(pEntry, sizeof(NWC24iMBCEntry), pFile);
-
-        pHeader->numMsgs--;
-        pHeader->totalMsgSize -= pEntry->length;
-
-        memset(pEntry, 0, sizeof(NWC24iMBCEntry));
-        pEntry->appId = pHeader->freeChain;
-        pHeader->freeChain = bestOffset;
-
-        result = NWC24FSeek(pFile, bestOffset, NWC24_SEEK_BEG);
-        result = NWC24FWrite(pEntry, sizeof(NWC24iMBCEntry), pFile);
+        result = ClearMBCEntry(pHeader, pFile, bestOffset);
         deleteErr = DeleteMsgFile(id, bestMsgId);
 
         return result != NWC24_OK ? result : deleteErr;

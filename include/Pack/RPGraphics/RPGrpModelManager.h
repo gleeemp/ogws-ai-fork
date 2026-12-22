@@ -7,7 +7,12 @@
 
 // Forward declarations
 class RPGrpDrawPathManager;
+class RPGrpModelMisc;
+class RPGrpModelResManager;
 class RPGrpModelScene;
+namespace EGG {
+class Allocator;
+}
 
 /**
  * @brief Model manager
@@ -31,12 +36,41 @@ public:
         return mpModelScenes[i];
     }
 
-private:
-    //! Allocator used for model-related allocations
-    static RPGrpModelManager* spCurrent;
+    RPGrpModelMisc* GetModelMisc() {
+        return mpModelMisc;
+    }
 
+    /**
+     * @brief Toggles whether to prevent updating models
+     *
+     * @param pause Pause status
+     */
+    void SetPause(bool pause) {
+        mIsPause = pause;
+    }
+
+// TODO(fork): the manager's helpers are free functions in its unit (like the
+// scene's), so the members they touch are public. They are laid out as the
+// retail object is.
+public:
     //! Model scenes
-    RPGrpModelScene* mpModelScenes[MAX_SCENE]; // at 0x4
+    RPGrpModelScene* mpModelScenes[MAX_SCENE]; // at 0x0
+    //! Model resource manager
+    RPGrpModelResManager* mpModelResManager; // at 0x20
+    //! Allocator used for model-related allocations
+    EGG::Allocator* mpModelAllocator; // at 0x24
+    //! Allocator used for scene-related allocations
+    EGG::Allocator* mpSceneAllocator; // at 0x28
+    //! Whether to prevent updating model scenes
+    bool mIsPause;          // at 0x2C
+    char unk2D[0x30 - 0x2D]; // at 0x2D
+    void* unk30;            // at 0x30
+    //! Model material miscellaneous settings
+    RPGrpModelMisc* mpModelMisc; // at 0x34
+
+private:
+    //! Currently active manager instance
+    static RPGrpModelManager* spCurrent;
 };
 
 //! @}

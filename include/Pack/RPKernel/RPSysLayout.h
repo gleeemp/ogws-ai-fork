@@ -129,6 +129,14 @@ public:
     static void unbindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
                                    nw4r::lyt::Pane* pPane, bool recursive);
 
+    // Ref: not in this game (group versions of the pane functions above)
+    static void bindAnmObjToGroup(RPSysLytAnmObj* pAnmObj,
+                                  nw4r::lyt::Group* pGroup, bool recursive);
+    static void unbindAnmObjToGroup(RPSysLytAnmObj* pAnmObj,
+                                    nw4r::lyt::Group* pGroup, bool recursive);
+    static void unbindAllAnmObjToGroup(nw4r::lyt::Group* pGroup,
+                                       bool recursive);
+
     /**
      * @brief Attempts to dynamic-cast the specified pane to a textbox pane
      *
@@ -242,6 +250,8 @@ public:
      * @return Success
      */
     bool changeFontColor(RPSysLytTextBox* pTextBox, u32 id);
+    // Ref: not in this game (finds the textbox by name)
+    bool changeFontColor(const char* pName, u32 id);
 
     /**
      * @brief Tests whether a point falls within the specified bounding pane
@@ -339,9 +349,8 @@ public:
     /**
      * @brief Accesses the top-most pane in the tree
      */
-    nw4r::lyt::Pane* getRootPane() {
-        return mpLayout->GetRootPane();
-    }
+    // Ref: not inline (Fishing calls it)
+    nw4r::lyt::Pane* getRootPane();
 
 private:
     //! Maximum textbox string length to consider when creating the buffer

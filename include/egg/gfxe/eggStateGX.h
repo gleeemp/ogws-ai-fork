@@ -140,14 +140,14 @@ public:
 public:
     static u16 s_flag;
 
+    static GXPixelFmt s_pixFormat;
+    static GXZFmt16 s_zFmt16;
+
 private:
     static GXCache s_cacheGX;
 
     static u16 s_widthFb;
     static u16 s_heightEfb;
-
-    static GXPixelFmt s_pixFormat;
-    static GXZFmt16 s_zFmt16;
 
     static GXPixelFmt s_pixFormatCurrent;
     static GXZFmt16 s_zFmt16Current;
@@ -157,6 +157,18 @@ private:
     static f32 s_modifyRatio;
 
     static nw4r::g3d::tmem::TMemLayout s_tmem_layout;
+
+public:
+    /**
+     * @brief Sets the screen fill ratio used by the GX draw state
+     *
+     * @param modify Fill ratio in the range [0, 1]
+     */
+    static void setModifyRatio(f32 modify) {
+#line 261
+        EGG_ASSERT(0.f <= modify && modify <= 1.f);
+        s_modifyRatio = modify;
+    }
 };
 
 } // namespace EGG

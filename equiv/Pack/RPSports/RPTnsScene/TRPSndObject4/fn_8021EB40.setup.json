@@ -1,0 +1,174 @@
+{
+  "cases": [
+    {
+      "regs": {
+        "r3": "0x10040000"
+      },
+      "memory": {
+        "0x10040000+0x20": {
+          "bytes": "01"
+        }
+      }
+    },
+    {
+      "regs": {
+        "r3": "0x10040000",
+        "r4": "0x10060000"
+      },
+      "memory": {
+        "0x10040000+0x20": {
+          "bytes": "00"
+        },
+        "0x10040000+0x50": 2,
+        "0x10040000+0x58": [
+          "0x10050000",
+          "0x10050100"
+        ],
+        "0x10050000+0x78": 100,
+        "0x10050100+0x78": 200
+      },
+      "stubs": {
+        "ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc": {
+          "returns": [100]
+        }
+      }
+    },
+    {
+      "regs": {
+        "r3": "0x10040000",
+        "r4": "0x10060000"
+      },
+      "memory": {
+        "0x10040000+0x50": 2,
+        "0x10040000+0x58": [
+          "0x10050000",
+          0
+        ],
+        "0x10050000+0x78": 100
+      },
+      "stubs": {
+        "ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc": {
+          "returns": [100]
+        }
+      }
+    },
+    {
+      "regs": {
+        "r3": "0x10040000",
+        "r4": "0x10060000"
+      },
+      "memory": {
+        "0x10040000+0x50": 2,
+        "0x10040000+0x58": [
+          "0x10050000",
+          "0x10050100"
+        ],
+        "0x10050000+0x78": 10,
+        "0x10050100+0x78": 20
+      },
+      "stubs": {
+        "ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc": {
+          "returns": [100]
+        },
+        "ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo": {
+          "writes": [
+            {
+              "reg": "r5",
+              "offset": 8,
+              "size": 4,
+              "values": [
+                10,
+                5,
+                3
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "regs": {
+        "r3": "0x10040000",
+        "r4": "0x10060000"
+      },
+      "memory": {
+        "0x10040000+0x50": 2,
+        "0x10040000+0x58": [
+          "0x10050000",
+          "0x10050100"
+        ],
+        "0x10050000+0x78": 10,
+        "0x10050100+0x78": 20
+      },
+      "stubs": {
+        "ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc": {
+          "returns": [100]
+        },
+        "ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo": {
+          "writes": [
+            {
+              "reg": "r5",
+              "offset": 8,
+              "size": 4,
+              "values": [
+                10,
+                5,
+                20
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "regs": {
+        "r3": "0x10040000",
+        "r4": "0x10060000"
+      },
+      "memory": {
+        "0x10040000+0x50": 2,
+        "0x10040000+0x58": [
+          "0x10050000",
+          "0x10050100"
+        ],
+        "0x10050000+0x78": 10,
+        "0x10050100+0x78": 20
+      },
+      "stubs": {
+        "ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc": {
+          "returns": [4294967295]
+        }
+      }
+    },
+    {
+      "regs": {
+        "r3": "0x10040000",
+        "r4": "0x10060000"
+      },
+      "memory": {
+        "0x10040000+0x50": 0,
+        "0x10040000+0x58": [
+          0
+        ]
+      },
+      "stubs": {
+        "ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc": {
+          "returns": [100]
+        },
+        "ReadSoundInfo__Q34nw4r3snd12SoundArchiveCFUlPQ44nw4r3snd12SoundArchive9SoundInfo": {
+          "writes": [
+            {
+              "reg": "r5",
+              "offset": 8,
+              "size": 4,
+              "values": [
+                10,
+                5
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

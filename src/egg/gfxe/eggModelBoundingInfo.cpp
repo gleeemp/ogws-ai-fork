@@ -8,11 +8,70 @@
 
 namespace EGG {
 
+// Unreferenced (the linker strips it); its assert strings open this file's string pool.
+static void initAABB(ModelBoundingInfo::AABBShape* pAABB,
+                     const nw4r::math::VEC3* min, const nw4r::math::VEC3* max) {
+    EGG_ASSERT(pAABB);
+    EGG_ASSERT(min);
+    EGG_ASSERT(max);
+
+    pAABB->min = *min;
+    pAABB->max = *max;
+}
+
+static inline void calcAABB(ModelBoundingInfo::AABBShape* pAABB,
+                             const nw4r::math::VEC3* min,
+                             const nw4r::math::VEC3* max,
+                             nw4r::math::VEC3* (&pBases)[3]) {
+    ModelBoundingInfo::AABBShape aabb;
+    aabb.min = *min;
+    aabb.max = *max;
+
+    nw4r::math::VEC3 delta;
+    nw4r::math::VEC3Sub(&delta, &aabb.max, &aabb.min);
+    f32 ext[3];
+    ext[0] = nw4r::math::FAbs(nw4r::math::VEC3Dot(&delta, pBases[0]));
+    ext[1] = nw4r::math::FAbs(nw4r::math::VEC3Dot(&delta, pBases[1]));
+    ext[2] = nw4r::math::FAbs(nw4r::math::VEC3Dot(&delta, pBases[2]));
+
+    *pAABB = aabb;
+
+    nw4r::math::VEC3 point;
+    for (int i = 0; i < 8; i++) {
+        if (i < 6) {
+            nw4r::math::VEC3Scale(&point, pBases[i % 3],
+                                  ext[i % 3] * (i < 3 ? 1.0f : -1.0f));
+            nw4r::math::VEC3Add(&point, i < 3 ? &aabb.min : &aabb.max,
+                                &point);
+        } else {
+            point = i == 6 ? aabb.min : aabb.max;
+        }
+
+        if (point.x < pAABB->min.x) {
+            pAABB->min.x = point.x;
+        } else if (point.x > pAABB->max.x) {
+            pAABB->max.x = point.x;
+        }
+
+        if (point.y < pAABB->min.y) {
+            pAABB->min.y = point.y;
+        } else if (point.y > pAABB->max.y) {
+            pAABB->max.y = point.y;
+        }
+
+        if (point.z < pAABB->min.z) {
+            pAABB->min.z = point.z;
+        } else if (point.z > pAABB->max.z) {
+            pAABB->max.z = point.z;
+        }
+    }
+}
+
 ModelBoundingInfo::ModelBoundingInfo(u32 flags, ModelEx* pMdl)
     : m_pMdl(pMdl), unk4(1.0f), m_pAABB(NULL), m_pSphere(NULL) {
 
 #line 148
-    EGG_ASSERT(pMdl);
+    EGG_ASSERT(m_pMdl);
     EGG_ASSERT(m_pMdl->getNumShape() > 0);
 
     m_pMdl->attachBoundingInfo(this);
@@ -44,11 +103,11 @@ ModelBoundingInfo::ModelBoundingInfo(u32 flags, ModelEx* pMdl)
     }
 
     if (flags & cBoundFlag_AABB) {
-        m_pAABB = createShape<AABBShape>(flags & cBoundFlag_AABBSet);
+        m_pAABB = createShape<AABBShape>(flags & (cBoundFlag_AABB | cBoundFlag_AABBSet));
     }
 
     if (flags & cBoundFlag_Sphere) {
-        m_pSphere = createShape<SphereShape>(flags & cBoundFlag_SphereSet);
+        m_pSphere = createShape<SphereShape>(flags & (cBoundFlag_Sphere | cBoundFlag_SphereSet));
     }
 
     calc();
@@ -70,23 +129,13 @@ void ModelBoundingInfo::calc() {
     nw4r::math::MTX34 mtx;
     m_pMdl->getLocalMtx(&mtx);
 
-    nw4r::math::VEC3 bx, by, bz;
+    nw4r::math::VEC3 bx(mtx._00, mtx._10, mtx._20);
+    nw4r::math::VEC3 by(mtx._01, mtx._11, mtx._21);
+    nw4r::math::VEC3 bz(mtx._02, mtx._12, mtx._22);
+    nw4r::g3d::ScnLeaf* pScnLeaf = m_pMdl->getScnLeaf();
     nw4r::math::VEC3* pBases[] = {&bx, &by, &bz};
 
-    bx.x = mtx._00;
-    bx.y = mtx._10;
-    bx.z = mtx._20;
-
-    by.x = mtx._01;
-    by.y = mtx._11;
-    by.z = mtx._21;
-
-    bz.x = mtx._02;
-    bz.y = mtx._12;
-    bz.z = mtx._22;
-
     nw4r::math::VEC3 scale;
-    nw4r::g3d::ScnLeaf* pScnLeaf = m_pMdl->getScnLeaf();
 
     if (pScnLeaf != NULL) {
         scale = pScnLeaf->GetScale();
@@ -107,85 +156,65 @@ void ModelBoundingInfo::calc() {
     mtx._22 *= scale.z;
 
     nw4r::math::VEC3 min;
-    nw4r::math::VEC3Transform(&min, &mtx, &m_pAABB->m_shape.min);
-
     nw4r::math::VEC3 max;
-    nw4r::math::VEC3Transform(&max, &mtx, &m_pAABB->m_shape.max);
+    nw4r::math::VEC3Transform(&min, &mtx, &m_pBV->m_shape.min);
+    nw4r::math::VEC3Transform(&max, &mtx, &m_pBV->m_shape.max);
 
-    if (unk4 != 1.0f) {
-        nw4r::math::VEC3 sp74;
-        f32 sc = (unk4 - 1.0f) / 2;
+    f32 s = unk4;
+    if (s != 1.0f) {
+        nw4r::math::VEC3 expand(0.5f * (s - 1.0f) * (max.x - min.x),
+                                0.5f * (s - 1.0f) * (max.y - min.y),
+                                0.5f * (s - 1.0f) * (max.z - min.z));
 
-        sp74.x = sc;
-        sp74.y = sc * (max.y - min.y);
-        sp74.z = sc * (max.z - min.z);
-
-        min.x -= sp74.x;
-        min.y -= sp74.y;
-        min.z -= sp74.z;
-
-        max.x += sp74.x;
-        max.y += sp74.y;
-        max.z += sp74.z;
+        min.x -= expand.x;
+        min.y -= expand.y;
+        min.z -= expand.z;
+        max.x += expand.x;
+        max.y += expand.y;
+        max.z += expand.z;
     }
 
-    nw4r::math::VEC3 setMin[128];
-    nw4r::math::VEC3 setMax[128];
+    nw4r::math::VEC3 setMin[255];
+    nw4r::math::VEC3 setMax[255];
 
     if ((m_pAABB != NULL && m_pAABB->m_pShapeSet != NULL) ||
-        (m_pSphere != NULL && m_pSphere->m_pShapeSet)) {
+        (m_pSphere != NULL && m_pSphere->m_pShapeSet != NULL)) {
 
         for (u16 i = 0; i < m_pMdl->getNumShape(); i++) {
             nw4r::math::VEC3Transform(&setMin[i], &mtx,
-                                      &m_pAABB->m_pShapeSet[i].min);
-
+                                      &m_pBV->m_pShapeSet[i].min);
             nw4r::math::VEC3Transform(&setMax[i], &mtx,
-                                      &m_pAABB->m_pShapeSet[i].max);
+                                      &m_pBV->m_pShapeSet[i].max);
 
             if (unk4 != 1.0f) {
-                nw4r::math::VEC3 sp68;
-                f32 sc = (unk4 - 1.0f) / 2;
+                f32 sc = 0.5f * (unk4 - 1.0f);
 
-                sp68.x = sc;
-                sp68.y = sc * (max.y - min.y);
-                sp68.z = sc * (max.z - min.z);
+                nw4r::math::VEC3 expand(sc * (setMax[i].x - setMin[i].x),
+                                        sc * (setMax[i].y - setMin[i].y),
+                                        sc * (setMax[i].z - setMin[i].z));
 
-                setMin[i].x -= sp68.x;
-                setMin[i].y -= sp68.y;
-                setMin[i].z -= sp68.z;
-
-                setMax[i].x += sp68.x;
-                setMax[i].y += sp68.y;
-                setMax[i].z += sp68.z;
+                setMin[i].x -= expand.x;
+                setMin[i].y -= expand.y;
+                setMin[i].z -= expand.z;
+                setMax[i].x += expand.x;
+                setMax[i].y += expand.y;
+                setMax[i].z += expand.z;
             }
         }
     }
 
     if (m_pAABB != NULL) {
-        m_pAABB->m_shape.min = min;
-        m_pAABB->m_shape.max = max;
-        nw4r::math::VEC3 delta = max - min;
+        calcAABB(&m_pAABB->m_shape, &min, &max, pBases);
 
-        nw4r::math::VEC3 sp50(nw4r::math::VEC3Dot(&delta, pBases[0]),
-                              nw4r::math::VEC3Dot(&delta, pBases[1]),
-                              nw4r::math::VEC3Dot(&delta, pBases[2]));
-
-        for (int i = 0; i < 8; i++) {
-            if (i < 6) {
-                f32 value = i < 3 ? 1.0f : -1.0f;
-
-                // . . .
+        if (m_pAABB->m_pShapeSet != NULL) {
+            for (u16 i = 0; i < m_pMdl->getNumShape(); i++) {
+                calcAABB(&m_pAABB->m_pShapeSet[i], &setMin[i], &setMax[i], pBases);
             }
         }
     }
 
     if (m_pSphere != NULL) {
-        m_pSphere->m_shape.center.x = (max.x + min.x) / 2;
-        m_pSphere->m_shape.center.y = (max.y + min.y) / 2;
-        m_pSphere->m_shape.center.z = (max.z + min.z) / 2;
-
-        nw4r::math::VEC3 dir(max.x - min.x, max.y - min.y, max.z - min.z);
-        m_pSphere->m_shape.r = 0.5f * nw4r::math::VEC3Len(&dir);
+        setSphere(&m_pSphere->m_shape, min, max);
 
         if (m_pSphere->m_pShapeSet != NULL) {
             for (u16 i = 0; i < m_pMdl->getNumShape(); i++) {

@@ -99,6 +99,10 @@ private:
     nw4r::snd::SoundArchive* mSoundArchive3D;
 
     s32 mListenerCount;
+
+public:
+    //! Live listener slots; setCameraCount guards it and callers test it before
+    //! addressing a slot
     s32 mCameraCount;
 };
 

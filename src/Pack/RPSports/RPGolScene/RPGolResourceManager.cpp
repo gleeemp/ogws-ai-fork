@@ -3,15 +3,21 @@
 
 RP_SINGLETON_IMPL(RPGolResourceManager);
 
-RPGolResourceManager::RPGolResourceManager()
-    : mppArchives(NULL), unk8(NULL), unkC(NULL), unk10(NULL), unk14(NULL) {}
+RPGolResourceManager::RPGolResourceManager() {
+    for (int i = 0; i < EArchive_Max; i++) {
+        mppArchives[i] = NULL;
+    }
+}
 
 RPGolResourceManager::~RPGolResourceManager() {}
 
 void RPGolResourceManager::getGameArchive(const char* pName) {
-    instance()->mppArchives[EArchive_GameCommon] =
+    RPGolResourceManager* pResMgr = instance();
+
+    pResMgr->mppArchives[EArchive_GameCommon] =
         RPSysResourceManager::LoadGameCommonArchive();
-    RPSysResourceManager::LoadGameStageArchive(pName);
+    pResMgr->mppArchives[EArchive_GameStage] =
+        RPSysResourceManager::LoadGameStageArchive(pName);
 }
 
 void* RPGolResourceManager::hasFile(const char* pName, EArchive archive) {

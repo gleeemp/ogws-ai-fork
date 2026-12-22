@@ -39,7 +39,12 @@ private:
 
 private:
     ModelEx* m_pMdl; // at 0x0
-    f32 unk4;
+
+public:
+    //! Scale applied to the bounds when they are calculated; 1.0 is none
+    f32 unk4; // at 0x4
+
+private:
     TData<AABBShape>* m_pBV;       // at 0x8
     TData<AABBShape>* m_pAABB;     // at 0xC
     TData<SphereShape>* m_pSphere; // at 0x10
@@ -58,21 +63,7 @@ public:
 
 private:
     template <typename TShape>
-    TData<TShape>* createShape(bool shapeSet) DECOMP_DONT_INLINE {
-#line 150
-        TData<TShape>* pData = new TData<TShape>();
-        EGG_ASSERT(pData);
-
-        pData->m_pShapeSet = NULL;
-
-        if (shapeSet) {
-#line 157
-            pData->m_pShapeSet = new TShape[m_pMdl->getNumShape()];
-            EGG_ASSERT(pData->m_pShapeSet);
-        }
-
-        return pData;
-    }
+    TData<TShape>* createShape(bool shapeSet) DECOMP_DONT_INLINE;
 
     template <typename TShape>
     void deleteShape(TData<TShape>* pData) DECOMP_DONT_INLINE {
@@ -123,6 +114,23 @@ private:
         }
     }
 };
+
+template <typename TShape>
+ModelBoundingInfo::TData<TShape>* ModelBoundingInfo::createShape(bool shapeSet) DECOMP_DONT_INLINE {
+#line 150
+    TData<TShape>* pData = new TData<TShape>();
+    EGG_ASSERT(pData);
+
+    pData->m_pShapeSet = NULL;
+
+    if (shapeSet) {
+#line 157
+        pData->m_pShapeSet = new TShape[m_pMdl->getNumShape()];
+        EGG_ASSERT(pData->m_pShapeSet);
+    }
+
+    return pData;
+}
 
 } // namespace EGG
 

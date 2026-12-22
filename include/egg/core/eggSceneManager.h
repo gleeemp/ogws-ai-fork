@@ -71,6 +71,10 @@ public:
         return mAfterFadeType == AFTER_FADE_TYPE_NONE ? true : false;
     }
 
+    static void setHeapOptionFlg(u16 flg) {
+        sHeapOptionFlg = flg;
+    }
+
     static Heap* getHeapForCreateScene_Mem1() {
         return sHeapMem1_ForCreateScene;
     }

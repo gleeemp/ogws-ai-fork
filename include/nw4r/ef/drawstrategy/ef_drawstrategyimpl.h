@@ -228,8 +228,9 @@ protected:
         }
     }
 
+    // Ref: reads ActivityList::mNumActive (+0x50), not the active list's count
     int GetNumDrawParticle(ParticleManager* pManager) {
-        return pManager->mActivityList.GetNumActive();
+        return pManager->mActivityList.mNumActive;
     }
 
     static Particle* GetElderParticle(ParticleManager* pManager,
@@ -373,7 +374,7 @@ protected:
  * Utility functions
  *
  ******************************************************************************/
-static void GXPosition(const math::VEC3& rPos) {
+static inline void GXPosition(const math::VEC3& rPos) {
     GXPosition3f32(rPos.x, rPos.y, rPos.z);
 }
 

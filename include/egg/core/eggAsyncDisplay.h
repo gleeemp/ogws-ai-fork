@@ -19,6 +19,9 @@ public:
     virtual void endRender();   // at 0x10
 
     virtual u32 getTickPerFrame(); // at 0x18
+    f32 getTimeScale() const {
+        return mTimeScale;
+    }
 
     void postVRetrace();
     void clearEFB();

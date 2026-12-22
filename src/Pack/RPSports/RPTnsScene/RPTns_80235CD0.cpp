@@ -1,0 +1,893 @@
+#include <Pack/RPSports/RPTnsScene.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80235CD0.h>
+
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPAudio/RPTnsSndObject.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80227C3C.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802356E4.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80244D94.h>
+
+#include <nw4r/math.h>
+
+extern "C" {
+// Extern Functions
+void fn_8021D2D0(void* pArg);
+void fn_802209F4(void* pArg, int value);
+void fn_80220BB0(void* pArg, int value, void* pArg3);
+void fn_80227F3C(void* pArg);
+void fn_80231E30(void* pArg1, void* pArg2);
+void* fn_802340D4(void* pArg);
+void fn_80234128(void* pArg, int value);
+bool fn_802341BC(void* pArg, int value);
+int fn_80234204(void* pArg, int value, int value2);
+void fn_802287E4(void* pArg, int value, int value2);
+void fn_8022A7C0(void* pArg);
+void fn_8024B234(void* pArg, int value);
+void fn_80235CD0(void);
+void fn_802479FC(void* pArg, int value);
+void fn_80227F2C(void* pArg);
+void fn_80216DB8(void* pArg);
+void fn_801F89DC(void* pArg);
+void fn_80243980(void* pArg);
+void fn_80242E88(void* pArg);
+bool fn_80234160(void* pArg, int value);
+int fn_801F8748(void* pArg);
+void fn_80234130(void* pArg, int value, int value2);
+void fn_80220A2C(void* pArg, int value);
+void* fn_8022C5C0(void* pArg);
+void fn_80240074(void* pArg);
+void fn_80243970(void* pArg);
+void fn_80243980(void* pArg);
+void fn_80240FE0(void* pArg);
+void fn_80241044(void* pArg, void* pArg2, int value);
+void fn_80242E60(void* pArg);
+void fn_80242E88(void* pArg);
+void fn_802499F8(void* pArg);
+void fn_80249A28(void* pArg);
+void fn_802479EC(void* pArg);
+int fn_802479CC(void* pArg);
+int fn_80216D84(void* pArg);
+void* getNthController__Q23EGG17CoreControllerMgrFi(void* pMgr, int index);
+void* fn_8021CAB4(void* pArg);
+void* fn_8021CA94(void* pArg);
+void* fn_8021CA74(void* pArg);
+void fn_8021BA24(void* pArg);
+void fn_8022A750(void* pArg, void* pVec);
+void fn_8022A988(void* pArg);
+void fn_801C7E80(void* pArg, int a, int b, int c);
+void fn_80235FA0(void* pArg);
+void fn_801F5014(void* pArg, int value, int value2, int value3, f32 a, f32 b);
+s32 fn_801F560C(void* pArg);
+s32 fn_801F4FA8(void* pArg, int value);
+void fn_8024DD78(void* pArg, int value, void* pArg3);
+void fn_802318A4(void* pArg);
+void fn_80206B24(void* pArg);
+void fn_8021D44C(void* pArg);
+s32 fn_8021CB1C(void* pArg);
+void fn_80233020(void* pArg, int value);
+void* fn_801C7C94(void* pArg);
+void fn_802437EC(void* pArg);
+void fn_801F5524(void* pArg, int a, int b);
+void* fn_801F54B8(void* pArg);
+void fn_801F5634(void* pArg, int a, int b, void* pColor);
+void fn_80240138(void* pArg, int value);
+void fn_802318E0(void* pArg);
+void fn_80206B30(void* pArg);
+void fn_8022A740(void* pArg, int value);
+void fn_80242CC4(void* pArg);
+void* fn_80242C90(void* pArg);
+bool fn_80233F68(void* pArg);
+void* fn_801C7C50(void* pArg);
+u32 OSGetTick(void);
+f32 fn_801EFA00(void* pArg, int index);
+void fn_801EF944(void* pArg, int index, f32 value);
+void* fn_801F9390(void* pArg, int index);
+void fn_801F813C(void* pArg, u16 value);
+void fn_801F7F34(void* pArg);
+void fn_801EE840(void* pArg);
+void fn_802330D0(void* pArg, int value);
+void setDimming__10RPSysSceneFb(void* pArg, bool value);
+
+// Extern Data
+extern u8* lbl_804BF768;
+extern u8* lbl_804BF770;
+extern u8* sInstance__Q23EGG17CoreControllerMgr;
+extern u8* lbl_804BDDD0;
+extern u8 lbl_803C39D8[];
+extern const f32 lbl_804C2B30;
+extern u8 lbl_804C2B48, lbl_804C2B49, lbl_804C2B4A, lbl_804C2B4B;
+extern u8 lbl_804C2B3C, lbl_804C2B3D, lbl_804C2B3E, lbl_804C2B3F;
+extern u8 lbl_804C2B44, lbl_804C2B45, lbl_804C2B46, lbl_804C2B47;
+extern u8 lbl_804C2B38, lbl_804C2B39, lbl_804C2B3A, lbl_804C2B3B;
+extern void* lbl_804BF740;
+extern const f32 lbl_804C2B40;
+extern const char lbl_8038B8B8[];
+}
+
+// Extern Functions
+extern "C" void fn_80248CD0(void* pArg);
+extern "C" void fn_80248BE4(void* pArg);
+extern "C" void fn_80248BD4(void* pArg, f32 value);
+extern "C" void fn_80248C0C(void* pArg, f32 value);
+
+
+extern "C" void fn_80237944(void) {
+    u8* pBase = lbl_804BF768;
+    Unk80244BF768* pCtx = (Unk80244BF768*)pBase;
+
+    if (fn_802341BC(pCtx->mpMgr, 0x242)) {
+        fn_802287E4(pCtx->mpUnk14->mpUnk18, 0, 0);
+        pCtx->mpUnk14->mpUnk18->mpActor->mUnk70 = 0;
+    }
+
+    if (fn_80234204(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x245, 0x1E) == 0) {
+        switch (((Unk802356E4At770*)lbl_804BF770)->mUnk8) {
+        case 1:
+            fn_80234128(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0xF);
+            break;
+        case 2:
+            fn_80234128(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x14);
+            break;
+        case 3:
+            fn_80234128(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x19);
+            break;
+        }
+    }
+}
+
+extern "C" void fn_80237888(void) {
+    Unk80244BF768* pCtx = (Unk80244BF768*)lbl_804BF768;
+    Unk80244D94Player** pPlayers = pCtx->mppPlayer;
+    Unk802356E4Mgr* pMgr = pCtx->mpMgr;
+    Unk80227C3C* pScene = pMgr->mpScene;
+
+    fn_802209F4(pPlayers, 1);
+    fn_80227F3C(pScene);
+    fn_80231E30(pCtx->mpUnk14, fn_802340D4(pMgr));
+
+    for (int i = 3; i >= 0; i--) {
+        fn_80220BB0(pPlayers, i, NULL);
+        fn_8021D2D0(pPlayers[i + 1]);
+    }
+
+    lbl_804BDDD0 = lbl_803C39D8;
+    fn_80234128(((Unk80244BF768*)lbl_804BF768)->mpMgr, 7);
+}
+
+extern "C" void fn_80237764(void) {
+    u8* pBase = lbl_804BF768;
+    Unk80244BF768* pCtx = (Unk80244BF768*)pBase;
+
+    if (fn_802341BC(pCtx->mpMgr, 0x87)) {
+        fn_8022A7C0(pCtx->mpUnk28->mpUnk2C);
+        fn_8024B234(pCtx->mpUnk28->mpUnk48, 1);
+    }
+
+    if (fn_80234204(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x8A, 0x3C) == 0) {
+        if (fn_802341BC(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x96)) {
+            fn_801F89DC(lbl_804BF730->mpUnk70);
+            fn_80243980(((Unk80244BF768*)pBase)->mpUnk30->mpUnk14);
+            fn_80242E88(((Unk80244BF768*)pBase)->mpUnk30->mpUnk10);
+        }
+
+        if (fn_80234160(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x98)) {
+            int ret = fn_801F8748(lbl_804BF730->mpUnk70);
+
+            if (ret != 0) {
+                return;
+            }
+
+            fn_80234130(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x98, ret);
+        }
+
+        if (fn_802341BC(((Unk80244BF768*)lbl_804BF768)->mpMgr, 0x9F)) {
+            fn_80220A2C(((Unk80244BF768*)pBase)->mppPlayer, 1);
+        }
+
+        fn_80234128(((Unk80244BF768*)lbl_804BF768)->mpMgr, 8);
+    }
+}
+
+extern "C" void fn_802375B0(void) {
+    u8* pBase = lbl_804BF768;
+    u8* pObj = (u8*)fn_8022C5C0(*(void**)(pBase + 0x1C));
+    u8* p178 = *(u8**)(*(u8**)(pBase + 0x24) + 0x178);
+    u8* p8 = *(u8**)(*(u8**)(pBase + 0x30) + 0x8);
+    u8* pC = *(u8**)(*(u8**)(pBase + 0x30) + 0xC);
+    u8* p10 = *(u8**)(*(u8**)(pBase + 0x30) + 0x10);
+    u8* p28 = *(u8**)(*(u8**)(pBase + 0x30) + 0x28);
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0xC0)) {
+        fn_80240074(p8);
+        fn_80240074(pC);
+        fn_80240074(p28);
+        fn_8024B234(*(void**)(*(u8**)(pBase + 0x28) + 0x48), 1);
+    }
+
+    if (*(s32*)(p178 + 4) != 1) {
+        fn_80243970(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
+        fn_80240FE0(p8);
+        fn_80242E60(p10);
+        fn_802499F8(p28);
+        fn_802479EC(*(void**)(*(u8**)(pBase + 0x30) + 0x24));
+        fn_80234128(*(void**)(lbl_804BF768 + 0x24), 9);
+        return;
+    }
+
+    if (pObj != NULL && *(s32*)(pObj + 0x1C4) == 1) {
+        fn_80243970(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
+        fn_80240FE0(p8);
+        fn_80242E60(p10);
+        fn_802499F8(p28);
+        fn_802479EC(*(void**)(*(u8**)(pBase + 0x30) + 0x24));
+    } else {
+        fn_80243980(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
+        int index = fn_80216D84(p178);
+
+        fn_80241044(p8, *(void**)(*(u8**)(pBase + 0x18) + index * 4 + 4), 0);
+        fn_80242E88(p10);
+        if (fn_802479CC(*(void**)(*(u8**)(pBase + 0x30) + 0x24))) {
+            fn_80249A28(p28);
+        }
+    }
+
+    {
+        int count = *(int*)(lbl_804BF770 + 0x24);
+        int i = count;
+
+        while (--i >= 0) {
+            u8* pCtrl = (u8*)getNthController__Q23EGG17CoreControllerMgrFi(
+                sInstance__Q23EGG17CoreControllerMgr, i);
+
+            if ((*(u32*)(pCtrl + 0x18) & 0xF000F) != 0) {
+                *(s32*)(p28 + 0x18) = 0;
+            }
+        }
+    }
+}
+
+extern "C" void fn_8023758C(void) {
+    Unk80244BF768* pCtx = (Unk80244BF768*)lbl_804BF768;
+    Unk802356E4Mgr* pMgr = pCtx->mpMgr;
+
+    if (pMgr->mpScene->state == 3) {
+        fn_80234128(pMgr, 10);
+    }
+}
+
+// TODO(fork): 94.66% scheduling: startSound slot operands swapped (stream 0xB4 vs retail 0xB8,
+// system-SE 0xB8 vs retail 0xB4) and bool materialization at the 0x146/0x157/0x1A1/0x1C4 sites
+// (ours rlwinm./xori, retail cntlzw/srwi.); an earlier attempt reached 85.77%
+extern "C" void fn_80236EEC(void) {
+    u8* pBase = lbl_804BF768;
+    u8* p0x2C = *(u8**)(pBase + 0x2C);
+    u8* pState = *(u8**)(*(u8**)(pBase + 0x24) + 0x178);
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x126)) {
+        fn_8024B234(*(void**)(*(u8**)(pBase + 0x28) + 0x48), 0);
+        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x18) + 0x50) + 0x74) &= ~4;
+        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x1C) + 0x50) + 0x74) &= ~4;
+        fn_8022A988(*(void**)(*(u8**)(pBase + 0x28) + 0x2C));
+        fn_801C7E80(*(u8**)(pBase + 0x2C), 4, 0, 0);
+    }
+
+    {
+        u8* pArc = *(u8**)(*(u8**)(pBase + 0x18) + *(s32*)(pState + 0x98) * 4 + 4);
+        u8* pOther = (u8*)fn_8021CAB4(pArc);
+        nw4r::math::VEC3 pos;
+
+        nw4r::math::VEC3Add(&pos, (nw4r::math::VEC3*)(pArc + 0x44),
+                            (nw4r::math::VEC3*)(pOther + 0x44));
+        nw4r::math::VEC3Scale(&pos, &pos, lbl_804C2B30);
+
+        fn_8022A750(*(void**)(*(u8**)(pBase + 0x28) + 0x2C), &pos);
+    }
+
+    if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x134, 0x14) != 0) {
+        return;
+    }
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x143)) {
+        fn_80235FA0(fn_801C7C94(p0x2C));
+        fn_80243980(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
+        fn_80242E88(*(void**)(*(u8**)(pBase + 0x30) + 0x10));
+        fn_802437EC(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
+    }
+
+    if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x146)) {
+        u8* p14 = *(u8**)(*(u8**)(pBase + 0x30) + 0x14);
+        int ret = !(*(u32*)(p14 + 0x48) & 0x20);
+
+        if (ret != 0) {
+            return;
+        }
+
+        fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x146, ret);
+    }
+
+    if ((*(s32*)(pState + 0x88) == 1) | (*(s32*)(pState + 0x88) == 2) |
+        (*(s32*)(pState + 0x88) == 3)) {
+        if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x154)) {
+            fn_801F5524(*(void**)((u8*)lbl_804BF730 + 0x6C), 7, 0);
+        }
+
+        if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x157)) {
+            int ret = fn_801F54B8(*(void**)((u8*)lbl_804BF730 + 0x6C)) == 0;
+
+            if (ret != 0) {
+                return;
+            }
+
+            fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x157, ret);
+        }
+    } else {
+        if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x162)) {
+            u8 color[4] = {lbl_804C2B48, lbl_804C2B49, lbl_804C2B4A,
+                           lbl_804C2B4B};
+            fn_801F5634(*(void**)((u8*)lbl_804BF730 + 0x6C), 7, 0, color);
+        }
+
+        if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x165, 1) != 0) {
+            return;
+        }
+    }
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x18E)) {
+        fn_80240074(*(void**)(*(u8**)(pBase + 0x30) + 0x8));
+        fn_80240074(*(void**)(*(u8**)(pBase + 0x30) + 0xC));
+
+        {
+            int i = 3;
+            int offset = 0xC;
+
+            do {
+                fn_8021BA24(*(void**)(*(u8**)(pBase + 0x18) + offset + 4));
+                i--;
+                offset -= 4;
+            } while (i >= 0);
+        }
+
+        fn_80240138(p0x2C, 2);
+        fn_802287E4(*(void**)(*(u8**)(pBase + 0x14) + 0x18), 3, 1);
+        {
+            u8* p18 = *(u8**)(*(u8**)(pBase + 0x14) + 0x18);
+            u8* p5C = *(u8**)(p18 + 0x5C);
+
+            *(s32*)(p5C + 0x60) = (s32)fn_8022C5C0(*(void**)(lbl_804BF768 + 0x1C));
+        }
+        fn_802318E0(*(void**)(pBase + 0x14));
+        fn_80231E30(*(void**)(pBase + 0x14), 0);
+        fn_8022A7C0(*(void**)(*(u8**)(pBase + 0x28) + 0x2C));
+        fn_80206B30(*(void**)((u8*)lbl_804BF730 + 0x88));
+
+        if (*(s32*)(pState + 0x88) == 3) {
+            RPSndAudioMgr::instance()->startStream(0x43);
+        }
+    }
+
+    fn_8022A740(*(void**)(pBase + 0x3C), 0x32);
+
+    if ((*(s32*)(pState + 0x88) == 1) | (*(s32*)(pState + 0x88) == 2) |
+        (*(s32*)(pState + 0x88) == 3)) {
+        if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x199, 0x2D) != 0) {
+            return;
+        }
+
+        if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x19E)) {
+            fn_80242CC4(*(void**)(*(u8**)(pBase + 0x30) + 0x10));
+        }
+
+        if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x1A1)) {
+            int ret = fn_80242C90(*(void**)(*(u8**)(pBase + 0x30) + 0x10)) == 0;
+
+            if (ret != 0) {
+                return;
+            }
+
+            fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x1A1, ret);
+        }
+    }
+
+    {
+        u8* pEntry = *(u8**)(*(u8**)(pBase + 0x18) + *(s32*)(pState + 0x98) * 4 + 4);
+
+        if (*(s32*)(pEntry + 0x30) == 1) {
+            u8* pCtrl = (u8*)getNthController__Q23EGG17CoreControllerMgrFi(
+                sInstance__Q23EGG17CoreControllerMgr, *(s32*)(*(u8**)(pEntry + 0x38) + 0x8));
+
+            if ((*(u32*)(pCtrl + 0x18) & 0xC00) != 0) {
+                RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                    lbl_8038B8B8, 1 << *(s32*)(*(u8**)(pEntry + 0x38) + 0x8));
+                RPSndAudioMgr::instance()->startSystemSeWithRemote(lbl_8038B8B8 + 0x23, 0xF);
+
+                fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
+            } else if (fn_80233F68(*(void**)(pBase + 0x24))) {
+                fn_80242CC4(*(void**)(*(u8**)(pBase + 0x30) + 0x10));
+                fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
+            }
+        }
+    }
+
+    if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x1C4)) {
+        int ret = fn_801C7C50(p0x2C) == 0;
+
+        if (ret != 0) {
+            return;
+        }
+
+        fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x1C4, ret);
+    }
+
+    fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
+}
+
+extern "C" void fn_80236BE0(void) {
+    void* pSys = ((Unk80235CD0System*)lbl_804BF730)->mpUnk6C;
+    Unk80235CD0State* pState;
+    Unk80235CD0Mgr* pMgr;
+    Unk80235CD0Ctx* pCtx;
+
+    pCtx = (Unk80235CD0Ctx*)lbl_804BF768;
+    pMgr = pCtx->mpMgr;
+    pState = pMgr->mpState;
+
+    if (fn_802341BC(pMgr, 0x1E9)) {
+        RPSndAudioMgr::instance()->stopStream(0x1E);
+
+        if ((pState->mUnk88 == 1) | (pState->mUnk88 == 2) |
+            (pState->mUnk88 == 3)) {
+            fn_80235CD0();
+        }
+    }
+
+    if (pState->mUnk88 != 3) {
+        if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x1F2)) {
+            u8 color[4];
+
+            color[0] = lbl_804C2B44;
+            color[1] = lbl_804C2B45;
+            color[2] = lbl_804C2B46;
+            color[3] = lbl_804C2B47;
+            fn_801F5634(pSys, 7, 1, color);
+        }
+
+        if (fn_80234204(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x1F3, 1) == 0) {
+            fn_802287E4(pCtx->mpView->mpUnk18, 0, 0);
+            fn_802287E4(pCtx->mpView->mpUnk1C, 0, 0);
+
+            pCtx->mpView->mpUnk18->mpPane->mUnk74 |= 4;
+            pCtx->mpView->mpUnk1C->mpPane->mUnk74 |= 4;
+            pCtx->mpView->mpUnk18->mpPane->mUnk70 = 0;
+            pCtx->mpView->mpUnk1C->mpPane->mUnk70 = 0;
+
+            fn_80231E30(pCtx->mpView, fn_802340D4(pMgr));
+            fn_802318A4(pCtx->mpView);
+            fn_801C7C94(pCtx->mpUnk2C);
+            fn_80206B24(((Unk80235CD0System*)lbl_804BF730)->mpUnk88);
+
+            pCtx->mpView->mpUnk18->mpPane->mUnk74 |= 2;
+            pCtx->mpView->mpUnk1C->mpPane->mUnk74 |= 2;
+
+            {
+                bool isBothThree = pState->mUnk68 == 3 && pState->mUnk6C == 3;
+
+                if (isBothThree) {
+                    fn_802479FC(pCtx->mpWidget->mpUnk24, 0);
+                } else if (pState->mUnk70 == 3) {
+                    fn_802479FC(pCtx->mpWidget->mpUnk24, 1);
+                } else if (pState->mUnk70 == 4) {
+                    fn_802479FC(pCtx->mpWidget->mpUnk24, 2);
+                } else if (pState->mUnk70 == 2) {
+                    fn_802479FC(pCtx->mpWidget->mpUnk24, 3);
+                }
+            }
+
+            if (pState->mUnk88 == 1) {
+                fn_80227F2C(pState);
+                fn_802209F4(pCtx->mppSndObject, 1);
+                fn_80234128(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 7);
+            } else {
+                fn_80216DB8(pState);
+                fn_8022A7C0(pCtx->mpWidget28->mpUnk2C);
+                fn_80234128(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 8);
+            }
+        }
+    } else {
+        fn_80234128(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0xC);
+    }
+}
+
+// TODO(fork): 85.75% registers: frame 0x40 vs retail 0x50 (saved f31) and callee-saved register allocation differ; 333 vs 347 instructions
+extern "C" void fn_80236674(void) {
+    u8* pBase = lbl_804BF768;
+    u8* pObj = *(u8**)(pBase + 0x24);
+    u8* p6C = *(u8**)((u8*)lbl_804BF730 + 0x6C);
+    u8* pState = *(u8**)(pObj + 0x178);
+    u8* p18 = *(u8**)(pBase + 0x18);
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x259)) {
+        u8 color[4] = {lbl_804C2B3C, lbl_804C2B3D, lbl_804C2B3E, lbl_804C2B3F};
+
+        fn_801F5634(p6C, 7, 1, color);
+    }
+
+    if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x25A, 1) != 0) {
+        return;
+    }
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x262)) {
+        fn_80231E30(*(void**)(pBase + 0x14), fn_802340D4(pObj));
+    }
+
+    int flag = 1;
+
+    {
+        u8* pEntryPtr = p18 + 0xC;
+        int count = 3;
+
+        for (;;) {
+            if (*(s32*)(*(u8**)(pEntryPtr + 4) + 0x30) != 0) {
+                flag = 0;
+                break;
+            }
+            count--;
+            pEntryPtr -= 4;
+            if (count < 0) {
+                break;
+            }
+        }
+    }
+
+    int stateFlag = 0;
+    int index94 = *(s32*)(pState + 0x94);
+
+    if (flag != 0 && index94 == 1) {
+        stateFlag = 1;
+        index94 = 0;
+    }
+
+    if (*(s32*)(*(u8**)(pBase + 0x14) + 0x20) == 0 &&
+        (*(s32*)(*(u8**)(p18 + *(s32*)(pState + 0x2C) * 4 + 4) + 0x30) == 1 ||
+         *(s32*)(*(u8**)(p18 + *(s32*)(pState + 0x34) * 4 + 4) + 0x30) == 1)) {
+        index94 ^= 1;
+        stateFlag = 1;
+    }
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x2D4)) {
+        int i = 1;
+        int offset = 4;
+
+        do {
+            u8* pObj18 = *(u8**)(*(u8**)(pBase + 0x14) + offset + 0x18);
+            int value;
+
+            fn_8024DD78(*(void**)(pObj18 + 0x6C), i != index94, pObj18);
+            if (i == 0) {
+                value = stateFlag != 0;
+            } else {
+                value = 1;
+            }
+            i--;
+            offset -= 4;
+            *(s32*)(*(u8**)(pObj18 + 0x6C) + 0x64) = value;
+        } while (i >= 0);
+
+        fn_802287E4(*(void**)(*(u8**)(pBase + 0x14) + 0x18), 7, 0);
+        fn_802287E4(*(void**)(*(u8**)(pBase + 0x14) + 0x1C), 7, 0);
+        fn_802318A4(*(void**)(pBase + 0x14));
+        fn_801C7C94(*(void**)(pBase + 0x2C));
+        fn_80206B24(*(void**)((u8*)lbl_804BF730 + 0x88));
+        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x18) + 0x50) + 0x74) &= ~4;
+        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x1C) + 0x50) + 0x74) &= ~4;
+
+        {
+            int j = 3;
+            u8* pDesc = p18 + 0xC;
+
+            do {
+                u8* pEntry = *(u8**)(pDesc + 4);
+
+                fn_8021D44C(pEntry);
+                if (*(s32*)(pState + 0x94) != fn_8021CB1C(pEntry)) {
+                    *(f32*)(*(u8**)(pEntry + 0xC) + 0x48) = lbl_804C2B40;
+                    *(s32*)(pEntry + 0xC0) |= 0x10;
+                } else {
+                    *(s32*)(pEntry + 0xC0) |= 4;
+                }
+                j--;
+                pDesc -= 4;
+            } while (j >= 0);
+        }
+
+        fn_80233020(*(void**)(pBase + 0x28), 4);
+        fn_8022A988(*(void**)(*(u8**)(pBase + 0x28) + 0x2C));
+    }
+
+    {
+        u8* pEntry = *(u8**)(*(u8**)(pBase + 0x18) + *(s32*)(pState + 0x94) * 4 + 4);
+        u8* pOther = (u8*)fn_8021CAB4(pEntry);
+        nw4r::math::VEC3 pos;
+
+        nw4r::math::VEC3Add(&pos, (nw4r::math::VEC3*)(pEntry + 0x44),
+                            (nw4r::math::VEC3*)(pOther + 0x44));
+        nw4r::math::VEC3Scale(&pos, &pos, lbl_804C2B30);
+
+        fn_8022A750(*(void**)(*(u8**)(pBase + 0x28) + 0x2C), &pos);
+    }
+
+    if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x2E1)) {
+        int ret = fn_801F560C(p6C) == 0;
+
+        if (ret != 0) {
+            return;
+        }
+
+        fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x2E1, ret);
+    }
+
+    if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x2E4, 0x2D) != 0) {
+        return;
+    }
+
+    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x2FE)) {
+        int flagB = index94 != 0;
+        int flagA = flagB == 0;
+
+        if (*(s32*)(*(u8**)(pBase + 0x14) + 0x20) != 0) {
+            fn_801F5014(p6C, 4, flagB, flagA, lbl_804C2B40, lbl_804C2B40);
+            fn_801F5014(p6C, 5, flagA, flagA, lbl_804C2B40, lbl_804C2B40);
+        } else {
+            fn_801F5014(p6C, 4, flagB, 1, lbl_804C2B40, lbl_804C2B40);
+        }
+    }
+
+    if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x302, 0xDC) != 0) {
+        return;
+    }
+
+    RPSndAudioMgr::instance()->startStream(0x41);
+
+    if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x309)) {
+        int ret1 = fn_801F4FA8(p6C, 1) == 0;
+        int ret = (fn_801F4FA8(p6C, 0) == 0) | ret1;
+
+        if (ret != 0) {
+            return;
+        }
+
+        fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x309, ret);
+    }
+
+    if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x314, 0x14) != 0) {
+        return;
+    }
+
+    fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xD);
+}
+
+// TODO(fork): 98.99% registers: the instruction stream now matches retail's; only the callee-saved
+// colouring differs (ctx r28/r25, used r29/r26, pSnd r26/r29, offset r25/r28, temps r20-r22) and
+// declaration order of every hoisted local does not move it.
+extern "C" void fn_80236358(void) {
+    Unk80235CD0Ctx* pCtx = (Unk80235CD0Ctx*)lbl_804BF768;
+    void* pSys = ((Unk80235CD0System*)lbl_804BF730)->mpUnk6C;
+
+    if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x329)) {
+        u8 color[4];
+
+        color[0] = lbl_804C2B38;
+        color[1] = lbl_804C2B39;
+        color[2] = lbl_804C2B3A;
+        color[3] = lbl_804C2B3B;
+        fn_801F5634(pSys, 7, 1, color);
+    }
+
+    if (fn_80234204(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x32B, 1) == 0) {
+        if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x34A)) {
+            fn_802287E4(pCtx->mpView->mpUnk18, 5, 1);
+            fn_80220A2C(pCtx->mppSndObject, 8);
+            fn_80233020(pCtx->mpWidget28, 1);
+            fn_80231E30(pCtx->mpView, NULL);
+            pCtx->mpWidget->mpUnk14->mUnk04 = 0;
+            pCtx->mpWidget->mpUnk10->mUnk04 = 0;
+            fn_80206B24(((Unk80235CD0System*)lbl_804BF730)->mpUnk88);
+            fn_802318E0(pCtx->mpView);
+            fn_801C7C94(pCtx->mpUnk2C);
+            setDimming__10RPSysSceneFb(lbl_804BF730, true);
+            fn_802330D0(pCtx->mpWidget28, 4);
+        }
+
+        if (fn_80234160(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x34D)) {
+            int ret = fn_801F560C(pSys) == 0;
+
+            if (ret != 0) {
+                return;
+            }
+
+            fn_80234130(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x34D, ret);
+        }
+
+        {
+            int used[4] = {0, 0, 0, 0};
+            Unk80235CD0System* pSystem = (Unk80235CD0System*)lbl_804BF730;
+            RPTnsSndObject* pThird;
+            RPTnsSndObject* pOther;
+            RPTnsSndObject* pSnd;
+            u32 offset;
+            u32 value;
+            int count;
+
+            if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x398)) {
+                Unk80235CD0State* pState = pCtx->mpMgr->mpState;
+                value = pState->mUnk38 + pState->mUnk4C;
+                count = 3;
+                offset = 0xC;
+
+                do {
+                    pSnd = *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+                    pOther = (RPTnsSndObject*)fn_8021CA94(pSnd);
+
+                    if (pOther->mUnk30 == 0) {
+                        pThird = (RPTnsSndObject*)fn_8021CA74(pSnd);
+
+                        if (pThird->mUnk30 == 0 && pSnd->mUnk30 == 1) {
+                            RPTnsSndSub* pSub = pSnd->mpUnk38;
+                            int index = pSub->mUnk8;
+
+                            if (used[index] == 0) {
+                                f32 value2 = pSub->mUnk18;
+
+                                if (((RPTnsSndObject*)fn_8021CAB4(pSnd))->mUnk30 == 1 &&
+                                    index != ((RPTnsSndObject*)fn_8021CAB4(pSnd))->mpUnk38->mUnk8 &&
+                                    fn_801EFA00(pSystem->mpUnk68, index) > value2) {
+                                    value2 = fn_801EFA00(pSystem->mpUnk68, index);
+                                }
+
+                                fn_801EF944(pSystem->mpUnk68, index, value2);
+                                used[index] = 1;
+
+                                void* p9390 = fn_801F9390(lbl_804BF740, index);
+                                fn_801F813C(p9390, value);
+
+                                s32 unk94 = pCtx->mpMgr->mpState->mUnk94;
+
+                                if (unk94 == fn_8021CB1C(pSnd)) {
+                                    u32 unkA = pOther->mpUnk38->mUnk28;
+                                    u32 unkB = pThird->mpUnk38->mUnk28;
+
+                                    if (unkA == 0 || unkB == 0) {
+                                        fn_801F7F34(p9390);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    count--;
+                    offset -= 4;
+                } while (count >= 0);
+
+                fn_801EE840(pSystem);
+                pCtx->mUnk10 = 1;
+            }
+        }
+    }
+}
+
+// Extern Data
+
+// TODO(fork): R4 kept, the state words at 0x68 are indexed as an array and the
+// sub object's float at 0x24 has no member yet; the class layouts are placeholders.
+extern "C" void fn_80235CD0(void) {
+    Unk80235CD0Ctx* pCtx = (Unk80235CD0Ctx*)lbl_804BF768;
+    Unk80235CD0State* pState = pCtx->mpMgr->mpState;
+    RPTnsSndObject* pSnd;
+    RPTnsSndSub* pSub;
+    s32 index = pState->mUnk94;
+    s32 flag = index ^ 1;
+    s32 value = *(s32*)((u8*)pState + 0x68 + flag * 4);
+    f32 f27;
+    f32 f28;
+    f32 f29;
+    f32 f30;
+    f32 f31;
+    int count;
+    u32 offset;
+
+    count = 3;
+    offset = 0xC;
+    do {
+        pSnd = *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+        fn_80248CD0(pSnd->mpUnk38);
+        count--;
+        offset -= 4;
+    } while (count >= 0);
+
+    count = 3;
+    offset = 0xC;
+    do {
+        pSnd = *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+        if (((RPTnsSndObject*)fn_8021CA94(pSnd))->mUnk30 == 0 &&
+            ((RPTnsSndObject*)fn_8021CA74(pSnd))->mUnk30 == 0 &&
+            pSnd->mUnk30 == 1) {
+            fn_80248BE4(pSnd->mpUnk38);
+        }
+        count--;
+        offset -= 4;
+    } while (count >= 0);
+
+    switch (value) {
+    case 0:
+        f28 = 60.0f;
+        break;
+    case 1:
+        f28 = 45.0f;
+        break;
+    case 2:
+        f28 = 30.0f;
+        break;
+    case 3:
+        f28 = 20.0f;
+        break;
+    default:
+        break;
+    }
+
+    f29 = 60.0f;
+    count = 3;
+    f30 = 120.0f;
+    offset = 0xC;
+    f31 = 0.25f;
+    do {
+        pSnd = *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+        if (((RPTnsSndObject*)fn_8021CA94(pSnd))->mUnk30 == 0 &&
+            ((RPTnsSndObject*)fn_8021CA74(pSnd))->mUnk30 == 0 &&
+            pSnd->mUnk30 == 1) {
+            pSub = pSnd->mpUnk38;
+            f32 v = (fn_8021CB1C(pSnd) == index) ? f29 + f28 : f29 - f28;
+            f32 w = *(f32*)((u8*)pSub + 0x24);
+            w = w * w;
+            v = f30 * w + v;
+            v = v * f31;
+            fn_80248BD4(pSub, v);
+        }
+        count--;
+        offset -= 4;
+    } while (count >= 0);
+
+    count = 3;
+    offset = 0xC;
+    do {
+        pSnd = *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+        if (((RPTnsSndObject*)fn_8021CA94(pSnd))->mUnk30 == 0 &&
+            ((RPTnsSndObject*)fn_8021CA74(pSnd))->mUnk30 == 0 &&
+            pSnd->mUnk30 == 1) {
+            pSub = pSnd->mpUnk38;
+            switch (value) {
+            case 0:
+                f27 = 1.0f;
+                break;
+            case 1:
+                f27 = 0.75f;
+                break;
+            case 2:
+                f27 = lbl_804C2B30;
+                break;
+            case 3:
+                f27 = 0.33333334f;
+                break;
+            default:
+                break;
+            }
+            if (fn_8021CB1C(pSnd) != index) {
+                f27 = -f27;
+            }
+            fn_80248C0C(pSub, f27);
+        }
+        count--;
+        offset -= 4;
+    } while (count >= 0);
+}

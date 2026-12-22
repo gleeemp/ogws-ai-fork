@@ -29,8 +29,12 @@ private:
 private:
     u8 BYTE_0x7A;
     u8 BYTE_0x7B;
+
+public:
     u8 BYTE_0x7C;
     u8 BYTE_0x7D;
+
+private:
     int WORD_0x80;
     TextureBuffer* BUF_0x84;
     TextureBuffer* BUF_0x88;

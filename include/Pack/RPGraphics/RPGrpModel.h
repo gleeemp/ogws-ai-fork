@@ -55,22 +55,32 @@ public:
 protected:
     u8 mViewNo;    // at 0x0
     u8 mDrawScene; // at 0x1
+
+public:
     u8 mDrawGroup; // at 0x2
-    char unk3;
-    char unk4;
+    u8 unk3;
+    u8 unk4;
     char unk5[0x8 - 0x5];
     u16 mFlags; // at 0x8
     u16 unkA;
     u32 unkC;
     u32 unk10;
-    RPGrpModel* mpEntryNext;                // at 0x14
+    //! Next model in the drawing scene's entry list
+    RPGrpModel* mpEntryNext; // at 0x14
+
+protected:
     RPGrpModel* mpGenNext;                  // at 0x18
     IRPGrpModelCallback* mpCallback;        // at 0x1C
     nw4r::math::VEC3 mBaseScale;            // at 0x20
     RPGrpModelAnm* mpModelAnm;              // at 0x2C
+public:
     RPGrpModelMaterial** mppMaterials;      // at 0x30
+protected:
     RPGrpModelBoundingInfo* mpBoundingInfo; // at 0x34
+public:
     RPGrpModelRecord* mpRecord;             // at 0x38
+
+protected:
     BOOL mReverseCulling;                   // at 0x3C
     EGG::ModelEx* mpModelEx;                // at 0x40
 
@@ -194,6 +204,23 @@ public:
         return mpModelEx;
     }
 
+    RPGrpModelBoundingInfo* GetBoundingInfo() const {
+        return mpBoundingInfo;
+    }
+
+    RPGrpModelAnm* GetModelAnm() const {
+        return mpModelAnm;
+    }
+
+    /**
+     * @brief Sets this model's draw scene
+     *
+     * @param scene Model scene ID
+     */
+    void SetDrawScene(u8 scene) {
+        mDrawScene = scene;
+    }
+
     nw4r::g3d::ScnObj* GetScnObj() const {
         return mpModelEx->getScnObj();
     }
@@ -239,6 +266,13 @@ public:
         return mppMaterials[idx];
     }
 
+    void SetVisible(bool visible) {
+        if (visible) {
+            mFlags |= EFlag_Visible;
+        } else {
+            mFlags &= ~EFlag_Visible;
+        }
+    }
     bool IsVisible() const {
         return (mFlags & EFlag_Visible) ? true : false;
     }
@@ -271,7 +305,7 @@ protected:
         mpModelEx->getShapeMinMax(shapeIdx, pMin, pMax, false);
     }
 
-protected:
+public:
     enum {
         EFlag_Visible = 1 << 0,
         EFlag_Entered = 1 << 1,

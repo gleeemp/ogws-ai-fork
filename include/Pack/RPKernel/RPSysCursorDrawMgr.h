@@ -111,6 +111,21 @@ public:
     s32 getPlayerCursorChannel(EPlayer player) const;
 
     /**
+     * @brief Gets the cursor position of the controller channel used by the
+     * specified player (no validity check on the player cursor)
+     * @note Ref: not in this game
+     */
+    const EGG::Vector2f& getPlayerChannelCursorPos(EPlayer player) const;
+
+    /**
+     * @brief Gets the position of the current player's cursor
+     * @details Ref: not in the earlier header (ledger
+     * Lyt_CursorManager_getCurrentPlayerCursorPos, 8019D9AC). Returns OUT_OF_SCREEN_POS unless
+     * the active cursor is enabled, else the cursor of the current player's controller channel.
+     */
+    const EGG::Vector2f& getCurrentPlayerCursorPos() const;
+
+    /**
      * @brief Forces a player cursor to the specified screen position
      *
      * @param rPos New cursor position
@@ -239,6 +254,8 @@ private:
     }
 
 private:
+    void hideUnsupportedCursors();
+
     //! Position way outside of the screen boundaries
     static const EGG::Vector2f OUT_OF_SCREEN_POS;
 

@@ -10,9 +10,9 @@
  * @param ... Format string arguments
  */
 void RPGrpShadowTexture::Replace(RPGrpModel* pModel, const char* pName, ...) {
-    char buffer[256];
-
     std::va_list list;
+    char buffer[255];
+
     va_start(list, pName);
 
     // @bug Unsafe string operations

@@ -1,0 +1,432 @@
+#include <Pack/RPGraphics.h>
+#include <Pack/RPGraphics/RPGrpShadowTexture.h>
+#include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPSports/RPBowScene/RPBowScene.h>
+#include <Pack/RPKernel.h>
+#include <Pack/RPKernel/RPSysKokeshiManager.h>
+#include <Pack/RPKernel/RPSysMiddleDB.h>
+#include <Pack/RPKernel/RPSysMiddleDBGenInfo.h>
+#include <Pack/RPUtility/RPUtlRandom.h>
+#include <string.h>
+
+// Declarations of functions defined in other units
+extern "C" void fn_801B1A94(RPGrpModelScene* pScene,
+                            RPGrpProjectionObject* pObj);
+extern "C" void fn_801B1AAC(RPGrpModelScene* pScene,
+                            RPGrpProjectionObject* pObj);
+extern "C" void fn_801C3574(void* pObj);
+
+// Declarations of data defined in this unit
+extern f32 lbl_804C5B48;
+extern f32 lbl_804C5B4C;
+
+
+/**
+ * @brief Host I/O socket of the bowling scene
+ * @details Its vtable at lbl_803CA3B0 has the socket's three slots only.
+ */
+class Unk803CA3B0 : public IRPSysHostIOSocket {
+public:
+    virtual ~Unk803CA3B0();  // at 0x8
+};
+
+/**
+ * @brief Scene object manager, as seen by this unit
+ * @details The manager holds the whole scene object list as one flat run of
+ * 0x78 pointers, which the loops of this unit walk in full.
+ */
+struct SceneObjectManagerView {
+    u8 pad_00[0x4];                   // at 0x0
+    ISceneSubObject* pObjects[0x78];  // at 0x4, size 0x1E0
+    u8 pad_1E4[0x8];                  // at 0x1E4
+    void* unkPtr_0x1EC;               // at 0x1EC
+    u8 field_0x1F0;                   // at 0x1F0
+    u8 field_0x1F1;                   // at 0x1F1
+    u8 field_0x1F2;                   // at 0x1F2
+    u8 field_0x1F3;                   // at 0x1F3
+    u8 field_0x1F4;                   // at 0x1F4
+    u8 pad_1F5[0x3];                  // at 0x1F5
+    RPGrpProjectionObject* unkPtr_0x1F8;  // at 0x1F8
+    RPGrpProjectionObject* unkPtr_0x1FC;  // at 0x1FC
+};
+
+/**
+ * @brief Unused stub
+ */
+extern "C" void fn_803165D0() {}
+
+/**
+ * @brief Unused stub
+ */
+extern "C" void fn_803165D4() {}
+
+/**
+ * @brief Unused stub
+ */
+extern "C" void fn_80316638() {}
+
+// fn_801C3574 is declared with one argument above, for fn_80316A48; its real
+// signature (RPUtlLytBase.cpp) is a frustum and a camera after the object.
+typedef void (*Fn801C3574)(void* pObj, void* pFrustum, void* pCamera);
+
+/**
+ * @brief Sets the light direction of the scene's shadow textures and updates
+ * their shadow model lists
+ *
+ * @param pMgr Scene object manager
+ * @param pFrustum View frustum the culling directions are built from
+ * @param pCamera Camera the directions are transformed with
+ */
+// TODO(fork): 99.97% frame-only: the three inlined temporaries get swapped
+// r1 slots (0x8, 0x14, 0x20), all instructions match.
+extern "C" void fn_8031663C(Bowling::SceneObjectManager* pMgr, void* pFrustum,
+                            void* pCamera) {
+    if (pMgr->isComplete != 0) {
+        Bowling::RPBowActiveBall* pBall = pMgr->entities.balls[0];
+        nw4r::math::VEC3 pos(pBall->mtx._03, pBall->mtx._13, pBall->mtx._23);
+        f32 scale = pos.x / pMgr->field_0x210;
+
+        if (scale < -1.0f) {
+            scale = -1.0f;
+        }
+        if (scale > 1.0f) {
+            scale = 1.0f;
+        }
+
+        ((RPGrpShadowTexture*)pMgr->obj208Data)
+            ->SetLightDir(
+                nw4r::math::VEC3(scale * pMgr->field_0x214, -0.5f, 0.2f));
+    } else {
+        ((RPGrpShadowTexture*)pMgr->obj208Data)
+            ->SetLightDir(nw4r::math::VEC3(0.0f, -0.5f, 0.2f));
+    }
+
+    ((RPGrpShadowTexture*)pMgr->obj208Data)->ResetList();
+    ((RPGrpShadowTexture*)pMgr->field_0x20C)->ResetList();
+
+    ((Fn801C3574)fn_801C3574)(pMgr->unkPtr_0x1EC, pFrustum, pCamera);
+
+    ISceneSubObject* pObj;
+
+    if (pMgr->entities.unkPtr_0x04 != NULL && pMgr->field_0x1E4 != 0) {
+        ((ISceneSubObject*)pMgr->entities.unkPtr_0x04)
+            ->VF_0x10(pMgr->unkPtr_0x1EC);
+    }
+
+    for (int i = 0; i < 7 && pMgr->field_0x1E7 != 0; i++) {
+        pObj = (ISceneSubObject*)pMgr->entities.balls[i];
+
+        if (pObj != NULL) {
+            pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+        }
+    }
+
+    if (pMgr->field_0x1F2 != 0) {
+        for (int i = 0; i < 0x12 && pMgr->field_0x1E6 != 0; i++) {
+            pObj = (ISceneSubObject*)pMgr->entities.npcs[i];
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+
+        for (int i = 0; i < 4 && pMgr->field_0x1E6 != 0; i++) {
+            pObj = (ISceneSubObject*)pMgr->entities.playerLaneNpcs[i];
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+
+        for (int i = 0; i < 4 && pMgr->field_0x1EB != 0; i++) {
+            pObj = (ISceneSubObject*)pMgr->entities.ballReturns[i];
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+
+        for (int i = 0; i < 4 && pMgr->field_0x1E6 != 0; i++) {
+            pObj = (ISceneSubObject*)pMgr->entities.BackgroundNpcs[i];
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+    }
+
+    if (pMgr->field_0x1F4 != 0 && pMgr->field_0x1E8 != 0) {
+        if (pMgr->isComplete != 0) {
+            pObj = (ISceneSubObject*)pMgr->entities.unkPtr_0x10;
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        } else if (pMgr->field_0x1F1 != 0 &&
+                   pMgr->entities.unkPtrs_0x14[0] != NULL) {
+            for (int i = 0; i < 7; i++) {
+                ((ISceneSubObject*)pMgr->entities.unkPtrs_0x14[i])
+                    ->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+    }
+
+    if (pMgr->field_0x1F3 != 0) {
+        for (int i = 0; i < 7 && pMgr->field_0x1E9 != 0; i++) {
+            pObj = (ISceneSubObject*)pMgr->entities.setters[i];
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+    }
+
+    if (pMgr->field_0x1EA != 0) {
+        for (int i = 0; i < 0x40; i++) {
+            pObj = (ISceneSubObject*)pMgr->entities.unkPtrs2[i];
+
+            if (pObj != NULL) {
+                pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+            }
+        }
+    }
+
+    pObj = (ISceneSubObject*)pMgr->entities.trajectoryGuide;
+
+    if (pObj != NULL) {
+        pObj->VF_0x10(pMgr->unkPtr_0x1EC);
+    }
+}
+
+/**
+ * @brief Unused stub
+ */
+extern "C" void fn_80316A44() {}
+
+/**
+ * @brief Unused stub
+ */
+extern "C" void fn_80316B04() {}
+
+/**
+ * @brief Sets up the translucent snapshot of the first draw path and its blend
+ * factor on every object of the scene
+ *
+ * @param pMgr Scene object manager
+ * @param state Scene state, 1 for the loose path
+ * @param value Blend input
+ */
+extern "C" void fn_8031641C(SceneObjectManagerView* pMgr, u32 state, f32 value) {
+    RPGrpDrawPathManager* pPathMgr;
+    RPGrpDrawPathXluSnap* pPath;
+
+    if (state != 1) {
+        for (int i = 0; i < 0x78; i++) {
+            if (pMgr->pObjects[i] != NULL) {
+                pMgr->pObjects[i]->VF_0x1C(0);
+            }
+        }
+
+        return;
+    }
+
+    for (int i = 0; i < 0x78; i++) {
+        if (pMgr->pObjects[i] != NULL) {
+            pMgr->pObjects[i]->VF_0x1C(1);
+            pMgr->pObjects[i]->VF_0x20(0);
+        }
+    }
+
+    if (state == 1) {
+        if (value < lbl_804C5B48) {
+            pMgr->pObjects[1]->VF_0x20(1);
+            pMgr->pObjects[11]->VF_0x20(1);
+        }
+    }
+
+    pPathMgr = RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
+    pPath = pPathMgr->GetDrawPathXluSnap();
+
+    if (state == 1 && value < lbl_804C5B48) {
+        pPath->On();
+
+        pPath->GetXluSnap()->BYTE_0x7D = (u8)(s32)(lbl_804C5B4C * value);
+        pPath->GetXluSnap()->BYTE_0x7C |= 4;
+    } else {
+        pPath->Off();
+
+        pPath->GetXluSnap()->BYTE_0x7D = 0;
+    }
+}
+
+/**
+ * @brief Resets the snapshot of every object of the scene
+ *
+ * @param pMgr Scene object manager
+ */
+extern "C" void fn_803165D8(SceneObjectManagerView* pMgr) {
+    for (int i = 0; i < 0x78; i++) {
+        if (pMgr->pObjects[i] != NULL) {
+            pMgr->pObjects[i]->VF_0x14();
+        }
+    }
+}
+
+/**
+ * @brief Resets every object of the scene and flags the scene as being set up
+ *
+ * @param pMgr Scene object manager
+ */
+extern "C" void fn_80316A7C(SceneObjectManagerView* pMgr) {
+    for (int i = 0; i < 0x78; i++) {
+        if (pMgr->pObjects[i] != NULL) {
+            pMgr->pObjects[i]->VF_0x0C();
+        }
+    }
+
+    pMgr->field_0x1F0 = 0;
+    pMgr->field_0x1F1 = 0;
+    pMgr->field_0x1F2 = 0;
+    pMgr->field_0x1F3 = 1;
+    pMgr->field_0x1F4 = 1;
+}
+
+/**
+ * @brief Sets the reverse culling of the mirrored model groups of one lane
+ *
+ * @param pMgr Scene object manager
+ * @param index Lane index
+ * @param flag Unknown flag
+ */
+extern "C" void fn_80316B08(SceneObjectManagerView* pMgr, int index, u8 flag) {
+    Bowling::NpcModelGroup* pGroupB;
+    Bowling::NpcLaneDataHolder* pLaneData =
+        (Bowling::NpcLaneDataHolder*)pMgr->pObjects[1];
+    Bowling::ModelGroupPair* pPair = &pLaneData->groups[index];
+
+    Bowling::NpcModelGroup* pGroupA = pPair->groupA;
+    pGroupB = pPair->groupB;
+
+    if (flag == 0) {
+        pGroupA->mModelA8->SetReverseCulling(true);
+        pGroupB->mModelA8->SetReverseCulling(true);
+        pGroupB->mModelA4->SetReverseCulling(true);
+    } else {
+        pGroupA->mModelA8->SetReverseCulling(false);
+        pGroupB->mModelA8->SetReverseCulling(false);
+        pGroupB->mModelA4->SetReverseCulling(true);
+    }
+
+    pLaneData->flags[index] = flag;
+}
+
+/**
+ * @brief Flags the scene as complete and submits its two draw objects
+ *
+ * @param pMgr Scene object manager
+ * @param flag Whether the scene is complete
+ */
+extern "C" void fn_80316C04(SceneObjectManagerView* pMgr, u32 flag) {
+    pMgr->field_0x1F0 = flag;
+
+    if ((u8)flag != 0) {
+        fn_801B1A94(RPGrpModelManager::GetCurrent()->GetModelScene(0),
+                    pMgr->unkPtr_0x1F8);
+        fn_801B1AAC(RPGrpModelManager::GetCurrent()->GetModelScene(0),
+                    pMgr->unkPtr_0x1FC);
+    } else {
+        fn_801B1A94(RPGrpModelManager::GetCurrent()->GetModelScene(0),
+                    pMgr->unkPtr_0x1FC);
+        fn_801B1AAC(RPGrpModelManager::GetCurrent()->GetModelScene(0),
+                    pMgr->unkPtr_0x1F8);
+    }
+}
+
+/**
+ * @brief Destructor
+ */
+ISceneSubObject::~ISceneSubObject() {}
+
+/**
+ * @brief Destructor
+ */
+Unk803CA3B0::~Unk803CA3B0() {}
+
+namespace Bowling {
+
+/**
+ * @brief Positions the layout of the scene object manager
+ *
+ * @param pSomeMgr Scene object manager
+ * @return Target matrix of the layout
+ */
+nw4r::math::MTX34* fn_80316A48(SomeUnkManager0* pSomeMgr, void*, int) {
+    SceneObjectManagerView* pMgr = (SceneObjectManagerView*)pSomeMgr;
+
+    fn_801C3574(pMgr->unkPtr_0x1EC);
+
+    return (nw4r::math::MTX34*)pMgr->unkPtr_0x1EC;
+}
+
+} // namespace Bowling
+
+// Declarations of functions defined in other units
+extern "C" s32 fn_801F8E04(void* pMgr);
+extern "C" void* lbl_804BF730;
+
+/**
+ * @brief Builds the scene object manager: its Mii databases, its objects and
+ * its two shadow textures
+ *
+ * @param pMgr Scene object manager
+ * @param pScene Bowling scene
+ * @param flag Scene flag stored at 0x204
+ * @param count Number of Kokeshi to place
+ */
+// TODO(fork): 12.87% big: only the opening section is ported; the Kokeshi
+// creation loop, the scene objects and the shadow textures are still missing.
+extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
+                            RPBowScene* pScene, u8 flag, int count) {
+    (void)count;
+    pMgr->field_0x204 = flag;
+    pMgr->unkPtr_0x200 = pScene;
+    memset(&pMgr->entities, 0, sizeof(pMgr->entities));
+
+    RPSysMiddleDBGenInfo genInfo;
+    genInfo.SetType((RFLMiddleDBType)0);
+    genInfo.SetSize(0x22);
+
+    RPSysMiddleDB* pMiddleDB = new RPSysMiddleDB(&genInfo);
+    u16 storedNum = pMiddleDB->GetStoredNum();
+
+    u16 validNum = RPSysKokeshiManager::GetOfficialDBValidNum();
+    RPSysMiddleDB* pValidDB = NULL;
+
+    if (validNum != 0) {
+        RPSysMiddleDBGenInfo validInfo;
+        validInfo.SetType((RFLMiddleDBType)3);
+        validInfo.SetSize(validNum + 4);
+        pValidDB = new RPSysMiddleDB(&validInfo);
+    }
+
+    int num = fn_801F8E04(*(void**)((u8*)lbl_804BF730 + 0x90));
+    u8* pOrder = new u8[num];
+
+    for (int i = 0; i < num; i++) {
+        pOrder[i] = i;
+    }
+
+    for (int i = 0; i < 100; i++) {
+        int a = (int)(RPUtlRandom::getF32() * num);
+        int b = (int)(RPUtlRandom::getF32() * num);
+
+        if (a >= 0 && a < num && b >= 0 && b < num) {
+            u8 tmp = pOrder[a];
+            pOrder[a] = pOrder[b];
+            pOrder[b] = tmp;
+        }
+    }
+
+    (void)storedNum;
+    (void)pValidDB;
+}

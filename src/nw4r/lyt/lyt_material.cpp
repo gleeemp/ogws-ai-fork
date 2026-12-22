@@ -339,7 +339,12 @@ Material::Material(const res::Material* pRes, const ResBlockSet& rBlockSet) {
         }
 
         TexCoordGen* pTexCoordGen = GetTexCoordGenAry();
-        SetTexCoordGenNum(texCoordGenNum);
+        if (texCoordGenNum > 0) {
+            for (u32 i = mGXMemNum.texCoordGen; i < texCoordGenNum; i++) {
+                new (&pTexCoordGen[i]) TexCoordGen();
+            }
+            mGXMemNum.texCoordGen = texCoordGenNum;
+        }
         for (int i = 0; i < mGXMemNum.texCoordGen; i++) {
             pTexCoordGen[i] = pResTexCoordGen[i];
         }

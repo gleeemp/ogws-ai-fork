@@ -54,6 +54,9 @@ typedef tBTM_SCO_ROUTE_TYPE tBTA_DM_SCO_ROUTE_TYPE;
 **  Function Declarations
 *****************************************************************************/
 
+BTA_API extern BOOLEAN bta_dm_co_get_compress_memory(tBTA_SYS_ID id, UINT8** pp_memory,
+                                                    UINT32* p_memory_size);
+
 /*******************************************************************************
 **
 ** Function         bta_dm_co_io_req

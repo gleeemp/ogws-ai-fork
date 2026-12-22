@@ -114,6 +114,13 @@ public:
         return mCreateID;
     }
 
+    /**
+     * @brief Accesses the sports player data of this player
+     */
+    RPSportsPlayerData* getSportsPlayerData() const {
+        return mpSportsPlayerData;
+    }
+
 private:
     //! Controller channel
     u8 mChannel; // at 0x0

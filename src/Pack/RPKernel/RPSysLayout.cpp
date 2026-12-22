@@ -1,4 +1,5 @@
 #include <Pack/RPKernel.h>
+// Ported from an earlier tree (CC0) src/Pack/RPKernel/RPSysLayout.cpp @ f5a1bb5e; local changes marked "Ref:".
 
 #include <nw4r/lyt.h>
 #include <nw4r/math.h>
@@ -225,11 +226,14 @@ void RPSysLayout::createDynamicAnm(EGG::Heap* pHeap, nw4r::lyt::Pane* pPane) {
  * @param pPane Root pane
  */
 void RPSysLayout::allocStringBuffer(nw4r::lyt::Pane* pPane) {
-    nw4r::lyt::TextBox* pTextBox =
-        nw4r::ut::DynamicCast<nw4r::lyt::TextBox*>(pPane);
+    // Declaration order preserves register allocation in the inlined recursion.
+    nw4r::lyt::TextBox* pTextBox;
+    const wchar_t* pString;
+    nw4r::lyt::Pane* const pRoot = pPane;
+    pTextBox = nw4r::ut::DynamicCast<nw4r::lyt::TextBox*>(pPane);
 
     if (pTextBox != NULL) {
-        const wchar_t* pString = pTextBox->GetString();
+        pString = pTextBox->GetString();
         pTextBox->AllocStringBuffer(MAX_STRING_LENGTH - 1);
 
         if (pString != NULL) {
@@ -237,7 +241,7 @@ void RPSysLayout::allocStringBuffer(nw4r::lyt::Pane* pPane) {
         }
     }
 
-    NW4R_UT_LINKLIST_FOREACH (it, pPane->GetChildList(), {
+    NW4R_UT_LINKLIST_FOREACH (it, pRoot->GetChildList(), {
         allocStringBuffer(&*it); //
     })
 }
@@ -405,21 +409,46 @@ void RPSysLayout::bindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
  * @param pPane Target pane
  * @param recursive Whether to recursively resolve the animation target
  */
+// Ref: not in this game
+void RPSysLayout::bindAnmObjToGroup(RPSysLytAnmObj* pAnmObj,
+                                    nw4r::lyt::Group* pGroup, bool recursive) {
+    NW4R_UT_LINKLIST_FOREACH (it, pGroup->GetPaneList(), {
+        it->mTarget->BindAnimation(pAnmObj->mpAnimTrans, recursive);
+    })
+}
+
+// Ref: not in this game
+void RPSysLayout::unbindAnmObjToGroup(RPSysLytAnmObj* pAnmObj,
+                                      nw4r::lyt::Group* pGroup,
+                                      bool recursive) {
+    NW4R_UT_LINKLIST_FOREACH (it, pGroup->GetPaneList(), {
+        it->mTarget->UnbindAnimation(pAnmObj->mpAnimTrans, recursive);
+    })
+}
+
+// Ref: not in this game
+void RPSysLayout::unbindAllAnmObjToGroup(nw4r::lyt::Group* pGroup,
+                                         bool recursive) {
+    NW4R_UT_LINKLIST_FOREACH (it, pGroup->GetPaneList(), {
+        it->mTarget->UnbindAllAnimation(recursive);
+    })
+}
+
 void RPSysLayout::forceBindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
                                         nw4r::lyt::Pane* pPane,
                                         bool recursive) {
     const nw4r::lyt::res::AnimationBlock* pRes =
         pAnmObj->mpAnimTrans->GetAnimResource();
 
-    const u32* pContentOffsetTbl = reinterpret_cast<const u32*>(
-        reinterpret_cast<const u8*>(pRes) + pRes->animContOffsetsOffset);
+    const u32* pContentOffsetTbl = nw4r::lyt::detail::ConvertOffsToPtr<u32>(
+        pRes, pRes->animContOffsetsOffset);
 
-    int srcIdx = FindID(pPane->GetName());
+    const char* pSrcName = pPane->GetName() + FindID(pPane->GetName());
 
     for (u16 idx = 0; idx < pRes->animContNum; idx++) {
         const nw4r::lyt::res::AnimationContent* pContent =
-            reinterpret_cast<const nw4r::lyt::res::AnimationContent*>(
-                reinterpret_cast<const u8*>(pRes) + pContentOffsetTbl[idx]);
+            nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::res::AnimationContent>(
+                pRes, pContentOffsetTbl[idx]);
 
         nw4r::lyt::AnimationLink* pAnmLink = &pAnmObj->mpAnimContent[idx];
 
@@ -430,8 +459,8 @@ void RPSysLayout::forceBindAnmObjToPane(RPSysLytAnmObj* pAnmObj,
 
         // And transplant the ID from the pane name!
         int dstIdx = FindID(nameWork);
-        nameWork[dstIdx + 0] = pPane->GetName()[srcIdx + 0];
-        nameWork[dstIdx + 1] = pPane->GetName()[srcIdx + 1];
+        nameWork[dstIdx + 0] = pSrcName[0];
+        nameWork[dstIdx + 1] = pSrcName[1];
 
         // Now the bind will find the specified pane (if it really exists)
         if (pContent->type == nw4r::lyt::res::AnimationContent::ANIMTYPE_PANE) {
@@ -677,15 +706,13 @@ void RPSysLayout::calc() {
         it->calc(); //
     })
 
-    f32 current = RPGrpScreen::GetSizeXMax();
-    f32 standard = RPGrpScreen::GetSizeYMax(RPGrpScreen::TV_MODE_STD);
-
-    mScaleX = current / standard;
+    // Ref: the standard width, not the height
+    mScaleX = static_cast<f32>(RPGrpScreen::GetSizeXMax()) /
+              static_cast<f32>(RPGrpScreen::GetSizeXMax(RPGrpScreen::TV_MODE_STD));
     mAdjScaleX = 1.0f / mScaleX;
 
     // Fix the stretch effect on panes with location adjust enabled
-    nw4r::math::VEC2 adjScale(mAdjScaleX, 1.0f);
-    mpDrawInfo->SetLocationAdjustScale(adjScale);
+    mpDrawInfo->SetLocationAdjustScale(nw4r::math::VEC2(mAdjScaleX, 1.0f));
 
     // Scale the root pane to position all panes for the aspect ratio
     nw4r::math::VEC2 paneScale(mScaleX, 1.0f);
@@ -715,6 +742,24 @@ void RPSysLayout::draw() {
     mpLayout->Draw(*mpDrawInfo);
 }
 
+// Ref: not in this game
+bool RPSysLayout::changeFontColor(const char* pName, u32 id) {
+    RPSysLytTextBox* pTextBox = NULL;
+    nw4r::lyt::Pane* pPane = findPane(pName);
+    if (pPane != NULL) {
+        pTextBox = NULL;
+        if (pPane != NULL) {
+            const nw4r::ut::detail::RuntimeTypeInfo* pTypeInfo = &nw4r::lyt::TextBox::typeInfo;
+            if (pPane->GetRuntimeTypeInfo()->IsDerivedFrom(pTypeInfo)) {
+                pTextBox = static_cast<RPSysLytTextBox*>(pPane);
+            } else {
+                pTextBox = NULL;
+            }
+        }
+    }
+    return changeFontColor(pTextBox, id);
+}
+
 /**
  * @brief Attempts to change the font color of the specified textbox by
  * fetching an alternate version matching the ID
@@ -725,10 +770,29 @@ void RPSysLayout::draw() {
  * @param id ID suffix of the textbox to fetch
  * @return Success
  */
+inline RPSysLytTextBox* LayoutCastColorPane(nw4r::lyt::Pane* pPane) {
+    RPSysLytTextBox* pResult = NULL;
+    if (pPane != NULL) {
+        pResult = nw4r::ut::DynamicCast<RPSysLytTextBox*>(pPane);
+    }
+    return pResult;
+}
+
+inline bool LayoutColorMatches(const char* const pFmt, const char* pChildName,
+                               u32 id) {
+    bool copy = false;
+    char name[2 + 1];
+    std::snprintf(name, sizeof(name), pFmt, id);
+    if (ReadID(pChildName + FindID(pChildName)) == ReadID(name)) {
+        copy = true;
+    }
+    return copy;
+}
+
 bool RPSysLayout::changeFontColor(RPSysLytTextBox* pTextBox, u32 id) {
     bool success = false;
 
-    // Before the null check?
+    // The original evaluates the pane name before the null check.
     const char* pGroupName = pTextBox->GetName();
 
     if (pTextBox != NULL) {
@@ -736,18 +800,10 @@ bool RPSysLayout::changeFontColor(RPSysLytTextBox* pTextBox, u32 id) {
 
         if (pGroup != NULL) {
             NW4R_UT_LINKLIST_FOREACH (it, pGroup->GetPaneList(), {
-                const RPSysLytTextBox* pChild = castToTextBox(it->mTarget);
+                const RPSysLytTextBox* pChild = LayoutCastColorPane(it->mTarget);
 
                 if (pChild != NULL) {
-                    const char* pChildName = pChild->GetName();
-                    bool copy = false;
-
-                    char name[2 + 1];
-                    std::snprintf(name, sizeof(name), "%02d", id);
-
-                    if (ReadID(pChildName + FindID(pChildName)) == ReadID(name)) {
-                        copy = true;
-                    }
+                    bool copy = LayoutColorMatches("%02d", pChild->GetName(), id);
 
                     if (copy) {
                         pTextBox->copyFontColor(*pChild);
@@ -782,6 +838,11 @@ bool RPSysLayout::isInsideBounding(RPSysLytBounding* pBounding,
     }
 
     return inside;
+}
+
+// Ref: not inline
+nw4r::lyt::Pane* RPSysLayout::getRootPane() {
+    return mpLayout->GetRootPane();
 }
 
 /**

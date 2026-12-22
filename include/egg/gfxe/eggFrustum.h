@@ -43,10 +43,13 @@ protected:
     f32 mNearZ;               // at 0x18
     f32 mFarZ;                // at 0x1C
     nw4r::math::VEC2 mOffset; // at 0x20
-    nw4r::math::VEC3 mScale;  // at 0x28
-    mutable u16 mFlags;       // at 0x34
+    nw4r::math::VEC3 mScale; // at 0x28
 
 public:
+    //! Projection cache state; SetSizeX and friends set FLAG_DIRTY, and callers
+    //! that change the cached projection outright set it themselves
+    mutable u16 mFlags; // at 0x34
+
     Frustum(ProjectionType projType, const nw4r::math::VEC2& rSize, f32 near,
             f32 far, CanvasMode canvasMode);
     Frustum(const Frustum& rOther);
@@ -60,7 +63,7 @@ public:
 
     void CopyFromAnother(const Frustum& rOther);
 
-    void GetViewToScreen(nw4r::math::VEC3* pScreenPos,
+    bool GetViewToScreen(nw4r::math::VEC3* pScreenPos,
                          const nw4r::math::VEC3& rViewPos) const;
     void GetScreenToView(nw4r::math::VEC3* pViewPos,
                          const nw4r::math::VEC3& rScreenPos) const;
@@ -86,7 +89,8 @@ public:
     }
     void ConvertToCanvasCC(f32 x, f32 y, f32* pX, f32* pY) const {
         if (mCanvasMode == CANVAS_LU) {
-            ConvertFromCanvasLU(x, y, pX, pY);
+            *pX = x - GetSize().x / 2.0f;
+            *pY = -(-(GetSize().y / 2.0f - y));
         } else if (mCanvasMode == CANVAS_CC) {
             *pX = x;
             *pY = y;
@@ -116,7 +120,8 @@ public:
     }
     void ConvertToNormalCC(f32 x, f32 y, f32* pX, f32* pY) const {
         if (mCanvasMode == CANVAS_LU) {
-            ConvertFromCanvasLU(x, y, pX, pY);
+            *pX = x - GetSize().x / 2.0f;
+            *pY = -(-(GetSize().y / 2.0f - y));
             *pX /= GetSize().x / 2.0f;
             *pY /= GetSize().y / 2.0f;
         } else if (mCanvasMode == CANVAS_CC) {
@@ -184,12 +189,19 @@ public:
         mFovY = fovy;
 
         f32 sin, cos;
-        nw4r::math::SinCosDeg(&sin, &cos, fovy / 2.0f);
+        nw4r::math::SinCosDeg(&sin, &cos, mFovY / 2.0f);
         mTanFovY = sin / cos;
     }
 
     f32 GetTanFovy() const {
         return mTanFovY;
+    }
+
+    //! Distance from the eye at which one unit spans one pixel of the screen.
+    f32 GetScreenDistance() const {
+        f32 cot = 1.0f / mTanFovY;
+        f32 half = 0.5f * mSize.y;
+        return half * cot;
     }
 
     f32 GetNearZ() const {
@@ -211,6 +223,28 @@ public:
     }
     void SetOffset(const nw4r::math::VEC2& rOffset) {
         mOffset = rOffset;
+    }
+
+    /**
+     * @brief Sets the horizontal projection offset
+     *
+     * TODO(fork): the setter is fabricated: fn_8022880C (RPTns_802281FC)
+     * writes only mOffset.x from outside this class, which an accessor is the
+     * only way to write as source.
+     */
+    void SetOffsetX(f32 offsetX) {
+        mOffset.x = offsetX;
+    }
+
+    /**
+     * @brief Sets the vertical projection offset
+     *
+     * TODO(fork): the setter is fabricated: fn_802B8320 (RPGol_802B831C)
+     * writes only mOffset.y from outside this class, which an accessor is the
+     * only way to write as source.
+     */
+    void SetOffsetY(f32 offsetY) {
+        mOffset.y = offsetY;
     }
 
     const nw4r::math::VEC3& GetScale() const {

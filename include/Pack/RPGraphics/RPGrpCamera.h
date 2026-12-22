@@ -32,7 +32,7 @@ public:
         ECameraType_Free,
     };
 
-private:
+public:
     //! Default camera
     static RPGrpCamera sDefaultCamera;
 

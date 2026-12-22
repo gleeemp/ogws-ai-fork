@@ -551,7 +551,7 @@ static NWC24Err WriteSMTP_DATA(NWC24iMsgObj* pMsg) {
     result = NWC24_OK;
 
     pWork = NWC24WorkP->stringWork;
-    Mail_strcpy(pWork, "DATA\r\n");
+    Mail_strcpy(pWork, "DATA\r\n\0");
 
     result = NWC24FWrite(pWork, Mail_strlen(pWork), m_pFile);
     if (result == NWC24_OK) {
@@ -695,7 +695,7 @@ static NWC24Err WriteSubjectField(NWC24iMsgObj* pMsg) {
     Mail_memset(pWork, 0, NWC24i_STRING_WORK_SIZE);
     Mail_strcpy(pWork, "Subject: ");
     Mail_strncat(pWork, (const char*)pMsg->subject.pData, MSG_WORK_SIZE - 1);
-    Mail_strncat(pWork, "\r\n", NWC24i_STRING_WORK_SIZE);
+    Mail_strncat(pWork, "\r\n\0", NWC24i_STRING_WORK_SIZE);
 
     fieldLen = STD_strnlen(pWork, NWC24i_STRING_WORK_SIZE);
 
@@ -1033,13 +1033,21 @@ static NWC24Err WriteXWiiMBNoReplyField(NWC24iMsgObj* pMsg) {
     return result;
 }
 
+static u32 GetMBRegDate(const NWC24iMsgObj* pMsg) {
+    return NWC24i_MSGOBJ_GET_MB_REGDATE(pMsg);
+}
+
+static u32 GetMBDelay(const NWC24iMsgObj* pMsg) {
+    return NWC24i_MSGOBJ_GET_MB_DELAY(pMsg);
+}
+
 static NWC24Err WriteXWiiMBRegDateField(NWC24iMsgObj* pMsg) {
     NWC24Err result;
     u32 fieldLen;
     u32 regDate;
     char* pWork;
 
-    regDate = NWC24i_MSGOBJ_GET_MB_REGDATE(pMsg);
+    regDate = GetMBRegDate(pMsg);
     if (regDate == 0) {
         return NWC24_OK;
     }
@@ -1066,7 +1074,7 @@ static NWC24Err WriteXWiiMBDelayField(NWC24iMsgObj* pMsg) {
     u32 delay;
     char* pWork;
 
-    delay = NWC24i_MSGOBJ_GET_MB_DELAY(pMsg);
+    delay = GetMBDelay(pMsg);
     if (delay == 0) {
         return NWC24_OK;
     }

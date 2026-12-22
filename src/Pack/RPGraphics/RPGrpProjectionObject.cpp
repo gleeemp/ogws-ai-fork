@@ -17,10 +17,11 @@ void RPGrpProjectionObject::Calc(nw4r::g3d::Camera cam) {
 
 void RPGrpProjectionObject::LoadScnCamera(RPGrpHandle handle, const char* pName,
                                           f32 frame) {
-    const nw4r::g3d::ResAnmScn scn =
+    const nw4r::g3d::ResFile file =
         RPGrpModelResManager::GetCurrent()
-            ->GetData<RPGrpModelResManager::Type_ResAnmScn>(handle, pName);
+            ->GetData<RPGrpModelResManager::Type_ResFile>(handle);
+    const nw4r::g3d::ResAnmScn scn = file.GetResAnmScn(pName);
 
-    mCamera.LoadScnCameraMatrix(scn, mViewNo, frame);
+    LoadScnCameraMatrix(scn, frame);
     mScreen.LoadScnCamera(scn, mViewNo, frame);
 }

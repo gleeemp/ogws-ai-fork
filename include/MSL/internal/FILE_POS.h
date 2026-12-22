@@ -8,6 +8,8 @@ extern "C" {
 #endif
 
 long int ftell(FILE*);
+long int _ftell(FILE*);
+int _fseek(FILE*, long int, int);
 
 #ifdef __cplusplus
 }

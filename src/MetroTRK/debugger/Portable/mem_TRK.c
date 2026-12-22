@@ -21,66 +21,60 @@ DECL_SECTION(".init") void* TRK_memset(void* dest, int val, size_t count) {
     return dest;
 }
 
-// https://decomp.me/scratch/xJC0Q
-void TRK_fill_mem(void* dst, int c, size_t count) {
-    int work;
-    char* bdst = (char*)dst;
-    int* wdst = (int*)dst;
-    unsigned int cc = (unsigned char)c;
+void TRK_fill_mem(void* dest, int value, size_t length) {
+    u32 val = (u8)value;
+    u32 i;
+    ((u32*)dest) = (u32*)dest;
+    ((u8*)dest) = (u8*)dest;
 
-    bdst--;
+    ((u8*)dest)--;
 
-    // Optimize when filling more than 32B
-    if (count >= 32) {
-        // How many bytes dest is word-unaligned
-        work = ~(unsigned int)(bdst)&3;
+    if (length >= 32) {
+        i = ~(u32)dest & 3;
 
-        // Byte-store to hit word alignment
-        if (work) {
-            count -= work;
+        if (i) {
+            length -= i;
             do {
-                *++bdst = cc;
-            } while (--work);
+                *++((u8*)dest) = val;
+            } while (--i);
         }
 
-        // Build word-sized value
-        if (cc) {
-            cc = (cc << 24) | (cc << 16) | (cc << 8) | cc;
+        if (val) {
+            val |= val << 24 | val << 16 | val << 8;
         }
 
-        // 32-byte store
-        work = count / 32;
-        wdst = (int*)(bdst - 3);
-        if (work) {
+        ((u32*)dest) = (u32*)(((u8*)dest) + 1) - 1;
+
+        i = length >> 5;
+        if (i) {
             do {
-                wdst[1] = cc;
-                wdst[2] = cc;
-                wdst[3] = cc;
-                wdst[4] = cc;
-                wdst[5] = cc;
-                wdst[6] = cc;
-                wdst[7] = cc;
-                wdst[8] = cc;
-                wdst += 8;
-            } while (--work);
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+                *++((u32*)dest) = val;
+            } while (--i);
         }
 
-        // 4-byte (word) store
-        work = (count / 4) & 7;
-        if (work) {
+        i = (length & 31) >> 2;
+
+        if (i) {
             do {
-                *++wdst = cc;
-            } while (--work);
+                *++((u32*)dest) = val;
+            } while (--i);
         }
 
-        bdst = (char*)wdst + 3;
-        count &= 3;
+        ((u8*)dest) = (u8*)(((u32*)dest) + 1) - 1;
+
+        length &= 3;
     }
 
-    // Remaining byte-copy, or caller specified < 32B store
-    if (count > 0) {
+    if (length) {
         do {
-            *++bdst = cc;
-        } while (--count);
+            *++((u8*)dest) = val;
+        } while (--length);
     }
 }

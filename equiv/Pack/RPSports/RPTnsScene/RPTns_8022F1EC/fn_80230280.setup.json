@@ -1,0 +1,20 @@
+{
+  "regs": {
+    "r3": "0x10120000"
+  },
+  "memory": {
+    "@r3+0x34": ["0x10130000", "0x10130000"],
+    "0x10130004": ["0x10140000"],
+    "0x1014002C": ["0x10150000"],
+    "0x10150068": ["0x10160000"],
+    "0x10160010": ["0x10170000"]
+  },
+  "stubs": {
+    "__nw__FUl": {"returns": ["0x10100000", "0x10100100"]},
+    "__nwa__FUl": {"returns": ["0x10100200"]},
+    "fn_80230698": {"returns": ["0x10100300"]},
+    "fn_80230574": {"returns": ["0x10100400"]},
+    "__ct__11RPSysEffectFPCcUlUl": {"returns": ["0x10100500"]},
+    "CreateData__20RPGrpModelResManagerFQ220RPGrpModelResManager4TypePvUl": {"returns": ["0x1"]}
+  }
+}

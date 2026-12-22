@@ -532,7 +532,10 @@ void RPSysSaveDataMgr::update(bool display) {
         return;
     }
 
-    if (isErrorOccured()) {
+    bool errorOccured = !mFlags.onBit(EFlag_DisableSave) &&
+                        (mFlags.onBit(EFlag_NandError) || mFlags.onBit(EFlag_13));
+
+    if (errorOccured) {
         if (mNandErrorCode == NAND_RESULT_BUSY) {
             RPSysSystemWinMgr* pWinMgr = RP_GET_INSTANCE(RPSysSystemWinMgr);
 
@@ -603,7 +606,8 @@ void RPSysSaveDataMgr::initBanner() {
             memcpy(mpBannerFile->iconTexture[i],
                    pIconTexture->textureHeader->data, NAND_BANNER_ICON_SIZE);
 
-            NAND_BANNER_SET_ICON_SPEED(mpBannerFile, i, 2);
+            const u16 speed = 2;
+            NAND_BANNER_SET_ICON_SPEED(mpBannerFile, i, speed);
         }
     }
 
@@ -649,9 +653,10 @@ void RPSysSaveDataMgr::existNandMemorySync() {
     if (mFlags.offBit(EFlag_NandError) && mFlags.offBit(EFlag_13)) {
         mFlags.resetBit(EFlag_NandMemoryExist);
 
-        // TODO(kiwi) Why is the block calculation different?
         mNandErrorCode =
-            NANDCheck(getUserBlockSize(), getSaveFileNum(), &mNandCheckAnswer);
+            NANDCheck((mClusterFileSize / NAND_CLUSTER_SIZE) +
+                          (mClusterFileSize % NAND_CLUSTER_SIZE != 0),
+                      getSaveFileNum(), &mNandCheckAnswer);
 
         if (mNandErrorCode == NAND_RESULT_OK) {
             if (mNandCheckAnswer == 0) {

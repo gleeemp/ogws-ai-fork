@@ -1,4 +1,5 @@
 
+// Ported from an earlier tree (CC0) src/Pack/RPKernel/RPSysLytBounding.cpp @ f5a1bb5e; local changes marked "Ref:".
 #include <Pack/RPKernel.h>
 
 #include <egg/math.h>
@@ -27,17 +28,21 @@ bool RPSysLytBounding::isInsideBounding(const nw4r::lyt::DrawInfo& rInfo,
         inside = false;
     } else {
         nw4r::ut::Rect rect;
-        rect = GetPaneRect(rInfo);
+        // Ref: the pane rect is a separate local, scaled into rect
+        nw4r::ut::Rect paneRect = GetPaneRect(rInfo);
 
-        // TODO(kiwi) Inline? NW4R functions on EGG vectors is suspicious
         bool inRect = false;
 
-        rect.left *= lx;
-        rect.right *= lx;
-        rect.top *= ly;
-        rect.bottom *= ly;
+        rect.left = paneRect.left * lx;
+        rect.right = paneRect.right * lx;
+        rect.top = paneRect.top * ly;
+        rect.bottom = paneRect.bottom * ly;
 
-        EGG::Vector3f sp14(rPoint.x - bw.x, rPoint.y - bw.y, 0.0f);
+        // Ref: sp14 is filled in member by member
+        EGG::Vector3f sp14;
+        sp14.x = rPoint.x - bw.x;
+        sp14.y = rPoint.y - bw.y;
+        sp14.z = 0.0f;
 
         f32 dx = nw4r::math::VEC3Dot(&sp14, &bx);
         f32 dy = nw4r::math::VEC3Dot(&sp14, &by);

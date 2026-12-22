@@ -64,6 +64,13 @@ public:
     }
 
     /**
+     * @brief Sets the EFB setting flags // fabricated
+     */
+    void SetEfbFlags(u16 flags) {
+        mEfbFlags = flags;
+    }
+
+    /**
      * @brief Tests whether the mipmap filter is enabled
      */
     bool IsMipMapEnable() const {

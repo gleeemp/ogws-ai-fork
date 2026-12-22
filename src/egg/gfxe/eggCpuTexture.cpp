@@ -6,14 +6,11 @@
 
 namespace EGG {
 
-DECOMP_FORCEACTIVE(eggCpuTexture_cpp,
-                  "eggCpuTexture.cpp",
-                  "pColor");
-
-DECOMP_FORCELITERAL(eggCpuTexture_cpp,
-                    127.0f, 128.0f, 0.0f);
-
 namespace {
+
+u8 normalToU8(const f32& x) {
+    return static_cast<int>(x * 128.0f + 127.0f);
+}
 
 void blendColor(GXColor* pColor, const GXColor& c1, const GXColor& c2,
                 f32 scale) {
@@ -217,7 +214,7 @@ void CpuTexture::fillNormalMapSphere() {
 
     for (u16 y = 0; y < height; y++) {
         for (u16 x = 0; x < width; x++) {
-            Vector3f vec;
+            nw4r::math::VEC3 vec;
 
             // Coordinates relative to the center
             int cx = x - (width / 2);
@@ -241,9 +238,9 @@ void CpuTexture::fillNormalMapSphere() {
             GXColor color;
             nw4r::math::VEC3Normalize(&vec, &vec);
 
-            color.a = static_cast<int>(vec.x * 128.0f + 127.0f);
-            color.b = static_cast<int>(vec.y * 128.0f + 127.0f);
-            color.g = static_cast<int>(vec.z * 128.0f + 127.0f);
+            color.a = normalToU8(vec.x);
+            color.b = normalToU8(vec.y);
+            color.g = normalToU8(vec.z);
             color.r = color.a;
 
             setColor(x, y, color);
@@ -339,7 +336,7 @@ void CpuTexture::setColor(u16 x, u16 y, GXColor color) {
         int offset = ((x >> 2) + (y >> 2) * (getWidth() / 4)) * 0x40 + // block
                      (y & 3) * 8 + (x & 3) * 2;                        // pixel
 
-        u8* pData = static_cast<u8*>(getBuffer()) + offset;
+        u8* pData = &static_cast<u8*>(getBuffer())[offset];
 
         pData[0] = color.a;
         pData[1] = color.r;
@@ -349,12 +346,10 @@ void CpuTexture::setColor(u16 x, u16 y, GXColor color) {
     }
 
     case GX_TF_I8: {
-        int offset = (x & 0x7) + (y & 0x3) * 8;                    // pixel
-        offset += ((x >> 3) + ((y >> 2) * (getWidth() / 8))) * 32; // block
+        int pixel = (x & 0x7) + (y & 0x3) * 8;
+        u32 offset = pixel + ((x >> 3) + (y >> 2) * (getWidth() / 8)) * 32; // block
 
-        u8* pData = static_cast<u8*>(getBuffer()) + offset;
-
-        pData[0] = color.r;
+        static_cast<u8*>(getBuffer())[offset] = color.r;
         break;
     }
 

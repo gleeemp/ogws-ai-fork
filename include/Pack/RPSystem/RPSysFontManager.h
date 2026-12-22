@@ -76,9 +76,14 @@ public:
      *
      * @param idx Font index
      */
-    nw4r::ut::ResFont* GetResFont(u8 idx) const {
-        return mpResFonts[idx];
-    }
+    // Ref: out of line, int index
+    nw4r::ut::ResFont* GetResFont(int idx) const;
+
+    /**
+     * @brief Gets the first resource font whose data is loaded, or NULL
+     * @details Ref: not in this game (Phase 3 ledger Sys_FontMgr_getFirstFont)
+     */
+    nw4r::ut::ResFont* GetLoadedResFont() const;
 
 private:
     /**

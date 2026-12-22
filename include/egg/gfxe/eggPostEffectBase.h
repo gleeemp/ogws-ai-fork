@@ -57,6 +57,11 @@ public:
         mBlendMode = mode;
     }
 
+    void setScale(f32 x, f32 y) {
+        mScaleX = x;
+        mScaleY = y;
+    }
+
     CapTexture* getCapTexture() const {
         return mpCapTexture;
     }

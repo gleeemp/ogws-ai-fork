@@ -5,35 +5,130 @@
 #include "eggScreen.h"
 #include "types_egg.h"
 
+#include <nw4r/math.h>
+
 namespace EGG {
+
+class LightObject;
+
 class LightTexture : public CapTexture, public IBinary<LightTexture> {
 public:
-    struct BinData {};
+    struct BinData {
+        u16 lightNum;   // at 0x10
+        u8 unk12[2];    // at 0x12
+        char name[32];  // at 0x14
+        u8 drawType;    // at 0x34
+        u8 unk35[3];    // at 0x35
+        u32 lightMask;  // at 0x38
+        struct Light {
+            f32 effectScale; // at 0x0
+            u8 pttrn;        // at 0x4
+            u8 unk5[3];      // at 0x5
+        } lights[1];    // at 0x3C
+    };
+
+    enum EDrawStatus {
+        cDrawStatus_None,
+        cDrawStatus_Drawing,
+        cDrawStatus_Drawn,
+    };
+
+    enum EPattern {
+        cPttrn_Max = 10
+    };
 
 public:
     static void initialize(u16, Heap*);
     static void initDrawSetting(u16, u16, u16, u16);
     static void getDrawSetting(u16*, u16*, u16*, u16*, u16);
 
-    LightTexture(u16, const char*, LightTextureManager*);
+    LightTexture(u16, const char*, const LightTextureManager*);
+    virtual ~LightTexture();
+    virtual void configure();                  // at 0xC
     virtual void SetBinaryInner(const Bin&);   // at 0x8
     virtual void GetBinaryInner(Bin*) const;   // at 0xC
     virtual const char* GetBinaryType() const; // at 0x10
+    virtual u32 GetBinarySize() const;         // at 0x14
     virtual u8 GetVersion() const;             // at 0x18
 
-    void draw();
-    void capture(const GXColor&, bool);
+    void draw(int);
+    void beginDraw(const GXColor& rColor);
+    void capture(bool);
+    void addLight(const LightObject&);
+
+    u32 getLightMask() const {
+        return mLightMaskLo | mLightMaskHi << 16;
+    }
 
     const char* getName() const {
         return mName;
     }
 
+    void setEffectScale(u16 lightID, f32 scale) {
+        EGG_ASSERT_LINE(218, lightID < mLightNum);
+        mpEffectScale[lightID] = scale;
+    }
+
+    f32 getEffectScale(u16 lightID) const {
+        EGG_ASSERT_LINE(226, lightID < mLightNum);
+        return mpEffectScale[lightID];
+    }
+
+    void setPttrn(u16 lightID, int pttrn) {
+        EGG_ASSERT_LINE(234, lightID < mLightNum);
+        mpPttrn[lightID] = pttrn;
+    }
+
+    int getPttrn(u16 lightID) const {
+        EGG_ASSERT_LINE(242, lightID < mLightNum);
+        return mpPttrn[lightID];
+    }
+
+    static CpuTexture* getPatternTexture(int pat) {
+        EGG_ASSERT_LINE(282, pat < cPttrn_Max);
+        return spPatternSet[pat];
+    }
+
+    static CpuTexture* getNormalEnvironment() {
+        return spNormalEnvironment;
+    }
+
 private:
+    struct DrawSetting {
+        u8 mStatus;     // at 0x0
+        u8 mPassNum;    // at 0x1
+        u8 mTexMapBase; // at 0x2
+        u16 mLightCnt;  // at 0x4
+        u16 mPosX;      // at 0x6
+        u16 mPosY;      // at 0x8
+    };
+
     static const int MAX_NAME_LEN = 32;
 
-    char UNK_0x30[0x54 - 0x30];
-    char mName[MAX_NAME_LEN]; // at 0x54
-    char UNK_0x74[0x84 - 0x74];
+    s8 mLodBias;                  // at 0x30
+    u16 mLightNum;                // at 0x32
+    nw4r::math::VEC3 unk34;       // at 0x34
+    u16 mLightMaskLo;             // at 0x40
+    u16 mLightMaskHi;             // at 0x42
+    u16 mIndex;                   // at 0x44
+    int mDrawType;                // at 0x48
+    f32* mpEffectScale;           // at 0x4C
+    int* mpPttrn;                 // at 0x50
+    char mName[MAX_NAME_LEN];     // at 0x54
+    const LightTextureManager* mpManager; // at 0x74
+    DrawSetting mSetting;         // at 0x78
+
+    static u16 sTextureSize;
+    static CpuTexture* spPatternSet[cPttrn_Max];
+    static u16 sDrawWidth;
+    static u16 sDrawHeight;
+    static u16 sDrawPosX;
+    static u16 sDrawPosY;
+    static u16 sTexWidth;
+    static u16 sTexHeight;
+    static u16 sDrawNumX;
+    static u16 sDrawNumY;
+    static CpuTexture* spNormalEnvironment;
 };
 } // namespace EGG
 

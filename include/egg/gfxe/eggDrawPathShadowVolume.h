@@ -25,8 +25,21 @@ private:
         cStep_Max
     };
 
+public:
+    u16 m_0x7A; // at 0x7A
+    //! Flag word the draw path setup sets; public for RPGrpDrawPathManager
+    u16 m_0x7C; // at 0x7C
+
 private:
-    char UNK_0x7C[0x98 - 0x7C];
+    u8 m_0x7E;
+    u8 m_0x7F;
+    TextureBuffer* mpFull;
+    TextureBuffer* m_0x84;
+    GXColor m_0x88;
+    int m_0x8C;
+    u32 m_0x90;
+    s16 m_0x94;
+    u16 m_0x96;
 };
 
 } // namespace EGG

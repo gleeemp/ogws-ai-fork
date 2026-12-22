@@ -27,6 +27,10 @@ public:
         ResMatTevColor GetResMatTevColor(bool markDirty);
         ResTev GetResTev(bool markDirty);
 
+        bool IsValid() const {
+            return mpScnMdl != NULL;
+        }
+
         ResTexSrt GetResTexSrtEx();
 
     private:

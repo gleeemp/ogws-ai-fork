@@ -35,7 +35,11 @@
 /* Define the minimum offset that L2CAP needs in a buffer. This is made up of
 ** HCI type(1), len(2), handle(2), L2CAP len(2) and CID(2) => 9
 */
+#if (L2CAP_FCR_INCLUDED == TRUE)
 #define L2CAP_MIN_OFFSET    13     /* plus control(2), SDU length(2) */
+#else
+#define L2CAP_MIN_OFFSET    9
+#endif
 
 /* Minimum offset for broadcast needs another two bytes for the PSM */
 #define L2CAP_BCST_MIN_OFFSET       11
@@ -150,6 +154,9 @@ typedef struct
     UINT16 rtrans_tout;
     UINT16 mon_tout;
     UINT16 mps;
+    UINT8  tx_pool_id;
+    UINT16 tx_buf_sz;
+    UINT8  rx_pool_id;
 } tL2CAP_FCR_OPTS;
 
 /* Define a structure to hold the configuration parameters. Since the
@@ -162,16 +169,26 @@ typedef struct
     BOOLEAN     mtu_present;
     UINT16      mtu;
     BOOLEAN     qos_present;
-    FLOW_SPEC   qos;
+    union {
+        FLOW_SPEC        qos;
+        tHCI_EXT_FLOW_SPEC ext_flow_spec; /* newer source view, overlays qos */
+    };
     BOOLEAN     flush_to_present;
     UINT16      flush_to;
     BOOLEAN     fcr_present;
     tL2CAP_FCR_OPTS fcr;
-    BOOLEAN     fcs_present;            /* Optionally bypasses FCS checks */
-    UINT8       fcs;                    /* '0' if desire is to bypass FCS, otherwise '1' */
-    BOOLEAN               ext_flow_spec_present;
-    tHCI_EXT_FLOW_SPEC    ext_flow_spec;
-    UINT16      flags;                  /* bit 0: 0-no continuation, 1-continuation */
+    union {
+        struct {
+            UINT16  cong_param;
+            UINT16  flags;              /* bit 0: 0-no continuation, 1-continuation */
+        };
+        struct {
+            UINT8   fcs_present;        /* newer source view, overlays cong_param/flags */
+            UINT8   fcs;
+            UINT8   ext_flow_spec_present;
+            UINT8   pad_flags;
+        };
+    };
 } tL2CAP_CFG_INFO;
 
 /* L2CAP channel configured field bitmap */
@@ -307,7 +324,8 @@ typedef struct
     tL2CA_QOS_VIOLATION_IND_CB  *pL2CA_QoSViolationInd_Cb;
     tL2CA_DATA_IND_CB           *pL2CA_DataInd_Cb;
     tL2CA_CONGESTION_STATUS_CB  *pL2CA_CongestionStatus_Cb;
-    tL2CA_TX_COMPLETE_CB        *pL2CA_TxComplete_Cb;
+    /* Newer source view; the retail layout ends after the congestion callback, so it has no storage. */
+    tL2CA_TX_COMPLETE_CB        *pL2CA_TxComplete_Cb[0];
 
 } tL2CAP_APPL_INFO;
 
@@ -357,7 +375,7 @@ extern "C"
 **                  BTM_SetSecurityLevel().
 **
 *******************************************************************************/
-L2C_API extern UINT16 L2CA_Register (UINT16 psm, tL2CAP_APPL_INFO *p_cb_info);
+L2C_API extern BOOLEAN L2CA_Register (UINT16 psm, tL2CAP_APPL_INFO *p_cb_info);
 
 /*******************************************************************************
 **

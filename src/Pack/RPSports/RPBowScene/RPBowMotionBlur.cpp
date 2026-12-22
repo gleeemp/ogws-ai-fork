@@ -1,14 +1,32 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
+
+/**
+ * @brief Unused
+ */
+extern "C" void fn_8034D4F0() {}
+
+// Appears to check frustum culling
+extern "C" bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
 
 namespace Bowling {
 
-// Appears to check frustum culling
-extern bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
+extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 
 /**
- * @brief Destructor
+ * @brief Deleting destructor
  */
-RPBowMotionBlur::~RPBowMotionBlur() {}
+extern "C" void* __dt__Q27Bowling15RPBowMotionBlurFv(void* pThis, s32 freeFlag) {
+    if (pThis != NULL) {
+        if (pThis != NULL) {
+            __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pThis, 0);
+        }
+        if (freeFlag > 0) {
+            ::operator delete(pThis);
+        }
+    }
+    return pThis;
+}
 
 /**
  * @brief Sets the models used for the motion blur effect

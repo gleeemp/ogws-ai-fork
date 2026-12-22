@@ -161,6 +161,7 @@ protected:
     /**
      * @brief Renderer view flags
      */
+public:
     enum {
         //! Update this view
         EFlag_SysCalc = 1 << 0,
@@ -193,7 +194,8 @@ protected:
 
     //! Screen rendering surface
     RPGrpScreen* mpScreen; // at 0x10
-    u32 unk14;
+    //! Next view in the renderer's draw list
+    RPGrpView* mpNext; // at 0x14
     //! Screen post-effect
     ScreenEffect* mpScreenEffect; // at 0x18
 
@@ -262,9 +264,7 @@ public:
     /**
      * @brief Prepares this view for a new render pass
      */
-    virtual void PrepareDrawGX() {
-        SetProjectionGX();
-    } // at 0x28
+    virtual void PrepareDrawGX(); // at 0x28
 
     /**
      * @brief Attaches a screen effect to this view
@@ -283,6 +283,22 @@ public:
      * @return Previously attached screen
      */
     RPGrpScreen* AttachScreen(RPGrpScreen* pScreen);
+
+    /**
+     * @brief Gets the next view in the draw list
+     */
+    RPGrpView* GetNext() const {
+        return mpNext;
+    }
+
+    /**
+     * @brief Sets the next view in the draw list
+     *
+     * @param pNext Next view
+     */
+    void SetNext(RPGrpView* pNext) {
+        mpNext = pNext;
+    }
 
     /**
      * @brief Configures the GX projection matrix
@@ -340,10 +356,61 @@ public:
     }
 
     /**
+     * @brief Adds renderer view flags to this view
+     *
+     * TODO(fork): the setter is fabricated: the retail build adds the flags
+     * from outside this class (RPGolDrawManager.cpp), which an accessor is the
+     * only way to write as source.
+     *
+     * @param flags Flags to add
+     */
+    void SetFlags(u16 flags) {
+        mFlags |= flags;
+    }
+
+    /**
+     * @brief Removes renderer view flags from this view
+     *
+     * TODO(fork): the clearer is fabricated: the retail build clears the flag
+     * from outside this class (RPBoxMainGame.cpp), which an accessor is the
+     * only way to write as source.
+     *
+     * @param flags Flags to remove
+     */
+    void ClearFlags(u16 flags) {
+        mFlags &= ~flags;
+    }
+
+    /**
      * @brief Tests whether this view should be updated
      */
     bool IsSysCalc() const {
         return mFlags & EFlag_SysCalc;
+    }
+
+    /**
+     * @brief Sets the given flags on this view
+     */
+    void EnableFlags(u16 flags) { // fabricated
+        mFlags |= flags;
+    }
+
+    /**
+     * @brief Clears the given flags on this view
+     */
+    void DisableFlags(u16 flags) { // fabricated
+        mFlags &= ~flags;
+    }
+
+    /**
+     * @brief Enables or disables the update of this view
+     */
+    void SetSysCalc(bool enable) { // fabricated
+        if (enable) {
+            mFlags |= EFlag_SysCalc;
+        } else {
+            mFlags &= ~EFlag_SysCalc;
+        }
     }
 
     /**
@@ -360,6 +427,36 @@ public:
      */
     EProjType GetProjType() const {
         return mProjType;
+    }
+
+    /**
+     * @brief Sets this view's projection type
+     *
+     * @param projType Projection type
+     */
+    void SetProjType(EProjType projType) { // fabricated
+        mProjType = projType;
+    }
+
+    /**
+     * @brief Gets this view's ID
+     */
+    u8 GetViewNo() const { // fabricated
+        return mViewNo;
+    }
+
+    /**
+     * @brief Gets this view's model scene
+     */
+    u8 GetDrawScene() const { // fabricated
+        return mDrawScene;
+    }
+
+    /**
+     * @brief Tests whether any of the given flags is set on this view
+     */
+    bool TestFlags(u16 flags) const { // fabricated
+        return mFlags & flags;
     }
 
     /**

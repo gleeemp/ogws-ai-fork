@@ -1,69 +1,71 @@
-Dependencies
-============
+# Getting started
 
-Windows
---------
+This page installs the tools, builds the retail executable from source and opens the diff view.
 
-On Windows, it's **highly recommended** to use native tooling. WSL or msys2 are **not** required.  
-When running under WSL, [objdiff](#diffing) is unable to get filesystem notifications for automatic rebuilds.
+## Requirements
 
-- Install [Python](https://www.python.org/downloads/) and add it to `%PATH%`.
-  - Also available from the [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K).
-- Download [ninja](https://github.com/ninja-build/ninja/releases) and add it to `%PATH%`.
-  - Quick install via pip: `pip install ninja`
+- A retail disc image of the sports title, at `orig/RSPE01_01/` (or `orig/RSPE01_00/` for the other version).
+- Python 3 and ninja.
+- Windows, Linux or macOS.
 
-macOS
-------
+## Windows
 
-- Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages):
+Native tools are recommended. WSL and msys2 are not required. Under WSL, objdiff cannot get file system
+notifications for automatic rebuilds.
+
+- Install [Python](https://www.python.org/downloads/) and add it to `%PATH%`. It is also available from the
+  [Windows Store](https://apps.microsoft.com/store/detail/python-311/9NRWMJP3717K).
+- Download [ninja](https://github.com/ninja-build/ninja/releases) and add it to `%PATH%`. A quick install with pip is
+  `pip install ninja`.
+
+## macOS
+
+- Install ninja:
 
   ```sh
   brew install ninja
   ```
 
-[wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
+The build downloads [wibo](https://github.com/decompals/wibo), a minimal wrapper for 32-bit Windows binaries, and
+uses it automatically.
 
-Linux
-------
+## Linux
 
 - Install [ninja](https://github.com/ninja-build/ninja/wiki/Pre-built-Ninja-packages).
 
-[wibo](https://github.com/decompals/wibo), a minimal 32-bit Windows binary wrapper, will be automatically downloaded and used.
+The build downloads [wibo](https://github.com/decompals/wibo), a minimal wrapper for 32-bit Windows binaries, and
+uses it automatically.
 
-Building
-========
+## Build
 
-- Clone the repository:
+1. Clone this repository and enter its folder.
+2. Copy the disc image into `orig/RSPE01_01/`. Supported formats are ISO (GCM), RVZ, WIA, WBFS, CISO, NFS, GCZ and
+   TGC. After the first build, you can delete the image to save space.
+3. Configure the build:
 
-  ```sh
-  git clone https://github.com/doldecomp/ogws.git
-  ```
+   ```sh
+   python3 configure.py
+   ```
 
-- Copy your game's disc image to `orig/RSPE01_01`.
-  - Supported formats: ISO (GCM), RVZ, WIA, WBFS, CISO, NFS, GCZ, TGC
-  - After the initial build, the disc image can be deleted to save space.
+   The default version is `RSPE01_01` (US revision 1). To use another version, pass it with `--version`, for
+   example `--version RSPE01_00`.
 
-- Configure:
+4. Build:
 
-  ```sh
-  python configure.py
-  ```
+   ```sh
+   ninja
+   ```
 
-  To use a version other than `RSPE01_01` (USA), specify it with `--version`.
+   A good build ends with `build/RSPE01_01/main.dol: OK`.
 
-- Build:
+## Diffing
 
-  ```sh
-  ninja
-  ```
+After the first build, `objdiff.json` exists in the project root.
 
-Diffing
-=======
+1. Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff).
+2. In the project settings, set the project directory to this repository. The configuration loads automatically.
+3. Select an object in the left sidebar to begin.
 
-Once the initial build succeeds, an `objdiff.json` should exist in the project root.
+objdiff rebuilds automatically when source files, headers, `configure.py`, `splits.txt` or `symbols.txt` change.
 
-Download the latest release from [encounter/objdiff](https://github.com/encounter/objdiff). Under project settings, set `Project directory`. The configuration should be loaded automatically.
-
-Select an object from the left sidebar to begin diffing. Changes to the project will rebuild automatically: changes to source files, headers, `configure.py`, `splits.txt` or `symbols.txt`.
-
-![](assets/objdiff.png)
+![The objdiff window with one object selected](../assets/objdiff.png)

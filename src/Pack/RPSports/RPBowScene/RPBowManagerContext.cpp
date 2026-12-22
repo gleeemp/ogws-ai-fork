@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 namespace Bowling {
@@ -34,13 +35,15 @@ void RPBowManagerContext::LinkNpcLanes(RPBowGlobalLaneManager* pLaneManager, Sce
     for (int i = 0; i < 6; i++) {
         const int sBallReturnMapping[] = { 0, 1, 0, 3, 2, 3 };
 
+        const int mapping = sBallReturnMapping[i];
+        const int ballReturn = mapping;
         mpManagers[i]->Setup(
-            pLaneManager->pLanes[i + 1],
+            pLaneManager->pLanes[1 + i],
             pSceneObjectManager->entities.npcs[i * 3 + 0],
             pSceneObjectManager->entities.npcs[i * 3 + 1],
             pSceneObjectManager->entities.npcs[i * 3 + 2],
             i,
-            pSceneObjectManager->entities.ballReturns[sBallReturnMapping[i]],
+            pSceneObjectManager->entities.ballReturns[ballReturn],
             pSceneObjectManager->entities.balls[i + 1]
         );
     }

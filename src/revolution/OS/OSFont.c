@@ -235,8 +235,17 @@ static u32 GetFontCode(u16 encode, u16 code) {
     return 0;
 }
 
+// 'Yay0' compressed data header (See YAGCD sections 16.1.1, 16.1.2)
+typedef struct Yay0Header {
+    u8 magic[4];       // at 0x0
+    s32 expandedSize;  // at 0x4
+    s32 linkTableOfs;  // at 0x8
+    s32 chunkTableOfs; // at 0xC
+} Yay0Header;
+
 // 'Yay0' decompression (See YAGCD sections 16.1.1, 16.1.2)
 static void Decode(u8* src, u8* dst) {
+    Yay0Header* header = (Yay0Header*)src;
     int j;
     s32 linkOfs;
     s32 chunkPos;
@@ -249,9 +258,9 @@ static void Decode(u8* src, u8* dst) {
     u32 maskBits;
     u32 mask;
 
-    expandSize = *(s32*)(src + 0x4);
-    linkTblOfs = *(s32*)(src + 0x8);
-    chunksOfs = *(s32*)(src + 0xC);
+    expandSize = header->expandedSize;
+    linkTblOfs = header->linkTableOfs;
+    chunksOfs = header->chunkTableOfs;
 
     i = 0;
     maskBits = 0;
@@ -680,7 +689,7 @@ BOOL OSInitFont(OSFontHeader* font) {
         ExpandFontSheet(FontDataAnsi, sheets,
                         (u8*)FontDataAnsi + FontDataAnsi->sheetImageOfs);
 
-        FontDataSjis = (OSFontHeader*)((u8*)FontDataAnsi + 0x20120);
+        FontDataSjis = (OSFontHeader*)((u8*)FontDataAnsi + OS_FONT_SIZE_ANSI);
         if (ReadFont((u8*)font + 0xF4020, OS_FONT_ENCODE_SJIS, FontDataSjis) ==
             0) {
             return FALSE;

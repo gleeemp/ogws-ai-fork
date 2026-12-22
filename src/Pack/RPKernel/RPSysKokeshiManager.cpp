@@ -11,11 +11,6 @@
 RP_SINGLETON_IMPL(RPSysKokeshiManager);
 
 /**
- * @brief Default value for output alpha
- */
-const u8 RPSysKokeshiManager::DEFAULT_OUTPUT_ALPHA = 128;
-
-/**
  * @brief Clothing texture filenames
  */
 const char* RPSysKokeshiManager::CLOTHING_TEXTURE_NAMES[ClothingTexture_Max] = {
@@ -445,17 +440,26 @@ void RPSysKokeshiManager::ChangeTexture(RPGrpModel* pModel,
  * @param body Body color
  * @param skin Skin color
  */
+// TODO(fork): 88.21% registers: tried the u8 table with the cast inline in each call (88.02%)
+// and with the two indices in locals (88.21%, kept); the original loads both table bytes
+// before its first store, which neither spelling reproduces.
 void RPSysKokeshiManager::SetMatColor(RPGrpModel* pModel, GXColor body,
                                       GXColor skin) {
     RPGrpModelMaterial* pMaterial = pModel->GetMaterial(MAIN_MATERIAL_NAME);
 
-    static const RPGrpModelMaterial::ETevColor TEV_REGS[] = {
+    // u8 table, read with byte loads
+    static const u8 TEV_REGS[] = {
         RPGrpModelMaterial::ETevColor_Reg0, // body color
         RPGrpModelMaterial::ETevColor_Reg1  // skin color
     };
 
-    pMaterial->SetTevColor(TEV_REGS[0], body);
-    pMaterial->SetTevColor(TEV_REGS[1], skin);
+    RPGrpModelMaterial::ETevColor bodyReg =
+        static_cast<RPGrpModelMaterial::ETevColor>(TEV_REGS[0]);
+    RPGrpModelMaterial::ETevColor skinReg =
+        static_cast<RPGrpModelMaterial::ETevColor>(TEV_REGS[1]);
+
+    pMaterial->SetTevColor(bodyReg, body);
+    pMaterial->SetTevColor(skinReg, skin);
 
     pMaterial->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
 }
@@ -510,21 +514,18 @@ void RPSysKokeshiManager::GetModelBaseScaleInvalidatedMtx(
     nw4r::math::MTX34* pOut, RPGrpModel* pModel, const nw4r::math::MTX34* pIn) {
 
     nw4r::math::VEC3 scale = pModel->GetBaseScale();
-    nw4r::math::VEC3 scaleInv(1.0f / scale.x, 1.0f / scale.y, 1.0f / scale.z);
+    f32 scaleInv[3];
+    scaleInv[0] = 1.0f / scale.x;
+    scaleInv[1] = 1.0f / scale.y;
+    scaleInv[2] = 1.0f / scale.z;
 
     nw4r::math::MTX34Copy(pOut, pIn);
 
-    pOut->_00 *= scaleInv.x;
-    pOut->_01 *= scaleInv.y;
-    pOut->_02 *= scaleInv.z;
-
-    pOut->_10 *= scaleInv.x;
-    pOut->_11 *= scaleInv.y;
-    pOut->_12 *= scaleInv.z;
-
-    pOut->_20 *= scaleInv.x;
-    pOut->_21 *= scaleInv.y;
-    pOut->_22 *= scaleInv.z;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            pOut->m[i][j] *= scaleInv[j];
+        }
+    }
 }
 
 /**
@@ -711,7 +712,7 @@ void RPSysKokeshiManager::ClearCtrlMgr() {
  */
 void RPSysKokeshiManager::UpdateCtrlMgr() {
     if (mpCtrlMgr != NULL) {
-        mpCtrlMgr->calc();
+        mpCtrlMgr->createResource();
     }
 }
 
@@ -732,3 +733,8 @@ s32 RPSysKokeshiManager::GetCurrentCtrlHeap() const {
 
     return -1;
 }
+
+/**
+ * @brief Default value for output alpha
+ */
+const u8 RPSysKokeshiManager::DEFAULT_OUTPUT_ALPHA = 128;

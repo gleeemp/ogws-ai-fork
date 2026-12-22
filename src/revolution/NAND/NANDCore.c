@@ -307,7 +307,7 @@ s32 NANDInit(void) {
 static BOOL nandOnShutdown(BOOL final, u32 event) {
     if (!final) {
         if (event == OS_SD_EVENT_SHUTDOWN) {
-            volatile BOOL shutdown = FALSE;
+            BOOL shutdown = FALSE;
             s64 start = OSGetTime();
             ISFS_ShutdownAsync(nandShutdownCallback, (void*)&shutdown);
 

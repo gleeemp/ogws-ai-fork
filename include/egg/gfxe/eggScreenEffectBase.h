@@ -54,6 +54,10 @@ public:
     bool isEnable() const {
         return mFlags & cFlag_Enable;
     }
+    // DrawPathXluSnap tests a second flag (Z capture pixel-mode sync)
+    bool isFlag1() const {
+        return mFlags & cFlag_1;
+    }
     void setEnable(bool enable) {
         if (enable) {
             mFlags |= cFlag_Enable;
@@ -86,7 +90,8 @@ protected:
     }
 
     static TextureBuffer* getBuffer(BufferType type) {
-        return spBufferSet[type].mpTexBuffer;
+        const EffectBuffer* p = &spBufferSet[type];
+        return p->mpTexBuffer;
     }
 
     static void setGlbFlag0(bool enable) {
@@ -116,6 +121,7 @@ protected:
 private:
     enum {
         cFlag_Enable = 1 << 0,
+        cFlag_1 = 1 << 1,
     };
 
     enum {

@@ -8,6 +8,10 @@
 
 #include <revolution/GX.h>
 
+// eggDrawHelper.cpp is the EGG library's own definition site for a few vector
+// members (retail eggDrawHelper.o holds __ct__, __dt__, cross, __ml__ and __pl__),
+// so it includes this header with EGG_VECTOR_DEFINE_OUT_OF_LINE and defines them
+// there. Every other unit gets the inline copies below.
 namespace EGG {
 
 class Vector2f : public nw4r::math::VEC2 {
@@ -20,7 +24,11 @@ public:
     Vector2f() {}
     Vector2f(const nw4r::math::VEC2& rVec) : VEC2(rVec) {}
     Vector2f(f32 fx, f32 fy) : VEC2(fx, fy) {}
+#ifdef EGG_VECTOR_DEFINE_OUT_OF_LINE
+    ~Vector2f();
+#else
     ~Vector2f() {}
+#endif
 
     operator Vec*() {
         return reinterpret_cast<Vec*>(this);
@@ -142,10 +150,17 @@ public:
     static const Vector3f ez;
 
 public:
+#ifdef EGG_VECTOR_DEFINE_OUT_OF_LINE
+    Vector3f();
+    Vector3f(const nw4r::math::VEC3& rVec) : VEC3(rVec.x, rVec.y, rVec.z) {}
+    Vector3f(f32 fx, f32 fy, f32 fz) : VEC3(fx, fy, fz) {}
+    ~Vector3f();
+#else
     Vector3f() {}
-    Vector3f(const nw4r::math::VEC3& rVec) : VEC3(rVec) {}
+    Vector3f(const nw4r::math::VEC3& rVec) : VEC3(rVec.x, rVec.y, rVec.z) {}
     Vector3f(f32 fx, f32 fy, f32 fz) : VEC3(fx, fy, fz) {}
     ~Vector3f() {}
+#endif
 
     operator Vec*() {
         return reinterpret_cast<Vec*>(this);
@@ -178,16 +193,22 @@ public:
         return Vector3f(-x, -y, -z);
     }
 
+#ifdef EGG_VECTOR_DEFINE_OUT_OF_LINE
+    Vector3f operator+(const Vector3f& rRhs) const;
+#else
     Vector3f operator+(const Vector3f& rRhs) const {
         return Vector3f(x + rRhs.x, y + rRhs.y, z + rRhs.z);
     }
-    Vector3f operator-(const Vector3f& rRhs) const {
-        return Vector3f(x - rRhs.x, y - rRhs.y, z - rRhs.z);
-    }
+#endif
+    Vector3f operator-(const Vector3f& rRhs) const;
 
+#ifdef EGG_VECTOR_DEFINE_OUT_OF_LINE
+    Vector3f operator*(f32 scale) const;
+#else
     Vector3f operator*(f32 scale) const {
         return Vector3f(x * scale, y * scale, z * scale);
     }
+#endif
     Vector3f operator/(f32 scale) const {
         f32 inv = 1 / scale;
         return Vector3f(x * inv, y * inv, z * inv);
@@ -238,10 +259,8 @@ public:
         GXNormal3f32(x, y, z);
     }
 
-    void multScalar(f32 scale) {
-        x *= scale;
-        y *= scale;
-        z *= scale;
+    Vector3f multScalar(f32 scale) {
+        return Vector3f(x * scale, y * scale, z * scale);
     }
     void divScalar(f32 scale) {
         f32 inv = 1 / scale;
@@ -260,12 +279,16 @@ public:
     f32 dot(const Vector3f& rOther) const {
         return x * rOther.x + y * rOther.y + z * rOther.z;
     }
+#ifdef EGG_VECTOR_DEFINE_OUT_OF_LINE
+    Vector3f cross(const Vector3f& rOther) const;
+#else
     Vector3f cross(const Vector3f& rOther) const {
         f32 fx = y * rOther.z - z * rOther.y;
         f32 fy = z * rOther.x - x * rOther.z;
         f32 fz = x * rOther.y - y * rOther.x;
         return Vector3f(fx, fy, fz);
     }
+#endif
     f32 distance(const Vector3f& rOther) const {
         f32 fx = rOther.x - x * rOther.x - x;
         f32 fy = rOther.y - y * rOther.y - y;

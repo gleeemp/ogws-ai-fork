@@ -152,7 +152,7 @@ void RPGrpModelRfl::InternalCalc() {
 void RPGrpModelRfl::CalcBeforeDraw() {
     RPGrpModel::CalcBeforeDraw();
 
-    if (mFlagsRfl & 0x100) {
+    if (IsFlagRfl(EFlag_8)) {
         mpModelEx->setVisible(false);
         mFlagsRfl |= 0x200;
     } else {
@@ -177,22 +177,26 @@ void RPGrpModelRfl::GetCharModelDrawProc(nw4r::g3d::ScnRfl* pScnRfl,
     p->mpCharModel = pModel;
 }
 
+// TODO(fork): 99.65% scheduling: the spDrawModel store is issued after the TEV
+// stage table load, where the original has it before
 void RPGrpModelRfl::DrawGX(const RFLCharModel* pModel, u32 diffMask,
                            u32 specMask, GXColor ambColor, bool opa,
                            bool arg5) {
 
     bool bVar4 = !(mFlagsRfl & EFlag_8) || (arg5 && spDrawModel == NULL);
 
-    bool bVar6 = !arg5 || ((mFlags & 0x2) && IsVisible());
+    bool bVar6 = !arg5 || ((arg5 && ((mFlags & 0x2) ? true : false)) && IsVisible());
 
     bool useMat =
         !(EGG::ModelEx::getDrawFlag() & EGG::ModelEx::cDrawFlag_IgnoreMaterial);
 
-    bool bVar3 = ((unkC & 0x20) || (mFlagsRfl & 0x8)) && mDrawGroup == 1;
-    bool bVar2 = !(mFlagsRfl & 0x400) || mDrawGroup == 1;
+    bool isOpa = ((unkC & 0x20) ? true : false) ||
+                 ((mFlagsRfl & 0x8) ? true : false) || mDrawGroup == 1;
+    bool bVar2 = (mFlagsRfl & 0x400) || mDrawGroup == 1;
 
-    bool bVar3_2 = opa && (mFlagsRfl & 0x40);
-    bool bVar5 = mFlagsRfl & 0x80;
+    bool pass = (opa && isOpa) || (!opa && !isOpa);
+    bool bVar3 = opa & (bool)(mFlagsRfl & 0x40);
+    bool bVar5 = pass & (bool)(mFlagsRfl & 0x80);
 
     if (!useMat) {
         if (bVar3) {
@@ -210,7 +214,7 @@ void RPGrpModelRfl::DrawGX(const RFLCharModel* pModel, u32 diffMask,
             static const u8 TEV_STAGE_NUM[MaterialType_Max] = {4, 4, 3};
             sDrawCoreSetting.tevStageNum = TEV_STAGE_NUM[mMaterialType];
             spDrawModel = this;
-            sDrawCoreSetting.reverseCulling = mFlagsRfl & EFlag_ReverseCulling;
+            sDrawCoreSetting.reverseCulling = (bool)(mFlagsRfl & EFlag_ReverseCulling);
 
             RFLLoadMaterialSetting(&sDrawCoreSetting);
             RFLLoadVertexSetting(&sDrawCoreSetting);
@@ -373,8 +377,7 @@ void RPGrpModelRfl::DrawGX(const RFLCharModel* pModel, u32 diffMask,
                                GX_LO_COPY);
             }
 
-            GXColor tevColor = (GXColor){0, 0, 0, mOutputAlpha};
-            GXSetTevColor(GX_TEVREG2, tevColor);
+            GXSetTevKColor(GX_KCOLOR3, (GXColor){0, 0, 0, mOutputAlpha});
             RFLDrawOpaCore(mpCharModel, &sDrawCoreSetting);
         }
 
@@ -399,7 +402,7 @@ void RPGrpModelRfl::DrawGX(const RFLCharModel* pModel, u32 diffMask,
     }
 
     if (mpRflParent != NULL) {
-        mpRflParent->DrawGX(pModel, diffMask, specMask, ambColor, opa, true);
+        mpRflParent->DrawGX(pModel, diffMask, specMask, ambColor, bVar3, true);
     }
 
     if (spDrawModel == this) {

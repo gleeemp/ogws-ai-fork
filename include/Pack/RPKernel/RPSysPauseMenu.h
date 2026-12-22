@@ -12,47 +12,78 @@ class RPSysLayout;
 class RPSysLytBounding;
 class RPSysLytAnmObj;
 class RPSysLytTextBox;
+class RPSysPauseMgr;
 
 /**
  * @brief Library that handles pause menu layout.
  */
 
+extern "C" void fn_801A0CE0(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A0E30(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A1130(RPSysPauseMenu* pMenu);
+extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A1A5C(RPSysPauseMenu* pMenu);
+extern "C" void fn_801A1DAC(RPSysPauseMenu* pMenu);
+extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr);
+
 class RPSysPauseMenu {
-    virtual ~RPSysPauseMenu();
+    friend void fn_801A0CE0(RPSysPauseMenu* pMenu);
+    friend void fn_801A0E30(RPSysPauseMenu* pMenu);
+    friend void fn_801A1130(RPSysPauseMenu* pMenu);
+    friend u8 fn_801A16BC(RPSysPauseMenu* pMenu);
+    friend void fn_801A1A5C(RPSysPauseMenu* pMenu);
+    friend void fn_801A1DAC(RPSysPauseMenu* pMenu);
+    friend void fn_8018CCD4(RPSysPauseMgr* pMgr);
 
 public:
+    /**
+     * @brief Animation entry of the pause menu
+     */
+    struct Anm {
+        u8 mUNK_0x00;   // at 0x0
+        u8 mUNK_0x01;   // at 0x1
+        u8 mPAD_0x02[2];
+        nw4r::lyt::Pane* mPane;          // at 0x4
+        RPSysLytBounding* mBounding;    // at 0x8
+        RPSysLytTextBox* mTextBox;       // at 0xC
+        RPSysLytAnmObj* mAnmObj[3];      // at 0x10
+    };
+
+public:
+    /**
+     * @brief Constructor
+     */
+    RPSysPauseMenu();
+
+    /**
+     * @brief Destructor
+     */
+    ~RPSysPauseMenu();
+
     void draw();
 
 private:
-    RPSysLayout* mLayout; // at 0x4
-    RPSysLytAnmObj* mAnmObj_0x04;
-    RPSysLytAnmObj* mAnmObj_0x08;
-    void* mUNK_0x10;
-    nw4r::lyt::Pane* mPane_0x14;
-    nw4r::lyt::Pane* mPane_0x18;
-    bool mUNK_0x1C;
-    bool mUNK_0x1D;
-    u8 mPAD_0x1E[2];
-    nw4r::lyt::Pane* mPane_0x20;
-    RPSysLytBounding* mBounding; // at 0x24
-    RPSysLytTextBox* mTextBox; // at 0x28
-    bool mUNK_0x2C;
-    bool mUNK_0x2D;
-    u8 mPAD_0x2E[10];
-    bool mUNK_0x38;
-    bool mUNK_0x39;
-    u8 mPAD_0x3A[26];
-    bool mUNK_0x54;
-    bool mUNK_0x55;
-    u8 mPAD_0x56[26];
-    void* mUtlCursor; //! At 0x70. RPUtlLytFrameCursor is not defined yet.
-    u8 mPAD_0x74[4];
-    bool mUNK_0x78;
-    u8 mPAD_0x79[4];
-    bool mUNK_0x7D;
-    bool mUNK_0x7E;
-    bool mUNK_0x7F;
-    u8 mPAD_0x80[8];
+    RPSysLytResAccessor* mUNK_0x00; // at 0x0
+    RPSysLayout* mLayout;       // at 0x4
+    RPSysLytAnmObj* mUNK_0x08;  // at 0x8
+    RPSysLytAnmObj* mUNK_0x0C;  // at 0xC
+    s32 mUNK_0x10;              // at 0x10
+    nw4r::lyt::Pane* mUNK_0x14; // at 0x14
+    nw4r::lyt::Pane* mUNK_0x18; // at 0x18
+    Anm mAnm[3];                // at 0x1C
+    void* mUtlCursor;           //! At 0x70. RPUtlLytFrameCursor is not defined yet.
+    s32 mUNK_0x74;              // at 0x74
+    bool mUNK_0x78;             // at 0x78
+    u8 mUNK_0x79;               // at 0x79
+    u8 mUNK_0x7A;               // at 0x7A
+    u8 mUNK_0x7B;               // at 0x7B
+    u8 mUNK_0x7C;               // at 0x7C
+    u8 mUNK_0x7D;               // at 0x7D
+    u8 mUNK_0x7E;                 // at 0x7E
+    u8 mUNK_0x7F;                 // at 0x7F
+    u8 mUNK_0x80;                 // at 0x80
+    u8 mPAD_0x81[3];
+    s32 mUNK_0x84; // at 0x84
 };
 
 //! @}

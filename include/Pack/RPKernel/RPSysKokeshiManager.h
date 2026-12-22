@@ -328,6 +328,13 @@ public:
     }
 
     /**
+     * @brief Sets the output alpha of Mii models
+     */
+    void SetOutputAlpha(u8 alpha) { // fabricated: the setter pair of GetOutputAlpha
+        mOutputAlpha = alpha;
+    }
+
+    /**
      * @brief Accesses the specified controller data loader
      *
      * @param chan WPAD channel

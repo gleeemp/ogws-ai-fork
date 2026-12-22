@@ -15,7 +15,8 @@ class LightObject;
 class LightTextureManager : IBinary<LightTextureManager> {
 public:
     struct BinData {
-        char unk10[0x20 - 0x10];
+        u16 num; // at 0x10
+        char unk12[0x20 - 0x12];
     };
 
 public:
@@ -24,13 +25,11 @@ public:
     virtual void SetBinaryInner(const IBinary::Bin& rBinary); // at 0x8
     virtual void GetBinaryInner(IBinary::Bin* pBinary) const; // at 0xC
 
-    virtual const char* GetBinaryType() const { // at 0x10
-        return "LMAP";
-    }
+    virtual const char* GetBinaryType() const; // at 0x10
 
-    virtual u8 GetVersion() const { // at 0x18
-        return VERSION;
-    }
+    virtual u32 GetBinarySize() const; // at 0x14
+
+    virtual u8 GetVersion() const; // at 0x18
 
     u16 createTexture(const char* pName);
     u16 replaceModelTexture(int, ModelEx*) const;
@@ -42,11 +41,45 @@ public:
                                f32, f32);
 
     bool isEnableClearWorkSpace() const {
-        return mFlags & cFlag_ClearWorkSpace;
+        return (mFlags & cFlag_ClearWorkSpace) != 0;
+    }
+
+    bool isEnableSetPixelFormat() const {
+        return (mFlags & cFlag_5) != 0;
+    }
+
+    void setEnable(bool enable) {
+        if (enable) {
+            mFlags |= cFlag_4;
+        } else {
+            mFlags &= ~cFlag_4;
+        }
+    }
+
+    bool isEnable() const {
+        return (mFlags & cFlag_4) != 0;
     }
 
     u32 getMax() const {
         return LIGHT_TEX_MAX;
+    }
+
+    const LightManager* getLightManager() const {
+        return mpLightManager;
+    }
+
+    u16 getLightObjectNum() const { // fabricated
+        return mLightObjNum;
+    }
+
+    LightObject* getLightObject(u16 index) const {
+        EGG_ASSERT_LINE(179, index < mLightObjNum);
+        return mppLightObjs[index];
+    }
+
+    LightTexture* getLightTexture(u16 index) const {
+        EGG_ASSERT_LINE(112, index < mTexNum);
+        return mppLightTextures[index];
     }
 
 private:
@@ -62,14 +95,16 @@ private:
     static const int LIGHT_TEX_MAX = 32;
     static const int LIGHT_OBJ_MAX = 32;
 
+public:
+    u8 mFlags; // at 0x4
+
 private:
-    u8 mFlags;                          // at 0x4
     u16 mTexNum;                        // at 0x6
     LightTexture** mppLightTextures;    // at 0x8
     const LightManager* mpLightManager; // at 0xC
     u32 mDrawFlags;                     // at 0x10
     u16 mLightObjNum;                   // at 0x14
-    LightObj** mppLightObjs;            // at 0x18
+    LightObject** mppLightObjs;         // at 0x18
 };
 
 } // namespace EGG

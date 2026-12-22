@@ -1,4 +1,5 @@
 #include <Pack/RPGraphics.h>
+// Ported from an earlier tree (CC0) src/Pack/RPKernel/RPSysKokeshiIcon.cpp @ f5a1bb5e; local changes marked "Ref:".
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
 
@@ -119,6 +120,8 @@ void RPSysKokeshiIcon::ApplyLightTexture(u8 /* drawScene */) {}
  * @param height Texture heigth
  * @param view Icon viewpoint
  */
+// Ref: radians to degrees by the constant 57.29578f (180/pi rounded from double, one ulp
+// above NW4R_MATH_RAD_TO_DEG's float division)
 void RPSysKokeshiIcon::SetupCamera(nw4r::g3d::Camera cam, u16 width, u16 height,
                                    RPSysKokeshiManager::IconView view) {
     switch (view) {
@@ -157,10 +160,10 @@ void RPSysKokeshiIcon::SetupCamera(nw4r::g3d::Camera cam, u16 width, u16 height,
 
     if (width < height) {
         fovy = nw4r::math::Atan2Rad(43.2f / aspect, 500.0f);
-        fovy = 2.0f * NW4R_MATH_RAD_TO_DEG(fovy);
+        fovy = 2.0f * (fovy * 57.29578f);
     } else {
         fovy = nw4r::math::Atan2Rad(43.2f, 500.0f);
-        fovy = 2.0f * NW4R_MATH_RAD_TO_DEG(fovy);
+        fovy = 2.0f * (fovy * 57.29578f);
     }
 
     cam.SetPerspective(fovy, aspect, 1.0f, 1000.0f);
@@ -287,9 +290,13 @@ void RPSysKokeshiIcon::EndMakeTexture() const {
  * @brief Renders an outline in the icon around the Mii's face
  */
 void RPSysKokeshiIcon::MakeEdge() {
-    nw4r::math::MTX34 proj;
-    C_MTXOrtho(proj, 0.0f, mGenInfo.GetIconWidth(), 0.0f,
-               mGenInfo.GetIconHeight(), -10000.0f, 10000.0f);
+    nw4r::math::MTX44 proj;
+    // Keep zero and one before the projection constants in the literal pool.
+    f32 zero = 0.0f;
+    f32 one = 1.0f;
+    f32 w = mGenInfo.GetIconWidth();
+    f32 h = mGenInfo.GetIconHeight();
+    C_MTXOrtho(proj, 0.0f, h, 0.0f, w, -10000.0f, 10000.0f);
 
     GXSetProjection(proj, GX_ORTHOGRAPHIC);
 
@@ -351,15 +358,22 @@ void RPSysKokeshiIcon::MakeEdge() {
     // Draw edge outline
     //
 
-    f32 angle = 0.0f;
-    f32 step = 90.0f / static_cast<f32>(mGenInfo.GetIconEdgeWidth());
+    f32 y1;
+    f32 y2;
+    f32 x1;
+    f32 x2;
+    f32 step;
+    f32 angle;
+
+    angle = 0.0f;
+    step = 90.0f / static_cast<f32>(mGenInfo.GetIconEdgeWidth());
 
     while (angle < 360.0f) {
         // clang-format off
-        f32 x2 = mGenInfo.GetIconWidth() + nw4r::math::CosDeg(angle) * mGenInfo.GetIconEdgeWidth();
-        f32 x1 = nw4r::math::CosDeg(angle) * mGenInfo.GetIconEdgeWidth();
-        f32 y2 = mGenInfo.GetIconHeight() + nw4r::math::SinDeg(angle) * mGenInfo.GetIconEdgeWidth();
-        f32 y1 = nw4r::math::SinDeg(angle) * mGenInfo.GetIconEdgeWidth();
+        x2 = mGenInfo.GetIconWidth() + nw4r::math::CosDeg(angle) * mGenInfo.GetIconEdgeWidth();
+        x1 = nw4r::math::CosDeg(angle) * mGenInfo.GetIconEdgeWidth();
+        y2 = mGenInfo.GetIconHeight() + nw4r::math::SinDeg(angle) * mGenInfo.GetIconEdgeWidth();
+        y1 = nw4r::math::SinDeg(angle) * mGenInfo.GetIconEdgeWidth();
         // clang-format on
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
@@ -402,8 +416,10 @@ void RPSysKokeshiIcon::MakeEdge() {
     GXSetChanMatColor(GX_COLOR0A0, bgColor);
 
     {
-        f32 w = mGenInfo.GetIconWidth();
-        f32 h = mGenInfo.GetIconHeight();
+        f32 h;
+        f32 w;
+        w = mGenInfo.GetIconWidth();
+        h = mGenInfo.GetIconHeight();
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
@@ -440,8 +456,10 @@ void RPSysKokeshiIcon::MakeEdge() {
                     GX_TRUE, GX_TEVPREV);
 
     {
-        f32 w = mGenInfo.GetIconWidth();
-        f32 h = mGenInfo.GetIconHeight();
+        f32 h;
+        f32 w;
+        w = mGenInfo.GetIconWidth();
+        h = mGenInfo.GetIconHeight();
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
@@ -464,8 +482,8 @@ void RPSysKokeshiIcon::MakeEdge() {
     // ???
     //
 
-    GXSetColorUpdate(GX_FALSE);
-    GXSetAlphaUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetColorUpdate(GX_TRUE);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
 
     GXClearVtxDesc();
@@ -485,8 +503,10 @@ void RPSysKokeshiIcon::MakeEdge() {
                     GX_TEVPREV);
 
     {
-        f32 w = mGenInfo.GetIconWidth();
-        f32 t = mGenInfo.GetIconEdgeWidth();
+        f32 t;
+        f32 w;
+        w = mGenInfo.GetIconWidth();
+        t = mGenInfo.GetIconEdgeWidth();
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
@@ -499,24 +519,30 @@ void RPSysKokeshiIcon::MakeEdge() {
     }
 
     {
-        f32 w = mGenInfo.GetIconWidth();
-        f32 h = mGenInfo.GetIconHeight();
-        f32 b = mGenInfo.GetIconWidth() - mGenInfo.GetIconEdgeWidth();
+        f32 h;
+        f32 l;
+        f32 w;
+        w = mGenInfo.GetIconWidth();
+        l = mGenInfo.GetIconWidth() - mGenInfo.GetIconEdgeWidth();
+        h = mGenInfo.GetIconHeight();
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
-            GXPosition3f32(h, 0.0f, 0.0f);
+            GXPosition3f32(l, 0.0f, 0.0f);
             GXPosition3f32(w, 0.0f, 0.0f);
-            GXPosition3f32(w, b, 0.0f);
-            GXPosition3f32(h, b, 0.0f);
+            GXPosition3f32(w, h, 0.0f);
+            GXPosition3f32(l, h, 0.0f);
         }
         GXEnd();
     }
 
     {
-        f32 w = mGenInfo.GetIconWidth();
-        f32 h = mGenInfo.GetIconHeight();
-        f32 l = mGenInfo.GetIconHeight() - mGenInfo.GetIconEdgeWidth();
+        f32 l;
+        f32 h;
+        f32 w;
+        w = mGenInfo.GetIconWidth();
+        h = mGenInfo.GetIconHeight();
+        l = mGenInfo.GetIconHeight() - mGenInfo.GetIconEdgeWidth();
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
@@ -529,8 +555,10 @@ void RPSysKokeshiIcon::MakeEdge() {
     }
 
     {
-        f32 w = mGenInfo.GetIconEdgeWidth();
-        f32 r = mGenInfo.GetIconHeight();
+        f32 r;
+        f32 w;
+        w = mGenInfo.GetIconEdgeWidth();
+        r = mGenInfo.GetIconHeight();
 
         GXBegin(GX_QUADS, GX_VTXFMT0, 4);
         {
@@ -622,7 +650,12 @@ void RPSysKokeshiIcon::Construct() {
     InitCapTexture(mGenInfo.GetIconWidth(), mGenInfo.GetIconHeight(),
                    GX_TF_RGB5A3);
 
-    EGG::Heap* pOldHeap = EGG::Heap::getCurrentHeap();
+    // Scoped const temporaries preserve the original saved-register allocation.
+    EGG::Heap* pOldHeap;
+    {
+        EGG::Heap* const pValue = EGG::Heap::getCurrentHeap();
+        pOldHeap = pValue;
+    }
     EGG::Allocator* pOldAllocator = RPGrpModel::GetAllocator();
 
     // TODO(kiwi) I guess 0x200 would cover the ExpHeap + Allocator?
@@ -630,7 +663,11 @@ void RPSysKokeshiIcon::Construct() {
     void* pNglWork = pOldHeap->alloc(nglSize, -4);
 
     EGG::ExpHeap* pNglHeap = EGG::ExpHeap::create(pNglWork, nglSize);
-    EGG::Allocator* pNglAllocator = new (pNglHeap) EGG::Allocator(pNglHeap);
+    EGG::Allocator* pNglAllocator;
+    {
+        EGG::Allocator* const pValue = new (pNglHeap) EGG::Allocator(pNglHeap);
+        pNglAllocator = pValue;
+    }
 
     // Take ownership of any graphics allocations
     pNglHeap->becomeCurrentHeap();

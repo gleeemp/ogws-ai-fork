@@ -18,11 +18,11 @@ public:
         mpDOF = static_cast<EGG::DrawPathDOF*>(
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_DOF));
 
-        // TODO(kiwi) Need to figure out the EGG class layout
-        // mpDOF->unk80 = 0;
+        mpDOF->unk80 = 0;
     }
 
-private:
+    // The game's scene code reaches the EGG path straight through this member
+    // (retail stores into its fields with no call in between).
     EGG::DrawPathDOF* mpDOF; // at 0xC
 };
 

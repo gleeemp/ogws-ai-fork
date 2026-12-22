@@ -19,59 +19,27 @@
  * @brief Pack Project configuration data. Derives from EGG::ConfigurationData.
  */
 
-class RPSysConfigData {
+class RPSysConfigData : public EGG::ConfigurationData {
     friend class RPSysSystem;
 
 public:
     explicit RPSysConfigData(u32 systemHeapSize)
-        : mSystemHeapSize(systemHeapSize) {}
+        : EGG::ConfigurationData(systemHeapSize) {}
 
-    virtual EGG::Video* GetVideo() {
-        return mVideo;
-    }
-    virtual EGG::Heap* GetSystemHeap() {
-        return mSystemHeap;
-    }
-    virtual EGG::Display* GetDisplay() {
-        return mDisplay;
-    }
-    virtual EGG::XfbManager* GetXfbMgr() {
-        return mXfbMgr;
-    }
-    virtual EGG::PerformanceView* GetPerfView() {
-        return mPerfView;
-    }
-    virtual EGG::SceneManager* GetSceneMgr() {
-        return mSceneMgr;
-    }
-    virtual EGG::IAudioMgr* GetAudioMgr() {
-        return mAudioMgr;
-    }
-    virtual void StubA() {}
-    virtual void StubB() {}
+    virtual EGG::Video* getVideo();
+    virtual EGG::Heap* getSystemHeap();
+    virtual EGG::Display* getDisplay();
+    virtual EGG::XfbManager* getXfbMgr();
+    virtual EGG::PerformanceView* getPerfView();
+    virtual EGG::SceneManager* getSceneMgr();
+    virtual EGG::IAudioMgr* getAudioMgr();
 
-private:
-    void* mMem1Start;
-    void* mMem1End;
-    void* mMem2Start;
-    void* mMem2End;
-    u32 mMemSize;
-    EGG::Heap* mRootHeapMem1;
-    EGG::Heap* mRootHeapMem2;
-    EGG::Heap* mRootHeapDebug;
-
-protected:
-    EGG::Heap* mSystemHeap;
-    EGG::Thread* mCreatorThread;
-    OSBootInfo* mCodeStart;
-    void* mCodeEnd;
-    u32 mSystemHeapSize;
-    EGG::Video* mVideo;
-    EGG::XfbManager* mXfbMgr;
-    EGG::Display* mDisplay;
-    EGG::PerformanceView* mPerfView;
-    EGG::SceneManager* mSceneMgr;
-    EGG::IAudioMgr* mAudioMgr;
+    EGG::Video* mVideo;             // at 0x38
+    EGG::XfbManager* mXfbMgr;        // at 0x3C
+    EGG::AsyncDisplay* mDisplay;     // at 0x40
+    EGG::PerformanceView* mPerfView; // at 0x44
+    EGG::SceneManager* mSceneMgr;    // at 0x48
+    EGG::IAudioMgr* mAudioMgr;       // at 0x4C
 };
 
 /**
@@ -158,14 +126,14 @@ public:
      * current clock time.
      *
      * @param pTime32 Input time
-     * @param rWDay Day of the week
      * @param rYear Year
      * @param rMon Month (one-indexed)
      * @param rMDay Day of the month
      * @param rHour Hour
+     * @param rMin Minute
      */
-    void getCalendarTime(const RPTime32* pTime32, u32& rWDay, u32& rYear,
-                         u32& rMon, u32& rMDay, u32& rHour);
+    void getCalendarTime(const RPTime32* pTime32, u32& rYear, u32& rMon,
+                         u32& rMDay, u32& rHour, u32& rMin);
 
     /**
      * @brief Splits 16-bit calendar time into parts
@@ -208,7 +176,7 @@ public:
      *
      * @param color Clear color
      */
-    void setDisplayClearColor(nw4r::ut::Color color);
+    void setDisplayClearColor(const nw4r::ut::Color& color);
 
     /**
      * @brief Destroys the specified heap
@@ -372,6 +340,7 @@ private:
     //! Pack Project build information
     char* mpTimeStampString; // at 0x58
 
+public:
     //! Engine configuration
     static RPSysConfigData sConfigData;
 

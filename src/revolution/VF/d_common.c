@@ -45,9 +45,7 @@ int dCommon_IsPrfFile(void* i_buff_p) {
     return 1;
 }
 
-void dCommon_PrintSignature(struct PR_BINHEADER* i_header_p) {
-    ;
-}
+void dCommon_PrintSignature(struct PR_BINHEADER* i_header_p) {}
 
 s32 dCommon_MakeFsInfoSec(u8* buf, u32 fsInfoSize) {
     struct PDM_FSINFO fsinfo;

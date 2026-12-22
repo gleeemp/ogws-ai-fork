@@ -1,4 +1,5 @@
 #include <Pack/RPGraphics.h>
+// Ported from an earlier tree (CC0) src/Pack/RPKernel/RPSysCursorDrawMgr.cpp @ f5a1bb5e; local changes marked "Ref:".
 #include <Pack/RPKernel.h>
 #include <Pack/RPSystem.h>
 
@@ -198,11 +199,15 @@ void RPSysCursorDrawMgr::createPlayerCursor(EPlayer player) {
 
         if (player < pPlayerMgr->getPlayerNum()) {
             mCursorIndex[player] = pPlayerMgr->getChannel(player);
+            // Ref: the flags are truncated to 8 bits
             mCursorFlagStack[0].setBit(EFlag_Player1CursorValid + player);
+            mCursorFlagStack[0] = static_cast<u8>(mCursorFlagStack[0]);
 
             for (int i = 0; i < EPlayer_Max; i++) {
                 mCursorPos[i] = OUT_OF_SCREEN_POS;
-                drawCursor(i, getPlayerCursorValid(player), true);
+                // Ref: tests each cursor's own flag
+                drawCursor(i, getPlayerCursorValid(static_cast<EPlayer>(i)),
+                           true);
                 updateCursor(i, i);
             }
         }
@@ -216,7 +221,9 @@ void RPSysCursorDrawMgr::createPlayerCursor(EPlayer player) {
  */
 void RPSysCursorDrawMgr::setPlayerCursorOutOfScreen(EPlayer player) {
     if (checkActiveCursorEnable()) {
+        // Ref: the flags are truncated to 8 bits
         mCursorFlagStack[0].resetBit(EFlag_Player1CursorValid + player);
+        mCursorFlagStack[0] = static_cast<u8>(mCursorFlagStack[0]);
         mCursorPos[player] = OUT_OF_SCREEN_POS;
 
         drawCursor(player, false, false);
@@ -251,6 +258,17 @@ s32 RPSysCursorDrawMgr::getPlayerCursorChannel(EPlayer player) const {
     }
 
     return -1;
+}
+
+// Ref: not in this game
+const EGG::Vector2f&
+RPSysCursorDrawMgr::getPlayerChannelCursorPos(EPlayer player) const {
+    if (checkActiveCursorEnable()) {
+        s32 ch = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(player);
+        return mCursorPos[ch];
+    }
+
+    return OUT_OF_SCREEN_POS;
 }
 
 /**
@@ -339,22 +357,40 @@ void RPSysCursorDrawMgr::preUpdatePlayer() {
     }
 }
 
-/**
- * @brief Performs logic that must occur before the scene is updated
- */
-void RPSysCursorDrawMgr::preUpdate() {
-    if (!checkActiveCursorEnable()) {
-        return;
-    }
-
+// Keep the fallback in an inline helper to preserve the polling loop's registers.
+static inline s32 getCursorRemoteNum() {
     s32 remoteNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getRemoteNum();
-
     if (remoteNum == 0) {
         remoteNum = RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
                             RPSysSceneCreator::EPackID_SportsPack
                         ? RP_SPORTS_MAX_PLAYERS
                         : RP_PARTY_MAX_PLAYERS;
     }
+    return remoteNum;
+}
+
+/**
+ * @brief Performs logic that must occur before the scene is updated
+ */
+// Hide player cursors if the device is not supported
+inline void RPSysCursorDrawMgr::hideUnsupportedCursors() {
+    int playerNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
+
+    for (int i = 0; i < playerNum; i++) {
+        mCursorIndex[i] = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(i);
+
+        if (!RP_GET_CORE_CTRL(mCursorIndex[i])->isCoreBaseDevice()) {
+            mCursorPos[mCursorIndex[i]] = OUT_OF_SCREEN_POS;
+        }
+    }
+}
+
+void RPSysCursorDrawMgr::preUpdate() {
+    if (!checkActiveCursorEnable()) {
+        return;
+    }
+
+    s32 remoteNum = getCursorRemoteNum();
 
     // Hide active cursor if the device is not supported
     if (getActiveCursorValid()) {
@@ -367,19 +403,8 @@ void RPSysCursorDrawMgr::preUpdate() {
         }
     }
 
-    // Hide player cursors if the device is not supported
     if (checkPlayerCursorEnable()) {
-        s32 playerNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
-
-        for (int i = 0; i < playerNum; i++) {
-            mCursorIndex[i] = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(i);
-
-            if (RP_GET_CORE_CTRL(mCursorIndex[i])->isCoreBaseDevice()) {
-                continue;
-            }
-
-            mCursorPos[mCursorIndex[i]] = OUT_OF_SCREEN_POS;
-        }
+        hideUnsupportedCursors();
     }
 
     RPGrpView* pCursorView = RPGrpRenderer::GetCurrent() //
@@ -446,13 +471,14 @@ void RPSysCursorDrawMgr::postUpdate() {
  */
 void RPSysCursorDrawMgr::postUpdateActive() {
     if (mCursorFlagStack[0] & 1 << EFlag_ActiveCursorValid) {
-        s32 playerNum = RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-                                RPSysSceneCreator::EPackID_PartyPack
-                            ? RP_PARTY_MAX_PLAYERS
-                            : RP_MAX_PLAYERS;
+        s32 playerNum = RP_SPORTS_MAX_PLAYERS;
+        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
+            RPSysSceneCreator::EPackID_PartyPack) {
+            playerNum = RP_PARTY_MAX_PLAYERS;
+        }
 
         if (mCursorFlagStack[0] & 1 << EFlag_ActiveCursorValid) {
-            for (int i = 0; i < playerNum; i++) {
+            for (s32 i = 0; i < playerNum; i++) {
                 updateCursor(i, i);
             }
         }

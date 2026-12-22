@@ -69,6 +69,35 @@ private:
      */
     void Construct();
 
+public:
+    /**
+     * @brief Gets the face model
+     */
+    RPGrpModel* GetNigaoeModel() const {
+        return mpNigaoeModel;
+    }
+
+    /**
+     * @brief Gets the body model
+     */
+    RPGrpModel* GetBodyModel() const {
+        return mpBodyModel;
+    }
+
+    /**
+     * @brief Gets the left-hand model
+     */
+    RPGrpModel* GetLeftHandModel() const {
+        return mpLeftHandModel;
+    }
+
+    /**
+     * @brief Gets the right-hand model
+     */
+    RPGrpModel* GetRightHandModel() const {
+        return mpRightHandModel;
+    }
+
 private:
     //! Face model
     RPGrpModel* mpNigaoeModel; // at 0xA4

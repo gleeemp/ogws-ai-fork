@@ -22,11 +22,19 @@ RPSysKokeshi::RPSysKokeshi(const RPSysKokeshiGenInfo* pGenInfo)
  */
 RPSysKokeshi::~RPSysKokeshi() {}
 
+static inline GXColor GetSkinColor(const RFLAdditionalInfo& rInfo) {
+    GXColor color = rInfo.skinColor;
+    return color;
+}
+
 /**
  * @brief Loads the assets necessary for this avatar
  *
  * @param pOverloadInfo Overload parameters
  */
+// TODO(fork): 99.87% registers: in the RPUtlRandom::getU32 inline the unsigned-to-float magic double
+// lands in f2 where retail has f3; removing the fRnd local in RPUtlRandom.h matches here but drops
+// four matched functions elsewhere, so it is the shared header, not this body, that is left.
 void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     RPSysAvatar::LoadResource(pOverloadInfo);
 
@@ -43,8 +51,8 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     const char* pBodyFileName = pBodyManager->GetBodyFileName(
         mGenInfo.GetBodyType(), static_cast<RFLSex>(mAdditionalInfo.sex));
 
-    void* pBodyFile = RPSysResourceManager::GetFileFromArchive(pKokeshiArchive,
-                                                               pBodyFileName);
+    void* pFile = RPSysResourceManager::GetFileFromArchive(pKokeshiArchive,
+                                                           pBodyFileName);
 
     // Create the body model
     u16 bodyIdx = pBodyManager->GetBodyModelIndex(
@@ -52,23 +60,23 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
         mAdditionalInfo.height, mAdditionalInfo.build);
 
     mpBodyModel = pKokeshiManager->CreateModel(
-        pBodyFile, bodyIdx, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
+        pFile, bodyIdx, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
         mGenInfo.GetBufferOption());
 
     // Open the hand archive
     const char* pHandFileName =
         pKokeshiManager->GetHandFileName(mGenInfo.GetHandType());
 
-    void* pHandFile = RPSysResourceManager::GetFileFromArchive(pKokeshiArchive,
-                                                               pHandFileName);
+    pFile = RPSysResourceManager::GetFileFromArchive(pKokeshiArchive,
+                                                     pHandFileName);
 
     // Create the hand models
     mpLeftHandModel = pKokeshiManager->CreateModel(
-        pHandFile, 0, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
+        pFile, 0, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
         mGenInfo.GetBufferOption());
 
     mpRightHandModel = pKokeshiManager->CreateModel(
-        pHandFile, 0, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
+        pFile, 0, mGenInfo.GetViewNo(), mGenInfo.GetTypeOption(),
         mGenInfo.GetBufferOption());
 
     // Assign random clothes if requested via the overload info
@@ -101,8 +109,8 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     // Open the clothes archive
     const char* pClothFileName = pBodyManager->GetClothesFileName();
 
-    void* pClothFile = RPSysResourceManager::GetFileFromArchive(pKokeshiArchive,
-                                                                pClothFileName);
+    pFile = RPSysResourceManager::GetFileFromArchive(pKokeshiArchive,
+                                                     pClothFileName);
 
     // Determine the correct type of clothes
     const char* pClothNameA = NULL;
@@ -113,9 +121,9 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
 
     // Change the clothes textures
     RPGrpTexture* pClothTexA =
-        pKokeshiManager->CreateTexture(pClothFile, pClothNameA);
+        pKokeshiManager->CreateTexture(pFile, pClothNameA);
     RPGrpTexture* pClothTexB =
-        pKokeshiManager->CreateTexture(pClothFile, pClothNameB);
+        pKokeshiManager->CreateTexture(pFile, pClothNameB);
 
     pKokeshiManager->ChangeTexture(mpBodyModel, pClothTexA, pClothTexB);
     pKokeshiManager->ChangeTexture(mpLeftHandModel, pClothTexA, pClothTexB);
@@ -123,7 +131,7 @@ void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
 
     // Apply favorite/skin color to the models
     GXColor favColor = GetFavoriteColor();
-    GXColor skinColor = mAdditionalInfo.skinColor;
+    GXColor skinColor = GetSkinColor(mAdditionalInfo);
 
     pKokeshiManager->SetMatColor(mpBodyModel, favColor, skinColor);
     pKokeshiManager->SetMatColor(mpLeftHandModel, favColor, skinColor);
@@ -145,26 +153,26 @@ void RPSysKokeshi::ApplyLightTexture(u8 drawScene) {
                                            ->GetDrawPathManager(drawScene)
                                            ->GetDrawPathLightMap();
 
-    for (u32 i = 0; i < RPSysKokeshiManager::LightMap_Max; i++) {
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpNigaoeModel);
+    for (u8 i = 0; i < RPSysKokeshiManager::LightMap_Max; i++) {
+        RPGrpModel* pModel = mpNigaoeModel;
+        u32 texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
 
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpBodyModel);
+        pModel = mpBodyModel;
+        texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
 
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpLeftHandModel);
+        pModel = mpLeftHandModel;
+        texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
 
-        pLightMap->ReplaceModelTexture(
-            pLightMap->GetLightTextureManager()->getTextureIndex(
-                RPSysKokeshiManager::GetLightTextureName(i)),
-            mpRightHandModel);
+        pModel = mpRightHandModel;
+        texIndex = pLightMap->GetLightTextureManager()->getTextureIndex(
+            RPSysKokeshiManager::GetLightTextureName(i));
+        pLightMap->ReplaceModelTexture(texIndex, pModel);
     }
 }
 

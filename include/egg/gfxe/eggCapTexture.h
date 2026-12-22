@@ -39,7 +39,9 @@ public:
     }
     void setVFilterBlur() {
         enableVFilter();
-        setVFilterInternal(VFILTER_BLUR);
+        for (int i = 0; i < GX_VFILTER_SZ; i++) {
+            mVerticalFilter[i] = VFILTER_BLUR[i];
+        }
     }
     void setVFilterOff() {
         setVFilterInternal(VFILTER_OFF);
@@ -117,8 +119,11 @@ private:
     u32 mClearZ;                       // at 0x20
     u8 mVerticalFilter[GX_VFILTER_SZ]; // at 0x24
 
+public:
     static const u8 SAMPLE_PATTERN_OFF[12][2];
-    static const u8 VFILTER_BLUR[GX_VFILTER_SZ];
+    // Ref: unsized here, so users outside eggCapTexture.cpp address it with lis/addi rather
+    // than through r2 (RPGrpView::ScreenEffect::Draw, DrawPathBloom::internalDraw)
+    static const u8 VFILTER_BLUR[];
     static const u8 VFILTER_OFF[GX_VFILTER_SZ];
 };
 

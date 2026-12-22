@@ -39,12 +39,48 @@ public:
     static RPGrpDrawPathManager* Construct(u32 pathFlags,
                                            RPGrpModelScene* pModelScene);
 
-    virtual ~RPGrpDrawPathManager() override {} // at 0x8
+    virtual ~RPGrpDrawPathManager() override; // at 0x8
 
     virtual void scnProcDraw(u16 idx) override; // at 0xC
 
     RPGrpDrawPathLightMap* GetDrawPathLightMap() const {
         return mpDrawPathLightMap;
+    }
+
+    /**
+     * @brief Sets the scene procedure this manager's draw calls are forwarded
+     * to
+     *
+     * TODO(fork): the setter is fabricated: the retail build stores it from a
+     * free function of RPGrpRenderer.cpp, which an accessor is the only way to
+     * write as source.
+     *
+     * @param pScnProc Scene procedure
+     */
+    void SetScnProc(EGG::IScnProc* pScnProc) {
+        unk14 = pScnProc;
+    }
+
+    RPGrpDrawPathShadowTexture* GetDrawPathShadowTexture() const {
+        return mpDrawPathShadowTexture;
+    }
+
+    RPGrpDrawPathXluSnap* GetDrawPathXluSnap() const {
+        return mpDrawPathXluSnap;
+    }
+
+    RPGrpDrawPathSV* GetDrawPathSV() const {
+        return mpDrawPathSV;
+    }
+
+    // fabricated: the bloom path's own accessor, the pair of the two above
+    RPGrpDrawPathBloom* GetDrawPathBloom() const {
+        return mpDrawPathBloom;
+    }
+
+    // fabricated: the DOF path's own accessor, the pair of the two above
+    RPGrpDrawPathDOF* GetDrawPathDOF() const {
+        return mpDrawPathDOF;
     }
 
 private:
@@ -54,7 +90,7 @@ private:
     u16 unkA;
     u16 unkC;
     RPGrpModelScene* mpModelScene; // at 0x10
-    u32 unk14;
+    EGG::IScnProc* unk14;
     RPGrpDrawPathLightMap* mpDrawPathLightMap;           // at 0x18
     RPGrpDrawPathShadowTexture* mpDrawPathShadowTexture; // at 0x1C
     RPGrpDrawPathXluSnap* mpDrawPathXluSnap;             // at 0x20

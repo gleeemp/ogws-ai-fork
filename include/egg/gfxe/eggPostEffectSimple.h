@@ -12,7 +12,7 @@ public:
     virtual void reset();               // at 0x14
     virtual void setMaterialInternal(); // at 0x18
 
-private:
+public:
     enum EBlendMode {
         //! Color blends with framebuffer
         cBlendMode_Opa,
@@ -22,10 +22,10 @@ private:
         cBlendMode_Intensity,
     };
 
-private:
-    GXColor mColor; // at 0x20
-    f32 mIntensity; // at 0x24
-    u32 unk28;
+public:
+    GXColor mColor;        // at 0x20
+    f32 mIntensity;        // at 0x24
+    u32 unk28;             // at 0x28
     EBlendMode mBlendMode; // at 0x2C
 };
 

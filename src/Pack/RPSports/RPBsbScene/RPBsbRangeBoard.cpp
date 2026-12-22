@@ -1,0 +1,1345 @@
+#include <Pack/RPSports/RPBsbScene/RPBsbRangeBoard.h>
+
+#include <Pack/RPSports/RPBsbScene/RPBsbGameResult.h>
+
+// Extern Functions
+extern "C" void fn_801C48F4(void* pObj, void* pSub);
+extern "C" void fn_801C4900(void* pObj, void* pSub);
+extern "C" void fn_801C4914(void* pObj);
+extern "C" void fn_8024E9DC(void* pObj, s32 arg);
+extern "C" void fn_8025889C(void* pObj);
+extern "C" void fn_8028A9F0(void* pObj);
+extern "C" void fn_80254AD0(void* buf, void* pArg);
+extern "C" void fn_802640B0(void* pObj, s32 arg);
+extern "C" void fn_80271994(void* pObj, void* a, void* b, void* c);
+extern "C" s32 fn_801BFD0C(void* pObj);
+extern "C" void fn_801BFD48(void* pObj, s32 a, s32 b);
+
+extern "C" void fn_802805D4(u8* pThis);
+extern "C" void fn_80271ADC(void* pObj);
+extern "C" void fn_802717CC(void* pObj, void* pSub);
+extern "C" void fn_8027169C(void* pObj, void* pSub);
+extern "C" void fn_8025F390(void* pObj, s32 arg);
+extern "C" void fn_802574C0(void* pObj, void* pArg);
+float lbl_804BE570 = 70.0f;
+float lbl_804BE574 = 50.0f;
+float lbl_804BE578 = 120.0f;
+float lbl_804BE57C = 80.0f;
+float lbl_804BE580 = 60.0f;
+float lbl_804BE584 = 20.0f;
+float lbl_804BE588 = 60.0f;
+float lbl_804BE58C = 80.0f;
+float lbl_804BE590 = 80.0f;
+float lbl_804BE594 = 60.0f;
+u32 lbl_804BE598 = 30;
+float lbl_804BE59C = 100.0f;
+float lbl_804BE5A0 = 60.0f;
+float lbl_804BE5A4 = 120.0f;
+float lbl_804BE5A8 = 30.0f;
+float lbl_804BE5AC = 120.0f;
+float lbl_804BE5B0 = 30.0f;
+float lbl_804BE5B4 = 1.5f;
+float lbl_804BE5B8 = 20.0f;
+float lbl_804BE5BC = 20.0f;
+float lbl_804BE5C0 = 10.0f;
+float lbl_804BE5C4 = 120.0f;
+extern "C" const float lbl_804C3D20;
+const u32 lbl_8038D6D8[6] = {99, 100, 101, 102, 103, 104};
+extern "C" s32 fn_80256EDC(void* pObj, void* pArg, float f);
+extern "C" s32 fn_802571A0(void* pObj, void* pBuf);
+extern "C" void fn_80253470(void* pObj);
+extern "C" void fn_8028A920(void* pObj, s32 arg);
+extern "C" void fn_8028A878(void* pObj);
+extern "C" void fn_8028A79C(void* pObj);
+extern "C" void fn_8025307C(void* pObj);
+extern "C" void fn_80206AE8(void* pMsg);
+extern "C" void fn_80206A10(void* pMsg, s32 arg, u32 value);
+extern "C" void fn_80206A30(void* pMsg, s32 arg);
+extern "C" void fn_801F9150(void* pObj, void* pMsg, s32 arg);
+extern "C" s32 fn_80273E2C(void* pObj);
+extern "C" s32 fn_80271C58(void* pObj);
+extern "C" void fn_8026C63C(void* pObj, float f);
+extern "C" void fn_8026884C(void* pObj);
+extern "C" s32 fn_80264EEC(void* pObj);
+extern "C" void fn_8026516C(void* pObj);
+extern "C" void fn_802718EC(void* pObj, void* pSub);
+extern "C" void fn_80270A64(void* pObj);
+extern "C" void fn_80273950(void* pObj, s32 arg);
+extern "C" void fn_80270A70(void* pObj, void* a, void* b, void* c);
+extern "C" void fn_80265280(void* pObj);
+extern "C" void fn_80278AF4(void* pObj, s32 arg);
+extern "C" void fn_80253DBC(void* pObj, s32 arg);
+extern "C" void fn_802718C8(void* pThis, float f);
+extern "C" void fn_80270F58(void* pObj, s32 arg);
+extern "C" void fn_80271564(void* pThis, float f);
+extern "C" s32 fn_80271EE8(void* pObj);
+extern "C" void fn_801BFD20(void* pObj);
+extern "C" void fn_80272884(void* pThis);
+extern "C" s32 fn_8024E9C8(void* pObj);
+extern "C" void fn_8028A6C4(void* pObj, s32 arg);
+extern "C" void fn_8028A730(void* pObj, u32 arg);
+extern "C" void fn_8028A9FC(void* pObj);
+extern "C" void fn_8028A850(void* pObj);
+extern "C" void fn_8028A988(void* pObj, s32 arg);
+extern "C" void fn_80280470(RPBsbRangeBoard* pThis, float f);
+extern "C" void fn_80268754(void* pObj);
+extern "C" void fn_80271170(void* pObj, s32 arg);
+extern "C" void fn_80273F24(void* pObj, s32 arg, s32 arg2);
+extern "C" s32 fn_80278AA0(void* pObj);
+extern "C" void fn_8027DB78(void* pObj);
+extern "C" void fn_8024F148(void* pObj);
+extern "C" void fn_8024F1FC(void* pObj);
+extern "C" void fn_8024F204(void* pObj, s32 arg);
+extern "C" void fn_80274CF0(void* pObj);
+extern "C" void fn_801F5634(void* pObj, s32 a, s32 b, void* pBuf);
+extern "C" void fn_80265108(void* pObj, s32 arg);
+extern "C" void fn_8024F460(void* pObj);
+extern "C" void fn_80274E54(void* pObj);
+extern "C" void fn_80257568(void* pObj, void* pArg);
+extern "C" void fn_8025E2A8(void* pObj, s32 arg);
+
+// Extern Data
+extern "C" const u8 lbl_804C3CE8;
+extern "C" const u8 lbl_804C3CE9;
+extern "C" const u8 lbl_804C3CEA;
+extern "C" const u8 lbl_804C3CEB;
+extern "C" void* lbl_804BF730;
+
+// Extern Data
+extern "C" void* lbl_804BF740;
+extern "C" float lbl_804BF830;
+const u32 lbl_8038D6B0[10] = {28, 29, 30, 31, 32, 33, 34, 35, 36, 37};
+
+extern "C" void fn_80270F14(void* pObj);
+extern "C" void fn_80270EE8(void* pObj);
+extern "C" void fn_802710CC(void* pObj, s32 arg);
+extern "C" void fn_80271124(void* pObj, s32 arg);
+extern "C" void fn_80271008(void* pObj, s32 arg);
+extern "C" void fn_8026756C(void* pObj, s32 arg, s32 arg2);
+extern "C" void fn_80283FE0(void* pObj, s32 a, s32 b);
+extern "C" void fn_80289B44(void* pObj, void* arg, s32 a, s32 b);
+extern "C" void fn_8027DA40(void* pObj, s32 a, s32 b);
+extern "C" void fn_80268838(void* pObj);
+extern "C" void fn_8024F4C4(void* pObj, s32 a, s32 b);
+extern "C" void fn_80257610(u32 arg, s32 a);
+extern "C" s32 fn_8024E9A4(void* pObj);
+extern "C" void* lbl_804BF840;
+
+class RangeBoardPmfObj {
+public:
+    void vfn_0x0();
+};
+
+struct RangeBoardCall8 {
+    u32 unk0;                             // at 0x0
+    RangeBoardPmfObj* mpObj;              // at 0x4
+    void (RangeBoardPmfObj::*mpFunc)();    // at 0x8
+};
+
+struct RangeBoardCall14 {
+    u32 unk0;                             // at 0x0
+    RangeBoardPmfObj* mpObj;              // at 0x4
+    u32 unk8[3];                          // at 0x8
+    void (RangeBoardPmfObj::*mpFunc)();    // at 0x14
+};
+
+
+extern "C" void fn_8027E41C(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardTarget* pTarget = pThis->mpTargets;
+    void* q = pTarget[2].mpVtbl;
+    if (fn_8024E9C8(pTarget[4].mpUnk6C) != 0) {
+        fn_801C48F4(pThis, (u8*)pThis + 0x16C);
+        fn_80253DBC(q, 0);
+    }
+}
+
+extern "C" void fn_8027E47C(RPBsbRangeBoard* pThis) {
+    float value = 0.0f;
+    pThis->mUnk1D0 = 0;
+    pThis->mUnk1D4 = value;
+    fn_8024E9DC(pThis->mpTargets[4].mpUnk6C, 1);
+}
+
+extern "C" void fn_8027E49C(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardObj74* q108;
+    RPBsbRangeBoardObj74* q10C;
+    void* q2B0;
+    RPBsbRangeBoardTarget* p;
+    RPBsbRangeBoardObj6CInner* q100;
+    void* q104;
+    p = pThis->mpTargets;
+    q104 = p[1].mpUnk70;
+    q108 = p[1].mpUnk74;
+    q10C = p[1].mpUnk78;
+    q100 = p[1].mpUnk6C->mpUnk0;
+    q2B0 = p[4].mpUnk60;
+    float v = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    pThis->mUnk1D4 = v;
+    if (v < 0.0f) {
+        pThis->mUnk1D4 = 0.0f;
+        if (fn_80273E2C(q104) == 0) {
+            if (q108->mUnk204 == 6) {
+                fn_80265280(q2B0);
+            }
+            fn_80278AF4(q108, 3);
+            fn_80278AF4(q10C, 3);
+            fn_80271EE8(p);
+            q100->mUnk58 = 0.4f;
+            fn_801C48F4(pThis, &pThis->mState4C);
+        }
+    }
+}
+
+extern "C" void fn_8027E560(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardTarget* pTarget = pThis->mpTargets;
+    if (fn_80271EE8(pTarget) == 0 && pTarget[3].mUnk68 == 0) {
+        pThis->mUnk1D4 = lbl_804BE590;
+    }
+    for (s32 i = 0; i < 5; i++) {
+        fn_801BFD20(pThis->mpLines[i]);
+    }
+}
+
+extern "C" void fn_8027E6D8(RPBsbRangeBoard* pThis) {
+    pThis->mUnk1D0 = 0;
+}
+
+extern "C" void* fn_8027FB1C(void* pObj, s32 freeFlag) {
+    if (pObj != NULL && freeFlag > 0) {
+        ::operator delete(pObj);
+    }
+    return pObj;
+}
+
+extern "C" void fn_8027F190(RPBsbRangeBoard* pThis) {
+    pThis->mUnk1D4 = 60.0f;
+}
+
+// TODO(fork): 98.8% registers: p and the outer board alias are assigned swapped registers
+extern "C" void fn_8027EDA8(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoard* pBoard;
+    RPBsbRangeBoardTarget* p;
+    RPBsbRangeBoardObj118* a;
+    RPBsbRangeBoardObj6CInner* b;
+    RPBsbRangeBoardObj74* c;
+    RPBsbRangeBoardObj74* d;
+    void* e;
+    void* h;
+    u32 flags;
+
+    p = pThis->mpTargets;
+    pBoard = pThis;
+    a = p[1].mpUnk84;
+    b = p[1].mpUnk6C->mpUnk0;
+    c = p[1].mpUnk74;
+    d = p[1].mpUnk78;
+    e = p[1].mpUnk70;
+    h = lbl_804BF840;
+    flags = a->mUnk188;
+
+    pBoard->mUnk1D0 = 0;
+    pBoard->mUnk1D4 = 80.0f;
+    if (flags & 0x800) {
+        b->mUnk58 = 1.0f;
+        c->mUnk20D = 1;
+        d->mUnk20D = 1;
+        fn_80270F14(p);
+        fn_802710CC(p, 0);
+        fn_80271170(p, 0x33);
+        fn_8026756C(a, p[3].mUnk68, 4);
+        pBoard->mUnk1D4 = 180.0f;
+    } else if (flags & 0x1000) {
+        b->mUnk58 = 1.0f;
+        c->mUnk20D = 1;
+        d->mUnk20D = 1;
+        fn_80270EE8(p);
+        fn_80283FE0(h, 1, 0);
+        fn_802710CC(p, 1);
+        fn_80271170(p, 0x33);
+        fn_8026756C(a, p[3].mUnk68, 5);
+        pBoard->mUnk1D4 = 180.0f;
+    } else if (flags & 0x400) {
+        fn_80273F24(e, 9, 0);
+        fn_80271008(p, 0x48);
+        fn_80271170(p, 0x5A);
+        fn_8026756C(a, p[3].mUnk68, 2);
+    } else if (flags & 0x80) {
+        fn_80273F24(e, 8, 0);
+        fn_80271008(p, 0x47);
+        fn_80271124(p, 1);
+        fn_8026756C(a, p[3].mUnk68, 1);
+    } else if (flags & 0x100) {
+        fn_80273F24(e, 9, 0);
+        fn_80271008(p, 0x48);
+        fn_80271124(p, 2);
+        fn_8026756C(a, p[3].mUnk68, 2);
+    } else if (flags & 0x200) {
+        fn_80273F24(e, 0xA, 0);
+        fn_80271008(p, 0x49);
+        fn_80271124(p, 3);
+        fn_8026756C(a, p[3].mUnk68, 3);
+    } else if (flags & 0x10) {
+        fn_80271EE8(p);
+        fn_80273F24(e, 0xF, 0);
+        fn_8026756C(a, p[3].mUnk68, 1);
+        pBoard->mUnk1D4 = 60.0f;
+    }
+}
+
+// TODO(fork): 95.3% registers: board pointer and flags registers swapped, load order
+extern "C" void fn_8027F014(RPBsbRangeBoard* pThis) {
+    void* a;
+    u32 flags;
+    RPBsbRangeBoardTarget* p;
+    s32 t;
+
+    p = pThis->mpTargets;
+    pThis->mUnk1D4 = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    a = p[1].mpUnk70;
+    flags = p[1].mpUnk84->mUnk188;
+    if (flags & 4) {
+        fn_80273F24(a, 7, 0);
+        fn_80271170(p, 0x53);
+        pThis->mUnk1D4 = lbl_804BE578;
+        pThis->mUnk1D8Float = 60.0f;
+        fn_801C48F4(pThis, &pThis->mState144.unk8);
+    } else {
+        t = flags & 1;
+        if (t != 0 || (flags & 2) != 0) {
+            if (t != 0) {
+                fn_80273F24(a, 0xD, 0);
+                fn_80271170(p, 0x51);
+                if (flags & 8) {
+                    fn_801C48F4(pThis, &pThis->mpUnk10C);
+                } else {
+                    pThis->mUnk1D4 = lbl_804BE57C;
+                    pThis->mUnk1D8Float = 0.0f;
+                    fn_801C48F4(pThis, &pThis->mState144.unk8);
+                }
+            } else if (flags & 2) {
+                fn_80273F24(a, 0xE, 0);
+                fn_80271170(p, 0x52);
+                if (flags & 0x10) {
+                    fn_801C48F4(pThis, &pThis->mpUnkEC);
+                } else {
+                    pThis->mUnk1D4 = lbl_804BE57C;
+                    pThis->mUnk1D8Float = 0.0f;
+                    fn_801C48F4(pThis, &pThis->mState144.unk8);
+                }
+            }
+        } else {
+            pThis->mUnk1D4 = lbl_804BE57C;
+            pThis->mUnk1D8Float = 0.0f;
+            fn_801C48F4(pThis, &pThis->mState144.unk8);
+        }
+    }
+}
+
+extern "C" void fn_8027F19C(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardObj4* a;
+    RPBsbRangeBoardTarget* q;
+    RPBsbRangeBoardObj118* r;
+    RPBsbRangeBoard* p = pThis->mpBoard;
+    RPBsbRangeBoardObj74* b;
+    u32 flags;
+    u8 buf[0x10];
+
+    q = p->mpUnk128;
+    r = p->mpUnk118;
+    a = q->mpUnk4[1];
+    fn_80254AD0(buf, a);
+    flags = r->mUnk188;
+    b = p->mpUnk108;
+    RPBsbRangeBoardObj74* c = p->mpUnk10C;
+    if (flags & 0x800) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    } else if (flags & 0x1000) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    } else if (flags & 0x400) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    } else if (flags & 0x20) {
+        fn_801C48F4(pThis, &pThis->mpUnk10C);
+    } else if (flags & 0x80) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    } else if (flags & 0x100) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    } else if (flags & 0x200) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    } else if (flags & 0x4) {
+        fn_801C48F4(pThis, &pThis->mStateCC);
+    }
+    if (flags & 0x200000) {
+        b->mUnk20D = 1;
+        c->mUnk20D = 1;
+    }
+    float v1 = pThis->mUnk1D4;
+    pThis->mUnk1D4 = v1 + pThis->mUnk1DCFloat;
+    if (a->mUnkB8 > 3000.0f) {
+        fn_801C48F4(pThis, &pThis->mpUnkEC);
+    }
+}
+
+extern "C" void fn_8027F2F0(RPBsbRangeBoard* pThis) {
+    void* q;
+    RPBsbRangeBoardObj74* a;
+    RPBsbRangeBoardObj74* b;
+    RPBsbRangeBoardTarget* p;
+    RPBsbRangeBoardLine* o;
+
+    p = pThis->mpTargets;
+    a = p[1].mpUnk74;
+    b = p[1].mpUnk78;
+    q = p[2].mpVtbl;
+    a->mpUnk270 = q;
+    fn_80278AF4(a, 6);
+    b->mpUnk270 = q;
+    fn_80278AF4(b, 6);
+    fn_80271EE8(p);
+    pThis->mUnk1D4 = 0.0f;
+
+    o = pThis->mpLines[0];
+    o->mpUnk30 = q;
+    o = pThis->mpLines[0];
+    o->mUnk14 = 0;
+    o->mUnk1C = 0.0f;
+    if (fn_801BFD0C(o) == 0) {
+        fn_801BFD48(o, 0x4000, 0);
+    }
+
+    o = pThis->mpLines[1];
+    o->mpUnk30 = q;
+    o = pThis->mpLines[1];
+    o->mUnk14 = 0;
+    o->mUnk1C = 0.0f;
+    if (fn_801BFD0C(o) == 0) {
+        fn_801BFD48(o, 0x4000, 0);
+    }
+
+    o = pThis->mpLines[2];
+    o->mpUnk30 = q;
+    o = pThis->mpLines[2];
+    o->mUnk14 = 0;
+    o->mUnk1C = 0.0f;
+    if (fn_801BFD0C(o) == 0) {
+        fn_801BFD48(o, 0x4000, 0);
+    }
+
+    o = pThis->mpLines[3];
+    o->mUnk14 = 0;
+    o->mUnk1C = 0.0f;
+    if (fn_801BFD0C(o) == 0) {
+        fn_801BFD48(o, 0x4000, 0);
+    }
+
+    o = pThis->mpLines[4];
+    o->mUnk14 = 0;
+    o->mUnk1C = 0.0f;
+    if (fn_801BFD0C(o) == 0) {
+        fn_801BFD48(o, 0x4000, 0);
+    }
+}
+
+extern "C" void fn_8027F484(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardObj4* b;
+    RPBsbRangeBoardObj128* q;
+    RPBsbRangeBoardObj128Inner* a;
+    RPBsbRangeBoardTarget* p;
+    u8 buf[0x10];
+
+    p = pThis->mpTargets;
+    q = (RPBsbRangeBoardObj128*)p[2].mpVtbl;
+    a = q->mpUnk8;
+    b = p[2].mpUnk4[p[3].mUnk68 ^ 1];
+    fn_80254AD0(buf, a);
+    fn_802640B0(p[4].mpUnk60, 2);
+    u32 flags = p[1].mpUnk84->mUnk188;
+    if (a->mUnkAC != 0) {
+        fn_801C48F4(pThis, &pThis->mStateAC);
+    } else if (flags & 0x10000) {
+        fn_801C48F4(pThis, &pThis->mStateCC);
+    }
+    fn_80271994(p, (void*)p[4].mUnk2C, q, b->mpUnk1C);
+}
+
+extern "C" void fn_8027F530(RPBsbRangeBoard* pThis) {
+    u32 idx;
+    pThis->mUnk1D4 = 0.0f;
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    if (fn_80271C58(p) != 0) {
+        idx = p[3].mUnk68;
+        if (p[1].mpUnk6C->mUnk22[idx][0] != 0) {
+            fn_80270A64(p[1].mpUnk58);
+        } else {
+            void* a = p[1].mpUnk58;
+            void* b = p[1].mpUnk8C;
+            void* c = p[2].mpVtbl;
+            void* d = p[2].mpUnk4[idx ^ 1];
+
+            fn_80270A70(a, b, c, d);
+        }
+    }
+}
+
+extern "C" void fn_8024ED94(void* pObj);
+extern "C" void fn_8024ED8C(void* pObj);
+extern "C" void fn_80260314(void* pObj);
+
+extern "C" void fn_8027F5B8(RPBsbRangeBoard* pThis) {
+    void* q;
+    RPBsbRangeBoardObj4* a;
+    RPBsbRangeBoardObj4* b;
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    u32 idx = p[3].mUnk68;
+
+    float value = pThis->mUnk1D4 + pThis->mUnk1DCFloat;
+    q = p[2].mpVtbl;
+    a = p[2].mpUnk4[idx ^ 1];
+    b = p[2].mpUnk4[idx];
+    pThis->mUnk1D4 = value;
+    switch (pThis->mUnk1D0) {
+    case 0:
+        a->mpUnk14 = q;
+        b->mpUnk14 = q;
+        if (pThis->mUnk1D4 > lbl_804BE594) {
+            if (p[1].mpUnk6C->mUnk22[p[3].mUnk68][0] != 0) {
+                fn_8024ED94(p);
+            }
+        }
+        if (a->mUnk3C != 0) {
+            fn_802718EC(p, q);
+            pThis->mUnk1D0++;
+        }
+        break;
+    case 1:
+        if (p[1].mpUnk88->mUnk485 != 0) {
+            fn_8024ED8C(p);
+            if (a->mUnk3D != 0) {
+                fn_80260314(p[1].mpUnk88);
+            }
+            fn_801C48F4(pThis, &pThis->mState8C);
+        }
+        break;
+    }
+}
+
+extern "C" void fn_801BFE4C(void* pObj);
+extern "C" u32 lbl_803C6DD0[];
+
+extern "C" void fn_8027F8FC(RPBsbRangeBoard* pThis, RPBsbRangeBoardTarget* pArg) {
+    RPBsbRangeBoardLine* p;
+    pThis->mpTargets = pArg;
+    RPBsbRangeBoardObj6CInner* first = pArg[1].mpUnk6C->mpUnk0;
+
+    p = (RPBsbRangeBoardLine*)::operator new(0x34);
+    if (p != NULL) {
+        fn_801BFE4C(p);
+        p->mpVtbl = (void**)lbl_803C6DD0;
+        p->mUnk14 = 0;
+        p->mUnk18 = 0;
+        p->mUnk1C = 0.0f;
+        p->mpUnk24 = 0;
+        p->mpUnk28 = 0;
+        p->mpUnk2C = 0;
+        p->mpUnk30 = 0;
+    }
+    pThis->mpLines[0] = p;
+    p->mpUnk2C = first;
+    pThis->mpLines[0]->mpUnk24 = pArg;
+
+    p = (RPBsbRangeBoardLine*)::operator new(0x34);
+    if (p != NULL) {
+        fn_801BFE4C(p);
+        p->mpVtbl = (void**)lbl_803C6DD0;
+        p->mUnk14 = 0;
+        p->mUnk18 = 1;
+        p->mUnk1C = 0.0f;
+        p->mpUnk24 = 0;
+        p->mpUnk28 = 0;
+        p->mpUnk2C = 0;
+        p->mpUnk30 = 0;
+    }
+    pThis->mpLines[1] = p;
+    p->mpUnk2C = first;
+    pThis->mpLines[1]->mpUnk24 = pArg;
+
+    p = (RPBsbRangeBoardLine*)::operator new(0x34);
+    if (p != NULL) {
+        fn_801BFE4C(p);
+        p->mpVtbl = (void**)lbl_803C6DD0;
+        p->mUnk14 = 0;
+        p->mUnk18 = 2;
+        p->mUnk1C = 0.0f;
+        p->mpUnk24 = 0;
+        p->mpUnk28 = 0;
+        p->mpUnk2C = 0;
+        p->mpUnk30 = 0;
+    }
+    pThis->mpLines[2] = p;
+    p->mpUnk2C = first;
+    pThis->mpLines[2]->mpUnk24 = pArg;
+
+    p = (RPBsbRangeBoardLine*)::operator new(0x34);
+    if (p != NULL) {
+        fn_801BFE4C(p);
+        p->mpVtbl = (void**)lbl_803C6DD0;
+        p->mUnk14 = 0;
+        p->mUnk18 = 3;
+        p->mUnk1C = 0.0f;
+        p->mpUnk24 = 0;
+        p->mpUnk28 = 0;
+        p->mpUnk2C = 0;
+        p->mpUnk30 = 0;
+    }
+    pThis->mpLines[3] = p;
+    p->mpUnk28 = pArg[4].mpUnk60;
+    pThis->mpLines[3]->mpUnk24 = pArg;
+
+    p = (RPBsbRangeBoardLine*)::operator new(0x34);
+    if (p != NULL) {
+        fn_801BFE4C(p);
+        p->mpVtbl = (void**)lbl_803C6DD0;
+        p->mUnk14 = 0;
+        p->mUnk18 = 4;
+        p->mUnk1C = 0.0f;
+        p->mpUnk24 = 0;
+        p->mpUnk28 = 0;
+        p->mpUnk2C = 0;
+        p->mpUnk30 = 0;
+    }
+    pThis->mpLines[4] = p;
+    p->mpUnk28 = pArg[4].mpUnk60;
+    pThis->mpLines[4]->mpUnk24 = pArg;
+}
+
+extern "C" void fn_8027F8D8(RPBsbRangeBoard* pThis) {
+    fn_8024E9DC(pThis->mpTargets[4].mpUnk6C, 0);
+}
+
+extern "C" void fn_8027F8E8(u8* pThis) {
+    fn_801C48F4(pThis, pThis + 0x2C);
+}
+
+extern "C" void fn_8027F8F0(u8* pThis) {
+    fn_801C4900(pThis, pThis + 0x18C);
+}
+
+extern "C" void fn_8027F8F8(void* pObj) {
+    fn_801C4914(pObj);
+}
+
+extern "C" void fn_802808A0(RPBsbRangeBoard* pThis) {
+    s32 raw = pThis->mUnk1D4Int;
+    float t = (float)raw / lbl_804BF830;
+    if (t > 1.0f) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
+    }
+    pThis->mUnkF8 = lbl_804BE5AC + t * (lbl_804BE5A8 - lbl_804BE5AC);
+}
+
+extern "C" void fn_801F8750(void* pObj);
+extern "C" void fn_80270FE0(void* pObj, s32 arg);
+extern "C" void fn_80271010(void* pObj, s32 arg);
+extern "C" void* lbl_804BF730;
+
+extern "C" void fn_8028070C(RPBsbRangeBoard* pThis) {
+    pThis->unk8C(pThis->mUnkF0);
+    float timer = pThis->mUnkF8 + pThis->mUnkF0;
+    pThis->mUnkF8 = timer;
+    switch (pThis->mUnkFC) {
+    case 0:
+        if (timer > lbl_804BE5A0) {
+            fn_801F8750(((RPBsbRangeBoardObj730*)lbl_804BF730)->mpUnk70);
+            fn_80270FE0(pThis, 5);
+            pThis->mpUnk100->mpUnk0->mUnk5C = 0;
+            pThis->mUnkF8 = 0.0f;
+            pThis->mUnkFC++;
+        }
+        break;
+    case 1:
+        if (timer > lbl_804BE5A4) {
+            fn_80271010(pThis, 1);
+            fn_801C48F4(pThis, &pThis->mStateCC);
+        }
+        break;
+    }
+}
+
+extern "C" void fn_802807FC(RPBsbRangeBoard* pThis) {
+    pThis->unk8C(pThis->mUnkF0);
+    float limit = 0.0f;
+    float delta;
+    float timer;
+    timer = pThis->mUnkF8;
+    delta = pThis->mUnkF0;
+    float value = timer - delta;
+    pThis->mUnkF8 = value;
+    if (value < limit) {
+        pThis->mUnkF8 = limit;
+        if (lbl_804BE598 - (u32)pThis->mUnk1D0 == 0) {
+            if (pThis->mUnk1D8 > 0) {
+                fn_8028A850(pThis->mpGame);
+            }
+            pThis->mUnk1D8 = 0;
+            fn_801C48F4(pThis, &pThis->mStateAC);
+        } else {
+            fn_801C48F4(pThis, &pThis->mState164);
+        }
+    }
+}
+
+extern "C" void fn_802807E4(RPBsbRangeBoard* pThis) {
+    float value = 0.0f;
+    pThis->mUnkFC = 0;
+    pThis->mUnkF8 = value;
+    fn_8028A9F0(pThis->mpGame);
+}
+
+extern "C" void* fn_80280310(void* pObj, s32 freeFlag) {
+    if (pObj != NULL && freeFlag > 0) {
+        ::operator delete(pObj);
+    }
+    return pObj;
+}
+
+extern "C" void fn_802803B0(RPBsbRangeBoard* pThis, s32 arg) {
+    if (arg < 0) {
+        fn_80270F58(pThis, 0x26);
+        fn_80273950(pThis->mpUnk134, 0);
+    } else {
+        s32 idx = arg - 1;
+        if (idx < 0) {
+            idx = 0;
+        } else if (idx > 9) {
+            idx = 9;
+        }
+        fn_80270F58(pThis, lbl_8038D6B0[idx]);
+        if (arg == 0xF || arg == 0x14 || (arg >= 0x19 && arg <= 0x1E)) {
+            fn_80270F58(pThis, 0x2F);
+        }
+        fn_80273950(pThis->mpUnk134, (s8)arg);
+    }
+}
+
+extern "C" void fn_80280350(RangeBoardCall8* pObj) {
+    (pObj->mpObj->*pObj->mpFunc)();
+}
+
+extern "C" void fn_80280380(RangeBoardCall14* pObj) {
+    (pObj->mpObj->*pObj->mpFunc)();
+}
+
+extern "C" void fn_8027E8B0(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardTarget* pTarget = pThis->mpTargets;
+    fn_80271EE8(pTarget);
+    pThis->mUnk1D4 = lbl_804BE570;
+    pThis->mUnk1D0 = 0;
+    fn_80270F58(pTarget, 0x37);
+}
+
+
+extern "C" void fn_8027F6E8(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    u32 idx = p[3].mUnk68;
+    RPBsbRangeBoardObj4* a = p[2].mpUnk4[idx ^ 1];
+    RPBsbRangeBoardObj4* b = p[2].mpUnk4[idx];
+    a->unk20();
+    b->unk20();
+    float v = 0.0f;
+    pThis->mUnk1D0 = 0;
+    pThis->mUnk1D4 = v;
+}
+
+
+extern "C" void fn_8027F770(RPBsbRangeBoard* pThis) {
+    void* q;
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    float v = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    q = p[4].mpUnk60;
+    pThis->mUnk1D4 = v;
+    if (fn_80264EEC(q) != 0 && pThis->mUnk1D4 < 0.0f) {
+        p[1].mpUnk8C->mUnk124 = 0;
+        fn_8026516C(q);
+        fn_801C48F4(pThis, &pThis->mState6C);
+    }
+}
+
+extern "C" void fn_80265498(void* pObj);
+
+extern "C" void fn_8027F800(RPBsbRangeBoard* pThis) {
+    void* q;
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    q = p[4].mpUnk60;
+    ((RPBsbRangeBoardObj128*)p[2].mpVtbl)->unk14();
+    fn_80265498(q);
+    fn_8026884C(p[1].mpUnk84);
+    pThis->mUnk1D4 = 0.0f;
+    if (fn_80271EE8(p) == 0 && p[3].mUnk68 == 0) {
+        pThis->mUnk1D4 = lbl_804BE590;
+    }
+}
+
+extern "C" void fn_8027F890(RPBsbRangeBoard* pThis) {
+    if (fn_8024E9C8(pThis->mpTargets[4].mpUnk6C) != 0) {
+        fn_801C48F4(pThis, (u8*)pThis + 0x4C);
+    }
+}
+
+
+
+
+extern "C" void fn_8028090C(u8* pThis) {
+    u8 buf[0x10];
+    u8* p8;
+    u8* p28 = *(u8**)(pThis + 0x128);
+    s32 hit;
+    u8* p;
+
+    p8 = *(u8**)(p28 + 0x8);
+
+    fn_80254AD0(buf, p8);
+    p = *(u8**)(*(u8**)(pThis + 0x100));
+    hit = 0;
+    ((RPBsbRangeBoard*)pThis)->unk8C(*(float*)(pThis + 0xF0));
+    *(float*)(pThis + 0xF8) += *(float*)(pThis + 0xF0);
+    if (*(u8*)(p8 + 0xAC) != 0) {
+        *(float*)(p28 + 0x78) = 480.0f;
+        if (*(u8*)(*(u8**)(pThis + 0x120) + 0x280) != 0 && fn_80256EDC(p, p28, lbl_804BE5C4) != 0) {
+            fn_8028A920(*(void**)(pThis + 0x1C8), ++*(s32*)(pThis + 0x1D4));
+            if (*(s32*)(pThis + 0x1D8) == 0) {
+                fn_8028A878(*(void**)(pThis + 0x1C8));
+            }
+            s32 n = ++*(s32*)(pThis + 0x1D8);
+            if (n > 1) {
+                fn_8028A79C(*(void**)(pThis + 0x1C8));
+            }
+            fn_802803B0((RPBsbRangeBoard*)pThis, *(s32*)(pThis + 0x1D8));
+            if (*(s32*)(pThis + 0x1D8) > 0) {
+                if (*(s32*)(pThis + 0x1D8) % 5 == 0) {
+                    s32 idx = *(s32*)(pThis + 0x1D8) / 5 - 1;
+                    if (idx < 0) {
+                        idx = 0;
+                    } else if (idx > 5) {
+                        idx = 5;
+                    }
+                    fn_80271170(pThis, lbl_8038D6D8[idx]);
+                }
+            }
+            *(float*)(pThis + 0x1E4) += (f32)(*(s32*)(pThis + 0x1D8));
+            if (*(s32*)(pThis + 0x1D8) > *(s32*)(pThis + 0x1DC)) {
+                *(s32*)(pThis + 0x1DC) = *(s32*)(pThis + 0x1D8);
+            }
+        } else {
+            fn_802803B0((RPBsbRangeBoard*)pThis, -1);
+            hit = 1;
+        }
+        fn_801C48F4(pThis, pThis + 0x1A4);
+    } else {
+        if (fn_802571A0(p, buf) != 0) {
+            fn_80253DBC(p28, 0);
+            fn_80253470(p28);
+            fn_802803B0((RPBsbRangeBoard*)pThis, -1);
+            hit = 1;
+            fn_801C48F4(pThis, pThis + 0x1A4);
+        } else if (*(float*)(pThis + 0xF8) > lbl_804BE59C) {
+            hit = 1;
+            fn_801C48F4(pThis, pThis + 0x1A4);
+        }
+    }
+    if (hit != 0) {
+        if (*(s32*)(pThis + 0x1D8) > 0) {
+            fn_8028A850(*(void**)(pThis + 0x1C8));
+        }
+        *(s32*)(pThis + 0x1D8) = 0;
+    }
+}
+
+extern "C" void fn_80280B6C(RPBsbRangeBoard* pThis) {
+    u32 count = pThis->mUnk1D0;
+    float value = 0.0f;
+    count++;
+    pThis->mUnk1D0 = count;
+    pThis->mUnkF8 = value;
+    fn_8028A988(pThis->mpGame, lbl_804BE598 - count);
+}
+
+
+
+extern "C" void fn_80280BE8(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    for (s32 i = 0; i < 0x32; i++) {
+        if (p->mUnkD == 0) {
+            pThis->mAlt1E0.mUnk1E0 = i;
+            pThis->mpUnk128 = p;
+            break;
+        }
+        p++;
+    }
+    RPBsbRangeBoardTarget* q = pThis->mpUnk128;
+    ((RPBsbRangeBoardTargetVt*)q)->unk14();
+    RPBsbRangeBoardObj130* r = pThis->mpUnk12C[1];
+    r->mpUnk14 = q;
+    float f = pThis->mUnk1D4Int;
+    fn_8026C63C(r, f / lbl_804BF830);
+    fn_8026884C(pThis->mpUnk118);
+    fn_802718EC(pThis, q);
+}
+
+
+extern "C" void fn_80280B90(RPBsbRangeBoard* pThis) {
+    pThis->unk8C(pThis->mUnkF0);
+    if (pThis->mpUnk11C->mUnk485 != 0) {
+        fn_801C48F4(pThis, &pThis->mState184);
+    }
+}
+
+extern "C" void fn_80280CAC(RPBsbRangeBoard* pThis) {
+    fn_80271564(pThis, pThis->mUnkF0);
+    pThis->mpUnk11C->unk30(pThis->mUnkF0);
+    fn_801C48F4(pThis, &pThis->mState164);
+}
+
+extern "C" void fn_80280D00(RPBsbRangeBoard* pThis) {
+    fn_8028A730(pThis->mpGame, lbl_804BE598);
+    fn_8028A6C4(pThis->mpGame, 0);
+    fn_8028A9FC(pThis->mpGame);
+}
+
+extern "C" const float lbl_804C3D10;
+extern "C" void fn_802805D4(u8* pThis) {
+    fn_80271ADC(pThis);
+    ((RPBsbRangeBoard*)pThis)->mpGame->reset();
+    fn_801BFD48(*(void**)(pThis + 0x1C8), 0x3FFE, 0);
+    fn_802717CC(pThis, *(void**)(pThis + 0x11C));
+    fn_8027169C(pThis, *(void**)(pThis + 0x120));
+    u8* p = *(u8**)(pThis + 0x1CC);
+    for (s32 i = 0; i < 0x32; i++) {
+        fn_80253DBC(p, 0);
+        p += 0x94;
+    }
+    fn_8025F390(*(void**)(*(u8**)(pThis + 0x120) + 0x2A8), 1);
+    *(float*)(*(u8**)(pThis + 0x120) + 0x298) = lbl_804C3D10;
+    *(float*)(*(u8**)(pThis + 0x120) + 0x29C) = lbl_804BE5B4;
+    *(float*)(*(u8**)(pThis + 0x120) + 0x28C) = lbl_804BE5B8;
+    *(float*)(*(u8**)(pThis + 0x120) + 0x290) = lbl_804BE5BC;
+    *(float*)(*(u8**)(pThis + 0x120) + 0x294) = lbl_804BE5C0;
+    *(float*)(*(u8**)(pThis + 0x11C) + 0x48C) = lbl_804BE5B0;
+    u8* q = *(u8**)(*(u8**)(pThis + 0x100));
+    fn_80257568(q, *(void**)(pThis + 0x120));
+    fn_802574C0(q, *(void**)(pThis + 0x11C));
+    float zero = lbl_804C3D10;
+    *(s32*)(pThis + 0x1E0) = -1;
+    *(u32*)(pThis + 0x1D0) = 0;
+    *(u32*)(pThis + 0x1D4) = 0;
+    *(u32*)(pThis + 0x1D8) = 0;
+    *(u32*)(pThis + 0x1DC) = 0;
+    *(float*)(pThis + 0x1E4) = zero;
+}
+
+extern "C" void fn_80280D48(u8* pThis) {
+    fn_802805D4((u8*)pThis);
+    fn_801C48F4(pThis, pThis + 0x2C);
+}
+
+extern "C" void fn_80280EE0(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardTarget* pTarget = pThis->mpTargets;
+    for (s32 i = 0; i < 0x32; i++) {
+        fn_8025307C(pTarget);
+        pTarget++;
+    }
+}
+
+extern "C" s32 fn_80280DF4(u8* pThis) {
+    f32 sum = 1.0f + lbl_804BF830;
+    f32 maxValue = 0.5f * (sum * lbl_804BF830);
+    f32 base = lbl_804BF830;
+    f32 value = *(f32*)(pThis + 0x1E4);
+    s32 raw = *(s32*)(pThis + 0x1D4);
+    f32 ratio = (f32)raw;
+    if (value > maxValue) {
+        value = maxValue;
+    } else if (value < 0.0f) {
+        value = 0.0f;
+    }
+    if (ratio > base) {
+        ratio = base;
+    } else if (ratio < 0.0f) {
+        ratio = 0.0f;
+    }
+    return (s32)(250.0f * (value / maxValue) + lbl_804C3D20 * (ratio / base));
+}
+
+extern "C" void fn_80280D8C(RPBsbRangeBoard* pThis) {
+    u8 msg[0x30];
+    void* p = lbl_804BF740;
+    fn_80206AE8(msg);
+    fn_80206A10(msg, 0, (u32)pThis->mUnk1D4Int);
+    fn_801F9150(p, msg, -1);
+    fn_80206A30(msg, -1);
+}
+
+extern "C" void fn_80280EA0(RPBsbRangeBoard* pThis) {
+    fn_80272884(pThis);
+    pThis->mpGame->VF_0x24();
+}
+
+extern "C" void fn_80280D80() {}
+
+extern "C" void fn_80280D84(u8* pThis) {
+    fn_801C48F4(pThis, pThis + 0x144);
+}
+
+
+extern "C" void fn_80280F2C(RPBsbRangeBoard* pThis) {
+    fn_8025889C(pThis->mpUnk11C);
+}
+
+extern "C" void fn_80280FC4(RPBsbRangeBoard* pObj, float f) {
+    pObj->mUnkF0 = f;
+    pObj->unk0C();
+    fn_802718C8(pObj, f);
+    fn_801C4900(pObj, &pObj->mStateCC);
+}
+
+extern "C" void fn_802728FC(void* pObj);
+extern "C" void fn_80268750(void* pObj);
+
+extern "C" void fn_80280F34(RPBsbRangeBoard* pThis) {
+    fn_802728FC(pThis);
+    pThis->mpUnk11C->unk34();
+    pThis->mpUnk120->unk34();
+    fn_80268750(pThis->mpUnk118);
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    for (s32 i = 0; i < 0x32; i++) {
+        ((RPBsbRangeBoardTargetVt*)p)->unk1C();
+        p++;
+    }
+}
+
+extern "C" void fn_8027E6E4(RPBsbRangeBoard* pThis) {
+    void* b;
+    void* c;
+    void* d;
+    void* g;
+    u32 state;
+    RPBsbRangeBoardObj74* e;
+    void* a;
+    RPBsbRangeBoardTarget* p;
+    float value;
+
+    value = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    p = pThis->mpTargets;
+    b = p[1].mpUnk70;
+    c = p[2].mpVtbl;
+    state = (u32)pThis->mUnk1D0;
+    d = p[4].mpUnk34;
+    e = p[1].mpUnk74;
+    g = (void*)p[4].mUnk30;
+    a = ((RPBsbRangeBoardObj730*)lbl_804BF730)->mpUnk6C;
+    pThis->mUnk1D4 = value;
+    switch (state) {
+    case 0:
+        if (value < 0.0f) {
+            fn_80271170(p, 0x4F);
+            fn_80273F24(b, 0x14, 0);
+            pThis->mUnk1D4 = lbl_804BE574;
+            pThis->mUnk1D0++;
+        }
+        break;
+    case 1:
+        if (value < 0.0f) {
+            u8 buf[4];
+
+            buf[0] = lbl_804C3CE8;
+            buf[1] = lbl_804C3CE9;
+            buf[2] = lbl_804C3CEA;
+            buf[3] = lbl_804C3CEB;
+            fn_801F5634(a, 5, 1, buf);
+            pThis->mUnk1D0++;
+        }
+        break;
+    case 2:
+        fn_80278AF4(e, 0xC);
+        fn_80253DBC(c, 0);
+        fn_8024F204(p, 0);
+        fn_8024F1FC(p);
+        fn_8027DB78(d);
+        fn_80274CF0(g);
+        pThis->mUnk1D0++;
+        break;
+    case 3:
+        if (fn_80278AA0(e) != 0) {
+            fn_8024E9DC(p[4].mpUnk6C, 0);
+            fn_8024F148(p);
+            pThis->mUnk1D4 = 0.0f;
+            pThis->mUnk1D0++;
+        }
+        break;
+    case 4:
+        if (fn_8024E9C8(p[4].mpUnk6C) != 0) {
+            pThis->mUnk1D4 = 60.0f;
+            fn_801C48F4(pThis, &pThis->mState164.unk8);
+        }
+        break;
+    }
+}
+
+extern "C" void fn_802713E0(RPBsbRangeBoard* pThis, RPBsbRangeBoardTarget* pEntry, float f);
+extern "C" void fn_80271294(RPBsbRangeBoard* pThis, RPBsbRangeBoardTarget* pEntry, float f);
+extern "C" void fn_8025E4CC(void* pObj, s32 arg, float f1, float f2);
+extern "C" void fn_80252E7C(RPBsbRangeBoardTarget* pEntry, RPBsbRangeBoardTarget* pOther);
+
+extern "C" void fn_80280470(RPBsbRangeBoard* pThis, float f) {
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    for (s32 i = 0; i < 0x32; i++) {
+        RPBsbRangeBoardObj4* obj = p->mpUnk4[1];
+        if (pThis->mAlt1E0.mUnk1E0 == i) {
+            if (obj->mUnkAD == 0) {
+                fn_802713E0(pThis, p, f);
+            } else {
+                fn_80271294(pThis, p, f);
+                fn_8025E4CC(pThis->mpUnk120, 0, f, 0.0f);
+            }
+        } else {
+            fn_80271294(pThis, p, f);
+        }
+        for (s32 j = i + 1; j < 0x32; j++) {
+            fn_80252E7C(p, pThis->mpTargets + j);
+        }
+        p++;
+    }
+}
+
+extern "C" void fn_80280560(RPBsbRangeBoard* pThis, float f) {
+    fn_80280470(pThis, f);
+    pThis->mpUnk11C->unk30(f);
+    pThis->unk90(pThis->mpUnk118->mpUnkEC);
+    fn_80268754(pThis->mpUnk118);
+}
+
+extern "C" void fn_8027E5D4(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardObj6C* a;
+    u32 state;
+    void* b;
+    RPBsbRangeBoardObj64* c;
+    RPBsbRangeBoardObj6CInner* d;
+    void* e;
+    RPBsbRangeBoardObj118* f;
+    u32 flags;
+    RPBsbRangeBoardTarget* p;
+    float value;
+
+    value = pThis->mUnk1D8Float - pThis->mUnk1DCFloat;
+    p = pThis->mpTargets;
+    state = (u32)pThis->mUnk1D0;
+    a = p[1].mpUnk6C;
+    f = p[1].mpUnk84;
+    b = p[4].mpUnk60;
+    c = p[4].mpUnk64;
+    d = a->mpUnk0;
+    e = (void*)p[4].mUnk30;
+    flags = f->mUnk188;
+    pThis->mUnk1D8Float = value;
+    switch (state) {
+    case 0:
+        if (value < 0.0f) {
+            fn_80265108(b, -1);
+            fn_801C48F4(pThis, &pThis->mState164.unk8);
+        }
+        break;
+    case 1:
+        if (c->mUnk10 != 0) {
+            break;
+        }
+        if ((flags & 0x40000) || (flags & 0x80000)) {
+            fn_8024F460(p);
+            fn_80274E54(e);
+            fn_801C48F4(pThis, &pThis->mState184.unk8);
+        } else {
+            p[1].mpUnk8C->mUnkF4 = 1;
+            fn_80257568(d, p[1].mpUnk8C);
+            fn_801C48F4(pThis, &pThis->mState164.unk8);
+        }
+        break;
+    }
+}
+
+extern "C" void fn_8027E908(RPBsbRangeBoard* pThis) {
+    RPBsbRangeBoardObj118* a;
+    void* b;
+    void* c;
+    void* e;
+    RPBsbRangeBoardObj120* d;
+    float value;
+    RPBsbRangeBoardTarget* p;
+
+    value = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    p = pThis->mpTargets;
+    a = p[1].mpUnk84;
+    e = (void*)p[4].mUnk30;
+    b = p[4].mpUnk60;
+    c = p[1].mpUnk70;
+    d = p[1].mpUnk8C;
+    pThis->mUnk1D4 = value;
+    switch (pThis->mUnk1D0) {
+    case 0:
+        if (value < 0.0f) {
+            fn_80271170(p, 0x56);
+            pThis->mUnk1D4 = lbl_804BE580;
+            pThis->mUnk1D0 = 0xA;
+        }
+        break;
+    case 1:
+        if (value < 0.0f) {
+            fn_80273F24(c, 0x11, 0);
+            fn_8025E2A8(d, 2);
+            fn_80271170(p, 0x58);
+            pThis->mUnk1D0 = 0xA;
+            pThis->mUnk1D4 = lbl_804BE58C;
+        }
+        break;
+    case 0xA:
+        if (value < 0.0f) {
+            u32 flags = a->mUnk188;
+            if (flags & 0x40) {
+                fn_8024F460(p);
+                if (flags & 0x20000) {
+                    fn_80274E54(e);
+                    fn_801C48F4(pThis, &pThis->mState184.unk8);
+                } else {
+                    fn_801C48F4(pThis, &pThis->mpUnk12C);
+                }
+            } else {
+                fn_80265108(b, -1);
+                f32 f0;
+                f32 f1;
+                f1 = 80.0f;
+                f0 = 0.0f;
+                pThis->mUnk1D4 = f1;
+                pThis->mUnk1D8Float = f0;
+                fn_801C48F4(pThis, &pThis->mState1A4.unk8);
+            }
+        }
+        break;
+    }
+}
+
+extern "C" void fn_8027EA84(RPBsbRangeBoard* pThis) {
+    void* q;
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    u32 flags = p[1].mpUnk84->mUnk188;
+    q = p[1].mpUnk70;
+    RPBsbRangeBoardObj120* r = p[1].mpUnk8C;
+    if (flags & 0x8) {
+        fn_80273F24(q, 0x10, 0);
+        fn_8025E2A8(r, 0);
+        float f = 90.0f;
+        pThis->mUnk1D0 = 0;
+        pThis->mUnk1D4 = f;
+    } else {
+        if ((flags & 0x2000) || (flags & 0x4000)) {
+            pThis->mUnk1D4 = lbl_804BE588;
+        } else {
+            pThis->mUnk1D4 = lbl_804BE584;
+        }
+        pThis->mUnk1D0 = 1;
+    }
+}
+
+extern "C" void fn_8027EB2C(RPBsbRangeBoard* pThis) {
+    void* b;
+    RPBsbRangeBoardObj118* c;
+    void* d;
+    RPBsbRangeBoardObj64* e;
+    RPBsbRangeBoardObj120* f;
+    void* h;
+    RPBsbRangeBoardTarget* p;
+    u32 aa;
+    u32 sel;
+    void* g;
+    float value;
+
+    value = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    p = pThis->mpTargets;
+    b = p[4].mpUnk60;
+    c = p[1].mpUnk84;
+    d = p[4].mpUnk34;
+    e = p[4].mpUnk64;
+    aa = (u32)p[1].mpUnk6C->mpUnk0;
+    f = p[1].mpUnk8C;
+    g = (void*)p[4].mUnk30;
+    h = (void*)lbl_804BF840;
+    sel = 0;
+
+    pThis->mUnk1D4 = value;
+    switch (pThis->mUnk1D0) {
+    case 0:
+        if (value < 0.0f) {
+            u32 flags = c->mUnk188;
+            u32 one = 0;
+            if (flags & 0x10) {
+                one = 1;
+                sel = 1;
+                fn_80271170(p, 0x57);
+                fn_8025E2A8(f, 1);
+            } else if (flags & 0x80) {
+                sel = 1;
+                fn_8025E2A8(f, 3);
+            } else if (flags & 0x100) {
+                sel = 2;
+                fn_8025E2A8(f, 4);
+            } else if (flags & 0x400) {
+                sel = 2;
+                fn_8025E2A8(f, 4);
+            } else if (flags & 0x200) {
+                sel = 3;
+                fn_8025E2A8(f, 5);
+            } else if (flags & 0x800) {
+                sel = 4;
+                fn_8025E2A8(f, 6);
+            } else if (flags & 0x1000) {
+                sel = 4;
+                fn_8025E2A8(f, 7);
+                if (fn_80271EE8(p) != 0) {
+                    fn_80283FE0(h, 1, 1);
+                }
+            }
+            u32 flag = 0;
+            if (sel != 0) {
+                fn_80289B44(e, p[1].mpUnk8C->mpUnk10C, sel, one);
+                flag = 1;
+                fn_8027DA40(d, sel, one);
+            }
+            fn_80268838(c);
+            fn_8024F4C4(p, 0, 0);
+            if (flag != 0) {
+                p[1].mpUnk8C->mUnkF4 = 0;
+                fn_80257610(aa, 0);
+            }
+            fn_80265108(b, -1);
+            f32 f0;
+            f32 f1;
+            f1 = lbl_804BE578;
+            f0 = 0.0f;
+            pThis->mUnk1D4 = f1;
+            pThis->mUnk1D8Float = f0;
+            pThis->mUnk1D0++;
+        }
+        break;
+    case 1:
+        u32 flags = c->mUnk188;
+        if (e->mUnk10 == 0) {
+            if (fn_8024E9A4(p[4].mpUnk6C) == 0) {
+                if (flags & 0x20000) {
+                    fn_8024F460(p);
+                    fn_80274E54(g);
+                    fn_801C48F4(pThis, &pThis->mState184.unk8);
+                } else {
+                    fn_801C48F4(pThis, &pThis->mState164.unk8);
+                }
+            }
+        }
+        break;
+    }
+}

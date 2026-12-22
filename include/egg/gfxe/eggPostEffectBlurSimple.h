@@ -12,8 +12,26 @@ public:
     virtual void reset();               // at 0x14
     virtual void setMaterialInternal(); // at 0x18
 
+    void setRadius(f32 radius) {
+        mBlurScale = radius;
+    }
+    void setIntensity(u8 intensity) {
+        unk28 = intensity;
+    }
+    void setUnk2C(u32 value) {
+        unk2C = value;
+    }
+    void setUnk30(u8 value) {
+        unk30 = value;
+    }
+
 public:
-    char unk20[0x34 - 0x20];
+    f32 mBlurScale;    // at 0x20
+    GXColor mColor;    // at 0x24
+    u8 unk28;          // at 0x28
+    u32 unk2C;         // at 0x2C
+    u8 unk30;          // at 0x30
+    char unk31[0x34 - 0x31];
 };
 
 } // namespace EGG

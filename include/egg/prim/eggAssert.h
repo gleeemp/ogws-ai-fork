@@ -17,18 +17,18 @@
     if (!(EXP))                                                                \
     system_halt(__FILE__, __LINE__, #EXP)
 
-#define EGG_ASSERT_LINE_MSG(_, EXP)                                            \
+#define EGG_ASSERT_LINE_MSG(_, EXP, ...)                                       \
     if (!(EXP))                                                                \
-    system_halt(__FILE__, __LINE__, #EXP)
+    system_halt(__FILE__, __LINE__, __VA_ARGS__)
 #else
 // TODO(kiwi) Eventually phase out the other macros...
 #define EGG_ASSERT_LINE(LINE, EXP)                                             \
     if (!(EXP))                                                                \
     system_halt(__FILE__, LINE, #EXP)
 
-#define EGG_ASSERT_LINE_MSG(LINE, EXP)                                         \
+#define EGG_ASSERT_LINE_MSG(LINE, EXP, ...)                                    \
     if (!(EXP))                                                                \
-    system_halt(__FILE__, LINE, #EXP)
+    system_halt(__FILE__, LINE, __VA_ARGS__)
 #endif
 
 #ifdef __cplusplus

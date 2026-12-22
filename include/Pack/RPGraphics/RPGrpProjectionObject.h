@@ -12,10 +12,16 @@
 //! @{
 
 class RPGrpProjectionObject {
+public:
+    u8 mViewNo; // at 0x0
+
 private:
-    u8 mViewNo;          // at 0x0
     RPGrpCamera mCamera; // at 0x4
     RPGrpScreen mScreen; // at 0x17C
+
+    void LoadScnCameraMatrix(nw4r::g3d::ResAnmScn scn, f32 frame) {
+        mCamera.LoadScnCameraMatrix(scn, mViewNo, frame);
+    }
 
 public:
     RPGrpProjectionObject(u8 viewNo);

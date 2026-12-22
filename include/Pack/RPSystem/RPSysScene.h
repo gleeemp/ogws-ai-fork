@@ -18,6 +18,7 @@ class RPSysCommonObject;
  */
 class RPSysScene : public EGG::Scene, public IRPGrpDrawObject {
     friend class RPSysSceneCreator;
+    friend class RPSysSystem;
 
 public:
     struct UnkStruct {
@@ -139,6 +140,13 @@ public:
      * @brief Tests whether NAND access would be safe
      */
     bool isNandAccessEnable() const;
+
+    /**
+     * @brief Gets this scene's effect creator
+     */
+    RPSysEffectCreator* getEffectCreator() const {
+        return mpEffectCreator;
+    }
 
     /**
      * @brief Sets the duration of all faders

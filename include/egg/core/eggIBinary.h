@@ -3,6 +3,7 @@
 #include <egg/types_egg.h>
 
 #include <egg/prim.h>
+#include <decomp/decomp.h>
 
 namespace EGG {
 
@@ -10,14 +11,13 @@ template <typename T> class IBinary {
 public:
 #pragma pack(push, 1)
     struct BinHeader {
-        char magic[4]; // at 0x0
+        u8 magic[4]; // at 0x0
         u32 size;      // at 0x4
         u8 version;    // at 0x8
         u8 unk9[0x10 - 0x9];
     };
 
-    struct Bin {
-        BinHeader header;
+    struct Bin : BinHeader {
         typename T::BinData data;
     };
 #pragma pack(pop)
@@ -32,9 +32,58 @@ public:
 
     virtual u8 GetVersion() const = 0; // at 0x18
 
-    void SetBinary(const void* bin) {
-#line 93
-        EGG_ASSERT(bin);
+    // The blank comment lines below keep the original line numbering of this
+    // header: the asserts in SetBinary are at the same lines as the retail
+    // build, so __LINE__ in the assert messages matches.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    void SetBinary(const void* bin) DECOMP_DONT_INLINE {
+        EGG_ASSERT_MSG(bin, "bin\0\0\0\0\0\0\0\0\0\0\0\0");
         Bin* pBinary = (Bin*)bin;
 
         EGG_ASSERT_MSG(GetBinaryType()[0] == pBinary->magic[0]
@@ -46,7 +95,7 @@ public:
         SetBinaryInner(*pBinary);
     }
 
-    void GetBinary(void* bin) const {
+    void GetBinary(void* bin) const DECOMP_DONT_INLINE {
 #line 105
         EGG_ASSERT(bin);
         Bin* pBinary = (Bin*)bin;
@@ -54,7 +103,7 @@ public:
         pBinary->version = GetVersion();
         pBinary->size = GetBinarySize();
 
-        for (int i = 0; i < sizeof(Bin::magic); i++) {
+        for (int i = 0; i < 4; i++) {
             pBinary->magic[i] = GetBinaryType()[i];
         }
 

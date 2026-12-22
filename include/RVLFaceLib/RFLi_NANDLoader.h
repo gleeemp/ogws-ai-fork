@@ -17,6 +17,38 @@ typedef struct RFLiArchive {
     u32 offset;      // at 0x4
 } RFLiArchive;
 
+/**
+ * @brief The resource file's header
+ *
+ * The face library's resources are one file of archives: a version, then the offset of each
+ * archive's section, the file's end last (so a section runs to the next one's offset).
+ */
+typedef struct RFLiResHeader {
+    u16 unk0;                         // at 0x0
+    u16 version;                      // at 0x2
+    u32 arcOffset[RFLiArcID_Max + 1]; // at 0x4
+} RFLiResHeader;
+
+/**
+ * @brief An archive's section in the resource file
+ *
+ * Its file count and its biggest file; the numFiles + 1 file offsets follow at 0x4.
+ */
+typedef struct RFLiArcSection {
+    u16 numFiles;    // at 0x0
+    u16 biggestSize; // at 0x2
+} RFLiArcSection;
+
+/**
+ * @brief The file offsets of one archive
+ *
+ * @ref RFLiArchive::offset is where they start: each file's offset in the resource file, and the
+ * end of the archive's data last.
+ */
+typedef struct RFLiFileTable {
+    u32 fileOffset[1]; // at 0x0
+} RFLiFileTable;
+
 typedef struct RFLiLoader {
     RFLiArchive archives[RFLiArcID_Max]; // at 0x0
     u32 cacheSize;                       // at 0x90

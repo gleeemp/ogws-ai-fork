@@ -55,6 +55,13 @@ public:
         return mGenInfo;
     }
 
+    /**
+     * @brief Accesses the additional info from the face library
+     */
+    RFLAdditionalInfo* GetAdditionalInfo() {
+        return &mAdditionalInfo;
+    }
+
 protected:
     /**
      * @brief Handles post-constructor initialization

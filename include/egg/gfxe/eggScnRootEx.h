@@ -24,7 +24,12 @@ protected:
     ShadowTextureManager* mpShadowTextureManager; // at 0xC
     u16 mSceneSettings;                           // at 0x10
     u16 mFlags;                                   // at 0x12
-    u16 mDrawSettings;                            // at 0x14
+
+public:
+    //! Draw settings (cDrawSetting_*)
+    u16 mDrawSettings; // at 0x14
+
+protected:
     nw4r::math::MTX34 mCameraMtx;                 // at 0x18
     Screen* mpScreen;                             // at 0x48
     u32 unk4C;
@@ -68,6 +73,10 @@ public:
 
     void setDrawSettingGX(bool opa) const;
 
+    nw4r::g3d::ScnRoot* getScnRoot() const {
+        return mpScnRoot;
+    }
+
     LightManager* getLightManager() const {
         return mpLightManager;
     }
@@ -109,6 +118,7 @@ protected:
             cSceneSetting_DrawOpa | cSceneSetting_DrawXlu
     };
 
+public:
     enum DrawSetting {
         cDrawSetting_ColorUpdateOpa = 1 << 0,
         cDrawSetting_AlphaUpdateOpa = 1 << 1,
@@ -125,6 +135,7 @@ protected:
             cDrawSetting_DitherXlu
     };
 
+protected:
     enum {
         cFlag_DoneDraw = 1 << 0,
         cFlag_DoneCalcWorld = 1 << 1,

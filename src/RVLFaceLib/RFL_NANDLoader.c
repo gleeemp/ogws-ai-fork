@@ -29,18 +29,22 @@ void RFLiInitLoader(void) {
 
 static void parseOnmemoryRes_(void) DECOMP_DONT_INLINE {
     RFLiLoader* loader;
+    RFLiResHeader* header;
     int i;
 
     loader = RFLiGetLoader();
-    loader->version = *(u16*)((u8*)loader->cache + 2);
+    header = (RFLiResHeader*)loader->cache;
+    loader->version = header->version;
     for (i = 0; i < RFLiArcID_Max; i++) {
         // Pointer to section offset in header
-        u32* offset = (u32*)((u8*)loader->cache + ((i + 1) * 4));
+        // TODO(fork): R4 kept, the header's offset table indexed by i; reading it as
+        // `header->arcOffset[i]` costs the match (the code folds index and base differently)
+        const u32* offset = (const u32*)((const u8*)loader->cache + ((i + 1) * 4));
         // Pointer to section
-        u32* p_section = (u32*)((u8*)loader->cache + *offset);
+        RFLiArcSection* section = (RFLiArcSection*)((u8*)loader->cache + *offset);
         // Load archive
-        loader->archives[i].numFiles = ((u16*)p_section)[0];
-        loader->archives[i].biggestSize = ((u16*)p_section)[1];
+        loader->archives[i].numFiles = section->numFiles;
+        loader->archives[i].biggestSize = section->biggestSize;
         loader->archives[i].offset = *offset + 4;
     }
 }
@@ -50,7 +54,6 @@ static void loadResRead2ndcallback_(void) {
     BOOL free;
     RFLiCallback cb;
     u32* headerBuf1;
-    u32* headerBuf2;
 
     loader = RFLiGetLoader();
     free = FALSE;
@@ -59,10 +62,12 @@ static void loadResRead2ndcallback_(void) {
         const u16 arc = loader->numResources;
         headerBuf1 = (u32*)loader->headerBuf1;
         if (arc < RFLiArcID_Max) {
-            headerBuf2 = (u32*)loader->headerBuf2;
+            RFLiArcSection* section = (RFLiArcSection*)loader->headerBuf2;
+            // TODO(fork): R4 kept, the header's offset entry for this archive and the next one;
+            // `&header->arcOffset[arc]` costs the match (the code adds the index to the base once)
             headerBuf1 = &headerBuf1[arc + 1];
-            loader->archives[arc].numFiles = ((u16*)headerBuf2)[0];
-            loader->archives[arc].biggestSize = ((u16*)headerBuf2)[1];
+            loader->archives[arc].numFiles = section->numFiles;
+            loader->archives[arc].biggestSize = section->biggestSize;
             loader->archives[arc].offset = *headerBuf1 + 4;
             loader->numResources++;
             switch (RFLiReadAsync(RFLiFileType_Resource, loader->headerBuf2, 32,
@@ -99,14 +104,14 @@ static void errclosecallback_(void) {
 static void loadResRead1stcallback_(void) {
     RFLiLoader* loader;
     BOOL free;
-    u32* headerBuf1;
+    RFLiResHeader* header;
     void* headerBuf2;
 
     loader = RFLiGetLoader();
     free = FALSE;
     if (RFLGetAsyncStatus() == RFLErrcode_Success) {
-        headerBuf1 = (u32*)loader->headerBuf1;
-        loader->version = *(u16*)((u8*)headerBuf1 + 2);
+        header = (RFLiResHeader*)loader->headerBuf1;
+        loader->version = header->version;
 
         headerBuf2 = RFLiAlloc32(LOADER_HEADER_BUF_2_SIZE);
         loader->headerBuf2 = headerBuf2;
@@ -114,7 +119,7 @@ static void loadResRead1stcallback_(void) {
 
         switch (RFLiReadAsync(RFLiFileType_Resource, headerBuf2,
                               LOADER_HEADER_BUF_2_SIZE, loadResRead2ndcallback_,
-                              *(headerBuf1 + 1))) {
+                              header->arcOffset[0])) {
         case RFLErrcode_Busy:
             break;
         case RFLErrcode_Success:
@@ -206,9 +211,9 @@ RFLErrcode RFLiLoadResourceHeaderAsync(void) {
 
 static u32 getCachedLength_(RFLiLoader* loader, u32 arcIdx, u16 fileIdx) {
     RFLiArchive* arc = &loader->archives[arcIdx];
-    const void* arcBuf = (u8*)loader->cache + arc->offset;
-    const u32 next = ((u32*)arcBuf)[fileIdx + 1];
-    const u32 self = ((u32*)arcBuf)[fileIdx];
+    const RFLiFileTable* table = (const RFLiFileTable*)((u8*)loader->cache + arc->offset);
+    const u32 next = table->fileOffset[fileIdx + 1];
+    const u32 self = table->fileOffset[fileIdx];
     return next - self;
 }
 
@@ -227,8 +232,9 @@ static u32 getNANDLength_(RFLiLoader* loader, u32 arcIdx, u16 fileIdx) {
         NANDSeek(&file, arc->offset, NAND_SEEK_BEG);
 
         if (NANDRead(&file, tmpBuf, readSize) == readSize) {
-            const u32 self = ((u32*)tmpBuf)[fileIdx];
-            const u32 next = ((u32*)tmpBuf)[fileIdx + 1];
+            const RFLiFileTable* table = (const RFLiFileTable*)tmpBuf;
+            const u32 self = table->fileOffset[fileIdx];
+            const u32 next = table->fileOffset[fileIdx + 1];
             length = next - self;
         }
 
@@ -262,9 +268,9 @@ static void* getCachedFile_(void* dst, RFLiLoader* loader, u32 arcIdx,
                             u16 fileIdx) {
     const u8* cache = (u8*)loader->cache;
     RFLiArchive* arc = &loader->archives[arcIdx];
-    const void* arcBuf = cache + arc->offset;
-    const u32 self = ((u32*)arcBuf)[fileIdx];
-    const u32 next = ((u32*)arcBuf)[fileIdx + 1];
+    const RFLiFileTable* table = (const RFLiFileTable*)(cache + arc->offset);
+    const u32 self = table->fileOffset[fileIdx];
+    const u32 next = table->fileOffset[fileIdx + 1];
     const u32 size = next - self;
     const u32 src = arc->offset + self + (arc->numFiles * 4);
 
@@ -299,8 +305,9 @@ static void* getNANDFile_(void* dst, RFLiLoader* loader, u32 arcIdx,
         NANDSeek(&file, arc->offset, NAND_SEEK_BEG);
 
         if (NANDRead(&file, tmpBuf, readSize) == readSize) {
-            const u32 next = ((u32*)tmpBuf)[fileIdx + 1];
-            const u32 self = ((u32*)tmpBuf)[fileIdx];
+            const RFLiFileTable* table = (const RFLiFileTable*)tmpBuf;
+            const u32 next = table->fileOffset[fileIdx + 1];
+            const u32 self = table->fileOffset[fileIdx];
             arcSize = next - self;
             arcOffset = self;
         } else {

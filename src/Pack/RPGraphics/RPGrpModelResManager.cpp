@@ -110,10 +110,7 @@ RPGrpHandle RPGrpModelResManager::CreateData(Type type, void* pBinary,
     }
 
     RPGrpHandle handle = static_cast<RPGrpHandle>(mResNum);
-    while (handle > 0) {
-        if (mpResList[--handle].pBinary == NULL) {
-            break;
-        }
+    while (handle > 0 && mpResList[--handle].type != Type_None) {
     }
 
     InternalCreateData(handle, type, pBinary, arg2);
@@ -167,7 +164,7 @@ void* RPGrpModelResManager::GetPtr(Type type, RPGrpHandle handle,
     }
 
     case Type_ResAnmScn: {
-        return mpResList[handle].pResFile->Get().GetResAnmShp(pName).ptr();
+        return mpResList[handle].pResFile->Get().GetResAnmScn(pName).ptr();
     }
 
     default: {
@@ -223,7 +220,7 @@ void* RPGrpModelResManager::GetPtr(Type type, RPGrpHandle handle,
     }
 
     case Type_ResAnmScn: {
-        return mpResList[handle].pResFile->Get().GetResAnmShp(index).ptr();
+        return mpResList[handle].pResFile->Get().GetResAnmScn(index).ptr();
     }
 
     default: {
@@ -249,7 +246,7 @@ void RPGrpModelResManager::InternalCreateData(RPGrpHandle handle, Type type,
         pResFile->Bind(*pResFile);
 
         for (u32 i = 0; i < pResFile->GetResAnmScnNumEntries(); i++) {
-            nw4r::g3d::ResAnmScn scn = pResFile->GetResAnmScn(i);
+            nw4r::g3d::ResAnmScn scn = pResFile->GetResAnmScn(static_cast<int>(i));
             scn.Bind(scn);
         }
 
@@ -404,7 +401,7 @@ bool RPGrpModelResManager::HasFile(Type type, RPGrpHandle handle,
     }
 
     case Type_ResAnmScn: {
-        return mpResList[handle].pResFile->Get().GetResAnmShp(pName).IsValid();
+        return mpResList[handle].pResFile->Get().GetResAnmScn(pName).IsValid();
     }
 
     default: {

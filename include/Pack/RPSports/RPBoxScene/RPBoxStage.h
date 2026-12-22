@@ -1,0 +1,163 @@
+#ifndef RP_SPORTS_BOX_STAGE_H
+#define RP_SPORTS_BOX_STAGE_H
+#include <Pack/types_pack.h>
+
+#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+
+#include <nw4r/math.h>
+
+//! @addtogroup rp_box
+//! @{
+
+// Forward declarations
+class IRPGrpModelCallback;
+class RPGrpCaptureTexture;
+struct Unk802E5B24Obj;
+struct Unk80311040Owner;
+
+/**
+ * @brief Flag record written through the parts of RPBoxStage
+ *
+ * fn_802DFA50 sets bit 1 and writes the float at 0x4; fn_802DFB30 sets bit 0
+ * and writes the id at 0x40.
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt.
+ */
+class RPBoxStageFlags {
+public:
+    u16 mFlags;            // at 0x0
+    char unk2[0x4 - 0x2];  // at 0x2
+    f32 mValue;            // at 0x4
+    char unk8[0x40 - 0x8]; // at 0x8
+    u16 mId;               // at 0x40
+};
+
+/**
+ * @brief Sub-object held by RPBoxStage at 0x1C..0x30 and by its pairs
+ *
+ * fn_802DF8D8 sets and clears bit 0 of the flag word at 0x8; the flag record
+ * at 0x38 is what fn_802DFA50 and fn_802DFB30 write.
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt.
+ */
+class RPBoxStagePart {
+public:
+    char unk0[0x8];           // at 0x0
+    u16 mFlags;               // at 0x8
+    char unkA[0x38 - 0xA];    // at 0xA
+    RPBoxStageFlags* mpFlags; // at 0x38
+};
+
+/**
+ * @brief Control point of a stage pair with its bounding box
+ *
+ * fn_802DE868 projects the point onto the pair's axes and grows these boxes
+ * with the intersection it finds.
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt.
+ */
+class RPBoxStageEntry {
+public:
+    nw4r::math::VEC3 mPos;   // at 0x0
+    nw4r::math::VEC3 mUnk0C; // at 0xC
+    nw4r::math::VEC3 mMin;   // at 0x18
+    nw4r::math::VEC3 mMax;   // at 0x24
+};
+
+/**
+ * @brief Element of the four-entry array at 0x38 of RPBoxStage
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt.
+ */
+class RPBoxStagePair {
+public:
+    char unk0[0x4];        // at 0x0
+    u8 unk4;               // at 0x4
+    char unk5[0x8 - 0x5];   // at 0x5
+    RPBoxStagePart* mp8;   // at 0x8
+    RPBoxStagePart* mpC;   // at 0xC
+    RPBoxStageEntry mEntries[9]; // at 0x10
+    nw4r::math::VEC3 mAxisX;     // at 0x1C0
+    nw4r::math::VEC3 mAxisZ;     // at 0x1CC
+};
+
+/**
+ * @brief Object at 0x8C of RPBoxStage
+ *
+ * fn_802E0364 writes the position at 0x8 and fn_802E02E8 calls the third
+ * virtual of the vtable at 0x5C (this class declares no member before it, so
+ * MWCC puts the vtable pointer where the slot at 0x10 ends up).
+ *
+ * TODO(fork): placeholder name, and placeholder slot names: the class is not
+ * named in symbols.txt and only the slot at 0x10 is known to be called.
+ */
+class RPBoxStageObject {
+public:
+    char unk0[0x8];          // at 0x0
+    nw4r::math::VEC3 mPos;   // at 0x8
+    char unk14[0x5C - 0x14]; // at 0x14
+
+    virtual void VF_0x8();  // at 0x8
+    virtual void VF_0xC();  // at 0xC
+    virtual void VF_0x10(); // at 0x10
+};
+
+/**
+ * @brief Boxing stage (vtable lbl_803C8DD0)
+ *
+ * The object fn_802DDF2C constructs; fn_802DD558 fills the four pairs at 0x38
+ * and the parts at 0x1C..0x30, and fn_802DF8D8, fn_802DFA50 and fn_802DFB30
+ * drive their flag words.
+ *
+ * TODO(fork): the name comes from the unit's own file name in splits.txt; no
+ * symbol proves a class of this name. The vtable's seven slots after the
+ * destructor (fn_802DD558 at 0xC to fn_802DC510 at 0x24) are not declared
+ * yet, so the interface of this class is open naming work.
+ */
+class RPBoxStage : public RP_DEBUG_STUB_1 {
+public:
+    char unk4[0xC - 0x4];                   // at 0x4
+    u16 mFlags;                             // at 0xC
+    char unkE[0x1C - 0xE];                  // at 0xE
+    RPBoxStagePart* mp1C;                   // at 0x1C
+    RPBoxStagePart* mp20;                   // at 0x20
+    RPBoxStagePart* mp24;                   // at 0x24
+    RPBoxStagePart* mp28;                   // at 0x28
+    RPBoxStagePart* mp2C;                   // at 0x2C
+    RPBoxStagePart* mp30;                   // at 0x30
+    char unk34[0x38 - 0x34];                // at 0x34
+    RPBoxStagePair* mpPair[4];              // at 0x38
+    char unk48[0x88 - 0x48];                // at 0x48
+    u32 mMode;                              // at 0x88
+    RPBoxStageObject* mpObject;             // at 0x8C
+    RPBoxStageObject* mpObjects[5];         // at 0x90
+    RPGrpCaptureTexture* mpCaptureTexture;  // at 0xA4
+    u8 mUnkA8;                              // at 0xA8
+    char unkA9[0xB4 - 0xA9];                // at 0xA9
+    Unk80311040Owner* mpB4;                 // at 0xB4
+    IRPGrpModelCallback* mpB8;             // at 0xB8
+    Unk802E5B24Obj* mpBC;                   // at 0xBC
+
+    virtual ~RPBoxStage(); // at 0x8
+};
+
+/**
+ * @brief Object fn_802E0C58 constructs (vtable lbl_803C9100)
+ *
+ * fn_802E0C58 stores lbl_803C9168 at 0xC8, the vtable of a second base this
+ * unit does not describe (its destructor is fn_802E0CEC).
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt.
+ */
+class Unk802E0C58Obj : public RP_DEBUG_STUB_1 {
+public:
+    char unk4[0x8C - 0x4];   // at 0x4
+    RPBoxStageObject* mpObject; // at 0x8C
+    char unk90[0xC8 - 0x90]; // at 0x90
+
+    virtual ~Unk802E0C58Obj(); // at 0x8
+};
+
+//! @}
+
+#endif

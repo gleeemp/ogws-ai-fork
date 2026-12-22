@@ -4,6 +4,11 @@
 
 #include <Pack/RPSystem.h>
 
+// Forward declarations
+class RPGrpScreen;
+class RPSysLayout;
+class RPSysLytMenuFrame;
+
 //! @addtogroup rp_sports
 //! @{
 
@@ -11,7 +16,23 @@
  * @brief Sports Pack main menu scene
  */
 class RPSportsMainScene : public RPSysScene {
-    char unk44[0x58 - 0x44];
+public:
+    //! Screen the menu layout is drawn on
+    RPGrpScreen* mpScreen; // at 0x44
+
+    // TODO(fork): the 0x28-byte object fn_801D5BB0 builds in
+    // RPSportsMenuBgModel.cpp; that class has no header yet.
+    RP_DEBUG_STUB_1* mpUnk48; // at 0x48
+
+    // TODO(fork): the 0x28-byte object fn_801EAA34 builds; the class is only
+    // viewed as Unk801EA7EC in RPSportsLogoModel.cpp so far.
+    RP_DEBUG_STUB_1* mpUnk4C; // at 0x4C
+
+    //! Menu layout
+    RPSysLayout* mpLayout; // at 0x50
+
+    //! Menu frame
+    RPSysLytMenuFrame* mpMenuFrame; // at 0x54
 };
 
 //! @}

@@ -1,4 +1,6 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
+#include <string.h>
 
 namespace Bowling {
 
@@ -159,8 +161,6 @@ int IsPinSetterActive(LaneContext* pContext) {
 /**
  * @brief Unknown function (stubbed)
  */
-void fn_803345F0(LaneContext* /* unused */) {
-    ;
-}
+void fn_803345F0(LaneContext* /* unused */) {}
 
 } // namespace Bowling

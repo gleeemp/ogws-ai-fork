@@ -178,7 +178,7 @@ RPSndAudioMgr::openArchiveRP(const char* pPath, nw4r::snd::SoundHeap* pHeap,
         file.readData(pBuffer, fileSize, 0);
         file.close();
 
-        pPlayer = ExpAudioMgr::setupMemoryArchive(pPath, pHeap);
+        pPlayer = ExpAudioMgr::setupMemoryArchive(pBuffer, pHeap);
         break;
     }
 
@@ -195,7 +195,7 @@ RPSndAudioMgr::openArchiveRP(const char* pPath, nw4r::snd::SoundHeap* pHeap,
         file.readData(pBuffer, fileSize, 0);
         file.close();
 
-        pPlayer = ExpAudioMgr::setupMemoryArchive(pPath, pHeap);
+        pPlayer = ExpAudioMgr::setupMemoryArchive(pBuffer, pHeap);
         break;
     }
     }
@@ -285,8 +285,14 @@ void RPSndAudioMgr::calc() {
     }
 
     if (mIsPauseSe) {
-        bool startSe = !mPauseSeWaitForDpd ||
-                       RPSysCoreControllerMgr::isDpdCtrlEnable(mPauseSeChan);
+        bool startSe = false;
+        if (mPauseSeWaitForDpd) {
+            if (RPSysCoreControllerMgr::isDpdCtrlEnable(mPauseSeChan)) {
+                startSe = true;
+            }
+        } else {
+            startSe = true;
+        }
 
         if (startSe) {
             startSystemSeWithRemote(mpPauseSeNameRemote, mPauseSePlayerFlag);
@@ -365,9 +371,33 @@ void RPSndAudioMgr::calc() {
 
     if (dvdErrorChange) {
         if (mIsNewDvdError) {
-            onDvdError();
+            if (mFlags == 0) {
+                for (u32 i = 0; i < getPlayer().GetSoundPlayerCount(); i++) {
+                    // Ignore pause players so the buttons can still be heard
+                    if (i == getSoundArchive().ConvertLabelStringToPlayerId(
+                                 "RP_COM_GAME_PLAYER_PAUSE")) {
+                        continue;
+                    }
+
+                    getPlayer().GetSoundPlayer(i).PauseAllSound(true, 0);
+                }
+            }
+
+            setFlag(EFlag_IsDvdError);
         } else {
-            exitDvdError();
+            clearFlag(EFlag_IsDvdError);
+
+            if (mFlags == 0) {
+                for (u32 i = 0; i < getPlayer().GetSoundPlayerCount(); i++) {
+                    // Ignore pause players so the buttons can still be heard
+                    if (i == getSoundArchive().ConvertLabelStringToPlayerId(
+                                 "RP_COM_GAME_PLAYER_PAUSE")) {
+                        continue;
+                    }
+
+                    getPlayer().GetSoundPlayer(i).PauseAllSound(false, 0);
+                }
+            }
         }
     }
 
@@ -1080,12 +1110,10 @@ void RPSndAudioMgr::setOutputMode(u8 confMode) {
     }
 
     case SC_SND_SURROUND: {
-        RPSysSceneCreator::EPackID pack =
-            RP_GET_INSTANCE(RPSysProjectLocal)->getPack();
-
-        if (pack == RPSysSceneCreator::EPackID_PartyPack ||
-            pack == RPSysSceneCreator::EPackID_HealthPack) {
-
+        if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
+                RPSysSceneCreator::EPackID_PartyPack ||
+            RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
+                RPSysSceneCreator::EPackID_HealthPack) {
             outputMode = nw4r::snd::OUTPUT_MODE_STEREO;
         } else {
             outputMode = nw4r::snd::OUTPUT_MODE_DPL2;

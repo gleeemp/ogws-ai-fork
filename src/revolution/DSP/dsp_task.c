@@ -219,6 +219,8 @@ void __DSP_exec_task(DSPTask* task1, DSPTask* task2) {
 }
 
 void __DSP_boot_task(DSPTask* task) {
+    // TODO(fork): R17 kept, retail stores the mail read to 0x8(r1) and keeps a
+    // 0x20 frame; a plain local drops the function to 98.91%.
     volatile DSPMail mail;
 
     // Sync with DSP
@@ -254,6 +256,7 @@ void __DSP_boot_task(DSPTask* task) {
                        task->iramDspAddr);
     __DSP_debug_printf("__DSP_boot_task()  : IRAM LENGTH   : 0x%08X\n",
                        task->iramMmemLen);
+    // @bug labels a length as an address: retail loads dramMmemLen (0x1C) here
     __DSP_debug_printf("__DSP_boot_task()  : DRAM MMEM ADDR: 0x%08X\n",
                        task->dramMmemLen);
     __DSP_debug_printf("__DSP_boot_task()  : Start Vector  : 0x%08X\n",

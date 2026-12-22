@@ -20,6 +20,8 @@ typedef GXTexRegion* (*GXTexRegionCallback)(const GXTexObj* pObj,
 typedef GXTlutRegion* (*GXTlutRegionCallback)(u32 id);
 
 void __GXSetSUTexRegs(void);
+void __GetImageTileCount(GXTexFmt fmt, u16 wd, u16 ht, u32* rowTiles,
+                         u32* colTiles, u32* cmpTiles);
 
 void GXInitTexObj(GXTexObj* obj, void* image, u16 w, u16 h, GXTexFmt fmt,
                   GXTexWrapMode wrap_s, GXTexWrapMode wrap_t, GXBool mipmap);
@@ -35,11 +37,11 @@ void GXInitTexObjWrapMode(GXTexObj* obj, GXTexWrapMode wrap_s,
 void GXInitTexObjFilter(GXTexObj* obj, GXTexFilter min_filt,
                         GXTexFilter mag_filt);
 
-void GXGetTexObjAll(GXTexObj* obj, void* image_ptr, u16* width, u16* height,
+void GXGetTexObjAll(const GXTexObj* obj, void** image_ptr, u16* width, u16* height,
                     GXTexFmt* format, GXTexWrapMode* wrap_s,
                     GXTexWrapMode* wrap_t, GXBool* mipmap);
 
-void GXGetTexObjLODAll(GXTexObj* obj, GXTexFilter* min_filt,
+void GXGetTexObjLODAll(const GXTexObj* obj, GXTexFilter* min_filt,
                        GXTexFilter* mag_filt, f32* minLod, f32* maxLod,
                        f32* lodBias, GXBool* biasClampEnable,
                        GXBool* edgeLodEnable, GXAnisotropy* anisotropy);
@@ -59,7 +61,7 @@ u32 GXGetTexObjTlut(GXTexObj*);
 
 void GXInitTlutObj(GXTlutObj*, void*, GXTlutFmt, u16);
 
-void GXLoadTlut(GXTlutObj*, u32);
+void GXLoadTlut(const GXTlutObj*, u32);
 
 void GXInvalidateTexAll(void);
 

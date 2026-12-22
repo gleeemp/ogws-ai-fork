@@ -14,7 +14,7 @@ typedef struct AXFX_CHORUS_EXP_DELAY {
     u32 inPos;    // at 0xC
     u32 outPos;   // at 0x10
     u32 lastPos;  // at 0x14
-    u32 sizeFP;   // at 0x18
+    s32 sizeFP;   // at 0x18
     u32 size;     // at 0x1C
 } AXFX_CHORUS_EXP_DELAY;
 

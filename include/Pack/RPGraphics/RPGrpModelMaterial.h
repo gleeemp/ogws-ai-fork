@@ -19,7 +19,12 @@ class RPGrpModelMaterial {
 public:
     enum ESyncFlag {
         ESyncFlag_ResGenMode = 1 << 0,
+        ESyncFlag_ChanCtrl = 1 << 1,
+        ESyncFlag_ResMatPix = 1 << 3,
         ESyncFlag_ResMatTev = 1 << 4,
+        ESyncFlag_EffectMtx = 1 << 9,
+        ESyncFlag_ChanColor = 1 << 11,
+        ESyncFlag_TevSwap = 1 << 12,
     };
 
     enum ETevColor {
@@ -46,9 +51,39 @@ public:
         u8 matSrc;    // at 0x3
         u8 diffuseFn; // at 0x4
         u8 attnFn;    // at 0x5
+        u8 unk6[2];   // at 0x6
     };
 
-private:
+    /**
+     * @brief Ambient/material colours of one channel pair
+     */
+    struct ChanColor {
+        GXColor amb; // at 0x0
+        GXColor mat; // at 0x4
+    };
+
+    /**
+     * @brief Pixel engine settings
+     */
+    struct PixMode {
+        u8 comp0;          // at 0x0
+        u8 comp1;          // at 0x1
+        u8 ref0;           // at 0x2
+        u8 ref1;           // at 0x3
+        u8 alphaOp;        // at 0x4
+        bool zTest;        // at 0x5
+        u8 zUpdate;        // at 0x6
+        u8 zComp;          // at 0x7
+        u8 blendMode;      // at 0x8
+        u8 srcFactor;      // at 0x9
+        u8 dstFactor;      // at 0xA
+        u8 logicOp;        // at 0xB
+        bool dstAlphaTest; // at 0xC
+        u8 dstAlpha;       // at 0xD
+        u8 padE[2];        // at 0xE
+    };
+
+public:
     u32 mSyncFlags; // at 0x0
     u16 unk4;
     u8 unk6;
@@ -61,7 +96,13 @@ private:
     ChanCtrl* mpChanCtrls[GX_ALPHA1 - GX_COLOR0 + 1]; // at 0x10
     GXColor mTevKColors[ETevKColor_Max];              // at 0x20
     GXColorS10 mTevColors[ETevColor_Max];             // at 0x30
-    char unk48[0x9C - 0x48];
+    PixMode mPixMode;                 // at 0x48
+    nw4r::math::MTX34* mpEffectMtx[8]; // at 0x58
+    u8* mpTevStageBuf;                // at 0x78
+    ChanColor* mpChanColors[2];        // at 0x7C
+    u8 mSwapTable[4][4];               // at 0x84
+    char unk94[4];                    // at 0x94
+    nw4r::g3d::ResMat mResMat;         // at 0x98
     nw4r::g3d::ScnMdl::CopiedMatAccess mCopiedMatAccess; // at 0x9C
 
 public:
@@ -81,8 +122,17 @@ public:
         mCullMode = cullMode;
     }
 
-    void SetTevKColor(ETevKColor idx, GXColor color) {
-        mTevKColors[idx] = color;
+    void SetZWrite(u8 write) {
+        mPixMode.zUpdate = write;
+    }
+
+    GXColor GetTevKColor(ETevKColor idx) const {
+        return mTevKColors[idx];
+    }
+
+    void SetTevKColor(ETevKColor idx, const GXColor& rColor) {
+        GXColor* pTevKColor = &mTevKColors[idx];
+        *pTevKColor = rColor;
     }
     void SetTevKColor(ETevKColor idx, u8 r, u8 g, u8 b) {
         mTevKColors[idx].r = r;

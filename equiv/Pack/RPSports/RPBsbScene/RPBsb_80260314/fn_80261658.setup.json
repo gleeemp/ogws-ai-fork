@@ -1,0 +1,345 @@
+{
+ "cases": [
+  {
+   "regs": {
+    "r3": "0x10100000"
+   },
+   "memory": {
+    "0x10100000+0xF5": 0,
+    "0x10100000+0x54": "0x10101000",
+    "0x10101000+0x08": "0x10102000",
+    "lbl_804BF7D1": 16777216,
+    "lbl_804A73A4": 0,
+    "lbl_804A73A4+4": 0,
+    "lbl_804A73A4+8": 0
+   },
+   "stubs": {
+    "fn_801BEC2C": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF308": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF1CC": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF3E8": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF32C": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_80253060": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "PSVECNormalize": {
+     "writes": [
+      {
+       "reg": "r4",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r4",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r4",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    }
+   }
+  },
+  {
+   "regs": {
+    "r3": "0x10100000"
+   },
+   "memory": {
+    "0x10100000+0xF5": 16777216,
+    "0x10100000+0x54": "0x10101000",
+    "0x10101000+0x08": "0x10102000",
+    "lbl_804BF7D1": 0
+   },
+   "stubs": {
+    "fn_801BEC2C": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "values": [
+        1065353216,
+        0,
+        0
+       ]
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF308": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF1CC": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF3E8": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 1065353216
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_801BF32C": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "fn_80253060": {
+     "writes": [
+      {
+       "reg": "r3",
+       "offset": 0,
+       "size": 4,
+       "value": 1065353216
+      },
+      {
+       "reg": "r3",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r3",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    },
+    "PSVECNormalize": {
+     "writes": [
+      {
+       "reg": "r4",
+       "offset": 0,
+       "size": 4,
+       "value": 1065353216
+      },
+      {
+       "reg": "r4",
+       "offset": 4,
+       "size": 4,
+       "value": 0
+      },
+      {
+       "reg": "r4",
+       "offset": 8,
+       "size": 4,
+       "value": 0
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

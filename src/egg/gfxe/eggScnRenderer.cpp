@@ -201,9 +201,9 @@ void ScnRenderer::createPath(u32 createFlags, MEMAllocator* pAllocator) {
     }
 
     if (getDrawPathBase(cDrawPath_Bloom) != NULL) {
-        if (getDrawPathBase(cDrawPath_SV) != NULL) {
-            // unused
-        }
+        // TODO(fork): the shadow volume lookup's result is unused in the
+        // retail build; its body may have been a call that inlined to nothing.
+        getDrawPathBase(cDrawPath_SV);
     }
 
     mDrawSettings &= ~cDrawSetting_AlphaUpdateXlu;

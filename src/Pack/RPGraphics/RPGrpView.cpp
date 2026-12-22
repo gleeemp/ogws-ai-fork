@@ -34,7 +34,7 @@ RPGrpView::RPGrpView(u8 no)
       mProjType(EProjType_Max),
       mClearColor(DEFAULT_CLEAR_COLOR),
       mpScreen(NULL),
-      unk14(0),
+      mpNext(NULL),
       mpScreenEffect(NULL) {}
 
 /**
@@ -101,7 +101,8 @@ void RPGrpView::ClearBuffer() {
     }
 
     if (flags != 0) {
-        GetEnableScreen()->FillBufferGX(flags, GetClearColor());
+        (GetScreen() != NULL ? GetScreen() : &RPGrpScreen::GetRootScreen())
+            ->FillBufferGX(flags, GetClearColor());
         EGG::StateGX::setEfbClearColor(clearColor);
     }
 
@@ -376,7 +377,11 @@ void RPGrpView::ScreenEffect::Draw(const RPGrpScreen* pScreen) {
             // TODO(kiwi) PostEffectBlurSimple needs work
             EGG::PostEffectBlurSimple eff;
             eff.configure();
+            eff.setRadius(mBlurOffset);
             eff.setBlendMode(EGG::PostEffectBase::cBlendMode_None);
+            eff.setUnk2C(0);
+            eff.setIntensity(200);
+            eff.setUnk30(0);
             eff.setCapTexture(pScreenCapture);
 
             // Draw the result of the blur posteffect (downscaled)

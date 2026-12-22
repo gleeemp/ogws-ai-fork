@@ -229,6 +229,7 @@ s32 RFLGetLastReason(void) {
 }
 
 RFLErrcode RFLWaitAsync(void) {
+    // TODO(fork): R17 kept, the busy-wait polls a status the SDK declares volatile
     volatile RFLErrcode status;
 
     do {

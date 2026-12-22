@@ -18,7 +18,7 @@ public:
     virtual void reset();               // at 0x14
     virtual void setMaterialInternal(); // at 0x18
 
-private:
+public:
     u32 unk20;
     GXColor mColor;             // at 0x24
     f32 mIntensity;             // at 0x28

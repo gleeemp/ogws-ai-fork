@@ -5,6 +5,10 @@
 namespace nw4r {
 namespace ef {
 
+static f32 ToFloat(u32 value) {
+    return static_cast<f32>(value) / 65536.0f;
+}
+
 void EmitterFormDisc::Emission(Emitter* pEmitter, ParticleManager* pManager,
                                int count, u32 flags, f32* pParams, u16 life,
                                f32 lifeRnd, const math::MTX34* pSpace) {
@@ -48,24 +52,28 @@ void EmitterFormDisc::Emission(Emitter* pEmitter, ParticleManager* pManager,
             dangle = (pParams[3] - pParams[2]) /
                      (pEmitter->mParameter.mEmitEmitDiv - 1);
         }
+
     }
 
     for (int i = 0; i < count; i++) {
         math::VEC3 pos;
         math::VEC3 vel;
 
-        f32 dist = pEmitter->mRandom.RandFloat();
+        u32 randomSeed = static_cast<u32>(pEmitter->mRandom.Rand());
+        u32 seed = *reinterpret_cast<u32*>(&pEmitter->mRandom);
+        f32 dist = ToFloat(seed >> 16);
         f32 inner = pParams[1] / 100.0f;
 
         if (flags & EmitterDesc::EMIT_FLAG_24) {
-            dist = dist + inner * inner * (1.0f - dist);
-            dist = std::sqrtf(dist);
+            dist = sqrtf(dist + inner * inner * (1.0f - dist));
         } else {
             dist = dist + inner * (1.0f - dist);
         }
 
         if (!(flags & EmitterDesc::EMIT_FLAG_17)) {
-            angle = (pParams[3] - pParams[2]) * pEmitter->mRandom.RandFloat();
+            u32 angleSeed = seed * 0x343FD + 0x269EC3;
+            *reinterpret_cast<u32*>(&pEmitter->mRandom) = angleSeed;
+            angle = (pParams[3] - pParams[2]) * ToFloat(angleSeed >> 16);
         }
 
         f32 sa = std::sinf(angleOffset + angle);

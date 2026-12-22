@@ -74,6 +74,13 @@ public:
         }
     }
 
+    void SetVpSizeAbsolute() {
+        if (!(mFlags & FLAG_VPSIZE_ABSOLUTE)) {
+            mFlags |= FLAG_DIRTY;
+        }
+        mFlags |= FLAG_VPSIZE_ABSOLUTE;
+    }
+
     void SetProjectionAbsolute() const {
         mFlags |= FLAG_PROJ_ABSOLUTE;
     }
@@ -84,9 +91,21 @@ public:
     void SetPosition(const nw4r::math::VEC2& rPos) {
         mPosition = rPos;
     }
+    void SetPositionX(f32 x) {
+        mFlags |= FLAG_DIRTY;
+        mPosition.x = x;
+    }
+    void SetPositionY(f32 y) {
+        mFlags |= FLAG_DIRTY;
+        mPosition.y = y;
+    }
 
     static void SetTVMode(TVMode tvMode);
     static void SetTVModeDefault();
+
+    static TVMode GetTVMode() {
+        return sTVMode;
+    }
 
     static u16 GetSizeXMax() {
         return sTVModeWidths[sTVMode];
@@ -102,6 +121,13 @@ public:
         return sTVModeHeights[tvMode];
     }
 
+    static f32 GetWidthRatio() {
+        return sTVModeRatios[sTVMode].x;
+    }
+    static f32 GetHeightRatio() {
+        return sTVModeRatios[sTVMode].y;
+    }
+
 private:
     enum {
         FLAG_ALIGN_EFB_POS = 1 << 1,
@@ -109,13 +135,6 @@ private:
         FLAG_VPSIZE_ABSOLUTE = 1 << 3,
         FLAG_FORCE_STD_ASPECT = 1 << 5,
         FLAG_PROJ_ABSOLUTE = 1 << 7,
-    };
-
-    struct TVModeRatio {
-        TVModeRatio() {}
-
-        f32 widthRatio;  // at 0x0
-        f32 heightRatio; // at 0x4
     };
 
 private:
@@ -127,12 +146,17 @@ private:
     static void CalcRatio();
 
 private:
-    const Screen* mParent;      // at 0x3C
+    const Screen* mParent; // at 0x3C
+
+public:
+    //! Screen position in canvas coordinates; game code moves it directly
     nw4r::math::VEC2 mPosition; // at 0x40
-    mutable DataEfb mDataEfb;   // at 0x48
+
+private:
+    mutable DataEfb mDataEfb; // at 0x48
 
     static TVMode sTVMode;
-    static TVModeRatio sTVModeRatios[Screen::TV_MODE_MAX];
+    static nw4r::math::VEC2 sTVModeRatios[Screen::TV_MODE_MAX];
     static u16 sTVModeWidths[TV_MODE_MAX];
     static u16 sTVModeHeights[TV_MODE_MAX];
 

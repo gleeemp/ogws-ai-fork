@@ -42,8 +42,8 @@ void ScreenEffectBase::Clean() {
 }
 
 TextureBuffer* ScreenEffectBase::captureEfb(BufferType type, bool alpha) const {
-    const Screen::DataEfb& rEfb = mScreen.GetDataEfb();
     TextureBuffer* pTexture = NULL;
+    const Screen::DataEfb& rEfb = mScreen.GetDataEfb();
 
     if (getBuffer(type) == NULL) {
         f32 cap_x = rEfb.vp.x;
@@ -84,8 +84,12 @@ TextureBuffer* ScreenEffectBase::captureEfb(BufferType type, bool alpha) const {
                 }
 
             } else {
-                sWorkSpaceHideV[GX_VIEWPORT_L] = rEfb.vp.x;
-                sWorkSpaceHideV[GX_VIEWPORT_T] = rEfb.vp.y;
+                f32 another_cap_x = rEfb.vp.x;
+                sWorkSpaceHideV[GX_VIEWPORT_L] = another_cap_x;
+                sWorkSpaceV[GX_VIEWPORT_L] = another_cap_x;
+                f32 another_cap_y = rEfb.vp.y;
+                sWorkSpaceHideV[GX_VIEWPORT_T] = another_cap_y; 
+                sWorkSpaceV[GX_VIEWPORT_T] = another_cap_y;
                 sWorkSpaceHideV[GX_VIEWPORT_W] = sWorkSpaceV[GX_VIEWPORT_W];
                 sWorkSpaceHideV[GX_VIEWPORT_H] = sWorkSpaceV[GX_VIEWPORT_H];
             }
@@ -106,9 +110,10 @@ TextureBuffer* ScreenEffectBase::captureEfb(BufferType type, bool alpha) const {
         }
 
         case cBufferType_2: {
-            pTexture = TextureBuffer::alloc(rEfb.vp.width, rEfb.vp.height,
-                                            GX_TF_RGBA8);
-
+            TextureBuffer* pAllocated =
+                TextureBuffer::alloc(rEfb.vp.width, rEfb.vp.height,
+                                     GX_TF_RGBA8);
+            pTexture = pAllocated;
             setBuffer(type, pTexture);
             pTexture->disablePixModeSync();
             break;
@@ -118,7 +123,8 @@ TextureBuffer* ScreenEffectBase::captureEfb(BufferType type, bool alpha) const {
             pTexture = TextureBuffer::alloc(rEfb.vp.width / 2,
                                             rEfb.vp.height / 2, GX_TF_RGBA8);
 
-            setBuffer(type, pTexture);
+            TextureBuffer* pBuffer = pTexture;
+            setBuffer(type, pBuffer);
             pTexture->setVFilterBlur();
             mipmap = true;
             break;

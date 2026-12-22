@@ -71,6 +71,17 @@ public:
         return pBlock;
     }
 
+    static void* alloc(u32 size, u32 align) {
+        u32 rem = sTempMemIndex % align;
+        if (rem != 0) {
+            sTempMemIndex += align - rem;
+        }
+
+#line 167
+        EGG_ASSERT(sTempMemIndex % align == 0);
+        return alloc(size);
+    }
+
     template <typename T> static T* allocObj() {
         return static_cast<T*>(alloc(sizeof(T)));
     }
@@ -79,8 +90,20 @@ public:
         return static_cast<T*>(alloc(sizeof(T) * count));
     }
 
+    template <typename T> static T* allocArray(u32 count, u32 align) {
+        return static_cast<T*>(alloc(sizeof(T) * count, align));
+    }
+
+    static void* getTempMemCurrent() {
+        return sTempMem + sTempMemIndex;
+    }
+
     static MEMAllocator* getAllocator() {
         return sAllocator;
+    }
+
+    static void setAllocator(MEMAllocator* pAllocator) {
+        sAllocator = pAllocator;
     }
 
 private:

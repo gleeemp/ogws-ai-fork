@@ -15,6 +15,10 @@ extern "C" {
 #define fabs(x) __fabs(x)
 #endif
 
+inline long double fabsl(long double x) {
+    return __fabs((double)x);
+}
+
 #define NAN (*(float*)&__float_nan);
 #define HUGE_VALF (*(float*)&__float_huge);
 #define HUGE_VAL (*(float*)&__double_huge);

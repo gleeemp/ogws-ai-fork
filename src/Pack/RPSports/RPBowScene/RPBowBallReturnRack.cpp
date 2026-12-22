@@ -1,5 +1,7 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPKernel.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
+#include <string.h>
 
 namespace Bowling {
 
@@ -7,6 +9,12 @@ namespace Bowling {
 int fn_801C3490(int arg0, float arg1, void* pArg2);
 u32 fn_801C389C(RPGrpModel* pModel, int arg1, int arg2);
 void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, void* pColor);
+
+// Declarations of functions defined in other units
+extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
+                                             int freeFlag);
+extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pStub,
+                                          int freeFlag);
 
 /**
  * @brief Initializes physics constants
@@ -24,6 +32,34 @@ void RPBowBallReturnRack::InitBallReturnRack(s32 index) {
     gBallReturnRackConstants.mHeightLimit = 11.700001f;
     gBallReturnRackConstants.mRepulsionThreshold = 1.075f;
     gBallReturnRackConstants.mGravity = 0.0012f;
+}
+
+/**
+ * @brief Destroys and optionally frees the specified object
+ *
+ * @param pObj Object to destroy
+ * @param freeFlag Whether the object should be freed
+ * @return Destroyed object
+ */
+// TODO(fork): R13/R4 kept: this is the deleting destructor the compiler generates
+// for a class deriving from the debug stub and the host I/O socket. Retail's base
+// destructor calls pass flag 0, which an explicit p->~T() (flag -1) does not
+// reproduce, and declaring the class's own destructor emits a second vtable.
+extern "C" void* fn_8034DC98(void* pObj, s32 freeFlag) {
+    if (pObj != NULL) {
+        __dt__18IRPSysHostIOSocketFv((IRPSysHostIOSocket*)((u8*)pObj + 4), 0);
+
+        // The destructive destructor double checks the pointer it receives
+        if (pObj != NULL) {
+            __dt__15RP_DEBUG_STUB_1Fv((RP_DEBUG_STUB_1*)pObj, 0);
+        }
+
+        if (freeFlag > 0) {
+            ::operator delete(pObj);
+        }
+    }
+
+    return pObj;
 }
 
 /**
@@ -156,6 +192,10 @@ s32 RPBowBallReturnRack::GetBallSlotIndex(s32 index) {
     return mSlotIndices[index];
 }
 
+// TODO(fork): 97.48% registers: retail keeps 0.95f/0.04f/15.0f/40.0f in f5..f2 and
+// stores them late in the constant chain, mwcc here gives them f1..f4 and stores them
+// first; the four GXColor byte stores are ordered a/r/g/b against r/g/b/a. Statements,
+// offsets and values all match.
 /**
  * @brief Main update function for the bowling scene entities
  *
@@ -236,13 +276,12 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
         if (fn_801C3490(index, pConstants->mRepulsionThreshold, &worldPos) != 0) {
             u32 colorVal = fn_801C389C(pModelPair[1].pRealModel, 0, 0);
 
-            GXColor color;
             GXColor temp;
             temp.r = colorVal >> 24;
             temp.g = colorVal >> 16;
             temp.b = colorVal >> 8;
             temp.a = 255;
-            color = temp;
+            GXColor color = temp;
 
             fn_801C37EC(pModelPair[1].pRealModel, 0, 0, &color);
             pModelPair[1].pRealModel->Entry();

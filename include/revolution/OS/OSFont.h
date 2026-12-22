@@ -15,6 +15,13 @@ typedef enum {
     OS_FONT_ENCODE_MAX
 } OSFontEncode;
 
+// Size of each in-memory font block (header plus sheet image) and of the ROM
+// font data it holds
+#define OS_FONT_SIZE_ANSI (288 + 131072)   // 9 sheets
+#define OS_FONT_SIZE_SJIS (3840 + 1179648) // 1 sheet
+#define OS_FONT_ROM_SIZE_ANSI 0x03000
+#define OS_FONT_ROM_SIZE_SJIS 0x4D000
+
 typedef struct OSFontHeader {
     u16 type;          // at 0x0
     u16 firstChar;     // at 0x2
