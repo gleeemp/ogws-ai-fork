@@ -218,20 +218,25 @@ extern "C" void fn_80352D48(LytObjE* pObj) {
     pObj->mCounter = 0;
 }
 
-// TODO(fork): 91.04% registers: retail restarts anm1 with the pointer in r4 and
-// anm2 in r3, and indexes the visible/hidden textbox pairs; ours swaps the anm
-// registers and writes the pairs directly.
+// TODO(fork): 98.79% registers: five instructions left in the anm1 restart block
+// (retail keeps unkC55 in r0 and the start-frame in r3, ours swaps them and moves
+// cmpwi one slot); the visible/hidden textbox pair is indexed by a flag whose two
+// assignments are both 1, so its original source is unknown.
 extern "C" void fn_80352A70(LytObjG* pObj, RPBowSceneState* pArg) {
     wchar_t buf[0x20];
     s32 id;
+    s32 flag;
 
     if ((pObj->mState == 0 || pObj->mState == 3) && pObj->mIsOpen) {
         pObj->mpLayout->unbindAllAnmObj();
         RPSysLayout::bindAnmObjToPane(pObj->mpAnm1, pObj->mpPane1, true);
         RPSysLayout::bindAnmObjToPane(pObj->mpAnm2, pObj->mpPane2, true);
-        pObj->mpAnm1->restart();
-        pObj->mpAnm2->restart();
-        if (pArg->unkC55) {
+        u8 third = pArg->unkC55;
+        RPSysLytAnmObj* pAnm = pObj->mpAnm1;
+        pAnm->restart();
+        pAnm = pObj->mpAnm2;
+        pAnm->restart();
+        if (third) {
             RPSysLayout::bindAnmObjToPane(pObj->mpAnm3, pObj->mpPane3, true);
             pObj->mpAnm3->restart();
             pObj->mpPane3->SetVisible(true);
@@ -244,16 +249,18 @@ extern "C" void fn_80352A70(LytObjG* pObj, RPBowSceneState* pArg) {
     if ((pObj->mState == 1 || pObj->mState == 2) && !pObj->mIsOpen) {
         pObj->mState = 0;
     }
-    if (pObj->mState == 1 && pObj->mpAnm1->isLooped() &&
-        pObj->mpAnm2->isLooped()) {
+    if (pObj->mState == 1 && pObj->mpAnm1->isFinished() &&
+        pObj->mpAnm2->isFinished()) {
         pObj->mState = 2;
     }
 
     id = pArg->unkC3C;
     if (id == -1) {
+        flag = 1;
         pObj->mpTextBox3->setMessage(pObj->mpMessage, 0x659C, 0, 0);
         pObj->mpTextBox4->setMessage(pObj->mpMessage, 0x659C, 0, 0);
     } else {
+        flag = 1;
         s32 num = !RPSysStringUtility::IsSingular(id);
         RPSysStringUtility::GetStringHalfSizeNumber(id, buf, 0x20, false);
         pObj->mpTextBox3->setMessage(pObj->mpMessage, 0x659A, num + 2, 1,
@@ -262,10 +269,12 @@ extern "C" void fn_80352A70(LytObjG* pObj, RPBowSceneState* pArg) {
                                      buf);
     }
 
-    pObj->mpTextBox3->SetVisible(true);
-    pObj->mpTextBox4->SetVisible(true);
-    pObj->mpTextBox1->SetVisible(false);
-    pObj->mpTextBox2->SetVisible(false);
+    RPSysLytTextBox** pOn = &pObj->mpTextBox1 + flag * 2;
+    RPSysLytTextBox** pOff = &pObj->mpTextBox1 + (1 - flag) * 2;
+    pOn[0]->SetVisible(true);
+    pOn[1]->SetVisible(true);
+    pOff[0]->SetVisible(false);
+    pOff[1]->SetVisible(false);
     pObj->mCounter++;
     pObj->mpLayout->calc();
 }

@@ -1,11 +1,14 @@
 #include <Pack/RPGraphics.h>
+#include <Pack/RPGraphics/RPGrpDrawPathShadowTexture.h>
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPSports/RPBowScene/RPBowScene.h>
 #include <Pack/RPKernel.h>
+#include <Pack/RPKernel/RPSysKokeshi.h>
 #include <Pack/RPKernel/RPSysKokeshiManager.h>
 #include <Pack/RPKernel/RPSysMiddleDB.h>
 #include <Pack/RPKernel/RPSysMiddleDBGenInfo.h>
+#include <Pack/RPUtility/RPUtlLytBase.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 #include <string.h>
 
@@ -372,6 +375,14 @@ nw4r::math::MTX34* fn_80316A48(SomeUnkManager0* pSomeMgr, void*, int) {
 
 // Declarations of functions defined in other units
 extern "C" s32 fn_801F8E04(void* pMgr);
+extern "C" void fn_80320968(Bowling::NpcLaneDataHolder* pLaneData);
+extern "C" void fn_80320944(Bowling::NpcLaneDataHolder* pLaneData, int index,
+                            RPSysKokeshi* pKokeshi1, RPSysKokeshi* pKokeshi2);
+extern "C" void fn_803344BC(Bowling::NpcContext* pNpc, RPSysKokeshi* pKokeshi1,
+                            RPSysKokeshi* pKokeshi2);
+extern "C" void fn_803474E4(Bowling::RPBowPlayerLaneNpc* pNpc,
+                            RPSysKokeshi* pKokeshi1, RPSysKokeshi* pKokeshi2,
+                            int index);
 extern "C" void* lbl_804BF730;
 
 /**
@@ -383,17 +394,18 @@ extern "C" void* lbl_804BF730;
  * @param flag Scene flag stored at 0x204
  * @param count Number of Kokeshi to place
  */
-// TODO(fork): 12.87% big: only the opening section is ported; the Kokeshi
-// creation loop, the scene objects and the shadow textures are still missing.
+// TODO(fork): 90.73% registers: the body is ported end to end; what is left is
+// register allocation, PinSetter's inlined constructor (its header has no
+// virtual base yet) and a few store orders (the two SetTexture calls, the
+// background Npc loop counter).
 extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
                             RPBowScene* pScene, u8 flag, int count) {
-    (void)count;
     pMgr->field_0x204 = flag;
     pMgr->unkPtr_0x200 = pScene;
     memset(&pMgr->entities, 0, sizeof(pMgr->entities));
 
     RPSysMiddleDBGenInfo genInfo;
-    genInfo.SetType((RFLMiddleDBType)0);
+    genInfo.SetType(RFLMiddleDBType_HiddenRandom);
     genInfo.SetSize(0x22);
 
     RPSysMiddleDB* pMiddleDB = new RPSysMiddleDB(&genInfo);
@@ -404,12 +416,14 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
 
     if (validNum != 0) {
         RPSysMiddleDBGenInfo validInfo;
-        validInfo.SetType((RFLMiddleDBType)3);
+        validInfo.SetType(RFLMiddleDBType_Random);
         validInfo.SetSize(validNum + 4);
         pValidDB = new RPSysMiddleDB(&validInfo);
     }
 
-    int num = fn_801F8E04(*(void**)((u8*)lbl_804BF730 + 0x90));
+    void* pMiiMgr = *(void**)((u8*)lbl_804BF730 + 0x90);
+    RPSysMiddleDB* pFriendDB = *(RPSysMiddleDB**)((u8*)pMiiMgr + 8);
+    int num = fn_801F8E04(pMiiMgr);
     u8* pOrder = new u8[num];
 
     for (int i = 0; i < num; i++) {
@@ -417,8 +431,8 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
     }
 
     for (int i = 0; i < 100; i++) {
-        int a = (int)(RPUtlRandom::getF32() * num);
-        int b = (int)(RPUtlRandom::getF32() * num);
+        int a = RPUtlRandom::getU32(num);
+        int b = RPUtlRandom::getU32(num);
 
         if (a >= 0 && a < num && b >= 0 && b < num) {
             u8 tmp = pOrder[a];
@@ -427,6 +441,182 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
         }
     }
 
-    (void)storedNum;
-    (void)pValidDB;
+    int counts[3] = {validNum, storedNum, num};
+
+    RPSysKokeshiLocation locations[3];
+    locations[0].SetDataSource(RFLDataSource_Official);
+    locations[0].SetMiddleDB(pValidDB);
+    locations[1].SetDataSource(RFLDataSource_Middle);
+    locations[1].SetMiddleDB(pMiddleDB);
+    locations[2].SetDataSource(RFLDataSource_Middle);
+    locations[2].SetMiddleDB(pFriendDB);
+
+    pMgr->unkPtr_0x1EC = new Unk801C3574;
+
+    pMgr->entities.npcLaneData = new Bowling::NpcLaneDataHolder;
+    fn_80320968(pMgr->entities.npcLaneData);
+
+    for (int i = 0; i < 4; i++) {
+        RPSysKokeshiGenInfo info;
+
+        if (i < count) {
+            info.SetGenType(RPSysKokeshiManager::GenType_Player);
+            info.SetPlayerNo(i);
+        } else {
+            for (int j = 0; j < 3; j++) {
+                if (counts[j] > 0) {
+                    info.SetGenType(RPSysKokeshiManager::GenType_Friend);
+                    info.SetLocation(locations[j]);
+
+                    if (j == 2) {
+                        pFriendDB->SetCurrentIndex(pOrder[counts[2] - 1]);
+                    }
+
+                    counts[j]--;
+                    break;
+                }
+            }
+        }
+
+        info.SetBodyType(2);
+        info.SetHandType(1);
+        info.SetViewNo(1);
+        info.SetBufferOption(0x10);
+        info.SetExpressionFlag(0x21);
+
+        RPSysKokeshi* pKokeshi = new RPSysKokeshi(&info);
+        info = pKokeshi->GetGenInfo();
+        info.SetGenType(RPSysKokeshiManager::GenType_Direct);
+        info.SetExpressionFlag(1);
+        RPSysKokeshi* pKokeshi2 = new RPSysKokeshi(&info);
+
+        fn_80320944(pMgr->entities.npcLaneData, i, pKokeshi, pKokeshi2);
+
+        info.SetBodyType(0);
+        info.SetExpressionFlag(1);
+        info.SetResolution(RFLResolution_64);
+
+        RPSysKokeshi* pKokeshiA = new RPSysKokeshi(&info);
+        info = pKokeshiA->GetGenInfo();
+        info.SetResolution(RFLResolution_64);
+        info.SetExpressionFlag(1);
+        RPSysKokeshi* pKokeshiB = new RPSysKokeshi(&info);
+
+        Bowling::RPBowPlayerLaneNpc* pPlayerNpc =
+            new Bowling::RPBowPlayerLaneNpc;
+        fn_803474E4(pPlayerNpc, pKokeshiA, pKokeshiB, i);
+        pMgr->entities.playerLaneNpcs[i] = pPlayerNpc;
+    }
+
+    if (pMgr->field_0x204 != 0) {
+        for (int i = 0; i < 0x12; i++) {
+            Bowling::NpcContext* pNpc = new Bowling::NpcContext;
+            pMgr->entities.npcs[i] = pNpc;
+
+            RPSysKokeshiGenInfo info;
+            for (int j = 1; j < 3; j++) {
+                if (counts[j] > 0) {
+                    info.SetGenType(RPSysKokeshiManager::GenType_Friend);
+                    info.SetLocation(locations[j]);
+
+                    if (j == 2) {
+                        pFriendDB->SetCurrentIndex(pOrder[counts[2] - 1]);
+                    }
+
+                    counts[j]--;
+                    break;
+                }
+            }
+
+            info.SetBodyType(0);
+            info.SetHandType(1);
+            info.SetViewNo(1);
+            info.SetBufferOption(0x10);
+            info.SetExpressionFlag(3);
+
+            RPSysKokeshi* pKokeshi = new RPSysKokeshi(&info);
+            info = pKokeshi->GetGenInfo();
+            info.SetGenType(RPSysKokeshiManager::GenType_Direct);
+            info.SetResolution(RFLResolution_64);
+            info.SetExpressionFlag(1);
+            RPSysKokeshi* pKokeshi2 = new RPSysKokeshi(&info);
+            fn_803344BC(pNpc, pKokeshi, pKokeshi2);
+
+            if (i == 5) {
+                for (int j = 0; j < 4; j++) {
+                    Bowling::RPBowBackgroundNpcManager* pBgNpc =
+                        new Bowling::RPBowBackgroundNpcManager;
+                    pMgr->entities.BackgroundNpcs[j] = pBgNpc;
+                    pBgNpc->InitializeConfig(j);
+
+                    for (int k = 0; k < 2; k++) {
+                        RPSysKokeshiGenInfo bgInfo;
+                        for (int m = 1; m < 3; m++) {
+                            if (counts[m] > 0) {
+                                bgInfo.SetGenType(
+                                    RPSysKokeshiManager::GenType_Friend);
+                                bgInfo.SetLocation(locations[m]);
+
+                                if (m == 2) {
+                                    pFriendDB->SetCurrentIndex(
+                                        pOrder[counts[2] - 1]);
+                                }
+
+                                counts[m]--;
+                                break;
+                            }
+                        }
+
+                        bgInfo.SetBodyType(0);
+                        bgInfo.SetHandType(1);
+                        bgInfo.SetViewNo(1);
+                        bgInfo.SetBufferOption(0x10);
+                        bgInfo.SetResolution(RFLResolution_64);
+
+                        RPSysKokeshi* pA = new RPSysKokeshi(&bgInfo);
+                        bgInfo = pA->GetGenInfo();
+                        bgInfo.SetGenType(RPSysKokeshiManager::GenType_Direct);
+                        RPSysKokeshi* pB = new RPSysKokeshi(&bgInfo);
+
+                        // TODO(fork): the four models of the kokeshi are the
+                        // model group's in the original class hierarchy.
+                        pBgNpc->SetModelGroups(
+                            k, (Bowling::NpcModelGroup*)pA,
+                            (Bowling::NpcModelGroup*)pB);
+                    }
+                }
+            }
+        }
+    }
+
+    for (int i = 0; i < 7; i++) {
+        pMgr->entities.setters[i] = new Bowling::PinSetter;
+    }
+
+    pMgr->field_0x1E4 = 1;
+    pMgr->field_0x1E5 = 1;
+    pMgr->field_0x1E6 = 1;
+    pMgr->field_0x1E7 = 1;
+    pMgr->field_0x1E8 = 1;
+    pMgr->field_0x1E9 = 1;
+    pMgr->field_0x1EA = 1;
+    pMgr->field_0x1EB = 1;
+
+    pMgr->field_0x210 = 4.0f;
+    pMgr->field_0x214 = 0.07f;
+
+    pMgr->obj208Data = new RPGrpShadowTexture(0x100, 1, 1);
+    pMgr->field_0x20C = new RPGrpShadowTexture(0x18E, 1, 1);
+
+    ((RPGrpShadowTexture*)pMgr->obj208Data)->InitList();
+    ((RPGrpShadowTexture*)pMgr->field_0x20C)->InitList();
+
+    RPGrpModelManager::GetCurrent()
+        ->GetDrawPathManager(0)
+        ->GetDrawPathShadowTexture()
+        ->SetTexture(0, (RPGrpShadowTexture*)pMgr->obj208Data);
+    RPGrpModelManager::GetCurrent()
+        ->GetDrawPathManager(0)
+        ->GetDrawPathShadowTexture()
+        ->SetTexture(1, (RPGrpShadowTexture*)pMgr->field_0x20C);
 }

@@ -1,5 +1,6 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysKokeshi.h>
 #include <Pack/RPSystem/RPSysPlayerMgr.h>
@@ -8,7 +9,54 @@
 
 // Extern Data
 extern u32 lbl_80384070[];
-const u32 lbl_80384080[78] = {1397055316, 1381974863, 1296912206, 1599108467, 1751073090, 1598248019, 1342198597, 1599361631, 1129270605, 1330536272, 1970497631, 1094868820, 1448300544, 1094865010, 1702064942, 1634886400, 1094865010, 1702064991, 808463970, 1919711604, 4276816, 1919251315, 1596993631, 1768841008, 808346226, 1818324480, 1094865010, 1702064991, 808476527, 1970560816, 808346226, 1818324480, 1314873959, 1596993536, 1314876769, 1768841008, 805326431, 1886151033, 1701994277, 808608768, 1348431939, 1869377394, 828319024, 845414480, 1601192815, 1819243058, 1596272690, 1677741663, 1279607903, 623915620, 5267280, 627330117, 1147086128, 845414465, 1112568421, 1936940848, 811551813, 1147088944, 778203756, 1634598990, 1601137503, 623915620, 4276816, 1919251315, 1596993631, 1768836939, 1596993582, 1651666017, 1845515359, 1884184941, 1700734256, 845414484, 1601137503, 623915620, 5529409, 1112568421, 1936940848, 805306368};
+/**
+ * @brief String table of the A+B press HUD resources and pane patterns
+ * @details Members are the NUL-terminated strings of the retail pool, in pool order.
+ */
+struct Unk80384080Strings {
+    char seCT[0x1A];    // at 0x0
+    char seTV[0x1A];    // at 0x1A
+    char arc[0xC];      // at 0x34
+    char brlyt[0x11];   // at 0x40
+    char inAnm[0x17];   // at 0x51
+    char outAnm[0x18];  // at 0x68
+    char bg[0x8];       // at 0x80
+    char main[0xA];     // at 0x88
+    char player[0xE];   // at 0x92
+    char color1[0xF];   // at 0xA0
+    char color2[0xF];   // at 0xAF
+    char led[0xB];      // at 0xBE
+    char ledPane[0xE];  // at 0xC9
+    char ledAnm[0x18];  // at 0xD7
+    char ok[0xA];       // at 0xEF
+    char okAnm[0x19];   // at 0xF9
+    char pName[0xD];    // at 0x112
+    char okTxt[0xA];    // at 0x11F
+    char abPress[0xD];  // at 0x129
+    char unk136[0x2];   // at 0x136
+};
+
+extern "C" const Unk80384080Strings lbl_80384080 = {
+    "SE_TR_COMMON_Push_AB_CTSP",
+    "SE_TR_COMMON_Push_AB_TVSP",
+    "ABPress.arc",
+    "ABPress_00.brlyt",
+    "ABPress_00_in_00.brlan",
+    "ABPress_00_out_00.brlan",
+    "N_bg_00",
+    "N_main_00",
+    "N_player_%02d",
+    "P_pColor1_%02d",
+    "P_pColor2_%02d",
+    "N_LED_%02d",
+    "P_P%dLED_%02d",
+    "ABPress_00_LED_00.brlan",
+    "N_ok_%02d",
+    "ABPress_00_inOK_00.brlan",
+    "T_pName_%02d",
+    "T_ok_%02d",
+    "T_ABPress_00",
+};
 const u32 lbl_803841B8[6] = {134217736, 16777220, 67109376, 33555456, 67584, 131072};
 extern u32 lbl_803C1D68[];
 
@@ -152,6 +200,15 @@ struct Unk801D24DCEntry {
 };
 
 /**
+ * @brief Pair of in/out animations and the pane they target
+ */
+struct Unk801D2204Group {
+    RPSysLytAnmObj* pAnmIn; // at 0x0
+    RPSysLytAnmObj* pAnmOut; // at 0x4
+    nw4r::lyt::Pane* pPane; // at 0x8
+};
+
+/**
  * @brief One per-player group of layout panes and animations
  */
 struct Unk801D2204Entry {
@@ -164,26 +221,26 @@ struct Unk801D2204Entry {
     RPSysLytAnmObj* pAnm24;       // at 0x24
     RPSysLytAnmObj* pAnm28;       // at 0x28
     nw4r::lyt::Pane* pPane2C[4];  // at 0x2C
-    u8 pad_3C[0x8];               // at 0x3C
+    s32 field_3C;                 // at 0x3C
+    u8 field_40;                  // at 0x40
+    u8 pad_41[3];                 // at 0x41
     RPSysLytTextBox* pTxt44;      // at 0x44
-    RPSysLytAnmObj* pAnm48;       // at 0x48
+    RPSysKokeshi* pKokeshi;       // at 0x48
 };
 
 /**
  * @brief Object built by fn_801D2204
  */
 struct Unk801D2204 {
-    u8 pad_00[0x8];              // at 0x0
-    RPSysLayout* pLayout08;      // at 0x8
-    RPSysMessage* pMessage0C;    // at 0xC
-    u8 pad_10[0x8];              // at 0x10
-    RPSysLytAnmObj* pAnm18;      // at 0x18
-    RPSysLytAnmObj* pAnm1C;      // at 0x1C
-    nw4r::lyt::Pane* pPane20;    // at 0x20
-    RPSysLytAnmObj* pAnm24;      // at 0x24
-    RPSysLytAnmObj* pAnm28;      // at 0x28
-    nw4r::lyt::Pane* pPane2C;    // at 0x2C
-    Unk801D2204Entry entries[4]; // at 0x30
+    s32 field_000;                 // at 0x0
+    s32 field_004;                 // at 0x4
+    RPSysLayout* pLayout08;        // at 0x8
+    RPSysMessage* pMessage0C;      // at 0xC
+    s32 field_010;                 // at 0x10
+    u8 field_014;                  // at 0x14
+    u8 pad_015[3];                 // at 0x15
+    Unk801D2204Group groups[2];    // at 0x18
+    Unk801D2204Entry entries[4];   // at 0x30
 };
 
 extern "C" void* fn_801D2684(void* pObj) {
@@ -281,7 +338,9 @@ extern "C" void fn_801D24DC(u8* pObj, s32 create) {
     } while (i < 4);
 }
 
-// TODO(fork): best earlier attempt; not matched yet.
+// TODO(fork): 99.04% registers: instruction sequence and offsets match; only the
+// callee-saved register assignment differs (pAccessor r28 vs r27, group walker r29
+// vs r28, group counter r31 vs r29, pEntry r27 vs r29).
 /**
  * @brief Builds the player HUD layout and its animations
  *
@@ -299,67 +358,67 @@ extern "C" void fn_801D2204(Unk801D2204* pObj, EGG::Archive* pArchive,
     RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
 
     void* pFile = RPSysResourceManager::GetFileFromArchive(
-        pArchive, (const char*)lbl_80384080 + 0x34, NULL);
+        pArchive, lbl_80384080.arc, NULL);
     pAccessor->mountArchive(pFile, NULL);
 
     pObj->pLayout08 = RPSysLayout::create(
-        NULL, pAccessor, (const char*)lbl_80384080 + 0x40);
+        NULL, pAccessor, lbl_80384080.brlyt);
 
-    RPSysLytAnmObj** ppAnm = &pObj->pAnm18;
     for (int i = 0; i < 2; i++) {
-        ppAnm[0] = pObj->pLayout08->createAnmObj(
-            NULL, pAccessor, (const char*)lbl_80384080 + 0x51);
-        ppAnm[1] = pObj->pLayout08->createAnmObj(
-            NULL, pAccessor, (const char*)lbl_80384080 + 0x68);
-        ppAnm += 3;
+        pObj->groups[i].pAnmIn = pObj->pLayout08->createAnmObj(
+            NULL, pAccessor, lbl_80384080.inAnm);
+        pObj->groups[i].pAnmOut = pObj->pLayout08->createAnmObj(
+            NULL, pAccessor, lbl_80384080.outAnm);
     }
 
-    pObj->pPane20 = pObj->pLayout08->findPane((const char*)lbl_80384080 + 0x80);
-    pObj->pPane2C = pObj->pLayout08->findPane((const char*)lbl_80384080 + 0x88);
+    pObj->groups[0].pPane =
+        pObj->pLayout08->findPane(lbl_80384080.bg);
+    pObj->groups[1].pPane =
+        pObj->pLayout08->findPane(lbl_80384080.main);
 
     Unk801D2204Entry* pEntry = pObj->entries;
     for (int i = 0; i < 4; i++) {
-        sprintf(name, (const char*)lbl_80384080 + 0x92, i);
+        sprintf(name, lbl_80384080.player, i);
         pEntry->pPane00 = pObj->pLayout08->findPane(name);
 
-        sprintf(name, (const char*)lbl_80384080 + 0xA0, i);
+        sprintf(name, lbl_80384080.color1, i);
         pEntry->pPic04 = pObj->pLayout08->findPicture(name);
 
-        sprintf(name, (const char*)lbl_80384080 + 0xAF, i);
+        sprintf(name, lbl_80384080.color2, i);
         pEntry->pPic08 = pObj->pLayout08->findPicture(name);
 
-        sprintf(name, (const char*)lbl_80384080 + 0xBE, i);
+        sprintf(name, lbl_80384080.led, i);
         pEntry->pPane1C = pObj->pLayout08->findPane(name);
 
         for (int j = 0; j < 4; j++) {
-            sprintf(name, (const char*)lbl_80384080 + 0xC9, j + 1, i);
+            sprintf(name, lbl_80384080.ledPane, j + 1, i);
             pEntry->pPane2C[j] = pObj->pLayout08->findPane(name);
             pEntry->pAnm0C[j] = pObj->pLayout08->createAnmObj(
-                NULL, pAccessor, (const char*)lbl_80384080 + 0xD7);
+                NULL, pAccessor, lbl_80384080.ledAnm);
         }
 
-        sprintf(name, (const char*)lbl_80384080 + 0xEF, i);
+        sprintf(name, lbl_80384080.ok, i);
         pEntry->pPane20 = pObj->pLayout08->findPane(name);
 
         pEntry->pAnm24 = pObj->pLayout08->createAnmObj(
-            NULL, pAccessor, (const char*)lbl_80384080 + 0xF9);
+            NULL, pAccessor, lbl_80384080.okAnm);
         pEntry->pAnm28 = pObj->pLayout08->createAnmObj(
-            NULL, pAccessor, (const char*)lbl_80384080 + 0xF9);
+            NULL, pAccessor, lbl_80384080.okAnm);
 
-        sprintf(name, (const char*)lbl_80384080 + 0x112, i);
+        sprintf(name, lbl_80384080.pName, i);
         pEntry->pTxt44 = pObj->pLayout08->findTextBox(name);
 
         if (flag == 0) {
-            pEntry->pAnm48 = NULL;
+            pEntry->pKokeshi = NULL;
         }
 
-        sprintf(name, (const char*)lbl_80384080 + 0x11F, i);
+        sprintf(name, lbl_80384080.okTxt, i);
         pObj->pLayout08->findTextBox(name)->setMessage(pObj->pMessage0C, 0x367, 0, 0);
 
         pEntry++;
     }
 
-    pObj->pLayout08->findTextBox((const char*)lbl_80384080 + 0x129)
+    pObj->pLayout08->findTextBox(lbl_80384080.abPress)
         ->setMessage(pObj->pMessage0C, 0x370, 0, 0);
 }
 
@@ -376,6 +435,198 @@ extern "C" void fn_801D21A8(Unk801D1408* pObj) {
     ((RPSysLayout*)pObj->field_008)->unbindAllAnmObj();
     pObj->field_010 = 0;
     pObj->field_014 = 0;
+}
+
+// TODO(fork): 98.36% registers: instruction sequence matches; compiler register allocation differs.
+/**
+ * @brief Advances the A+B press HUD state and animations
+ *
+ * @param pObj Object built by fn_801D2204
+ */
+extern "C" void fn_801D1AC0(Unk801D2204* pObj) {
+    if (pObj->field_000 == 0) {
+        return;
+    }
+
+    if (pObj->field_004 < 0) {
+        pObj->field_004 = 0;
+    }
+
+    switch (pObj->field_000) {
+    case 0:
+        break;
+
+    case 1:
+        pObj->pLayout08->reset();
+        pObj->pLayout08->unbindAllAnmObj();
+
+        for (int i = 0; i < 2; i++) {
+            RPSysLayout::bindAnmObjToPane(pObj->groups[i].pAnmIn,
+                                          pObj->groups[i].pPane, true);
+            pObj->groups[i].pAnmIn->restart();
+        }
+
+        for (int i = 0; i < 4; i++) {
+            Unk801D2204Entry* pEntry = &pObj->entries[i];
+            RPSysLayout::forceBindAnmObjToPane(pEntry->pAnm24, pEntry->pPane1C,
+                                               true);
+            RPSysLayout::forceBindAnmObjToPane(pEntry->pAnm28, pEntry->pPane20,
+                                               true);
+            pEntry->pAnm24->restart();
+            pEntry->pAnm28->restart();
+
+            for (int j = 0; j < 4; j++) {
+                RPSysLayout::forceBindAnmObjToPane(
+                    pEntry->pAnm0C[j], pEntry->pPane2C[j], true);
+                pEntry->pAnm0C[j]->restart();
+            }
+
+            pEntry->field_40 = 0;
+            pEntry->field_3C = 0;
+        }
+
+        pObj->field_000 = 2;
+        pObj->field_004 = -1;
+        break;
+
+    case 2:
+        if (pObj->groups[0].pAnmIn->isFinished()) {
+            pObj->field_000 = 3;
+            pObj->field_004 = -1;
+        }
+        break;
+
+    case 4:
+        if (pObj->field_004 == 0x3C) {
+            for (int i = 0; i < 2; i++) {
+                RPSysLayout::unbindAnmObjToPane(pObj->groups[i].pAnmIn,
+                                                pObj->groups[i].pPane, true);
+                RPSysLayout::unbindAnmObjToPane(pObj->groups[i].pAnmOut,
+                                                pObj->groups[i].pPane, true);
+                RPSysLayout::bindAnmObjToPane(pObj->groups[i].pAnmOut,
+                                              pObj->groups[i].pPane, true);
+
+                for (int j = 0; j < 4; j++) {
+                    RPSysLayout::unbindAnmObjToPane(pObj->groups[i].pAnmOut,
+                                                    pObj->entries[j].pPane1C,
+                                                    true);
+                    RPSysLayout::unbindAnmObjToPane(pObj->groups[i].pAnmOut,
+                                                    pObj->entries[j].pPane20,
+                                                    true);
+                }
+
+                if (pObj->field_010 != -1) {
+                    pObj->groups[i].pAnmOut->restart();
+                }
+            }
+        }
+
+        if (pObj->field_004 > 0x3C) {
+            if (pObj->field_010 == -1) {
+                pObj->field_014 = 1;
+            } else if (pObj->groups[0].pAnmOut->isFinished()) {
+                pObj->field_000 = 0;
+                pObj->field_004 = -1;
+                pObj->field_014 = 1;
+            }
+        }
+        break;
+
+    default:
+        break;
+    }
+
+    pObj->field_004++;
+
+    s32 allActive = 1;
+    Unk801D2204Entry* pEntry = pObj->entries;
+    for (s32 i = 0; i < 4; i++, pEntry++) {
+        s32 player = pObj->field_010;
+        if (player == -1) {
+            player = i;
+        }
+
+        if (i >= RPSysPlayerMgr::instance()->getPlayerNum() ||
+            (i != 0 && pObj->field_010 >= 0)) {
+            pEntry->pPane00->SetVisible(false);
+            continue;
+        }
+
+        pEntry->pPane00->SetVisible(true);
+
+        s32 channel = RPSysPlayerMgr::instance()->getChannel(player);
+        s32 channelId =
+            EGG::CoreControllerMgr::instance()->getNthController(channel)
+                ->getChannelID();
+
+        pEntry->pPic04->applyPlayerColor(player);
+        pEntry->pPic08->applyPlayerColor(player);
+
+        pEntry->pAnm0C[0]->setFrame((f32)channelId);
+        pEntry->pAnm0C[1]->setFrame((f32)channelId);
+        pEntry->pAnm0C[2]->setFrame((f32)channelId);
+        pEntry->pAnm0C[3]->setFrame((f32)channelId);
+
+        if (pEntry->field_3C == 0) {
+            pEntry->field_3C = 1;
+        }
+
+        if (pObj->field_000 == 3 && pEntry->field_3C != 2 &&
+            EGG::CoreControllerMgr::instance()
+                ->getNthController(channel)
+                ->down(EGG::cCORE_BUTTON_A) &&
+            EGG::CoreControllerMgr::instance()
+                ->getNthController(channel)
+                ->down(EGG::cCORE_BUTTON_B)) {
+            pEntry->field_3C = 2;
+
+            const char* pSeName = lbl_80384080.seCT;
+
+            u32 remoteFlags[4] = {1, 2, 4, 8};
+            u32 remote = remoteFlags[channel];
+
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                pSeName, remote);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                pSeName + 0x1A, remote);
+        }
+
+        if (pEntry->field_3C != 2) {
+            allActive = 0;
+        }
+
+        if (pEntry->field_3C != 2) {
+            pEntry->pPane20->SetVisible(false);
+            pEntry->pAnm24->setRate(0.0f);
+            pEntry->pAnm28->setRate(0.0f);
+        } else {
+            pEntry->pPane20->SetVisible(true);
+            pEntry->pAnm24->setRate(1.0f);
+            pEntry->pAnm28->setRate(1.0f);
+        }
+
+        pEntry->pTxt44->setMessage(
+            pObj->pMessage0C, 0x366, 0, 1,
+            pObj->entries[player].pKokeshi->GetAdditionalInfo()->name);
+    }
+
+    if (pObj->field_000 == 3 && allActive != 0) {
+        pObj->field_000 = 4;
+        pObj->field_004 = -1;
+
+        if (pObj->field_010 == -1) {
+            for (s32 i = 0; i < RPSysPlayerMgr::instance()->getPlayerNum();
+                 i++) {
+                RPSysPlayerMgr::instance()->setABPress(i);
+            }
+        } else {
+            RPSysPlayerMgr::instance()->setABPress(pObj->field_010);
+        }
+    }
+
+    if (pObj->field_000 != 0) {
+        pObj->pLayout08->calc();
+    }
 }
 
 /**

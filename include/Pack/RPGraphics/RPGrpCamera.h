@@ -164,6 +164,15 @@ public:
     }
 
     /**
+     * @brief Sets the distance to the target position
+     *
+     * @param distance New distance
+     */
+    void SetDistance(f32 distance) { // fabricated: name not recovered
+        mDistance = distance;
+    }
+
+    /**
      * @brief Accesses the saved state of the view matrix
      */
     const nw4r::math::MTX34& GetSavedCameraMatrix() const {

@@ -18,15 +18,20 @@ struct Unk80306A48 {
     // 3 bytes of alignment padding at 0x5
     s32 m08;                 // at 0x8
     union {
-        f32 m0C;             // at 0xC
-        s32 m0Cw;            // at 0xC (word copy view)
+        struct {
+            union {
+                f32 m0C;     // at 0xC
+                s32 m0Cw;    // at 0xC (word copy view)
+            };
+            union {
+                f32 m10;     // at 0x10
+                s32 m10w;    // at 0x10 (word copy view)
+            };
+            s32 m14;         // at 0x14
+            s32 m18;         // at 0x18
+        };
+        u32 mBlock0C[4];     // at 0xC (block copy view)
     };
-    union {
-        f32 m10;             // at 0x10
-        s32 m10w;            // at 0x10 (word copy view)
-    };
-    s32 m14;                 // at 0x14
-    s32 m18;                 // at 0x18
     s32 m1C;                 // at 0x1C
     s32 m20;                 // at 0x20
     f32 m24;                 // at 0x24
@@ -34,8 +39,13 @@ struct Unk80306A48 {
     s32 m2C;                 // at 0x2C
     s32 m30;                 // at 0x30
     s32 m34;                 // at 0x34
-    s32 m38;                 // at 0x38
-    s32 m3C;                 // at 0x3C
+    union {
+        struct {
+            s32 m38;         // at 0x38
+            s32 m3C;         // at 0x3C
+        };
+        u32 mBlock38[2];     // at 0x38 (block copy view)
+    };
     s32 m40;                 // at 0x40
     s32 m44;                 // at 0x44
 };

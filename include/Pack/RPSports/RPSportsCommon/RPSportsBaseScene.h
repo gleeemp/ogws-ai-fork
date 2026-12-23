@@ -35,20 +35,15 @@ public:
 public:
     //! Scene state the exit path switches on
     s32 unk44; // at 0x44
-
-private:
-    char unk48[0x4C - 0x48]; // at 0x48
-
-public:
+    //! Game mode selected when the scene is configured
+    s32 unk48; // at 0x48
     //! Fade direction state (nonzero while the fade-in runs)
     s32 unk4C; // at 0x4C
     //! Fade progress, 0.0f to 1.0f
     f32 unk50; // at 0x50
-
-private:
-    char unk54[0x58 - 0x54]; // at 0x54
-
-public:
+    //! Sport ID this scene was configured for
+    s32 unk54; // at 0x54
+    //! Fade flag written by the exit path
     //! Fade flag written by the exit path
     s32 unk58; // at 0x58
     //! Fade flag, cleared by the draw update
@@ -73,9 +68,11 @@ public:
     void* unk88; // at 0x88
 
 private:
-    char unk8C[0x94 - 0x8C]; // at 0x8C
+    char unk8C[0x90 - 0x8C]; // at 0x8C
 
 public:
+    //! Player data table configured by fn_801EEC88
+    void* unk90; // at 0x90
     void* unk94; // at 0x94
     void* unk98; // at 0x98
 };

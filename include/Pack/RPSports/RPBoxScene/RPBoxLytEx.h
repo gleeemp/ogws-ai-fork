@@ -3,29 +3,17 @@
 #include <Pack/types_pack.h>
 
 #include <nw4r/math/math_vec2.h>
+#include <nw4r/math/math_types.h>
 
 //! @addtogroup rp_box
 //! @{
 
 // Forward declarations
+struct RPBoxBallUnkFC;
 struct Unk802C9A24Obj;
 struct Unk80311040;
 
-/**
- * @brief Block of state fn_802FFC18 sets up for the layout extension
- *
- * 0xFC bytes, created by fn_802FFC18 and kept at Unk80311040::unk0C. Its
- * vtables are lbl_803C9AE4 (at 0xF8) and lbl_803C9AF0 (at 0x1C).
- *
- * TODO(fork): placeholder name; the class is not named in symbols.txt.
- */
-struct Unk802FFC18 {
-    s32 unk0;            // at 0x0
-    s32 unk4;            // at 0x4 (state fn_80310058 clears and fn_80310068 sets)
-    u8 unk8[0xFC - 0x8]; // at 0x8
-};
-
-extern "C" Unk802FFC18* fn_802FFC18(Unk802FFC18* pBlock);
+extern "C" RPBoxBallUnkFC* fn_802FFC18(RPBoxBallUnkFC* pBlock);
 
 //! Node of the animation tree the state object holds
 struct Unk80311040Node {
@@ -39,8 +27,11 @@ struct Unk80311040Node {
 struct Unk80311040Sub {
     u8 unk0[0x3E0];            // at 0x0
     s32 unk3E0;                // at 0x3E0
-    u8 unk3E4[0x4D4 - 0x3E4];  // at 0x3E4
+    s32 unk3E4;                // at 0x3E4
+    u8 unk3E8[0x4D4 - 0x3E8];  // at 0x3E8
     s32 unk4D4;                // at 0x4D4
+    u8 unk4D8[0x680 - 0x4D8];  // at 0x4D8
+    u32 unk680;                // at 0x680
 };
 
 //! Animation state the state object holds at 0xFC
@@ -64,6 +55,30 @@ struct Unk80311040StateB8 {
 };
 
 /**
+ * @brief Six-word block the owner keeps at 0x24..0x38 and at 0x3C..0x50
+ *
+ * fn_802F678C copies the pair of blocks word by word into the copies at 0x54
+ * and 0x6C, and fn_802F69F0 sets the first block of each hand.
+ *
+ * fabricated: the first three words are read as a POD vector so that the
+ * copies use word moves, while the layout extension still writes them as
+ * single floats.
+ */
+struct Unk80311040Block {
+    union {
+        struct {
+            f32 unk0; // at 0x0
+            f32 unk4; // at 0x4
+            f32 unk8; // at 0x8
+        };
+        nw4r::math::_VEC3 unkVec; // at 0x0
+    };
+    u32 unkC;  // at 0xC
+    u8 unk10;  // at 0x10
+    f32 unk14; // at 0x14
+};
+
+/**
  * @brief Object whose field at 0x14 the layout extension tests
  *
  * The owner keeps it at 0x10. fn_802F678C compares the mode at 0x14 with 2 and
@@ -79,7 +94,8 @@ struct Unk80311040State {
     u8 unk1C;               // at 0x1C
     u8 unk1D;               // at 0x1D
     u16 unk1E;              // at 0x1E (flags: 0x20 selects the controller's own index)
-    u8 unk20[0x50 - 0x20];  // at 0x20
+    Unk80311040Block unk20; // at 0x20 (copy of the owner's block)
+    Unk80311040Block unk38; // at 0x38 (copy of the owner's block)
     s32 unk50;              // at 0x50
     u8 unk54[0x74 - 0x54];  // at 0x54
     s32 unk74;              // at 0x74
@@ -95,22 +111,6 @@ struct Unk80311040State {
     Unk80311040Anm* unkFC;  // at 0xFC
     u8 unk100[0x3CC - 0x100]; // at 0x100
     f32 unk3CC;             // at 0x3CC
-};
-
-/**
- * @brief Six-word block the owner keeps at 0x24..0x38 and at 0x3C..0x50
- *
- * fn_802F678C copies the pair of blocks word by word into the copies at 0x54
- * and 0x6C, and fn_802F69F0 sets the first block of each hand.
- */
-struct Unk80311040Block {
-    f32 unk0;                // at 0x0
-    f32 unk4;                // at 0x4
-    f32 unk8;                // at 0x8
-    u32 unkC;                // at 0xC
-    u8 unk10;                // at 0x10
-    u8 unk11[0x14 - 0x11];   // at 0x11
-    f32 unk14;               // at 0x14
 };
 
 /**
@@ -182,7 +182,7 @@ struct Unk80311040 {
     Unk80311040Owner* mpOwner;     // at 0x0
     Unk80311040Block* mpBlock;     // at 0x4 (the owner's block at 0x24)
     Unk80311040Block* mpPrevBlock; // at 0x8 (the owner's block at 0x54)
-    Unk802FFC18* unk0C;            // at 0xC
+    RPBoxBallUnkFC* unk0C;        // at 0xC
     Unk80311040Timer unk10;        // at 0x10
     Unk80311040Timer unk30;        // at 0x30
     u8 unk50;                      // at 0x50

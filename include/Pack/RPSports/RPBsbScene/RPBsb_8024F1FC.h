@@ -22,6 +22,7 @@ struct Unk804BF840 {
 extern "C" Unk804BF840* lbl_804BF840;
 
 // Forward declarations
+class Unk8024F1FCGame;
 struct Unk8024F1FCData;
 struct Unk8024F1FCScore;
 
@@ -159,14 +160,30 @@ struct Unk8024F1FCScore {
 };
 
 /**
- * @brief One block of the six action tables at 0x144
+ * @brief One block of the seven action tables at 0x144
  *
  * TODO(fork): placeholder name. The unit hands its address to fn_801C48F4,
  * which keeps it in the object at 0x4, and to the state functions of the game;
  * RPBsbAreaHit.h declares the same block as RPBsbAreaHitAction.
  */
 struct Unk8024F1FCAction {
-    char unk00[0x20]; // at 0x0
+    void* mpVTable;                    // at 0x0
+    Unk8024F1FCGame* mpOwner;          // at 0x4
+    void (Unk8024F1FCGame::*mpCallback)(); // at 0x8
+    void (Unk8024F1FCGame::*mpUpdate)();   // at 0x14
+};
+
+/**
+ * @brief Match setup argument passed to fn_802512FC
+ *
+ * TODO(fork): placeholder name; only the float at 0x18 and the second
+ * player's CPU flag at 0x2A are read here.
+ */
+struct Unk8024F1FCArg {
+    char unk00[0x18];      // at 0x0
+    f32 mUnk18;            // at 0x18
+    char unk1C[0x2A - 0x1C]; // at 0x1C
+    u8 mUnk2A;             // at 0x2A
 };
 
 /**
@@ -224,6 +241,18 @@ public:
     virtual void unk88();             // at 0x88
     virtual void unk8C();             // at 0x8C
     virtual void unk90(void* pHandle); // at 0x90
+    virtual void unk94();              // at 0x94
+    virtual void unk98();              // at 0x98
+    virtual void unk9C();              // at 0x9C
+    virtual void unkA0();              // at 0xA0
+    virtual void unkA4();              // at 0xA4
+    virtual void unkA8();              // at 0xA8
+    virtual void unkAC();              // at 0xAC
+    virtual void unkB0();              // at 0xB0
+    virtual void unkB4();              // at 0xB4
+    virtual void unkB8();              // at 0xB8
+    virtual void unkBC();              // at 0xBC
+    virtual void unkC0();              // at 0xC0
 
     char unkGap2C[0xF0 - 0x2C]; // at 0x2C
     f32 mUnkF0;                 // at 0xF0
@@ -242,11 +271,13 @@ public:
     Unk8024F1FCWidget* mpUnk128; // at 0x128
     Unk8024F1FCWidget* mpUnk12C[2]; // at 0x12C
     char unk134[0x144 - 0x134]; // at 0x134
-    Unk8024F1FCAction mActions[6]; // at 0x144
-    char unk204[0x224 - 0x204]; // at 0x204
+    Unk8024F1FCAction mActions[7]; // at 0x144
     s32 mUnk224;                // at 0x224
     s32 mUnk228;                // at 0x228
-    char unk22C[0x278 - 0x22C]; // at 0x22C
+    s32 mUnk22C[9];             // at 0x22C
+    s32 mUnk250[3][3];             // at 0x250
+    u8 mUnk274;                 // at 0x274
+    char unk275[0x278 - 0x275]; // at 0x275
     Unk8024F1FCSeq* mpUnk278;   // at 0x278
     Unk8024F1FCWidget* mpUnk27C; // at 0x27C
     Unk8024F1FCWidget* mpUnk280; // at 0x280

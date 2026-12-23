@@ -1377,15 +1377,18 @@ struct Unk80216B98Arg {
     nw4r::math::VEC3 mVec;     // at 0x8
 };
 
-extern "C" void fn_80241FD4(void* pObj, nw4r::math::VEC3* pVec);
+extern "C" void fn_80241FD4(void* pObj, nw4r::math::VEC3* pVec, s32 index,
+                            u32 value);
 
 /**
  * @brief Passes the argument position, lowered by the context's height, on
  *
  * @param pArg Argument block
+ * @param index Index passed on
+ * @param value Value passed on
  */
-extern "C" void fn_80216B98(void*, Unk80216B98Arg* pArg) {
+extern "C" void fn_80216B98(void*, Unk80216B98Arg* pArg, s32 index, s32 value) {
     nw4r::math::VEC3 v = pArg->mVec;
     v.y = v.y - lbl_804BF768->mpUnk1C->mUnkC;
-    fn_80241FD4(lbl_804BF768->mpUnk30->mUnkC, &v);
+    fn_80241FD4(lbl_804BF768->mpUnk30->mUnkC, &v, index, value);
 }

@@ -312,14 +312,9 @@ extern "C" void fn_8032A3C0(Unk80329658* pObj, int index,
     *pOut2 = pEntry->field_0x18;
 }
 
-/**
- * @brief Resets a pin body to its initial state
- *
- * @param pObj Pin body to reset
- */
-// TODO(fork): 30.45% layout/types: retail keeps VEC3's constructor and copy assignment
-// out of line for the zero vectors; this build inlines both into plain stores.
-extern "C" void fn_8032A404(Bowling::PinPhysicsBody* pObj) {
+// fabricated: the vector reset is written out in a helper so the compiler
+// keeps the vector constructor and copy assignment out of line.
+static inline void ClearBodyVectors(Bowling::PinPhysicsBody* pObj) {
     pObj->position = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
     pObj->linearVelocity = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
     pObj->basisX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
@@ -339,12 +334,23 @@ extern "C" void fn_8032A404(Bowling::PinPhysicsBody* pObj) {
     pObj->minAngularDeltaZX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
     pObj->maxAngularDeltaZX = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
     pObj->previousPosition = pObj->position;
+}
+
+/**
+ * @brief Resets a pin body to its initial state
+ *
+ * @param pObj Pin body to reset
+ */
+extern "C" void fn_8032A404(Bowling::PinPhysicsBody* pObj) {
+    ClearBodyVectors(pObj);
 
     memset(pObj->pinVecs, 0, sizeof(pObj->pinVecs));
 
     f32 y = pObj->field_0xFC.y + pObj->field_0x16C;
-    f32 x = pObj->field_0xFC.x;
-    f32 z = pObj->field_0xFC.z;
+    f32 z;
+    f32 x;
+    x = pObj->field_0xFC.x;
+    z = pObj->field_0xFC.z;
 
     pObj->position.x = x;
     pObj->position.z = z;

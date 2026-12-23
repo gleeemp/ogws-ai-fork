@@ -2,6 +2,22 @@
 
 #include <egg/core.h>
 
+extern MEMAllocator* lbl_804BF630;
+
+//! Timing entry the Opa priority of each draw group is read from
+static const u32 cTimingOpa[3] = {
+    EGG::ScnRenderer::cTiming_Opa4th,
+    EGG::ScnRenderer::cTiming_Opa1st,
+    EGG::ScnRenderer::cTiming_Opa2nd,
+};
+
+//! Timing entry the Xlu priority of each draw group is read from
+static const u32 cTimingXlu[3] = {
+    EGG::ScnRenderer::cTiming_Xlu1st,
+    EGG::ScnRenderer::cTiming_Xlu1st,
+    EGG::ScnRenderer::cTiming_Xlu1st,
+};
+
 extern "C" void* fn_801B2424(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
         ::operator delete(pObj);
@@ -137,6 +153,18 @@ void RPGrpModelScene::DrawFinish() {
     mpScnRenderer->finishDraw();
 }
 
+extern "C" void fn_8009047C(void* pArg);
+
+/**
+ * @brief Sets the GX state the scene's drawing needs
+ */
+void RPGrpModelScene::PreConditionForRenderingGX() const {
+    mpScnRenderer->getScreen().SetProjectionGX();
+    fn_8009047C(mpLightManager);
+    mpLightManager->LoadObjIndxGX();
+    mpFogManager->GetFog(0)->SetGX();
+}
+
 /**
  * @brief Places a projection object in its camera slot
  */
@@ -184,4 +212,107 @@ extern "C" void fn_801B19F0(RPGrpModelScene* pScene, RPGrpModel* pModel) {
     }
 
     pList->mpTail = pModel;
+}
+
+// TODO(fork): 99.88% registers: five instructions of the list loop differ only in
+// their register order; no source spelling ranked better
+/**
+ * @brief Constructs a model scene
+ */
+RPGrpModelScene::RPGrpModelScene(u32 createFlags, u8 viewNum,
+                                 RPGrpLightManager* pLightManager,
+                                 RPGrpFogManager* pFogManager)
+    : mpLightManager(pLightManager), unk1(viewNum), mpFogManager(pFogManager) {
+    mNumLists = 0;
+    mFlags = 0x1C;
+    mpPriorityOpa = NULL;
+    mpPriorityXlu = NULL;
+    mpDrawPathManager = NULL;
+    mpScnRoot = NULL;
+    mpLists = NULL;
+
+    u32 size;
+    mpScnRoot = nw4r::g3d::ScnRoot::Construct(lbl_804BF630, &size, 0x400,
+                                             0x400, 0x10, 8);
+
+    nw4r::math::MTX34 mtx;
+    PSMTXIdentity(mtx);
+    for (int i = 0; i < MAX_PROJ; i++) {
+        nw4r::g3d::Camera camera = mpScnRoot->GetCamera((u8)i);
+        camera.SetCameraMtxDirectly(mtx);
+    }
+
+    if (mpLightManager == NULL) {
+        mpLightManager = new RPGrpLightManager(0x10, 8, viewNum);
+        mpLightManager->Reset();
+    }
+
+    for (int i = 0; i < 8; i++) {
+        nw4r::g3d::LightSet l = mpScnRoot->GetLightSet(i);
+#line 90
+        EGG_ASSERT(l.IsValid());
+
+        bool success = l.SelectAmbLightObj(0);
+#line 92
+        EGG_ASSERT(success);
+
+        for (int j = 0; j < mpLightManager->GetNum(); j++) {
+            if (j < 8) {
+                success = l.SelectLightObj(j, j);
+#line 98
+                EGG_ASSERT(success);
+#line 99
+            }
+        }
+    }
+
+    if (mpFogManager == NULL) {
+        mpFogManager = new RPGrpFogManager();
+        mpFogManager->Reset();
+    }
+
+    u32 pathFlags = 0;
+    if (createFlags & RPGrpDrawPathManager::EFlag_DrawPathXluSnap) {
+        pathFlags |= EGG::ScnRenderer::cCreateFlag_XluSnap;
+    }
+    if (createFlags & RPGrpDrawPathManager::EFlag_DrawPathSV) {
+        pathFlags |= EGG::ScnRenderer::cCreateFlag_SV;
+    }
+    if (createFlags & RPGrpDrawPathManager::EFlag_DrawPathHDR) {
+        pathFlags |= EGG::ScnRenderer::cCreateFlag_HDR;
+    }
+    if (createFlags & RPGrpDrawPathManager::EFlag_DrawPathBloom) {
+        pathFlags |= EGG::ScnRenderer::cCreateFlag_Bloom;
+    }
+    if (createFlags & RPGrpDrawPathManager::EFlag_DrawPathDOF) {
+        pathFlags |= EGG::ScnRenderer::cCreateFlag_DOF;
+    }
+
+    mpScnRenderer = new EGG::ScnRenderer(mpScnRoot);
+    mpScnRenderer->configure();
+    mpScnRenderer->setLightManager(mpLightManager);
+    mpScnRenderer->setFogManager(mpFogManager);
+    mpScnRenderer->createPath(pathFlags, lbl_804BF630);
+
+    mpPriorityOpa = new u8[3];
+    mpPriorityXlu = new u8[3];
+    for (int i = 0; i < 3; i++) {
+        mpScnRenderer->getTimingPriorityRange(cTimingOpa[i], &mpPriorityOpa[i],
+                                             NULL);
+        mpScnRenderer->getTimingPriorityRange(cTimingXlu[i], &mpPriorityXlu[i],
+                                             NULL);
+    }
+
+    mpDrawPathManager = RPGrpDrawPathManager::Construct(createFlags, this);
+    mNumLists = 1;
+    mpLists = new ModelList[mNumLists];
+    for (int i = 0; i < mNumLists; i++) {
+        ModelList* pList = &mpLists[i];
+        pList->mpTail = NULL;
+        pList->mpHead = NULL;
+    }
+
+    for (int i = 0; i < MAX_PROJ; i++) {
+        mpProjObjs[i] = NULL;
+    }
 }

@@ -17,7 +17,7 @@ extern char lbl_803C2110[];       // Virtual function table
 extern char lbl_80384FE0[];       // Pane name tables
 
 // Declarations of functions defined in other units
-extern "C" void fn_801C4074(RPSysLytRimoconEntry* pEntry, u8 field);
+extern "C" void fn_801C4074(RPSysLytRimoconEntry* pEntry);
 extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value);
 extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel);
 extern "C" void fn_801DB35C(RPSysLytRimoconEntry* pEntry);
@@ -164,7 +164,6 @@ extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
  */
 extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel) {
     nw4r::lyt::Pane* pPane = NULL;
-    RPSysLytAnmObj* pAnmObj;
     s32 anmIdx[2];
 
     if (pEntry->mUnk08 != 0) {
@@ -175,9 +174,7 @@ extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel) {
             lbl_803851F8 + 0x28E, // P_rimo_03
         };
 
-        if (pNames[idx] != NULL) {
-            pPane = pEntry->mpLayout->findPane(pNames[idx]);
-        }
+        pPane = pEntry->mpLayout->findPane(pNames[idx]);
     } else {
         const char* pNames[4] = {
             lbl_803851F8 + 0x298, // P_rimo_04
@@ -201,10 +198,10 @@ extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel) {
     RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[0]], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[1]], pPane, true);
 
-    pAnmObj = pEntry->mpAnmObjs[anmIdx[sel]];
-    RPSysLayout::forceBindAnmObjToPane(pAnmObj, pPane, true);
+    RPSysLayout::forceBindAnmObjToPane(
+        pEntry->mpAnmObjs[anmIdx[sel]], pPane, true);
 
-    pAnmObj->mFrameCtrl.restart();
+    pEntry->mpAnmObjs[anmIdx[sel]]->mFrameCtrl.restart();
 }
 
 /**
@@ -323,36 +320,10 @@ extern "C" void fn_801DB5E4(RPSysLytRimoconEntry* pEntry) {
  * @param pEntry Entry
  */
 extern "C" bool fn_801DB6CC(RPSysLytRimoconEntry* pEntry) {
-    RPSysLytAnmObj* pAnmObj;
-
-    pAnmObj = pEntry->mpAnmObjs[8];
-    if (pAnmObj->mFrameCtrl.mIsEnabled == 1) {
-        return false;
-    }
-
-    pAnmObj = pEntry->mpAnmObjs[9];
-    if (pAnmObj->mFrameCtrl.mIsEnabled == 1) {
-        return false;
-    }
-
-    pAnmObj = pEntry->mpAnmObjs[10];
-    if (pAnmObj->mFrameCtrl.mIsEnabled == 1) {
-        return false;
-    }
-
-    pAnmObj = pEntry->mpAnmObjs[11];
-    if (pAnmObj->mFrameCtrl.mIsEnabled == 1) {
-        return false;
-    }
-
-    pAnmObj = pEntry->mpAnmObjs[12];
-    if (pAnmObj->mFrameCtrl.mIsEnabled == 1) {
-        return false;
-    }
-
-    pAnmObj = pEntry->mpAnmObjs[13];
-    if (pAnmObj->mFrameCtrl.mIsEnabled == 1) {
-        return false;
+    for (s32 i = 8; i < 14; i++) {
+        if (pEntry->mpAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
+            return false;
+        }
     }
 
     return true;
@@ -582,10 +553,10 @@ extern "C" void fn_801DBE6C(RPSysLytRimoconEntry* pEntry) {
  * @param pEntry Entry
  * @param field Object at 0x8, passed on to the base constructor
  */
-extern "C" RPSysLytRimoconEntry* fn_801DC224(RPSysLytRimoconEntry* pEntry, u8 field) {
+extern "C" RPSysLytRimoconEntry* fn_801DC224(RPSysLytRimoconEntry* pEntry, bool field) {
     s32 idx;
 
-    fn_801C4074(pEntry, field);
+    fn_801C4074(pEntry);
 
     pEntry->mUnk08 = field;
     pEntry->mpVTable = lbl_803C2110;
@@ -711,10 +682,9 @@ extern "C" void fn_801DBF08(RPSysLytRimoconEntry* pEntry) {
     pEntry->mpLayout->findPane(lbl_803851F8 + 0x49C)->SetVisible(pEntry->mUnk08);
     pEntry->mpLayout->findPane(lbl_803851F8 + 0x4A7)->SetVisible(pEntry->mUnk08);
     pEntry->mpLayout->findPane(lbl_803851F8 + 0x4B2)->SetVisible(pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4BD)->SetVisible(pEntry->mUnk08);
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4BD)->SetVisible(!pEntry->mUnk08);
     pEntry->mpLayout->findPane(lbl_803851F8 + 0x4C8)->SetVisible(!pEntry->mUnk08);
     pEntry->mpLayout->findPane(lbl_803851F8 + 0x4D3)->SetVisible(!pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x413)->SetVisible(!pEntry->mUnk08);
 
     pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x413);
 

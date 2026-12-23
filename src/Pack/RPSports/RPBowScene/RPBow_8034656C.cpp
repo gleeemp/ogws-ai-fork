@@ -98,8 +98,6 @@ extern "C" void fn_80346C18() {
     lbl_804BD228[5].z = 40.0f;
 }
 
-// TODO(fork): 86.21% scheduling: the frame setup and the scale load are
-// ordered differently; the instruction set is identical.
 /**
  * @brief Averages the three vectors of a lane table entry
  *
@@ -107,7 +105,7 @@ extern "C" void fn_80346C18() {
  * @param pState Movement state
  */
 extern "C" void fn_80346BA4(nw4r::math::VEC3* pOut,
-                           Bowling::NpcMovementState* pState) {
+                           const Bowling::NpcMovementState* pState) {
     Entry0x24& rEntry = lbl_804BD150[pState->laneIdx];
     nw4r::math::VEC3 vec = rEntry.v[0] + rEntry.v[1] + rEntry.v[2];
     VEC3Scale(pOut, &vec, 0.33333334f);
@@ -126,8 +124,8 @@ extern "C" void fn_80346B98(Bowling::NpcMovementState* pState, u32 laneIdx,
     pState->npcIdx = npcIdx;
 }
 
-// TODO(fork): 78.25% scheduling: the branch bodies and constants follow the
-// retail code; the load order inside them differs.
+// TODO(fork): 99.7% scheduling: every instruction and register agrees; only
+// the stack slots of the compiler temporaries are ordered differently.
 /**
  * @brief Eases the position of a state from its entry point to a maximum
  *
@@ -155,17 +153,23 @@ extern "C" void fn_803468FC(nw4r::math::VEC3* pOut,
     }
 
     if (frame < 120.0f) {
-        *pOut = vEntry + (vMid - vEntry) * (frame / 120.0f);
+        f32 t = frame / 120.0f;
+        *pOut = vEntry + (vMid - vEntry) * t;
     } else if (frame < 140.0f) {
         *pOut = vMid;
     } else if (frame < 270.0f) {
-        *pOut = vMid + (vMax - vMid) * ((frame - 140.0f) / 130.0f);
+        f32 t = (frame - 140.0f) / 130.0f;
+        *pOut = vMid + (vMax - vMid) * t;
     } else {
         *pOut = vMax;
         pState->isMovementComplete = 1;
     }
 
-    *pFlag = (frame < lbl_803CA898[pState->laneIdx]) ? 0 : 1;
+    if (frame < lbl_803CA898[pState->laneIdx]) {
+        *pFlag = 0;
+    } else {
+        *pFlag = 1;
+    }
 
     if (pT != NULL) {
         *pT = (frame - 120.0f) / 30.0f;
@@ -180,8 +184,8 @@ extern "C" void fn_803468FC(nw4r::math::VEC3* pOut,
     pOut->x += lbl_80393168[pState->laneIdx];
 }
 
-// TODO(fork): 88.27% registers: the branch bodies and constants follow the
-// retail code; the remaining difference is register allocation.
+// TODO(fork): 99.6% scheduling: every instruction and register agrees; only
+// the stack slots of the compiler temporaries are ordered differently.
 /**
  * @brief Eases the return position of a state and reports its phase
  *
@@ -195,10 +199,9 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
                            Bowling::NpcMovementState* pState, f32 a, f32 b,
                            u8* pFlag) {
     nw4r::math::VEC3 start = pState->returnStartPos;
-    u32 laneIdx = pState->laneIdx;
     nw4r::math::VEC3 delta =
-        lbl_804BD228[laneIdx] -
-        nw4r::math::VEC3(lbl_80393168[laneIdx], 0.0f, 0.0f);
+        lbl_804BD228[pState->laneIdx] -
+        nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
     nw4r::math::VEC3 vMax(0.0f, 0.0f, 24.0f);
 
     pState->isMovementComplete = 0;
@@ -207,11 +210,13 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
     }
 
     if (a < 120.0f) {
-        *pOut = start + (delta - start) * (a / 120.0f);
+        f32 t = a / 120.0f;
+        *pOut = start + (delta - start) * t;
     } else if (a < 130.0f) {
         *pOut = delta;
     } else if (a < 250.0f) {
-        *pOut = delta + (vMax - delta) * ((a - 130.0f) / 120.0f);
+        f32 t = (a - 130.0f) / 120.0f;
+        *pOut = delta + (vMax - delta) * t;
     } else {
         *pOut = vMax;
         pState->isMovementComplete = 1;
@@ -223,7 +228,7 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
         *pFlag = 1;
     }
 
-    pOut->x += lbl_80393168[laneIdx];
+    pOut->x += lbl_80393168[pState->laneIdx];
 }
 
 // TODO(fork): 63.23% scheduling: the index load and the array address are
@@ -241,7 +246,7 @@ extern "C" void fn_803466B0(Bowling::NpcMovementState* pState,
     pState->returnStartPos.z = pPos->z;
 }
 
-// TODO(fork): 65.21% layout/types: the retail stack frame is 0x70, this body
+// TODO(fork): 77.9% layout/types: the retail stack frame is 0x70, this body
 // gives 0x50; extra temporaries are missing, the instruction shapes match.
 /**
  * @brief Eases a position between the origin and the target of a state
@@ -253,12 +258,12 @@ extern "C" void fn_803466B0(Bowling::NpcMovementState* pState,
 extern "C" void fn_8034656C(nw4r::math::VEC3* pOut,
                            Bowling::NpcMovementState* pState, f32 frame) {
     f32 t = frame / 3.0f / 60.0f;
-    u32 laneIdx = pState->laneIdx;
-    u32 npcIdx = pState->npcIdx;
-    nw4r::math::VEC3& rOrigin = lbl_804BD150[laneIdx].v[npcIdx];
+    nw4r::math::VEC3& rOrigin =
+        lbl_804BD150[pState->laneIdx].v[pState->npcIdx];
 
     pState->isMovementComplete = 0;
-    *pOut = rOrigin - nw4r::math::VEC3(lbl_80393168[laneIdx], 0.0f, 0.0f);
+    *pOut = rOrigin -
+            nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
 
     if (t > 1.0f) {
         t = 1.0f;
@@ -267,5 +272,5 @@ extern "C" void fn_8034656C(nw4r::math::VEC3* pOut,
 
     const nw4r::math::VEC3& rStart = pState->returnStartPos;
     *pOut = rStart + (*pOut - rStart) * t;
-    pOut->x += lbl_80393168[laneIdx];
+    pOut->x += lbl_80393168[pState->laneIdx];
 }

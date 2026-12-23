@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPBsbScene/RPBsb_8027DC80.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRangeBoard.h>
 #include <Pack/RPUtility/RPUtlVec3.h>
@@ -21,6 +22,56 @@ extern f32 lbl_804C3CD4;
 extern f32 lbl_804C3CD8;
 extern f32 lbl_804C3CDC;
 extern f32 lbl_804C3CE0;
+extern f32 lbl_804BE560;
+extern f32 lbl_804BE564;
+extern "C" u8 lbl_803C6BE8[];
+extern "C" void fn_801BFE4C(void* pObj);
+extern "C" RPUtlVec3 fn_801BF32C(const RPUtlVec3& rVec, f32 scale);
+extern "C" RPUtlVec3 fn_801BF308(const RPUtlVec3& rA, const RPUtlVec3& rB);
+extern "C" RPUtlVec3 fn_801BF1CC(const RPUtlVec3& rA, const RPUtlVec3& rB);
+extern "C" void fn_8027D3EC(Unk803C6BE8Entry* pEntry);
+extern "C" void* fn_8027DFF8(void* pObj, s32 freeFlag);
+extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
+                                       u32 elemSize, u32 count);
+
+// Static vectors of the unit
+static RPUtlVec3 sVec8794(0.0f, -1.0f, 0.0f);
+static RPUtlVec3 sVec87AC(1.0f, 0.0f, 0.0f);
+
+/**
+ * @brief Constructs the runner object
+ */
+// TODO(fork): 99.991% scheduling: the base vector's y and z stores (0x15c and 0x160) are swapped; every other instruction matches.
+Unk803C6BE8::Unk803C6BE8()
+    : mpVtbl((fn_801BFE4C(this), (void*)lbl_803C6BE8)), mUnk14(0),
+      mpEntries(NULL), mpLyt(NULL) {
+    RPUtlVec3 base;
+    base.z = 0.0f;
+    base.x = lbl_804BE560;
+    base.y = lbl_804BE564;
+    f32 scale = 1.0f;
+
+    mUnk1C[0] = fn_801BF1CC(
+        base, fn_801BF32C(fn_801BF32C(sVec8794, 35.0f), scale));
+    mUnk1C[1] = fn_801BF308(
+        base, fn_801BF32C(fn_801BF32C(sVec87AC, 35.0f), scale));
+    mUnk1C[2] = fn_801BF308(
+        base, fn_801BF32C(fn_801BF32C(sVec8794, 35.0f), scale));
+    mUnk1C[3] = fn_801BF1CC(
+        base, fn_801BF32C(fn_801BF32C(sVec87AC, 35.0f), scale));
+    mUnk4C[0] = fn_801BF1CC(
+        base, fn_801BF32C(fn_801BF32C(fn_801BF32C(sVec8794, 35.0f), scale), 0.85f));
+    mUnk4C[1] = fn_801BF308(
+        base, fn_801BF32C(fn_801BF32C(fn_801BF32C(sVec87AC, 35.0f), scale), 0.85f));
+    mUnk4C[2] = fn_801BF308(
+        base, fn_801BF32C(fn_801BF32C(fn_801BF32C(sVec8794, 35.0f), scale), 0.85f));
+    mUnk4C[3] = fn_801BF1CC(
+        base, fn_801BF32C(fn_801BF32C(fn_801BF32C(sVec87AC, 35.0f), scale), 0.85f));
+
+    mpEntries = (Unk803C6BE8Entry*)__construct_new_array(
+        ::operator new[](0xB8), (void*)fn_8027D3EC, (void*)fn_8027DFF8, 0x1C,
+        6);
+}
 
 /**
  * @brief Does nothing
@@ -162,10 +213,6 @@ extern "C" int fn_8027E0B8(RPBsbRangeBoardLine* pObj) {
     pObj->mUnk1C += lbl_804C3CE0;
     return 0;
 }
-
-// Static vectors of the unit
-static RPUtlVec3 sVec8794(0.0f, -1.0f, 0.0f);
-static RPUtlVec3 sVec87AC(1.0f, 0.0f, 0.0f);
 
 /**
  * @brief Frees the given object when a positive free flag is set

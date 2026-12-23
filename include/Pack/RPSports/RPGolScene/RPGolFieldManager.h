@@ -62,9 +62,14 @@ struct RPGolField948 {
 struct RPGolField8D0Ref {
     char unk00[0x14];
     u32 mUnk14;              // at 0x14
-    char unk18[0x58 - 0x18];
-    f32 mUnk58;              // at 0x58 (fn_802B8728 shifts a position by it)
-    char unk5C[0x6C - 0x5C];
+    char unk18[0x3C - 0x18];
+    f32 mUnk3C;              // at 0x3C
+    nw4r::math::VEC2 mUnk40; // at 0x40 (read by fn_802926EC's projection)
+    char unk48[0x54 - 0x48];
+    f32 mUnk54;              // at 0x54 (translation x)
+    f32 mUnk58;              // at 0x58 (translation y; fn_802B8568 subtracts it)
+    f32 mUnk5C;              // at 0x5C (translation z)
+    char unk60[0x6C - 0x60];
     u16 mUnk6C;              // at 0x6C
     char unk6E[0x74 - 0x6E];
     f32 mUnk74;              // at 0x74

@@ -105,6 +105,36 @@ public:
  * slots at 0x0C (RPBsb_8025C2C8's fn_8025E4CC) and 0x3C/0x40 (fn_8025E364)
  * are the only ones the units reach; the rest of the table is open work.
  */
+class Unk803C591C;
+
+//! Pointer to a virtual function of Unk803C591C
+typedef void (Unk803C591C::*Unk803C591CPmf)();
+
+/**
+ * @brief One of the eight callback states the target keeps at 0x168
+ *
+ * The state stores a vtable (lbl_803C59D8), its owner and two member function
+ * pointers; fn_8025F680 calls the one at 0x8 and fn_8025F650 the one at 0x14.
+ *
+ * TODO(fork): placeholder name.
+ */
+struct Unk803C591CState {
+    void* mpVtbl;                 // at 0x0
+    Unk803C591C* mpOwner;         // at 0x4
+    Unk803C591CPmf mpCallback;    // at 0x8
+    Unk803C591CPmf mpUpdate;      // at 0x14
+};
+
+/**
+ * @brief Pair of callbacks copied from the table at lbl_803C5548
+ *
+ * TODO(fork): placeholder name.
+ */
+struct Unk803C591CStatePair {
+    Unk803C591CPmf mpUpdate;
+    Unk803C591CPmf mpCallback;
+};
+
 class Unk803C591C {
 public:
     char unk00[0x28 - 0x0]; // at 0x0 (the vtable pointer is at 0x28)
@@ -125,7 +155,8 @@ public:
     virtual void unk3C(); // at 0x3C
     virtual void unk40(); // at 0x40
 
-    char unkGap2C[0x34 - 0x2C];           // at 0x2C
+    void* mpVtbl2C;                       // at 0x2C
+    char unkGap30[0x34 - 0x30];           // at 0x30
     s32 mUnk34;                           // at 0x34
     char unkGap38[0x40 - 0x38];           // at 0x38
     RPSysKokeshi* mpKokeshi;              // at 0x40 (the target's Mii avatar)
@@ -155,7 +186,9 @@ public:
     u8 mUnk124;                           // at 0x124
     char unk125[0x148 - 0x125];           // at 0x125
     nw4r::math::VEC3 mVec148;             // at 0x148
-    char unk154[0x268 - 0x154];           // at 0x154
+    char unk154[0x164 - 0x154];           // at 0x154
+    void* mpCallbackVtbl;                 // at 0x164
+    Unk803C591CState mStates[8];          // at 0x168
     f32 mUnk268;                          // at 0x268
     f32 mUnk26C;                          // at 0x26C
     f32 mUnk270;                          // at 0x270
@@ -177,9 +210,10 @@ public:
     f32 mUnk294;                          // at 0x294
     f32 mUnk298;                          // at 0x298
     f32 mUnk29C;                          // at 0x29C
-    char unk2A0[0x2A8 - 0x2A0];           // at 0x2A0
+    f32 mUnk2A0;                          // at 0x2A0
+    f32 mUnk2A4;                          // at 0x2A4
     Unk8025C2A8* mpDraw2A8;               // at 0x2A8
-    char unk2AC[0x2B0 - 0x2AC];           // at 0x2AC
+    void* mpUnk2AC;                       // at 0x2AC
     u32 mUnk2B0;                          // at 0x2B0
     void* mpUnk2B4;                       // at 0x2B4
     nw4r::math::VEC3 mVec2B8;             // at 0x2B8 (position on the range)
@@ -223,7 +257,7 @@ public:
     f32 mUnk4C8;                          // at 0x4C8
     f32 mUnk4CC;                          // at 0x4CC
     s32 mUnk4D0[3];                       // at 0x4D0
-    char unk4DC[0x4E0 - 0x4DC];           // at 0x4DC
+    u32 mUnk4DC;                          // at 0x4DC
     f32 mUnk4E0;                          // at 0x4E0
     f32 mUnk4E4;                          // at 0x4E4
     f32 mUnk4E8;                          // at 0x4E8
@@ -258,8 +292,11 @@ public:
 
     u32 mUnk04;                        // at 0x4
     nw4r::math::MTX34 mMtx;            // at 0x8
-    char unk38[0x3C - 0x38];           // at 0x38
+    void* mpUnk38;                     // at 0x38
     Unk8025C2A8Color* mpColor;         // at 0x3C
+    char unk40[0x70 - 0x40];           // at 0x40
+    f32 mUnk70;                        // at 0x70
+    f32 mUnk74;                        // at 0x74
 };
 
 /******************************************************************************
@@ -451,6 +488,14 @@ struct Unk80282BC8Arg {
  */
 class Unk803C6FF0 {
 public:
+    //! @brief Action block stored six times at 0x144 (vtable lbl_803C70B4)
+    struct Action {
+        void* mpVTable;                    // at 0x0
+        Unk803C6FF0* mpOwner;              // at 0x4
+        void (Unk803C6FF0::*mpCallback)(); // at 0x8
+        void (Unk803C6FF0::*mpUpdate)();   // at 0x14
+    };
+
     char unk00[0x28 - 0x0]; // at 0x0 (the vtable pointer is at 0x28)
 
     virtual void unk08();             // at 0x08 fn_802831B8
@@ -511,7 +556,8 @@ public:
     Unk80282BC8Widget* mpUnk128;       // at 0x128
     Unk80282BC8Obj* mpUnk12C;          // at 0x12C
     Unk80282BC8Obj* mpUnk130;          // at 0x130
-    char unk134[0x204 - 0x134];        // at 0x134
+    char unk134[0x144 - 0x134];        // at 0x134
+    Action mActions[6];                // at 0x144
     Unk80282BC8Widget* mpUnk204;       // at 0x204
     Unk80282BC8Widget* mpUnk208;       // at 0x208
     Unk80282BC8Widget* mpUnk20C;       // at 0x20C
@@ -521,12 +567,15 @@ public:
     f32 mUnk248;                       // at 0x248
     f32 mUnk24C;                       // at 0x24C
     f32 mUnk250;                       // at 0x250
-    char unk254[0x258 - 0x254];        // at 0x254
+    s32 mUnk254;                       // at 0x254
     s32 mUnk258;                       // at 0x258 (-1 until a player is picked)
     s32 mUnk25C;                       // at 0x25C
     u8 mUnk260;                        // at 0x260
     u8 mUnk261;                        // at 0x261
-    char unk262[0x27C - 0x262];        // at 0x262
+    char unk262[0x270 - 0x262];        // at 0x262
+    s32 mUnk270;                       // at 0x270
+    s32 mUnk274;                       // at 0x274
+    f32 mUnk278;                       // at 0x278
     Unk803C70C8* mpPanels[5];          // at 0x27C
 };
 

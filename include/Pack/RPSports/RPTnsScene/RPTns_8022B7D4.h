@@ -37,7 +37,8 @@ public:
     RPSysKokeshi* mpKokeshi;   // at 0x4
     Unk801BE444* mpUnk08;      // at 0x8
     Unk801BE444* mpUnk0C;      // at 0xC
-    char unk10[0x18 - 0x10];   // at 0x10
+    f32 mUnk10;                // at 0x10
+    f32 mUnk14;                // at 0x14
     u32 mUnk18;                // at 0x18
     u32 mUnk1C;                // at 0x1C
     nw4r::math::VEC3 mUnk20;   // at 0x20

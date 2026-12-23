@@ -7,6 +7,8 @@
 #include <Pack/RPKernel/RPSysMessage.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
+#include <Pack/RPSports/RPGolScene/RPGolCamera.h>
+#include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
 #include <Pack/RPSports/RPGolScene/RPGol_802AD660.h>
 #include <Pack/RPSports/RPSportsCommon/Unk803C3860.h>
@@ -178,11 +180,6 @@ extern "C" void fn_802A2CB4(void* pObj);
 extern "C" void fn_80294A24(void* pObj);
 
 extern u32 lbl_804BF918;
-
-//! Block of data copied into the sound manager
-struct UnkGolSndBlock {
-    u32 unk[12];  // offset 0x0, size 0x30
-};
 
 // Declarations of functions and data used by fn_8028E40C
 extern "C" char* fn_8029D978(void);
@@ -469,6 +466,16 @@ extern "C" void fn_8028E2EC(void*, u32 mode) {
 }
 
 /**
+ * @brief Sets one audio listener matrix if its camera slot is live
+ */
+static inline void SetListenerMatrix(RPSndAudioMgr* pMgr, s32 camNum,
+                                     const nw4r::math::MTX34& rMtx) {
+    if (pMgr->mCameraCount > camNum) {
+        pMgr->setListenerMatrix(camNum, rMtx);
+    }
+}
+
+/**
  * @brief Resets the golf systems for the current scene mode
  *
  * @param pObj Object
@@ -493,16 +500,11 @@ extern "C" void fn_8028E158(UnkGolMain* pObj) {
         fn_8029B43C(lbl_804BF890);
         fn_8028F0E8(lbl_804BF860);
 
-        u8* pMgr = (u8*)RPSndAudioMgr::instance();
-        u8* p = *(u8**)((u8*)lbl_804BF860 + 0xC);
-        s32 count = *(s32*)(pMgr + 0x850);
-        u8* pSrc = *(u8**)(p + 0x44);
+        RPGolCamera* pCam =
+            (RPGolCamera*)((RPGolCameraManager*)lbl_804BF860)->mp0C;
 
-        // TODO(fork): retail has a dead system_halt block between the two
-        // branches (a range assert on count); the rest matches.
-        if (count > 0) {
-            *(UnkGolSndBlock*)(pMgr + 0x758) = *(UnkGolSndBlock*)pSrc;
-        }
+        SetListenerMatrix(RPSndAudioMgr::instance(), 0,
+                          pCam->mpCamera->mViewMtx);
 
         fn_80292F18(lbl_804BF868);
         fn_80292C7C(lbl_804BF868);

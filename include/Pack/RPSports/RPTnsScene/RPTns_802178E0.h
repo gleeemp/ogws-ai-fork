@@ -105,7 +105,7 @@ public:
     virtual void unk2C();   // at 0x2C
 
 public:
-    void* mpUnk04;   // at 0x4
+    RPTnsSndObject* mpUnk04; // at 0x4
     u32 mUnk08;      // at 0x8
     nw4r::math::_VEC3 mVec0C;    // at 0xC
     nw4r::math::_VEC3 mRow18;    // at 0x18

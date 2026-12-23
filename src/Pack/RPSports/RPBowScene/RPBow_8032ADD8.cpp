@@ -1,6 +1,7 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPSports/RPBowScene/RPBowSound.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 #include <nw4r/math.h>
@@ -8,14 +9,18 @@
 
 namespace Bowling {
 // Extern Functions
-void fn_80327330(LaneContext* pLane, PinStatus* pStatus);
+void fn_80327330(LaneContext* pLane, Bowling::PinStatus* pStatus);
 void ResetPinSetterState(LaneContext* pLane, u8 state);
+int fn_80324B10(LaneContext* pLane);
+void fn_80324994(PinStatus* pStatus, LaneContext* pLane);
 } // namespace Bowling
 
 // Extern Data
 extern u8 lbl_804BF9D8;
+extern u8 lbl_804BF998;
 extern u8 lbl_804BF9D9;
 extern u8 lbl_804BF9E0;
+extern u8 lbl_804BF9E8;
 extern u8 lbl_804BF9E9;
 extern u8 lbl_804BF9F8;
 extern void* lbl_804BFA00;
@@ -34,6 +39,7 @@ extern "C" s32 lbl_804BF9F4;
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, s32 freeFlag);
 extern "C" void fn_801F5634(void* pObj, u32 arg0, u32 arg1, u8* pColor);
 extern "C" void fn_801EE518(void* pObj, s32 arg);
+extern "C" void fn_801F5524(void* pObj, s32 arg0, s32 arg1);
 extern "C" f32 fn_801EFA00(void* pObj, s32 arg);
 extern "C" void fn_801EF944(void* pObj, s32 arg);
 extern "C" void* fn_801F9390(void* pLayout, s32 index);
@@ -42,15 +48,33 @@ extern "C" void fn_801F7E38(void* pObj, u32 value);
 extern "C" u32 fn_801F7E1C(void* pObj);
 extern "C" void fn_801F7E00(void* pObj, u32 value);
 extern "C" u32 OSGetTick();
+extern "C" char lbl_80392B58[];
 
-extern "C" void fn_8031B3C0(void* pObj);
+extern "C" f32 fn_8031B3C0(void* pObj);
 extern "C" void fn_8031EFE4(nw4r::math::MTX34* pMtx, void* pObj);
 extern "C" void fn_8031F28C(void* pObj, s32 arg);
 extern "C" void fn_8031FDC4(void* pObj, s32 arg0, s32 arg1);
 extern "C" void fn_80347C9C(void* pObj, s32 idx);
 extern "C" s32 fn_80347AC4(void* pObj);
+extern "C" u32 fn_80347B0C(void* pObj);
 extern "C" s32 fn_80347AB4(void* pObj);
 extern "C" bool fn_8034F570(void* pObj, s32 idx);
+extern "C" void fn_803231A4(void* p1, void* p2, void* p3, void* p4,
+                            void* p5, u8 arg, f32 value);
+extern "C" void fn_80322B68(void* pObj, s32 arg, f32 f1, f32 f2);
+extern "C" void fn_8032212C(void* pObj);
+extern "C" u8 fn_80322114(void* pObj);
+extern "C" f32 fn_80347A80(void* pObj);
+extern "C" s32 fn_803479A8(void* pObj);
+extern "C" s32 fn_80347898(void* pObj);
+extern "C" s32 fn_80347808(void* pObj);
+extern "C" s32 fn_803477C0(void* pObj);
+extern "C" s32 fn_80347778(void* pObj);
+extern "C" s32 fn_803478E0(void* pObj);
+extern "C" s32 fn_80347A38(void* pObj);
+extern "C" void fn_80324AA8(Bowling::PinStatus* pStatus);
+extern "C" void fn_80324AF4(Bowling::PinStatus* pStatus, u32 value);
+extern "C" s32 fn_803248F8(Bowling::LaneContext* pLane);
 
 //! Number of models the table below holds
 static const int MODEL_COUNT = 20;
@@ -140,7 +164,8 @@ struct Unk8032B558 {
  * @brief Object switched by the byte fields below
  */
 struct Unk8032E528Flags {
-    u8 mBytes[0x24]; // at 0x0
+    u8 mBytes[0x30]; // at 0x0
+    u32 mUnk30;      // at 0x30
 
     void setFlag(s32 idx) {
         mBytes[idx] = 1;
@@ -165,13 +190,21 @@ struct Unk8032E528Index {
  * @brief Object holding the state of the lanes
  */
 struct Unk8032E528State {
-    u8 pad_00[0x328];  // at 0x0
+    u8 pad_00[0x194];  // at 0x0
+    f32 mUnk194;       // at 0x194
+    f32 mUnk198;       // at 0x198
+    f32 mUnk19C;       // at 0x19C
+    s32 mUnk1A0;       // at 0x1A0
+    u8 pad_1A4[0x4];   // at 0x1A4
+    u8 mUnk1A8;        // at 0x1A8
+    u8 pad_1A9[0x17F]; // at 0x1A9
     s32 mUnk328;       // at 0x328
     s32 mUnk32C;       // at 0x32C
     u8 pad_330[0x4];   // at 0x330
     u8 mUnk334;        // at 0x334
     u8 pad_335[0xF];   // at 0x335
     s32 mUnk344;       // at 0x344
+    u8 mUnk348;        // at 0x348
 };
 
 /**
@@ -237,7 +270,7 @@ struct Unk8032E528 {
 /**
  * @brief Set of flags packed 30 to a word, with its own count
  */
-struct Unk8032E2C4Set {
+struct Unk8032E43C {
     u32 mBits[4]; // at 0x0
     s32 mCount;   // at 0x10
 };
@@ -246,22 +279,56 @@ struct Unk8032E2C4Set {
  * @brief Entry of one group of the object below
  */
 struct Unk8032E2C4Entry {
-    Unk8032E2C4Set mSetA; // at 0x0
-    Unk8032E2C4Set mSetB; // at 0x14
-    u8 pad_28[0x24];      // at 0x28
+    Unk8032E43C mSetA; // at 0x0
+    Unk8032E43C mSetB; // at 0x14
+    Unk8032E43C mSetC; // at 0x28
+    u8 mFlags[3];            // at 0x3C
+    u8 pad_3F;               // at 0x3F
+    s32 mScore;              // at 0x40
+    u8 mHasScore;            // at 0x44
+    u8 pad_45[0x3];          // at 0x45
+    s32 mTotalScore;         // at 0x48
 };
 
 /**
  * @brief Group of the object below, holding its flags
  */
 struct Unk8032E2C4 {
-    u8 pad_00[0x8];               // at 0x0
+    virtual s32 vf08();  // at 0x8
+    virtual s32 vf0C();  // at 0xC
+    virtual s32 vf10();  // at 0x10
+    virtual s32 vf14();  // at 0x14
+    virtual s32 vf18();  // at 0x18
+
+    u8 pad_04[0x4];               // at 0x4
     s32 mUnk08;                   // at 0x8
     s32 mUnk0C;                   // at 0xC
     s32 mUnk10;                   // at 0x10
-    u8 pad_14[0x4];               // at 0x14
-    s32 mUnk18;                   // at 0x18
-    u8 pad_1C[0x58];              // at 0x1C
+    s32 mUnk14;                   // at 0x14
+    union {
+        s32 mUnk18;               // at 0x18
+        s32 mCount;               // at 0x18
+    };
+    u8 mUnk1C;                    // at 0x1C
+    u8 mUnk1D;                    // at 0x1D
+    u8 pad_1E[0x2];               // at 0x1E
+    s32 mUnk20;                   // at 0x20
+    u8 mUnk24;                    // at 0x24
+    u8 mUnk25;                    // at 0x25
+    u8 pad_26[0x6];               // at 0x26
+    u8 mLaneFlags[4];             // at 0x2C
+    s32 mUnk30;                   // at 0x30
+    s32 mUnk34;                   // at 0x34
+    Bowling::PinStatus mPinStatus;         // at 0x38
+    union {
+        Unk8032E43C mSet;          // at 0x4C
+        Bowling::PinStatus mPinStatusCopy;     // at 0x4C
+    };
+    f32 mUnk60;                   // at 0x60
+    f32 mUnk64;                   // at 0x64
+    f32 mUnk68;                   // at 0x68
+    f32 mUnk6C;                   // at 0x6C
+    f32 mUnk70;                   // at 0x70
     Unk8032E2C4Entry mEntries[9]; // at 0x74
     u8 pad_320[0x24];             // at 0x320
 };
@@ -331,14 +398,6 @@ struct Unk8032ADD8 {
 };
 
 /**
- * @brief Set of flags packed 30 to a word
- */
-struct Unk8032E43C {
-    u32 mBits[4]; // at 0x0
-    s32 mCount;   // at 0x10
-};
-
-/**
  * @brief One lane of the scoring data
  */
 struct Unk8032AFE4Lane {
@@ -352,17 +411,7 @@ struct Unk8032AFE4Lane {
 /**
  * @brief Object scored by fn_8032AFE4
  */
-struct Unk8032AFE4 {
-    virtual s32 vf08(); // at 0x8
-    u8 pad_04[0x14];    // at 0x4
-    s32 mCount;         // at 0x18
-    u8 pad_1C[0x44];    // at 0x1C
-    f32 mUnk60;         // at 0x60
-    f32 mUnk64;         // at 0x64
-    f32 mUnk68;         // at 0x68
-    f32 mUnk6C;         // at 0x6C
-    f32 mUnk70;         // at 0x70
-};
+typedef Unk8032E2C4 Unk8032AFE4;
 
 /**
  * @brief Object holding the manager used by the scene update below
@@ -370,14 +419,7 @@ struct Unk8032AFE4 {
 struct Unk8032B6B4Local {
     u8 pad_00[0x68]; // at 0x0
     void* mp68;      // at 0x68
-};
-
-/**
- * @brief Holder of the lane context
- */
-struct Unk8032B6B4LaneHolder {
-    u8 pad_00[0x4];                  // at 0x0
-    Bowling::LaneContext* mpLane;    // at 0x4
+    void* mp6C;      // at 0x6C
 };
 
 /**
@@ -389,14 +431,24 @@ struct Unk8032B6B4 {
     u8 pad_08[0x4];                  // at 0x8
     void* mpRenderer;                // at 0xC
     Unk8032E528State* mpState;       // at 0x10
-    Unk8032AFE4* mpSel;              // at 0x14
+    Unk8032E2C4* mpSel;              // at 0x14
     u8 pad_18[0x4];                  // at 0x18
-    Unk8032B6B4LaneHolder* mpLane;   // at 0x1C
-    u8 pad_20[0xC];                  // at 0x20
+    Bowling::RPBowGlobalLaneManager* mpLane; // at 0x1C
+    u8 pad_20[0x8];                  // at 0x20
+    void* mpPad;                     // at 0x28
     Unk8032B6B4Local* mpLocal;       // at 0x2C
     u8 pad_30[0xC];                  // at 0x30
     s32 mUnk3C;                      // at 0x3C
     s32 mUnk40;                      // at 0x40
+    s32 mUnk44;                      // at 0x44
+    s32 mUnk48;                      // at 0x48
+    u8 mUnk4C;                       // at 0x4C
+    u8 pad_4D[0x7];                  // at 0x4D
+    u8 mUnk54;                       // at 0x54
+    u8 pad_55[0xF];                  // at 0x55
+    u8 mUnk64;                       // at 0x64
+    u8 pad_65[0xC];                  // at 0x65
+    u8 mUnk71;                       // at 0x71
 };
 
 /**
@@ -467,31 +519,6 @@ struct Unk8032C144 {
 };
 
 /**
- * @brief Stream handled by the sound manager of fn_8032E71C
- */
-struct Unk8032E71CStream {
-    u8 pad_00[0x78];  // at 0x0
-    u32 mId78;        // at 0x78
-};
-
-/**
- * @brief View of the sound manager used by fn_8032E71C
- */
-struct Unk8032E71CSnd {
-    u8 pad_00[0x100];                            // at 0x0
-    nw4r::snd::SoundArchive* mpArchive;          // at 0x100
-    u8 pad_104[0x820];                           // at 0x104
-    Unk8032E71CStream* mpStream;                 // at 0x924
-    u8 pad_928[0x4];                             // at 0x928
-    u8* mpHandle92C;                             // at 0x92C
-    u8 pad_930[0x10];                            // at 0x930
-    u32 mTick940;                                // at 0x940
-    u32 mUnk944;                                 // at 0x944
-    u8 pad_948[0x28];                            // at 0x948
-    u8 mUnk970;                                  // at 0x970
-};
-
-/**
  * @brief Object updated by fn_8032E71C
  */
 struct Unk8032E71C {
@@ -536,9 +563,6 @@ static s32 CountFlags(const u32* pBits, s32 numBits) {
  *
  * @param pObj Scene object
  */
-// TODO(fork): 99.52% registers: retail reloads the stream handle for the
-// stop call; the typed member form lets mwcc reuse the earlier load (the
-// same wall as fn_8032B6B4, released there too).
 extern "C" void fn_8032E71C(Unk8032E71C* pObj) {
     if (pObj->mUnk40 == 0) {
         pObj->mRandom = (s32)(RPUtlRandom::getU32() % 3);
@@ -555,18 +579,9 @@ extern "C" void fn_8032E71C(Unk8032E71C* pObj) {
 
         fn_8031FDC4(pObj->mpIndex, 0, 1);
 
-        Unk8032E71CSnd* pSnd = (Unk8032E71CSnd*)spInstance__13RPSndAudioMgr;
-        if (pSnd->mUnk970 != 0) {
-            const char* pName = pSnd->mpArchive->GetSoundLabelString(0x4A);
-            if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
-                goto pickMode;
-            }
-        }
-
-        ((RPSndAudioMgrVt*)pSnd)->V44((u8*)&pSnd->mpHandle92C, 0x4A);
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x4A);
     }
 
-pickMode:
     if (pObj->mRandom == 2) {
         fn_8032B558((Unk8032B558*)pObj, 0);
     } else {
@@ -587,47 +602,8 @@ pickMode:
         pObj->mUnk3C = 1;
         pObj->mUnk40 = -1;
 
-        u8* pHandle = (u8*)((Unk8032E71CSnd*)spInstance__13RPSndAudioMgr)
-                          ->mpHandle92C;
-        if (pHandle != NULL) {
-            if (pHandle != NULL) {
-                ((RPSndAudioMgrVt*)pHandle)->V04(0x3C);
-            }
-        }
-
-        Unk8032E71CSnd* pSnd = (Unk8032E71CSnd*)spInstance__13RPSndAudioMgr;
-        Unk8032E71CStream* pStream = pSnd->mpStream;
-
-        if (pStream == NULL ||
-            (pStream != NULL ? pStream->mId78 : 0xFFFFFFFF) != 0x3E) {
-            if (pSnd->mUnk970 == 0) {
-                pStream = pSnd->mpStream;
-                if (pStream != NULL) {
-                    ((RPSndAudioMgrVt*)pStream)->V04(0);
-                }
-
-                pSnd->mTick940 = OSGetTick();
-                pSnd->mUnk944 = 0;
-                ((RPSndAudioMgrVt*)pSnd)->V44((u8*)&pSnd->mpStream, 0x3E);
-
-                pStream = pSnd->mpStream;
-                if (pStream != NULL) {
-                    u32 userParamId =
-                        pStream != NULL ? pStream->mId78 : 0xFFFFFFFF;
-                    f32 send = (f32)(u8)pSnd->mpArchive->GetSoundUserParam(
-                                     userParamId) /
-                               lbl_804C614C;
-
-                    if (send != lbl_804C6130) {
-                        pStream = pSnd->mpStream;
-                        if (pStream != NULL) {
-                            ((nw4r::snd::detail::BasicSound*)pStream)
-                                ->SetFxSend(nw4r::snd::AUX_A, send);
-                        }
-                    }
-                }
-            }
-        }
+        RPSndAudioMgr::instance()->stopWaveSound(0x3C);
+        RPSndAudioMgr::instance()->startStreamWithFx(0x3E);
     }
 
     fn_8031B3C0(pObj->mpState);
@@ -690,89 +666,6 @@ extern "C" void fn_8032E528(Unk8032E528* pObj) {
     nw4r::math::MTX34 mtx;
     fn_8031EFE4(&mtx, pObj->mpIndex);
     pObj->mpMtxOwner->mpMtx->mMtx = mtx;
-}
-
-/**
- * @brief Counts the flags that are set
- *
- * @param pObj Set
- */
-extern "C" s32 fn_8032E4B4(Unk8032E43C* pObj) {
-    s32 count = 0;
-
-    for (s32 i = 0; i < pObj->mCount; i++) {
-        if (pObj->mBits[i / 30] & (1 << (i % 30))) {
-            count++;
-        }
-    }
-
-    return count;
-}
-
-/**
- * @brief Counts the flags that are not set
- *
- * @param pObj Set
- */
-extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) {
-    s32 count = 0;
-
-    for (s32 i = 0; i < pObj->mCount; i++) {
-        if (pObj->mBits[i / 30] & (1 << (i % 30))) {
-            count++;
-        }
-    }
-
-    return pObj->mCount - count;
-}
-
-/**
- * @brief Tells whether the entry the object points at holds any flag
- *
- * @param pObj Object
- */
-extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj) {
-    if (pObj->mUnk08 == pObj->mUnk18) {
-        s32 mode = pObj->mUnk0C;
-
-        if (mode == 0) {
-            return 0;
-        }
-
-        if (mode == 1) {
-            Unk8032E2C4Entry* pEntry = &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
-
-            s32 count = 0;
-            for (s32 i = 0; i < pEntry->mSetA.mCount; i++) {
-                if (pEntry->mSetA.mBits[i / 30] & (1 << (i % 30))) {
-                    count++;
-                }
-            }
-
-            if (count == 0) {
-                return 0;
-            }
-        }
-
-        if (mode == 2) {
-            Unk8032E2C4Entry* pEntry = &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
-
-            s32 count = 0;
-            for (s32 i = 0; i < pEntry->mSetB.mCount; i++) {
-                if (pEntry->mSetB.mBits[i / 30] & (1 << (i % 30))) {
-                    count++;
-                }
-            }
-
-            if (count == 0) {
-                return 0;
-            }
-        }
-
-        return 1;
-    }
-
-    return pObj->mUnk0C == 1;
 }
 
 /**
@@ -857,6 +750,1046 @@ check50:
     fn_8031F28C(pObj->mpRenderer, 0);
 }
 
+
+extern "C" s32 fn_8032E4B4(Unk8032E43C* pObj) __attribute__((never_inline));
+extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline));
+extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj);
+
+/**
+ * @brief View of the pin setter object held at offset 0x18 of the scene
+ */
+struct Unk8032C39CLaneData {
+    u8 pad_00[0x4EC];              // at 0x0
+    f32 mField4EC;                 // at 0x4EC
+    f32 mField4F0;                 // at 0x4F0
+    s32 mField4F4;                 // at 0x4F4
+    u8 mField4F8;                  // at 0x4F8
+    u8 mField4F9;                  // at 0x4F9
+    u8 mField4FA;                  // at 0x4FA
+    u8 pad_4FB[0x50C - 0x4FB];     // at 0x4FB
+    u8 mField50C;                  // at 0x50C
+};
+
+/**
+ * @brief Tests whether the selected entry of the lane table is active
+ *
+ * @param pObj Lane table
+ */
+static inline u8 IsEntryActive(Unk8032E2C4* pObj) {
+    if (pObj->mUnk08 == pObj->mUnk18) {
+        s32 mode = pObj->mUnk0C;
+
+        if (mode == 0) {
+            return 0;
+        }
+
+        if (mode == 1) {
+            Unk8032E2C4Entry* pEntry =
+                &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
+            Unk8032E43C* pSet = &pEntry->mSetA;
+
+            s32 count = 0;
+            for (s32 i = 0; i < pSet->mCount; i++) {
+                if (pSet->mBits[i / 30] & (1 << (i % 30))) {
+                    count++;
+                }
+            }
+
+            if (count == 0) {
+                return 0;
+            }
+        }
+
+        if (mode == 2) {
+            Unk8032E2C4Entry* pEntry =
+                &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
+            Unk8032E43C* pSet = &pEntry->mSetB;
+
+            s32 count = 0;
+            for (s32 i = 0; i < pSet->mCount; i++) {
+                if (pSet->mBits[i / 30] & (1 << (i % 30))) {
+                    count++;
+                }
+            }
+
+            if (count == 0) {
+                return 0;
+            }
+        }
+
+        return 1;
+    }
+
+    return pObj->mUnk0C == 1;
+}
+
+/**
+ * @brief Tests whether the given pin status is a split
+ *
+ * @param rStatus Pin status
+ */
+static inline bool IsSplitPinStatus(const Bowling::PinStatus& rStatus) {
+    if (lbl_804BF998 != 0) {
+        return true;
+    }
+
+    if (rStatus.pinBits[0] & 1) {
+        return false;
+    }
+
+    s32 pinOrder[10] = {3, 2, 4, 1, 3, 5, 0, 2, 4, 6};
+    u32 pinMask = 0;
+    for (s32 i = 0; i < rStatus.pinCount; i++) {
+        if (rStatus.pinBits[i / 30] & (1 << (i % 30))) {
+            pinMask |= 1 << pinOrder[i];
+        }
+    }
+
+    for (s32 j = 0; j < 5; j++) {
+        if (!(pinMask & (1 << j))) {
+            continue;
+        }
+        if (pinMask & (1 << (j + 1))) {
+            continue;
+        }
+        for (s32 k = j + 2; k < 7; k++) {
+            if (pinMask & (1 << k)) {
+                return true;
+            }
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Plays a system sound effect unless the id names a BGM track
+ *
+ * @param id Sound id
+ */
+static inline void PlayBowSceneSound(u32 id) {
+    Unk8032C144Snd* pSnd = (Unk8032C144Snd*)spInstance__13RPSndAudioMgr;
+
+    if (pSnd->mUnk970 != 0) {
+        const char* pName = pSnd->mpArchive->GetSoundLabelString(id);
+        if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+            return;
+        }
+    }
+
+    ((RPSndAudioMgrVt*)pSnd)->V44(pSnd->mHandle928, id);
+}
+
+/**
+ * @brief Updates the lane table and the sounds of the second bowling state
+ *
+ * @param pObj Scene object
+ */
+// TODO(fork): partial port of the large state update; registers and the
+// scoring table's loop temporaries still differ from retail.
+extern "C" void fn_8032C39C(Bowling::Unk8032EA58* pObj) {
+    if (pObj->view_0x34.field_0x40 == 0) {
+        lbl_804BF9E9 = 0;
+        lbl_804BF9E8 = 0;
+
+        Unk8032E528State* pState =
+            (Unk8032E528State*)pObj->view_0x00.pUnk_0x10;
+        if (pState->mUnk328 != 3) {
+            pState->mUnk328 = 3;
+            pState->mUnk32C = -1;
+            pState->mUnk334 = 0;
+        }
+
+        Bowling::LaneContext* pLaneArg =
+            pObj->view_0x00.pLaneManager->pLanes[0];
+        s32 selIdx =
+            ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->vf0C();
+        u8* pPinBytes = (u8*)pObj->view_0x34.pUnk_0x50;
+        fn_803231A4(pObj->view_0x00.pUnk_0x18, pObj->view_0x00.pUnk_0x28,
+                    pObj->view_0x00.pUnk_0x20, pLaneArg,
+                    pObj->view_0x00.pUnk_0x0C, pPinBytes[selIdx], 0.0f);
+
+        f32 f0;
+        f32 f1;
+        f1 = pObj->view_0x34.field_0x5C;
+        f0 = pObj->view_0x34.field_0x58;
+        Unk8032C39CLaneData* pSetter =
+            (Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18;
+        pSetter->mField4F0 = f0;
+        pSetter->mField4EC = f1;
+
+        fn_8031FDC4(pObj->view_0x00.pUnk_0x0C, 1, 0);
+        Bowling::fn_80327330(
+            pObj->view_0x00.pLaneManager->pLanes[0],
+            &((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatus);
+
+        s32 active = IsEntryActive((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14);
+        Bowling::ResetPinSetterState(
+            pObj->view_0x00.pLaneManager->pLanes[0], active);
+
+        Bowling::LaneContext* pLaneReset =
+            pObj->view_0x00.pLaneManager->pLanes[0];
+        pLaneReset->field_1EC4 = 0;
+        pLaneReset->field_1EC0 = 0;
+
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->setFlag(3);
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x23] = 1;
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x2F] = 0;
+
+        fn_80347C9C(pObj->view_0x00.pUnk_0x28,
+                    ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->vf0C());
+        pObj->view_0x34.field_0x60 = 0;
+        pObj->view_0x34.field_0x38 = 0;
+        pObj->view_0x34.field_0x55 = 0;
+        pObj->view_0x34.field_0x56 = 0;
+        pObj->view_0x34.field_0x57 = 0;
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(4);
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(1);
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(5);
+        fn_8032B558((Unk8032B558*)pObj, 1);
+        pObj->bytes_0x70.unk70 = 0;
+    } else {
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x23] = 0;
+    }
+
+    fn_80322B68((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18, 0, -1.0f,
+                -1.0f);
+
+    pObj->view_0x34.field_0x58 =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F0;
+    pObj->view_0x34.field_0x5C =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4EC;
+
+    ((Bowling::NpcLaneDataHolder*)pObj->view_0x00.pUnk_0x0C)
+        ->subData.field_0x18 =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4EC;
+    ((Unk8032E528State*)pObj->view_0x00.pUnk_0x10)->mUnk19C =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4EC;
+
+    ((Bowling::NpcLaneDataHolder*)pObj->view_0x00.pUnk_0x0C)
+        ->subData.field_0x1C =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F0;
+    ((Unk8032E528State*)pObj->view_0x00.pUnk_0x10)->mUnk198 =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F0;
+
+    ((Unk8032E528State*)pObj->view_0x00.pUnk_0x10)->mUnk1A8 =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField50C;
+
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[2] =
+        (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField50C == 0);
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x22] = 0;
+
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[3] =
+        (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField50C == 0);
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x22] = 0;
+
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x2C] =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField50C;
+
+    if (fn_8031B3C0(pObj->view_0x00.pUnk_0x10) > 0.02f ||
+        pObj->view_0x34.field_0x40 < 10) {
+        fn_8031B3C0(pObj->view_0x00.pUnk_0x10);
+        fn_8031F28C(pObj->view_0x00.pUnk_0x0C, 0);
+    }
+
+    fn_8032212C(pObj->view_0x00.pUnk_0x18);
+
+    if (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F8 != 0) {
+        Unk8032E528State* pState1 =
+            (Unk8032E528State*)pObj->view_0x00.pUnk_0x10;
+        if (pState1->mUnk328 != 4) {
+            pState1->mUnk328 = 4;
+            pState1->mUnk32C = -1;
+            pState1->mUnk334 = 0;
+        }
+
+        Unk8032E528Flags* pFlags1 =
+            (Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04;
+        pFlags1->mBytes[0x21] = 0;
+        pFlags1->mBytes[0x25] = 0;
+        pFlags1->mBytes[0x22] = 0;
+        fn_801EE518(pObj->view_0x00.pUnk_0x2C, 0);
+    } else {
+        Unk8032E528Flags* pFlags1 =
+            (Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04;
+        pFlags1->mBytes[0x21] = 1;
+        pFlags1->mBytes[0x25] =
+            (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F4 ==
+             1);
+        pFlags1->mBytes[0x22] = 0;
+    }
+
+    if (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F9 != 0) {
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(2);
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(3);
+
+        if (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4FA !=
+            0) {
+            bool over = pObj->view_0x00.pLaneManager->pLanes[0]
+                            ->throwContext.direction.z > 1.7f;
+
+            Unk8032E528State* pState2 =
+                (Unk8032E528State*)pObj->view_0x00.pUnk_0x10;
+            if (pState2->mUnk328 != 5) {
+                pState2->mUnk328 = 5;
+                pState2->mUnk32C = -1;
+                pState2->mUnk334 = 0;
+            }
+            pState2->mUnk348 = over ? 1 : 0;
+            pObj->view_0x34.field_0x3C = 3;
+            pObj->view_0x34.field_0x40 = -1;
+            fn_801EE518(pObj->view_0x00.pUnk_0x2C, 1);
+        } else {
+            Unk8032E528State* pState2 =
+                (Unk8032E528State*)pObj->view_0x00.pUnk_0x10;
+            pState2->mUnk194 = 1.0f;
+            pState2->mUnk1A0 = -1;
+        }
+    }
+
+    if (pObj->view_0x00.pLaneManager->pLanes[0]->throwContext.flag_0xF8 !=
+        0) {
+        pObj->view_0x34.field_0x3C = 3;
+        pObj->view_0x34.field_0x40 = -1;
+        pObj->bytes_0x70.unk70 = 1;
+        fn_801EE518(pObj->view_0x00.pUnk_0x2C, 1);
+    }
+
+    Bowling::RPBowTrajectoryGuide* pTraj =
+        ((Bowling::SceneObjectManager*)pObj->view_0x00.pUnk_0x08)
+            ->entities.trajectoryGuide;
+    if (pObj->view_0x34.field_0x40 == 0) {
+        pTraj->Reset();
+    }
+
+    pTraj->mStartX =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F0;
+    pTraj->mAngle =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4EC;
+    pTraj->mActiveModelIndex =
+        (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F4 != 1);
+    pTraj->unk_0x5C =
+        ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField50C;
+    pTraj->mLimitCenter = 0.0f;
+    pTraj->mLimitWidth = 6.8f;
+    pTraj->mIsVisible =
+        (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F8 == 0);
+
+    if (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)->mField4F9 != 0) {
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(6);
+    } else {
+        pObj->view_0x34.field_0x60++;
+        ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->mBytes[0x2F] =
+            fn_80322114(pObj->view_0x00.pUnk_0x18);
+
+        if ((s32)fn_80347A80(pObj->view_0x00.pUnk_0x28) == 0) {
+            if (((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)
+                    ->mField50C != 0) {
+                pObj->view_0x34.field_0x60 = 0;
+            }
+
+            if (pObj->view_0x34.field_0x60 > 0x28 &&
+                ((Unk8032C39CLaneData*)pObj->view_0x00.pUnk_0x18)
+                        ->mField4F8 == 0) {
+                ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->setFlag(6);
+            } else {
+                ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(6);
+            }
+        } else if (((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)
+                       ->mBytes[6] == 0) {
+            bool hit =
+                fn_80347A80(pObj->view_0x00.pUnk_0x28) > 250.0f ||
+                fn_803479A8(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347898(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347808(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_803477C0(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347778(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_803478E0(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347A38(pObj->view_0x00.pUnk_0x28) != 0;
+
+            if (hit) {
+                pObj->view_0x34.field_0x60 = 0;
+            }
+            if (pObj->view_0x34.field_0x60 == 0x12C) {
+                ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->setFlag(6);
+            }
+        } else if (pObj->view_0x34.field_0x60 > 0x186) {
+            bool hit =
+                fn_80347A80(pObj->view_0x00.pUnk_0x28) > 250.0f ||
+                fn_803479A8(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347898(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347808(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_803477C0(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347778(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_803478E0(pObj->view_0x00.pUnk_0x28) != 0 ||
+                fn_80347A38(pObj->view_0x00.pUnk_0x28) != 0;
+
+            if (hit) {
+                ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(6);
+                pObj->view_0x34.field_0x60 = 0;
+            }
+        }
+    }
+
+    if (pObj->view_0x34.field_0x38 == 0) {
+        if (pObj->view_0x00.pLaneManager->pLanes[0]
+                ->throwContext.isGutterBall != 0) {
+            PlayBowSceneSound(0x34);
+            pObj->view_0x34.field_0x38 = 1;
+        }
+    }
+
+    if (!IsEntryActive((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)) {
+        if (pObj->view_0x34.field_0x55 == 0) {
+            if (fn_803248F8(pObj->view_0x00.pLaneManager->pLanes[0]) >= 7) {
+                PlayBowSceneSound(0x31);
+                pObj->view_0x34.field_0x55 = 1;
+            }
+        }
+
+        if (pObj->view_0x34.field_0x56 == 0) {
+            if (fn_803248F8(pObj->view_0x00.pLaneManager->pLanes[0]) >=
+                10) {
+                PlayBowSceneSound(0x2F);
+                ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)
+                    ->startSound((u32)0x54);
+                pObj->view_0x34.field_0x56 = 1;
+            }
+        }
+    }
+
+    if (pObj->view_0x34.field_0x57 == 0) {
+        if (pObj->view_0x00.pLaneManager->pLanes[0]
+                ->throwContext.flag_0xD1 != 0) {
+            ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)
+                ->startSound((u32)0x37);
+            pObj->view_0x34.field_0x57 = 1;
+            pObj->view_0x34.field_0x38 = 1;
+        }
+    }
+
+    nw4r::math::VEC3 pos(0.0f, 0.0f, 60.0f);
+    ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)->set3DPosition(pos);
+
+    if (Bowling::fn_80324B10(pObj->view_0x00.pLaneManager->pLanes[0]) ==
+        0) {
+        return;
+    }
+
+    fn_801EE518(pObj->view_0x00.pUnk_0x2C, 1);
+    pObj->bytes_0x70.field_0x71 = 0;
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(3);
+    ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->clearFlag(2);
+
+    Unk8032E2C4* pSelOld = (Unk8032E2C4*)pObj->view_0x00.pUnk_0x14;
+    Bowling::PinStatus oldStatus = pSelOld->mPinStatusCopy;
+    s32 wasActive = IsEntryActive(pSelOld);
+
+    Bowling::PinStatus status;
+    Bowling::fn_80324994(&status, pObj->view_0x00.pLaneManager->pLanes[0]);
+    Bowling::PinStatus newStatus = status;
+    Unk8032E2C4* pSel = (Unk8032E2C4*)pObj->view_0x00.pUnk_0x14;
+    if (pSel->mUnk24 != 0) {
+        fn_80324AA8(&newStatus);
+    }
+
+    pSel->mPinStatus = newStatus;
+    pSel->mPinStatusCopy = newStatus;
+    pSel->mUnk1C = 0;
+    pSel->mUnk1D = 0;
+    pSel->mUnk30 = 0;
+
+    *(Bowling::PinStatus*)(&pSel[pSel->mUnk10]
+                                .mEntries[pSel->mUnk08]
+                                .mSetA +
+                            pSel->mUnk0C) = newStatus;
+    pSel[pSel->mUnk10].mEntries[pSel->mUnk08].mFlags[pSel->mUnk0C] = 1;
+
+    for (s32 i = 0; i < 11; i++) {
+        s32 score = -1;
+
+        if (i == pSel->mUnk18) {
+            if (pSel[pSel->mUnk10].mEntries[i].mFlags[0] != 0 &&
+                fn_8032E4B4(&pSel[pSel->mUnk10].mEntries[i].mSetA) ==
+                    0) {
+                if (pSel[pSel->mUnk10].mEntries[i].mFlags[1] != 0 &&
+                    fn_8032E4B4(
+                        &pSel[pSel->mUnk10].mEntries[i].mSetB) == 0) {
+                    if (pSel[pSel->mUnk10].mEntries[i].mFlags[2] != 0) {
+                        score =
+                            fn_8032E43C(
+                                &pSel[pSel->mUnk10].mEntries[i].mSetC) +
+                            20;
+                    }
+                } else {
+                    if (pSel[pSel->mUnk10].mEntries[i].mFlags[2] != 0) {
+                        score =
+                            fn_8032E43C(
+                                &pSel[pSel->mUnk10].mEntries[i].mSetC) +
+                            10;
+                    }
+                }
+            } else {
+                if (pSel[pSel->mUnk10].mEntries[i].mFlags[1] != 0) {
+                    if (fn_8032E4B4(
+                            &pSel[pSel->mUnk10].mEntries[i].mSetB) !=
+                        0) {
+                        score = fn_8032E43C(
+                            &pSel[pSel->mUnk10].mEntries[i].mSetB);
+                    } else if (pSel[pSel->mUnk10].mEntries[i].mFlags[2] !=
+                               0) {
+                        score =
+                            fn_8032E43C(
+                                &pSel[pSel->mUnk10].mEntries[i].mSetC) +
+                            10;
+                    }
+                }
+            }
+        } else {
+            if (pSel[pSel->mUnk10].mEntries[i].mFlags[0] != 0 &&
+                fn_8032E4B4(&pSel[pSel->mUnk10].mEntries[i].mSetA) ==
+                    0) {
+                if (pSel[pSel->mUnk10].mEntries[i + 1].mFlags[0] != 0 &&
+                    fn_8032E4B4(
+                        &pSel[pSel->mUnk10].mEntries[i + 1].mSetA) ==
+                        0) {
+                    if (i + 1 == pSel->mUnk18) {
+                        if (pSel[pSel->mUnk10].mEntries[i + 1].mFlags[1] !=
+                            0) {
+                            score = fn_8032E43C(
+                                        &pSel[pSel->mUnk10]
+                                             .mEntries[i + 1]
+                                             .mSetB) +
+                                    20;
+                        }
+                    } else {
+                        if (pSel[pSel->mUnk10].mEntries[i + 2].mFlags[0] !=
+                            0) {
+                            score = fn_8032E43C(
+                                        &pSel[pSel->mUnk10]
+                                             .mEntries[i + 2]
+                                             .mSetA) +
+                                    20;
+                        }
+                    }
+                } else {
+                    if (pSel[pSel->mUnk10].mEntries[i + 1].mFlags[1] !=
+                        0) {
+                        score = fn_8032E43C(
+                                    &pSel[pSel->mUnk10].mEntries[i + 1]
+                                         .mSetB) +
+                                10;
+                    }
+                }
+            } else {
+                if (pSel[pSel->mUnk10].mEntries[i].mFlags[1] != 0 &&
+                    fn_8032E4B4(
+                        &pSel[pSel->mUnk10].mEntries[i].mSetB) == 0) {
+                    if (pSel[pSel->mUnk10].mEntries[i + 1].mFlags[0] !=
+                        0) {
+                        score = fn_8032E43C(
+                                    &pSel[pSel->mUnk10].mEntries[i + 1]
+                                         .mSetA) +
+                                10;
+                    }
+                } else {
+                    if (pSel[pSel->mUnk10].mEntries[i].mFlags[1] != 0) {
+                        score = fn_8032E43C(
+                            &pSel[pSel->mUnk10].mEntries[i].mSetB);
+                    }
+                }
+            }
+        }
+
+        if (score != -1) {
+            pSel[pSel->mUnk10].mEntries[i].mScore = score;
+            pSel[pSel->mUnk10].mEntries[i].mHasScore = 1;
+        }
+    }
+
+    pSel->mUnk25 = 0;
+    s32 done = 0;
+
+    if (pSel->mUnk08 == pSel->mUnk18) {
+        if (pSel->mUnk0C == 1) {
+            if (fn_8032E4B4(
+                    &pSel[pSel->mUnk10].mEntries[pSel->mUnk08].mSetA) !=
+                    0 &&
+                fn_8032E4B4(
+                    &pSel[pSel->mUnk10].mEntries[pSel->mUnk08].mSetB) !=
+                    0) {
+                done = 1;
+            }
+        }
+
+        if (pSel->mUnk0C == 2) {
+            done = 1;
+        }
+
+        if (pSel[pSel->mUnk10].mEntries[pSel->mUnk08].mFlags[2] != 0) {
+            pSel->mUnk25 = 1;
+            for (s32 i = 0; i <= pSel->mUnk18; i++) {
+                for (s32 j = 0; j < 3; j++) {
+                    if (pSel[pSel->mUnk10].mEntries[i].mFlags[j] != 0 &&
+                        fn_8032E4B4(
+                            &pSel[pSel->mUnk10].mEntries[i].mSetA + j) !=
+                            0) {
+                        pSel->mUnk25 = 0;
+                    }
+                }
+            }
+        }
+    } else {
+        if (fn_8032E4B4((Unk8032E43C*)&newStatus) == 0 &&
+            pSel->mUnk0C == 0) {
+            done = 1;
+        }
+        if (pSel->mUnk0C == 1) {
+            done = 1;
+        }
+    }
+
+    if (fn_8032E4B4((Unk8032E43C*)&newStatus) != 0) {
+        if (pSel->mUnk0C != 0 &&
+            fn_8032E4B4(
+                &pSel[pSel->mUnk10]
+                     .mEntries[pSel->mUnk08]
+                     .mSetA +
+                (pSel->mUnk0C - 1)) != 0) {
+            s32 a = fn_8032E43C((Unk8032E43C*)&newStatus);
+            s32 b = fn_8032E43C(&pSel[pSel->mUnk10]
+                                     .mEntries[pSel->mUnk08]
+                                     .mSetA +
+                                 (pSel->mUnk0C - 1));
+            pSel->mUnk20 = a - b;
+        } else {
+            pSel->mUnk20 = fn_8032E43C((Unk8032E43C*)&newStatus);
+        }
+    } else {
+        if (pSel->mUnk0C == 0 ||
+            fn_8032E4B4(&pSel[pSel->mUnk10]
+                             .mEntries[pSel->mUnk08]
+                             .mSetA +
+                         (pSel->mUnk0C - 1)) == 0) {
+            pSel->mUnk1C = 1;
+        } else {
+            pSel->mUnk1D = 1;
+        }
+        pSel->mUnk20 = 10;
+    }
+
+    s32 total = 0;
+    for (s32 i = 0; i < 11; i++) {
+        if (pSel[pSel->mUnk10].mEntries[i].mHasScore != 0) {
+            total += pSel[pSel->mUnk10].mEntries[i].mScore;
+            pSel[pSel->mUnk10].mEntries[i].mTotalScore = total;
+        }
+    }
+
+    pSel->mUnk30 = 0;
+    for (s32 lane = 0; lane < 11; lane++) {
+        for (s32 j = 0; j < 3; j++) {
+            if (pSel[pSel->mUnk10].mEntries[lane].mFlags[j] == 0) {
+                continue;
+            }
+
+            s32 flag = 0;
+            if (fn_8032E4B4(
+                    &pSel[pSel->mUnk10].mEntries[lane].mSetA + j) == 0) {
+                if (j == 0 ||
+                    fn_8032E4B4(&pSel[pSel->mUnk10]
+                                     .mEntries[lane]
+                                     .mSetA +
+                                 (j - 1)) == 0) {
+                    flag = 1;
+                }
+            }
+
+            if (flag != 0) {
+                pSel->mUnk30++;
+            } else {
+                pSel->mUnk30 = 0;
+            }
+        }
+    }
+
+    if (done != 0) {
+        pSel->mUnk0C = 0;
+        pSel->mUnk10++;
+        if (pSel->mUnk10 == pSel->mUnk34) {
+            pSel->mUnk08++;
+            pSel->mUnk10 = 0;
+        }
+    } else {
+        pSel->mUnk0C++;
+    }
+
+    if (fn_8032E2C4(pSel) == 0) {
+        fn_80324AF4(&pSel->mPinStatus, 10);
+    }
+
+    pSel->mUnk14 = 0;
+    pObj->view_0x34.field_0x3C = 4;
+    pObj->view_0x34.field_0x40 = -1;
+    pObj->view_0x34.field_0x54 = 0;
+
+    if (wasActive == 0) {
+        if (CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
+                       ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinCount) == 0) {
+            if (((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mUnk30 >= 2) {
+                fn_801F5524(
+                    ((Unk8032ADD8Local*)pObj->view_0x00.pUnk_0x2C)->mpMgr,
+                    1, 2);
+            } else {
+                fn_801F5524(
+                    ((Unk8032ADD8Local*)pObj->view_0x00.pUnk_0x2C)->mpMgr,
+                    1, 1);
+            }
+            ((Unk8032E528Flags*)pObj->view_0x00.pUnk_0x04)->setFlag(0x26);
+            pObj->view_0x34.field_0x54 = 1;
+        }
+    } else {
+        if (CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
+                       ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinCount) == 0) {
+            if (IsSplitPinStatus(oldStatus)) {
+                fn_801F5524(
+                    ((Unk8032ADD8Local*)pObj->view_0x00.pUnk_0x2C)->mpMgr,
+                    1, 0);
+                pObj->view_0x34.field_0x54 = 1;
+            }
+        }
+    }
+
+    if (wasActive == 0) {
+        if (CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
+                       ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinCount) >= 4 &&
+            CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
+                       ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinCount) <= 9) {
+            PlayBowSceneSound(0x32);
+        }
+    } else {
+        if (CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
+                       ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinCount) == 0) {
+            if (IsSplitPinStatus(oldStatus)) {
+                PlayBowSceneSound(0x33);
+                pObj->bytes_0x70.field_0x71 = 1;
+            } else {
+                PlayBowSceneSound(0x30);
+            }
+            ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)
+                ->startSound((u32)0x55);
+        } else {
+            s32 newStanding =
+                CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
+                           ((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinCount);
+            s32 oldStanding = 0;
+            for (s32 i = 0; i < oldStatus.pinCount; i++) {
+                if (oldStatus.pinBits[i / 30] & (1 << (i % 30))) {
+                    oldStanding++;
+                }
+            }
+
+            if (newStanding != oldStanding) {
+                PlayBowSceneSound(0x36);
+            } else if (pObj->view_0x34.field_0x38 == 0) {
+                PlayBowSceneSound(0x35);
+            }
+        }
+    }
+
+    pObj->view_0x34.field_0x5C = 0.0f;
+    pObj->view_0x34.field_0x58 = 0.0f;
+}
+
+/**
+ * @brief Counts the flags that are set
+ *
+ * @param pObj Set
+ */
+extern "C" s32 fn_8032E4B4(Unk8032E43C* pObj) __attribute__((never_inline)) {
+    s32 count = 0;
+
+    for (s32 i = 0; i < pObj->mCount; i++) {
+        if (pObj->mBits[i / 30] & (1 << (i % 30))) {
+            count++;
+        }
+    }
+
+    return count;
+}
+
+/**
+ * @brief Counts the flags that are not set
+ *
+ * @param pObj Set
+ */
+extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline));
+extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline)) {
+    s32 count = 0;
+
+    for (s32 i = 0; i < pObj->mCount; i++) {
+        if (pObj->mBits[i / 30] & (1 << (i % 30))) {
+            count++;
+        }
+    }
+
+    return pObj->mCount - count;
+}
+
+/**
+ * @brief Tells whether the entry the object points at holds any flag
+ *
+ * @param pObj Object
+ */
+extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj) {
+    if (pObj->mUnk08 == pObj->mUnk18) {
+        s32 mode = pObj->mUnk0C;
+
+        if (mode == 0) {
+            return 0;
+        }
+
+        if (mode == 1) {
+            Unk8032E2C4Entry* pEntry = &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
+
+            s32 count = 0;
+            for (s32 i = 0; i < pEntry->mSetA.mCount; i++) {
+                if (pEntry->mSetA.mBits[i / 30] & (1 << (i % 30))) {
+                    count++;
+                }
+            }
+
+            if (count == 0) {
+                return 0;
+            }
+        }
+
+        if (mode == 2) {
+            Unk8032E2C4Entry* pEntry = &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
+
+            s32 count = 0;
+            for (s32 i = 0; i < pEntry->mSetB.mCount; i++) {
+                if (pEntry->mSetB.mBits[i / 30] & (1 << (i % 30))) {
+                    count++;
+                }
+            }
+
+            if (count == 0) {
+                return 0;
+            }
+        }
+
+        return 1;
+    }
+
+    return pObj->mUnk0C == 1;
+}
+
+/**
+ * @brief Advances the demo skip state of the object and plays its skip sound
+ *
+ * @param pObj Scene object
+ */
+// TODO(fork): 94.33% registers: the inline set check's loop temporaries and
+// the sound-cue block use different callee-saved registers.
+extern "C" void fn_8032BA7C(Unk8032B6B4* pObj) {
+    if (pObj->mUnk40 == 0) {
+        Unk8032E528State* pState = pObj->mpState;
+
+        if (pState->mUnk328 != 10) {
+            pState->mUnk328 = 10;
+            pState->mUnk32C = -1;
+            pState->mUnk334 = 0;
+        }
+
+        Bowling::LaneContext* pLane = pObj->mpLane->pLanes[0];
+        pLane->throwContext.flag_0xAC = 1;
+        pLane->throwContext.flag_0x58 = 0;
+        pLane->throwContext.field_0x104 = 0;
+        pObj->mUnk64 = 0;
+
+        if (pObj->mpSel->vf10()) {
+            pObj->mpFlags->setFlag(0x1E);
+            pObj->mUnk64 = 1;
+        } else if (!pObj->mpSel->vf18()) {
+            pObj->mpFlags->setFlag(0x20);
+            pObj->mUnk64 = 1;
+        }
+
+        pObj->mUnk44 = 0;
+        pObj->mUnk48 = 0;
+        pObj->mpFlags->setFlag(0x27);
+        lbl_804BF9E8 = 1;
+        lbl_804BF9E9 = 1;
+    }
+
+    bool flag = false;
+
+    if (pObj->mpLane->pLanes[0]->throwContext.flag_0xF9 != 0) {
+        if (pObj->mUnk40 != 0 && pObj->mUnk64 == 0) {
+            if (pObj->mpSel->vf14()) {
+                u8 value = pObj->mUnk71;
+                Unk8032E528Flags* pFlags = pObj->mpFlags;
+
+                pFlags->mBytes[0x1F] = 1;
+                pFlags->mBytes[0x2D] = value;
+                pFlags->mBytes[0x22] = 0;
+            } else {
+                pObj->mpFlags->setFlag(0x20);
+            }
+        }
+    }
+
+    if (Bowling::fn_80324B10(pObj->mpLane->pLanes[0]) != 0) {
+        pObj->mUnk44++;
+
+        if (CountFlags(pObj->mpSel->mSet.mBits,
+                       pObj->mpSel->mSet.mCount) == 0) {
+            if (pObj->mUnk44 == 1) {
+                lbl_804BF9E9 = 0;
+                Bowling::LaneContext* pLane = pObj->mpLane->pLanes[0];
+
+                pLane->throwContext.flag_0xAC = 1;
+                pLane->throwContext.flag_0x58 = 0;
+                pLane->throwContext.field_0x104 = 0;
+
+                Unk8032E528State* pState = pObj->mpState;
+                if (pState->mUnk328 != 11) {
+                    pState->mUnk328 = 11;
+                    pState->mUnk32C = -1;
+                    pState->mUnk334 = 0;
+                }
+                pObj->mUnk48 = 0;
+            }
+            if (pObj->mUnk44 == 2) {
+                lbl_804BF9E9 = 1;
+                Bowling::LaneContext* pLane = pObj->mpLane->pLanes[0];
+
+                pLane->throwContext.flag_0xAC = 1;
+                pLane->throwContext.flag_0x58 = 0;
+                pLane->throwContext.field_0x104 = 0;
+
+                Unk8032E528State* pState = pObj->mpState;
+                if (pState->mUnk328 != 12) {
+                    pState->mUnk328 = 12;
+                    pState->mUnk32C = -1;
+                    pState->mUnk334 = 0;
+                }
+                pObj->mUnk48 = 0;
+            }
+            if (pObj->mUnk44 >= 3 && pObj->mUnk48 > 0xB4) {
+                flag = true;
+            }
+        } else if (pObj->mUnk48 > 0x8C) {
+            flag = true;
+        }
+    }
+
+    if (pObj->mUnk44 >= 2) {
+        pObj->mpLane->pLanes[0]->throwContext.field_0xB0 = 0x5A;
+    }
+
+    pObj->mUnk48++;
+    pObj->mpLane->pLanes[0]->throwContext.animationMode =
+        (pObj->mUnk44 >= 2) + 1;
+    if (pObj->mUnk4C != 0) {
+        flag = false;
+    }
+
+    if (fn_80347AC4(pObj->mpPad) != 0) {
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            lbl_80392B58, fn_80347B0C(pObj->mpPad));
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            lbl_80392B58 + 0x23, fn_80347B0C(pObj->mpPad));
+        pObj->mpFlags->mUnk30 = 0;
+        flag = true;
+    }
+
+    if (!flag) {
+        return;
+    }
+
+    Unk8032E2C4* pSel = pObj->mpSel;
+
+    if (pSel->mUnk25 != 0) {
+        pObj->mUnk3C = 6;
+        pObj->mUnk40 = -1;
+    } else if (pSel->mUnk08 > pSel->mUnk18) {
+        pObj->mUnk3C = 9;
+        pObj->mUnk40 = -1;
+    } else {
+        s32 active;
+
+        if (pSel->mUnk08 == pSel->mUnk18) {
+            s32 mode = pSel->mUnk0C;
+
+            if (mode == 0) {
+                active = 0;
+                goto laneStateReady;
+            }
+
+            if (mode == 1) {
+                Unk8032E2C4Entry* pEntry =
+                    &pSel[pSel->mUnk10].mEntries[pSel->mUnk08];
+                s32 count = 0;
+                for (s32 i = 0; i < pEntry->mSetA.mCount; i++) {
+                    if (pEntry->mSetA.mBits[i / 30] & (1 << (i % 30))) {
+                        count++;
+                    }
+                }
+                if (count == 0) {
+                    active = 0;
+                    goto laneStateReady;
+                }
+            }
+
+            if (mode == 2) {
+                Unk8032E2C4Entry* pEntry =
+                    &pSel[pSel->mUnk10].mEntries[pSel->mUnk08];
+                s32 count = 0;
+                for (s32 i = 0; i < pEntry->mSetB.mCount; i++) {
+                    if (pEntry->mSetB.mBits[i / 30] & (1 << (i % 30))) {
+                        count++;
+                    }
+                }
+                if (count == 0) {
+                    active = 0;
+                    goto laneStateReady;
+                }
+            }
+
+            active = 1;
+        } else {
+            active = pSel->mUnk0C == 1;
+        }
+
+    laneStateReady:
+        if (active) {
+            pObj->mUnk3C = 2;
+            pObj->mUnk40 = -1;
+        } else {
+            pObj->mUnk3C = 1;
+            pObj->mUnk40 = -1;
+        }
+
+        if (pObj->mUnk54 != 0) {
+            fn_801F5524(pObj->mpLocal->mp6C, 1, 0);
+        }
+    }
+
+    pObj->mpFlags->clearFlag(0x1E);
+    {
+        Unk8032E528Flags* pFlags = pObj->mpFlags;
+
+        pFlags->mBytes[0x1F] = 0;
+        pFlags->mBytes[0x2D] = 0;
+        pFlags->mBytes[0x22] = 0;
+    }
+    pObj->mpFlags->clearFlag(0x20);
+    pObj->mpFlags->clearFlag(0x27);
+    pObj->mpLane->field_0x21 = 0;
+}
+
 /**
  * @brief Updates the scene: scores the lanes and resets the pin state
  *
@@ -900,7 +1833,7 @@ extern "C" void fn_8032B6B4(Unk8032B6B4* pObj) {
 
         fn_8031FDC4(pObj->mpRenderer, 0, 1);
 
-        Bowling::LaneContext* pLane = pObj->mpLane->mpLane;
+        Bowling::LaneContext* pLane = pObj->mpLane->pLanes[0];
 
         Bowling::PinStatus status;
         status.pinBits[3] = -1;
@@ -910,8 +1843,8 @@ extern "C" void fn_8032B6B4(Unk8032B6B4* pObj) {
         status.pinCount = 10;
         Bowling::fn_80327330(pLane, &status);
 
-        pObj->mpLane->mpLane->throwContext.throwState = 0;
-        Bowling::ResetPinSetterState(pObj->mpLane->mpLane, 0);
+        pObj->mpLane->pLanes[0]->throwContext.throwState = 0;
+        Bowling::ResetPinSetterState(pObj->mpLane->pLanes[0], 0);
 
         pObj->mpFlags->setFlag(0x09);
         pObj->mpFlags->mBytes[0x23] = 1;
@@ -947,7 +1880,7 @@ extern "C" void fn_8032B6B4(Unk8032B6B4* pObj) {
 
         nw4r::math::MTX34 mtx;
         fn_8031EFE4(&mtx, pObj->mpRenderer);
-        pObj->mpLane->mpLane->throwContext.ballMtx = mtx;
+        pObj->mpLane->pLanes[0]->throwContext.ballMtx = mtx;
     }
 
     lbl_804BF9E0 = 0;

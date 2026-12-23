@@ -279,9 +279,10 @@ extern "C" void fn_8035143C(Unk8035170C* pObj) {
  * @param pObj Object
  * @param pArg Settings object
  */
-// TODO(fork): 93.36% scheduling: the mode offset is one instruction short (retail
-// reaches 0x20 with a single rlwinm on the bool mask, ours normalizes it to 1
-// first) and the prologue and the two float-pair stores are scheduled differently.
+// TODO(fork): 95.46% scheduling: the prologue loads 0xC44 and 0xC1C after the
+// register saves where retail loads them first, the mask loop keeps the mask
+// base in r5 and pObj in r3 where retail uses r3 and r4, and the SetTranslate
+// float-pair stores go in the opposite order.
 extern "C" void fn_80351444(Unk8035170C* pObj, Unk80351444Arg* pArg) {
     int i;
     int r31 = pArg->mUnkC1C;
@@ -290,7 +291,7 @@ extern "C" void fn_80351444(Unk8035170C* pObj, Unk80351444Arg* pArg) {
     if (pArg->mUnkC44 != 0) {
         r31 = 0;
     }
-    bool reverse = r31 != 0 || pArg->mUnk34 != 0;
+    bool reverse = r31 == 0 || pArg->mUnk34 != 0;
 
     animFrame = -pArg->mUnkC34;
     pObj->mpLayout->reverseAnmHDirection(reverse);
@@ -320,10 +321,10 @@ extern "C" void fn_80351444(Unk8035170C* pObj, Unk80351444Arg* pArg) {
         }
     }
 
-    f32* pTable = lbl_803CAB88 + (sTVMode__Q23EGG6Screen != 0 ? 8 : 0);
+    f32* pTable = lbl_803CAB88 + (sTVMode__Q23EGG6Screen != 0) * 4;
     nw4r::lyt::Pane* pPane = pObj->mpPane;
 
-    pPane->SetTranslate(nw4r::math::VEC2(pTable[r31 * 2], pTable[r31 * 2 + 1]));
+    pPane->SetTranslate(nw4r::math::VEC2(pTable[r31 * 2 + 1], pTable[r31 * 2]));
 
     pObj->mpLayout->calc();
 }
@@ -412,20 +413,18 @@ extern "C" void fn_80351828(Unk8035170C* pObj) {
  * @param pObj Object
  * @param pArg Settings object
  */
+// TODO(fork): 99.71% registers: the 0x5B mask loop keeps the mask base in r5
+// and pObj in r3 where retail uses r3 and r4, and the dead VEC2 temporaries at
+// the end load and store f1/f0 in the opposite order.
 extern "C" void fn_80351830(Unk80351B70* pObj, Unk80351444Arg* pArg) {
-    int g;
-    int i;
-    int r31 = pArg->mUnkC1C;
 
     if ((pObj->mState == 0 || pObj->mState == 3) && pObj->mUnk4 != 0) {
         pObj->mpLayout->startDynAnmIn(0);
         pObj->mState = 1;
         pObj->mpLayout->unbindAllAnmObj();
 
-        RPSysLytAnmObj* pAnm = pObj->mEntries[pArg->mUnkC38].mpAnmObj;
-
-        pObj->mpLayout->bindAnmObj(pAnm);
-        pAnm->mFrameCtrl.restart();
+        pObj->mpLayout->bindAnmObj(pObj->mEntries[pArg->mUnkC38].mpAnmObj);
+        pObj->mEntries[pArg->mUnkC38].mpAnmObj->mFrameCtrl.restart();
     }
     if ((pObj->mState == 1 || pObj->mState == 2) && pObj->mUnk4 == 0) {
         pObj->mpLayout->startDynAnmOut(0);
@@ -438,26 +437,18 @@ extern "C" void fn_80351830(Unk80351B70* pObj, Unk80351444Arg* pArg) {
         pObj->mState = 0;
     }
 
-    for (g = 0; g < 5; g++) {
-        Unk80351B70Entry* pEntry = &pObj->mEntries[g * 2];
-
-        if (pEntry->mpPane != NULL) {
-            pEntry->mpPane->SetVisible(pArg->mUnkC38 > g * 2);
+    for (int i = 0; i < 10; i++) {
+        if (pObj->mEntries[i].mpPane != NULL) {
+            pObj->mEntries[i].mpPane->SetVisible(pArg->mUnkC38 >= i);
         }
-        if (pEntry->mpPane2 != NULL) {
-            pEntry->mpPane2->SetVisible(pArg->mUnkC38 > g * 2);
-        }
-        if (pEntry[1].mpPane != NULL) {
-            pEntry[1].mpPane->SetVisible(pArg->mUnkC38 > g * 2 + 1);
-        }
-        if (pEntry[1].mpPane2 != NULL) {
-            pEntry[1].mpPane2->SetVisible(pArg->mUnkC38 > g * 2 + 1);
+        if (pObj->mEntries[i].mpPane2 != NULL) {
+            pObj->mEntries[i].mpPane2->SetVisible(pArg->mUnkC38 >= i);
         }
     }
 
     const u32* pMask = pArg->mMask;
 
-    for (i = 0; i < 0x5B; i++) {
+    for (int i = 0; i < 0x5B; i++) {
         if ((pMask[i / 30] & (1 << (i % 30))) != 0) {
             pObj->mPanes[i]->SetVisible(true);
         } else {
@@ -465,9 +456,9 @@ extern "C" void fn_80351830(Unk80351B70* pObj, Unk80351444Arg* pArg) {
         }
     }
 
-    f32* pTable = lbl_803CABF0 + (sTVMode__Q23EGG6Screen != 0 ? 8 : 0);
-    f32 f1 = pTable[r31 * 2];
-    f32 f0 = pTable[r31 * 2 + 1];
+    f32* pTable = lbl_803CABF0 + (sTVMode__Q23EGG6Screen != 0) * 4;
+    f32 f1 = pTable[pArg->mUnkC1C * 2];
+    f32 f0 = pTable[pArg->mUnkC1C * 2 + 1];
 
     nw4r::math::VEC2 v(f1, f0);
     pObj->mpLayout->calc();

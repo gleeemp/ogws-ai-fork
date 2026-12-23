@@ -1,7 +1,32 @@
+#include <Pack/RPKernel/RPSysEffectBase.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbSoundObj.h>
 #include <Pack/types_pack.h>
 
 // Extern Functions
 extern "C" void fn_801C18B0(void* pObj, int freeFlag);
+
+// Extern Data
+extern "C" const char lbl_8038CB50[];
+
+/**
+ * @brief Object whose sound and effect members fn_8025F468 creates
+ */
+struct Unk8025F468 {
+    u8 unk00[0x38];       // at 0x0
+    RPBsbSoundObject* mpSound38; // at 0x38
+    RPSysEffect* mpEffect3C;      // at 0x3C
+};
+
+/**
+ * @brief Creates the sound object and the bat blur effect
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8025F468(Unk8025F468* pObj) {
+    pObj->mpEffect3C = new RPSysEffect(lbl_8038CB50 + 0xA6, 0, 0);
+    pObj->mpSound38 = (RPBsbSoundObject*)new RPBsbSoundObj4();
+}
 
 /**
  * @brief Object whose stored member function is called by the functions below

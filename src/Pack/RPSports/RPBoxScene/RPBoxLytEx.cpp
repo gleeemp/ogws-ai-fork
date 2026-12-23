@@ -7,6 +7,7 @@
 #include <egg/gfxe.h>
 #include <nw4r/lyt.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxAvatar.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxLytEx.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_803073D0.h>
 #include <Pack/RPUtility/RPUtlDohMath.h>
@@ -162,7 +163,7 @@ extern "C" Unk80311040* fn_80311040(Unk80311040* pObj,
     pObj->unk84 = 0.0f;
 
     if (pOwner->mpState->unk14 == 2) {
-        Unk802FFC18* pBlock = new Unk802FFC18;
+        RPBoxBallUnkFC* pBlock = new RPBoxBallUnkFC;
         if (pBlock != NULL) {
             pBlock = fn_802FFC18(pBlock);
         }
@@ -180,7 +181,7 @@ extern "C" Unk80311040* fn_80311040(Unk80311040* pObj,
  * @param pObj Object to update
  */
 extern "C" void fn_80310058(Unk80311040* pObj) {
-    pObj->unk0C->unk4 = 0;
+    pObj->unk0C->mState.mNextState = ERPBoxState_0;
 }
 
 /**
@@ -189,7 +190,7 @@ extern "C" void fn_80310058(Unk80311040* pObj) {
  * @param pObj Object to update
  */
 extern "C" void fn_80310068(Unk80311040* pObj) {
-    pObj->unk0C->unk4 = 3;
+    pObj->unk0C->mState.mNextState = ERPBoxState_3;
 }
 
 /**
@@ -341,7 +342,7 @@ extern "C" void fn_8030C530(Unk80311040* pObj, f32, f32 angle) {
  * @param pObj Object to update
  * @param angle Angle
  */
-// TODO(fork): 79.96% scheduling: retail interleaves the two int-to-float
+// TODO(fork): 80.68% scheduling: retail interleaves the two int-to-float
 // conversions of the sign table differently.
 extern "C" void fn_8030C608(Unk80311040* pObj, f32, f32 angle) {
     f32 s = nw4r::math::SinRad(0.5f * (3.1415927f * angle));
@@ -349,16 +350,14 @@ extern "C" void fn_8030C608(Unk80311040* pObj, f32, f32 angle) {
     const f32* pConst = &lbl_804C5968;
     s8 v0 = lbl_804C4E08[0];
     s8 v1 = lbl_804C4E08[1];
-    f32 one = 1.0f;
     f32 a = s * pConst[0];
     f32 b = s * pConst[1];
-    f32 f0 = v0;
-    f32 f1 = v1;
+    f32 one = 1.0f;
     pObj->unk108[0].y = b;
-    pObj->unk108[0].x = f0 * a;
+    pObj->unk108[0].x = v0 * a;
     pObj->unkF8[0].x = one;
     pObj->unkF8[0].y = one;
-    pObj->unk108[1].x = f1 * a;
+    pObj->unk108[1].x = v1 * a;
     pObj->unk108[1].y = b;
     pObj->unkF8[1].x = one;
     pObj->unkF8[1].y = one;
@@ -661,95 +660,72 @@ extern "C" void fn_8030FECC(void* pObjV) {
     }
 }
 
-//! Animation entry of fn_80310078
-struct Unk80310078Entry {
-    void* unk00;    // at 0x00
-    void* unk04;    // at 0x04
-    u8 pad08[0x38]; // at 0x08
-    f32 unk40;      // at 0x40
-    f32 unk44;      // at 0x44
-    u8 pad48[0x3C]; // at 0x48
-    u16 unk84;      // at 0x84
-    u8 pad86[0x4A]; // at 0x86
-};
-
-//! Manager of the animation entries of fn_80310078
-struct Unk80310078Mgr {
-    Unk80310078Entry entries[2]; // at 0x00
-    u8 padD0[0x22];              // at 0xD0
-    u16 unkF2;                   // at 0xF2
-};
-
 extern const s16 lbl_804C5610;
 extern const s16 lbl_804C5612;
 extern const s16 lbl_804C5614;
-extern "C" void fn_802FF6D8(void* pObj, u16 frame);
+extern "C" void fn_802FF6D8(RPBoxBallUnkFC* pObj, u16 frame);
 
 /**
  * @brief Updates the frame counters and the animation entries of the layout
  *
  * @param pObj Object to update
  */
-// TODO(fork): 80.86% structure: the entry walk matches, the float setup does not
+// TODO(fork): 98.04% registers: the entry flags are read through the real
+// RPBoxBallUnkFC layout; the mElem index is masked to u8 and the idle test is
+// an inline helper, but the loop's scratch registers (unk0C, offset, mUnk64)
+// and the tail's pElem/pBlock pair are still swapped against retail.
+// fabricated
+//! Tests whether the state is idle
+static inline bool IsIdle(const RPBoxStateRaw& rState) {
+    return rState.mState == ERPBoxState_0 ||
+           rState.mNextState == ERPBoxState_0;
+}
+
 extern "C" void fn_80310078(Unk80311040* pObj) {
     for (int i = 0; i < 2; i++) {
-        Unk80311040Owner* pOwner = pObj->mpOwner;
-        u32 flags =
-            *(u32*)(*(u32*)((u8*)pOwner->mpState + i * 4 + 0xE8) + 0x680);
+        u32 flags = pObj->mpOwner->mpState->unkE8[i]->unk680;
         if (flags & 0x01000000) {
-            Unk80310078Entry* pEntry = &((Unk80310078Mgr*)pObj->unk0C)->entries[i];
-            bool b = !(pEntry->unk84 & 2) && (pEntry->unk84 & 0x10);
+            bool b = !(pObj->unk0C->mElem[(u8)i].mUnk64 & 2) &&
+                     (pObj->unk0C->mElem[(u8)i].mUnk64 & 8);
             if (b) {
-                bool ok = ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk00 != NULL &&
-                          ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk04 != NULL;
-                if (ok) {
-                    pOwner->unk4 += lbl_804C5610;
+                if (!IsIdle(pObj->unk0C->mState)) {
+                    pObj->mpOwner->unk4 += lbl_804C5610;
                 }
             }
-            ((Unk80310078Mgr*)pObj->unk0C)->entries[i].unk84 |= 0x12;
+            pObj->unk0C->mElem[(u8)i].mUnk64 |= 0x12;
         } else if (flags & 0x02000000) {
-            bool ok = ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk00 != NULL &&
-                      ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk04 != NULL;
-            if (ok) {
+            if (!IsIdle(pObj->unk0C->mState)) {
                 pObj->mpOwner->unk6 += lbl_804C5614;
             }
-            ((Unk80310078Mgr*)pObj->unk0C)->unkF2 |= 1;
+            pObj->unk0C->mUnkF2 |= 1;
         }
     }
 
     if (fn_802D98BC(pObj->mpOwner->mpState, 0xD)) {
-        bool ok = ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk00 != NULL &&
-                  ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk04 != NULL;
-        if (!ok) {
+        if (!IsIdle(pObj->unk0C->mState)) {
             pObj->mpOwner->unk6 += lbl_804C5612;
         }
-        ((Unk80310078Mgr*)pObj->unk0C)->unkF2 |= 1;
+        pObj->unk0C->mUnkF2 |= 1;
     }
 
-    Unk80311040Owner* pOwner = pObj->mpOwner;
-    f32 span = (f32)(u32)(pOwner->unk4 - pOwner->unk6);
-    pOwner->unk0 = span;
-    if (pOwner->unk0 < lbl_804C59B4) {
-        pOwner->unk0 = lbl_804C59B4;
+    pObj->mpOwner->unk0 =
+        (f32)(pObj->mpOwner->unk4 - pObj->mpOwner->unk6);
+    if (pObj->mpOwner->unk0 < 0.0f) {
+        pObj->mpOwner->unk0 = 0.0f;
     }
-    fn_802FF6D8(pObj->unk0C, (u16)pOwner->unk0);
+    fn_802FF6D8(pObj->unk0C, (u16)pObj->mpOwner->unk0);
 
-    pObj->mpBlock[0].unk0 = ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk40;
-    pObj->mpBlock[0].unk4 = ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk44;
-    pObj->mpBlock[0].unk8 = ((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk44;
-    bool b0 = !(((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk84 & 2) &&
-              (((Unk80310078Mgr*)pObj->unk0C)->entries[0].unk84 & 0x10);
-    if (b0) {
-        pObj->mpBlock[0].unkC |= 0x10;
-    }
-
-    pObj->mpBlock[1].unk0 = ((Unk80310078Mgr*)pObj->unk0C)->entries[1].unk40;
-    pObj->mpBlock[1].unk4 = ((Unk80310078Mgr*)pObj->unk0C)->entries[1].unk44;
-    pObj->mpBlock[1].unk8 = ((Unk80310078Mgr*)pObj->unk0C)->entries[1].unk44;
-    bool b1 = !(((Unk80310078Mgr*)pObj->unk0C)->entries[1].unk84 & 2) &&
-              (((Unk80310078Mgr*)pObj->unk0C)->entries[1].unk84 & 0x10);
-    if (b1) {
-        pObj->mpBlock[1].unkC |= 0x10;
+    for (int i = 0; i < 2; i++) {
+        Unk80311040Block* pBlock = &pObj->mpBlock[i];
+        RPBoxBallElem68* pElem = &pObj->unk0C->mElem[(u8)i];
+        pBlock->unk0 = pElem->mUnk20.x;
+        pBlock->unk4 = pElem->mUnk20.y;
+        pBlock->unk8 = pElem->mUnk20.y;
+        bool b = !(pObj->unk0C->mElem[(u8)i].mUnk64 & 2) &&
+                 (pObj->unk0C->mElem[(u8)i].mUnk64 & 8);
+        if (b) {
+            pBlock->unkC |= 0x10;
+        }
     }
 }
 
@@ -1989,41 +1965,241 @@ extern "C" void fn_8030DD08(Unk80311040* pObj, int arg, f32 time, f32 value) {
  * @param arg Animation mode
  * @param value Animation value
  */
-// TODO(fork): 9.03% incomplete: only the outline of retail is written
+// TODO(fork): 73.05% registers: the frame is 0x50 against retail's 0x80
+// (retail keeps three FPRs live across the case bodies), so the prologue and
+// every stack offset differ; the case bodies also number their floats
+// differently.
 extern "C" void fn_8030EA60(Unk80311040* pObj, int arg, f32 value) {
-    f32 t = (f32)pObj->mParam[3] / lbl_804C5984;
-    f32 f31 = lbl_804C59E8 * (1.0f - t) + lbl_804C59EC * t;
-    bool flag = value >=
-                f31 * ((1.0f + lbl_804C59A8 * RPUtlRandom::getF32()) -
-                       lbl_804C5998);
+    f32 t = (f32)pObj->mParam[3] / 255.0f;
+    f32 target = ParamLerp(120.0f, 60.0f, t);
+    bool flag = value >= target * ((1.0f + RandomUpTo(0.2f)) - 0.1f);
+
+    bool updated = false;
+    bool updatePose = true;
+    bool updateAngle = true;
 
     switch (arg) {
     case 0:
-        if (value == lbl_804C59B4) {
-            f32 t1 = (f32)pObj->mParam[1] / lbl_804C5984;
-            f32 t2 = (f32)pObj->unk77.unk1 / lbl_804C5984;
+        if (value == 0.0f) {
+            f32 t1 = (f32)pObj->mParam[1] / 255.0f;
+            f32 t2 = (f32)pObj->unk77.unk1 / 255.0f;
+            pObj->unkA0 = ParamLerp(0.6f, 1.0f, t1) *
+                          ParamLerp(0.1f, 0.8f, t2) *
+                          ((1.0f + RandomUpTo(0.2f)) - 0.1f);
+
             f32 r = RPUtlRandom::getF32();
-            pObj->unkA0 =
-                value * (lbl_804C5994 * (value - t1) + value * t1) *
-                (lbl_804C5998 * (value - t2) + lbl_804C599C * t2) *
-                ((value + lbl_804C59A8 * r) - lbl_804C5998);
+            f32 s = RPUtlRandom::getF32() - 0.5f > 0.0f ? 1.0f : -1.0f;
+            pObj->unk9C =
+                s * (ParamLerp(0.02f, 0.08f, (f32)pObj->mParam[13] / 255.0f) *
+                     ((1.0f + 0.2f * r) - 0.1f));
+
+            r = RPUtlRandom::getF32();
+            s = RPUtlRandom::getF32() - 0.5f > 0.0f ? 1.0f : -1.0f;
+            f32 dx = s * ParamLerp(0.2f, 0.8f, r);
+            r = RPUtlRandom::getF32();
+            s = RPUtlRandom::getF32() - 0.5f > 0.0f ? 1.0f : -1.0f;
+            f32 dy = s * ParamLerp(0.2f, 0.8f, r);
+
+            f32 k = (f32)pObj->mParam[15] / 255.0f;
+            if (k > 1.0f) {
+                k = 1.0f;
+            }
+            pObj->unkD8.x += dx * k;
+            while (pObj->unkD8.x > 1.0f) {
+                pObj->unkD8.x -= 2.0f;
+            }
+            while (pObj->unkD8.x < -1.0f) {
+                pObj->unkD8.x += 2.0f;
+            }
+
+            k = (f32)pObj->mParam[15] / 255.0f;
+            if (k > 1.0f) {
+                k = 1.0f;
+            }
+            pObj->unkD8.y += dy * (0.3f * k);
+            while (pObj->unkD8.y > 1.0f) {
+                pObj->unkD8.y -= 2.0f;
+            }
+            while (pObj->unkD8.y < -1.0f) {
+                pObj->unkD8.y += 2.0f;
+            }
+
+            updated = true;
+        }
+        if (flag) {
+            f32 v = nw4r::math::SinFIdx(
+                40.743664f * (3.1415927f * (2.0f * pObj->unk7C)));
+            f32 k;
+            if (v <= 0.0f) {
+                k = 0.0f;
+            } else if (v >= 1.0f) {
+                k = 1.0f;
+            } else {
+                k = v;
+            }
+            if (2.0f * k != 0.0f) {
+                pObj->unk51 = 2;
+            } else {
+                pObj->unk51 = 1;
+            }
         }
         break;
     case 1:
-        if (value == lbl_804C59B4) {
-            pObj->unk51 = 2;
+        if (value == 0.0f) {
+            pObj->unkD0.x = pObj->mpOwner->mpState->unkC4->unkC4;
+            pObj->unkD0.y = 2.0f * -pObj->mpOwner->mpState->unkC4->unkCC;
+        } else if (flag) {
+            pObj->unk51 = 0;
         }
+        fn_8030C9A0(pObj, -pObj->mParam[13], 0,
+                    -pObj->mpOwner->mpState->unkFC->unkC4->unkC4);
         break;
     case 2:
-        pObj->unk51 = 3;
+        fn_8030C9A0(pObj, pObj->mParam[13], 0,
+                    -pObj->mpOwner->mpState->unkFC->unkC4->unkC4);
+        if (flag) {
+            pObj->unk51 = 0;
+        }
+        updateAngle = false;
         break;
     case 3:
-        if (flag) {
+        if (value == 0.0f) {
+            f32 k = (f32)pObj->mParam[15] / 255.0f;
+            if (k > 1.0f) {
+                k = 1.0f;
+            }
+            pObj->unkB0.x = pObj->mpOwner->mpState->unkC4->unkC4;
+            pObj->unkB0.y = 2.0f * -pObj->mpOwner->mpState->unkC4->unkCC;
+            pObj->unkD0.x = pObj->mpOwner->mpState->unkC4->unkC4;
+            pObj->unkD0.y = 2.0f * -pObj->mpOwner->mpState->unkC4->unkCC;
+
+            f32 r = RPUtlRandom::getF32();
+            f32 s = RPUtlRandom::getF32() - 0.5f > 0.0f ? 1.0f : -1.0f;
+            pObj->unkB8.x = s * ParamLerp(ParamLerp(0.3f, 1.0f, k),
+                                         ParamLerp(0.2f, 0.5f, k), r);
+
+            r = RPUtlRandom::getF32();
+            s = RPUtlRandom::getF32() - 0.5f > 0.0f ? 1.0f : -1.0f;
+            pObj->unkB8.y = s * ParamLerp(ParamLerp(0.2f, 0.5f, k), 1.0f, r);
+
+            f32 wx =
+                2.0f * (pObj->unkB8.x + pObj->mpOwner->mpState->unkC4->unkC4);
+            while (wx > 1.0f) {
+                wx -= 2.0f;
+            }
+            while (wx < -1.0f) {
+                wx += 2.0f;
+            }
+            pObj->unkB8.x = wx * 0.5f;
+
+            f32 wy = 2.0f * (pObj->unkB8.y +
+                            2.0f * -pObj->mpOwner->mpState->unkC4->unkCC);
+            while (wy > 1.0f) {
+                wy -= 2.0f;
+            }
+            while (wy < -1.0f) {
+                wy += 2.0f;
+            }
+            pObj->unkB8.y = wy * 0.5f;
+        }
+        fn_8030C9A0(pObj, pObj->mParam[13], 0, pObj->unkB8.x);
+        fn_8030C7DC(pObj, pObj->mParam[13], 0, pObj->unkB8.y);
+        if (flag &&
+            (nw4r::math::FAbs(pObj->mpOwner->mpState->unkC4->unkC4 -
+                              pObj->unkB8.x) <= 0.1f ||
+             nw4r::math::FAbs(2.0f * -pObj->mpOwner->mpState->unkC4->unkCC -
+                              pObj->unkB8.y) <= 0.1f)) {
             pObj->unk51 = 4;
         }
+        updatePose = false;
         break;
     case 4:
-        pObj->unk51 = 5;
+        fn_8030C9A0(pObj, pObj->mParam[13], 0, pObj->unkB0.x);
+        fn_8030C7DC(pObj, pObj->mParam[13], 0, pObj->unkB0.y);
+        if (nw4r::math::FAbs(pObj->mpOwner->mpState->unkC4->unkC4 -
+                             pObj->unkB0.x) <= 0.1f ||
+            nw4r::math::FAbs(2.0f * -pObj->mpOwner->mpState->unkC4->unkCC -
+                             pObj->unkB0.y) <= 0.1f ||
+            flag) {
+            updated = true;
+            pObj->unk51 = 0;
+        }
+        updatePose = false;
         break;
+    }
+
+    if (updated) {
+        f32 k = (f32)pObj->mParam[15] / 255.0f;
+        if (k > 1.0f) {
+            k = 1.0f;
+        }
+        if (0.03f * k >= RPUtlRandom::getF32()) {
+            pObj->unk51 = 3;
+        }
+    }
+    if (updatePose) {
+        fn_8030C7DC(pObj, pObj->mParam[14], 0,
+                    2.0f * -pObj->mpOwner->mpState->unkFC->unkC4->unkCC);
+    }
+    if (updateAngle) {
+        f32 cos =
+            nw4r::math::CosFIdx(40.743664f * (3.1415927f * pObj->unkA4));
+        f32 sin = nw4r::math::SinFIdx(
+            40.743664f * (0.5f * (3.1415927f * cos)));
+
+        f32 eval;
+        if (sin > 0.0f) {
+            eval = lbl_804A9DCC.Eval(sin);
+        } else {
+            eval = -lbl_804A9DCC.Eval(-sin);
+        }
+        pObj->unkE0.x = eval * pObj->unkA0;
+
+        f32 a = pObj->unk9C * ((1.0f + RandomUpTo(0.2f)) - 0.1f) *
+                    lbl_804BDC30 +
+                pObj->unkA4;
+        while (a > 1.0f) {
+            a -= 2.0f;
+        }
+        while (a < -1.0f) {
+            a += 2.0f;
+        }
+        pObj->unkA4 = a;
+        pObj->unk94 = 1.0f;
+    }
+
+    bool hit = false;
+    f32 handT = (f32)pObj->mParam[13] / 255.0f;
+    f32 other = -pObj->mpOwner->mpState->unkFC->unkC4->unkC4;
+    f32 span = (0.1f * (1.0f - nw4r::math::FAbs(other)) +
+                0.2f * nw4r::math::FAbs(other)) *
+               (2.0f * (1.0f - handT) + 1.0f * handT);
+    f32 ratio = 1.0f - nw4r::math::FAbs(
+                           pObj->mpOwner->mpState->unkC4->unkC4 - other) /
+                           span;
+    if (ratio > 0.0f) {
+        if (0.99f * (f32)pObj->mParam[5] / 255.0f * ratio >
+            RPUtlRandom::getF32()) {
+            hit = true;
+        }
+    } else {
+        if (0.99f * (f32)pObj->mParam[6] / 255.0f > RPUtlRandom::getF32()) {
+            hit = true;
+        }
+    }
+    if (hit) {
+        f32 v = nw4r::math::SinFIdx(
+            40.743664f * (3.1415927f * (2.0f * pObj->unk7C)));
+        f32 k;
+        if (v <= 0.0f) {
+            k = 0.0f;
+        } else if (v >= 1.0f) {
+            k = 1.0f;
+        } else {
+            k = v;
+        }
+        if (2.0f * k > 0.0f) {
+            pObj->unk10.unk4 = 1;
+        }
     }
 }

@@ -1,8 +1,14 @@
+#include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80242828.h>
+#include <Pack/RPGraphics/RPGrpDrawPathDOF.h>
+#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
+#include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <types.h>
+#include <math.h>
 
 // CodeWarrior runtime routines, as this unit calls them
 // TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
@@ -48,13 +54,23 @@ struct Unk80240B04 {
     f32 m14[3];  // at 0x14
     f32 m20[3];  // at 0x20
     f32 m2C[3];  // at 0x2C
-    u8 pad_38[0x28];
+    f32 m38;     // at 0x38
+    u8 pad_3C[0x24]; // at 0x3C
     u8* mp60;    // at 0x60
     f32 m64[3];  // at 0x64
     f32 m70[3];  // at 0x70
     f32 m7C[3];  // at 0x7C
     f32 m88;     // at 0x88
     f32 m8C;     // at 0x8C
+    nw4r::math::VEC2 mVec90; // at 0x90
+    f32 m98;     // at 0x98
+    f32 m9C;     // at 0x9C
+    f32 mA0;     // at 0xA0
+    f32 mA4;     // at 0xA4
+    f32 mA8;     // at 0xA8
+    f32 mAC;     // at 0xAC
+    f32 mB0;     // at 0xB0
+    u32 mB4;     // at 0xB4
 };
 
 extern "C" u32 lbl_804BF678;
@@ -67,6 +83,8 @@ extern "C" f32 lbl_804A4788[];
 extern "C" f32 lbl_804A4794[];
 extern "C" int fn_801BE1A8(f32* pDst, f32* pSrc);
 extern "C" void fn_802281FC(void* pObj, f32* p1, f32* p2, f32* p3, f32* p4);
+extern "C" void fn_801BDDE0(f32* pOut, f32* pBasis, nw4r::math::MTX34* pMtx);
+extern "C" double pow(double x, double y);
 
 /**
  * @brief Object with a layout at offset 0x8
@@ -356,6 +374,16 @@ struct Unk803C4B58 {
     void* mpArchives[5]; // at 0x4
 };
 
+struct Unk80242600_Holder;
+
+/**
+ * @brief Object the server icon aims at, read through its vector at 0x44
+ */
+struct Unk802417C8Target {
+    u8 pad_00[0x44];     // at 0x0
+    EGG::Vector3f mVec44; // at 0x44
+};
+
 /**
  * @brief The server icon layout of the tennis scene, as fn_80241B1C fills it
  *
@@ -375,7 +403,22 @@ struct Unk80241B1C {
     nw4r::lyt::Pane* mpPaneP;     // at 0x20
     nw4r::lyt::Pane* mpPaneUnk24; // at 0x24
     RPSysLytTextBox* mpTextBoxT;  // at 0x28
+    Unk802417C8Target* mpTarget;  // at 0x2C
+    s32 mScreen;                  // at 0x30
+    u32 mFlags;                   // at 0x34
+    Unk80242600_Holder* mpHolder; // at 0x38
 };
+
+//! @brief Context object at lbl_804BF768, as the screen projection reads it
+struct Unk802417C8Ctx {
+    u8 pad_00[0x14]; // at 0x0
+    void* mpUnk14;   // at 0x14
+};
+
+extern "C" s32 fn_8023198C(void* pMgr, s32 index,
+                           const EGG::Vector3f* pSrc, EGG::Vector3f* pDst);
+extern "C" void fn_8023191C(void* pMgr, const EGG::Vector3f* pSrc,
+                            EGG::Vector3f* pDst);
 
 extern "C" void fn_80240074(void* pValue);
 
@@ -826,8 +869,58 @@ extern "C" void fn_80242224(ListOwner* pOwner) {
 }
 
 /**
+ * @brief Hands pEntry to the free list of pList, or returns NULL without one
+ */
+static inline Unk80242828* PushEntry(Unk8024169C_List* pList,
+                                     Unk80242828* pEntry) {
+    if (pEntry == NULL) {
+        return NULL;
+    }
+    Unk8024169C_Node* pFreeNode = pList->mpFreeNode;
+    if (pFreeNode != NULL) {
+        pList->mpFreeNode = pFreeNode->mpNext;
+    }
+    if (pFreeNode != NULL) {
+        *pFreeNode->mpValue = (u32)pEntry;
+        pFreeNode->mpNext = pList->mHead.mpNext;
+        pFreeNode->mpPrev = &pList->mHead;
+        if (pList->mHead.mpNext != NULL) {
+            pList->mHead.mpNext->mpPrev = pFreeNode;
+        }
+        pList->mHead.mpNext = pFreeNode;
+    }
+    return pEntry;
+}
+
+/**
+ * @brief Takes the next node of pList out of it and returns its entry
+ */
+static inline Unk80242828* PopEntry(Unk80241D88_Holder* pHolder) {
+    Unk8024169C_List* pList = pHolder->mpList[1];
+    Unk8024169C_Node* pNode = pList->mHead.mpNext;
+    if (pNode == NULL) {
+        return NULL;
+    }
+    Unk80242828* pEntry = (Unk80242828*)*pNode->mpValue;
+    if (pNode->mpNext != NULL) {
+        pNode->mpNext->mpPrev = pNode->mpPrev;
+    }
+    if (pNode->mpPrev != NULL) {
+        pNode->mpPrev->mpNext = pNode->mpNext;
+    }
+    if (pNode == pList->mpNext) {
+        pList->mpNext = pNode->mpNext;
+    }
+    pNode->mpNext = pList->mpFreeNode;
+    pList->mpFreeNode = pNode;
+    return pEntry;
+}
+
+/**
  * @brief Hands the next free entry the given transform and message ids
  */
+// TODO(fork): 96.65% registers: the list helpers' scratch registers are permuted from
+// retail's and the pVec stores are scheduled differently.
 extern "C" void fn_80241FD4(Unk80241D88* pObj, f32* pVec, s32 index, u32 value) {
     {
         Unk8024169C_List* pList = pObj->mpHolder->mpList[0];
@@ -843,72 +936,40 @@ extern "C" void fn_80241FD4(Unk80241D88* pObj, f32* pVec, s32 index, u32 value) 
     s32 count =
         ((Unk80241D88_Ctx*)lbl_804BF768)->field_0x14->field_0x20 != 0;
     do {
-        Unk8024169C_List* pList1 = pObj->mpHolder->mpList[1];
-        Unk8024169C_Node* pNode = pList1->mHead.mpNext;
-        if (pNode == NULL) {
-            pEntry = NULL;
-        } else {
-            pEntry = (Unk80242828*)*pNode->mpValue;
-            if (pNode->mpNext != NULL) {
-                pNode->mpNext->mpPrev = pNode->mpPrev;
-            }
-            if (pNode->mpPrev != NULL) {
-                pNode->mpPrev->mpNext = pNode->mpNext;
-            }
-            if (pNode == pList1->mpNext) {
-                pList1->mpNext = pNode->mpNext;
-            }
-            pNode->mpNext = pList1->mpFreeNode;
-            pList1->mpFreeNode = pNode;
+        Unk80241D88_Holder* pHolder = pObj->mpHolder;
+        pEntry = PopEntry(pHolder);
+
+        pEntry = PushEntry(pHolder->mpList[0], pEntry);
+
+        if (pEntry == NULL) {
+            break;
         }
+        fn_80240074(pEntry);
+        pEntry->field_0x24 = count;
+        pEntry->field_0x18 = pVec[0];
+        pEntry->field_0x1C = pVec[1];
+        pEntry->field_0x20 = pVec[2];
+        pEntry->field_0x30 = value;
+        pEntry->pField34 = NULL;
 
-        if (pEntry != NULL) {
-            Unk8024169C_List* pList0 = pObj->mpHolder->mpList[0];
-            Unk8024169C_Node* pFreeNode = pList0->mpFreeNode;
-            if (pFreeNode != NULL) {
-                pList0->mpFreeNode = pFreeNode->mpNext;
-            }
-            if (pFreeNode != NULL) {
-                *pFreeNode->mpValue = (u32)pEntry;
-                pFreeNode->mpNext = pList0->mHead.mpNext;
-                pFreeNode->mpPrev = &pList0->mHead;
-                if (pList0->mHead.mpNext != NULL) {
-                    pList0->mHead.mpNext->mpPrev = pFreeNode;
-                }
-                pList0->mHead.mpNext = pFreeNode;
-            }
-        }
+        u32 ids2[3];
+        u32 ids1[3];
+        *(UnkRow*)ids1 = *(UnkRow*)lbl_8038BBC0;
+        *(UnkRow*)ids2 = *(UnkRow*)lbl_8038BBCC;
+        void* pField34 = ((Unk80241D88_Ctx*)lbl_804BF768)->field_0x34;
 
-        if (pEntry != NULL) {
-            fn_80240074(pEntry);
-            pEntry->field_0x24 = count;
-            pEntry->field_0x18 = pVec[0];
-            pEntry->field_0x1C = pVec[1];
-            pEntry->field_0x20 = pVec[2];
-            pEntry->field_0x30 = value;
-            pEntry->pField34 = NULL;
+        setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+            pEntry->pObjs[2], pField34, ids1[index], ids2[index], 0);
+        setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+            pEntry->pObjs[3], pField34, ids1[index], ids2[index], 0);
 
-            u32 ids2[3];
-            u32 ids1[3];
-            ids1[0] = lbl_8038BBC0[0];
-            ids1[1] = lbl_8038BBC0[1];
-            ids1[2] = lbl_8038BBC0[2];
-            ids2[0] = lbl_8038BBCC[0];
-            ids2[1] = lbl_8038BBCC[1];
-            ids2[2] = lbl_8038BBCC[2];
-            void* pField34 = ((Unk80241D88_Ctx*)lbl_804BF768)->field_0x34;
-
-            setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
-                pEntry->pObjs[2], pField34, ids1[index], ids2[index], 0);
-            setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
-                pEntry->pObjs[3], pField34, ids1[index], ids2[index], 0);
-
-            pEntry->field_0x28 |= 1;
-        }
+        pEntry->field_0x28 |= 1;
         count--;
     } while (count >= 0);
 }
 
+// TODO(fork): 96.63% registers: the list helpers' scratch registers are permuted from
+// retail's and the pVec stores are scheduled differently.
 extern "C" void fn_80241D88(Unk80241D88* pObj, f32* pVec, s32 index, u32 value) {
     {
         Unk8024169C_List* pList = pObj->mpHolder->mpList[0];
@@ -924,68 +985,34 @@ extern "C" void fn_80241D88(Unk80241D88* pObj, f32* pVec, s32 index, u32 value) 
     s32 count =
         ((Unk80241D88_Ctx*)lbl_804BF768)->field_0x14->field_0x20 != 0;
     do {
-        Unk8024169C_List* pList1 = pObj->mpHolder->mpList[1];
-        Unk8024169C_Node* pNode = pList1->mHead.mpNext;
-        if (pNode == NULL) {
-            pEntry = NULL;
-        } else {
-            pEntry = (Unk80242828*)*pNode->mpValue;
-            if (pNode->mpNext != NULL) {
-                pNode->mpNext->mpPrev = pNode->mpPrev;
-            }
-            if (pNode->mpPrev != NULL) {
-                pNode->mpPrev->mpNext = pNode->mpNext;
-            }
-            if (pNode == pList1->mpNext) {
-                pList1->mpNext = pNode->mpNext;
-            }
-            pNode->mpNext = pList1->mpFreeNode;
-            pList1->mpFreeNode = pNode;
+        Unk80241D88_Holder* pHolder = pObj->mpHolder;
+        pEntry = PopEntry(pHolder);
+
+        pEntry = PushEntry(pHolder->mpList[0], pEntry);
+
+        if (pEntry == NULL) {
+            break;
         }
+        fn_80240074(pEntry);
+        pEntry->field_0x24 = count;
+        pEntry->field_0x18 = pVec[0];
+        pEntry->field_0x1C = pVec[1];
+        pEntry->field_0x20 = pVec[2];
+        pEntry->field_0x30 = value;
+        pEntry->pField34 = pVec;
 
-        if (pEntry != NULL) {
-            Unk8024169C_List* pList0 = pObj->mpHolder->mpList[0];
-            Unk8024169C_Node* pFreeNode = pList0->mpFreeNode;
-            if (pFreeNode != NULL) {
-                pList0->mpFreeNode = pFreeNode->mpNext;
-            }
-            if (pFreeNode != NULL) {
-                *pFreeNode->mpValue = (u32)pEntry;
-                pFreeNode->mpNext = pList0->mHead.mpNext;
-                pFreeNode->mpPrev = &pList0->mHead;
-                if (pList0->mHead.mpNext != NULL) {
-                    pList0->mHead.mpNext->mpPrev = pFreeNode;
-                }
-                pList0->mHead.mpNext = pFreeNode;
-            }
-        }
+        u32 ids2[3];
+        u32 ids1[3];
+        *(UnkRow*)ids1 = *(UnkRow*)lbl_8038BBC0;
+        *(UnkRow*)ids2 = *(UnkRow*)lbl_8038BBCC;
+        void* pField34 = ((Unk80241D88_Ctx*)lbl_804BF768)->field_0x34;
 
-        if (pEntry != NULL) {
-            fn_80240074(pEntry);
-            pEntry->field_0x24 = count;
-            pEntry->field_0x18 = pVec[0];
-            pEntry->field_0x1C = pVec[1];
-            pEntry->field_0x20 = pVec[2];
-            pEntry->field_0x30 = value;
-            pEntry->pField34 = pVec;
+        setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+            pEntry->pObjs[2], pField34, ids1[index], ids2[index], 0);
+        setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
+            pEntry->pObjs[3], pField34, ids1[index], ids2[index], 0);
 
-            u32 ids2[3];
-            u32 ids1[3];
-            ids1[0] = lbl_8038BBC0[0];
-            ids1[1] = lbl_8038BBC0[1];
-            ids1[2] = lbl_8038BBC0[2];
-            ids2[0] = lbl_8038BBCC[0];
-            ids2[1] = lbl_8038BBCC[1];
-            ids2[2] = lbl_8038BBCC[2];
-            void* pField34 = ((Unk80241D88_Ctx*)lbl_804BF768)->field_0x34;
-
-            setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
-                pEntry->pObjs[2], pField34, ids1[index], ids2[index], 0);
-            setMessage__15RPSysLytTextBoxFP12RPSysMessageUlUlie(
-                pEntry->pObjs[3], pField34, ids1[index], ids2[index], 0);
-
-            pEntry->field_0x28 |= 1;
-        }
+        pEntry->field_0x28 |= 1;
         count--;
     } while (count >= 0);
 }
@@ -1060,6 +1087,107 @@ extern "C" void fn_80241B1C(Unk80241B1C* pObj) {
 extern "C" void fn_80241B08(Unk80241B08* pObj) {
     pObj->mField2C = 0;
     pObj->mField34 = 4;
+}
+
+//! @brief Moves one entry node from the active list to its free list
+static inline bool RemoveEntry802417C8(Unk8024169C_List* pList,
+                                       Unk8024169C_Node* pNode,
+                                       Unk80241B1C* pObj) {
+    while (pNode != NULL) {
+        if ((Unk80241B1C*)*pNode->mpValue == pObj) {
+            if (pNode->mpNext != NULL) {
+                pNode->mpNext->mpPrev = pNode->mpPrev;
+            }
+            if (pNode->mpPrev != NULL) {
+                pNode->mpPrev->mpNext = pNode->mpNext;
+            }
+            if (pNode == pList->mpNext) {
+                pList->mpNext = pNode->mpNext;
+            }
+            pNode->mpNext = pList->mpFreeNode;
+            pList->mpFreeNode = pNode;
+            return true;
+        }
+        pNode = pNode->mpNext;
+    }
+    return false;
+}
+
+// TODO(fork): 99.42% registers: the list search's holder, list and node land in
+// r6/r7/r5 instead of retail's r5/r6/r7; the rest of the function matches.
+/**
+ * @brief Updates the server icon animation, aim and screen position
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802417C8(Unk80241B1C* pObj) {
+    u32 flags = pObj->mFlags;
+
+    if (flags & 1) {
+        if (!(flags & 2)) {
+            pObj->mFlags = (flags | 2) & ~4;
+            pObj->mpLayout->unbindAllAnmObj();
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPaneW, true);
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPaneP, true);
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPaneUnk24,
+                                          true);
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPaneP, true);
+            pObj->mpAnmObj0C->restart();
+            pObj->mpAnmObj14->restart();
+        } else if (pObj->mpAnmObj14->isFinished()) {
+            pObj->mFlags |= 4;
+        } else {
+            pObj->mFlags &= ~4;
+        }
+    } else {
+        if (flags & 2) {
+            pObj->mFlags &= ~6;
+            pObj->mpLayout->unbindAllAnmObj();
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPaneW, true);
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPaneP, true);
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPaneUnk24,
+                                          true);
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPaneP, true);
+            pObj->mpAnmObj10->restart();
+        } else if (pObj->mpAnmObj10->isFinished()) {
+            pObj->mFlags |= 4;
+
+            Unk80242600_Holder* pHolder = pObj->mpHolder;
+            Unk8024169C_List* pList0 = pHolder->mpList[0];
+            Unk8024169C_Node* pNode = pList0->mHead.mpNext;
+
+            if (RemoveEntry802417C8(pList0, pNode, pObj)) {
+                Unk8024169C_List* pList1 = pHolder->mpList[1];
+                Unk8024169C_Node* pFreeNode = pList1->mpFreeNode;
+                if (pFreeNode != NULL) {
+                    pList1->mpFreeNode = pFreeNode->mpNext;
+                }
+                if (pFreeNode != NULL) {
+                    *pFreeNode->mpValue = (u32)pObj;
+                    pFreeNode->mpNext = pList1->mHead.mpNext;
+                    pFreeNode->mpPrev = &pList1->mHead;
+                    if (pList1->mHead.mpNext != NULL) {
+                        pList1->mHead.mpNext->mpPrev = pFreeNode;
+                    }
+                    pList1->mHead.mpNext = pFreeNode;
+                }
+            }
+        } else {
+            pObj->mFlags &= ~4;
+        }
+    }
+
+    EGG::Vector3f vec = pObj->mpTarget->mVec44;
+    vec.y += 14.0f;
+
+    EGG::Vector3f out;
+    s32 result = fn_8023198C(
+        ((Unk802417C8Ctx*)lbl_804BF768)->mpUnk14, pObj->mScreen, &vec, &out);
+
+    pObj->mpPaneN->SetVisible(result != 0);
+    fn_8023191C(((Unk802417C8Ctx*)lbl_804BF768)->mpUnk14, &out, &out);
+    pObj->mpPaneN->SetTranslate(out);
+    pObj->mpLayout->calc();
 }
 
 extern "C" void fn_802417C0(Unk802417C0* pObj) {
@@ -1474,14 +1602,16 @@ extern "C" void* fn_80240EE4(void* pObj) {
     return pObj;
 }
 
-// TODO(fork): 89.78% registers: retail keeps lbl_804C2DA0 in f1 and lbl_804C2DD8 in f0 from the prologue
-// while this spelling loads each next to its store, so two loads land later than retail's.
 extern "C" void fn_80240DD0(Unk80240DD0* pObj) {
     pObj->mField08 = lbl_804A4770[0];
     pObj->mField0C = lbl_804A4770[1];
     pObj->mField10 = lbl_804A4770[2];
-    pObj->mField14 = *(Unk36*)lbl_804A47AC;
-    pObj->mField64 = pObj->mField14;
+    *(UnkRow*)&pObj->mField14.words[0] = *(UnkRow*)&lbl_804A47AC[0];
+    *(UnkRow*)&pObj->mField14.words[3] = *(UnkRow*)&lbl_804A47AC[3];
+    *(UnkRow*)&pObj->mField14.words[6] = *(UnkRow*)&lbl_804A47AC[6];
+    *(UnkRow*)&pObj->mField64.words[0] = *(UnkRow*)&pObj->mField14.words[0];
+    *(UnkRow*)&pObj->mField64.words[3] = *(UnkRow*)&pObj->mField14.words[3];
+    *(UnkRow*)&pObj->mField64.words[6] = *(UnkRow*)&pObj->mField14.words[6];
     pObj->mField38 = 30.0f;
     pObj->mField60 = 0;
     pObj->mField98 = lbl_804A4770[0];
@@ -1576,6 +1706,196 @@ extern "C" void fn_80240B04(Unk80240B04* pObj) {
 
 extern "C" void fn_80240AF8(Unk80240AF8* pObj) {
     pObj->mField = 0;
+}
+
+//! @brief Ground transform the ball update measures its position against
+struct Unk80240454Ground {
+    u8 pad_00[0x1F8]; // at 0x0
+    f32 mPos[3];      // at 0x1F8
+};
+
+// TODO(fork): 92.51% registers: the pow(mag, 2) result lands in f31 instead of
+// f30, and the delta/target temporaries take two registers swapped with retail.
+/**
+ * @brief Updates the ball's aim, rotation, spin and depth of field
+ *
+ * @param pObj Ball object
+ */
+extern "C" void fn_80240454(Unk80240B04* pObj) {
+    if (pObj->mB4 != 0) {
+        fn_80240B04(pObj);
+        pObj->mB4 = 0;
+    }
+
+    Unk80240454Ground* pGround = (Unk80240454Ground*)pObj->mp60;
+    Vec diff;
+    diff.x = pObj->m08 - pGround->mPos[0];
+    diff.y = pObj->m0C - pGround->mPos[1];
+    diff.z = pObj->m10 - pGround->mPos[2];
+    f32 mag = PSVECMag(&diff);
+
+    Vec norm;
+    if (mag == 0.0f) {
+        norm.x = lbl_804A4794[0];
+        norm.y = lbl_804A4794[1];
+        norm.z = lbl_804A4794[2];
+    } else {
+        f32 scale = 1.0f / mag;
+        norm.x = diff.x * scale;
+        norm.y = diff.y * scale;
+        norm.z = diff.z * scale;
+    }
+
+    if (mag == 0.0f) {
+        pObj->m38 = 30.0f;
+    } else {
+        pObj->m38 = 30.0f * (f32)pow(150.0, 2.0) / (f32)pow((f64)mag, 2.0);
+    }
+    if (pObj->m38 < 5.0f) {
+        pObj->m38 = 5.0f;
+    } else if (pObj->m38 > 30.0f) {
+        pObj->m38 = 30.0f;
+    }
+
+    f32 outX;
+    f32 outY;
+    fn_802281FC(pObj, (f32*)&norm, pObj->m64, &outX, &outY);
+
+    f32 deltaX = outX - pObj->m88;
+    f32 deltaY = outY - pObj->m8C;
+    if (deltaX > 180.0f) {
+        deltaX -= 360.0f;
+    } else if (deltaX < -180.0f) {
+        deltaX += 360.0f;
+    }
+    if (deltaY > 180.0f) {
+        deltaY -= 360.0f;
+    } else if (deltaY < -180.0f) {
+        deltaY += 360.0f;
+    }
+
+    f32 targetX = pObj->m88 + deltaX;
+    f32 targetY = pObj->m8C + deltaY;
+
+    f32 limit = 3.0f * pObj->m38 / 30.0f;
+    f32 angleX = pObj->m88;
+    if (angleX > targetX + limit) {
+        angleX = targetX + limit;
+    } else if (angleX < targetX - limit) {
+        angleX = targetX - limit;
+    }
+    f32 angleY = pObj->m8C;
+    if (angleY > targetY + limit) {
+        angleY = targetY + limit;
+    } else if (angleY < targetY - limit) {
+        angleY = targetY - limit;
+    }
+
+    f32 newX = 0.1f * (angleX - pObj->m88) + pObj->m88;
+    f32 newY = 0.1f * (angleY - pObj->m8C) + pObj->m8C;
+    f32 stepX = newX - pObj->m88;
+    f32 stepY = newY - pObj->m8C;
+    nw4r::math::VEC2 prevStep = pObj->mVec90;
+    nw4r::math::VEC2 accel;
+    accel.x = stepX - prevStep.x;
+    accel.y = stepY - prevStep.y;
+    pObj->m88 = newX;
+    pObj->m8C = newY;
+    pObj->mVec90.x = stepX;
+    pObj->mVec90.y = stepY;
+
+    nw4r::math::MTX34 mtx;
+    nw4r::math::MTX34RotXYZFIdx(&mtx, 0.7111111f * newX,
+                                 0.7111111f * newY, 0.0f);
+    fn_801BDDE0(pObj->m14, pObj->m64, &mtx);
+
+    pObj->mB0 -= 1.0f;
+    if (pObj->mB0 <= 0.0f) {
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        u32 r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 delay = (f32)((r >> 1) & 0x7FFF) / 32767.0f;
+        pObj->mB0 = 10.0f * delay;
+
+        f32 spinSq = accel.x * accel.x + accel.y * accel.y;
+        f32 spin = 0.002f * (1.0f - (pObj->m38 - 5.0f) / 25.0f);
+        spin += 0.05f * nw4r::math::FSqrt(spinSq);
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randX = (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pObj->mA4 += spin * randX;
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randY = (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pObj->mA8 += spin * randY;
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randZ = (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pObj->mAC += spin * randZ;
+    }
+
+    pObj->mA4 *= 0.5f;
+    pObj->mA8 *= 0.5f;
+    pObj->mAC *= 0.5f;
+    f32 rx = pObj->mA4 - 0.2f * pObj->m98;
+    f32 ry = pObj->mA8 - 0.2f * pObj->m9C;
+    f32 rz = pObj->mAC - 0.2f * pObj->mA0;
+    pObj->m98 = pObj->m98 + rx;
+    pObj->m9C = pObj->m9C + ry;
+    pObj->mA0 = pObj->mA0 + rz;
+    pObj->mA4 = rx;
+    pObj->mA8 = ry;
+    pObj->mAC = rz;
+
+    nw4r::math::VEC3Add((nw4r::math::VEC3*)pObj->m2C,
+                        (nw4r::math::VEC3*)pObj->m2C,
+                        (nw4r::math::VEC3*)&pObj->m98);
+
+    if (fn_801BE1A8(pObj->m2C, pObj->m2C) == 0) {
+        pObj->m2C[0] = lbl_804A4794[0];
+        pObj->m2C[1] = lbl_804A4794[1];
+        pObj->m2C[2] = lbl_804A4794[2];
+    }
+
+    pObj->m20[0] = lbl_804A4788[0];
+    pObj->m20[1] = lbl_804A4788[1];
+    pObj->m20[2] = lbl_804A4788[2];
+    PSVECCrossProduct((Vec*)pObj->m20, (Vec*)pObj->m2C, (Vec*)pObj->m14);
+    if (fn_801BE1A8(pObj->m14, pObj->m14) == 0) {
+        pObj->m14[0] = lbl_804A477C[0];
+        pObj->m14[1] = lbl_804A477C[1];
+        pObj->m14[2] = lbl_804A477C[2];
+    }
+    PSVECCrossProduct((Vec*)pObj->m2C, (Vec*)pObj->m14, (Vec*)pObj->m20);
+
+    RPGrpDrawPathDOF* pDrawPath =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(0)->GetDrawPathDOF();
+    f32 depth = pObj->m2C[0] * diff.x + pObj->m2C[1] * diff.y +
+                pObj->m2C[2] * diff.z;
+    if (depth < 0.0001f) {
+        depth = 0.0001f;
+    }
+    pDrawPath->mpDOF->mFocusDepth = depth;
+    pDrawPath->mpDOF->mFocusRange = 200.0f;
+    pDrawPath->mpDOF->unk90 = 1.8f;
 }
 
 extern "C" Unk80240404* fn_80240404(Unk80240404* pObj) {

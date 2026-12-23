@@ -7,6 +7,47 @@
 //! @addtogroup rp_bsb
 //! @{
 
+// Forward declarations
+struct Unk80265870Obj;
+
+/******************************************************************************
+ *
+ * Unk80265870ObjVt
+ *
+ ******************************************************************************/
+
+/**
+ * @brief Virtual view of Unk80265870Obj for the state callbacks (table
+ * lbl_803C5CE8)
+ *
+ * TODO(fork): placeholder name; only the slots the timer and callbacks call
+ * are known, the rest are numbered by their slot offset.
+ */
+class Unk80265870ObjVt {
+public:
+    char unk00[0x28]; // at 0x0
+
+    virtual void unk08(); // at 0x8
+    virtual void unk0C(); // at 0xC
+    virtual void unk10(); // at 0x10
+    virtual void unk14(); // at 0x14
+    virtual void unk18(); // at 0x18
+    virtual void unk1C(); // at 0x1C
+    virtual void unk20(); // at 0x20
+    virtual void unk24(); // at 0x24
+    virtual void unk28(); // at 0x28
+    virtual void unk2C(); // at 0x2C
+    virtual void unk30(); // at 0x30
+    virtual void unk34(); // at 0x34
+    virtual void unk38(); // at 0x38
+    virtual void unk3C(); // at 0x3C
+    virtual void unk40(); // at 0x40
+    virtual void unk44(); // at 0x44
+};
+
+//! Pointer to a virtual function of Unk80265870Obj
+typedef void (Unk80265870ObjVt::*Unk80265870Pmf)();
+
 /******************************************************************************
  *
  * Unk80265870State
@@ -17,11 +58,14 @@
  * @brief One of the six states the object below switches between (0x20 bytes)
  *
  * TODO(fork): placeholder; no function of this unit reads a state. The object's
- * constructor (RPBsb_80272A5C.cpp, fn_80272D70) writes a vtable at 0x0, a zero
- * word at 0x4 and two member-function pointers at 0x8 and 0x14 of each state.
+ * constructor writes a vtable at 0x0, the owner at 0x4 and two member-function
+ * pointers at 0x8 and 0x14 of each state.
  */
 struct Unk80265870State {
-    char unk00[0x20]; // at 0x0
+    void* mpVtbl;             // at 0x0
+    Unk80265870Obj* mpOwner;  // at 0x4
+    Unk80265870Pmf mpCallback; // at 0x8
+    Unk80265870Pmf mpUpdate;   // at 0x14
 };
 
 /******************************************************************************
@@ -111,7 +155,7 @@ struct Unk80265870Models;
  * TODO(fork): placeholder; the counters have no recovered names.
  */
 struct Unk80265870Score {
-    char unk00[0x4 - 0x00]; // at 0x0 (vtable pointer)
+    void* mpVtbl;           // at 0x0
     s32 mUnk04;             // at 0x4 (state compared against 2)
     s32 mUnk08;             // at 0x8
     s32 mUnk0C;             // at 0xC
@@ -179,7 +223,7 @@ struct Unk80265870Context {
     Unk80265870Models* mpModels;  // at 0xC
     //! Tested for null and passed to fn_80289ACC by fn_80268754
     void* mpUnk10;                // at 0x10
-    char unk14[0x18 - 0x14];      // at 0x14
+    s32 mUnk14;               // at 0x14
     s32 mUnk18;                   // at 0x18
     s32 mUnk1C;                   // at 0x1C
     s32 mUnk20;                   // at 0x20
@@ -203,11 +247,14 @@ struct Unk80265870Context {
  * TODO(fork): the class has no recovered name; a shared header is the follow-up.
  */
 struct Unk80265870Obj {
-    char unk00[0x2C - 0x00];         // at 0x0 (current state at 0x4, vtable at 0x28)
+    char unk00[0x28 - 0x00];         // at 0x0
+    void* mpVtbl;                    // at 0x28
     Unk80265870State mStates[6];     // at 0x2C
     Unk80265870Context* mpContext;   // at 0xEC
     Unk80265870Judge* mpJudge;       // at 0xF0
-    char unkF4[0x170 - 0xF4];        // at 0xF4
+    char unkF4[0x160 - 0xF4];         // at 0xF4
+    nw4r::math::VEC3 mUnk160;         // at 0x160
+    char unk16C[0x170 - 0x16C];       // at 0x16C
     u8 mUnk170;                      // at 0x170
     u8 mUnk171;                      // at 0x171
     u8 mUnk172;                      // at 0x172

@@ -308,10 +308,10 @@ extern "C" void fn_801CE228(void* pObj, RPSysLayout* pLayout);
 extern "C" void fn_801CE404(void* pObj, u32 key, void* pValue);
 extern "C" s32 fn_801EC6D4();
 
-// TODO(fork): 94.47% registers: the tail that copies the current item into the
-// three cursor slots repeats the compare per slot, where the retail body keeps
-// one compare and skips the later blocks, and its inlined SetVisible keeps the
-// flag byte in another register.
+// TODO(fork): 96.01% registers: the nested else-chain reproduces retail's shared
+// compare; the last two zero-stores still fall into the dead test where retail
+// branches over it, and the inlined SetVisible(true) keeps the flag byte in r5
+// where retail loads it into r0.
 /**
  * @brief Binds the cursor items to their panes and animation objects
  *
@@ -338,7 +338,7 @@ extern "C" void fn_801F9A00(Unk801FA014Obj* pObj, RPSysLayout* pLayout) {
     pObj->mpPanes[0]->SetVisible(true);
 
     RPSysLytAnmObj* pAnm = pObj->mpAnims[0];
-    pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+    pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
     pAnm->mFrameCtrl.mFlags = 0;
     pAnm->mFrameCtrl.mIsEnabled = 1;
     pObj->mpAnims[0]->mFrameCtrl.mPlayMode = RPSysFrameCtrl::EPlayMode_Loop;
@@ -349,18 +349,18 @@ extern "C" void fn_801F9A00(Unk801FA014Obj* pObj, RPSysLayout* pLayout) {
         pObj->mUnk80 = item;
     } else {
         pObj->mUnk80 = 0;
-    }
 
-    if (item < 5) {
-        pObj->mUnk84 = item;
-    } else {
-        pObj->mUnk84 = 0;
-    }
+        if (item < 5) {
+            pObj->mUnk84 = item;
+        } else {
+            pObj->mUnk84 = 0;
 
-    if (item < 5) {
-        pObj->mUnk88 = item;
-    } else {
-        pObj->mUnk88 = 0;
+            if (item < 5) {
+                pObj->mUnk88 = item;
+            } else {
+                pObj->mUnk88 = 0;
+            }
+        }
     }
 
     pObj->mUnk8C = 5;
@@ -368,8 +368,9 @@ extern "C" void fn_801F9A00(Unk801FA014Obj* pObj, RPSysLayout* pLayout) {
     pObj->mUnk94 = 1;
 }
 
-// TODO(fork): 85.72% registers: the item bodies match, the prologue frame
-// (0x50 here, 0x30 in retail) and the register set differ.
+// TODO(fork): 92.91% registers: the frame now matches (0x30); the callee-saved
+// set does not (r25-r31 here against r22-r31 in retail, which keeps one pointer
+// per mMenuAnmNames row), so every register name is shifted.
 /**
  * @brief Creates the cursor items and their animation objects
  *
@@ -399,15 +400,16 @@ extern "C" void fn_801F9BA0(Unk801FA014Obj* pObj, RPSysLayout* pLayout,
         pObj->mpUnk9C[i] = (Unk801CBB00*)p;
 
         if (i < 5) {
+            const char* const* pMenuAnm = lbl_803C2E68.mMenuAnmNames[0];
             fn_801CB57C(pObj->mpUnk9C[i], 2,
                         pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                              lbl_803C2E68.mMenuAnmNames[0][0]));
+                                              pMenuAnm[0]));
             fn_801CB57C(pObj->mpUnk9C[i], 1,
                         pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                              lbl_803C2E68.mMenuAnmNames[0][1]));
+                                              pMenuAnm[1]));
             fn_801CB57C(pObj->mpUnk9C[i], 3,
                         pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                              lbl_803C2E68.mMenuAnmNames[0][2]));
+                                              pMenuAnm[2]));
 
             fn_801CB524(pObj->mpUnk9C[i], 1, 2);
             fn_801CB51C(pObj->mpUnk9C[i], 2, 2);
@@ -415,18 +417,19 @@ extern "C" void fn_801F9BA0(Unk801FA014Obj* pObj, RPSysLayout* pLayout,
             pObj->mpUnk9C[i]->mUnkB6 = 1;
         } else if (i < 7) {
             if (i == 5) {
+                const char* const* pMenuAnm = lbl_803C2E68.mMenuAnmNames[1];
                 fn_801CB57C(
                     pObj->mpUnk9C[i], 2,
                     pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                          lbl_803C2E68.mMenuAnmNames[1][0]));
+                                          pMenuAnm[0]));
                 fn_801CB57C(
                     pObj->mpUnk9C[i], 1,
                     pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                          lbl_803C2E68.mMenuAnmNames[1][1]));
+                                          pMenuAnm[1]));
                 fn_801CB57C(
                     pObj->mpUnk9C[i], 3,
                     pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                          lbl_803C2E68.mMenuAnmNames[1][2]));
+                                          pMenuAnm[2]));
 
                 fn_801CB524(pObj->mpUnk9C[i], 1, 2);
                 fn_801CB51C(pObj->mpUnk9C[i], 2, 2);
@@ -434,18 +437,19 @@ extern "C" void fn_801F9BA0(Unk801FA014Obj* pObj, RPSysLayout* pLayout,
                 pObj->mpUnk9C[i]->mUnkB5 = 0;
                 pObj->mpUnk9C[i]->mUnkB6 = 1;
             } else {
+                const char* const* pMenuAnm = lbl_803C2E68.mMenuAnmNames[2];
                 fn_801CB57C(
                     pObj->mpUnk9C[i], 2,
                     pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                          lbl_803C2E68.mMenuAnmNames[2][0]));
+                                          pMenuAnm[0]));
                 fn_801CB57C(
                     pObj->mpUnk9C[i], 1,
                     pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                          lbl_803C2E68.mMenuAnmNames[2][1]));
+                                          pMenuAnm[1]));
                 fn_801CB57C(
                     pObj->mpUnk9C[i], 3,
                     pLayout->createAnmObj(NULL, pObj->mpAccessor,
-                                          lbl_803C2E68.mMenuAnmNames[2][2]));
+                                          pMenuAnm[2]));
 
                 fn_801CB524(pObj->mpUnk9C[i], 1, 2);
                 fn_801CB51C(pObj->mpUnk9C[i], 2, 2);
@@ -838,8 +842,8 @@ extern "C" void fn_801FA420(Unk801FA014Obj* pObj) {
 extern "C" void fn_801FA6D8(Unk801FA014Obj* pObj, Unk801FA5B8Vt* pUnk5B0) {
     RPSysLytAnmObj* pAnm = pObj->mpAnm;
 
-    pObj->mUnkC0 = pAnm->mFrameCtrl.mEndFrame - pAnm->mFrameCtrl.mStartFrame;
-    pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+    pObj->mUnkC0 = pAnm->getFrameCtrl().mEndFrame - pAnm->getFrameCtrl().mStartFrame;
+    pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
     pAnm->mFrameCtrl.mFlags = 0;
     pAnm->mFrameCtrl.mIsEnabled = 1;
 
@@ -932,8 +936,8 @@ extern "C" void fn_801FA9B8(Unk801FA014Obj* pObj, EGG::Archive* pArchive,
     pObj->mpAnm->mFrameCtrl.mPlayMode = 0;
     pObj->mpLayout->bindAnmObjToPane(pObj->mpAnm, (const char*)(lbl_80388624 + 0x345), true);
 
-    s16 startFrame = pObj->mpAnm->mFrameCtrl.mStartFrame;
-    pObj->mUnkC0 = pObj->mpAnm->mFrameCtrl.mEndFrame - startFrame;
+    s16 startFrame = pObj->mpAnm->getFrameCtrl().mStartFrame;
+    pObj->mUnkC0 = pObj->mpAnm->getFrameCtrl().mEndFrame - startFrame;
     fn_801F9BA0(pObj, pObj->mpLayout, startFrame, pObj->mpAnm);
 
     pObj->mUnkF8.mUnk08(arg2);

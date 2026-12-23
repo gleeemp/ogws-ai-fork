@@ -2,6 +2,10 @@
 #define RP_SPORTS_COMMON_UNK_801F6EBC_H
 #include <Pack/types_pack.h>
 
+// Forward declarations
+class RPSportsPlayerData;
+class RPSysPlayer;
+
 //! @addtogroup rp_sports
 //! @{
 
@@ -20,12 +24,20 @@ public:
 public:
     //! Value fn_801F6ED4 writes through every entry
     u32 mUnkValue; // at 0x4
-    char unk08[0x28 - 0x8]; // at 0x8
+    //! Player this entry belongs to, set by fn_801F7558
+    RPSysPlayer* mpPlayer; // at 0x8
+    char unk0C[0x1C - 0xC]; // at 0xC
+    //! Player data used when mpPlayer is null
+    RPSportsPlayerData* mpDefaultData; // at 0x1C
+    char unk20[0x28 - 0x20]; // at 0x20
     //! Set when the entry's medal count is above the limit
     u8 mUnk28; // at 0x28
     //! Result of the key comparison
     u8 mUnk29; // at 0x29
-    char unk2A[0x3C - 0x2A]; // at 0x2A
+    char unk2A[0x34 - 0x2A]; // at 0x2A
+    //! Medal flags fn_801F7150 updates
+    u8 mMedals34[5]; // at 0x34
+    char unk39[0x3C - 0x39]; // at 0x39
 };
 
 /**

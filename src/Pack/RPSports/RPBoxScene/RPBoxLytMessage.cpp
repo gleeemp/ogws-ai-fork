@@ -59,6 +59,37 @@ public:
 };
 
 /**
+ * @brief The HUD's box state flags, at Unk80305E5C 0x28
+ *
+ * One byte per box slot flag plus the word at 0x18 (reached as m40). The
+ * constructor resets it with a value-initialized temporary.
+ */
+struct RPBoxFlags {
+    u8 m00; // at 0x0
+    u8 m01; // at 0x1
+    u8 m02; // at 0x2
+    u8 m03; // at 0x3
+    u8 m04; // at 0x4
+    u8 m05; // at 0x5
+    u8 m06; // at 0x6
+    u8 m07; // at 0x7
+    u8 m08; // at 0x8
+    u8 m09; // at 0x9
+    u8 m0A; // at 0xA
+    u8 m0B; // at 0xB
+    u8 m0C; // at 0xC
+    u8 m0D; // at 0xD
+    u8 m0E; // at 0xE
+    u8 m0F; // at 0xF
+    u8 m10; // at 0x10
+    u8 m11; // at 0x11
+    u8 m12; // at 0x12
+    u8 m13; // at 0x13
+    u8 m14; // at 0x14
+    u32 m18; // at 0x18
+};
+
+/**
  * @brief Main message object, as seen by this unit
  */
 struct Unk80305E5C {
@@ -72,29 +103,34 @@ struct Unk80305E5C {
     s32 m1C;          // at 0x1C
     void* mp20;       // at 0x20
     f32 m24;          // at 0x24
-    u8 m28;           // at 0x28
-    u8 m29;           // at 0x29
-    u8 m2A;           // at 0x2A
-    u8 m2B;           // at 0x2B
-    u8 m2C;           // at 0x2C
-    u8 m2D;           // at 0x2D
-    u8 m2E;           // at 0x2E
-    u8 m2F;           // at 0x2F
-    u8 m30;           // at 0x30
-    u8 m31;           // at 0x31
-    u8 m32;           // at 0x32
-    u8 m33;           // at 0x33
-    u8 m34;           // at 0x34
-    u8 m35;           // at 0x35
-    u8 m36;           // at 0x36
-    u8 m37;           // at 0x37
-    u8 m38;           // at 0x38
-    u8 m39;           // at 0x39
-    u8 m3A;           // at 0x3A
-    u8 m3B;           // at 0x3B
-    u8 m3C;           // at 0x3C
-    u8 pad3D[0x3];    // at 0x3D
-    s32 m40;          // at 0x40
+    union {
+        RPBoxFlags mFlags; // at 0x28
+        struct {
+            u8 m28;           // at 0x28
+            u8 m29;           // at 0x29
+            u8 m2A;           // at 0x2A
+            u8 m2B;           // at 0x2B
+            u8 m2C;           // at 0x2C
+            u8 m2D;           // at 0x2D
+            u8 m2E;           // at 0x2E
+            u8 m2F;           // at 0x2F
+            u8 m30;           // at 0x30
+            u8 m31;           // at 0x31
+            u8 m32;           // at 0x32
+            u8 m33;           // at 0x33
+            u8 m34;           // at 0x34
+            u8 m35;           // at 0x35
+            u8 m36;           // at 0x36
+            u8 m37;           // at 0x37
+            u8 m38;           // at 0x38
+            u8 m39;           // at 0x39
+            u8 m3A;           // at 0x3A
+            u8 m3B;           // at 0x3B
+            u8 m3C;           // at 0x3C
+            u8 pad3D[0x3];    // at 0x3D
+            s32 m40;          // at 0x40
+        };
+    };
     u32 m44;          // at 0x44
     u8 pad48[0x2];    // at 0x48
     u16 m4A;          // at 0x4A
@@ -194,7 +230,7 @@ struct Unk803062C8Base {
 extern "C" void fn_8030AADC(void* pLyt, int id, int flag, int arg4, int arg5);
 extern "C" void fn_8030AA6C(void* pLyt, int id);
 
-extern "C" void fn_80306DEC(Unk80306C74* pObj, Unk80306A48* pMsg);
+extern "C" void fn_80306DEC(Unk80306C74* pObj, const Unk80306A48* pMsg);
 extern "C" void fn_80306D54(Unk80306C74* pObj, Unk80306A48* pMsg);
 extern "C" void fn_80306C74(Unk80306C74* pObj, Unk80306A48* pMsg);
 extern "C" void fn_803062C8(Unk80305E5C* pObj);
@@ -260,24 +296,7 @@ extern "C" void fn_803070D8(Unk80306C74* pObj) {
 extern "C" void fn_80306FB4(Unk80306C74* pObj, Unk80306A48* pMsg) {
     Unk80306A48* pDst = &pObj->mMsg;
 
-    pDst->m00 = pMsg->m00;
-    pDst->m04 = pMsg->m04;
-    pDst->m08 = pMsg->m08;
-    pDst->m0Cw = pMsg->m0Cw;
-    pDst->m10w = pMsg->m10w;
-    pDst->m14 = pMsg->m14;
-    pDst->m18 = pMsg->m18;
-    pDst->m1C = pMsg->m1C;
-    pDst->m20 = pMsg->m20;
-    pDst->m24 = pMsg->m24;
-    pDst->m28 = pMsg->m28;
-    pDst->m2C = pMsg->m2C;
-    pDst->m30 = pMsg->m30;
-    pDst->m34 = pMsg->m34;
-    pDst->m38 = pMsg->m38;
-    pDst->m3C = pMsg->m3C;
-    pDst->m40 = pMsg->m40;
-    pDst->m44 = pMsg->m44;
+    *pDst = *pMsg;
 
     switch (pMsg->m00) {
     case 1:
@@ -302,7 +321,7 @@ extern "C" void fn_80306FB4(Unk80306C74* pObj, Unk80306A48* pMsg) {
     case 3:
         fn_80306D54(pObj, pMsg);
         break;
-    case 5:
+    case 4:
         fn_80306C74(pObj, pMsg);
         break;
     }
@@ -327,13 +346,31 @@ extern "C" void* fn_80306F8C(Unk80306C74* pObj) {
     return *(void**)((u8*)pObj->mp60 + 0xF4);
 }
 
-extern "C" void fn_80306DEC(Unk80306C74* pObj, Unk80306A48* pMsg) {
+extern "C" void fn_80306DEC(Unk80306C74* pObj, const Unk80306A48* pMsg) {
     switch (pMsg->m04) {
     case 0:
         fn_80308A14(pObj->mp60);
         break;
     case 1: {
-        Unk80306A48 copy = *pMsg;
+        Unk80306A48 copy;
+        copy.m00 = pMsg->m00;
+        copy.m04 = pMsg->m04;
+        copy.m08 = pMsg->m08;
+        copy.m0Cw = pMsg->m0Cw;
+        copy.m10w = pMsg->m10w;
+        copy.m14 = pMsg->m14;
+        copy.m18 = pMsg->m18;
+        copy.m1C = pMsg->m1C;
+        copy.m20 = pMsg->m20;
+        copy.m24 = pMsg->m24;
+        copy.m28 = pMsg->m28;
+        copy.m2C = pMsg->m2C;
+        copy.m30 = pMsg->m30;
+        copy.m34 = pMsg->m34;
+        copy.m38 = pMsg->m38;
+        copy.m3C = pMsg->m3C;
+        copy.m40 = pMsg->m40;
+        copy.m44 = pMsg->m44;
         fn_80308938(pObj->mp60, &copy);
         break;
     }
@@ -607,54 +644,33 @@ extern "C" void fn_803069C8(Unk80305E5C* pObj) {
     pObj->m4A = 8;
 }
 
-// TODO(fork): 39.58% layout/types: the flags at 0x28..0x3C are cleared as one
-// local block and the field stores are ordered differently from this draft.
 extern "C" void fn_803068A0(Unk80305E5C* pObj) {
-    pObj->m04 = 0;
-    pObj->m08 = 0;
-    pObj->m0C = -1;
+    pObj->m08 = -1;
     pObj->m10 = -1;
-    pObj->m14 = 0.0f;
+    pObj->m0C = -1;
+    pObj->m04 = -1;
     pObj->m18 = 0.0f;
+    pObj->m14 = 0.0f;
     pObj->m1C = 0;
-    pObj->m28 = 0;
-    pObj->m29 = 0;
-    pObj->m2A = 0;
-    pObj->m2B = 0;
-    pObj->m2C = 0;
-    pObj->m2D = 0;
-    pObj->m2E = 0;
-    pObj->m2F = 0;
-    pObj->m30 = 0;
-    pObj->m31 = 0;
-    pObj->m32 = 0;
-    pObj->m33 = 0;
-    pObj->m34 = 0;
-    pObj->m35 = 0;
-    pObj->m36 = 0;
-    pObj->m37 = 0;
-    pObj->m38 = 0;
-    pObj->m39 = 0;
-    pObj->m3A = 0;
-    pObj->m3B = 0;
-    pObj->m3C = 0;
-    pObj->m40 = 0;
+    pObj->m08 = 0;
+    pObj->m04 = 0;
     pObj->m44 = 0;
+    pObj->mFlags = RPBoxFlags();
 }
 
-// TODO(fork): 90.99% registers: 84 instructions where retail has 89, the five being the tail's
-// per-arm reloads of m44 (retail tests in r0 and re-reads the word for each ori/and store) and
-// the second lwz of m04 for the ptmf index; this spelling keeps both in a register instead.
+// TODO(fork): 99.75% registers: the compare loads m0C before m04 (retail m04
+// first) and the second m04 load for the m0C copy lands in r3 (retail r5).
 extern "C" void fn_8030673C(Unk80305E5C* pObj) {
     pObj->m44 &= ~0x18;
     fn_803062C8(pObj);
     pObj->m24 = lbl_804C584C;
     pObj->m18 = pObj->m14;
 
-    if (pObj->m08 != -1) {
-        if (pObj->m04 != pObj->m08) {
+    s32 state = pObj->m08;
+    if (state != -1) {
+        if (state != pObj->m04) {
             pObj->m0C = pObj->m04;
-            pObj->m04 = pObj->m08;
+            pObj->m04 = state;
         }
         pObj->m08 = -1;
     }
@@ -669,15 +685,18 @@ extern "C" void fn_8030673C(Unk80305E5C* pObj) {
     }
 
     pObj->m0C = pObj->m04;
-    (pObj->*lbl_80391888[pObj->m04])(pObj->m14);
+    const s32& rIdx = pObj->m04;
+    (pObj->*lbl_80391888[rIdx])(pObj->m14);
 
-    if (pObj->m44 & 0x20) {
+    const u32& rFlags = pObj->m44;
+    if (rFlags & 0x20) {
         pObj->m44 |= 0x40;
     } else {
         pObj->m44 &= ~0x40;
     }
 
-    if (pObj->m44 & 1) {
+    const u32& rFlags2 = pObj->m44;
+    if (rFlags2 & 1) {
         pObj->m44 |= 2;
     } else {
         pObj->m44 &= ~2;

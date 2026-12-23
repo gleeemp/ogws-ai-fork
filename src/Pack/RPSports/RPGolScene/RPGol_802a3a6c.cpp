@@ -21,15 +21,14 @@ struct RPGolData {
 RPGolData lbl_804A8BB8;
 f32 lbl_804BF8E8[2];
 
-extern "C" f32 lbl_804C42F8;
-extern "C" f32 lbl_804C42FC;
-
+// TODO(fork): 69.26% registers: retail keeps five callee-saved base pointers (0x20 frame); ours folds them
+// into one base (0x10 frame) and the store/load schedule differs.
 /**
  * @brief Initializes the static data of this unit
  */
 extern "C" void fn_802A3A6C() {
-    f32 zero = lbl_804C42FC;
-    f32 one = lbl_804C42F8;
+    f32 one = 1.0f;
+    f32 zero = 0.0f;
 
     f32* pBasis = &lbl_804A8BB8.basis.m[0][0];
 

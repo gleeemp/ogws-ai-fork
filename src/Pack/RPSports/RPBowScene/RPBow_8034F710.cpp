@@ -3,16 +3,22 @@
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytResAccessor.h>
 
 #include <egg/core/eggArchive.h>
 #include <egg/gfxe/eggDrawGX.h>
 #include <egg/gfxe/eggStateGX.h>
+
+#include <revolution/GX.h>
+
+#include <string.h>
 
 // Extern Functions
 extern "C" void fn_801C4034(EGG::Archive* pArchive, const char* pName,
                             RPSysLytResAccessor* pAccessor);
 
 // Extern Data
+extern "C" s32 lbl_804BF6E8;
 extern Unk803CAA20* lbl_804BFA00;
 
 //! Color of the scorecard quad draw
@@ -105,6 +111,64 @@ extern "C" void fn_80350098() {
  * @brief Destructor
  */
 Unk803CAA20::~Unk803CAA20() {}
+
+/**
+ * @brief Initializes the scorecard lanes and their layouts
+ *
+ * @param pLyt Scorecard to initialize
+ * @param count Count stored in the scorecard
+ * @param mode Mode stored in the scorecard
+ * @param pScreen Screen the scorecard captures
+ * @param mode2 Second mode stored in the scorecard
+ * @param mode3 Third mode stored in the scorecard
+ * @param mode4 Fourth mode stored in the scorecard
+ */
+extern "C" void fn_8034FBE8(Unk803CAA20* pLyt, u8 count, u8 mode,
+                            RPGrpScreen* pScreen, u8 mode2, u8 mode3,
+                            u8 mode4) {
+    lbl_804BF6E8 = 0;
+
+    pLyt->unk_04 = count;
+    pLyt->unk_05 = mode;
+    pLyt->unk_06 = mode2;
+    pLyt->unk_07 = mode3;
+    pLyt->unk_08 = mode4;
+
+    for (int i = 0; i < 3; i++) {
+        pLyt->mpAccessors[i] = RPSysLytResAccessor::create(NULL);
+    }
+
+    memset(pLyt->mLanes, 0, sizeof(pLyt->mLanes));
+
+    pLyt->mLanes[0].mpObj = (IRPBowLaneObj*)new Unk803CAB40();
+    pLyt->mLanes[1].mpObj = (IRPBowLaneObj*)new Unk803CABA8();
+    pLyt->mLanes[2].mpObj = (IRPBowLaneObj*)new Unk803C1BF0();
+    pLyt->mLanes[3].mpObj = (IRPBowLaneObj*)new Unk803C1C20();
+    pLyt->mLanes[4].mpObj = (IRPBowLaneObj*)new Unk803CAC10();
+    pLyt->mLanes[5].mpObj = (IRPBowLaneObj*)new Unk803CAD78();
+    pLyt->mLanes[6].mpObj = (IRPBowLaneObj*)new Unk803CAD48();
+    pLyt->mLanes[7].mpObj = (IRPBowLaneObj*)new Unk803CADC8();
+    pLyt->mLanes[8].mpObj = (IRPBowLaneObj*)new Unk803CAE10();
+    pLyt->mLanes[9].mpObj = (IRPBowLaneObj*)new Unk803CAE60();
+    pLyt->mLanes[10].mpObj = (IRPBowLaneObj*)new Unk803CAD18();
+    pLyt->mLanes[11].mpObj = (IRPBowLaneObj*)new Unk803CACE8();
+    pLyt->mLanes[12].mpObj = (IRPBowLaneObj*)new Unk803C1C70();
+    pLyt->mLanes[13].mpObj = (IRPBowLaneObj*)new RPSportsKokeshiLyt();
+    pLyt->mLanes[14].mpObj = (IRPBowLaneObj*)new Unk803CACB8();
+    pLyt->mLanes[15].mpObj = (IRPBowLaneObj*)new Unk803CAC88();
+    pLyt->mLanes[16].mpObj = (IRPBowLaneObj*)new Unk803CAED0();
+    pLyt->mLanes[17].mpObj = (IRPBowLaneObj*)new Unk803CAC58();
+
+    for (int i = 0; i < LANE_COUNT; i++) {
+        pLyt->mLanes[i].mpObj->VF_0x08();
+        pLyt->mLanes[i].mpObj->unk08 = 1;
+    }
+
+    pLyt->mpScreen = pScreen;
+    pLyt->mpCaptureTexture =
+        new RPGrpCaptureTexture(pLyt->mpScreen, GX_TF_RGBA8, 0);
+    pLyt->mpCaptureTexture->SetEfbFlags(7);
+}
 
 /**
  * @brief Binds the layout resources of the scorecard

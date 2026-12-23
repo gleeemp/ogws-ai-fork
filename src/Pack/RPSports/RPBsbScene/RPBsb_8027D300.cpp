@@ -1,5 +1,6 @@
 #include <types.h>
 
+#include <decomp/decomp.h>
 #include <revolution/MTX/vec.h>
 
 #include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
@@ -19,7 +20,7 @@ extern "C" void fn_801BFD20();
 extern "C" void fn_801BF32C(Vec* pOut, const Vec* pIn, f32 scale);
 extern "C" void fn_8027C6C8(Unk8027C2F0Obj* pLyt, int idx);
 extern "C" void fn_8027C75C(Unk8027C2F0Obj* pLyt, int idx);
-extern "C" void fn_8027D9BC(Unk803C6BE8* pObj);
+extern "C" void fn_8027D9BC(Unk803C6BE8* pObj) DECOMP_DONT_INLINE;
 extern "C" void __destroy_arr(void* pObj, void* pDtor, int size, int count);
 extern "C" void __register_global_object(void* pObj, void* pDtor, void* pChain);
 
@@ -242,6 +243,21 @@ extern "C" void fn_8027D6F4(Unk803C6BE8* pObj, Unk803C6BE8Entry* pEntry) {
 }
 
 /**
+ * @brief Advances the runner slots by one frame
+ *
+ * @param pObj Object
+ */
+// TODO(fork): the snapshot of mUnk1C is unused by the matched bytes: the copy
+// is all that is left of it, kept because the array has a destructor.
+extern "C" void fn_8027D9BC(Unk803C6BE8* pObj) {
+    f32 step = 1.0f;
+    RPUtlVec3 vec[4] = {pObj->mUnk1C[0], pObj->mUnk1C[1], pObj->mUnk1C[2],
+                       pObj->mUnk1C[3]};
+
+    fn_8027D400(pObj, step);
+}
+
+/**
  * @brief Retires every runner slot
  */
 extern "C" void fn_8027DB78(Unk803C6BE8* pObj) {
@@ -324,8 +340,6 @@ static RPUtlVec3 sVec877C(130.0f, 147.0f, 0.0f);
  * @param count Count the runner starts with
  * @param flag When nonzero, the runner is handed to fn_8027D6F4 instead
  */
-// TODO(fork): 71.40%: the merge loop after the slot setup is a guess (its state test follows
-// the assignment that sets the state); the loop order and the bdnz form are not matched yet.
 extern "C" void fn_8027DA40(Unk803C6BE8* pThis, s32 count, s32 flag) {
     Unk803C6BE8Entry* pEntry = pThis->mpEntries;
 
@@ -338,17 +352,18 @@ extern "C" void fn_8027DA40(Unk803C6BE8* pThis, s32 count, s32 flag) {
         pEntry->mCount = count;
         pEntry->mIndex = 0;
         pEntry->mTimer = 0.0f;
-        pEntry->mPos.x = pThis->mUnk1C[0].x;
-        pEntry->mPos.y = pThis->mUnk1C[0].y;
-        pEntry->mPos.z = pThis->mUnk1C[0].z;
+        pEntry->mPos.x = pThis->mUnk4C[0].x;
+        pEntry->mPos.y = pThis->mUnk4C[0].y;
+        pEntry->mPos.z = pThis->mUnk4C[0].z;
 
         if (flag != 0) {
             fn_8027D6F4(pThis, pEntry);
             return;
         }
 
+        int j;
         Unk803C6BE8Entry* e = pThis->mpEntries;
-        for (int j = 0; j < 6; j++, e++) {
+        for (j = 0; j < 6; e++, j++) {
             if (e != pEntry && (e->mState == 1 || e->mState == 2)) {
                 e->mState = 1;
                 e->mCount += pEntry->mCount;
@@ -358,5 +373,6 @@ extern "C" void fn_8027DA40(Unk803C6BE8* pThis, s32 count, s32 flag) {
                 }
             }
         }
+        return;
     }
 }

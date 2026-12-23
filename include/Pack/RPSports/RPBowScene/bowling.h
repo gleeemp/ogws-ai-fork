@@ -145,7 +145,14 @@ public:
     f32 mUnk48;               // at 0x48
 };
 
+// Forward declarations
+class RPBowSoundActor;
+class Unk803CA200;
+class Unk803CA274;
+
 namespace Bowling {
+
+struct Unk8032EA58;
 
 struct RPGrpModelPair {
     // total size: 0x8
@@ -509,6 +516,17 @@ struct ThrowContext {
     int field_0x104;            // offset 0x104, size 0x4
 };
 
+/**
+ * @brief Raw POD view of the fifteen saved throw contexts
+ */
+struct ThrowContextArray {
+    char mData[0xF78]; // at 0x0
+
+    operator ThrowContext*() {
+        return (ThrowContext*)mData;
+    }
+};
+
 struct PinStatus {
     // total size: 0x14
     u32 pinBits[4];  // 0x0, Bitmask where each bit represents a pin (0=down, 1=standing)
@@ -583,8 +601,15 @@ struct Unk8032A7E4Item;
  * Every virtual up to 0x4C is a slot of lbl_803CA770: the deleting destructor (fn_8033B5D8),
  * fn_8033A564 at 0x1C, the empty fn_8033B668 at 0x2C and fn_8033B66C at 0x4C are this unit's.
  */
-class Unk803CA770 : public IRPSysHostIOSocket {
+class RPBowBase : public IRPSysHostIOSocket {
 public:
+    RPBowBase();
+    virtual ~RPBowBase();
+};
+
+class Unk803CA770 : public RPBowBase {
+public:
+    Unk803CA770();
     virtual ~Unk803CA770();  // at 0x8
     virtual void VF_0x14();  // at 0x14
     virtual void VF_0x18();  // at 0x18
@@ -613,9 +638,20 @@ public:
 
     //! Items handed to the lane; their own destructors (0x80315520, 0x803154C4) free them
     Unk80315520 unk20[15];   // at 0x20
-    ThrowContext unkDB8[15]; // at 0xDB8
+    ThrowContextArray unkDB8; // at 0xDB8
 
-    char unk_1D30[0x2080 - 0x1D30];  // at 0x1D30
+    char unk_1D30[0x1F88 - 0x1D30];  // at 0x1D30
+    f32 field_1F88;                   // at 0x1F88
+    f32 field_1F8C;                   // at 0x1F8C
+    f32 field_1F90;                   // at 0x1F90
+    f32 field_1F94;                   // at 0x1F94
+    char unk_1F98[0x2000 - 0x1F98];  // at 0x1F98
+    s32 field_2000;                   // at 0x2000
+    s32 field_2004;                   // at 0x2004
+    s32 field_2008;                   // at 0x2008
+    s32 field_200C;                   // at 0x200C
+    s32 field_2010;                   // at 0x2010
+    char unk_2014[0x2080 - 0x2014];  // at 0x2014
 
     //! Shot configuration fn_8033AC68 writes
     f32 field_0x2080;  // at 0x2080
@@ -657,7 +693,7 @@ public:
     //! The two blocks of twelve lane triangles fn_8033A564 builds
     CollisionTriangleState field_0x20F8[24];  // at 0x20F8
 
-    char unk_2938[0x294C - 0x2938];  // at 0x2938
+    PinStatus pinStatus;              // at 0x2938
     //! Lane segments, one more than the count fn_8033A564 clamps
     u32 field_0x294C;                // at 0x294C
     char unk_2950[0x2954 - 0x2950];  // at 0x2950
@@ -679,9 +715,10 @@ struct BallEvents {
     int spinFrame;               // offset 0x2C, size 0x4
 };
 
-struct LaneContext : public IRPSysHostIOSocket {
+struct LaneContext : public RPBowBase {
     // total size: 0x29DC (the 0xA8 lane object of RPBowScene; members past
     // 0x2104 were not modeled yet)
+    LaneContext();
 
     // Named after the vtable byte offset they occupy: MWCC puts the first slot at 0x08, so
     // the n-th declared virtual is at 0x08 + 4n. RPBowGlobalLaneManager::UpdateLaneItems
@@ -712,6 +749,21 @@ struct LaneContext : public IRPSysHostIOSocket {
     virtual void VF_0x48(); // vtable offset 0x48
     virtual int VF_0x4C(); // vtable offset 0x4C
 
+    //! Returns the world matrix of a pin, or identity past the lane's pins
+    nw4r::math::MTX34 GetPinWorldMatrix(int pinIndex) {
+        if (pinIndex >= pinCount) {
+            nw4r::math::MTX34 matrix;
+            nw4r::math::MTX34Identity(&matrix);
+            return matrix;
+        } else {
+            PinPhysicsBody* pinData = pPinManager->pPinBodies[pinIndex];
+            return nw4r::math::MTX34(
+                pinData->basisX.x, pinData->basisY.x, pinData->basisZ.x, pinData->position.x,
+                pinData->basisX.y, pinData->basisY.y, pinData->basisZ.y, pinData->position.y,
+                pinData->basisX.z, pinData->basisY.z, pinData->basisZ.z, pinData->position.z);
+        }
+    }
+
     PinManager* pPinManager;         // offset 0x4, size 0x4
     LaneBvhData* pLaneBvhData;       // offset 0x8, size 0x4
     PinSetter* pPinSetter;           // offset 0xC, size 0x4
@@ -720,7 +772,7 @@ struct LaneContext : public IRPSysHostIOSocket {
     BallBody* pBall;                 // offset 0x18, size 0x4
     RPBowBallSndObject* pBallSound;  // offset 0x1C, size 0x4
     Unk80315520 unk20[15];           // offset 0x20, size 0xD98
-    ThrowContext unkDB8[15];         // offset 0xDB8, size 0xF78
+    ThrowContextArray unkDB8;        // offset 0xDB8, size 0xF78
     PinPhysicsBody* pPinHistory[10]; // offset 0x1D30, size 0x28
     u8 pad_0x1D58[0x1EC0 - 0x1D58];  // offset 0x1D58, size 0x168
     int field_1EC0;                  // offset 0x1EC0, size 0x4
@@ -759,10 +811,11 @@ struct LaneContext : public IRPSysHostIOSocket {
     float field_0x20C0;              // offset 0x20C0, size 0x4
     float field_0x20C4;              // offset 0x20C4, size 0x4
     void* unkPtr_0x20C8;             // offset 0x20C8, size 0x4
-    u8 pad_0x20CC[0x4];              // offset 0x20CC, size 0x4
+    s32 field_0x20CC;                // offset 0x20CC, size 0x4
     bool flag_0x20D0;                // offset 0x20D0, size 0x1
-    u8 pad_0x20D1[0x30];             // offset 0x20D1, size 0x30
-    u8 pad_0x2101[0x294C - 0x2101];  // offset 0x2101, size 0x84B
+    u8 obstacleHitFlags[0x30];       // offset 0x20D1, size 0x30
+    u8 pad_0x2101[0x2938 - 0x2101];  // offset 0x2101, size 0x837
+    PinStatus pinFlags;             // offset 0x2938: one bit per pin, 30 per word
     u32 field_0x294C;                // offset 0x294C, size 0x4
     u8 field_0x2950;                 // offset 0x2950, size 0x1
     u8 field_0x2951;                 // offset 0x2951, size 0x1
@@ -788,7 +841,8 @@ struct SubNpcLaneData {
     int counter_0x4;    // offset 0x4, size 0x4
     float field_0x8;    // offset 0x8, size 0x4
     u8 flag_0xC;        // offset 0xC, size 0x1
-    u8 pad_0xD[0x3];     // offset 0xD, size 0x3
+    u8 flag_0xD;        // offset 0xD, size 0x1
+    u8 pad_0xE[0x2];     // offset 0xE, size 0x2
     float field_0x10;   // offset 0x10, size 0x4
     float field_0x14;   // offset 0x14, size 0x4
     float field_0x18;   // offset 0x18, size 0x4
@@ -882,7 +936,8 @@ public:
     u8 pad51[3];                      // offset 0x51, size 0x3
     f32 mStartX;                      // offset 0x54, size 0x4
     f32 mAngle;                       // offset 0x58, size 0x4
-    f32 unk_0x5C;                     // offset 0x5C, size 0x4
+    u8 unk_0x5C;                      // offset 0x5C, size 0x1
+    u8 pad_0x5D[0x60 - 0x5D];         // offset 0x5D, size 0x3
     u32 unk_0x60;                     // offset 0x60, size 0x4
     f32 mLimitCenter;                 // offset 0x64, size 0x4
     f32 mLimitWidth;                  // offset 0x68, size 0x4
@@ -962,8 +1017,8 @@ struct NpcContext : public NpcContextBase {
     virtual ~NpcContext();            // at 0x8
 
     RPSysKokeshi* mpKokeshi;          // offset 0x4, size 0x4
-    void* field_0x8;                  // offset 0x8, size 0x4
-    void* field_0xC;                  // offset 0xC, size 0x4
+    RPSysKokeshi* field_0x8;          // offset 0x8, size 0x4
+    RPGrpModel* field_0xC;            // offset 0xC, size 0x4
     nw4r::math::VEC3 pos_0x10;        // offset 0x10, size 0xC
     nw4r::math::VEC3 rot_0x1C;        // offset 0x1C, size 0xC
     float field_0x28;                 // offset 0x28, size 0x4
@@ -986,7 +1041,7 @@ struct NpcContext : public NpcContextBase {
     int laneIdx;                      // offset 0x54, size 0x4
     int npcIdx;                       // offset 0x58, size 0x4
     NpcIdleState subStruct;           // offset 0x5C, size 0x48
-    u8 pad_0xA4[0x1];                 // offset 0xA4, size 0x1
+    u8 flag_A4;                       // offset 0xA4, size 0x1
     u8 flag_A5;                       // offset 0xA5, size 0x1
     u8 pad_0xA6[0x2];                 // offset 0xA6, size 0x2
 };
@@ -1079,9 +1134,20 @@ public:
     void fn_8034DD08();
 };
 
+/**
+ * @brief View of the state sub-object at SceneEntities::unkPtr_0x04
+ * // fabricated
+ */
+struct UnkBowSceneState {
+    char unk_00[0x44];  // at 0x0
+    s32 field_0x44;     // at 0x44
+    s32 field_0x48;     // at 0x48
+    f32 field_0x4C;     // at 0x4C
+};
+
 struct SceneEntities {
     // total size: 0x1E0
-    void* unkPtr_0x04;                             // offset 0x0, size 0x4
+    UnkBowSceneState* unkPtr_0x04;                 // offset 0x0, size 0x4
     NpcLaneDataHolder* npcLaneData;                // offset 0x4, size 0x4
     RPBowTrajectoryGuide* trajectoryGuide;         // offset 0x8, size 0x4
     void* unkPtr_0x10;                             // offset 0xC, size 0x4
@@ -1102,7 +1168,7 @@ struct SceneObjectManager {
     void* vtable;            // offset 0x0, size 0x4
     SceneEntities entities;  // offset 0x4, size 0x1E0
     u8 field_0x1E4;          // offset 0x1E4, size 0x1
-    u8 pad_0x1E5;            // offset 0x1E5, size 0x1
+    u8 field_0x1E5;          // offset 0x1E5, size 0x1
     u8 field_0x1E6;          // offset 0x1E6, size 0x1
     u8 field_0x1E7;          // offset 0x1E7, size 0x1
     u8 field_0x1E8;          // offset 0x1E8, size 0x1
@@ -1188,7 +1254,7 @@ public:
         mPinStatus.pinCount = 10;
     }
 
-    nw4r::math::MTX34 GetPinWorldMatrix(int pinIndex) const {
+    nw4r::math::MTX34 GetPinWorldMatrix(int pinIndex) {
         if (pinIndex >= mpLaneContext->pinCount) {
             nw4r::math::MTX34 matrix;
             nw4r::math::MTX34Identity(&matrix);
@@ -1238,19 +1304,23 @@ struct Unk8032EA58State {
  * @brief Flat view of the saved-state region of Unk8032EA58
  */
 struct Unk8032EA58SavedView {
-    void* pUnk_0x34;  // offset 0x34, size 0x4
-    u8 pad_38[0x4];   // offset 0x38, size 0x4
-    s32 field_0x3C;   // offset 0x3C, size 0x4
-    s32 field_0x40;   // offset 0x40, size 0x4
-    u8 unk44[0x8];    // offset 0x44, size 0x8
-    u8 field_0x4C;    // offset 0x4C, size 0x1
-    u8 unk4D[0x3];    // offset 0x4D, size 0x3
-    void* pUnk_0x50;  // offset 0x50, size 0x4
-    u8 field_0x54;    // offset 0x54, size 0x1
-    u8 unk55[0x3];    // offset 0x55, size 0x3
-    f32 field_0x58;   // offset 0x58, size 0x4
-    f32 field_0x5C;   // offset 0x5C, size 0x4
-    u8 unk60[0x8];    // offset 0x60, size 0x8
+    void* pUnk_0x34;   // offset 0x34, size 0x4
+    u8 field_0x38;     // offset 0x38, size 0x1
+    u8 pad_39[0x3];    // offset 0x39, size 0x3
+    s32 field_0x3C;    // offset 0x3C, size 0x4
+    s32 field_0x40;    // offset 0x40, size 0x4
+    u8 unk44[0x8];     // offset 0x44, size 0x8
+    u8 field_0x4C;     // offset 0x4C, size 0x1
+    u8 unk4D[0x3];     // offset 0x4D, size 0x3
+    void* pUnk_0x50;   // offset 0x50, size 0x4
+    u8 field_0x54;     // offset 0x54, size 0x1
+    u8 field_0x55;     // offset 0x55, size 0x1
+    u8 field_0x56;     // offset 0x56, size 0x1
+    u8 field_0x57;     // offset 0x57, size 0x1
+    f32 field_0x58;    // offset 0x58, size 0x4
+    f32 field_0x5C;    // offset 0x5C, size 0x4
+    s32 field_0x60;    // offset 0x60, size 0x4
+    u8 unk64[0x4];     // offset 0x64, size 0x4
 };
 
 /**
@@ -1258,18 +1328,27 @@ struct Unk8032EA58SavedView {
  */
 struct Unk8032EA58CurrentView {
     u8 pad_00[0x4];                                // offset 0x0, size 0x4
-    void* pUnk_0x04;                               // offset 0x4, size 0x4
+    union {
+        void* pUnk_0x04;              // offset 0x4, size 0x4
+        Unk8032EA58* pSceneState;     // at 0x4
+    };
     void* pUnk_0x08;                               // offset 0x8, size 0x4
     void* pUnk_0x0C;                               // offset 0xC, size 0x4
     void* pUnk_0x10;                               // offset 0x10, size 0x4
-    void* pUnk_0x14;                               // offset 0x14, size 0x4
+    union {
+        void* pUnk_0x14;              // offset 0x14, size 0x4
+        Unk803CA274* pLaneState;      // at 0x14
+    };
     void* pUnk_0x18;                               // offset 0x18, size 0x4
     Bowling::RPBowGlobalLaneManager* pLaneManager; // offset 0x1C, size 0x4
     void* pUnk_0x20;                               // offset 0x20, size 0x4
     Bowling::RPBowManagerContext* pContext;        // offset 0x24, size 0x4
     void* pUnk_0x28;                               // offset 0x28, size 0x4
     void* pUnk_0x2C;                               // offset 0x2C, size 0x4
-    u32 field_0x30;                                // offset 0x30, size 0x4
+    union {
+        u32 field_0x30;         // offset 0x30, size 0x4
+        RPBowSoundActor* pSoundActor; // at 0x30
+    };
 };
 
 /**
@@ -1285,10 +1364,17 @@ struct Unk8032EA58 {
         Unk8032EA58State field_0x34;       // offset 0x34, size 0x34
         Unk8032EA58SavedView view_0x34;    // offset 0x34, size 0x34
     };
-    u32 field_0x68;                                // offset 0x68, size 0x4
-    u32 field_0x6C;                                // offset 0x6C, size 0x4
+    union {
+        u32 field_0x68;                // offset 0x68, size 0x4
+        Unk803CA274* pLaneTable_0x68;  // at 0x68
+    };
+    union {
+        u32 field_0x6C;                // offset 0x6C, size 0x4
+        Unk803CA200* pPinTable_0x6C;   // at 0x6C
+    };
     union {
         u32 field_0x70;                            // offset 0x70, size 0x4
+        u8* pUnk_0x70;                             // at 0x70
         struct {
             u8 unk70;                             // offset 0x70, size 0x1
             u8 field_0x71;                        // offset 0x71, size 0x1
@@ -1296,7 +1382,10 @@ struct Unk8032EA58 {
             u8 unk73;                             // offset 0x73, size 0x1
         } bytes_0x70;
     };
-    u32 field_0x74;                                // offset 0x74, size 0x4
+    union {
+        u32 field_0x74;                // offset 0x74, size 0x4
+        Unk803CA274* pLaneTable_0x74;  // at 0x74
+    };
     u32 field_0x78;                                // offset 0x78, size 0x4
     u32 field_0x7C;                               // offset 0x7C, size 0x4
     u32 field_0x80;                                // offset 0x80, size 0x4
@@ -1337,7 +1426,6 @@ struct BowlingPhysicsData {
     u8 flag_04;          // offset 0x4, size 0x1
     u8 flag_05;          // offset 0x5, size 0x1
     u8 flag_06;          // offset 0x6, size 0x1
-    u8 flag_07;          // offset 0x7, size 0x1
     f32 field_08;        // offset 0x8, size 0x4
     f32 field_0C;        // offset 0xC, size 0x4
     f32 field_10;        // offset 0x10, size 0x4
@@ -1422,41 +1510,66 @@ struct BowlingPhysicsData {
     f32 field_14C;       // offset 0x14C, size 0x4
     f32 field_150;       // offset 0x150, size 0x4
     f32 field_154;       // offset 0x154, size 0x4
-    f32 field_158;       // offset 0x158, size 0x4
-    f32 field_15C;       // offset 0x15C, size 0x4
-    f32 field_160;       // offset 0x160, size 0x4
-    f32 field_164;       // offset 0x164, size 0x4
-    f32 field_168;       // offset 0x168, size 0x4
-    f32 field_16C;       // offset 0x16C, size 0x4
-    f32 field_170;       // offset 0x170, size 0x4
-    f32 field_174;       // offset 0x174, size 0x4
-    f32 field_178;       // offset 0x178, size 0x4
-    f32 field_17C;       // offset 0x17C, size 0x4
-    f32 field_180;       // offset 0x180, size 0x4
-    f32 field_184;       // offset 0x184, size 0x4
-    f32 field_188;       // offset 0x188, size 0x4
-    f32 field_18C;       // offset 0x18C, size 0x4
-    f32 field_190;       // offset 0x190, size 0x4
-    f32 field_194;       // offset 0x194, size 0x4
-    f32 field_198;       // offset 0x198, size 0x4
-    f32 field_19C;       // offset 0x19C, size 0x4
-    f32 field_1A0;       // offset 0x1A0, size 0x4
-    f32 field_1A4;       // offset 0x1A4, size 0x4
-    f32 field_1A8;       // offset 0x1A8, size 0x4
-    f32 field_1AC;       // offset 0x1AC, size 0x4
-    f32 field_1B0;       // offset 0x1B0, size 0x4
-    f32 field_1B4;       // offset 0x1B4, size 0x4
-    f32 field_1B8;       // offset 0x1B8, size 0x4
-    f32 field_1BC;       // offset 0x1BC, size 0x4
-    f32 field_1C0;       // offset 0x1C0, size 0x4
-    f32 field_1C4;       // offset 0x1C4, size 0x4
-    f32 field_1C8;       // offset 0x1C8, size 0x4
-    f32 field_1CC;       // offset 0x1CC, size 0x4
-    f32 field_1D0;       // offset 0x1D0, size 0x4
-    f32 field_1D4;       // offset 0x1D4, size 0x4
-    f32 field_1D8;       // offset 0x1D8, size 0x4
-    f32 field_1DC;       // offset 0x1DC, size 0x4
-    f32 field_1E0;       // offset 0x1E0, size 0x4
+    union {
+        struct {
+            f32 field_158; // offset 0x158, size 0x4
+            f32 field_15C; // offset 0x15C, size 0x4
+        };
+        f32 field_158_table[2]; // fabricated: array view; offset 0x158, size 0x8
+    };
+    union {
+        struct {
+            f32 field_160; // offset 0x160, size 0x4
+            f32 field_164; // offset 0x164, size 0x4
+            f32 field_168; // offset 0x168, size 0x4
+            f32 field_16C; // offset 0x16C, size 0x4
+            f32 field_170; // offset 0x170, size 0x4
+            f32 field_174; // offset 0x174, size 0x4
+            f32 field_178; // offset 0x178, size 0x4
+            f32 field_17C; // offset 0x17C, size 0x4
+            f32 field_180; // offset 0x180, size 0x4
+        };
+        f32 field_160_table[9]; // fabricated: array view; offset 0x160, size 0x24
+    };
+    union {
+        struct {
+            f32 field_184; // offset 0x184, size 0x4
+            f32 field_188; // offset 0x188, size 0x4
+            f32 field_18C; // offset 0x18C, size 0x4
+            f32 field_190; // offset 0x190, size 0x4
+            f32 field_194; // offset 0x194, size 0x4
+            f32 field_198; // offset 0x198, size 0x4
+            f32 field_19C; // offset 0x19C, size 0x4
+            f32 field_1A0; // offset 0x1A0, size 0x4
+        };
+        f32 field_184_table[8]; // fabricated: array view; offset 0x184, size 0x20
+    };
+    union {
+        struct {
+            f32 field_1A4; // offset 0x1A4, size 0x4
+            f32 field_1A8; // offset 0x1A8, size 0x4
+            f32 field_1AC; // offset 0x1AC, size 0x4
+            f32 field_1B0; // offset 0x1B0, size 0x4
+            f32 field_1B4; // offset 0x1B4, size 0x4
+            f32 field_1B8; // offset 0x1B8, size 0x4
+            f32 field_1BC; // offset 0x1BC, size 0x4
+            f32 field_1C0; // offset 0x1C0, size 0x4
+        };
+        f32 field_1A4_table[8]; // fabricated: array view; offset 0x1A4, size 0x20
+    };
+    union {
+        struct {
+            f32 field_1C4; // offset 0x1C4, size 0x4
+            f32 field_1C8; // offset 0x1C8, size 0x4
+            f32 field_1CC; // offset 0x1CC, size 0x4
+            f32 field_1D0; // offset 0x1D0, size 0x4
+            f32 field_1D4; // offset 0x1D4, size 0x4
+            f32 field_1D8; // offset 0x1D8, size 0x4
+            f32 field_1DC; // offset 0x1DC, size 0x4
+            f32 field_1E0; // offset 0x1E0, size 0x4
+        };
+        f32 field_1C4_table[8]; // fabricated: array view; offset 0x1C4, size 0x20
+    };
     // Also indexed per pin slice by fn_8033F0DC
     union {
         struct {
@@ -1552,10 +1665,11 @@ struct ObstacleInstance {
 
 class RPBowObstacleManager {
 public:
-    // total size: 0x14
+    // total size: 0x18
     ObstacleInstance* obstacles;  // offset 0x0, size 0x4
     u8 unk_04[0xC];               // offset 0x4, size 0xC
     ObstacleSet* dataPtr;         // offset 0x10, size 0x4
+    u8 field_14;                  // offset 0x14, size 0x1
 
     u32 CheckObstacleCollision(u32 obstacleSetIdx, nw4r::math::VEC3* pBall);
     u32 CheckObstaclePassed(u32 obstacleSetIdx, nw4r::math::VEC3* pBall);

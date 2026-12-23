@@ -7,6 +7,7 @@
 #include <Pack/RPKernel/RPSysLytPicture.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
+#include <Pack/RPKernel/RPSysStringUtility.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
 #include <Pack/RPKernel/RPSysController.h>
 
@@ -15,6 +16,7 @@
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 
 #include <Pack/RPSystem/RPSysResourceManager.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 
 #include <egg/gfxe.h>
 
@@ -35,35 +37,35 @@ struct Unk801EF944_Obj {
  * @brief Entry of the skill graph menu list
  */
 struct RPSportsSkillEntry {
-    RPSysLayout* pLayout;      // at 0x0
-    u8 mPad04[0x4];            // at 0x4
-    RPSysLytAnmObj* pAnm08;    // at 0x8
-    u8 mPad0C[0x4];            // at 0xC
-    nw4r::lyt::Pane* pPane10;  // at 0x10
+    RPSysLayout* pLayout;        // at 0x0
+    RPSysLytAnmObj* pAnm04;      // at 0x4
+    RPSysLytAnmObj* pAnm08;      // at 0x8
+    RPSysLytAnmObj* pAnm0C;      // at 0xC
+    nw4r::lyt::Pane* pPane10;    // at 0x10
     union {
         nw4r::lyt::Pane* pPane14;   // at 0x14
         Unk801EF944_Obj* pObj14;    // at 0x14
     };
-    nw4r::lyt::Pane* pPane18;  // at 0x18
-    u8 mPad1C[0x8];            // at 0x1C
+    nw4r::lyt::Pane* pPane18;    // at 0x18
+    RPSysLytTextBox* pTb1C;      // at 0x1C
+    RPSysLytTextBox* pTb20;      // at 0x20
     union {
-        nw4r::lyt::Pane* pPane24;   // at 0x24
+        RPSysLytTextBox* pTb24;     // at 0x24
         Unk801EF944_Obj* pObj24;    // at 0x24
     };
     union {
-        nw4r::lyt::Pane* pPane28;   // at 0x28
+        RPSysLytTextBox* pTb28;     // at 0x28
         Unk801EF944_Obj* pObj28;    // at 0x28
     };
-    void* mObj;                // at 0x2C
-    s32 field_0x30;            // at 0x30
-    u8 mPad34[0x200];          // at 0x34
-    s32 field_0x234;           // at 0x234
-    s32 field_0x238;           // at 0x238
-    s32 field_0x23C;           // at 0x23C
-    RPSysEffect* pEffect;      // at 0x240
-    f32 field_0x244;           // at 0x244
-    f32 field_0x248;           // at 0x248
-    f32 field_0x24C;           // at 0x24C
+    void* mObj;                  // at 0x2C
+    s32 field_0x30;              // at 0x30
+    wchar_t mBuffer34[0x80];     // at 0x34
+    wchar_t mBuffer134[0x80];    // at 0x134
+    s32 field_0x234;             // at 0x234
+    s32 field_0x238;             // at 0x238
+    s32 field_0x23C;             // at 0x23C
+    RPSysEffect* pEffect;        // at 0x240
+    nw4r::math::VEC3 mEffectPos; // at 0x244
 
     RPSportsSkillEntry(s32 index) {
         mObj = (void*)index;
@@ -113,6 +115,7 @@ struct RPSportsLytSkillGraph {
 
 // Extern Functions
 extern "C" void* lbl_804BF740;
+extern "C" RPSportsBaseScene* lbl_804BF730;
 extern "C" u8 lbl_80387A58[];
 extern "C" char lbl_80387DE0[];
 
@@ -125,16 +128,17 @@ extern "C" void* fn_801F9390(void* pArg0, void* pArg1);
 extern "C" f32 fn_801F8360(void* pArg0, s32 arg1);
 extern "C" void fn_801F8268(void* pArg0, f32 arg1);
 extern "C" u32 fn_801F9410(void* pObj);
+extern "C" const wchar_t* fn_801F938C(void* pArg0, f32 arg1);
+extern "C" const wchar_t* fn_801F84C0(void* pArg0);
+extern "C" u8* fn_801F8534(void* pArg0);
 extern "C" void fn_801EF228(RPSportsLytSkillGraph* pScene);
 extern "C" void fn_801F18FC(RPSportsLytSkillGraph* pObj, const EGG::Vector2f* pPos, s32 arg);
-extern "C" void fn_801F0020(RPSportsSkillEntry* pEntry, u8 alpha,
-                            const nw4r::math::VEC3* pPos);
 extern "C" void fn_801AF40C();
 extern "C" RPSysKokeshiIcon* fn_801F84B8();
 extern "C" void fn_801F18E8(void* pObj);
 extern "C" void fn_801F1C2C(void* pObj);
 extern "C" void fn_801F1CF0(void* pObj);
-extern "C" void* lbl_803C2990;
+extern "C" u8 lbl_803C2990[];
 
 /**
  * @brief Object initialized by fn_801F0CC0
@@ -302,6 +306,8 @@ extern "C" void fn_801F0E00(RPSportsLytSkillGraph* pThis, EGG::Archive* pArchive
  *
  * @param pThis Skill graph layout object
  */
+// TODO(fork): 91.90% registers: the pNames copy keeps one extra callee-saved
+// GPR (the @ha base stays live next to the full address), so 7 saved vs 6
 extern "C" void* fn_801F1190(RPSportsLytSkillGraph* pThis) {
     fn_801F1CF0(pThis);
     pThis->ppVtbl = (void**)lbl_803C2990;
@@ -331,9 +337,9 @@ extern "C" void fn_801F0B24(RPSportsLytSkillGraph* pThis) {
         pEntry->field_0x234 = (s32)pEntry->mObj;
         pEntry->field_0x238 = 0;
         pEntry->field_0x23C = 0;
-        pEntry->field_0x24C = 0.0f;
-        pEntry->field_0x248 = 0.0f;
-        pEntry->field_0x244 = 0.0f;
+        pEntry->mEffectPos.z = 0.0f;
+        pEntry->mEffectPos.y = 0.0f;
+        pEntry->mEffectPos.x = 0.0f;
 
         pEntry->pLayout->unbindAllAnmObj();
         RPSysLayout::bindAnmObjToPane(pEntry->pAnm08, pEntry->pPane14, true);
@@ -487,16 +493,18 @@ extern "C" void fn_801EFA00(RPSportsLytSkillGraph* pThis, s32 index) {
  * @param arg1 First width parameter
  * @param arg2 Second width parameter
  */
-// TODO(fork): 93.74% layout: retail spills FSqrt's 0.0f arm to a stack temp,
-// which moves `dir` from 0x28 to 0x18; registers and schedule now match
+// TODO(fork): 94.18% layout: retail spills FSqrt's 0.0f arm to a stack temp,
+// which moves `dir` from 0x28 to 0x18; FPR allocation follows that slot
 extern "C" void fn_801EF2F0(const nw4r::math::VEC2& rPos1, const nw4r::math::VEC2& rPos2,
-                            const GXColor* pColor, f32 arg1, f32 arg2) {
+                            GXColor color, f32 arg1, f32 arg2) DECOMP_DONT_INLINE {
     EGG::DrawGX::BeginDrawQuad(EGG::DrawGX::COLORCHAN_COLOR,
                                EGG::DrawGX::ZMODE_ALWAYS,
                                EGG::DrawGX::BLEND_NORMAL, false, false);
 
-    nw4r::math::VEC2 dir(rPos2.x - rPos1.x, rPos2.y - rPos1.y);
     nw4r::math::VEC2 mid((rPos1.x + rPos2.x) * 0.5f, (rPos1.y + rPos2.y) * 0.5f);
+    nw4r::math::VEC2 dir;
+    dir.x = rPos2.x - rPos1.x;
+    dir.y = rPos2.y - rPos1.y;
     f32 length = nw4r::math::VEC2Len(&dir);
 
     if (length > 0.0f) {
@@ -508,11 +516,36 @@ extern "C" void fn_801EF2F0(const nw4r::math::VEC2& rPos1, const nw4r::math::VEC
                               scaledDir.y, scaledPerp.y, 0.0f, mid.y,
                               0.0f, 0.0f, 1.0f, 0.0f);
 
-        EGG::DrawGX::DrawDLWorld(EGG::DrawGX::DL_QUAD, mtx, *pColor);
+        EGG::DrawGX::DrawDLWorld(EGG::DrawGX::DL_QUAD, mtx, color);
     }
 }
 
-// TODO(fork): 38.53% big: frame/register allocation and load scheduling differ throughout
+/**
+ * @brief Draws one offset line segment of the skill graph
+ *
+ * @param rPrev Previous point
+ * @param rCur Current point
+ * @param color Line color
+ * @param offX Horizontal offset
+ * @param offY Vertical offset
+ */
+static inline void RPSportsDrawSegment(const nw4r::math::VEC2& rPrev,
+                                       const nw4r::math::VEC2& rCur,
+                                       GXColor color, f32 offX, f32 offY) {
+    EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR, EGG::DrawGX::ZMODE_ALWAYS);
+
+    nw4r::math::VEC3 pts[2];
+    pts[0].x = rPrev.x + offX;
+    pts[0].y = rPrev.y + offY;
+    pts[0].z = 0.0f;
+    pts[1].x = rCur.x + offX;
+    pts[1].y = rCur.y + offY;
+    pts[1].z = 0.0f;
+
+    EGG::DrawGX::DrawLine(pts, 2, color, 12);
+}
+
+// TODO(fork): 96.93% registers: register allocation and instruction order differ in the prologue and loop tail
 /**
  * @brief Draws the skill graph polyline for one entry
  *
@@ -524,71 +557,49 @@ extern "C" void fn_801EF2F0(const nw4r::math::VEC2& rPos1, const nw4r::math::VEC
  * @param dx Horizontal span
  * @param dy Vertical scale
  */
-extern "C" void fn_801EF4B8(RPSportsSkillEntry* pEntry, const GXColor* pColor, s32 count,
+extern "C" void fn_801EF4B8(RPSportsSkillEntry* pEntry, GXColor color, s32 count,
                             f32 x0, f32 y0, f32 dx, f32 dy) {
     void* pObj = fn_801F9390(lbl_804BF740, pEntry->mObj);
 
-    GXColor color;
-    color.r = pColor->r;
-    color.g = pColor->g;
-    color.b = pColor->b;
-    color.a = (u8)(127.0f * (f32)pColor->a / 255.0f);
+    GXColor lineColor;
+    lineColor.r = color.r;
+    lineColor.g = color.g;
+    lineColor.b = color.b;
+    lineColor.a = (u8)(127.0f * (f32)color.a / 255.0f);
 
-    nw4r::math::VEC2 prev(x0, y0 + dy * fn_801F8360(pObj, count - 1) / 1000.0f);
+    s32 i = 0;
+    nw4r::math::VEC2 prev;
+    prev.x = x0 + dx * (f32)i / (f32)(count - 1);
+    prev.y = y0 + dy * fn_801F8360(pObj, count - 1) / 1000.0f;
     nw4r::math::VEC2 cur;
 
-    for (s32 i = 1; i <= count - 1; i++) {
+    i = 1;
+    do {
         cur.x = x0 + dx * (f32)i / (f32)(count - 1);
         cur.y = y0 + dy * fn_801F8360(pObj, count - 1 - i) / 1000.0f;
 
-        nw4r::math::VEC3 pts[2];
-        pts[0].x = prev.x + 0.5f;
-        pts[0].y = prev.y + 0.5f;
-        pts[0].z = 0.0f;
-        pts[1].x = cur.x + 0.5f;
-        pts[1].y = cur.y + 0.5f;
-        pts[1].z = 0.0f;
-        EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR, EGG::DrawGX::ZMODE_ALWAYS);
-        EGG::DrawGX::DrawLine(pts, 2, color, 12);
-
-        pts[0].x = prev.x + 0.5f;
-        pts[0].y = prev.y - 0.5f;
-        pts[0].z = 0.0f;
-        pts[1].x = cur.x + 0.5f;
-        pts[1].y = cur.y - 0.5f;
-        pts[1].z = 0.0f;
-        EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR, EGG::DrawGX::ZMODE_ALWAYS);
-        EGG::DrawGX::DrawLine(pts, 2, color, 12);
-
-        pts[0].x = prev.x - 0.5f;
-        pts[0].y = prev.y - 0.5f;
-        pts[0].z = 0.0f;
-        pts[1].x = cur.x - 0.5f;
-        pts[1].y = cur.y - 0.5f;
-        pts[1].z = 0.0f;
-        EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR, EGG::DrawGX::ZMODE_ALWAYS);
-        EGG::DrawGX::DrawLine(pts, 2, color, 12);
-
-        pts[0].x = prev.x - 0.5f;
-        pts[0].y = prev.y + 0.5f;
-        pts[0].z = 0.0f;
-        pts[1].x = cur.x - 0.5f;
-        pts[1].y = cur.y + 0.5f;
-        pts[1].z = 0.0f;
-        EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR, EGG::DrawGX::ZMODE_ALWAYS);
-        EGG::DrawGX::DrawLine(pts, 2, color, 12);
+        RPSportsDrawSegment(prev, cur, lineColor, 0.5f, 0.5f);
+        RPSportsDrawSegment(prev, cur, lineColor, 0.5f, -0.5f);
+        RPSportsDrawSegment(prev, cur, lineColor, -0.5f, -0.5f);
+        RPSportsDrawSegment(prev, cur, lineColor, -0.5f, 0.5f);
 
         prev = cur;
-    }
+        i++;
+    } while (i <= count - 1);
 
-    for (s32 j = 0; j <= count - 1; j++) {
+    s32 j = 0;
+    prev.x = x0 + dx * (f32)j / (f32)(count - 1);
+    prev.y = y0 + dy * fn_801F8360(pObj, count - 1) / 1000.0f;
+    j = 1;
+    do {
         cur.x = x0 + dx * (f32)j / (f32)(count - 1);
         cur.y = y0 + dy * fn_801F8360(pObj, count - 1 - j) / 1000.0f;
 
-        fn_801EF2F0(prev, cur, pColor, 2.0f, 0.0f);
+        fn_801EF2F0(prev, cur, color, 2.0f, 0.0f);
 
         prev = cur;
-    }
+        j++;
+    } while (j <= count - 1);
 }
 
 /**
@@ -596,8 +607,8 @@ extern "C" void fn_801EF4B8(RPSportsSkillEntry* pEntry, const GXColor* pColor, s
  *
  * @param pThis Skill graph layout object
  */
-// TODO(fork): 86.77% registers: callee-saved allocation is rotated
-// (delay/i/j/current take r28/r27/r26/r24, retail r27/r28/r29/r26)
+// TODO(fork): 98.17% registers: entry/current/j and the mEntries pointer
+// take r25/r24/r26/r29, retail r24/r26/r29/r25
 extern "C" void fn_801EFA3C(RPSportsLytSkillGraph* pThis) {
     pThis->field_0x18 = 0;
     pThis->field_0x84 |= 1;
@@ -605,8 +616,8 @@ extern "C" void fn_801EFA3C(RPSportsLytSkillGraph* pThis) {
 
     fn_801EF228(pThis);
 
-    s32 delay = 0x3C;
     s32 i = 0;
+    s32 delay = 0x3C;
     do {
         s32 j = 0;
         do {
@@ -617,7 +628,8 @@ extern "C" void fn_801EFA3C(RPSportsLytSkillGraph* pThis) {
                 s32 diff = (s32)fn_801F8360(fn_801F9390(lbl_804BF740, pEntry->mObj), 0) - pEntry->field_0x30;
                 bool updated;
 
-                if ((current >= 1000) != (diff >= 1000)) {
+                if ((current >= 1000 && diff < 1000) ||
+                    (current < 1000 && diff >= 1000)) {
                     pEntry->field_0x238 = delay;
                     if (current >= 1000) {
                         pEntry->field_0x23C = 1;
@@ -634,6 +646,231 @@ extern "C" void fn_801EFA3C(RPSportsLytSkillGraph* pThis) {
             }
         } while (++j < pThis->field_0x98);
     } while (++i < pThis->field_0x98);
+}
+
+// TODO(fork): 86.04% scheduling: color literal loads, stack layout and loop-tail order differ
+/**
+ * @brief Draws the skill graph lines, entry markers and Mii icons
+ *
+ * @param pThis Skill graph layout object
+ */
+extern "C" void fn_801EFB68(RPSportsLytSkillGraph* pThis) {
+    bool skip = (pThis->field_0x84 & 2) == 0 && (pThis->field_0x84 & 4) != 0;
+    if (skip) {
+        return;
+    }
+
+    pThis->pField24->draw();
+
+    f32 x5C = pThis->pField5C->GetGlobalMtx()._03;
+    f32 y5C = pThis->pField5C->GetGlobalMtx()._13;
+    f32 dx = pThis->pField58->GetGlobalMtx()._03 - x5C;
+    f32 dy = pThis->pField54->GetGlobalMtx()._13 - y5C;
+    f32 y0 = y5C - 0.5f;
+    f32 scaleY = -1.58f + dy;
+    f32 centerX = x5C + dx;
+
+    u8 alpha = pThis->pField44->GetGlbAlpha();
+    GXColor color = {0, 0, 0, alpha};
+
+    s32 i = pThis->field_0x98 - 1;
+    do {
+        GXColor playerColor;
+        playerColor.r = RPSysLayout::getPlayerColor((u32)i).r;
+        playerColor.g = RPSysLayout::getPlayerColor((u32)i).g;
+        playerColor.b = RPSysLayout::getPlayerColor((u32)i).b;
+        playerColor.a = alpha;
+
+        GXColor lineColor = playerColor;
+        lineColor.a = (u8)(127.0f * (f32)playerColor.a / 255.0f);
+
+        fn_801EF4B8(pThis->mEntries[i], playerColor, pThis->field_0x9C, x5C, y0,
+                    dx, scaleY);
+
+        nw4r::lyt::Pane* pPane =
+            pThis->pField64[pThis->mEntries[i]->field_0x234];
+        nw4r::math::VEC2 center(pPane->GetGlobalMtx()._03,
+                                pPane->GetGlobalMtx()._13 - 2.0f);
+        nw4r::math::VEC2 left = center;
+        left.x -= 6.0f;
+        nw4r::math::VEC2 right = center;
+        right.x += 6.0f;
+
+        f32 value = fn_801F8360(
+            fn_801F9390(lbl_804BF740, pThis->mEntries[i]->mObj), 0);
+        pThis->mEntries[i]->mEffectPos.x = centerX;
+        pThis->mEntries[i]->mEffectPos.y = y0 + scaleY * value / 1000.0f;
+        pThis->mEntries[i]->mEffectPos.z = 0.0f;
+
+        nw4r::math::VEC2 pt(centerX, pThis->mEntries[i]->mEffectPos.y);
+        nw4r::math::VEC2 dir(left.x - pt.x, left.y - pt.y);
+        f32 length = nw4r::math::FSqrt(dir.x * dir.x + dir.y * dir.y);
+        f32 scale = 8.0f / length;
+        nw4r::math::VEC2 ext1(pt.x + dir.x * scale, pt.y + dir.y * scale);
+
+        fn_801EF2F0(ext1, left, lineColor, 4.0f, 1.0f);
+        fn_801EF2F0(left, right, lineColor, 4.0f, 1.0f);
+        fn_801EF2F0(ext1, left, playerColor, 4.0f, 0.0f);
+        fn_801EF2F0(left, right, playerColor, 4.0f, 0.0f);
+
+        EGG::DrawGX::BeginDrawCircleZ(EGG::DrawGX::COLORCHAN_COLOR,
+                                      EGG::DrawGX::ZMODE_ALWAYS);
+        EGG::DrawGX::DrawCircle2D(EGG::DrawGX::CIRCLE_32, pt.x, pt.y, 4.05f,
+                                  color);
+        EGG::DrawGX::DrawCircle2D(EGG::DrawGX::CIRCLE_32, pt.x, pt.y, 2.4f,
+                                  playerColor);
+    } while (--i >= 0);
+
+    fn_801AF40C();
+
+    i = pThis->field_0x98 - 1;
+    do {
+        RPSportsSkillEntry* pEntry = pThis->mEntries[i];
+
+        pEntry->pLayout->draw();
+        fn_801F9390(lbl_804BF740, pEntry->mObj);
+
+        GXColor iconColor = {255, 255, 255, alpha};
+
+        RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
+                                     pEntry->pPane18, fn_801F84B8(),
+                                     iconColor);
+        fn_801AF40C();
+    } while (--i >= 0);
+
+    fn_801F18E8(pThis);
+}
+
+// TODO(fork): 99.95% registers: the converted current and field_0x30 subtract
+// operands land in r0/r4 swapped from retail
+/**
+ * @brief Updates the skill entry's text, countdown and effect
+ *
+ * @param pEntry Skill entry
+ * @param alpha Entry alpha
+ * @param pPos Entry position
+ */
+extern "C" void fn_801F0020(RPSportsSkillEntry* pEntry, u8 alpha,
+                            const nw4r::math::VEC3* pPos) {
+    RPSysMessage* pMessage = lbl_804BF730->mpMessage;
+    nw4r::math::VEC3 pos = *pPos;
+
+    if (EGG::Screen::GetTVMode() == EGG::Screen::TV_MODE_WIDE) {
+        pos.x *= (f32)EGG::Screen::GetSizeXMax(EGG::Screen::TV_MODE_STD) /
+                 (f32)EGG::Screen::GetSizeXMax(EGG::Screen::TV_MODE_WIDE);
+    }
+
+    pEntry->pPane10->SetTranslate(pos);
+    pEntry->pPane10->SetAlpha(alpha);
+    pEntry->pLayout->unbindAllAnmObj();
+
+    if (pEntry->field_0x30 > 0) {
+        RPSysLayout::bindAnmObjToPane(pEntry->pAnm04, pEntry->pPane14, true);
+        pEntry->pAnm04->restart();
+    } else if (pEntry->field_0x30 < 0) {
+        RPSysLayout::bindAnmObjToPane(pEntry->pAnm0C, pEntry->pPane14, true);
+        pEntry->pAnm0C->restart();
+    } else {
+        RPSysLayout::bindAnmObjToPane(pEntry->pAnm08, pEntry->pPane14, true);
+        pEntry->pAnm08->restart();
+    }
+
+    RPSysStringUtility::GetStringHalfSizeNumber(pEntry->field_0x30,
+                                                pEntry->mBuffer34, 0x80, true);
+    pEntry->pTb24->setText(pEntry->mBuffer34, 0);
+
+    RPSysStringUtility::GetStringFullSizeNumber(
+        (s32)fn_801F8360(fn_801F9390(lbl_804BF740, pEntry->mObj), 0),
+        pEntry->mBuffer134, 0x80, false);
+    pEntry->pTb20->setMessage(pMessage, 0x7347, 0, 1, pEntry->mBuffer134);
+
+    void* pObj = fn_801F9390(lbl_804BF740, pEntry->mObj);
+    s32 current = (s32)fn_801F8360(
+        fn_801F9390(lbl_804BF740, pEntry->mObj), 0);
+    const wchar_t* pLevelText;
+    const wchar_t* pDelta;
+    pDelta =
+        fn_801F938C(lbl_804BF740, (f32)(current - pEntry->field_0x30));
+    pLevelText = fn_801F84C0(pObj);
+    f32 scale = 0.6f;
+
+    pEntry->pTb1C->setMessage(pMessage, 0x7346, 0, 2,
+                              fn_801F8534(pObj), pLevelText);
+    u16 width = pEntry->pTb1C->GetTextLength();
+    pEntry->pTb1C->setMessage(pMessage, 0x7346, 0, 2,
+                              fn_801F8534(pObj), pDelta);
+    if (pEntry->pTb1C->GetTextLength() > width) {
+        width = pEntry->pTb1C->GetTextLength();
+    }
+    if (width <= 10) {
+        scale = 0.75f;
+    }
+
+    const wchar_t* pZero = fn_801F938C(lbl_804BF740, 0.0f);
+    pEntry->pTb1C->setMessage(pMessage, 0x7346, 0, 2,
+                              fn_801F8534(pObj), pZero);
+    pEntry->pTb1C->setScaleX(scale);
+    nw4r::ut::Rect rect1 =
+        pEntry->pTb1C->GetTextDrawRect(*pEntry->pLayout->getDrawInfo());
+
+    pEntry->pTb1C->setMessage(
+        pMessage, 0x7346, 0, 2, fn_801F8534(pObj),
+        fn_801F938C(lbl_804BF740, 2000.0f));
+    pEntry->pTb1C->setScaleX(scale);
+    nw4r::ut::Rect rect2 =
+        pEntry->pTb1C->GetTextDrawRect(*pEntry->pLayout->getDrawInfo());
+
+    nw4r::math::VEC3 trans = pEntry->pTb1C->GetTranslate();
+    nw4r::math::VEC3 effectPos;
+    effectPos.x = pPos->x + trans.x + rect1.right +
+                  0.5f * (rect2.right - rect1.right);
+    effectPos.y = pPos->y + trans.y + 0.5f * (rect1.top + rect1.bottom);
+    effectPos.z = 0.0f;
+
+    if (pEntry->field_0x238 > 0) {
+        if (--pEntry->field_0x238 == 0) {
+            const char* pName;
+            if (pEntry->field_0x23C != 0) {
+                pName = (const char*)lbl_80387A58 + 0x67;
+                const char* pSound = (const char*)lbl_80387A58 + 0x7C;
+                RPSndAudioMgr* pAudio = RPSndAudioMgr::instance();
+                if (!pAudio->isFanfareDisabled() || pSound[7] != 'B' ||
+                    pSound[8] != 'G' || pSound[9] != 'M') {
+                    ((RPSndAudioMgrVt*)pAudio)
+                        ->V45((u8*)pAudio->getSystemSeHandle(), pSound);
+                }
+            } else {
+                pName = (const char*)lbl_80387A58 + 0x9E;
+                const char* pSound = (const char*)lbl_80387A58 + 0xB6;
+                RPSndAudioMgr* pAudio = RPSndAudioMgr::instance();
+                if (!pAudio->isFanfareDisabled() || pSound[7] != 'B' ||
+                    pSound[8] != 'G' || pSound[9] != 'M') {
+                    ((RPSndAudioMgrVt*)pAudio)
+                        ->V45((u8*)pAudio->getSystemSeHandle(), pSound);
+                }
+            }
+
+            RPSysEffect effect(pName, 0, 0);
+            effect.create();
+            effect.setPos(effectPos);
+            effect.update();
+        }
+    } else {
+        pDelta = pLevelText;
+    }
+
+    pEntry->pTb1C->setMessage(pMessage, 0x7346, 0, 2,
+                              fn_801F8534(pObj), pDelta);
+    pEntry->pTb1C->setScaleX(scale);
+    pEntry->pLayout->calc();
+
+    if (pEntry->field_0x23C != 0 && alpha == 0xFF) {
+        pEntry->pEffect->create();
+        pEntry->pEffect->setPos(pEntry->mEffectPos);
+        pEntry->pEffect->update();
+    } else {
+        pEntry->pEffect->forceKill();
+    }
 }
 
 // TODO(fork): 99.87% registers: the entry-scan loop swaps the loop index and

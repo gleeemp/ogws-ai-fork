@@ -4,6 +4,8 @@
 
 #include <nw4r/math.h>
 
+#include <Pack/RPUtility/RPUtlVec3.h>
+
 // Forward declarations
 class Unk8027C2F0Obj;
 
@@ -43,29 +45,28 @@ struct Unk803C6BE8Entry {
 /**
  * @brief Object the scene creates at its 0x284 for the streaming runners (0x80 bytes)
  *
- * fn_8027DC80, the constructor in RPBsb_8027DC80.cpp, runs fn_801BFE4C, stores
- * the vtable lbl_803C6BE8, clears 0x14, 0x18 and 0x7C and builds the two
- * four-element arrays at 0x1C and 0x4C through __construct_array; the scene
- * allocates 0x80 bytes for it and then stores the layout object it built at
- * 0x28C in the field at 0x7C. fn_8027DBA0 (the slot that runs the array),
- * fn_8027D6F4, fn_8027DB78, fn_8027DBC4 and the deleting destructor
- * ~Unk803C6BE8Obj are this object's, and all of them live in RPBsb_8027D300.cpp.
- *
- * This is the data view: the unit reaches no slot through the vtable here, so
- * the class declares no virtual and RPBsb_8027D300.cpp keeps the vtable store
- * of its constructor as written.
+ * The constructor in RPBsb_8027DC80.cpp runs fn_801BFE4C, stores the vtable
+ * lbl_803C6BE8, clears 0x14, 0x18 and 0x7C and builds the two four-element
+ * arrays at 0x1C and 0x4C through __construct_array; the scene allocates 0x80
+ * bytes for it and then stores the layout object it built at 0x28C in the field
+ * at 0x7C. fn_8027DBA0 (the slot that runs the array), fn_8027D6F4,
+ * fn_8027DB78, fn_8027DBC4 and the deleting destructor ~Unk803C6BE8Obj are this
+ * object's, and all of them live in RPBsb_8027D300.cpp.
  *
  * TODO(fork): placeholder name, taken from the vtable label the object stores,
  * as Unk803C18A0 was. The six-entry array the field at 0x18 points to is
- * allocated by a caller this work has not found; the two arrays are four
- * RPUtlVec3 objects, declared by their base class until this is a real class.
+ * allocated by the constructor; the two arrays are four RPUtlVec3 objects, as
+ * the deleting destructor destroys them.
  */
 struct Unk803C6BE8 {
-    char unk00[0x14 - 0x00];     // at 0x0
+    Unk803C6BE8();
+
+    void* mpVtbl;                // at 0x0
+    char unk04[0x14 - 0x04];     // at 0x4
     s32 mUnk14;                  // at 0x14
     Unk803C6BE8Entry* mpEntries; // at 0x18
-    nw4r::math::VEC3 mUnk1C[4];  // at 0x1C
-    nw4r::math::VEC3 mUnk4C[4];  // at 0x4C
+    RPUtlVec3 mUnk1C[4];         // at 0x1C
+    RPUtlVec3 mUnk4C[4];         // at 0x4C
     Unk8027C2F0Obj* mpLyt;       // at 0x7C
 };
 

@@ -4,6 +4,7 @@
 
 #include <Pack/RPGraphics/RPGrpCaptureTexture.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelAnm.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
@@ -349,7 +350,7 @@ extern "C" s32 fn_801F2B1C(WipeObj* pObj) {
 extern s32 sTVMode__Q23EGG6Screen;
 extern u16 sTVModeWidths__Q23EGG6Screen;
 extern const f32 lbl_804C2050;
-extern f32 lbl_804C2060;
+extern const f32 lbl_804C2060;
 extern const f32 lbl_804C2064;
 extern const f32 lbl_804C2068;
 
@@ -599,16 +600,16 @@ extern "C" {
 extern void* spInstance__20RPSysResourceManager;
 extern void* spCurrent__20RPGrpModelResManager;
 
-extern void* lbl_804BDCD8[];
-extern void** lbl_804BDCE0[];
-extern char* lbl_804BDCE8[];
+extern void* lbl_804BDCD8[2];
+extern void** lbl_804BDCE0[2];
+extern char* lbl_804BDCE8[2];
 extern char* lbl_804BDCF0;
-extern char* lbl_804BDCF8[];
+extern char* lbl_804BDCF8[2];
 
-extern const u16 lbl_804C2048[];
+extern const u16 lbl_804C2048[2];
 extern const u32 lbl_80387E88[];
 
-extern u8 lbl_803C2AC0[];
+extern char* lbl_803C2AC0[2][10];
 extern u8 lbl_803C2B10[];
 extern u8 lbl_803C2BA8[];
 extern u8 lbl_803C2BCC[];
@@ -630,80 +631,75 @@ extern bool HasFile__20RPGrpModelResManagerCFQ220RPGrpModelResManager4TypeUsPCc(
     void* pSelf, u32 type, u16 handle, const char* pName);
 }
 
-// TODO(fork): 74.52% registers: init stores and model loop are in place; the vtable
-// call arguments and the register allocation still differ.
-extern "C" void* fn_801F27E8(WipeObj* pObj, void* arg1, s32 mode) {
-    u8* p = (u8*)pObj;
+// TODO(fork): 86.05% registers: the init stores and the callee-saved register
+// allocation still differ; the model and animation calls use the real classes.
+extern "C" void* fn_801F27E8(RPSportsWipeObj* pObj, RPSportsWipeEntry* pEntries,
+                             s32 mode) {
     void* pFile;
-    void* pModel;
-    void* pAnm;
-    u32 handle;
+    RPGrpModelAnm* pAnm;
+    RPGrpHandle handle;
     s32 i;
     s32 j;
 
-    *(void**)p = arg1;
-    *(void**)(p + 0x20) = lbl_803C2D08;
-    *(s32*)(p + 0x08) = -1;
-    *(s32*)(p + 0x10) = -1;
-    *(s32*)(p + 0x0C) = -1;
-    *(s32*)(p + 0x04) = -1;
-    *(f32*)(p + 0x18) = lbl_804C204C;
-    *(f32*)(p + 0x14) = lbl_804C204C;
-    *(s32*)(p + 0x1C) = 0;
-    *(s16*)(p + 0x24) = -1;
-    *(s8*)(p + 0x26) = -1;
-    *(void**)(p + 0x2C) = NULL;
-    *(s32*)(p + 0x3C) = 0;
-    *(u8*)(p + 0x40) = 0;
-    *(void**)(p + 0x28) = lbl_803C2BCC;
-    *(s32*)(p + 0x44) = mode;
-    *(void**)(p + 0x48) = NULL;
+    pObj->mpEntries = pEntries;
+    pObj->mpUnk20 = lbl_803C2D08;
+    pObj->mUnk8 = -1;
+    pObj->mUnk10 = -1;
+    pObj->mUnkC = -1;
+    pObj->mUnk4 = -1;
+    pObj->mUnk18 = lbl_804C204C;
+    pObj->mUnk14 = lbl_804C204C;
+    pObj->mUnk1C = 0;
+    pObj->mUnk24 = -1;
+    pObj->mUnk26 = -1;
+    pObj->mpModel = NULL;
+    pObj->mUnk3C = 0;
+    pObj->mUnk40 = 0;
+    pObj->mpVtbl = lbl_803C2BCC;
+    pObj->mUnk44 = mode;
+    pObj->mppModels = NULL;
 
-    if (lbl_804BDCD8[mode] == NULL) {
-        return pObj;
-    }
+    if (lbl_804BDCD8[mode] != NULL) {
+        pObj->mppModels = new RPGrpModel*[lbl_804C2048[mode]];
+        pFile = RPSysResourceManager::GetFileFromArchive(
+            RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive(),
+            (const char*)lbl_804BDCD8[mode], NULL);
+        handle = RPGrpModelResManager::GetCurrent()->CreateData(
+            RPGrpModelResManager::Type_ResFile, pFile, 0);
 
-    *(void**)(p + 0x48) = new u8[lbl_804C2048[mode] * 4];
-    pFile = GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
-        *(void**)((u8*)spInstance__20RPSysResourceManager + 0x30),
-        (const char*)lbl_804BDCD8[mode], NULL);
-    handle = CreateData__20RPGrpModelResManagerFQ220RPGrpModelResManager4TypePvUl(
-        spCurrent__20RPGrpModelResManager, 0xC, pFile, 0);
-
-    for (i = 0; i < lbl_804C2048[*(s32*)(p + 0x44)]; i++) {
-        pModel = Construct__10RPGrpModelFUsPCcUcUlUl(
-            (u16)handle, (const char*)lbl_804BDCE0[mode][i], 3, 0, 0);
-        ((void**)*(void**)(p + 0x48))[i] = pModel;
-        *(u8*)((u8*)pModel + 1) = 7;
-        pAnm = *(void**)((u8*)pModel + 0x2C);
-        for (j = 0; j <= 5; j++) {
-            if (HasFile__20RPGrpModelResManagerCFQ220RPGrpModelResManager4TypeUsPCc(
-                    spCurrent__20RPGrpModelResManager, lbl_80387E88[j],
-                    (u16)handle, lbl_804BDCE8[mode])) {
-                CreateBuffer__13RPGrpModelAnmFQ213RPGrpModelAnm3AnmUs(pAnm, j, 1);
-                void** ppVtbl = (void**)*(void**)pAnm;
-                (*(void (*)(void*, s32, s32, u16, char*, s32))(ppVtbl[4]))(
-                    pAnm, j, 0, (u16)handle, lbl_804BDCE8[mode], 0);
-                s32 n = (*(s32(*)(void*, s32, s32))(ppVtbl[0x13]))(pAnm, j, 0);
-                if (*(s32*)(p + 0x3C) > n) {
-                    n = *(s32*)(p + 0x3C);
+        for (i = 0; i < lbl_804C2048[pObj->mUnk44]; i++) {
+            pObj->mppModels[i] = RPGrpModel::Construct(
+                handle, (const char*)lbl_804BDCE0[mode][i], 3, 0, 0);
+            pObj->mppModels[i]->SetDrawScene(7);
+            pAnm = pObj->mppModels[i]->GetModelAnm();
+            for (j = 0; j <= 5; j++) {
+                if (RPGrpModelResManager::GetCurrent()->HasFile(
+                        (RPGrpModelResManager::Type)lbl_80387E88[j], handle,
+                        lbl_804BDCE8[mode])) {
+                    pAnm->CreateBuffer((RPGrpModelAnm::Anm)j, 1);
+                    pAnm->RegistFromResFile((RPGrpModelAnm::Anm)j, 0, handle,
+                                            lbl_804BDCE8[mode]);
+                    s32 n = pAnm->GetNumFrame((RPGrpModelAnm::Anm)j, 0);
+                    if (pObj->mUnk3C > n) {
+                        n = pObj->mUnk3C;
+                    }
+                    pObj->mUnk3C = n;
                 }
-                *(s32*)(p + 0x3C) = n;
             }
         }
     }
     return pObj;
 }
 
-// TODO(fork): 78.92% registers: init stores and the 2x10x8 model loops are in place;
-// the register allocation still differs.
+// TODO(fork): 88.01% registers: the init stores and the 2x10x8 model loop's
+// register allocation still differ; the model and animation calls use the real
+// classes and the model name table is indexed as the 2D array it is.
 extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     u8* p = (u8*)pObj;
     void* pFile;
-    void* pModel;
-    void* pAnm;
-    void** ppVtbl;
-    u32 handle;
+    RPGrpModel* pModel;
+    RPGrpModelAnm* pAnm;
+    RPGrpHandle handle;
     s32 outer;
     s32 mid;
     s32 inner;
@@ -728,46 +724,47 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     *(void**)(p + 0x28) = lbl_803C2BA8;
     *(u8*)(p + 0x41) = 0;
 
-    pFile = GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
-        *(void**)((u8*)spInstance__20RPSysResourceManager + 0x30), lbl_804BDCF0,
-        NULL);
-    handle = CreateData__20RPGrpModelResManagerFQ220RPGrpModelResManager4TypePvUl(
-        spCurrent__20RPGrpModelResManager, 0xC, pFile, 0);
-    pModel = Construct__10RPGrpModelFUsPCcUcUlUl(
-        (u16)handle, lbl_80387EA0 + 0x52A, 3, 0, 0);
-    *(void**)(p + 0x2C) = pModel;
-    *(u8*)((u8*)pModel + 1) = 7;
-    pAnm = *(void**)((u8*)pModel + 0x2C);
-    CreateBuffer__13RPGrpModelAnmFQ213RPGrpModelAnm3AnmUs(pAnm, 0, 2);
+    pFile = RPSysResourceManager::GetFileFromArchive(
+        RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive(),
+        lbl_804BDCF0, NULL);
+    handle = RPGrpModelResManager::GetCurrent()->CreateData(
+        RPGrpModelResManager::Type_ResFile, pFile, 0);
+    pModel = RPGrpModel::Construct(handle, lbl_80387EA0 + 0x52A, 3, 0, 0);
+    *(RPGrpModel**)(p + 0x2C) = pModel;
+    pModel->SetDrawScene(7);
+    ((RPGrpModel*)*(void**)(p + 0x2C))
+        ->GetModelAnm()
+        ->CreateBuffer((RPGrpModelAnm::Anm)0, 2);
     for (anmIdx = 0; anmIdx < 2; anmIdx++) {
-        ppVtbl = (void**)*(void**)pAnm;
-        (*(void (*)(void*, s32, u8, u16, char*, s32))(ppVtbl[4]))(
-            pAnm, 0, anmIdx, (u16)handle, lbl_804BDCF8[anmIdx], 0);
+        ((RPGrpModel*)*(void**)(p + 0x2C))
+            ->GetModelAnm()
+            ->RegistFromResFile((RPGrpModelAnm::Anm)0, anmIdx, handle,
+                                lbl_804BDCF8[anmIdx]);
     }
-    CreateBuffer__13RPGrpModelAnmFQ213RPGrpModelAnm3AnmUs(pAnm, 1, 1);
-    ppVtbl = (void**)*(void**)pAnm;
-    (*(void (*)(void*, s32, s32, u16, char*, s32))(ppVtbl[4]))(
-        pAnm, 1, 0, (u16)handle, lbl_80387EA0 + 0x52A, 0);
+    ((RPGrpModel*)*(void**)(p + 0x2C))
+        ->GetModelAnm()
+        ->CreateBuffer((RPGrpModelAnm::Anm)1, 1);
+    ((RPGrpModel*)*(void**)(p + 0x2C))
+        ->GetModelAnm()
+        ->RegistFromResFile((RPGrpModelAnm::Anm)1, 0, handle,
+                            lbl_80387EA0 + 0x52A);
 
     for (outer = 0; outer < 2; outer++) {
         for (mid = 0; mid < 10; mid++) {
             for (inner = 0; inner < 8; inner++) {
-                pModel = Construct__10RPGrpModelFUsPCcUcUlUl(
-                    (u16)handle, ((char**)lbl_803C2AC0)[outer * 10 + mid], 3, 0,
+                pModel = RPGrpModel::Construct(
+                    handle, lbl_803C2AC0[outer][mid], 3, 0,
                     0x108);
-                *(void**)(p + 0x5C + outer * 0x140 + mid * 0x20 + inner * 4) =
-                    pModel;
-                *(u8*)((u8*)pModel + 1) = 7;
-                pAnm = *(void**)((u8*)pModel + 0x2C);
-                CreateBuffer__13RPGrpModelAnmFQ213RPGrpModelAnm3AnmUs(pAnm, 1,
-                                                                     3);
+                *(RPGrpModel**)(p + 0x5C + outer * 0x140 + mid * 0x20 +
+                                inner * 4) = pModel;
+                pModel->SetDrawScene(7);
+                pAnm = pModel->GetModelAnm();
+                pAnm->CreateBuffer((RPGrpModelAnm::Anm)1, 3);
                 for (i = 0; i < 3; i++) {
-                    ppVtbl = (void**)*(void**)pAnm;
-                    (*(void (*)(void*, s32, u8, u16, char*, s32))(
-                        ppVtbl[4]))(pAnm, 1, (u8)i, (u16)handle,
-                                   ((char**)lbl_803C2B10)[i], 0);
-                    s32 n = (*(s32(*)(void*, s32, u8))(ppVtbl[0x13]))(
-                        pAnm, 1, (u8)i);
+                    pAnm->RegistFromResFile((RPGrpModelAnm::Anm)1, (u8)i,
+                                            handle,
+                                            ((char**)lbl_803C2B10)[i]);
+                    s32 n = pAnm->GetNumFrame((RPGrpModelAnm::Anm)1, (u8)i);
                     if (*(s32*)(p + 0x3C) > n) {
                         n = *(s32*)(p + 0x3C);
                     }
@@ -882,19 +879,18 @@ extern "C" int sprintf(char* pBuf, const char* pFormat, ...);
  * @param pEntries Layout entry table
  * @param mode Effect mode
  */
-// TODO(fork): 87.30% registers: the model and animation setup is written
+// TODO(fork): 90.02% registers: the model and animation setup is written
 // through the declared API; the register allocation is not settled yet.
 extern "C" void* fn_801F2FB4(RPSportsWipeObj* pObj,
                             RPSportsWipeEntry* pEntries, s32 mode) {
     char buf[0x100];
-    RPGrpModel* pModel;
-    pObj->mpEntries = pEntries;
     RPGrpModelAnm* pAnm;
     RPGrpHandle handle;
     s32 i;
 
     pObj->mpVtbl = lbl_803C2CF0;
     pObj->mUnk44 = mode;
+    pObj->mpEntries = pEntries;
     pObj->mpUnk20 = lbl_803C2D08;
     pObj->mUnk8 = -1;
     pObj->mUnk10 = -1;
@@ -919,10 +915,9 @@ extern "C" void* fn_801F2FB4(RPSportsWipeObj* pObj,
                 RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive(),
                 buf, NULL));
 
-        pModel = RPGrpModel::Construct(handle, lbl_803C2A40[mode], 3, 0, 0);
-        pObj->mpModel = pModel;
-        pModel->SetDrawScene(7);
-        pAnm = pModel->GetModelAnm();
+        pObj->mpModel = RPGrpModel::Construct(handle, lbl_803C2A40[mode], 3, 0, 0);
+        pObj->mpModel->SetDrawScene(7);
+        pAnm = pObj->mpModel->GetModelAnm();
         for (i = 0; i <= 5; i++) {
             if (RPGrpModelResManager::GetCurrent()->HasFile(
                     (RPGrpModelResManager::Type)lbl_80387E88[i], handle,
@@ -960,6 +955,216 @@ public:
     virtual f32 vf1C();  // at 0x1C
     virtual s32 vf20();  // at 0x20
 };
+
+/**
+ * @brief Wipe replay layout object played by fn_801F1D4C
+ */
+extern const char* lbl_803C2B20[];
+
+struct WipeReplayLayout : RPSportsWipeState { // fabricated: the real class is not identified
+    void* mpVtbl;                          // at 0x28
+    RPGrpModel* mpModel;                   // at 0x2C
+    nw4r::math::VEC2 mPos;                 // at 0x30
+    s32 mUnk38;                            // at 0x38
+    s32 mUnk3C;                            // at 0x3C
+    u8 mUnk40;                             // at 0x40
+    s8 mUnk41;                             // at 0x41
+    char unk42[2];                         // at 0x42
+    s32 mCounts[2][2];                     // at 0x44
+    f32 mUnk54;                            // at 0x54
+    s32 mUnk58;                            // at 0x58
+    RPGrpModel* mppModels[2][10][8];       // at 0x5C
+    RPGrpModel* mppSlots[2][2][3];         // at 0x2DC
+};
+
+/**
+ * @brief Advances the wipe replay layout by one frame
+ *
+ * @param pObj Object
+ */
+// TODO(fork): 94.51% registers: the mode-1 slot pointer induction variables and the
+// 17-register allocation are not matched; the state update and both update loops
+// are complete.
+extern "C" void fn_801F1D4C(WipeReplayLayout* pObj) {
+    s32 state = pObj->mUnk8;
+
+    pObj->mUnk18 = pObj->mUnk14;
+    if (state != -1) {
+        if (state != pObj->mUnk4) {
+            pObj->mUnkC = pObj->mUnk4;
+            pObj->mUnk4 = state;
+        }
+        pObj->mUnk8 = -1;
+    }
+
+    if (pObj->mUnk4 != pObj->mUnkC) {
+        pObj->mUnk10 = pObj->mUnkC;
+        pObj->mUnk18 = 0.0f;
+        pObj->mUnk14 = 0.0f;
+        pObj->mUnk1C = 0;
+    } else {
+        pObj->mUnk14 += 1.0f;
+    }
+
+    pObj->mUnkC = pObj->mUnk4;
+    switch (pObj->mUnk4) {
+    case 1: {
+        if (pObj->mUnk54 >= (f32)pObj->mUnk3C) {
+            pObj->mUnk8 = 0;
+            return;
+        }
+        if ((u32)pObj->mUnk14 == 0) {
+            pObj->mUnk54 = 0.0f;
+            for (s32 i = 0; i < 2; i++) {
+                for (s32 j = 0; j < 2; j++) {
+                    if (j == 0 || (j == 1 && pObj->mUnk41 == i)) {
+                        s32 count = pObj->mCounts[i][j];
+                        s32 decade = count / 10;
+                        s32 digit = count - decade * 10;
+                        if (decade > 0) {
+                            pObj->mppSlots[i][j][0] = NULL;
+                            pObj->mppSlots[i][j][1] =
+                                pObj->mppModels[1][digit][i * 4 + j * 2];
+                            pObj->mppSlots[i][j][2] =
+                                pObj->mppModels[1][decade][i * 4 + j * 2 + 1];
+                            s32 slotIdx = 1;
+                            if (i == 0) {
+                                slotIdx = 2;
+                            }
+                            pObj->mppSlots[i][j][slotIdx]->unk4 = 0;
+                        } else {
+                            pObj->mppSlots[i][j][0] =
+                                pObj->mppModels[0][digit][i * 4 + j * 2];
+                            pObj->mppSlots[i][j][1] = NULL;
+                            pObj->mppSlots[i][j][2] = NULL;
+                        }
+                        for (s32 k = 0; k < 3; k++) {
+                            RPGrpModel* pModel = pObj->mppSlots[i][j][k];
+                            if (pModel != NULL) {
+                                for (s32 n = 0; n < 3; n++) {
+                                    pModel->GetModelAnm()->Cancel(
+                                        RPGrpModelAnm::Anm_Clr, (u8)n);
+                                }
+                                if (pObj->mUnk41 == i) {
+                                    if (j == 0) {
+                                        pModel->GetModelAnm()->Start(
+                                            RPGrpModelAnm::Anm_Clr, 2, 0.0f);
+                                    } else {
+                                        pModel->GetModelAnm()->Start(
+                                            RPGrpModelAnm::Anm_Clr, 1, 0.0f);
+                                    }
+                                } else {
+                                    pModel->GetModelAnm()->Start(
+                                        RPGrpModelAnm::Anm_Clr, 0, 0.0f);
+                                }
+                            }
+                        }
+                    } else {
+                        pObj->mppSlots[i][j][0] = NULL;
+                        pObj->mppSlots[i][j][1] = NULL;
+                        pObj->mppSlots[i][j][2] = NULL;
+                    }
+                }
+            }
+            if (pObj->mUnk41 == 0) {
+                pObj->mpModel->GetModelAnm()->Start(RPGrpModelAnm::Anm_Chr, 0,
+                                                    0.0f);
+            } else if (pObj->mUnk41 == 1) {
+                pObj->mpModel->GetModelAnm()->Start(RPGrpModelAnm::Anm_Chr, 1,
+                                                    0.0f);
+            } else {
+                pObj->mpModel->GetModelAnm()->Cancel(RPGrpModelAnm::Anm_Chr, 0);
+                pObj->mpModel->GetModelAnm()->Cancel(RPGrpModelAnm::Anm_Chr, 1);
+            }
+            pObj->mpModel->GetModelAnm()->Start(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
+        }
+
+        s32 timer = pObj->mUnk58;
+        BOOL inRange;
+        if (timer >= 0) {
+            inRange = 1;
+            if ((u32)pObj->mUnk14 >= 0x44 &&
+                (u32)(timer + 0x44) > (u32)pObj->mUnk14) {
+                inRange = 0;
+            }
+        } else {
+            inRange = (u32)pObj->mUnk14 <= 0x44;
+        }
+        if (timer > 0) {
+            pObj->mUnk58 = pObj->mUnk58 - 1;
+        }
+
+        RPGrpView* pView;
+        s32 index = pObj->mUnk24;
+        if (index != -1) {
+            pView = pObj->mpEntries[index].mpView;
+        } else {
+            pView = NULL;
+        }
+        nw4r::math::VEC3 worldPos;
+        pView->GetScreenToWorld(&worldPos, pObj->mPos);
+        nw4r::math::MTX34 mtx;
+        PSMTXTrans(mtx, worldPos.x, worldPos.y, worldPos.z);
+
+        f32 scale = ((WipeObjVt*)pObj)->vf1C();
+        pObj->mpModel->SetBaseScale(scale, scale, scale);
+        nw4r::g3d::ScnObj* pScnObj = pObj->mpModel->GetScnObj();
+        if (pScnObj != NULL) {
+            pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+        }
+        if (inRange != 0) {
+            pObj->mUnk54 += 1.0f;
+            pObj->mpModel->UpdateFrame();
+        }
+        pObj->mpModel->Calc();
+        pObj->mpModel->Entry();
+
+        s32 specialIdx = -1;
+        if (pObj->mUnk41 == 0) {
+            specialIdx = 3;
+        }
+        if (pObj->mUnk41 == 1) {
+            specialIdx = 9;
+        }
+        f32 specialFrame = 34.0f;
+        for (s32 i = 0; i < 2; i++) {
+            for (s32 j = 0; j < 2; j++) {
+                for (s32 k = 0; k < 3; k++) {
+                    s32 slot = i * 6 + j * 3 + k;
+                    RPGrpModel* pModel = pObj->mppSlots[i][j][k];
+                    const nw4r::math::MTX34* pMtx =
+                        pObj->mpModel->GetWorldMtx(
+                            pObj->mpModel->GetJointIndex(lbl_803C2B20[slot]));
+                    if (slot == specialIdx && specialFrame == pObj->mUnk54) {
+                        RPSysEffect effect(lbl_80387EA0 + 0x51A, 7, 0);
+                        effect.create();
+                        effect.setMtx(*pMtx);
+                        effect.update();
+                    }
+                    if (pModel != NULL) {
+                        nw4r::g3d::ScnObj* pSlotScn = pModel->GetScnObj();
+                        if (pSlotScn != NULL) {
+                            pSlotScn->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, pMtx);
+                        }
+                        if (inRange != 0) {
+                            pModel->UpdateFrame();
+                        }
+                        pModel->Calc();
+                        pModel->Entry();
+                    }
+                }
+            }
+        }
+        break;
+    }
+    case 0:
+        if ((u32)pObj->mUnk14 == 0) {
+            pObj->mUnk24 = -1;
+            pObj->mUnk54 = 0.0f;
+        }
+        break;
+    }
+}
 
 // TODO(fork): 97.25% registers: the state machine matches; retail reloads field_0x04
 // once at the switch dispatch (we reuse the store's load), loads field_0x04 before
@@ -1141,17 +1346,20 @@ static void MTX34SetBaseInline(nw4r::math::MTX34* pMtx, int axis,
     }
 }
 
-// TODO(fork): 88.35% scheduling: the stack slots of worldPos and mtx and the
-// order of the scale ratio evaluation still differ; MTX34SetBase is inlined.
+// TODO(fork): 97.57% registers: the matrix tail loads scale.y one block early
+// (retail reads it after the mtx[0][3]/[1][3] stores) and colours the mtx
+// stores f1 where retail uses f0; the rest of the function is the target's.
+// MTX34SetBase is inlined.
 extern "C" void fn_801F3780(WipeObj* pObj) {
     u8* p = (u8*)pObj;
     nw4r::math::MTX34 mtx;
-    nw4r::math::VEC3 worldPos;
     nw4r::math::VEC3 scale(
         (f32)(&sTVModeWidths__Q23EGG6Screen)[1] / lbl_804C207C,
         (f32)(&sTVModeHeights__Q23EGG6Screen)[1] / lbl_804C2078,
         lbl_804C2050);
-    nw4r::math::VEC2 pos(0.0f, 0.0f);
+    nw4r::math::VEC3 worldPos;
+    f32 zero = 0.0f;
+    nw4r::math::VEC2 pos(zero, zero);
 
     s32 index = pObj->field_0x24;
     RPGrpView* pView = index != -1
@@ -1193,14 +1401,14 @@ extern "C" void fn_801F3780(WipeObj* pObj) {
     ((nw4r::math::MTX34*)(p + 0x74))->m[1][3] = mtx.m[1][3];
     ((nw4r::math::MTX34*)(p + 0x74))->m[2][3] = mtx.m[2][3];
 
-    *(nw4r::math::VEC3*)(p + 0xA4) = nw4r::math::VEC3(scale.y, scale.y, scale.y);
+    ((nw4r::math::VEC3*)(p + 0xA4))->z = scale.y;
+    ((nw4r::math::VEC3*)(p + 0xA4))->y = scale.y;
+    ((nw4r::math::VEC3*)(p + 0xA4))->x = scale.y;
 
     for (s32 i = 0; i < 6; i++) {
-        ((RPSysEffect*)*(void**)(p + 0x5C + i * 4))
-            ->setMtx(*(nw4r::math::MTX34*)(p + 0x74));
-        ((RPSysEffect*)*(void**)(p + 0x5C + i * 4))
-            ->setScale(*(nw4r::math::VEC3*)(p + 0xA4));
-        ((RPSysEffect*)*(void**)(p + 0x5C + i * 4))->update();
+        pObj->mppEffects[i]->setMtx(*(nw4r::math::MTX34*)(p + 0x74));
+        pObj->mppEffects[i]->setScale(*(nw4r::math::VEC3*)(p + 0xA4));
+        pObj->mppEffects[i]->update();
     }
 }
 
@@ -1322,6 +1530,8 @@ struct WipeReplayObj { // fabricated: the real class is not identified
  * @param pObj Object
  * @param pData Layout data
  */
+// TODO(fork): 92.11% registers: the init store pair is ordered the other way
+// and the screen-loop base stays in a register; the rest is FPR/GPR allocation.
 WipeReplayObj::WipeReplayObj(u8* pData) {
     mpId = pData;
     field_0x20 = lbl_803C2D08;

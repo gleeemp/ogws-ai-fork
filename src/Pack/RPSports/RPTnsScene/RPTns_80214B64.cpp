@@ -4,6 +4,7 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023F968.h>
 #include <Pack/RPSports/RPSportsCommon/Unk803C3860.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPUtility/RPUtlGameResourceMgr.h>
@@ -14,7 +15,6 @@ extern "C" void* fn_80240404(void* pObj);
 extern "C" void* fn_80221664(void* pObj);
 extern "C" Unk803C43E4* fn_8022D0EC(Unk803C43E4* pObj);
 extern "C" u8* fn_80234488(u8* pThis);
-extern "C" void* fn_80233274(void* pObj);
 
 extern "C" void* lbl_804BF770;
 
@@ -102,10 +102,7 @@ extern "C" void fn_80214B64(Unk803C3870* pObj) {
     }
     pObj->mpInfoHolder = (RPTnsSndInfoHolder*)pObj24;
 
-    void* pObj28 = ::operator new(0x50);
-    if (pObj28 != NULL) {
-        pObj28 = fn_80233274(pObj28);
-    }
+    Unk803C46B0* pObj28 = new Unk803C46B0();
     pObj->mpUnk28 = pObj28;
 
     RPUtlGameResourceMgr::create();

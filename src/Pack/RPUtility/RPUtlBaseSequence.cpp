@@ -55,6 +55,38 @@ struct Unk801C4B04 {
 };
 
 /**
+ * @brief View of the state at 0x8 of Unk801C4994Obj (vtable lbl_803C1A38)
+ */
+struct Unk801C4994Obj;
+
+struct Unk803C1A38State {
+    u32* mpTable;                          // at 0x0
+    Unk801C4994Obj* mpOwner;               // at 0x4
+    void (Unk801C4994Obj::*mpCall0)();     // at 0x8
+    void (Unk801C4994Obj::*mpCall1)();     // at 0x14
+};
+
+/**
+ * @brief View of the sequence object built by fn_801C4994
+ *
+ * The object is Unk801C4994 of RPUtlObject.h: two state pointers, the state
+ * it starts in and the table at 0x28.
+ */
+struct Unk801C4994Obj {
+    Unk803C1A38State* mpCurrentState; // at 0x0
+    Unk803C1A38State* mpNextState;    // at 0x4
+    Unk803C1A38State mState0;         // at 0x8
+    u32* mpTable;                    // at 0x28
+};
+
+// Extern Data
+extern void (Unk801C4994Obj::*__ptmf_null)();
+extern void (Unk801C4994Obj::*lbl_803C1A08)();
+extern void (Unk801C4994Obj::*lbl_803C1A14)();
+extern u32 lbl_803C1A20[6];
+extern u32 lbl_803C1A38[5];
+
+/**
  * @brief Unused stub
  */
 extern "C" void fn_801C4B78() {}
@@ -131,6 +163,32 @@ extern "C" void* fn_801C4A54(void* pObj, int freeFlag) {
     }
 
     return pObj;
+}
+
+/**
+ * @brief Constructs the sequence object
+ *
+ * Sets the object's table at 0x28, points it at its own state at 0x8 and
+ * fills that state's table, owner and two callbacks.
+ *
+ * @param pObj Object to construct
+ */
+extern "C" void fn_801C4994(Unk801C4994Obj* pObj) {
+    Unk803C1A38State* pState = &pObj->mState0;
+
+    pObj->mpTable = lbl_803C1A20;
+    pState->mpTable = lbl_803C1A38;
+    pState->mpOwner = NULL;
+    pState->mpCall0 = __ptmf_null;
+    pState->mpCall1 = __ptmf_null;
+
+    void (Unk801C4994Obj::*pmfs[2])() = { lbl_803C1A08, lbl_803C1A14 };
+
+    pState->mpOwner = pObj;
+    pState->mpCall0 = pmfs[1];
+    pState->mpCall1 = pmfs[0];
+    pObj->mpCurrentState = pState;
+    pObj->mpNextState = NULL;
 }
 
 /**

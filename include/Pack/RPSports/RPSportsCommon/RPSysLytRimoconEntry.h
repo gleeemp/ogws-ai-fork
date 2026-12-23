@@ -13,7 +13,7 @@ class RPSysLytRimoconEntry {
 public:
     void* mpVTable;                  // at 0x0
     u8 mUnk04[0x8 - 0x4];            // at 0x4
-    u8 mUnk08;                       // at 0x8
+    bool mUnk08;                     // at 0x8
     u8 mUnk09[0xC - 0x9];            // at 0x9
     //! Animation selected for each button panel, 3 = none
     s32 mUnk0C[6];                   // at 0xC

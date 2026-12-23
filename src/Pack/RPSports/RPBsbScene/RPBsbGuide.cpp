@@ -74,7 +74,7 @@ struct Unk8028C3F4 {
     mppAnmObj[k]->mFrameCtrl.mUpdateRate = lbl_804C3E40;                       \
     {                                                                         \
         RPSysLytAnmObj* pAnm = mppAnmObj[k];                                   \
-        pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;           \
+        pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;           \
         pAnm->mFrameCtrl.mFlags = 0;                                           \
         pAnm->mFrameCtrl.mIsEnabled = 1;                                       \
     }
@@ -165,8 +165,8 @@ void Unk803C76F0::unk20() {
                     mppAnmObj[0]->mFrameCtrl.mPlayMode = 1;
                     RPSysLayout::bindAnmObjToPane(mppAnmObj[0], mppPane[0],
                                                   true);
-                    mUnk18 = mppAnmObj[0]->mFrameCtrl.mEndFrame -
-                             mppAnmObj[0]->mFrameCtrl.mStartFrame;
+                    mUnk18 = mppAnmObj[0]->getFrameCtrl().mEndFrame -
+                             mppAnmObj[0]->getFrameCtrl().mStartFrame;
                     break;
                 }
                 s32 frame = mUnk18;
@@ -205,14 +205,14 @@ extern "C" void fn_8028DAC4(Unk803C76F0* pThis, s32 arg1, s32 arg2) {
         pThis->mppAnmObj[0]->mFrameCtrl.mUpdateRate = lbl_804C3E70;
         {
             RPSysLytAnmObj* pAnm = pThis->mppAnmObj[0];
-            pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+            pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
             pAnm->mFrameCtrl.mFlags = 0;
             pAnm->mFrameCtrl.mIsEnabled = 1;
         }
         RPSysLayout::bindAnmObjToPane(pThis->mppAnmObj[0], pThis->mppPane[0],
                                       true);
-        pThis->mUnk18 = pThis->mppAnmObj[0]->mFrameCtrl.mEndFrame -
-                        pThis->mppAnmObj[0]->mFrameCtrl.mStartFrame;
+        pThis->mUnk18 = pThis->mppAnmObj[0]->getFrameCtrl().mEndFrame -
+                        pThis->mppAnmObj[0]->getFrameCtrl().mStartFrame;
         break;
     default:
         break;
@@ -249,8 +249,8 @@ extern "C" void fn_8028D9E8(Unk803C76F0* pThis, s32 arg) {
         pThis->mppAnmObj[0]->mFrameCtrl.mPlayMode = 1;
         RPSysLayout::bindAnmObjToPane(pThis->mppAnmObj[0], pThis->mppPane[0],
                                       true);
-        pThis->mUnk18 = pThis->mppAnmObj[0]->mFrameCtrl.mEndFrame -
-                        pThis->mppAnmObj[0]->mFrameCtrl.mStartFrame;
+        pThis->mUnk18 = pThis->mppAnmObj[0]->getFrameCtrl().mEndFrame -
+                        pThis->mppAnmObj[0]->getFrameCtrl().mStartFrame;
         break;
     default:
         break;
@@ -376,8 +376,8 @@ void Unk803C76C8::unk20() {
             mpLayout->unbindAnmObj(mppAnmObj[7]);
             BSB_ANM_INIT(7);
             RPSysLayout::bindAnmObjToPane(mppAnmObj[7], mppPane[3], true);
-            mUnk18 = mppAnmObj[7]->mFrameCtrl.mEndFrame -
-                     mppAnmObj[7]->mFrameCtrl.mStartFrame;
+            mUnk18 = mppAnmObj[7]->getFrameCtrl().mEndFrame -
+                     mppAnmObj[7]->getFrameCtrl().mStartFrame;
             mUnk2C = (f32)mUnk18;
             switch (mMode) {
             case 0:
@@ -385,16 +385,16 @@ void Unk803C76C8::unk20() {
                 mpLayout->unbindAnmObj(mppAnmObj[3]);
                 BSB_ANM_INIT(3);
                 RPSysLayout::bindAnmObjToPane(mppAnmObj[3], mppPane[1], true);
-                mUnk18 = mppAnmObj[3]->mFrameCtrl.mEndFrame -
-                         mppAnmObj[3]->mFrameCtrl.mStartFrame;
+                mUnk18 = mppAnmObj[3]->getFrameCtrl().mEndFrame -
+                         mppAnmObj[3]->getFrameCtrl().mStartFrame;
                 break;
             case 2:
             case 3:
                 mpLayout->unbindAnmObj(mppAnmObj[3]);
                 BSB_ANM_INIT(3);
                 RPSysLayout::bindAnmObjToPane(mppAnmObj[3], mppPane[2], true);
-                mUnk18 = mppAnmObj[3]->mFrameCtrl.mEndFrame -
-                         mppAnmObj[3]->mFrameCtrl.mStartFrame;
+                mUnk18 = mppAnmObj[3]->getFrameCtrl().mEndFrame -
+                         mppAnmObj[3]->getFrameCtrl().mStartFrame;
                 break;
             }
             break;
@@ -411,8 +411,8 @@ void Unk803C76C8::unk20() {
                 mpLayout->unbindAnmObj(mppAnmObj[6]);
                 BSB_ANM_INIT(6);
                 RPSysLayout::bindAnmObjToPane(mppAnmObj[6], mppPane[3], true);
-                mUnk18 = mppAnmObj[6]->mFrameCtrl.mEndFrame -
-                         mppAnmObj[6]->mFrameCtrl.mStartFrame;
+                mUnk18 = mppAnmObj[6]->getFrameCtrl().mEndFrame -
+                         mppAnmObj[6]->getFrameCtrl().mStartFrame;
                 mppPane[3]->SetVisible(true);
                 mUnk2C = (f32)mUnk18;
                 switch (mMode) {
@@ -421,8 +421,8 @@ void Unk803C76C8::unk20() {
                     mpLayout->unbindAnmObj(mppAnmObj[2]);
                     BSB_ANM_INIT(2);
                     RPSysLayout::bindAnmObjToPane(mppAnmObj[2], mppPane[1], true);
-                    mUnk18 = mppAnmObj[2]->mFrameCtrl.mEndFrame -
-                             mppAnmObj[2]->mFrameCtrl.mStartFrame;
+                    mUnk18 = mppAnmObj[2]->getFrameCtrl().mEndFrame -
+                             mppAnmObj[2]->getFrameCtrl().mStartFrame;
                     mppPane[1]->SetVisible(true);
                     mppPane[2]->SetVisible(false);
                     break;
@@ -431,8 +431,8 @@ void Unk803C76C8::unk20() {
                     mpLayout->unbindAnmObj(mppAnmObj[2]);
                     BSB_ANM_INIT(2);
                     RPSysLayout::bindAnmObjToPane(mppAnmObj[2], mppPane[2], true);
-                    mUnk18 = mppAnmObj[2]->mFrameCtrl.mEndFrame -
-                             mppAnmObj[2]->mFrameCtrl.mStartFrame;
+                    mUnk18 = mppAnmObj[2]->getFrameCtrl().mEndFrame -
+                             mppAnmObj[2]->getFrameCtrl().mStartFrame;
                     mppPane[1]->SetVisible(false);
                     mppPane[2]->SetVisible(true);
                     break;
@@ -449,14 +449,14 @@ void Unk803C76C8::unk20() {
             BSB_ANM_INIT(1);
             RPSysLayout::bindAnmObjToPane(mppAnmObj[1], mppPane[0], true);
             RPSysLytAnmObj** ppAnmObj = mppAnmObj;
-            mUnk18 = ppAnmObj[1]->mFrameCtrl.mEndFrame -
-                     ppAnmObj[1]->mFrameCtrl.mStartFrame;
+            mUnk18 = ppAnmObj[1]->getFrameCtrl().mEndFrame -
+                     ppAnmObj[1]->getFrameCtrl().mStartFrame;
             mUnk2C = (f32)mUnk18;
             mpLayout->unbindAnmObj(ppAnmObj[7]);
             BSB_ANM_INIT(7);
             RPSysLayout::bindAnmObjToPane(mppAnmObj[7], mppPane[3], true);
-            mUnk18 = mppAnmObj[7]->mFrameCtrl.mEndFrame -
-                     mppAnmObj[7]->mFrameCtrl.mStartFrame;
+            mUnk18 = mppAnmObj[7]->getFrameCtrl().mEndFrame -
+                     mppAnmObj[7]->getFrameCtrl().mStartFrame;
             mUnk2C = (f32)mUnk18;
             switch (mMode) {
             case 0:
@@ -464,16 +464,16 @@ void Unk803C76C8::unk20() {
                 mpLayout->unbindAnmObj(mppAnmObj[3]);
                 BSB_ANM_INIT(3);
                 RPSysLayout::bindAnmObjToPane(mppAnmObj[3], mppPane[1], true);
-                mUnk18 = mppAnmObj[3]->mFrameCtrl.mEndFrame -
-                         mppAnmObj[3]->mFrameCtrl.mStartFrame;
+                mUnk18 = mppAnmObj[3]->getFrameCtrl().mEndFrame -
+                         mppAnmObj[3]->getFrameCtrl().mStartFrame;
                 break;
             case 2:
             case 3:
                 mpLayout->unbindAnmObj(mppAnmObj[3]);
                 BSB_ANM_INIT(3);
                 RPSysLayout::bindAnmObjToPane(mppAnmObj[3], mppPane[2], true);
-                mUnk18 = mppAnmObj[3]->mFrameCtrl.mEndFrame -
-                         mppAnmObj[3]->mFrameCtrl.mStartFrame;
+                mUnk18 = mppAnmObj[3]->getFrameCtrl().mEndFrame -
+                         mppAnmObj[3]->getFrameCtrl().mStartFrame;
                 break;
             }
             break;
@@ -520,8 +520,8 @@ void Unk803C76C8::unkC790(s32 mode, s32 arg) {
     mpLayout->unbindAnmObj(mppAnmObj[6]);
     BSB_ANM_INIT(6);
     RPSysLayout::bindAnmObjToPane(mppAnmObj[6], mppPane[3], true);
-    mUnk18 = mppAnmObj[6]->mFrameCtrl.mEndFrame -
-             mppAnmObj[6]->mFrameCtrl.mStartFrame;
+    mUnk18 = mppAnmObj[6]->getFrameCtrl().mEndFrame -
+             mppAnmObj[6]->getFrameCtrl().mStartFrame;
     mppPane[3]->SetVisible(true);
 
     mUnk2C = (f32)mUnk18;
@@ -532,8 +532,8 @@ void Unk803C76C8::unkC790(s32 mode, s32 arg) {
         mpLayout->unbindAnmObj(mppAnmObj[2]);
         BSB_ANM_INIT(2);
         RPSysLayout::bindAnmObjToPane(mppAnmObj[2], mppPane[1], true);
-        mUnk18 = mppAnmObj[2]->mFrameCtrl.mEndFrame -
-                 mppAnmObj[2]->mFrameCtrl.mStartFrame;
+        mUnk18 = mppAnmObj[2]->getFrameCtrl().mEndFrame -
+                 mppAnmObj[2]->getFrameCtrl().mStartFrame;
         mppPane[1]->SetVisible(true);
         mppPane[2]->SetVisible(false);
         break;
@@ -542,8 +542,8 @@ void Unk803C76C8::unkC790(s32 mode, s32 arg) {
         mpLayout->unbindAnmObj(mppAnmObj[2]);
         BSB_ANM_INIT(2);
         RPSysLayout::bindAnmObjToPane(mppAnmObj[2], mppPane[2], true);
-        mUnk18 = mppAnmObj[2]->mFrameCtrl.mEndFrame -
-                 mppAnmObj[2]->mFrameCtrl.mStartFrame;
+        mUnk18 = mppAnmObj[2]->getFrameCtrl().mEndFrame -
+                 mppAnmObj[2]->getFrameCtrl().mStartFrame;
         mppPane[1]->SetVisible(false);
         mppPane[2]->SetVisible(true);
         break;
@@ -552,8 +552,8 @@ void Unk803C76C8::unkC790(s32 mode, s32 arg) {
     mpLayout->unbindAnmObj(mppAnmObj[0]);
     BSB_ANM_INIT(0);
     RPSysLayout::bindAnmObjToPane(mppAnmObj[0], mppPane[0], true);
-    mUnk18 = mppAnmObj[0]->mFrameCtrl.mEndFrame -
-             mppAnmObj[0]->mFrameCtrl.mStartFrame;
+    mUnk18 = mppAnmObj[0]->getFrameCtrl().mEndFrame -
+             mppAnmObj[0]->getFrameCtrl().mStartFrame;
     mppPane[0]->SetVisible(true);
     mppPane[4]->SetVisible(true);
     mppPane[5]->SetVisible(true);
@@ -578,8 +578,8 @@ void Unk803C76C8::unkC790(s32 mode, s32 arg) {
 
     if (arg >= 0) {
         f32 h = lbl_804C3E60 * (f32)arg - mUnk2C -
-                (f32)(mppAnmObj[7]->mFrameCtrl.mEndFrame -
-                      mppAnmObj[7]->mFrameCtrl.mStartFrame);
+                (f32)(mppAnmObj[7]->getFrameCtrl().mEndFrame -
+                      mppAnmObj[7]->getFrameCtrl().mStartFrame);
         mUnk30 = h;
         if (h < lbl_804C3E50) {
             mUnk30 = lbl_804C3E50;
@@ -618,14 +618,14 @@ extern "C" void fn_8028C450(Unk803C76C8* pObj) {
         pObj->mppAnmObj[1]->mFrameCtrl.mUpdateRate = lbl_804C3E40;
         {
             RPSysLytAnmObj* pAnm = pObj->mppAnmObj[1];
-            pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+            pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
             pAnm->mFrameCtrl.mFlags = 0;
             pAnm->mFrameCtrl.mIsEnabled = 1;
         }
         RPSysLayout::bindAnmObjToPane(pObj->mppAnmObj[1], pObj->mppPane[0],
                                       true);
-        pObj->mUnk18 = pObj->mppAnmObj[1]->mFrameCtrl.mEndFrame -
-                       pObj->mppAnmObj[1]->mFrameCtrl.mStartFrame;
+        pObj->mUnk18 = pObj->mppAnmObj[1]->getFrameCtrl().mEndFrame -
+                       pObj->mppAnmObj[1]->getFrameCtrl().mStartFrame;
         pObj->mUnk2C = (f32)pObj->mUnk18;
     } else if (pObj->mUnk24 == 6) {
         pObj->mUnk29 = 1;

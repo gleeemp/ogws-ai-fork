@@ -10,9 +10,11 @@
 class RPSysLayout;
 class RPSysLytAnmObj;
 class RPSysLytResAccessor;
+class RPSysLytTextBox;
 class RPSysMessage;
 class RPGrpCaptureTexture;
 class RPGrpModel;
+class RPGrpScreen;
 class RPGrpShadowTexture;
 
 namespace nw4r {
@@ -58,7 +60,10 @@ public:
     virtual bool VF_0x28();                // at 0x28
     virtual int VF_0x2C();                 // at 0x2C
 
-    char unk_04[0xBC8 - 0x4]; // at 0x4
+    u8 unk_04;               // at 0x4
+    char unk_05[0x3];        // at 0x5
+    u32 unk08;               // at 0x8
+    char unk_0C[0xBC8 - 0xC]; // at 0xC
     f32 mUnkBC8;             // at 0xBC8
 };
 
@@ -139,7 +144,7 @@ public:
 
     void* mpUnkF0;                          // at 0xF0
     s32 mUnkF4;                             // at 0xF4
-    char unk_F8[0xFC - 0xF8];               // at 0xF8
+    RPGrpScreen* mpScreen;                  // at 0xF8
     RPGrpCaptureTexture* mpCaptureTexture;  // at 0xFC
     s32 mState;                             // at 0x100
 };
@@ -192,7 +197,11 @@ struct RPBowSceneState {
     s32 unkC38;                     // at 0xC38
     s32 unkC3C;                     // at 0xC3C
     s32 unkC40;                     // at 0xC40
-    u8 unkC44[0xC55 - 0xC44];        // at 0xC44
+    u8 unkC44;                      // at 0xC44
+    u8 unkC45[10];                  // at 0xC45
+    u8 unkC4F;                      // at 0xC4F
+    s32 unkC50;                     // at 0xC50
+    u8 unkC54;                      // at 0xC54
     u8 unkC55;                      // at 0xC55
     u8 unkC56[0xC58 - 0xC56];        // at 0xC56
     s32 unkC58;                     // at 0xC58
@@ -231,6 +240,151 @@ public:
     s32 mState;                  // at 0x14
     nw4r::lyt::Pane* mpRootPane;  // at 0x18
     Lane mLanes[5];              // at 0x1C
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0xBD0 bytes, vtable lbl_803CAB40
+ * @details Constructed by fn_8034FBE8 and updated by RPBow_80350F78.cpp.
+ */
+class Unk803CAB40 : public Unk803C8430, public IRPSysHostIOSocket {
+public:
+    char unk_10[0xBD0 - 0x10]; // at 0x10
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x44 bytes, vtable lbl_803CABA8
+ */
+class Unk803CABA8 : public Unk803C8430, public IRPSysHostIOSocket {
+public:
+    char unk_10[0x44 - 0x10]; // at 0x10
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x78 bytes, vtable lbl_803C1BF0
+ */
+class Unk803C1BF0 : public Unk803C8430 {
+public:
+    char unk_0C[0x78 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0xF8 bytes, vtable lbl_803C1C20
+ */
+class Unk803C1C20 : public Unk803C8430 {
+public:
+    char unk_0C[0xF8 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x200 bytes, vtable lbl_803CAC10
+ */
+class Unk803CAC10 : public Unk803C8430, public IRPSysHostIOSocket {
+public:
+    char unk_10[0x200 - 0x10]; // at 0x10
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x2C bytes, vtable lbl_803CAD78
+ */
+class Unk803CAD78 : public Unk803C8430 {
+public:
+    char unk_0C[0x2C - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x4C bytes, vtable lbl_803CAD48
+ */
+class Unk803CAD48 : public Unk803C8430 {
+public:
+    char unk_0C[0x4C - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Count layout of the bowling scene (bwgCount_01), 0x144 bytes, vtable lbl_803CAE10
+ */
+class Unk803CAE10 : public Unk803C8430 {
+public:
+    /**
+     * @brief Animations and panes of one lane
+     */
+    struct Lane {
+        RPSysLytAnmObj* mpAnmObjs[4]; // at 0x0
+        s32 mColorIndex;              // at 0x10
+        nw4r::lyt::Pane* mpBallPane;  // at 0x14
+        nw4r::lyt::Pane* mpCheckPane; // at 0x18
+    };
+
+public:
+    RPSysLayout* mpLayout;       // at 0xC
+    s32 mState;                  // at 0x10
+    nw4r::lyt::Pane* mpRootPane; // at 0x14
+    Lane mLanes[10];             // at 0x18
+    RPSysLytTextBox* mpTexts[4]; // at 0x130
+    RPSysMessage* mpMessage;     // at 0x140
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x74 bytes, vtable lbl_803CAE60
+ */
+class Unk803CAE60 : public Unk803C8430, public IRPSysHostIOSocket {
+public:
+    char unk_10[0x74 - 0x10]; // at 0x10
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x20 bytes, vtable lbl_803CAD18
+ */
+class Unk803CAD18 : public Unk803C8430 {
+public:
+    char unk_0C[0x20 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x28 bytes, vtable lbl_803CACE8
+ */
+class Unk803CACE8 : public Unk803C8430 {
+public:
+    char unk_0C[0x28 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x24 bytes, vtable lbl_803C1C70
+ */
+class Unk803C1C70 : public Unk803C8430 {
+public:
+    char unk_0C[0x24 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x18 bytes, vtable lbl_803CACB8
+ */
+class Unk803CACB8 : public Unk803C8430 {
+public:
+    char unk_0C[0x18 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x24 bytes, vtable lbl_803CAC88
+ */
+class Unk803CAC88 : public Unk803C8430 {
+public:
+    char unk_0C[0x24 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x24 bytes, vtable lbl_803CAED0
+ */
+class Unk803CAED0 : public Unk803C8430 {
+public:
+    char unk_0C[0x24 - 0xC]; // at 0xC
+};
+
+/**
+ * @brief Lane layout of the bowling scene, 0x30 bytes, vtable lbl_803CAC58
+ */
+class Unk803CAC58 : public Unk803C8430 {
+public:
+    char unk_0C[0x30 - 0xC]; // at 0xC
 };
 
 //! @}

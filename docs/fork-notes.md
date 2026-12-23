@@ -13,11 +13,11 @@ Snapshot: **2026-12-22**. Numbers will be updated as the work continues.
 
 | | Matched | Linked (complete) |
 | --- | --- | --- |
-| Code | 71% (2,465,796 bytes) | 42.68% |
-| Code, under the code rules | 69.67% (2,411,976 bytes) | |
-| Data | 50.42% | 73.05% |
-| Functions | 12,889 / 14,121 (91.28%) | |
-| Units | | 707 / 1,160 |
+| Code | 73.59% (2,555,776 bytes) | 42.75% |
+| Code, under the code rules | 72.09% (2,495,904 bytes) | |
+| Data | 50.43% | 73.05% |
+| Functions | 13,062 / 14,122 (92.49%) | |
+| Units | | 710 / 1,151 |
 
 "Matched" is objdiff's 100% per function. "Linked" means the unit is built as `Matching` in `configure.py` and the
 linked `main.dol` is still byte-identical to retail (`config/RSPE01_01/build.sha1`). Every merge into this fork's
@@ -31,24 +31,24 @@ By category (matched code / linked code / functions matched):
 | Category | Matched code | Linked code | Functions |
 | --- | --- | --- | --- |
 | NW4R | 95.66% | 90.42% | 2,244 / 2,250 |
-| EGG | 93.37% | 62.29% | 829 / 851 |
+| EGG | 93.68% | 62.29% | 831 / 851 |
 | RVL SDK | 99.99% | 88.43% | 2,866 / 2,868 |
 | RVLFaceLib | 100% | 100% | 204 / 204 |
 | homeButtonMiniLib | 100% | 100% | 132 / 132 |
 | RPKernel | 81.21% | 63.96% | 522 / 545 |
 | RPSystem | 96.89% | 49.53% | 350 / 353 |
-| RPGraphics | 81.63% | 25.76% | 358 / 369 |
+| RPGraphics | 81.90% | 25.76% | 359 / 369 |
 | RPAudio | 100% | 39.62% | 83 / 83 |
-| RPUtility | 45.62% | 5.82% | 383 / 446 |
-| RPSportsCommon | 46.57% | 0.16% | 976 / 1,197 |
-| Tennis | 46.95% | 0.23% | 842 / 1,045 |
-| Baseball | 56.59% | 0.80% | 1,094 / 1,270 |
-| Golf | 55.17% | 1.32% | 832 / 994 |
-| Boxing | 38.16% | 0.48% | 675 / 884 |
-| Bowling | 23.78% | 0.83% | 499 / 629 |
+| RPUtility | 46.32% | 5.82% | 386 / 446 |
+| RPSportsCommon | 51.41% | 0.16% | 1,009 / 1,197 |
+| Tennis | 53.05% | 0.47% | 868 / 1,045 |
+| Baseball | 66.24% | 0.80% | 1,136 / 1,271 |
+| Golf | 59.20% | 1.32% | 860 / 994 |
+| Boxing | 43.80% | 1.08% | 703 / 884 |
+| Bowling | 26.68% | 0.83% | 509 / 629 |
 
-What is left is mostly large functions: of the open functions, 100 are under 40 instructions, 582 are 40-150,
-464 are 150-500 and 86 are larger. Small functions are 99% matched; functions over 150 instructions 58%.
+What is left is mostly large functions: of the open functions, 74 are under 40 instructions, 491 are 40-150,
+411 are 150-500 and 84 are larger. Small functions are 99% matched; functions over 150 instructions 62%.
 
 ## Ground rules the agents worked under
 
@@ -61,77 +61,8 @@ every function that uses it.
 
 ## Findings that may help upstream
 
-These are compiler and toolchain behaviours the agents ran into repeatedly. Each was confirmed by at least one
-function or unit matching once it was applied.
-
-### Matching functions (MWCC as configured here)
-
-- Stack arrays are 8-aligned only when their size is a multiple of 8.
-- A member declared `T**` where retail indexes it inline is usually `T* arr[N]`; one header fix can match several
-  functions at once.
-- A retail function with a C name needs `extern "C"`, or it mangles and objdiff never pairs it.
-- objdiff pairs by symbol name: a `symbols.txt` name that C++ cannot produce (wrong length prefix) must be fixed
-  first.
-- Each nested `if (this != NULL)` in a destructor adds one `beq`; count the target's branches to get the nesting.
-- An adjustor thunk is inlined when it calls a same-unit function directly; going through a function pointer keeps
-  the 8-byte thunk.
-- An array scan over `[base, end)` that tests `end - 1` first is `while (--p >= base)`, not a do-while.
-- Calls through a real class with virtual functions match where a raw `(*(void***)p)[n]` cast leaves the vtable in
-  the wrong register. A polymorphic object's first virtual slot is at vtable offset 8.
-- Array `new` allocates `elemSize * count + 0x10`; `new u8[size]` plus `__construct_new_array` reproduces it.
-- Unrolled stores into an array member must be written in retail order: the base is reloaded after each store.
-- A near miss with two registers swapped is often a missing inline helper: write the repeated steps as a small inline
-  function whose parameters are in the order retail evaluates them. A vector built through its constructor and a member
-  read into a named local before a store fix the same kind of difference.
-- Hand-written destructors rarely survive a real class: a base with a virtual destructor makes the compiler emit
-  retail's destructors, their null checks and the `@N@` thunks. One null check too few means one class too few in the
-  hierarchy.
-- `andc` comes from `value > 0`, `or` from `value != 0` after `neg`.
-- When a function plateaus, the order to close it is `AGENTS.md`'s: wrong referent, then the inlining and call set,
-  then control flow, and only then registers and scheduling. A function of the wrong size is a structure problem.
-
-### Linking units (a 100% unit still has to link)
-
-- objdiff scores per function and pairs by name, so a unit can be 100% and still fail the hash. Compare
-  `nm -n build/RSPE01_01/obj/<unit>.o` with `nm -n build/RSPE01_01/src/<unit>.o` and the section sizes from
-  `readelf -SW` before flipping a unit to `Matching`.
-- Function order in the object depends on the compiler and flags: `GC/2.7` with `-inline deferred` emits functions
-  in reverse source order; `GC/3.0a5.2` with `-ipa file` keeps source order. Reordering the source fixed several
-  units with no code change.
-- `.data`/`.sdata` follow declaration order; `.bss`/`.sbss` come out reversed. A zero-initialised scalar goes to
-  `.bss` even where retail has it in `.sdata`: write the retail bytes literally.
-- The MSL C units whose retail slices carry `extab`/`extabindex` (`buffer_io`, `file_io`, `mbstring`, `direct_io`,
-  `mem`, `FILE_POS`) link with `-Cpp_exceptions on` for that object.
-- `mwldeppc` places `DECL_WEAK` functions in reverse declaration order.
-- A `__sinit_` function sits after the last function of its file, so each `.ctors` entry marks where a source file
-  ends. A split that puts code of one file into two units shows up as an initialiser that builds another unit's data.
-- With `-inline deferred`, static locals take their `.bss` space in source order while functions are emitted in reverse.
-- `__arraydtor$N` is numbered by the compiler, so a header change can rename it in units nobody touched; `symbols.txt`
-  then needs the new number.
-- A `.text` longer than the retail slice means the source file holds functions retail places in another unit; the
-  split has to change before the unit can link.
-- `undefined: '<symbol>'` when flipping a unit means its data was never decompiled, or the data belongs to another
-  unit that is not linked yet (for example `l2cb` lives in `l2c_utils`).
-- Every data-section boundary in `splits.txt` must be 8-byte aligned or `mwldeppc` dies in `ELF_gen.c`; `.ctors`
-  keeps 4-byte boundaries.
-
-## Tooling notes
-
-- Byte-identical "twins" are common: over a thousand open functions had a matched function with identical bytes
-  elsewhere (many trivial destructors). Copying the twin's source first is cheap.
-- [decomp-permuter](https://github.com/simonlindholm/decomp-permuter) drives MWCC under wibo correctly, but its C
-  front end rejects the C++ in `src/Pack`, `src/nw4r` and much of `src/egg`, so it only helps the plain-C units.
-  Note that most `.c` units under `src/revolution` and `src/MSL` are built with `-lang=c++` here; only MetroTRK is
-  plain C. A trial on 12 near-miss C functions (about 3 hours on 9 threads, 20k to 76k iterations each) gave one
-  clean match (`__less_dec`); permuter "zero" scores still need an objdiff check, since some only reach 100% by
-  changing behaviour. Worth it on demand for functions under about 40 instructions, not as a standing pass.
-- Other people's public forks of upstream hold unmerged work: 36 branches were checked function by function and
-  35 functions plus one linked unit were taken (credited below). Most branches gave nothing usable here: their
-  matches sat on header rewrites that break other units, on `asm` bodies, or on units this tree does not split.
-- Other Wii decompilations share the libraries. Their decomp.dev reports show 260 functions open here (219 of the
-  229 open Revolution SDK functions, plus NW4R and EGG) matched at the same size in at least one of
-  `ACreTeam/cf-decomp`, `SMGCommunity/Petari`, `SMGCommunity/Garigari`, `doldecomp/forecast`,
-  `yannicksuter/mscharged-decomp`, `koopthekoopa/wii-ipl`, `projectPiki/pik1wii`, `projectPiki/pik2wii` and others. Those are being checked here one by one; what matches is credited below.
+[matching.md](matching.md) has what the agents learned about the compiler, near misses, linking and tools. Each point
+was confirmed by at least one function or unit matching once it was applied.
 
 ## Using this as a reference
 

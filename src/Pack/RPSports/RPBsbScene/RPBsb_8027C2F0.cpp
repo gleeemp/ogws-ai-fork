@@ -1,8 +1,12 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
+#include <Pack/RPKernel/RPSysKokeshiIcon.h>
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
+#include <Pack/RPKernel/RPSysMiddleDB.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
 
 // Declarations of data defined in other units
 //! Pane and textbox name pool ("P_runnerOn_01" at 0x190, "T_game_00" at 0x222)
@@ -39,4 +43,43 @@ extern "C" void fn_8027C2F0(Unk8027C2F0Obj* pThis) {
     fn_801C43D0(pThis, 0xE, pThis->mpLayout->findPane(lbl_8038D458 + 0x202));
     fn_801C43D0(pThis, 0xF, pThis->mpLayout->findPane(lbl_8038D458 + 0x20B));
     fn_801C43D0(pThis, 0x12, pThis->mpLayout->findTextBox(lbl_8038D458 + 0x222));
+}
+
+/**
+ * @brief Creates the runner icons of this layout
+ *
+ * @param pThis Layout
+ */
+extern "C" void fn_8027C53C(Unk8027C2F0Obj* pThis) {
+    RPSysMiddleDB* pMiddleDB = lbl_804BF730->mpUnk90->mpMiddleDB;
+    RPSysKokeshiGenInfo info;
+
+    info.SetIconWidth(0x80);
+    info.SetIconHeight(0x80);
+    info.SetIconMipMap(true);
+    info.SetIconBGType(RFLIconBG_Direct);
+    info.SetIconBGColor(EGG::DrawGX::BLACK);
+    info.SetIconEdgeWidth(3);
+    info.SetIconView(RPSysKokeshiManager::IconView_Front);
+    info.SetIconEdge(true);
+
+    for (int i = 0; i < 2; i++) {
+        if (pThis->unk48[i] == 0) {
+            info.SetPlayerNo(i);
+            info.SetGenType(RPSysKokeshiManager::GenType_Player);
+            info.SetIconEdgeColor(EGG::DrawGX::BLACK);
+        } else {
+            pMiddleDB->SetCurrentIndex(pThis->unk40[i]);
+
+            RPSysKokeshiLocation location;
+
+            location.SetDataSource(RFLDataSource_Middle);
+            location.SetMiddleDB(pMiddleDB);
+            info.SetGenType(RPSysKokeshiManager::GenType_Friend);
+            info.SetLocation(location);
+            info.SetIconEdgeColor(EGG::DrawGX::BLACK);
+        }
+
+        pThis->mpIcons[i] = new RPSysKokeshiIcon(&info);
+    }
 }

@@ -141,11 +141,7 @@ extern "C" void fn_80353214(Unk803CADC8* pObj, RPBowSceneState* pState) {
 
     for (int i = 0; i < 5; i++) {
         s32 index;
-        if (i < pState->unkC40) {
-            index = 0;
-        } else {
-            index = (pState->unkC60 % 4) + 1;
-        }
+        index = (i < pState->unkC40) ? 0 : (pState->unkC60 % 4) + 1;
         Unk803CADC8::Lane* pLane = &pObj->mLanes[i];
 
         if (pLane->mColorIndex != index) {

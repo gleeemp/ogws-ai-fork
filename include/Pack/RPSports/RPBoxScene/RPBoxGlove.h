@@ -14,6 +14,8 @@
 
 // Forward declarations
 class RPGrpScreen;
+struct Unk80311040Owner;
+struct UnkBoxTrail;
 
 /**
  * @brief Seven-word block that the glove camera saves its poses in
@@ -100,14 +102,24 @@ struct UnkBoxArm {
     virtual void unk3C();             // at 0x3C
     virtual bool unk40(s32 kind);     // at 0x40
 
-    u8 unk148[0x21C - 0x148];    // at 0x148
+    u8 unk148[0x14C - 0x148];    // at 0x148
+    s32 mUnk14C;                 // at 0x14C
+    u8 unk150[0x158 - 0x150];    // at 0x150
+    f32 mUnk158;                 // at 0x158
+    u8 unk15C[0x21C - 0x15C];    // at 0x15C
     nw4r::math::VEC3 mUnk21C;    // at 0x21C
-    u8 unk228[0x2F4 - 0x228];    // at 0x228
+    u8 unk228[0x2B0 - 0x228];    // at 0x228
+    RPBoxStateRaw mState;        // at 0x2B0
+    u8 unk2D0[0x2F4 - 0x2D0];    // at 0x2D0
     s32 mUnk2F4;                 // at 0x2F4
     f32 mUnk2F8;                 // at 0x2F8
     u8 unk2FC[0x3C0 - 0x2FC];    // at 0x2FC
     f32 mUnk3C0;                 // at 0x3C0
-    u8 unk3C4[0x3DC - 0x3C4];    // at 0x3C4
+    f32 mUnk3C4;                 // at 0x3C4
+    u8 unk3C8[0x3D0 - 0x3C8];    // at 0x3C8
+    f32 mUnk3D0;                 // at 0x3D0
+    u8 unk3D4[0x3D8 - 0x3D4];    // at 0x3D4
+    f32 mUnk3D8;                 // at 0x3D8
     u16 mUnk3DC;                 // at 0x3DC
     u8 unk3DE[0x3E0 - 0x3DE];    // at 0x3DE
     s32 mUnk3E0;                 // at 0x3E0
@@ -144,7 +156,27 @@ struct UnkBoxLeg {
     nw4r::math::MTX34 mMtx;      // at 0x108
     u8 unk138[0x140 - 0x138];    // at 0x138
     RPBoxBallBody* mpHolder;     // at 0x140
-    u8 unk144[0x1A4 - 0x144];    // at 0x144
+
+    // Only the slots at 0x14 and 0x18 are known; the vtable pointer sits at 0x144
+    virtual void unk08();             // at 0x8
+    virtual void unk0C();             // at 0xC
+    virtual void unk10();             // at 0x10
+    virtual void unk14();             // at 0x14
+    virtual void unk18();             // at 0x18
+    virtual void unk1C();             // at 0x1C
+    virtual void unk20();             // at 0x20
+    virtual void unk24();             // at 0x24
+    virtual void unk28();             // at 0x28
+    virtual void unk2C();             // at 0x2C
+    virtual void unk30();             // at 0x30
+    virtual void unk34();             // at 0x34
+    virtual void unk38();             // at 0x38
+    virtual void unk3C();             // at 0x3C
+    virtual bool unk40(s32 kind);     // at 0x40
+
+    u8 unk148[0x198 - 0x148];    // at 0x148
+    f32 mUnk198;                 // at 0x198
+    u8 unk19C[0x1A4 - 0x19C];    // at 0x19C
     f32 mUnk1A4;                 // at 0x1A4
     u8 unk1A8[0x260 - 0x1A8];    // at 0x1A8
     nw4r::math::MTX34 mUnk260;   // at 0x260
@@ -158,7 +190,8 @@ struct UnkBoxLeg {
 
 //! Position and matrices of a boxer's root
 struct UnkBoxRoot {
-    u8 unk00[0x34];              // at 0x0
+    u8 unk00[0x4];               // at 0x0
+    nw4r::math::MTX34 mMtx4;     // at 0x4
     nw4r::math::MTX34 mMtx;      // at 0x34
     nw4r::math::MTX34 mUnk64;    // at 0x64
     nw4r::math::MTX34 mUnk94;    // at 0x94
@@ -166,7 +199,9 @@ struct UnkBoxRoot {
     nw4r::math::MTX34 mUnkD4;    // at 0xD4
     u8 unk104[0x170 - 0x104];    // at 0x104
     s32 mUnk170;                 // at 0x170
-    u8 unk174[0x260 - 0x174];    // at 0x174
+    u8 unk174[0x1D0 - 0x174];    // at 0x174
+    f32 mUnk1D0;                 // at 0x1D0
+    u8 unk1D4[0x260 - 0x1D4];    // at 0x1D4
     f32 mUnk260;                 // at 0x260
 };
 
@@ -176,14 +211,28 @@ class RPBoxGlove;
 struct UnkBoxAction {
     u8 unk00[0x4];            // at 0x0
     s32 mKind;                // at 0x4
-    u8 unk08[0x24 - 0x8];     // at 0x8
+    s32 mUnk08;               // at 0x8
+    s32 mUnk0C;               // at 0xC
+    s32 mUnk10;               // at 0x10
+    f32 mUnk14;               // at 0x14
+    f32 mUnk18;               // at 0x18
+    s32 mUnk1C;               // at 0x1C
+    u8 unk20[0x24 - 0x20];    // at 0x20
     s32 mStep;                // at 0x24
-    u8 unk28[0x34 - 0x28];    // at 0x28
+    s32 mUnk28;               // at 0x28
+    s32 mUnk2C;               // at 0x2C
+    s32 mUnk30;               // at 0x30
     f32 mTimer;               // at 0x34
-    u8 unk38[0x4C - 0x38];    // at 0x38
-    u16 mNumFrames;           // at 0x4C
+    f32 mUnk38;               // at 0x38
+    s32 mUnk3C;               // at 0x3C
+    u8 unk40[0x48 - 0x40];    // at 0x40
+    u16 mUnk48;               // at 0x48
+    u16 mUnk4A;               // at 0x4A
+    s16 mNumFrames;           // at 0x4C
     u8 unk4E[0x50 - 0x4E];    // at 0x4E
     f32 mFrame;               // at 0x50
+    f32 mUnk54;               // at 0x54
+    f32 mUnk58;               // at 0x58
 };
 
 //! Condition of a boxer
@@ -235,33 +284,69 @@ class Unk80311DB8;
 class RPSysEffect;
 
 class Unk802E9604Cam;
+class Unk802EB22CCam;
 
 //! Boxer, as far as this unit reads it
+/**
+ * @brief Pose record reset from the table at lbl_8038FC08
+ *
+ * TODO(fork): placeholder name; the record is four vectors followed by
+ * nine angles, as fn_802DAA84 interpolates them.
+ */
+struct UnkBoxPose {
+    nw4r::math::VEC3 mVec[4]; // at 0x0
+    f32 mAngle[9];            // at 0x30
+};
+
 struct UnkBoxer {
     u8 unk00[0x14];              // at 0x0
     s32 mUnk14;                  // at 0x14
     u8 mNo;                      // at 0x18
     u8 unk19[0x1A - 0x19];       // at 0x19
     UnkBoxerLook mLook;          // at 0x1A
-    u8 unk20[0x50 - 0x20];       // at 0x20
+    f32 mUnk20;                  // at 0x20
+    f32 mUnk24;                  // at 0x24
+    f32 mUnk28;                  // at 0x28
+    u32 mUnk2C;                  // at 0x2C
+    u8 unk30[0x38 - 0x30];       // at 0x30
+    f32 mUnk38;                  // at 0x38
+    f32 mUnk3C;                  // at 0x3C
+    f32 mUnk40;                  // at 0x40
+    u32 mUnk44;                  // at 0x44
+    u8 unk48[0x50 - 0x48];       // at 0x48
     s32 mUnk50;                  // at 0x50
-    u8 unk54[0x70 - 0x54];       // at 0x54
+    u32 mUnk54;                  // at 0x54
+    u32 mUnk58;                  // at 0x58
+    u32 mUnk5C;                  // at 0x5C
+    f32 mUnk60;                  // at 0x60
+    f32 mUnk64;                  // at 0x64
+    u32 mUnk68;                  // at 0x68
+    u8 unk6C[0x70 - 0x6C];       // at 0x6C
     s32 mUnk70;                  // at 0x70
     s32 mUnk74;                  // at 0x74
     s32 mUnk78;                  // at 0x78
-    u8 unk7C[0x84 - 0x7C];       // at 0x7C
+    u32 mUnk7C;                  // at 0x7C
+    u32 mUnk80;                  // at 0x80
     f32 mUnk84;                  // at 0x84
-    u8 unk88[0x98 - 0x88];       // at 0x88
+    f32 mUnk88;                  // at 0x88
+    u32 mUnk8C;                  // at 0x8C
+    u8 unk90[0x94 - 0x90];       // at 0x90
+    u32 mUnk94;                  // at 0x94
     s32 mUnk98;                  // at 0x98
-    u8 unk9C[0xB4 - 0x9C];       // at 0x9C
-    void* mpUnkB4;               // at 0xB4
+    u32 mUnk9C;                  // at 0x9C
+    u32 mUnkA0;                  // at 0xA0
+    f32 mUnkA4;                  // at 0xA4
+    f32 mUnkA8;                  // at 0xA8
+    u32 mUnkAC;                  // at 0xAC
+    u8 unkB0[0xB4 - 0xB0];       // at 0xB0
+    Unk80311040Owner* mpUnkB4;   // at 0xB4
     RPBoxGlove* mpGlove;         // at 0xB8
-    void* mpUnkBC;               // at 0xBC
-    Unk802E9604Cam* mpUnkC0;     // at 0xC0
+    UnkBoxTrail* mpUnkBC;        // at 0xBC
+    Unk802EB22CCam* mpUnkC0;     // at 0xC0
     UnkBoxRoot* mpRoot;          // at 0xC4
-    u8 unkC8[0xCC - 0xC8];       // at 0xC8
+    void* mpUnkC8;               // at 0xC8
     UnkGloveArm* mpArm;          // at 0xCC
-    u8 unkD0[0xD4 - 0xD0];       // at 0xD0
+    Unk803C9CD8* mpPunch;        // at 0xD0
     UnkBoxCondition* mpCondition; // at 0xD4
     UnkBoxStrength* mpStrength;  // at 0xD8
     UnkBoxGuard* mpGuard;        // at 0xDC
@@ -272,13 +357,16 @@ struct UnkBoxer {
     UnkBoxAction* mpAction;      // at 0xF8
     UnkBoxer* mpPartner;         // at 0xFC
     UnkBoxReactionA* mpUnk100;   // at 0x100
-    UnkBoxReactionB* mpUnk104;   // at 0x104
+    RPBoxBallManager* mpUnk104;  // at 0x104
     f32 mUnk108;                 // at 0x108
-    u8 unk10C[0x118 - 0x10C];    // at 0x10C
+    f32 mUnk10C;                 // at 0x10C
+    f32 mUnk110;                 // at 0x110
+    f32 mUnk114;                 // at 0x114
     f32 mUnk118;                 // at 0x118
     nw4r::math::MTX34 mMtx;      // at 0x11C
     nw4r::math::MTX34 mUnk14C;   // at 0x14C
-    u8 unk17C[0x1B8 - 0x17C];    // at 0x17C
+    nw4r::math::MTX34 mUnk17C;   // at 0x17C
+    nw4r::math::VEC3 mUnk1AC;    // at 0x1AC
     f32 mUnk1B8;                 // at 0x1B8
     u8 unk1BC[0x1C8 - 0x1BC];    // at 0x1BC
     f32 mUnk1C8;                 // at 0x1C8
@@ -286,7 +374,9 @@ struct UnkBoxer {
     f32 mUnk1D0;                 // at 0x1D0
     f32 mUnk1D4;                 // at 0x1D4
     f32 mUnk1D8;                 // at 0x1D8
-    u8 unk1DC[0x1F8 - 0x1DC];    // at 0x1DC
+    f32 mUnk1DC;                 // at 0x1DC
+    f32 mUnk1E0;                 // at 0x1E0
+    u8 unk1E4[0x1F8 - 0x1E4];    // at 0x1E4
     u16 mUnk1F8;                 // at 0x1F8
     u8 unk1FA[0x364 - 0x1FA];    // at 0x1FA
     f32 mUnk364;                 // at 0x364
@@ -303,15 +393,18 @@ struct UnkBoxer {
     f32 mUnk3BC;                 // at 0x3BC
     f32 mUnk3C0;                 // at 0x3C0
     f32 mUnk3C4;                 // at 0x3C4
-    u8 unk3C8[0x3CC - 0x3C8];    // at 0x3C8
+    u32 mUnk3C8;                 // at 0x3C8
     f32 mUnk3CC;                 // at 0x3CC
-    u8 unk3D0[0x3D4 - 0x3D0];    // at 0x3D0
+    f32 mUnk3D0;                 // at 0x3D0
     u32 mUnk3D4;                 // at 0x3D4
-    u8 unk3D8[0x3E0 - 0x3D8];    // at 0x3D8
+    u16 mUnk3D8;                 // at 0x3D8
+    u8 unk3DA[0x3DC - 0x3DA];    // at 0x3DA
+    f32 mUnk3DC;                 // at 0x3DC
     u16 mUnk3E0;                 // at 0x3E0
     u8 mUnk3E2;                  // at 0x3E2
     u8 unk3E3;                   // at 0x3E3
     RPBoxBodyPart* mpUnk3E4;     // at 0x3E4
+    UnkBoxPose mPose;            // at 0x3E8
 };
 
 /**

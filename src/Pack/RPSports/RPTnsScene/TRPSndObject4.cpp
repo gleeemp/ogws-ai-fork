@@ -242,14 +242,6 @@ extern "C" void fn_80220954(void* p, f32 value, u32 frames) {
 }
 
 /**
- * @brief Destructor adjustor thunk of the handle base subobject
- */
-extern "C" void fn_8022093C(void* p) {
-    ((TRPSndObject<4>*)((u8*)p - 0x10))
-        ->TRPSndObject<4>::~TRPSndObject<4>();
-}
-
-/**
  * @brief Adjustor thunk
  */
 extern "C" f32 fn_8022097C(void* p) {
@@ -1197,12 +1189,12 @@ extern "C" u8* fn_8021F9DC(u8* p, const char* pLabel, s32 index, u32 b) {
  * @brief Destructor
  */
 template <>
-TRPSndAudioActorBaseWithHandles<4, 4>::~TRPSndAudioActorBaseWithHandles() {}
+inline TRPSndAudioActorBaseWithHandles<4, 4>::~TRPSndAudioActorBaseWithHandles() {}
 
 /**
  * @brief Destructor
  */
-template <> TRPSndObject<4>::~TRPSndObject() {}
+template <> inline TRPSndObject<4>::~TRPSndObject() {}
 
 /**
  * @brief Draws the shadow quad of this object
@@ -1236,6 +1228,8 @@ extern "C" void fn_8021CB60(u8* p) {
 /**
  * @brief Updates the shadow/volume value of this sound object
  */
+// TODO(fork): 98.37% registers: only register names differ; pMgr is r5 here and r6 in
+// retail, index r6 here and r4 in retail (loop and operand order match).
 extern "C" void fn_8021D2D0(u8* p) {
     if (*(s32*)(p + 0x30) == 1) {
         fn_8021BB1C(p, lbl_804C2544);
@@ -1249,7 +1243,7 @@ extern "C" void fn_8021D2D0(u8* p) {
     u32 index = *(u32*)(p + 0x40);
     int found = 1;
     s32 i = 3;
-    while (i >= 0) {
+    do {
         if (i != (s32)index) {
             u8* pObj = *(u8**)(*(u8**)(pMgr + 0x18) + i * 4 + 4);
             if (*(s32*)(pObj + 0x30) == 1) {
@@ -1257,8 +1251,7 @@ extern "C" void fn_8021D2D0(u8* p) {
                 break;
             }
         }
-        i--;
-    }
+    } while (--i >= 0);
     if (found != 0) {
         u32 seed = lbl_804BF678;
         u32 x = lbl_804BF67C;
@@ -1278,7 +1271,7 @@ extern "C" void fn_8021D2D0(u8* p) {
         u8* pObj = *(u8**)(*(u8**)(lbl_804BF768 + 0x18) + k * 4 + 4);
         if (*(s32*)(pObj + 0x30) == 1) {
             u8* pInfo = *(u8**)(pObj + 0x38);
-            fn_8021BB1C(p, *(f32*)(pInfo + 0x1C) * lbl_804C2550);
+            fn_8021BB1C(p, lbl_804C2550 * *(f32*)(pInfo + 0x1C));
         } else {
             fn_8021BB1C(p, lbl_804C2544);
         }

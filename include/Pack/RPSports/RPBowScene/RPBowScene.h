@@ -11,6 +11,7 @@
 namespace Bowling {
 class RPBowGlobalLaneManager;
 struct LaneContext;
+struct Unk80341390;
 } // namespace Bowling
 
 /**
@@ -45,8 +46,8 @@ public:
     void* unkPtr_0xBC;                           // offset 0xBC
     void* unkPtr_0xC0;                           // offset 0xC0
     void* unkPtr_0xC4;                           // offset 0xC4, cleared by the constructor
-    void* unkPtr_0xC8;                           // offset 0xC8
-    void* unkPtr_0xCC;                           // offset 0xCC
+    Bowling::Unk80341390* unkPtr_0xC8;           // offset 0xC8, lane resource table
+    Bowling::Unk80341390* unkPtr_0xCC;           // offset 0xCC, lane resource table
     void* unkPtr_0xD0;                           // offset 0xD0
     void* unkPtr_0xD4;                           // offset 0xD4
     u8 unk_0xD8;                                 // offset 0xD8

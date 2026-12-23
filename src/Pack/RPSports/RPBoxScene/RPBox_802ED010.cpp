@@ -42,7 +42,7 @@ struct Unk80390878 {
     u32 mPlayerIds[10];   // at 0x288
 };
 
-extern Unk80390878 lbl_80390878;
+extern const u32 lbl_80390878[];
 extern "C" s8 fn_802F5AB0(void* pPlayer);
 
 struct Unk802ED24CPlayer {
@@ -161,7 +161,7 @@ extern "C" void fn_802EDA50(Unk802ED010* pObj, const nw4r::math::VEC3* pPos) {
  *
  * @param pObj Object
  */
-// TODO(fork): 89.22% registers: nested-loop induction keeps 5 callee-saved registers instead of 7
+// TODO(fork): 97.96% registers: loop counter lands in r30, retail keeps it in r28
 extern "C" void fn_802ED8C8(Unk802ED8C8Entry* pObj) {
     fn_802E0DD4();
     fn_802E1B18();
@@ -177,13 +177,18 @@ extern "C" void fn_802ED8C8(Unk802ED8C8Entry* pObj) {
         }
     }
 
+    nw4r::math::VEC3* pVec14 = &pObj->mVec14;
+    nw4r::math::VEC3* pVec20 = pObj->mVec20;
+    Unk802ED8C8Entry* pEntry = pObj;
     for (s32 i = 0; i < 2; i++) {
-        Unk802ED8C8Entry* pEntry = (Unk802ED8C8Entry*)((u8*)pObj + i * 0x34);
-
-        pEntry->mp04->setPosition(pEntry->mVec14);
+        pEntry->mp04->setPosition(*pVec14);
         for (s32 j = 0; j < 2; j++) {
-            pEntry->mp08[j]->setPosition(pEntry->mVec20[j]);
+            pEntry->mp08[j]->setPosition(pVec20[j]);
         }
+
+        pEntry = (Unk802ED8C8Entry*)((u8*)pEntry + 0x34);
+        pVec14 = (nw4r::math::VEC3*)((u8*)pVec14 + 0x34);
+        pVec20 = (nw4r::math::VEC3*)((u8*)pVec20 + 0x34);
     }
 
     RPGrpView* pView = RPGrpRenderer::GetCurrent()->GetView(2);
@@ -202,9 +207,9 @@ extern "C" void fn_802ED8C8(Unk802ED8C8Entry* pObj) {
  * @param idx Sound table index
  * @param player Player index
  */
-// TODO(fork): 83.49% registers: pSounds sits in r27 not r30 and member arrays load as add+lwz
+// TODO(fork): 84.68% registers: pSounds sits in r27 not r30 and member arrays load as add+lwz
 extern "C" void fn_802ED6C0(Unk802ED6C0Obj* pObj, s32 idx, s32 player) {
-    Unk80390878* pSounds = &lbl_80390878;
+    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
 
     if (idx > 5) {
         s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
@@ -280,9 +285,10 @@ extern "C" void fn_802ED628(void* /* unused */, s32 index) {
  * @param arg2 Entry index
  * @param f1 Sound parameter
  */
-// TODO(fork): 78.27% other: member arrays load as add+lwz instead of addi+lwzx
+// TODO(fork): 86.06% other: table loads still fold or schedule in the wrong
+// order, and arg1's scale is hoisted
 extern "C" void fn_802ED3F8(Unk802ED6C0Obj* pObj, s32 arg1, s32 arg2, f32 f1) {
-    Unk80390878* pSounds = &lbl_80390878;
+    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
 
     if (arg1 == 0) {
         if (pObj->field_0x70 != 0) {
@@ -301,21 +307,27 @@ extern "C" void fn_802ED3F8(Unk802ED6C0Obj* pObj, s32 arg1, s32 arg2, f32 f1) {
         pObj->mEntries[(u8)arg2].mp10->mRemoteFlag = value;
 
         if (lbl_804BF958->mpA0->field_0x0 != 4) {
-            fn_802E0DEC(pObj->mEntries[arg2].mp04, f1, pSounds->mTable78[arg1]);
-            fn_802E0DEC(pObj->mEntries[arg2].mp04, f1, pSounds->mTable94[arg1]);
+            u32* pTbl = pSounds->mTable78;
+            pTbl += arg1;
+            fn_802E0DEC(pObj->mEntries[arg2].mp04, f1, *pTbl);
+            u32* pTbl2 = pSounds->mTable94;
+            pTbl2 += arg1;
+            fn_802E0DEC(pObj->mEntries[arg2].mp04, f1, *pTbl2);
         } else {
             s32 sel = 2;
             if (arg2 == 0) {
                 sel = 1;
             }
-            fn_802E1B30(pObj->mEntries[arg2].mp10, f1,
-                        pSounds->mTable78[arg1], sel);
+            u32* pTbl = pSounds->mTable78;
+            pTbl += arg1;
+            fn_802E1B30(pObj->mEntries[arg2].mp10, f1, *pTbl, sel);
             s32 sel2 = 2;
             if (arg2 == 0) {
                 sel2 = 1;
             }
-            fn_802E1B30(pObj->mEntries[arg2].mp10, f1,
-                        pSounds->mTable94[arg1], sel2);
+            u32* pTbl2 = pSounds->mTable94;
+            pTbl2 += arg1;
+            fn_802E1B30(pObj->mEntries[arg2].mp10, f1, *pTbl2, sel2);
         }
         return;
     }
@@ -339,7 +351,7 @@ extern "C" void fn_802ED3F8(Unk802ED6C0Obj* pObj, s32 arg1, s32 arg2, f32 f1) {
 
 // TODO(fork): 88.71% registers: idx and pSounds swapped between r30/r31; arrays load as add+lwz
 extern "C" void fn_802ED24C(u32 /* unused */, u8 idx, u32 mask) {
-    Unk80390878* pSounds = &lbl_80390878;
+    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
     u32 player = 0;
 
     if (mask & 1) {
@@ -380,9 +392,10 @@ extern "C" void fn_802ED24C(u32 /* unused */, u8 idx, u32 mask) {
  * @param idx Sound table index
  * @param mask Player mask
  */
-// TODO(fork): 92.85% other: member arrays load as add+lwz instead of addi+lwzx
+// TODO(fork): 96.36% scheduling: idx*4 lands after the table-base add at two
+// sites, and the second player-id load still folds to add+lwz
 extern "C" void fn_802ED010(u32 /* unused */, u32 idx, u32 mask) {
-    Unk80390878* pSounds = &lbl_80390878;
+    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
 
     if ((u32)(idx - 4) <= 1) {
         u32 player = 0;
@@ -390,7 +403,9 @@ extern "C" void fn_802ED010(u32 /* unused */, u32 idx, u32 mask) {
         if (mask & 1) {
             s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
             if (id >= 0) {
-                player = pSounds->mPlayerIds[id];
+                u32* pIds = pSounds->mPlayerIds;
+                pIds += id;
+                player = *pIds;
             } else {
                 player = 0;
             }
@@ -403,14 +418,16 @@ extern "C" void fn_802ED010(u32 /* unused */, u32 idx, u32 mask) {
 
         if (player != 0) {
             RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-            if (pMgr->startSound(pMgr->getSystemSeHandle(),
-                                 pSounds->mSounds128[idx])) {
+            u32* pSe = pSounds->mSounds128;
+            pSe += idx;
+            if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe)) {
                 pMgr->setRemote(player);
             }
 
             pMgr = RPSndAudioMgr::instance();
-            if (pMgr->startSound(pMgr->getSystemSeHandle(),
-                                 pSounds->mSounds140[idx])) {
+            u32* pSe2 = pSounds->mSounds140;
+            pSe2 += idx;
+            if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe2)) {
                 pMgr->setRemote(player);
             }
         } else {
@@ -419,14 +436,16 @@ extern "C" void fn_802ED010(u32 /* unused */, u32 idx, u32 mask) {
         }
     } else {
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        if (pMgr->startSound(pMgr->getSystemSeHandle(),
-                             pSounds->mSounds128[idx])) {
+        u32* pSe = pSounds->mSounds128;
+        pSe += idx;
+        if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe)) {
             pMgr->setRemote(0xF);
         }
 
         pMgr = RPSndAudioMgr::instance();
-        if (pMgr->startSound(pMgr->getSystemSeHandle(),
-                             pSounds->mSounds140[idx])) {
+        u32* pSe2 = pSounds->mSounds140;
+        pSe2 += idx;
+        if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe2)) {
             pMgr->setRemote(0xF);
         }
     }

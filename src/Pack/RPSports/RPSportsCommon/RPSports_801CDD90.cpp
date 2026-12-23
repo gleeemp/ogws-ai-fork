@@ -218,6 +218,7 @@ extern "C" void fn_801CE024(Unk801CDD90Counter* pObj) {
  */
 extern "C" s32 fn_801CDE0C(Unk801CDD90Counter* pObj) {
     s32 state = pObj->field_0x10;
+    u8 max = 255;
 
     if (state == 3 && pObj->field_0xE == 1) {
         s32 remaining = pObj->field_0x14;
@@ -227,12 +228,10 @@ extern "C" s32 fn_801CDE0C(Unk801CDD90Counter* pObj) {
             s32 half = pObj->field_0x8 / 2;
             f32 delta = (f32)(remaining - half);
 
-            if (delta <= 0.0f) {
-                delta = -delta;
-            }
+            delta = delta > 0.0f ? delta : -delta;
 
-            result = (s32)(255.0f * ((f32)(s32)delta / (f32)half));
-            pObj->field_0x14 = remaining - 1;
+            result = (s32)((f32)max * ((f32)(s32)delta / (f32)half));
+            pObj->field_0x14--;
         }
 
         return result;
@@ -241,7 +240,7 @@ extern "C" s32 fn_801CDE0C(Unk801CDD90Counter* pObj) {
         s32 result = 0xFF;
 
         if (remaining > 0) {
-            result = (s32)((f32)remaining * ((f32)remaining / (f32)pObj->field_0x0));
+            result = (s32)((f32)max * ((f32)remaining / (f32)pObj->field_0x0));
             pObj->field_0x14 = remaining - 1;
         } else {
             pObj->field_0x10 = 0;
@@ -255,7 +254,7 @@ extern "C" s32 fn_801CDE0C(Unk801CDD90Counter* pObj) {
 
         if (remaining > 0) {
             remaining--;
-            result = (s32)(255.0f - (f32)remaining * ((f32)remaining / (f32)pObj->field_0x4));
+            result = (s32)(255.0f - (f32)remaining / (f32)pObj->field_0x4 * (f32)max);
             pObj->field_0x14 = remaining;
         } else {
             pObj->field_0x10 = 0;

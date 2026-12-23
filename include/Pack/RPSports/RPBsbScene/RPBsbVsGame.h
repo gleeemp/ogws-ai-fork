@@ -7,6 +7,7 @@
 //! @{
 
 // Forward declarations
+class RPSysKokeshiIcon;
 class RPSysLayout;
 class RPSysLytAnmObj;
 
@@ -19,11 +20,11 @@ class Pane;
 /**
  * @brief One layout entry of the vs-game layouts (0x14 bytes)
  *
- * TODO(fork): placeholder name. fn_801C4360 stores the entry's vtable
- * (lbl_803C19D4, RPUtlLyt.cpp) and clears its animation object at 0x4;
- * fn_801C43E4 stores the layout it came from at 0x8 and allocates the data at
- * 0xC. Only the animation object is read by RPBsbVsGame.cpp, which reaches the
- * members through fn_801C4538's index.
+ * TODO(fork): placeholder name. RPUtlLytEntry's constructor stores the entry's
+ * vtable (__vt__13RPUtlLytEntry, RPUtlLyt.cpp) and clears its animation object
+ * at 0x4; fn_801C43E4 stores the layout it came from at 0x8 and allocates the
+ * data at 0xC. Only the animation object is read by RPBsbVsGame.cpp, which
+ * reaches the members through fn_801C4538's index.
  */
 struct Unk8027B9C0Entry {
     void* mpVtbl;             // at 0x0
@@ -120,15 +121,15 @@ public:
     virtual void VF_0x2C(); // at 0x2C
 
 public:
-    char unk1C[0x2C - 0x1C]; // at 0x1C
-    f32 mUnk2C;              // at 0x2C
-    u8 flags[4];             // at 0x30
-    s32 unk34;               // at 0x34
-    s32 unk38;               // at 0x38
-    s32 unk3C;               // at 0x3C
-    s32 unk40[2];            // at 0x40
-    s32 unk48[2];            // at 0x48
-    char unk50[0x58 - 0x50]; // at 0x50
+    char unk1C[0x2C - 0x1C];      // at 0x1C
+    f32 mUnk2C;                   // at 0x2C
+    u8 flags[4];                  // at 0x30
+    s32 unk34;                    // at 0x34
+    s32 unk38;                    // at 0x38
+    s32 unk3C;                    // at 0x3C
+    s32 unk40[2];                 // at 0x40
+    s32 unk48[2];                 // at 0x48
+    RPSysKokeshiIcon* mpIcons[2]; // at 0x50
 };
 
 //! @}

@@ -24,7 +24,8 @@ struct Unk8020B904Slot {
  * @brief One 0x288-byte group: a header and forty slots
  */
 struct Unk8020B904Group {
-    u32 unk00;                                // at 0x0
+    u8 unk00;                                 // at 0x0
+    char unk01[0x4 - 0x1];                    // at 0x1
     s32 unk04;                                // at 0x4
     Unk8020B904Slot slots[40];                // at 0x8
 };
@@ -61,10 +62,10 @@ struct Unk8020B904 {
     nw4r::math::VEC3 field_0x50;              // at 0x50
     nw4r::math::VEC3 field_0x5C;              // at 0x5C
     Unk8020B904Group mGroupsA[3];             // at 0x68
-    char unk800[0x1730 - 0x800];              // at 0x800
+    Unk8020B904Group mGroupsB[3];             // at 0x800
+    Unk8020B904Group mGroupsC[3];             // at 0xF98
     s32 field_0x1730;                         // at 0x1730
-    Unk8020D40CEntry* field_0x1734[1];        // at 0x1734
-    char unk1738[0x1914 - 0x1738];            // at 0x1738
+    Unk8020D40CEntry* field_0x1734[120];      // at 0x1734
     s32 field_0x1914;                         // at 0x1914
     char unk1918[0x1920 - 0x1918];            // at 0x1918
     nw4r::math::VEC3 field_0x1920;            // at 0x1920
@@ -109,6 +110,7 @@ struct Unk8020B904Copy {
 };
 
 // Declarations of data defined in this unit
+extern "C" const f32 lbl_804BDDA0;
 extern "C" u8 lbl_804C22B8;
 extern "C" u8 lbl_804C22B9;
 extern "C" u8 lbl_804C22BA;
@@ -296,7 +298,7 @@ extern "C" void fn_8020BC40(Unk8020B904* pObj, u8 arg1) {
  */
 static inline nw4r::math::VEC3 CalcEdgePoint(nw4r::math::VEC3 center,
                                       nw4r::math::VEC3 edge, f32 rate) {
-    f32 inner = 0.1f;
+    f32 inner = lbl_804BDDA0;
     f32 outer = 1.0f - inner;
 
     return nw4r::math::VEC3(
@@ -516,8 +518,6 @@ extern "C" void fn_8020C878(Unk8020B904* pObj, const f32* pPointA,
  */
 extern "C" void fn_8020CB74(Unk8020B904* pObj, const Unk8020B904Copy* pCopy,
                             GXColor color, u32 arg3) {
-    f32 rate = (f32)arg3 / 255.0f;
-
     Point2_8020B904 pointA;
     Point2_8020B904 pointB;
     Point2_8020B904 pointC;
@@ -529,11 +529,10 @@ extern "C" void fn_8020CB74(Unk8020B904* pObj, const Unk8020B904Copy* pCopy,
     pointC.x = pCopy->field_1C.x;
     pointC.y = pCopy->field_1C.y;
 
+    f32 rate = (f32)arg3 / 255.0f;
     GXColor shade;
-    shade.r = color.r;
-    shade.g = color.g;
-    shade.b = color.b;
-    shade.a = (u8)((f32)color.a * rate);
+    shade = color;
+    shade.a = (u8)((f32)shade.a * rate);
 
     fn_8020C878(pObj, &pointA.x, &pointB.x, shade, 16.0f, 0.0f, 0.0f);
     fn_8020C878(pObj, &pointB.x, &pointC.x, shade, 16.0f, 0.0f, 0.0f);
@@ -592,11 +591,80 @@ extern "C" void fn_8020BD58(Unk8020B904* pObj, s32 arg1, s32 arg2,
     }
 }
 
-extern "C" void fn_8020CCA0(Unk8020B904* pObj, s32 arg1);
+/**
+ * @brief Builds the object's node list from the groups of the current layout
+ *
+ * @param pObj Object to update
+ * @param arg1 Layout index
+ */
+extern "C" void fn_8020CCA0(Unk8020B904* pObj, s32 arg1) {
+    s32 count = 0;
+    Unk8020B904Group* pGroupC;
+    Unk8020B904Group* pGroupB;
+    Unk8020B904Group* pGroupA;
+    s32 total = 0;
+    s32 node = 0;
 
-// TODO(fork): 76.45% scheduling: the shared draw and the integer icon size match
-// retail's shape; colorA/colorB stay in registers where retail spills them to
-// 0x8/0xC, and the GXColor copy chain still differs.
+    if (arg1 != 0) {
+        if (arg1 >= 0 && arg1 < 3) {
+            pGroupC = &pObj->mGroupsB[2];
+            pGroupB = &pObj->mGroupsB[1];
+            pGroupA = &pObj->mGroupsB[0];
+        }
+    } else {
+        pGroupC = &pObj->mGroupsA[2];
+        pGroupB = &pObj->mGroupsA[1];
+        pGroupA = &pObj->mGroupsA[0];
+    }
+
+    switch (arg1) {
+    case 2:
+        if (pGroupC->unk00 == 1) {
+            count = pGroupC->unk04;
+            total += count;
+            for (s32 i = 0; i < count; i++) {
+                pObj->field_0x1734[node] =
+                    (Unk8020D40CEntry*)&pGroupC->slots[i];
+                node++;
+            }
+        }
+    case 1:
+        if (pGroupB->unk00 == 1) {
+            count = pGroupB->unk04;
+            total += count;
+            for (s32 i = 0; i < count; i++) {
+                pObj->field_0x1734[node] =
+                    (Unk8020D40CEntry*)&pGroupB->slots[i];
+                node++;
+            }
+        }
+    case 0:
+        if (pGroupA->unk00 == 1) {
+            count = pGroupA->unk04;
+            total += count;
+            for (s32 i = 0; i < count; i++) {
+                pObj->field_0x1734[node] =
+                    (Unk8020D40CEntry*)&pGroupA->slots[i];
+                node++;
+            }
+        }
+        break;
+    }
+
+    pObj->field_0x1730 = total;
+}
+
+// fabricated: no symbol; scales a color's alpha by an 0..255 argument
+static inline GXColor ScaleColor(GXColor color, u32 alpha) {
+    f32 rate = (f32)alpha / 255.0f;
+    color.a = (u8)((f32)color.a * rate);
+    return color;
+}
+
+// TODO(fork): 96.52% registers: the color-scaling inline is retail's shape (the
+// copies 0xC->0x18->0x28->0x2C fall out of it); what is left is the rotation of
+// colorA/colorB (0x28/0x2C here, 0x8/0xC retail) and the count/loop-pointer
+// register numbers.
 /**
  * @brief Draws the icons of the object's flagged nodes
  *
@@ -636,18 +704,10 @@ extern "C" void fn_8020D0EC(Unk8020B904* pObj, u32 arg1) {
             GXColor color;
 
             if (useA) {
-                color = colorA;
-
-                f32 rate = (f32)arg1 / 255.0f;
-                color.a = (u8)((f32)color.a * rate);
-
+                color = ScaleColor(colorA, arg1);
                 size = 5;
             } else {
-                color = colorB;
-
-                f32 rate = (f32)arg1 / 255.0f;
-                color.a = (u8)((f32)color.a * rate);
-
+                color = ScaleColor(colorB, arg1);
                 size = 3;
             }
 
@@ -660,10 +720,7 @@ extern "C" void fn_8020D0EC(Unk8020B904* pObj, u32 arg1) {
                     color);
             }
         } else {
-            GXColor color = colorB;
-
-            f32 rate = (f32)arg1 / 255.0f;
-                color.a = (u8)((f32)color.a * rate);
+            GXColor color = ScaleColor(colorB, arg1);
 
             pObj->field_0x1974->DrawQuadTexture(
                 pObj->field_0x1734[i]->x - 3.0f,
@@ -676,9 +733,8 @@ extern "C" void fn_8020D0EC(Unk8020B904* pObj, u32 arg1) {
     }
 }
 
-// TODO(fork): 81.77% scheduling: re-reading the entry at the line calls instead
-// of the cached pointer gained 1.7; the frame (0x80 vs retail 0x90) and the
-// GXColor copy order still differ.
+// TODO(fork): 96.41% registers: the color locals still land in a different
+// stack-slot permutation than retail's and the count/loop registers are rotated.
 /**
  * @brief Draws the lines between the object's flagged nodes
  *
@@ -689,8 +745,8 @@ extern "C" void fn_8020D40C(Unk8020B904* pObj, u32 arg1) {
     fn_8020CCA0(pObj, pObj->field_0x1914);
 
     s32 count = pObj->field_0x1730;
-    s32 found = 0;
     s32 prev = 0;
+    s32 found = 0;
 
     GXColor colorA;
     colorA.r = lbl_804C22B0;
@@ -715,39 +771,25 @@ extern "C" void fn_8020D40C(Unk8020B904* pObj, u32 arg1) {
             bool useA = pObj->field_0x198C != 0 ||
                         (pObj->flag19E8 == 0 && fn_80209320() == 0);
 
+            GXColor color;
             if (useA) {
-                GXColor color = colorA;
-
-                f32 rate = (f32)arg1 / 255.0f;
-                color.a = (u8)((f32)color.a * rate);
-
-                if (pObj->field_0x1994 != 0) {
-                    fn_8020C878(pObj, &pObj->field_0x1734[i]->x,
-                                &pObj->field_0x1734[prev]->x, color, 16.0f,
-                                0.0f, 0.0f);
-                }
+                color = ScaleColor(colorA, arg1);
             } else {
-                GXColor color = colorB;
+                color = ScaleColor(colorB, arg1);
+            }
 
-                f32 rate = (f32)arg1 / 255.0f;
-                color.a = (u8)((f32)color.a * rate);
-
-                if (pObj->field_0x1994 != 0) {
-                    fn_8020C878(pObj, &pObj->field_0x1734[i]->x,
-                                &pObj->field_0x1734[prev]->x, color, 16.0f,
-                                0.0f, 0.0f);
-                }
+            if (pObj->field_0x1994 != 0) {
+                fn_8020C878(pObj, &pObj->field_0x1734[i]->x,
+                            &pObj->field_0x1734[prev]->x, color, 16.0f, 0.0f,
+                            0.0f);
             }
         } else if (found > 1) {
             if (pObj->field_0x1734[prev]->field_04 == 1) {
-                GXColor color = colorB;
-
-                f32 rate = (f32)arg1 / 255.0f;
-                color.a = (u8)((f32)color.a * rate);
+                GXColor color = ScaleColor(colorB, arg1);
 
                 fn_8020C878(pObj, &pObj->field_0x1734[i]->x,
-                            &pObj->field_0x1734[prev]->x, color, 16.0f,
-                            0.0f, 0.0f);
+                            &pObj->field_0x1734[prev]->x, color, 16.0f, 0.0f,
+                            0.0f);
             }
         }
 

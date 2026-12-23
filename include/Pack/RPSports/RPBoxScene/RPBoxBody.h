@@ -160,7 +160,8 @@ public:
 
     virtual void unk08(); // at 0x8
     virtual void unk0C(); // at 0xC
-    virtual void unk10(); // at 0x10
+    virtual void unk10(const nw4r::math::VEC3& rVec, f32 a, f32 b, f32 c,
+                       f32 d); // at 0x10
 };
 
 /**

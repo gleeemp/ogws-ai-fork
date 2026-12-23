@@ -25,7 +25,7 @@ class RPSportsPlayerSelectMenu { // fabricated: class name not recovered
 public:
     virtual ~RPSportsPlayerSelectMenu(); // at 0x8
     virtual void VF_0x0C();               // at 0xC
-    virtual void VF_0x10();               // at 0x10
+    virtual void VF_0x10(void* pArg);     // at 0x10
     virtual void VF_0x14();               // at 0x14
     virtual void VF_0x18();               // at 0x18
     virtual void VF_0x1C();               // at 0x1C

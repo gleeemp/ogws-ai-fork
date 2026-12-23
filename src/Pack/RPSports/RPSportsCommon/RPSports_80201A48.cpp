@@ -208,14 +208,6 @@ extern "C" void fn_8020DED4(void* pObj);
 extern "C" void fn_8020EDBC(void* pObj, void* pLayout);
 
 /**
- * @brief Two-word value passed to fn_802041D0
- */
-struct Unk802041D0Arg {
-    u32 field_0x0; // at 0x0
-    u32 field_0x4; // at 0x4
-};
-
-/**
  * @brief Object with a virtual table whose slots are called by this unit
  */
 class Unk80204284Obj {
@@ -261,7 +253,7 @@ extern "C" void fn_801F1C2C(void* pObj);
 extern Unk80201A48Mode* lbl_804BF708;
 
 // Extern Functions
-extern "C" void fn_801F18FC(void* pObj, void* pPos, int arg, int x);
+extern "C" void fn_801F18FC(void* pObj, void* pPos, int arg);
 extern "C" void* getActiveCursorPos__18RPSysCursorDrawMgrCFv(void* pMgr);
 
 // Extern Data
@@ -304,16 +296,6 @@ extern RPGrpScreen* spCurrentScreen__13RPGrpRenderer;
 extern u8 lbl_804C21B0;
 extern u8 lbl_804C21B1;
 extern u8 lbl_804C21B2;
-
-/**
- * @brief Object with a visibility flag used by fn_80202C08
- */
-struct Unk80202C08Obj {
-    u8 pad_00[0xB5]; // offset 0x0, size 0xB5
-    u8 field_0xB5;   // offset 0xB5, size 0x1
-    u8 pad_B6;       // offset 0xB6, size 0x1
-    u8 field_0xB7;   // offset 0xB7, size 0x1
-};
 
 // Extern Data
 
@@ -449,9 +431,10 @@ extern "C" void fn_80204250() {}
 /**
  * @brief Starts the system sound named by the argument unless fanfare playback is disabled
  */
-// TODO(fork): 62.50% scheduling: the original calls the base class's virtual at 0xBC, not startSound; the two-word copy is kept on the stack
-extern "C" void fn_802041D0(void*, Unk802041D0Arg* pArg) {
-    Unk802041D0Arg local = *pArg;
+extern "C" void fn_802041D0(void* pObj, const nw4r::math::VEC2& rPos) {
+    (void)pObj;
+    nw4r::math::_VEC2 pos = rPos;
+    (void)pos.x;
     const char* pName = lbl_80389EE0 + 0x1E9;
 
     RPSndAudioMgr::instance()->startSystemSe(pName);
@@ -1336,19 +1319,29 @@ extern "C" void fn_80202E20(Unk80201A48* pObj) {
 }
 
 /**
+ * @brief View of the virtual interface at offset 0x28 of the object
+ * @details The vtable pointer follows the leading 0x28 bytes, so the class
+ * declares those bytes before its virtual functions.
+ */
+class Unk80202D34Vt { // fabricated: the real class is not identified
+public:
+    char unk00[0x28];     // at 0x0
+    virtual void unk08(); // at 0x8
+    virtual void unk0C(); // at 0xC
+};
+
+// TODO(fork): 99.24% registers: the loop index and the effect pointer swap r30/r31.
+/**
  * @brief Sets the position of the entries and forwards the cursor position
  *
  * @param pObj Object
  */
-// TODO(fork): 86.24% registers: the object at 0x28 is called through its vtable slot 0xC (class unknown); the cursor is read as two words, the header says Vector2f
 extern "C" void fn_80202D34(Unk80201A48* pObj) {
-    (*(void (**)(void*))((u8*)pObj->field_0x28 + 0xC))(pObj);
+    ((Unk80202D34Vt*)pObj)->unk0C();
 
     Unk80202D34Pos* pPos = (Unk80202D34Pos*)pObj->pPane1A0;
-    nw4r::math::VEC3 pos;
-    pos.y = pPos->field_0xA0 + 3.0f;
-    pos.x = pPos->field_0x90 + -3.0f;
-    pos.z = pPos->field_0xB0;
+    nw4r::math::VEC3 pos(pPos->field_0x90 + lbl_804BDD30,
+                        pPos->field_0xA0 + lbl_804BDD34, pPos->field_0xB0);
 
     for (int i = 0; i < 9; i++) {
         pObj->mEffects[i]->setPos(pos);
@@ -1356,40 +1349,39 @@ extern "C" void fn_80202D34(Unk80201A48* pObj) {
     }
 
     if (pObj->field_0x25C != 0) {
-        const s32* pCursor = (const s32*)&RPSysCursorDrawMgr::instance()->getActiveCursorPos();
-        s32 cursor[2];
+        nw4r::math::_VEC2 cursor =
+            RPSysCursorDrawMgr::instance()->getActiveCursorPos();
 
-        cursor[0] = pCursor[0];
-        cursor[1] = pCursor[1];
-        fn_801F18FC(pObj->pad_2C, cursor, 1, cursor[0]);
+        fn_801F18FC(pObj->pad_2C, &cursor, 1);
     }
 }
 
+// TODO(fork): 99.91% registers: the GXColor argument copy takes the other stack
+// slot (r1+8 where retail has r1+0xC).
 /**
  * @brief Draws the training result screen
  *
  * @param pObj Object
  */
-// TODO(fork): 94.57% registers: the draw calls and the flag writes are in the right order; the register allocation of pObj and pPlayer differs
 extern "C" void fn_80202C08(Unk80201A48* pObj) {
     if (pObj->field_0x25D != 0) {
-        ((Unk80202C08Obj*)pObj->pPane194)->field_0xB7 |= 1;
-        ((Unk80202C08Obj*)pObj->pPane1A4)->field_0xB7 &= ~1;
+        pObj->pPane194->SetVisible(true);
+        pObj->pPane1A4->SetVisible(false);
         pObj->pLayout->draw();
         void* pPlayer = fn_801F9390(lbl_804BF740, -1);
 
         RPGrpScreen* pScreen = spCurrentScreen__13RPGrpRenderer;
-        GXColor color = { 0xFF, 0xFF, 0xFF, ((Unk80202C08Obj*)pObj->pPane194)->field_0xB5 };
+        GXColor color = { 0xFF, 0xFF, 0xFF, pObj->pPane194->GetGlbAlpha() };
 
         RPSysLayout::drawKokeshiIcon(pScreen, pObj->pIcon,
                                     (RPSysKokeshiIcon*)fn_801F84B8(pPlayer), color);
         fn_801AF40C();
-        ((Unk80202C08Obj*)pObj->pPane194)->field_0xB7 &= ~1;
-        ((Unk80202C08Obj*)pObj->pPane1A4)->field_0xB7 |= 1;
+        pObj->pPane194->SetVisible(false);
+        pObj->pPane1A4->SetVisible(true);
         RPSysLayout::drawInit();
         pObj->pLayout->draw();
-        ((Unk80202C08Obj*)pObj->pPane194)->field_0xB7 |= 1;
-        ((Unk80202C08Obj*)pObj->pPane1A4)->field_0xB7 |= 1;
+        pObj->pPane194->SetVisible(true);
+        pObj->pPane1A4->SetVisible(true);
 
         if (pObj->field_0x25C != 0) {
             fn_801F18E8((u8*)pObj + 0x2C);

@@ -8,6 +8,7 @@
 class RPGrpScreen;
 class RPSportsMenuBgModel;
 class RPSysLayout;
+class RPSysSystemWinMgr;
 class Unk803C34B8;
 
 //! @addtogroup rp_sports
@@ -44,7 +45,7 @@ public:
     Unk803C34B8* mpMenu;        // at 0x48
     RPGrpScreen* mpScreen;      // at 0x4C
     s32 mState;                 // at 0x50
-    u32 mUnk54;                 // at 0x54
+    RPSysSystemWinMgr* mpWinMgr; // at 0x54
     RPSportsMenuBgModel* mpMenuBgModel; // at 0x58
     RPSysLayout* mpLayout;      // at 0x5C
 };

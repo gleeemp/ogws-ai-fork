@@ -2,6 +2,7 @@
 
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPGraphics/RPGrpModelResManager.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80214F44.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
@@ -10,6 +11,7 @@
 #include <Pack/types_pack.h>
 
 #include <cstring>
+#include <math.h>
 
 // Extern Functions
 // TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
@@ -276,17 +278,13 @@ extern "C" void fn_8022BCFC(Unk803C4358* pObj) {
     pAnm->Start(RPGrpModelAnm::Anm_Chr, 0, (f32)numFrame * t);
 }
 
-// TODO(fork): 99.4490% registers: the second view pointer loads in r3 before
-// the first one where retail loads it last through r5.
 extern "C" void fn_8022BC38(Unk803C4358* pObj) {
     nw4r::math::VEC3 vec = pObj->mpUnk0C->mVec08;
     vec.y += 9.0f;
     Unk803C4658* pView = lbl_804BF768->mpUnk14;
     Unk803C42D0* pA = pView->mpUnk1C;
     Unk803C42D0* pB = pView->mpUnk18;
-    s32 r1 = fn_8022870C(pA, &vec, 9.0f);
-    s32 r2 = fn_8022870C(pB, &vec, 9.0f);
-    if ((r2 | r1) != 0) {
+    if ((fn_8022870C(pB, &vec, 9.0f) | fn_8022870C(pA, &vec, 9.0f)) != 0) {
         pObj->mUnk18 = 1;
     } else {
         pObj->mUnk18 = 0;
@@ -296,5 +294,152 @@ extern "C" void fn_8022BC38(Unk803C4358* pObj) {
     fn_801BE348(pObj->mpUnk08);
 }
 
-// Not reached before the batch's hard stop: signature stubs only.
-extern "C" void fn_8022B7D4(Unk803C4358* pObj) { (void)pObj; }
+extern "C" RPTnsSndEntry* fn_8022C5C0(void* pObj);
+extern "C" u32 fn_80216D84(RPTnsSndInfoArray* pObj);
+extern "C" s32 fn_801BE1A8(nw4r::math::VEC3* pDst,
+                           const nw4r::math::VEC3* pSrc);
+extern "C" nw4r::math::MTX33* fn_801BDDE0(
+    nw4r::math::MTX33* pOut, const nw4r::math::MTX33* pA,
+    const nw4r::math::MTX34* pB);
+extern "C" f32 lbl_804A4794[3];
+extern "C" f32 lbl_804A477C[3];
+
+// fabricated: converts an angle in radians to degrees
+static inline f32 fn_ToDeg(f32 rad) {
+    f32 deg = rad;
+    deg *= 57.295776f;
+    return deg;
+}
+
+extern "C" void fn_8022B7D4(Unk803C4358* pObj) {
+    EGG::Matrix34f headMtx;
+    nw4r::math::MTX33 basis;
+    //! Working vectors: 0 = side cross, 1 = spare cross, 2 = target
+    nw4r::math::VEC3 vecs[3];
+    nw4r::math::MTX33 modelMtx;
+    nw4r::math::MTX34 rotMtx;
+    nw4r::math::VEC3 target;
+    nw4r::math::VEC3 vec08;
+
+    pObj->mpKokeshi->GetHeadJointMtx(&headMtx);
+
+    Unk801BE444* pModel = pObj->mpUnk08;
+    pModel->mVec08.x = headMtx.m[0][3];
+    pModel->mVec08.y = headMtx.m[1][3];
+    pModel->mVec08.z = headMtx.m[2][3];
+    Unk801BE444* pOutModel = pObj->mpUnk08;
+    basis.m[1][0] = headMtx.m[0][0];
+    basis.m[1][1] = headMtx.m[1][0];
+    basis.m[1][2] = headMtx.m[2][0];
+    basis.m[2][0] = headMtx.m[0][1];
+    basis.m[2][1] = headMtx.m[1][1];
+    basis.m[2][2] = headMtx.m[2][1];
+    basis.m[0][0] = headMtx.m[0][2];
+    basis.m[0][1] = headMtx.m[1][2];
+    basis.m[0][2] = headMtx.m[2][2];
+
+    if ((pObj->mUnk1C & 1) != 0) {
+        target.x = pObj->mUnk20.x;
+        target.y = pObj->mUnk20.y;
+        target.z = pObj->mUnk20.z;
+    } else {
+        RPTnsSndEntry* pEntry = fn_8022C5C0(lbl_804BF768->mpUnk1C);
+        if (pEntry != NULL) {
+            target.x = pEntry->mVec1F8.x;
+            target.y = pEntry->mVec1F8.y;
+            target.z = pEntry->mVec1F8.z;
+        } else {
+            u32 index = fn_80216D84(lbl_804BF768->mpInfoHolder->mpInfo);
+            RPTnsSndObject* pSnd = lbl_804BF768->mppSndObject[index + 1];
+            target.x = pSnd->mVecs[0].x;
+            target.y = pSnd->mVecs[0].y;
+            target.z = pSnd->mVecs[0].z;
+        }
+    }
+
+    vecs[2].x = target.x - pModel->mVec08.x;
+    vecs[2].y = target.y - pModel->mVec08.y;
+    vecs[2].z = target.z - pModel->mVec08.z;
+    if (fn_801BE1A8(&vecs[2], &vecs[2]) == 0) {
+        vecs[2].x = lbl_804A4794[0];
+        vecs[2].y = lbl_804A4794[1];
+        vecs[2].z = lbl_804A4794[2];
+    }
+
+    PSVECCrossProduct((Vec*)&basis.m[1][0], (Vec*)&vecs[2], (Vec*)&vecs[0]);
+    if (fn_801BE1A8(&vecs[0], &vecs[0]) == 0) {
+        vecs[0].x = lbl_804A477C[0];
+        vecs[0].y = lbl_804A477C[1];
+        vecs[0].z = lbl_804A477C[2];
+    }
+
+    PSVECCrossProduct((Vec*)&vecs[2], (Vec*)&vecs[0], (Vec*)&vecs[1]);
+
+    f32 dotA = vecs[2].x * basis.m[1][0] + vecs[2].y * basis.m[1][1] +
+                vecs[2].z * basis.m[1][2];
+    if (dotA > 1.0f) {
+        dotA = 1.0f;
+    } else if (dotA < -1.0f) {
+        dotA = -1.0f;
+    }
+
+    vec08.x = vecs[2].x - basis.m[1][0] * dotA;
+    vec08.y = vecs[2].y - basis.m[1][1] * dotA;
+    vec08.z = vecs[2].z - basis.m[1][2] * dotA;
+    if (fn_801BE1A8(&vec08, &vec08) == 0) {
+        vec08.x = lbl_804A4794[0];
+        vec08.y = lbl_804A4794[1];
+        vec08.z = lbl_804A4794[2];
+    }
+
+    f32 dotB = vec08.x * basis.m[2][0] + vec08.y * basis.m[2][1] +
+                vec08.z * basis.m[2][2];
+    f32 dotC = vec08.x * basis.m[0][0] + vec08.y * basis.m[0][1] +
+                vec08.z * basis.m[0][2];
+    if (dotC > 1.0f) {
+        dotC = 1.0f;
+    } else if (dotC < -1.0f) {
+        dotC = -1.0f;
+    }
+
+    f32 angleC = fn_ToDeg((f32)asin(dotC));
+    if (dotB < 0.0f) {
+        if (angleC >= 0.0f) {
+            angleC += 90.0f;
+        } else {
+            angleC -= 90.0f;
+        }
+    }
+
+    f32 angleA = fn_ToDeg((f32)asin(dotA));
+    angleA = -angleA;
+    if (angleA > 60.0f) {
+        angleA = 60.0f;
+    } else if (angleA < -60.0f) {
+        angleA = -60.0f;
+    }
+
+    if (angleC > 90.0f) {
+        angleC = 90.0f;
+    } else if (angleC < -90.0f) {
+        angleC = -90.0f;
+    }
+
+    f32 x = 0.1f * (angleA - pObj->mUnk10) + pObj->mUnk10;
+    f32 y = 0.1f * (angleC - pObj->mUnk14) + pObj->mUnk14;
+    pObj->mUnk10 = x;
+    pObj->mUnk14 = y;
+
+    MTX34RotXYZFIdx(&rotMtx, 0.7111111f * x, 0.7111111f * y, 0.0f);
+    fn_801BDDE0(&modelMtx, &basis, &rotMtx);
+
+    pOutModel->mMtx14.m[0][0] = modelMtx.m[1][0];
+    pOutModel->mMtx14.m[0][1] = modelMtx.m[1][1];
+    pOutModel->mMtx14.m[0][2] = modelMtx.m[1][2];
+    pOutModel->mMtx14.m[1][0] = modelMtx.m[2][0];
+    pOutModel->mMtx14.m[1][1] = modelMtx.m[2][1];
+    pOutModel->mMtx14.m[1][2] = modelMtx.m[2][2];
+    pOutModel->mMtx14.m[2][0] = modelMtx.m[0][0];
+    pOutModel->mMtx14.m[2][1] = modelMtx.m[0][1];
+    pOutModel->mMtx14.m[2][2] = modelMtx.m[0][2];
+}

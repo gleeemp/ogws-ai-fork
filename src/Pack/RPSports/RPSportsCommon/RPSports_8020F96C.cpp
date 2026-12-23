@@ -5,9 +5,11 @@
 #include <Pack/RPKernel/RPSysKokeshiIcon.h>
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsButtonA.h>
+#include <Pack/RPSports/RPSportsCommon/Unk801CBB00.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_801F8268.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_8020B340.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_8020F96C.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPKernel/RPSysEffectCreator.h>
 #include <Pack/RPKernel/RPSysLayout.h>
@@ -44,6 +46,12 @@ extern "C" void fn_80213B60(void* pObj, s32* pRing, void* pArg, s32 a,
 extern "C" RPSysKokeshiIcon* fn_801F84B8(Unk801F8268* pObj);
 extern "C" void fn_801CDDFC(void* pCounter, s32 value);
 extern "C" void fn_801CDD90(void* pCounter, s32 level);
+extern "C" void* fn_801CE528(void* pObj);
+extern "C" void* fn_801CBB00(void* pObj);
+extern "C" void fn_801CB57C(Unk801CBB00* pObj, s32 index,
+                            RPSysLytAnmObj* pAnm);
+extern "C" void fn_801CB524(Unk801CBB00* pObj, s32 index, u32 value);
+extern "C" void fn_8020FB5C(Unk803C36C8* pObj, RPSysLayout* pLayout);
 extern "C" void fn_8020F96C(Unk803C36C8* pObj, RPSysLayout* pLayout);
 extern "C" void fn_8020F030(void* pObj, RPSysLayout* pLayout);
 extern "C" void fn_8020B6DC(void* pObj);
@@ -52,6 +60,27 @@ extern "C" void fn_8020B6CC(void* pObj, void* pArg);
 extern "C" void fn_801CFFE8(void* pObj);
 extern "C" void fn_801CB504(void* pObj, s32 arg);
 extern "C" void fn_8020EB6C(void* pObj, void* pArg);
+extern "C" u32 fn_8020E994(void* pObj);
+extern "C" void fn_8020C78C(void* pObj);
+extern "C" void fn_8020E3F8(void* pObj);
+extern "C" void fn_8020EEA4(void* pObj);
+extern "C" void fn_8020F718(void* pObj, nw4r::math::VEC2 pos);
+extern "C" void fn_801CE31C(void* pMgr, s32 index, s32 mode,
+                            RPSysLayout* pLayout);
+extern "C" void fn_801CBA0C(void* pObj, RPSysLayout* pLayout);
+extern "C" s32 fn_801CE040(void* pMgr, s32 index);
+extern "C" RPSysLytBounding* fn_801CE134(void* pMgr, s32 index);
+extern "C" void fn_801C8A08(void* pCursor, RPSysLytBounding* pBounding);
+extern "C" void fn_801C9778(void* pCursor, s32 flag);
+extern "C" void fn_801C8330(nw4r::math::VEC2* pOut, void* pCursor);
+extern "C" s32 fn_801CB52C(void* pObj);
+extern "C" bool fn_801CFCD4(UnkButtonA* pButton);
+extern "C" void fn_801CFCE8(UnkButtonA* pButton);
+extern "C" void fn_801CFD64(UnkButtonA* pButton, nw4r::lyt::Pane* pPane,
+                            f32 x, f32 y);
+extern "C" u32 fn_801D0120(s32 playerNo);
+extern "C" nw4r::math::VEC2 fn_801D01F0(nw4r::lyt::Pane* pPane);
+extern "C" bool fn_802095C8(void);
 extern "C" void* lbl_804BF5A0;
 
 // Extern Data
@@ -81,7 +110,6 @@ struct Unk80211CB4Record {
     Unk80211CB4RecordArg* mpArg0; // at 0x10
 };
 
-extern "C" void fn_8020FB5C(void* pObj, void* pArg);
 extern "C" void fn_8020B89C(void* pObj, void* pArg);
 extern "C" void fn_801D0044(void* pObj, void* pArg, int arg);
 extern "C" void fn_80214320(void* pObj, void* pArg, int arg);
@@ -89,6 +117,8 @@ extern "C" void fn_80214320(void* pObj, void* pArg, int arg);
 extern "C" const char lbl_8038AB50[];
 extern "C" const char* lbl_804BDDC0;
 extern "C" const char* lbl_804BDDA8;
+extern "C" const char* lbl_804BDDB0[2];
+extern "C" const char* lbl_804BDDB8[2];
 extern "C" void* lbl_804BF728;
 extern "C" void* lbl_804BF760;
 
@@ -304,7 +334,7 @@ extern "C" void fn_80211A80(Unk803C36C8* pObj) {
     if (pMem != NULL) {
         pMem = fn_8020F530(pMem, 1);
     }
-    pObj->mpUnk314 = pMem;
+    pObj->mpUnk314 = (Unk803C36C8Sound*)pMem;
 
     pObj->mpButton = new UnkButtonA;
 
@@ -355,8 +385,8 @@ extern "C" void fn_80211834(Unk803C36C8* pObj, EGG::Archive* pCommon,
     pObj->mpLayout->bindAnmObjToPane(pObj->mpAnm9C, lbl_8038AB50 + 0x130,
                                     true);
 
-    pObj->mAnmFrameRange = pObj->mpAnm9C->mFrameCtrl.mEndFrame -
-                           pObj->mpAnm9C->mFrameCtrl.mStartFrame;
+    pObj->mAnmFrameRange = pObj->mpAnm9C->getFrameCtrl().mEndFrame -
+                           pObj->mpAnm9C->getFrameCtrl().mStartFrame;
 
     pObj->mpAnmA0 = pObj->mpUnk94->createAnmObj(
         NULL, pObj->mpResAccessor, lbl_8038AB50 + 0x59A);
@@ -452,7 +482,7 @@ extern "C" void fn_80211710(Unk803C36C8* pObj, RPGrpScreen* pScreen) {
  * @param pObj Object
  * @return Whether the cursor is valid
  */
-extern "C" u32 fn_80211650(Unk803C36C8* pObj) {
+extern "C" u32 fn_80211650(Unk803C36C8* pObj) DECOMP_DONT_INLINE {
     RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
     EGG::CoreStatus status = *pCtrl->getCoreStatus();
 
@@ -486,7 +516,7 @@ extern "C" u32 fn_80211650(Unk803C36C8* pObj) {
  * @param pPos Position
  * @return Index of the entry that took the position, or -1
  */
-extern "C" s32 fn_80211610(Unk803C36C8* pObj, const Vec2* pPos) {
+extern "C" s32 fn_80211610(Unk803C36C8* pObj, const Vec2* pPos) DECOMP_DONT_INLINE {
     Vec2 pos = *pPos;
 
     return fn_801CE28C(pObj->mpUnk10, &pos, pObj->mpLayout);
@@ -498,7 +528,7 @@ extern "C" s32 fn_80211610(Unk803C36C8* pObj, const Vec2* pPos) {
  * @param pObj Object
  * @param arg Value returned when no input is active
  */
-extern "C" u32 fn_80211550(Unk803C36C8* pObj, u32 arg) {
+extern "C" u32 fn_80211550(Unk803C36C8* pObj, u32 arg) DECOMP_DONT_INLINE {
     if (pObj->mUnk71 == 1) {
         RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
         s32 v = pObj->mUnk68;
@@ -545,12 +575,12 @@ extern "C" void fn_80211480(Unk803C36C8* pObj) {
     pObj->mUnk0C = 0;
     pObj->mState = 2;
     RPSysLytAnmObj* p1 = pObj->mpAnm9C;
-    pObj->mAnmFrameRange = p1->mFrameCtrl.mEndFrame - p1->mFrameCtrl.mStartFrame;
-    p1->mFrameCtrl.mFrame = p1->mFrameCtrl.mStartFrame;
+    pObj->mAnmFrameRange = p1->getFrameCtrl().mEndFrame - p1->getFrameCtrl().mStartFrame;
+    p1->mFrameCtrl.mFrame = p1->getFrameCtrl().mStartFrame;
     p1->mFrameCtrl.mFlags = 0;
     p1->mFrameCtrl.mIsEnabled = 1;
     RPSysLytAnmObj* p2 = pObj->mpAnmA0;
-    p2->mFrameCtrl.mFrame = p2->mFrameCtrl.mStartFrame;
+    p2->mFrameCtrl.mFrame = p2->getFrameCtrl().mStartFrame;
     p2->mFrameCtrl.mFlags = 0;
     p2->mFrameCtrl.mIsEnabled = 1;
     pObj->mpUnk58->SetVisible(false);
@@ -565,6 +595,412 @@ extern "C" void fn_80211480(Unk803C36C8* pObj) {
  */
 extern "C" u32 fn_8021146C(Unk803C36C8* pObj) {
     return pObj->mState == 3;
+}
+
+// TODO(fork): 99.44% registers, layout: the VEC2 temporaries' stack-slot order
+// and the cursor-state register map still differ; the frame timer test is
+// spelled >= 1.
+/**
+ * @brief Updates the sports common menu state machine and cursor
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8021013C(Unk803C36C8* pObj) {
+    const char* pName;
+    u32 playerFlag;
+    nw4r::math::VEC2 cursorPos;
+
+    pObj->mUnk70 = fn_80211650(pObj);
+
+    if (pObj->mState != 2) {
+        return;
+    }
+
+    if (pObj->mUnk0C == 0xE) {
+        if (--pObj->mAnmFrameRange < 0) {
+            pObj->mState = 3;
+        }
+    } else if (pObj->mUnk0C == 0) {
+        if (--pObj->mAnmFrameRange < 0) {
+            pObj->mUnk0C = 1;
+        }
+    } else if (pObj->mUnk0C == 1) {
+        if (fn_8020E994(pObj->mpUnk314) != 0) {
+            pObj->mpUnk50->SetVisible(true);
+            pObj->mpUnk54->SetVisible(false);
+            pObj->mAnmFrameRange = 0x136;
+            fn_801CE31C(pObj->mpUnk1C, 4, 1, pObj->mpLayout);
+            fn_801CB504(pObj->mpUnk20[4], 1);
+            fn_8020C78C(pObj->mpUnk314);
+            pName = lbl_8038AB50 + 0x3DC;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            pObj->mUnk0C = 2;
+        }
+    } else if (pObj->mUnk0C == 2) {
+        if (pObj->mAnmFrameRange < 0) {
+            pObj->mUnk0C = 3;
+            fn_801CB504(pObj->mpUnk20[6], 1);
+            fn_801CB504(pObj->mpUnk20[5], 1);
+            fn_801CE31C(pObj->mpUnk1C, 6, 1, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 5, 1, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 7, 1, pObj->mpLayout);
+            fn_801CBA0C(pObj->mpUnk20[0], pObj->mpLayout);
+            pName = lbl_8038AB50 + 0x3FC;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            if (pObj->mpUnk314->mUnk19E0 != 0) {
+                pObj->mAnmFrameRange = 0xB4;
+            } else {
+                pObj->mAnmFrameRange = 0xF0;
+            }
+        } else {
+            if (pObj->mAnmFrameRange == 250 ||
+                (pObj->mAnmFrameRange < 250 &&
+                 pObj->mAnmFrameRange % 50 == 0 &&
+                 pObj->mAnmFrameRange >= 1)) {
+                fn_801CE31C(pObj->mpUnk1C, 0, 1, pObj->mpLayout);
+                pName = lbl_8038AB50 + 0x414;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            }
+            pObj->mAnmFrameRange--;
+        }
+    } else if (pObj->mUnk0C == 3) {
+        if (pObj->mAnmFrameRange < 0) {
+            if (pObj->mpUnk314->mUnk19E0 != 0) {
+                fn_801CE31C(pObj->mpUnk1C, 5, 5, pObj->mpLayout);
+                pObj->mUnk0C = 4;
+                pObj->mAnmFrameRange = 0xA5;
+                pName = lbl_8038AB50 + 0x434;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            } else {
+                fn_801CE31C(pObj->mpUnk1C, 6, 0, pObj->mpLayout);
+                fn_801CE31C(pObj->mpUnk1C, 5, 0, pObj->mpLayout);
+                fn_801CE31C(pObj->mpUnk1C, 7, 0, pObj->mpLayout);
+                pObj->mUnk0C = 7;
+                pObj->mAnmFrameRange = 0x28;
+            }
+        } else {
+            if ((pObj->mpUnk314->mUnk19E0 != 0 &&
+                 pObj->mAnmFrameRange == 0xAA) ||
+                (pObj->mpUnk314->mUnk19E0 == 0 &&
+                 pObj->mAnmFrameRange == 0xE6)) {
+                pObj->mpEffect33C->create();
+                pObj->mpEffect33C->setDisableCalcDraw(false);
+                {
+                    nw4r::math::VEC2 pos = fn_801D01F0(
+                        pObj->mpUnk94->findPane(lbl_8038AB50 + 0x3A4));
+                    pObj->mpEffect33C->setPos(
+                        nw4r::math::VEC3(pos.x, pos.y, -120.0f));
+                }
+            } else if (pObj->mpUnk314->mUnk19E0 == 0 &&
+                       pObj->mAnmFrameRange == 0x91) {
+                RPSndAudioMgr::instance()->startStream(lbl_8038AB50 + 0x450);
+            }
+            pObj->mAnmFrameRange--;
+        }
+        pObj->mUnk344++;
+    } else if (pObj->mUnk0C == 4) {
+        if (--pObj->mAnmFrameRange < 0) {
+            pObj->mpEffect340->create();
+            pObj->mpEffect340->setDisableCalcDraw(false);
+            {
+                nw4r::math::VEC2 pos = fn_801D01F0(
+                    pObj->mpUnk94->findPane(lbl_8038AB50 + 0x3A4));
+                pObj->mpEffect340->setPos(
+                    nw4r::math::VEC3(pos.x, pos.y, -120.0f));
+            }
+            pName = lbl_8038AB50 + 0x468;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            pName = lbl_8038AB50 + 0x481;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            pObj->mUnk0C = 5;
+            pObj->mAnmFrameRange = 0xA0;
+        }
+    } else if (pObj->mUnk0C == 5) {
+        if (--pObj->mAnmFrameRange < 0) {
+            fn_801CE31C(pObj->mpUnk1C, 6, 0, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 5, 4, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 7, 0, pObj->mpLayout);
+            pObj->mUnk0C = 6;
+            pObj->mAnmFrameRange = 0x28;
+        } else if (pObj->mAnmFrameRange == 0x41) {
+            RPSndAudioMgr::instance()->startStream(lbl_8038AB50 + 0x450);
+        }
+    } else if (pObj->mUnk0C == 6) {
+        if (--pObj->mAnmFrameRange < 0) {
+            pObj->mUnk0C = 8;
+            pObj->mpUnk50->SetVisible(false);
+            pObj->mpUnk54->SetVisible(true);
+            fn_801CB504(pObj->mpUnk20[5], 0);
+            fn_801CB504(pObj->mpUnk20[6], 0);
+            pObj->mAnmFrameRange = 0x3C;
+            fn_801CB504(pObj->mpUnk20[1], 1);
+            fn_801CE31C(pObj->mpUnk1C, 1, 1, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 2, 1, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 3, 1, pObj->mpLayout);
+            fn_801CFD64(pObj->mpButton,
+                        pObj->mpLayout->findPane(lbl_8038AB50 + 0x3CB),
+                        0.0f, 0.0f);
+            fn_8020E3F8(pObj->mpUnk314);
+            pObj->mpUnk314->mUnk1994 = 1;
+            pName = lbl_8038AB50 + 0x499;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+        }
+    } else if (pObj->mUnk0C == 7) {
+        if (--pObj->mAnmFrameRange < 0) {
+            pObj->mUnk0C = 8;
+            pObj->mpUnk50->SetVisible(false);
+            pObj->mpUnk54->SetVisible(true);
+            fn_801CB504(pObj->mpUnk20[5], 0);
+            fn_801CB504(pObj->mpUnk20[6], 0);
+            pObj->mAnmFrameRange = 0x3C;
+            fn_801CB504(pObj->mpUnk20[1], 1);
+            fn_801CE31C(pObj->mpUnk1C, 1, 1, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 2, 1, pObj->mpLayout);
+            fn_801CE31C(pObj->mpUnk1C, 3, 1, pObj->mpLayout);
+            fn_801CFD64(pObj->mpButton,
+                        pObj->mpLayout->findPane(lbl_8038AB50 + 0x3CB),
+                        0.0f, 0.0f);
+            fn_8020E3F8(pObj->mpUnk314);
+            pObj->mpUnk314->mUnk1994 = 1;
+            pName = lbl_8038AB50 + 0x499;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+        }
+    } else if (pObj->mUnk0C == 8) {
+        if (pObj->mAnmFrameRange == 0) {
+            pObj->mAnmFrameRange--;
+        } else if (pObj->mAnmFrameRange < 0) {
+            if ((RPSysCoreController::getActiveController()
+                     ->getCoreStatus()
+                     ->getTrigger() &
+                 EGG::cCORE_BUTTON_A) &&
+                fn_801CFCD4(pObj->mpButton)) {
+                pObj->mUnk0C = 0xC;
+                pObj->mpUnk58->SetVisible(true);
+                fn_801CE31C(pObj->mpUnk10, 0, 0, pObj->mpLayout);
+                fn_801CE31C(pObj->mpUnk10, 1, 0, pObj->mpLayout);
+                fn_801CBA0C(pObj->mpUnk20[1], pObj->mpLayout);
+                fn_801CE31C(pObj->mpUnk1C, 2, 2, pObj->mpLayout);
+                fn_801CB504(pObj->mpUnk20[1], 0);
+                pObj->mAnmFrameRange = fn_801CB52C(pObj->mpUnk20[2]);
+                fn_801CFCE8(pObj->mpButton);
+                playerFlag = fn_801D0120(
+                    RPSysCoreController::getActiveController()->mPlayerNo);
+                pName = lbl_8038AB50 + 0x4B1;
+                RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                    pName, playerFlag);
+                playerFlag = fn_801D0120(
+                    RPSysCoreController::getActiveController()->mPlayerNo);
+                pName = lbl_8038AB50 + 0x4CD;
+                RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                    pName, playerFlag);
+            }
+        } else {
+            pObj->mAnmFrameRange--;
+        }
+    } else if (pObj->mUnk0C == 0xC) {
+        if (pObj->mAnmFrameRange < 0) {
+            s32 sel;
+            s32 prev;
+            pObj->mpUnk54->SetVisible(false);
+            pObj->mUnk0C = 0xA;
+            pObj->mUnk70 = 0;
+            pObj->mUnk71 = 1;
+            pObj->mUnk6C = -1;
+            pObj->mUnk68 = 0;
+            pObj->mUnk08 = 2;
+            pObj->mUnk72 = 0;
+            fn_80211650(pObj);
+
+            nw4r::math::VEC2 pos = pObj->mUnk7C;
+            sel = fn_80211610(pObj, (const Vec2*)&pos);
+
+            if (sel == -1) {
+                prev = pObj->mUnk68;
+                if (pObj->mUnk6C != prev) {
+                    if (pObj->mUnk6C != -1) {
+                        fn_801CE31C(pObj->mpUnk10, pObj->mUnk6C, 2,
+                                    pObj->mpLayout);
+                    }
+                    if (prev != -1) {
+                        fn_801CE31C(pObj->mpUnk10, prev, 1, pObj->mpLayout);
+                        pObj->mpUnk78 = fn_801CE134(pObj->mpUnk10, prev);
+                        if (pObj->mpUnk78 != NULL) {
+                            fn_801C8A08(&pObj->mCursor, pObj->mpUnk78);
+                        }
+                    }
+                }
+                sel = pObj->mUnk68;
+            } else if (sel != 1) {
+                if (pObj->mUnk6C != sel) {
+                    if (pObj->mUnk6C != -1) {
+                        fn_801CE31C(pObj->mpUnk10, pObj->mUnk6C, 2,
+                                    pObj->mpLayout);
+                    }
+                    if (sel != -1) {
+                        fn_801CE31C(pObj->mpUnk10, sel, 1, pObj->mpLayout);
+                        pObj->mpUnk78 = fn_801CE134(pObj->mpUnk10, sel);
+                        if (pObj->mpUnk78 != NULL) {
+                            fn_801C8A08(&pObj->mCursor, pObj->mpUnk78);
+                        }
+                    }
+                }
+                fn_801C9778(&pObj->mCursor, 0);
+            }
+
+            pObj->mUnk6C = sel;
+            if (sel != -1) {
+                pObj->mUnk60 = sel;
+            }
+            fn_801CDD90(pObj->mpUnk338, 0);
+        } else {
+            pObj->mAnmFrameRange--;
+        }
+    } else if (pObj->mUnk0C == 0xD) {
+        if (fn_802095C8()) {
+            RPSysSceneCreator::instance()->changeSceneAfterFade(0xC, false);
+        }
+    } else {
+        u32 trig;
+        s32 sel;
+
+        fn_801C9778(&pObj->mCursor, 0);
+
+        RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
+        trig = pCtrl->getCoreStatus()->getTrigger();
+
+        if ((trig & EGG::cCORE_BUTTON_A) && pObj->mUnk6C != -1) {
+            if (pObj->mUnk6C == 0) {
+                pName = lbl_8038AB50 + 0x4E9;
+                if (pObj->mUnk71 == 1) {
+                    nw4r::math::VEC2 dpdPos;
+                    fn_801C8330(&dpdPos, &pObj->mCursor);
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, dpdPos, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                } else {
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, pObj->mUnk84, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                }
+                pName = lbl_8038AB50 + 0x504;
+                if (pObj->mUnk71 == 1) {
+                    nw4r::math::VEC2 dpdPos;
+                    fn_801C8330(&dpdPos, &pObj->mCursor);
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, dpdPos, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                } else {
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, pObj->mUnk84, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                }
+
+                pObj->mUnk0C = 0xE;
+                fn_801CE31C(pObj->mpUnk10, pObj->mUnk6C, 3, pObj->mpLayout);
+                pObj->mAnmFrameRange = fn_801CE040(pObj->mpUnk10, pObj->mUnk6C);
+                if (RPSndAudioMgr::instance()
+                        ->getStreamHandle()
+                        ->IsAttachedSound()) {
+                    RPSndAudioMgr::instance()->getStreamHandle()->Stop(0x3C);
+                }
+            } else {
+                pName = lbl_8038AB50 + 0x51F;
+                if (pObj->mUnk71 == 1) {
+                    nw4r::math::VEC2 dpdPos;
+                    fn_801C8330(&dpdPos, &pObj->mCursor);
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, dpdPos, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                } else {
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, pObj->mUnk84, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                }
+                pName = lbl_8038AB50 + 0x53A;
+                if (pObj->mUnk71 == 1) {
+                    nw4r::math::VEC2 dpdPos;
+                    fn_801C8330(&dpdPos, &pObj->mCursor);
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, dpdPos, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                } else {
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        pName, pObj->mUnk84, 0.5f,
+                        fn_801D0120(RPSysCoreController::getActiveController()
+                                        ->mPlayerNo));
+                }
+
+                s32 sel = pObj->mUnk6C;
+                fn_801CE31C(pObj->mpUnk10, sel, 1, pObj->mpLayout);
+                fn_801CE31C(pObj->mpUnk10, sel, 3, pObj->mpLayout);
+                pObj->mAnmFrameRange = fn_801CE040(pObj->mpUnk10, sel);
+                fn_8020EEA4(pObj->mpUnk314);
+            }
+        }
+
+        nw4r::math::VEC2 pos = pObj->mUnk7C;
+        sel = fn_80211610(pObj, (const Vec2*)&pos);
+
+        if (sel != -1) {
+            if (sel != pObj->mUnk6C || pObj->mUnk71 == 1) {
+                RPSysCoreController::getActiveController()->rumble(
+                    RPSysCoreController::ERumblePattern_Cursor);
+                fn_8020F718(pObj, pObj->mUnk84);
+            }
+            pObj->mUnk71 = 0;
+            pObj->mUnk08 = 2;
+            if (pObj->mUnk6C != sel) {
+                if (pObj->mUnk6C != -1) {
+                    fn_801CE31C(pObj->mpUnk10, pObj->mUnk6C, 2,
+                                pObj->mpLayout);
+                }
+                if (sel != -1) {
+                    fn_801CE31C(pObj->mpUnk10, sel, 1, pObj->mpLayout);
+                    pObj->mpUnk78 = fn_801CE134(pObj->mpUnk10, sel);
+                    if (pObj->mpUnk78 != NULL) {
+                        fn_801C8A08(&pObj->mCursor, pObj->mpUnk78);
+                    }
+                }
+            }
+        } else if (sel == -1) {
+            pObj->mUnk08 = 2;
+            sel = fn_80211550(pObj, sel);
+            if (pObj->mUnk71 == 1) {
+                fn_801C9778(&pObj->mCursor, 1);
+            }
+            if (pObj->mUnk6C != sel) {
+                if (pObj->mUnk6C != -1) {
+                    fn_801CE31C(pObj->mpUnk10, pObj->mUnk6C, 2,
+                                pObj->mpLayout);
+                }
+                if (sel != -1) {
+                    fn_801CE31C(pObj->mpUnk10, sel, 1, pObj->mpLayout);
+                    pObj->mpUnk78 = fn_801CE134(pObj->mpUnk10, sel);
+                    if (pObj->mpUnk78 != NULL) {
+                        fn_801C8A08(&pObj->mCursor, pObj->mpUnk78);
+                    }
+                }
+            }
+            if (sel != pObj->mUnk6C) {
+                if (sel != -1) {
+                    fn_801C8330(&cursorPos, &pObj->mCursor);
+                    fn_8020F718(pObj, cursorPos);
+                }
+            }
+        }
+
+        pObj->mUnk6C = sel;
+        if (sel != -1) {
+            pObj->mUnk60 = sel;
+        }
+    }
 }
 
 /**
@@ -585,6 +1021,181 @@ extern "C" u32 fn_8021010C(int kind) {
     }
 
     return width + 0x28;
+}
+
+// TODO(fork): 96.78% registers: the four pNames base-pointer temporaries and the
+// callee-saved band (pNames r31, loop pointers r29/r30) still differ from retail.
+/**
+ * @brief Creates the layout animation objects used by the sports common screen
+ *
+ * @param pObj Object
+ * @param pLayout Layout the animations belong to
+ */
+extern "C" void fn_8020FB5C(Unk803C36C8* pObj, RPSysLayout* pLayout) {
+    const char** pNames = lbl_803C35F8;
+    void* p;
+
+    p = ::operator new(0x324);
+    if (p != NULL) {
+        p = fn_801CE528(p);
+    }
+    pObj->mpUnk10 = p;
+
+    p = ::operator new(0xBC);
+    if (p != NULL) {
+        p = fn_801CBB00(p);
+    }
+    pObj->mpUnk14[0] = (Unk801CBB00*)p;
+
+    fn_801CB57C(pObj->mpUnk14[0], 2,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[36]));
+    fn_801CB57C(pObj->mpUnk14[0], 1,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[36]));
+    fn_801CB57C(pObj->mpUnk14[0], 3,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[38]));
+    fn_801CB57C(pObj->mpUnk14[0], 0,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[39]));
+
+    pObj->mpUnk14[0]->mUnkB6 = 1;
+    pObj->mpUnk14[0]->mUnkB5 = 0;
+    pObj->mpUnk14[0]->mUnkB4 = 0;
+
+    p = ::operator new(0xBC);
+    if (p != NULL) {
+        p = fn_801CBB00(p);
+    }
+    pObj->mpUnk14[1] = (Unk801CBB00*)p;
+
+    fn_801CB57C(pObj->mpUnk14[1], 2,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[40]));
+    fn_801CB57C(pObj->mpUnk14[1], 1,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[40]));
+    fn_801CB57C(pObj->mpUnk14[1], 3,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[41]));
+    fn_801CB57C(pObj->mpUnk14[1], 0,
+                pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                      pNames[42]));
+
+    pObj->mpUnk14[1]->mUnkB5 = 0;
+    pObj->mpUnk14[1]->mUnkB4 = 0;
+    pObj->mpUnk14[1]->mUnkB6 = 1;
+
+    p = ::operator new(0x324);
+    if (p != NULL) {
+        p = fn_801CE528(p);
+    }
+    pObj->mpUnk1C = p;
+
+    for (s32 i = 0; i < 4; i++) {
+        p = ::operator new(0xBC);
+        if (p != NULL) {
+            p = fn_801CBB00(p);
+        }
+        pObj->mpUnk20[i] = (Unk801CBB00*)p;
+
+        if (i == 0) {
+            RPSysLytAnmObj* pAnm = pLayout->createAnmObj(
+                NULL, pObj->mpResAccessor, pNames[43 + i]);
+            pAnm->setRate((f32)(pAnm->getFrameCtrl().mEndFrame -
+                                pAnm->getFrameCtrl().mStartFrame) /
+                          50.0f);
+            fn_801CB57C(pObj->mpUnk20[i], 2,
+                        pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                              pNames[43 + i]));
+            fn_801CB57C(pObj->mpUnk20[i], 1, pAnm);
+        } else {
+            fn_801CB57C(pObj->mpUnk20[i], 2,
+                        pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                              pNames[43 + i]));
+            fn_801CB57C(pObj->mpUnk20[i], 1,
+                        pLayout->createAnmObj(NULL, pObj->mpResAccessor,
+                                              pNames[43 + i]));
+        }
+
+        if (i == 0 || i == 1) {
+            fn_801CB524(pObj->mpUnk20[i], 1, 0);
+        }
+        pObj->mpUnk20[i]->mUnkB5 = 0;
+        pObj->mpUnk20[i]->mUnkB4 = 0;
+        if (i == 0) {
+            pObj->mpUnk20[i]->mUnkB8 = 0x1E;
+        } else if (i == 1) {
+            pObj->mpUnk20[i]->mUnkB8 = 0xF;
+        }
+    }
+
+    p = ::operator new(0xBC);
+    if (p != NULL) {
+        p = fn_801CBB00(p);
+    }
+    pObj->mpUnk20[4] = (Unk801CBB00*)p;
+
+    fn_801CB57C(pObj->mpUnk20[4], 2,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            pNames[47]));
+    fn_801CB57C(pObj->mpUnk20[4], 1,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            pNames[47]));
+    pObj->mpUnk20[4]->mUnkB5 = 0;
+    pObj->mpUnk20[4]->mUnkB4 = 0;
+
+    p = ::operator new(0xBC);
+    if (p != NULL) {
+        p = fn_801CBB00(p);
+    }
+    pObj->mpUnk20[5] = (Unk801CBB00*)p;
+
+    fn_801CB57C(pObj->mpUnk20[5], 0,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            pNames[49]));
+    fn_801CB57C(pObj->mpUnk20[5], 1,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            pNames[48]));
+    fn_801CB57C(pObj->mpUnk20[5], 4,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            pNames[51]));
+    fn_801CB57C(pObj->mpUnk20[5], 5,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            pNames[50]));
+    pObj->mpUnk20[5]->mUnkB5 = 0;
+    pObj->mpUnk20[5]->mUnkB4 = 0;
+
+    p = ::operator new(0xBC);
+    if (p != NULL) {
+        p = fn_801CBB00(p);
+    }
+    pObj->mpUnk20[6] = (Unk801CBB00*)p;
+
+    fn_801CB57C(pObj->mpUnk20[6], 0,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            lbl_804BDDB0[1]));
+    fn_801CB57C(pObj->mpUnk20[6], 1,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            lbl_804BDDB0[0]));
+    pObj->mpUnk20[6]->mUnkB5 = 0;
+    pObj->mpUnk20[6]->mUnkB4 = 0;
+
+    p = ::operator new(0xBC);
+    if (p != NULL) {
+        p = fn_801CBB00(p);
+    }
+    pObj->mpUnk20[7] = (Unk801CBB00*)p;
+
+    fn_801CB57C(pObj->mpUnk20[7], 0,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            lbl_804BDDB8[1]));
+    fn_801CB57C(pObj->mpUnk20[7], 1,
+                pObj->mpUnk94->createAnmObj(NULL, pObj->mpResAccessor,
+                                            lbl_804BDDB8[0]));
+    pObj->mpUnk20[7]->mUnkB5 = 0;
+    pObj->mpUnk20[7]->mUnkB4 = 0;
 }
 
 // TODO(fork): 96.35% registers: the duplicated fn_801CB574 calls now match,

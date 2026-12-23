@@ -16,6 +16,9 @@ const u32 lbl_80391B38[10] = {25010, 0, 25011, 0, 25030, 0, 25030, 1, 25030, 2};
 DECL_SECTION(".sdata") extern wchar_t lbl_804BE940[];
 extern Unk803075A4* lbl_804BF990;
 
+// Extern Functions
+extern "C" void fn_80308778(Unk803C9FA0* pPoint, u16 anmIdx, u16 paneIdx);
+
 /**
  * @brief Destroys and optionally frees the layout point
  *
@@ -125,6 +128,115 @@ extern "C" void fn_803091BC(Unk803C9FA0* pPoint) {
     pPoint->mpLayout->draw();
 }
 
+/**
+ * @brief Updates the boxing judge HUD from the match result messages
+ *
+ * @param pPoint Object to update
+ */
+extern "C" void fn_80308CE0(Unk803C9FA0* pPoint) {
+    if (pPoint->unkE4 == 0) {
+        return;
+    }
+
+    if (pPoint->unkE8 == 0) {
+        switch (pPoint->unkF4) {
+        case 1:
+            pPoint->unkF4 = 2;
+            break;
+        case 3:
+        case 4:
+        case 5:
+            switch ((&pPoint->mMsg.m14)[pPoint->unkE6]) {
+            case 1:
+                pPoint->unkEC++;
+                fn_80308778(pPoint, pPoint->unkE6 + 3, (s32)(pPoint->unkE6 + 3));
+                break;
+            case 2:
+                pPoint->unkF0++;
+                fn_80308778(pPoint, pPoint->unkE6 + 6, (s32)(pPoint->unkE6 + 6));
+                break;
+            case 3:
+                pPoint->unkEC++;
+                fn_80308778(pPoint, pPoint->unkE6 + 3, (s32)(pPoint->unkE6 + 3));
+                pPoint->unkF0++;
+                fn_80308778(pPoint, pPoint->unkE6 + 6, (s32)(pPoint->unkE6 + 6));
+                break;
+            }
+
+            if (pPoint->unkE6 == 0) {
+                if (pPoint->unkEC > 0) {
+                    pPoint->unkF8 = 1;
+                } else {
+                    pPoint->unkF8 = 0;
+                }
+            }
+
+            pPoint->unkE6++;
+            if (pPoint->unkE6 > pPoint->mMsg.m20) {
+                pPoint->unkE8 = 0x1E;
+            } else {
+                pPoint->unkE8 = 0x3C;
+            }
+            pPoint->unkF4++;
+            break;
+        case 6:
+            RPSysStringUtility::GetStringHalfSizeNumber(
+                pPoint->unkEC, pPoint->unk1C, 0x40, false);
+            pPoint->mppPanes[1]->SetVisible(true);
+            pPoint->mppTextBoxes[0]->setText(pPoint->unk1C, 0);
+            pPoint->mppTextBoxes[1]->setText(pPoint->unk1C, 0);
+
+            {
+                RPSysFrameCtrl& rCtrl = pPoint->mppAnmObjs[1]->mFrameCtrl;
+                pPoint->unk18 = rCtrl.mEndFrame - rCtrl.mStartFrame;
+            }
+            pPoint->mpLayout->unbindAnmObj(pPoint->mppAnmObjs[1]);
+            pPoint->mppAnmObjs[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+            pPoint->mppAnmObjs[1]->setRate(lbl_804C58D8);
+            pPoint->mppAnmObjs[1]->restart();
+            RPSysLayout::forceBindAnmObjToPane(pPoint->mppAnmObjs[1],
+                                              pPoint->mppPanes[1], true);
+
+            RPSysStringUtility::GetStringHalfSizeNumber(
+                pPoint->unkF0, pPoint->unk1C, 0x40, false);
+            pPoint->mppPanes[2]->SetVisible(true);
+            pPoint->mppTextBoxes[2]->setText(pPoint->unk1C, 0);
+            pPoint->mppTextBoxes[3]->setText(pPoint->unk1C, 0);
+
+            {
+                RPSysFrameCtrl& rCtrl = pPoint->mppAnmObjs[2]->mFrameCtrl;
+                pPoint->unk18 = rCtrl.mEndFrame - rCtrl.mStartFrame;
+            }
+            pPoint->mpLayout->unbindAnmObj(pPoint->mppAnmObjs[2]);
+            pPoint->mppAnmObjs[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+            pPoint->mppAnmObjs[2]->setRate(lbl_804C58D8);
+            pPoint->mppAnmObjs[2]->restart();
+            RPSysLayout::forceBindAnmObjToPane(pPoint->mppAnmObjs[2],
+                                              pPoint->mppPanes[2], true);
+
+            pPoint->unkE8 = pPoint->unk18;
+            pPoint->unkF4 = 7;
+            break;
+        case 7:
+            pPoint->unkF4 = 8;
+            break;
+        case 8:
+            pPoint->unkF4 = 0;
+            pPoint->unkE8 = -1;
+            break;
+        case 9:
+            pPoint->unkF4 = 0;
+            pPoint->unkE8 = -1;
+            pPoint->unkE4 = 0;
+            break;
+        }
+    } else {
+        pPoint->unkE8 -= 1;
+    }
+
+    pPoint->mpLayout->calc();
+}
+
 extern "C" void fn_80308CDC(void) {}
 
 /**
@@ -186,8 +298,8 @@ extern "C" void fn_80308A14(Unk803C9FA0* pPoint) {
     RPSysLayout::bindAnmObjToPane(pPoint->mppAnmObjs[0], pPoint->mppPanes[0],
                                  true);
 
-    s32 frameNum = pPoint->mppAnmObjs[0]->mFrameCtrl.mEndFrame -
-                   pPoint->mppAnmObjs[0]->mFrameCtrl.mStartFrame;
+    s32 frameNum = pPoint->mppAnmObjs[0]->getFrameCtrl().mEndFrame -
+                   pPoint->mppAnmObjs[0]->getFrameCtrl().mStartFrame;
 
     pPoint->unkE4 = 1;
     pPoint->unk18 = frameNum;
@@ -221,7 +333,6 @@ extern "C" void fn_80308938(Unk803C9FA0* pPoint, const Unk80306A48* pSrc) {
  *
  * @param pPoint Object to update
  */
-// TODO(fork): 99.59% registers: the frame count's array/object temporaries take r5/r6 swapped.
 extern "C" void fn_80308810(Unk803C9FA0* pPoint) {
     pPoint->mpLayout->unbindAnmObj(pPoint->mppAnmObjs[15]);
     pPoint->mppAnmObjs[15]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
@@ -230,8 +341,8 @@ extern "C" void fn_80308810(Unk803C9FA0* pPoint) {
     RPSysLayout::bindAnmObjToPane(pPoint->mppAnmObjs[15], pPoint->mppPanes[0],
                                  true);
 
-    s32 frameNum = pPoint->mppAnmObjs[15]->mFrameCtrl.mEndFrame -
-                   pPoint->mppAnmObjs[15]->mFrameCtrl.mStartFrame;
+    s32 frameNum = pPoint->mppAnmObjs[15]->getFrameCtrl().mEndFrame -
+                   pPoint->mppAnmObjs[15]->getFrameCtrl().mStartFrame;
 
     pPoint->unkF4 = 9;
     pPoint->unk18 = frameNum;
@@ -284,12 +395,14 @@ extern "C" void fn_803085EC(Unk803C9FA0* pPoint, s32 paneIdx, s32 value) {
         break;
     }
 
-    pPoint->unk18 = pPoint->mppAnmObjs[anmIdx]->mFrameCtrl.mEndFrame -
-                    pPoint->mppAnmObjs[anmIdx]->mFrameCtrl.mStartFrame;
+    {
+        RPSysFrameCtrl& rCtrl = pPoint->mppAnmObjs[anmIdx]->mFrameCtrl;
+        pPoint->unk18 = rCtrl.mEndFrame - rCtrl.mStartFrame;
+    }
     pPoint->mpLayout->unbindAnmObj(pPoint->mppAnmObjs[anmIdx]);
     pPoint->mppAnmObjs[anmIdx]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
     pPoint->mppAnmObjs[anmIdx]->setRate(lbl_804C58D8);
     pPoint->mppAnmObjs[anmIdx]->restart();
     RPSysLayout::forceBindAnmObjToPane(pPoint->mppAnmObjs[anmIdx],
-                                      pPoint->mppPanes[paneIdx], true);
+                                      pPoint->mppPanes[(u16)paneIdx], true);
 }

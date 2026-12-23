@@ -174,16 +174,23 @@ struct Unk803C4418Entry {
 };
 
 /**
- * @brief Sound context at lbl_804BF768, as this unit sees it
+ * @brief Sound context at lbl_804BF768, as the scene units see it
  *
- * TODO(fork): placeholder; fn_8022D950 follows the pointer at 0x24 to the
- * scene's roll object and reads the word at 0xC of its 0x1A0 pointer.
+ * TODO(fork): placeholder; shared with RPTns_8023E50C.h (one layout).
+ * fn_8022D950 follows the pointer at 0x24 to the scene's roll object and
+ * reads the word at 0xC of its 0x1A0 pointer.
  */
 struct Unk804BF768 {
-    u8 unk00[0x18 - 0x0];   // at 0x0
-    void* mpUnk18;          // at 0x18 (the object fn_8022C5E8 broadcasts to)
-    u8 unk1C[0x24 - 0x1C];  // at 0x1C
-    void* mpUnk24;          // at 0x24
+    char unk00[0x10 - 0x0];  // at 0x0
+    s32 mUnk10;              // at 0x10
+    void* mpUnk14;           // at 0x14
+    void* mpUnk18;           // at 0x18
+    void* mpUnk1C;           // at 0x1C
+    char unk20[0x24 - 0x20]; // at 0x20
+    void* mpUnk24;           // at 0x24
+    void* mpUnk28;           // at 0x28
+    void* mpUnk2C;           // at 0x2C
+    void* mpUnk30;           // at 0x30
 };
 
 /**

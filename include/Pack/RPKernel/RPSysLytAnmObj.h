@@ -134,6 +134,13 @@ public:
     }
 
     /**
+     * @brief Accesses the animation controller
+     */
+    RPSysFrameCtrl& getFrameCtrl() { // fabricated: name not recovered
+        return mFrameCtrl;
+    }
+
+    /**
      * @brief Sets the animation update rate
      *
      * @param rate New update rate

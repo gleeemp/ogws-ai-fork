@@ -143,6 +143,18 @@ struct RangeBoardCall14 {
     void (RangeBoardPmfObj::*mpFunc)();    // at 0x14
 };
 
+// fabricated: bundles the two member function pointers one state gets
+struct RPBsbRangeBoardCallbackPair {
+    RPBsbRangeBoardCallback mpUpdate;
+    RPBsbRangeBoardCallback mpCallback;
+};
+
+extern "C" void fn_801C4994(void* pObj);
+extern "C" u8 lbl_803C6D48[];
+extern "C" u8 lbl_803C6DF8[];
+extern "C" u8 lbl_803C1A4C[];
+extern "C" RPBsbRangeBoardCallback __ptmf_null;
+
 
 extern "C" void fn_8027E41C(RPBsbRangeBoard* pThis) {
     RPBsbRangeBoardTarget* pTarget = pThis->mpTargets;
@@ -209,6 +221,188 @@ extern "C" void* fn_8027FB1C(void* pObj, s32 freeFlag) {
         ::operator delete(pObj);
     }
     return pObj;
+}
+
+// TODO(fork): 77.35% scheduling: the state-12 base vtable store is dropped by
+// dead-store elimination and the second-pass pair schedule differs.
+extern "C" RPBsbRangeBoard* fn_8027FB5C(RPBsbRangeBoard* pThis) {
+    fn_801C4994(pThis);
+
+    // RULE-EXCEPTION: R4, the vtable pointer is the compiler's implicit member
+    *(void**)((u8*)pThis + 0x28) = lbl_803C6D48;
+
+    pThis->mStates[0].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[0].mpOwner = NULL;
+    pThis->mStates[0].mpCallback = __ptmf_null;
+    pThis->mStates[0].mpUpdate = __ptmf_null;
+    pThis->mStates[1].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[1].mpOwner = NULL;
+    pThis->mStates[1].mpCallback = __ptmf_null;
+    pThis->mStates[1].mpUpdate = __ptmf_null;
+    pThis->mStates[2].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[2].mpOwner = NULL;
+    pThis->mStates[2].mpCallback = __ptmf_null;
+    pThis->mStates[2].mpUpdate = __ptmf_null;
+    pThis->mStates[3].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[3].mpOwner = NULL;
+    pThis->mStates[3].mpCallback = __ptmf_null;
+    pThis->mStates[3].mpUpdate = __ptmf_null;
+    pThis->mStates[4].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[4].mpOwner = NULL;
+    pThis->mStates[4].mpCallback = __ptmf_null;
+    pThis->mStates[4].mpUpdate = __ptmf_null;
+    pThis->mStates[5].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[5].mpOwner = NULL;
+    pThis->mStates[5].mpCallback = __ptmf_null;
+    pThis->mStates[5].mpUpdate = __ptmf_null;
+    pThis->mStates[6].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[6].mpOwner = NULL;
+    pThis->mStates[6].mpCallback = __ptmf_null;
+    pThis->mStates[6].mpUpdate = __ptmf_null;
+    pThis->mStates[7].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[7].mpOwner = NULL;
+    pThis->mStates[7].mpCallback = __ptmf_null;
+    pThis->mStates[7].mpUpdate = __ptmf_null;
+    pThis->mStates[8].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[8].mpOwner = NULL;
+    pThis->mStates[8].mpCallback = __ptmf_null;
+    pThis->mStates[8].mpUpdate = __ptmf_null;
+    pThis->mStates[9].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[9].mpOwner = NULL;
+    pThis->mStates[9].mpCallback = __ptmf_null;
+    pThis->mStates[9].mpUpdate = __ptmf_null;
+    pThis->mStates[10].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[10].mpOwner = NULL;
+    pThis->mStates[10].mpCallback = __ptmf_null;
+    pThis->mStates[10].mpUpdate = __ptmf_null;
+    pThis->mStates[11].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[11].mpOwner = NULL;
+    pThis->mStates[11].mpCallback = __ptmf_null;
+    pThis->mStates[11].mpUpdate = __ptmf_null;
+    // @bug state 12's table pointer is written twice
+    pThis->mStates[12].mpVtbl = lbl_803C1A4C;
+    pThis->mStates[12].mpVtbl = lbl_803C6DF8;
+    pThis->mStates[12].mpOwner = NULL;
+    pThis->mStates[12].mpCallback = __ptmf_null;
+    pThis->mStates[12].mpUpdate = __ptmf_null;
+
+    pThis->mpTargets = NULL;
+    pThis->mUnk1D0 = 0;
+    pThis->mUnk1D4 = 0.0f;
+    pThis->mUnk1D8Float = 0.0f;
+    pThis->mUnk1DCFloat = 1.0f;
+    pThis->mpLines[0] = NULL;
+    pThis->mpLines[1] = NULL;
+    pThis->mpLines[2] = NULL;
+    pThis->mpLines[3] = NULL;
+    pThis->mpLines[4] = NULL;
+
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk24;
+        pair.mpCallback = &RPBsbRangeBoard::unk20;
+        pThis->mStates[0].mpOwner = pThis;
+        pThis->mStates[0].mpCallback = pair.mpCallback;
+        pThis->mStates[0].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk2C;
+        pair.mpCallback = &RPBsbRangeBoard::unk28;
+        pThis->mStates[1].mpOwner = pThis;
+        pThis->mStates[1].mpCallback = pair.mpCallback;
+        pThis->mStates[1].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk34;
+        pair.mpCallback = &RPBsbRangeBoard::unk30;
+        pThis->mStates[2].mpOwner = pThis;
+        pThis->mStates[2].mpCallback = pair.mpCallback;
+        pThis->mStates[2].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk3C;
+        pair.mpCallback = &RPBsbRangeBoard::unk38;
+        pThis->mStates[3].mpOwner = pThis;
+        pThis->mStates[3].mpCallback = pair.mpCallback;
+        pThis->mStates[3].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk44;
+        pair.mpCallback = &RPBsbRangeBoard::unk40;
+        pThis->mStates[4].mpOwner = pThis;
+        pThis->mStates[4].mpCallback = pair.mpCallback;
+        pThis->mStates[4].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk4C;
+        pair.mpCallback = &RPBsbRangeBoard::unk48;
+        pThis->mStates[5].mpOwner = pThis;
+        pThis->mStates[5].mpCallback = pair.mpCallback;
+        pThis->mStates[5].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk54;
+        pair.mpCallback = &RPBsbRangeBoard::unk50;
+        pThis->mStates[6].mpOwner = pThis;
+        pThis->mStates[6].mpCallback = pair.mpCallback;
+        pThis->mStates[6].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk5C;
+        pair.mpCallback = &RPBsbRangeBoard::unk58;
+        pThis->mStates[7].mpOwner = pThis;
+        pThis->mStates[7].mpCallback = pair.mpCallback;
+        pThis->mStates[7].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk64;
+        pair.mpCallback = &RPBsbRangeBoard::unk60;
+        pThis->mStates[8].mpOwner = pThis;
+        pThis->mStates[8].mpCallback = pair.mpCallback;
+        pThis->mStates[8].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk6C;
+        pair.mpCallback = &RPBsbRangeBoard::unk68;
+        pThis->mStates[9].mpOwner = pThis;
+        pThis->mStates[9].mpCallback = pair.mpCallback;
+        pThis->mStates[9].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk74;
+        pair.mpCallback = &RPBsbRangeBoard::unk70;
+        pThis->mStates[10].mpOwner = pThis;
+        pThis->mStates[10].mpCallback = pair.mpCallback;
+        pThis->mStates[10].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk7C;
+        pair.mpCallback = &RPBsbRangeBoard::unk78;
+        pThis->mStates[11].mpOwner = pThis;
+        pThis->mStates[11].mpCallback = pair.mpCallback;
+        pThis->mStates[11].mpUpdate = pair.mpUpdate;
+    }
+    {
+        RPBsbRangeBoardCallbackPair pair;
+        pair.mpUpdate = &RPBsbRangeBoard::unk84;
+        pair.mpCallback = &RPBsbRangeBoard::unk80;
+        pThis->mStates[12].mpOwner = pThis;
+        pThis->mStates[12].mpCallback = pair.mpCallback;
+        pThis->mStates[12].mpUpdate = pair.mpUpdate;
+    }
+
+    return pThis;
 }
 
 extern "C" void fn_8027F190(RPBsbRangeBoard* pThis) {
@@ -302,7 +496,7 @@ extern "C" void fn_8027F014(RPBsbRangeBoard* pThis) {
         fn_80271170(p, 0x53);
         pThis->mUnk1D4 = lbl_804BE578;
         pThis->mUnk1D8Float = 60.0f;
-        fn_801C48F4(pThis, &pThis->mState144.unk8);
+        fn_801C48F4(pThis, &pThis->mState144.mpCallback);
     } else {
         t = flags & 1;
         if (t != 0 || (flags & 2) != 0) {
@@ -314,7 +508,7 @@ extern "C" void fn_8027F014(RPBsbRangeBoard* pThis) {
                 } else {
                     pThis->mUnk1D4 = lbl_804BE57C;
                     pThis->mUnk1D8Float = 0.0f;
-                    fn_801C48F4(pThis, &pThis->mState144.unk8);
+                    fn_801C48F4(pThis, &pThis->mState144.mpCallback);
                 }
             } else if (flags & 2) {
                 fn_80273F24(a, 0xE, 0);
@@ -324,13 +518,13 @@ extern "C" void fn_8027F014(RPBsbRangeBoard* pThis) {
                 } else {
                     pThis->mUnk1D4 = lbl_804BE57C;
                     pThis->mUnk1D8Float = 0.0f;
-                    fn_801C48F4(pThis, &pThis->mState144.unk8);
+                    fn_801C48F4(pThis, &pThis->mState144.mpCallback);
                 }
             }
         } else {
             pThis->mUnk1D4 = lbl_804BE57C;
             pThis->mUnk1D8Float = 0.0f;
-            fn_801C48F4(pThis, &pThis->mState144.unk8);
+            fn_801C48F4(pThis, &pThis->mState144.mpCallback);
         }
     }
 }
@@ -1079,7 +1273,7 @@ extern "C" void fn_8027E6E4(RPBsbRangeBoard* pThis) {
     case 4:
         if (fn_8024E9C8(p[4].mpUnk6C) != 0) {
             pThis->mUnk1D4 = 60.0f;
-            fn_801C48F4(pThis, &pThis->mState164.unk8);
+            fn_801C48F4(pThis, &pThis->mState164.mpCallback);
         }
         break;
     }
@@ -1145,7 +1339,7 @@ extern "C" void fn_8027E5D4(RPBsbRangeBoard* pThis) {
     case 0:
         if (value < 0.0f) {
             fn_80265108(b, -1);
-            fn_801C48F4(pThis, &pThis->mState164.unk8);
+            fn_801C48F4(pThis, &pThis->mState164.mpCallback);
         }
         break;
     case 1:
@@ -1155,11 +1349,11 @@ extern "C" void fn_8027E5D4(RPBsbRangeBoard* pThis) {
         if ((flags & 0x40000) || (flags & 0x80000)) {
             fn_8024F460(p);
             fn_80274E54(e);
-            fn_801C48F4(pThis, &pThis->mState184.unk8);
+            fn_801C48F4(pThis, &pThis->mState184.mpCallback);
         } else {
             p[1].mpUnk8C->mUnkF4 = 1;
             fn_80257568(d, p[1].mpUnk8C);
-            fn_801C48F4(pThis, &pThis->mState164.unk8);
+            fn_801C48F4(pThis, &pThis->mState164.mpCallback);
         }
         break;
     }
@@ -1206,7 +1400,7 @@ extern "C" void fn_8027E908(RPBsbRangeBoard* pThis) {
                 fn_8024F460(p);
                 if (flags & 0x20000) {
                     fn_80274E54(e);
-                    fn_801C48F4(pThis, &pThis->mState184.unk8);
+                    fn_801C48F4(pThis, &pThis->mState184.mpCallback);
                 } else {
                     fn_801C48F4(pThis, &pThis->mpUnk12C);
                 }
@@ -1218,7 +1412,7 @@ extern "C" void fn_8027E908(RPBsbRangeBoard* pThis) {
                 f0 = 0.0f;
                 pThis->mUnk1D4 = f1;
                 pThis->mUnk1D8Float = f0;
-                fn_801C48F4(pThis, &pThis->mState1A4.unk8);
+                fn_801C48F4(pThis, &pThis->mState1A4.mpCallback);
             }
         }
         break;
@@ -1334,9 +1528,9 @@ extern "C" void fn_8027EB2C(RPBsbRangeBoard* pThis) {
                 if (flags & 0x20000) {
                     fn_8024F460(p);
                     fn_80274E54(g);
-                    fn_801C48F4(pThis, &pThis->mState184.unk8);
+                    fn_801C48F4(pThis, &pThis->mState184.mpCallback);
                 } else {
-                    fn_801C48F4(pThis, &pThis->mState164.unk8);
+                    fn_801C48F4(pThis, &pThis->mState164.mpCallback);
                 }
             }
         }

@@ -1,15 +1,18 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
+#include <Pack/RPSports/RPTnsScene/RPTnsScene.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80214F44.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/RPSystem/RPSysScene.h>
 #include <types.h>
 
 // Data left in the retail binary, not yet reproduced from source
-struct Unk804BF768;
 struct Unk804BF730;
 
-extern Unk804BF768* lbl_804BF768; // Sports Pack context
 extern Unk804BF730* lbl_804BF730; // Sports Pack system
-extern u8* lbl_804BF770;
+extern Unk803C38C8* lbl_804BF770;
 
 // Declarations of functions defined in other units
 extern "C" void fn_8022A740(void* pObject, s32 id);
@@ -53,26 +56,12 @@ extern u8 lbl_804C2B5F;
 extern s32 sTVMode__Q23EGG6Screen;
 
 /**
- * @brief Sports Pack context, as seen by this unit
- */
-struct Unk804BF768 {
-    u8 pad_00[0x14];  // offset 0x0, size 0x14
-    u8* field_0x14;   // offset 0x14, size 0x4
-    u8* field_0x18;   // offset 0x18, size 0x4
-    u8 pad_1C[0x8];   // offset 0x1C, size 0x8
-    u8* field_0x24;   // offset 0x24, size 0x4
-    u8* field_0x28;   // offset 0x28, size 0x4
-    u8 pad_2C[0x4];   // offset 0x2C, size 0x4
-    u8* field_0x30;   // offset 0x30, size 0x4
-    u8 pad_34[0x8];   // offset 0x34, size 0x8
-    u8* field_0x3C;   // offset 0x3C, size 0x4
-};
-
-/**
  * @brief Sports Pack system, as seen by this unit
  */
 struct Unk804BF730 {
-    u8 pad_00[0x74]; // offset 0x0, size 0x74
+    u8 pad_00[0x6C]; // offset 0x0, size 0x6C
+    u8* field_0x6C;  // offset 0x6C, size 0x4
+    u8 pad_70[0x4];  // offset 0x70, size 0x4
     u8* field_0x74;  // offset 0x74, size 0x4
 };
 
@@ -89,14 +78,14 @@ struct Unk80237F34Entry {
  * @brief Ends the tennis scene
  */
 extern "C" void fn_80237F34(void) {
-    Unk804BF768* pContext = lbl_804BF768;
-    u8* pSystem = pContext->field_0x30;
-    u8* pField = pContext->field_0x28;
-    u8* pRoot = pContext->field_0x18;
+    Unk803C3870* pContext = lbl_804BF768;
+    u8* pSystem = (u8*)pContext->mpUnk30;
+    u8* pField = (u8*)pContext->mpUnk28;
+    u8* pRoot = (u8*)pContext->mppSndObject;
     u8* pPanel = *(u8**)(pField + 0x2C);
     u8* pScene = *(u8**)(pSystem + 0x18);
 
-    if (fn_802341BC(pContext->field_0x24, 0x16B)) {
+    if (fn_802341BC(pContext->mpInfoHolder, 0x16B)) {
         s32 mode = *(s32*)(pScene + 0x2D4);
         switch (mode) {
         case 4:
@@ -116,8 +105,8 @@ extern "C" void fn_80237F34(void) {
         s32 chain = 0;
         u32 offset = 0;
 
-        *(s32*)(*(u8**)(pContext->field_0x24 + 0x178) + 0xAC) = mode;
-        *(s32*)(*(u8**)(pContext->field_0x30 + 0x10) + 0x10) = mode;
+        *(s32*)(*(u8**)((u8*)pContext->mpInfoHolder + 0x178) + 0xAC) = mode;
+        *(s32*)(*(u8**)((u8*)pContext->mpUnk30 + 0x10) + 0x10) = mode;
 
         for (s32 i = 0; i < 4; i++) {
             u8* pEntry = *(u8**)(pRoot + 4 + i * 4);
@@ -212,18 +201,18 @@ extern "C" void fn_80237F34(void) {
         fn_802441A8(pScene);
 
         if (chain == 4) {
-            fn_8024B27C(*(u8**)(pContext->field_0x28 + 0x48), 1);
-            *(s32*)(*(u8**)(pContext->field_0x30 + 0x28) + 0x1C) = 0;
+            fn_8024B27C(*(u8**)((u8*)pContext->mpUnk28 + 0x48), 1);
+            *(s32*)(*(u8**)((u8*)pContext->mpUnk30 + 0x28) + 0x1C) = 0;
             ((RPSysScene*)lbl_804BF730)->setDimming(false);
 
             if (pPanel != NULL) {
                 fn_8022AC7C(pPanel, lbl_804C2B60);
             }
         } else {
-            *(s32*)(*(u8**)(pContext->field_0x30 + 0x28) + 0x1C) = 1;
+            *(s32*)(*(u8**)((u8*)pContext->mpUnk30 + 0x28) + 0x1C) = 1;
 
             if (pPanel != NULL) {
-                if (fn_802340D4(pContext->field_0x24) != 0) {
+                if (fn_802340D4(pContext->mpInfoHolder) != 0) {
                     fn_8022AC7C(pPanel, lbl_804C2B60);
                 } else {
                     fn_8022AC7C(pPanel, max / lbl_804C2B64);
@@ -231,7 +220,7 @@ extern "C" void fn_80237F34(void) {
             }
         }
 
-        s32 player = *(s32*)(lbl_804BF770 + 0x24) - 1;
+        s32 player = lbl_804BF770->mNumPlayers - 1;
         do {
             RPSysCursorDrawMgr::instance()->setPlayerCursorOutOfScreen(
                 (RPSysCursorDrawMgr::EPlayer)player);
@@ -261,87 +250,89 @@ extern "C" void fn_80237F34(void) {
     players:
         s32 n = 3;
         do {
-            fn_802437CC(*(u8**)(lbl_804BF768->field_0x30 + 0x14), n,
-                        fn_802209C4(lbl_804BF768->field_0x18, n), lbl_804BF768);
+            fn_802437CC(*(u8**)((u8*)lbl_804BF768->mpUnk30 + 0x14), n,
+                        fn_802209C4(lbl_804BF768->mppSndObject, n), lbl_804BF768);
         } while (--n >= 0);
     }
 
-    if (fn_80234204(lbl_804BF768->field_0x24, 0x16E, 0x78) == 0) {
-        fn_80234128(lbl_804BF768->field_0x24, 2);
+    if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x16E, 0x78) == 0) {
+        fn_80234128(lbl_804BF768->mpInfoHolder, 2);
     }
 }
 
 /**
  * @brief Updates the tennis scene
  */
-// TODO(fork): 80.58% registers: context/0x24/0x18/0x18(base) land in
-// r31/r30/r28/r29 where retail has r30/r28/r29/r31.
+// TODO(fork): 95.98% registers: the context lands in r31 where retail keeps it in
+// r30 and pScene takes r30 where retail has r31; the 0x195 loop also
+// strength-reduces to a base at the last element where retail keeps 0x1E8.
 extern "C" void fn_80237CB0(void) {
-    Unk804BF768* pContext = lbl_804BF768;
-    u8* p24 = pContext->field_0x24;
-    u8* pSystem = pContext->field_0x30;
+    Unk803C3870* pContext = lbl_804BF768;
+    u8* pSystem = (u8*)pContext->mpUnk30;
     u8* p18 = *(u8**)(pSystem + 0x18);
-    u8* pScene = pContext->field_0x18;
+    u8* p24 = (u8*)pContext->mpInfoHolder;
+    u8* pScene = (u8*)pContext->mppSndObject;
 
-    if (fn_802341BC(p24, 0x187)) {
+    if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x187)) {
         u8 color[4];
 
         color[0] = lbl_804C2B5C;
         color[1] = lbl_804C2B5D;
         color[2] = lbl_804C2B5E;
         color[3] = lbl_804C2B5F;
-        fn_801F5634(*(void**)((u8*)lbl_804BF730 + 0x6C), 7, 1, color);
+        fn_801F5634(lbl_804BF730->field_0x6C, 7, 1, color);
     }
 
-    if (fn_80234204(p24, 0x188, 1) != 0) {
+    if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x188, 1) != 0) {
         return;
     }
 
-    if (fn_802341BC(p24, 0x195)) {
-        fn_802321A0(pContext->field_0x14, 0);
+    if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x195)) {
+        fn_802321A0(pContext->mpUnk14, 0);
 
-        for (s32 i = 3; i >= 0; i--) {
+        s32 i = 3;
+        do {
             *(s32*)(*(u8**)(pScene + 0x1E8 + i * 4) + 0x64) = 1;
-        }
+        } while (--i >= 0);
     }
 
-    if (fn_80234204(p24, 0x197, 0x1E) != 0) {
+    if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x197, 0x1E) != 0) {
         return;
     }
 
-    if (fn_802341BC(p24, 0x1A8)) {
+    if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1A8)) {
         fn_80244198(p18);
 
-        s32 p = fn_802340D4(p24);
+        s32 p = fn_802340D4(lbl_804BF768->mpInfoHolder);
         if (p != 0) {
-            fn_80228798(*(void**)(pContext->field_0x14 + 0x18));
-            fn_80228798(*(void**)(pContext->field_0x14 + 0x1C));
+            fn_80228798(*(void**)((u8*)pContext->mpUnk14 + 0x18));
+            fn_80228798(*(void**)((u8*)pContext->mpUnk14 + 0x1C));
         }
-        fn_80231E30(pContext->field_0x14, p);
+        fn_80231E30(pContext->mpUnk14, p);
     }
 
-    if (*(s32*)(pContext->field_0x14 + 0x20) != 0) {
-        if (fn_80234204(p24, 0x1AB, 0) != 0) {
+    if (*(s32*)((u8*)pContext->mpUnk14 + 0x20) != 0) {
+        if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x1AB, 0) != 0) {
             return;
         }
     }
 
-    if (fn_802341BC(p24, 0x1C0)) {
+    if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1C0)) {
         RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x30);
 
-        fn_802287E4(*(void**)(pContext->field_0x14 + 0x18), 0, 1);
-        fn_802287E4(*(void**)(pContext->field_0x14 + 0x1C), 0, 1);
+        fn_802287E4(*(void**)((u8*)pContext->mpUnk14 + 0x18), 0, 1);
+        fn_802287E4(*(void**)((u8*)pContext->mpUnk14 + 0x1C), 0, 1);
 
-        u8* pWork = *(u8**)(pContext->field_0x14 + 0x18);
+        u8* pWork = *(u8**)((u8*)pContext->mpUnk14 + 0x18);
         pWork = *(u8**)(pWork + 0x50);
         *(u32*)(pWork + 0x74) |= 2;
 
-        pWork = *(u8**)(pContext->field_0x14 + 0x1C);
+        pWork = *(u8**)((u8*)pContext->mpUnk14 + 0x1C);
         pWork = *(u8**)(pWork + 0x50);
         *(u32*)(pWork + 0x74) |= 2;
 
         fn_802209F4(pScene, 4);
-        fn_80234128(p24, 6);
+        fn_80234128(lbl_804BF768->mpInfoHolder, 6);
     }
 }
 
@@ -349,81 +340,114 @@ extern "C" void fn_80237CB0(void) {
  * @brief Starts the tennis scene
  */
 extern "C" void fn_80237BCC(void) {
-    Unk804BF768* pContext = lbl_804BF768;
-    u8* pScene = lbl_804BF768->field_0x18;
+    Unk803C3870* pContext = lbl_804BF768;
+    u8* pScene = (u8*)lbl_804BF768->mppSndObject;
 
-    fn_8022A740(pContext->field_0x3C, 0x33);
+    fn_8022A740(pContext->mpUnk3C, 0x33);
 
-    if (fn_802341BC(lbl_804BF768->field_0x24, 0x1DF)) {
-        u8* pObject = pContext->field_0x14;
+    if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1DF)) {
+        u8* pObject = (u8*)pContext->mpUnk14;
         u8* pChild = *(u8**)(pObject + 0x18);
         u8* pState = *(u8**)(pChild + 0x60);
 
         *(s32*)(pState + 0x60) = *(s32*)(pScene + 0x4);
 
-        fn_802287E4(*(u8**)(pContext->field_0x14 + 0x18), 4, 0);
+        fn_802287E4(*(u8**)((u8*)pContext->mpUnk14 + 0x18), 4, 0);
         fn_801FBEB4(lbl_804BF730->field_0x74);
-        fn_802318E0(pContext->field_0x14);
+        fn_802318E0(pContext->mpUnk14);
     }
 
-    if (fn_80234160(lbl_804BF768->field_0x24, 0x1E2)) {
+    if (fn_80234160(lbl_804BF768->mpInfoHolder, 0x1E2)) {
         bool isFinished = fn_801FBE98(lbl_804BF730->field_0x74) == 0;
 
         if (isFinished) {
             return;
         }
 
-        fn_80234130(lbl_804BF768->field_0x24, 0x1E2);
+        fn_80234130(lbl_804BF768->mpInfoHolder, 0x1E2);
     }
 
-    fn_80234128(lbl_804BF768->field_0x24, 4);
+    fn_80234128(lbl_804BF768->mpInfoHolder, 4);
 }
+
+struct Unk80237A28Node {
+    u8 pad_00[0x14];
+    s32 mUnk14; // at 0x14
+};
+struct Unk80237A28Mid {
+    u8 pad_00[0x38];
+    Unk80237A28Node* mpUnk38; // at 0x38
+};
+struct Unk80237A28Owner {
+    u8 pad_00[0x4];
+    Unk80237A28Mid* mpUnk04; // at 0x4
+};
+struct Unk80237A28View {
+    u8 pad_00[0x5C];
+    f32 mUnk5C; // at 0x5C
+    u8 pad_60[0x10];
+    s32 mUnk70; // at 0x70
+};
+struct Unk80237A28Sub {
+    u8 pad_00[0x50];
+    Unk80237A28View* mpUnk50; // at 0x50
+};
+struct Unk80237A28Obj {
+    u8 pad_00[0x18];
+    Unk80237A28Sub* mpUnk18; // at 0x18
+};
+struct Unk80237A28Ctx {
+    u8 pad_00[0x14];
+    Unk80237A28Obj* mpUnk14;   // at 0x14
+    Unk80237A28Owner* mpUnk18; // at 0x18
+    u8 pad_1C[0x8];
+    void* mpUnk24; // at 0x24
+};
+struct Unk80237A28Mode {
+    u8 pad_00[0x8];
+    s32 mUnk08; // at 0x8
+};
 
 /**
  * @brief Updates the tennis scene
  */
 extern "C" void fn_80237A28(void) {
-    u8* pBase = (u8*)lbl_804BF768;
+    Unk803C3870* pContext = lbl_804BF768;
 
-    if (fn_802341BC(*(void**)(pBase + 0x24), 0x1F8)) {
-        u8 color[4];
+    if (fn_802341BC(pContext->mpInfoHolder, 0x1F8)) {
+        void* pMgr = lbl_804BF730->field_0x6C;
+        u8 color[4] = {lbl_804C2B50, lbl_804C2B51, lbl_804C2B52, lbl_804C2B53};
 
-        color[0] = lbl_804C2B50;
-        color[1] = lbl_804C2B51;
-        color[2] = lbl_804C2B52;
-        color[3] = lbl_804C2B53;
-        fn_801F5634(*(void**)((u8*)lbl_804BF730 + 0x6C), 7, 1, color);
+        fn_801F5634(pMgr, 7, 1, color);
     }
 
-    if (fn_80234204(*(void**)((u8*)lbl_804BF768 + 0x24), 0x1F9, 1) == 0) {
-        if (fn_802341BC(*(void**)((u8*)lbl_804BF768 + 0x24), 0x216)) {
-            u8* p18 = *(u8**)(*(u8**)(pBase + 0x14) + 0x18);
+    if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x1F9, 1) == 0) {
+        if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x216)) {
+            fn_802287E4(pContext->mpUnk14->mpUnk18, 0, 0);
             f32 value = lbl_804C2B54;
+            pContext->mpUnk14->mpUnk18->mpActor->mUnk70 = 0;
 
-            fn_802287E4(p18, 0, 0);
-            *(s32*)(*(u8**)(p18 + 0x50) + 0x70) = 0;
+            RPTnsSndSub* p = pContext->mppSndObject[1]->mpUnk38;
 
-            u8* p = *(u8**)(*(u8**)(*(u8**)(pBase + 0x18) + 4) + 0x38);
-
-            if (*(s32*)(p + 0x14) != 0 && sTVMode__Q23EGG6Screen == 0 &&
-                *(s32*)((u8*)lbl_804BF770 + 0x8) == 2) {
+            if (p->mUnk14 != 0 && sTVMode__Q23EGG6Screen == 0 &&
+                lbl_804BF770->mUnk08 == 2) {
                 value = lbl_804C2B58;
             }
 
-            *(f32*)(*(u8**)(p18 + 0x50) + 0x5C) = value;
-            fn_802318A4(*(void**)(pBase + 0x14));
+            pContext->mpUnk14->mpUnk18->mpActor->mUnk5C = value;
+            fn_802318A4(pContext->mpUnk14);
         }
 
-        if (fn_80234204(*(void**)((u8*)lbl_804BF768 + 0x24), 0x219, 0x1E) == 0) {
-            switch (*(s32*)((u8*)lbl_804BF770 + 0x8)) {
+        if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x219, 0x1E) == 0) {
+            switch (lbl_804BF770->mUnk08) {
             case 1:
-                fn_80234128(*(void**)((u8*)lbl_804BF768 + 0x24), 0xF);
+                fn_80234128(lbl_804BF768->mpInfoHolder, 0xF);
                 break;
             case 2:
-                fn_80234128(*(void**)((u8*)lbl_804BF768 + 0x24), 0x14);
+                fn_80234128(lbl_804BF768->mpInfoHolder, 0x14);
                 break;
             case 3:
-                fn_80234128(*(void**)((u8*)lbl_804BF768 + 0x24), 0x19);
+                fn_80234128(lbl_804BF768->mpInfoHolder, 0x19);
                 break;
             }
         }

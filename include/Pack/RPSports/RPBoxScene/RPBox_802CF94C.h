@@ -158,7 +158,8 @@ struct Unk802CF94CStyle {
  */
 class Unk802CF94COwner {
 public:
-    char unk0[0x18];             // at 0x0
+    char unk0[0x14];             // at 0x0
+    s32 mUnk14;                  // at 0x14
     u8 m18;                      // at 0x18
     char unk19[0x1E - 0x19];     // at 0x19
     u16 m1E;                     // at 0x1E

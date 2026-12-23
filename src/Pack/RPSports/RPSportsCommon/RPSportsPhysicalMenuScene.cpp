@@ -101,17 +101,15 @@ struct Unk804BF708 {
 
 extern "C" Unk804BF708* lbl_804BF708;
 
-// TODO(fork): 55% registers: the audio tail needs two changeNameToIdRP
-// conversions (one before the stream-ID compare, one as the startSound
-// argument), not the single one startStream(pName) inlines.
 /**
  * @brief Re-initializes this scene
  *
  * @param pScene Scene
  */
 extern "C" void fn_801ECD64(RPSportsPhysicalMenuScene* pScene) {
-    fn_801E72D0(lbl_804BF708);
-    lbl_804BF708->unk8 = 1;
+    Unk804BF708* pUnk = lbl_804BF708;
+    fn_801E72D0(pUnk);
+    pUnk->unk8 = 1;
 
     pScene->mpMenu->reset(pScene->mpScreen);
     pScene->mpMenu->mpMenuFrame = pScene->mpMenuFrame;
@@ -122,11 +120,7 @@ extern "C" void fn_801ECD64(RPSportsPhysicalMenuScene* pScene) {
 
     fn_801D5888(pScene->mpMenuBgModel);
 
-    RPSndAudioMgr* pAudio = RPSndAudioMgr::instance();
-    if (pAudio->getStreamSoundId() !=
-        pAudio->changeNameToIdRP(lbl_80387880)) {
-        pAudio->startStream(lbl_80387880);
-    }
+    RPSndAudioMgr::instance()->startStream(lbl_80387880);
 }
 
 // Extern Functions

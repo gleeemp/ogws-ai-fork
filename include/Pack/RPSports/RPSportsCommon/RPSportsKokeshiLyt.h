@@ -57,6 +57,11 @@ struct RPSportsKokeshiLytEntry {
  */
 class Unk803C8430 {
 public:
+    /**
+     * @brief Constructor
+     */
+    Unk803C8430() : unk04(0) {}
+
     virtual void createIcons();  // at 0x8
     virtual void createLayout(RPSysLytResAccessor* pAccessor,
                               RPSysMessage* pMessage); // at 0xC
@@ -99,14 +104,12 @@ public:
     bool mSaved108[4];                  // at 0x108
     bool mSaved10C[4];                  // at 0x10C
     s32 mCount;                         // at 0x110
-    u32 mState;                         // at 0x114
+    s32 mState;                         // at 0x114
     u32 unk118;                         // at 0x118
     bool mSaved11C[4];                  // at 0x11C
     RPSysLytAnmObj* mpAnm120[3];         // at 0x120
     RPSysLytAnmObj* mpAnm12C[3];         // at 0x12C
-    nw4r::lyt::Pane* mpPane138;          // at 0x138
-    nw4r::lyt::Pane* mpPane13C;          // at 0x13C
-    nw4r::lyt::Pane* mpPane140;          // at 0x140
+    nw4r::lyt::Pane* mpPane138[3];       // at 0x138
 };
 
 //! @}

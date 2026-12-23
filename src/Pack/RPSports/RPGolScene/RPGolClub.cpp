@@ -60,7 +60,7 @@ extern f32 lbl_804C43E8;
 
 extern "C" {
 // Extern Functions (continued)
-void fn_802B7770(RPGolClubSound* pSound, int id);
+void fn_802B7770(RPSportsSndObject* pSound, int id);
 
 // Extern Data (continued)
 f32 lbl_804C44A0;
@@ -302,29 +302,34 @@ extern "C" void fn_802AABCC() {
     lbl_804BF908 = NULL;
 }
 
-// TODO(fork): 40.01% scheduling: both initializer tables and the vtable are written;
-// MWCC schedules the color and pointer stores differently from retail.
+// TODO(fork): 77.76% scheduling: the local pointer array loop adds 10 stack stores and
+// stores the pointer table in index order; retail uses direct stores with 7 spills and
+// interleaves the color loads with the pointer addresses.
 extern "C" void* fn_802AA714(void* pObj) {
     __ct__15RP_DEBUG_STUB_1Fv(pObj);
     *(u32**)pObj = lbl_803C7E88;
 
-    lbl_804A8CE0[0] = lbl_8038E928 + 0x00;
-    lbl_804A8CE0[1] = lbl_8038E928 + 0x09;
-    lbl_804A8CE0[2] = lbl_8038E928 + 0x16;
-    lbl_804A8CE0[3] = lbl_8038E928 + 0x1B;
-    lbl_804A8CE0[4] = lbl_8038E928 + 0x24;
-    lbl_804A8CE0[5] = lbl_8038E928 + 0x29;
-    lbl_804A8CE0[6] = lbl_8038E928 + 0x30;
-    lbl_804A8CE0[7] = lbl_8038E928 + 0x39;
-    lbl_804A8CE0[8] = lbl_8038E928 + 0x3C;
-    lbl_804A8CE0[9] = lbl_8038E928 + 0x3F;
-    lbl_804A8CE0[10] = lbl_8038E928 + 0x4E;
-    lbl_804A8CE0[11] = lbl_8038E928 + 0x5B;
-    lbl_804A8CE0[12] = lbl_8038E928 + 0x62;
-    lbl_804A8CE0[13] = lbl_8038E928 + 0x67;
-    lbl_804A8CE0[14] = lbl_8038E928 + 0x6A;
-    lbl_804A8CE0[15] = lbl_8038E928 + 0x6D;
-    lbl_804A8CE0[16] = lbl_8038E928 + 0x74;
+    char* names[17];
+    names[0] = lbl_8038E928 + 0x00;
+    names[1] = lbl_8038E928 + 0x09;
+    names[2] = lbl_8038E928 + 0x16;
+    names[3] = lbl_8038E928 + 0x1B;
+    names[4] = lbl_8038E928 + 0x24;
+    names[5] = lbl_8038E928 + 0x29;
+    names[6] = lbl_8038E928 + 0x30;
+    names[7] = lbl_8038E928 + 0x39;
+    names[8] = lbl_8038E928 + 0x3C;
+    names[9] = lbl_8038E928 + 0x3F;
+    names[10] = lbl_8038E928 + 0x4E;
+    names[11] = lbl_8038E928 + 0x5B;
+    names[12] = lbl_8038E928 + 0x62;
+    names[13] = lbl_8038E928 + 0x67;
+    names[14] = lbl_8038E928 + 0x6A;
+    names[15] = lbl_8038E928 + 0x6D;
+    names[16] = lbl_8038E928 + 0x74;
+    for (int i = 0; i < 17; i++) {
+        lbl_804A8CE0[i] = names[i];
+    }
 
     {
         GXColor color = lbl_804C445C;
@@ -472,8 +477,9 @@ extern "C" void* fn_802AA5B8(RPGolClub* pObj, int freeFlag) {
     return pObj;
 }
 
-// TODO(fork): 45.96% big: the inline audio-actor construction and the vtable/ctor
-// details of the created objects are missing.
+// TODO(fork): 96.27% registers: the body is one null check too deep. Retail has a
+// single check (new's, branching past the whole body), here the `if` after `new`
+// is checked a second time; the rest matches.
 extern "C" void fn_802AA380() {
     RPGolClub* pClub = new RPGolClub;
 
@@ -813,14 +819,16 @@ extern "C" void fn_802A9854(RPGolClub* pClub, u8 value) {
 }
 
 /**
- * @brief Calls the lost-model handler of the club's sound object
+ * @brief Sets the position of the club's sound actors
  *
  * @param pClub Club object
+ * @param rPos Position
  */
-extern "C" void fn_802A9840(RPGolClub* pClub) {
+extern "C" void fn_802A9840(RPGolClub* pClub,
+                            const nw4r::math::VEC3& rPos) {
     RPGolClubSound* pSound = pClub->mpSound;
 
-    pSound->V16();
+    pSound->set3DPosition(rPos);
 }
 
 /**
@@ -831,25 +839,241 @@ extern "C" void fn_802A9840(RPGolClub* pClub) {
 extern "C" void fn_802A9744(RPGolClub* pClub) {
     f32 value = pClub->mItems[pClub->mIndex]->V6();
 
-    pClub->mpSound->m80 = 1 << lbl_804BF8D0->mp334->m84;
+    pClub->mpSound->mRemoteFlag = 1 << lbl_804BF8D0->mp334->m84;
 
     switch (pClub->mItems[pClub->mIndex]->m4) {
     case 0:
         fn_802B7770(pClub->mpSound, 0x7);
-        ((void (*)(RPGolClubSound*, int, f32))fn_802B7770)(pClub->mpSound, 0x8,
-                                                          value);
+        ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound, 0x8,
+                                                             value);
         break;
     case 1:
     case 2:
         fn_802B7770(pClub->mpSound, 0x9);
-        ((void (*)(RPGolClubSound*, int, f32))fn_802B7770)(pClub->mpSound, 0xA,
-                                                          value);
+        ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound, 0xA,
+                                                             value);
         break;
     case 3:
         fn_802B7770(pClub->mpSound, 0xB);
-        ((void (*)(RPGolClubSound*, int, f32))fn_802B7770)(pClub->mpSound, 0xC,
-                                                          value);
+        ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound, 0xC,
+                                                             value);
         break;
+    }
+}
+
+namespace EGG {
+class CoreController;
+}
+
+extern "C" {
+EGG::CoreController* fn_802A0CA8(RPGolWind334* pSub);
+void fn_802A39E0(nw4r::math::VEC2* pOut, const nw4r::math::VEC3* pIn);
+s32 fn_802A3DE4(RPGolClub7E88* pObj, const f32* pPos, f32* pOutPos,
+                f32* pOutPos2, u16* pOutIndex, s32* pOutMask);
+void fn_802955D0(nw4r::math::VEC3* pMtx, const nw4r::math::VEC3* pVecA,
+                 const nw4r::math::VEC3* pVecB);
+s32 fn_80297074(RPGolSimulateManagerObj* pObj);
+f32 fn_8029792C();
+void fn_802B7888(RPSportsSndObject* pSound, u32 type, f32 frame);
+RPSysEffect* fn_802B81A0(RPSysEffect* pEffect, const char* pName,
+                         const nw4r::math::VEC3* pPos,
+                         const nw4r::math::VEC3* pDir);
+RPSysEffect* fn_802B7F10(RPSysEffect* pEffect, const char* pName,
+                         const f32* pMtx);
+void fn_802B7E9C(RPSysEffect* pEffect, s32 flag);
+void fn_802C7660(RPGolClub795C* pObj, EGG::CoreController* pController);
+}
+
+/**
+ * @brief Updates the club's sounds, rumble and effect for the current swing
+ *
+ * @param pClub Club object
+ * @param arg1 Shot type
+ * @param arg2 Whether the update is paused
+ * @param arg3 Whether the update is silent
+ */
+// TODO(fork): 99.17% registers: the fmadds operand order and the turn/normal FPR
+// allocation differ; the body is complete.
+extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
+    RPGolClubItem* pItem = pClub->mItems[pClub->mIndex];
+    s32 type = pItem->m4;
+    f32 frame = pItem->V7();
+
+    pClub->mpSound->mRemoteFlag = 1 << lbl_804BF8D0->mp334->m84;
+
+    if (arg2 == 0) {
+        switch (type) {
+        case 0:
+            fn_802B7770(pClub->mpSound, 1);
+            ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound,
+                                                                 2, frame);
+            break;
+        case 1:
+        case 2:
+            fn_802B7770(pClub->mpSound, 3);
+            ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound,
+                                                                 4, frame);
+            break;
+        case 3:
+            fn_802B7770(pClub->mpSound, 5);
+            ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound,
+                                                                 6, frame);
+            break;
+        }
+    }
+
+    if (arg2 == 0) {
+        RPGolWind334* pSub = lbl_804BF8D0->mp334;
+        u16 mode = pSub->m6C;
+        EGG::CoreController* pController = fn_802A0CA8(pSub);
+
+        switch (type) {
+        case 0:
+            fn_802C7660(&pClub->mp20[0], pController);
+            break;
+        case 1:
+        case 2:
+            if (mode == 2) {
+                fn_802C7660(&pClub->mp20[2], pController);
+            } else if (mode == 3) {
+                fn_802C7660(&pClub->mp20[3], pController);
+            } else {
+                fn_802C7660(&pClub->mp20[1], pController);
+            }
+            break;
+        case 3:
+            if (frame < 0.25f) {
+                fn_802C7660(&pClub->mp20[4], pController);
+            } else if (frame < 0.5f) {
+                fn_802C7660(&pClub->mp20[5], pController);
+            } else if (frame < 0.75f) {
+                fn_802C7660(&pClub->mp20[6], pController);
+            } else {
+                fn_802C7660(&pClub->mp20[7], pController);
+            }
+            break;
+        }
+    }
+
+    s32 flag = fn_80297074(lbl_804BF890->pCurrent);
+    nw4r::math::VEC3 pos = *lbl_804BF890->pCurrent->mpUnk4C;
+    nw4r::math::VEC3 dir(lbl_804BF8D0->mp334->m40.x, 0.0f,
+                         lbl_804BF8D0->mp334->m40.y);
+
+    if (arg2 == 0 && arg3 == 0 && flag != 0 && lbl_804BF900->mIndex != 3) {
+        u8 effect[0x80];
+        fn_802B81A0((RPSysEffect*)effect, lbl_8038E698 + 0xA4, &pos, &dir);
+
+        f32 power = frame * 0.35f + 0.35f;
+        if (power < 0.35f) {
+            power = 0.35f;
+        } else if (power > 0.7f) {
+            power = 0.7f;
+        }
+        ((RPSysEffect*)effect)->setPowerSpecDir(power);
+
+        f32 life = frame * 27.0f + 20.0f;
+        if (life < 20.0f) {
+            life = 20.0f;
+        } else if (life > 47.0f) {
+            life = 47.0f;
+        }
+        ((RPSysEffect*)effect)->setLife((u16)life);
+        fn_802B7E9C((RPSysEffect*)effect, -1);
+    }
+
+    fn_802B7888(pClub->mpSound, arg1, frame);
+
+    if (flag == 0 && arg2 == 0 && arg3 == 0) {
+        if (frame < 0.0f) {
+            frame = 0.0f;
+        } else if (frame > 1.0f) {
+            frame = 1.0f;
+        }
+
+        f32 turn = fn_8029792C();
+        nw4r::math::VEC2 pos2D;
+        fn_802A39E0(&pos2D, &pos);
+        nw4r::math::VEC3 hitPos;
+        nw4r::math::VEC3 normal;
+        fn_802A3DE4(lbl_804BF908, &pos2D.x, &hitPos.x, &normal.x, 0, 0);
+
+        f32 mtx[12];
+        fn_802955D0((nw4r::math::VEC3*)mtx, &normal, &dir);
+        f32 negTurn = -turn;
+        mtx[9] = normal.x * negTurn + hitPos.x;
+        mtx[10] = normal.y * negTurn + hitPos.y;
+        mtx[11] = normal.z * negTurn + hitPos.z;
+
+        switch (arg1) {
+        case 1:
+            if (type != 3) {
+                u8 effect[0x80];
+                fn_802B7F10((RPSysEffect*)effect, lbl_8038E698 + 0xB1, mtx);
+                ((RPSysEffect*)effect)->setLife(
+                    (u16)(frame * 15.0f + 30.0f));
+                ((RPSysEffect*)effect)->setEmitRatio(frame * 15.0f + 5.0f);
+                ((RPSysEffect*)effect)->setPowerSpecDir(frame * 0.2f + 0.3f);
+                ((RPSysEffect*)effect)->setPowerRadiationDir(frame * 0.3f +
+                                                              0.3f);
+                fn_802B7E9C((RPSysEffect*)effect, -1);
+                return;
+            }
+            break;
+        case 2:
+            if (type != 3) {
+                if (type != 0) {
+                    pClub->mpEffect->create();
+                    nw4r::math::MTX34 mtx34(mtx[0], mtx[3], mtx[6], mtx[9],
+                                            mtx[1], mtx[4], mtx[7], mtx[10],
+                                            mtx[2], mtx[5], mtx[8], mtx[11]);
+                    pClub->mpEffect->setMtx(mtx34);
+                    pClub->mpEffect->update();
+
+                    u8 effectA[0x80];
+                    fn_802B7F10((RPSysEffect*)effectA, lbl_8038E698 + 0xC2,
+                                mtx);
+                    u8 effectB[0x80];
+                    fn_802B7F10((RPSysEffect*)effectB, lbl_8038E698 + 0xD8,
+                                mtx);
+                    fn_802B7E9C((RPSysEffect*)effectB, -1);
+                    fn_802B7E9C((RPSysEffect*)effectA, -1);
+                }
+
+                u8 effect[0x80];
+                fn_802B7F10((RPSysEffect*)effect, lbl_8038E698 + 0xEC, mtx);
+                fn_802B7E9C((RPSysEffect*)effect, -1);
+                return;
+            }
+            break;
+        case 3:
+            if (type != 3) {
+                if (type == 0) {
+                    frame = 0.5f;
+                }
+
+                u8 effectA[0x80];
+                fn_802B7F10((RPSysEffect*)effectA, lbl_8038E698 + 0x100, mtx);
+                ((RPSysEffect*)effectA)->setLife(
+                    (u16)(frame * 15.0f + 30.0f));
+                ((RPSysEffect*)effectA)->setEmitRatio(frame * 12.0f + 1.0f);
+                ((RPSysEffect*)effectA)->setPowerSpecDir(frame * 0.9f + 0.4f);
+                ((RPSysEffect*)effectA)->setPowerRadiationDir(frame * 0.5f +
+                                                              0.0f);
+
+                u8 effectB[0x80];
+                fn_802B7F10((RPSysEffect*)effectB, lbl_8038E698 + 0x112, mtx);
+                ((RPSysEffect*)effectB)->setLife(
+                    (u16)(frame * 15.0f + 30.0f));
+                ((RPSysEffect*)effectB)->setEmitRatio(frame * 50.0f + 30.0f);
+                ((RPSysEffect*)effectB)->setPowerSpecDir(frame * 0.8f + 0.5f);
+                ((RPSysEffect*)effectB)->setPowerRadiationDir(frame * 0.2f +
+                                                              0.3f);
+                fn_802B7E9C((RPSysEffect*)effectB, -1);
+                fn_802B7E9C((RPSysEffect*)effectA, -1);
+            }
+            break;
+        }
     }
 }
 

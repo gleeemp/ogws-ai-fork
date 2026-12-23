@@ -371,21 +371,19 @@ extern "C" void fn_801D6AE4(void* pObj, s32 a, RPSysMessage* pMessage, s32 c,
                            s32 d, s32 e, ...);
 
 extern "C" void fn_801D33E8(RPSysPlayerSelectScene* pObj, s32 id);
-extern "C" void fn_801D5888();
+extern "C" void fn_801D5888(void* pObj);
 extern "C" void fn_801D715C(void* pObj);
-extern "C" void fn_801E4A88(s32 value);
+extern "C" void fn_801E4A88(void* pObj, s32 index);
 extern "C" void fn_801E9FF8(void* pObj, void* pArg);
 extern "C" void fn_801EA890(void* pObj);
 
 extern "C" char lbl_803846D0[];
 
 typedef s32 (*RPSndStartFn)(void*, void*, u32);
-typedef void (*VF10Fn)(void*, void*);
 
-// TODO(fork): 72.08% scheduling: retail reloads the audio manager per
-// sound block; the BGM start still uses the raw vtable form (slot 0xB4)
-// like the neighbouring sound blocks, because the header's startSound
-// virtual sits elsewhere.
+// TODO(fork): 99.89% registers: the sound name pointer and the sound id
+// swap r30/r31 (retail keeps the name in r30); every instruction and
+// branch agrees otherwise.
 /**
  * @brief Resets the player select scene
  *
@@ -404,8 +402,14 @@ extern "C" void fn_801D4C28(RPSysPlayerSelectScene* pObj) {
     pObj->mUnk52 = 0;
     pObj->mUnk53 = 0;
     pObj->mPlayer = 0;
+    bool isSelect;
     if (pObj->mPack == 0 &&
         RPSysQueuedScene::instance()->getNextSceneID() == 0xB) {
+        isSelect = true;
+    } else {
+        isSelect = false;
+    }
+    if (isSelect) {
         pObj->mState = 2;
     } else {
         pObj->mState = 0;
@@ -415,10 +419,10 @@ extern "C" void fn_801D4C28(RPSysPlayerSelectScene* pObj) {
     pObj->mUnk60 = -1;
 
     if (pObj->mpUnk68 != NULL) {
-        fn_801D5888();
+        fn_801D5888(pObj->mpUnk68);
         fn_801EA890(pObj->mpUnk6C);
     } else if (lbl_804BF6F8 != NULL) {
-        fn_801E4A88(9);
+        fn_801E4A88(lbl_804BF6F8, 9);
     }
 
     pObj->mpUnk74->unk0C();
@@ -430,53 +434,26 @@ extern "C" void fn_801D4C28(RPSysPlayerSelectScene* pObj) {
     }
     pObj->mpUnk78->unk0C();
     pObj->mpUnk7C->unk0C();
-    ((VF10Fn)(((void**)lbl_804BF700)[4]))(lbl_804BF700, pObj->mpUnk74);
+    lbl_804BF700->VF_0x10(pObj->mpUnk74);
     fn_801E9FF8(lbl_804BF710, pObj->mpUnk74);
     RPSysCoreController::disableConnection();
 
     if (pObj->mPack == 0) {
         s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
 
         if (sceneID == 0xA) {
-            const char* pName = lbl_803846D0 + 0x3A;
-            u32 id = pMgr->changeNameToIdRP(pName);
-            if (pMgr->getStreamSoundId() != id) {
-                pMgr->startStream(pName);
-            }
+            RPSndAudioMgr::instance()->startStream(lbl_803846D0 + 0x3A);
         } else if (sceneID == 0xB) {
-            const char* pName = lbl_803846D0 + 0x4F;
-            u32 id = pMgr->changeNameToIdRP(pName);
-            if (pMgr->getStreamSoundId() != id) {
-                pMgr->startStream(pName);
-            }
+            RPSndAudioMgr::instance()->startStream(lbl_803846D0 + 0x4F);
         } else {
-            const char* pName = lbl_803846D0 + 0x66;
-            u32 id = pMgr->changeNameToIdRP(pName);
-            if (pMgr->getStreamSoundId() != id) {
-                pMgr->startStream(pName);
-            }
+            RPSndAudioMgr::instance()->startStream(lbl_803846D0 + 0x66);
         }
     } else {
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
         const char* pName = lbl_803846D0 + 0x7C;
-        u32 id = pMgr->changeNameToIdRP(pName);
-        nw4r::snd::detail::BasicSound* pSound =
-            *(nw4r::snd::detail::BasicSound**)((u8*)pMgr + 0x920);
-        u32 curId = pSound != NULL ? pSound->GetId() : -1;
-        if (curId != id) {
-            if (pSound != NULL) {
-                pSound->Stop(0);
-            }
-            ((RPSndStartFn)(((void**)pMgr)[45]))(pMgr, (u8*)pMgr + 0x920, id);
-            if (RPSysProjectLocal::instance()->getFrameRate() ==
-                    RPSysProjectLocal::EFrameRate_50Hz &&
-                pMgr->getSoundArchive().GetSoundType(id) == 1 &&
-                *(nw4r::snd::detail::BasicSound**)((u8*)pMgr + 0x920) != NULL &&
-                (pMgr->getSoundArchive().GetSoundUserParam(id) & 0x80000000)) {
-                nw4r::snd::SeqSoundHandle seq((nw4r::snd::SoundHandle*)((u8*)pMgr + 0x920));
-                seq.SetTempoRatio(0.8333333f);
-            }
+
+        if (!pMgr->isFanfareDisabled()) {
+            pMgr->startBgm(pName);
         }
     }
 

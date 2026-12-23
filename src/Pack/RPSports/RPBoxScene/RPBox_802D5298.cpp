@@ -1,10 +1,13 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPBoxScene/RPBoxGlove.h>
 #include <nw4r/math.h>
 
 // Extern Functions
-extern "C" void fn_801B9EC0(u32 obj, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5,
-                            void* pVecA, void* pVecB);
+extern "C" void fn_801B9EC0(RPBoxBallBody* pBody,
+                            const nw4r::math::VEC3& rForce,
+                            const nw4r::math::VEC3& rPos, f32 a, f32 b, f32 c,
+                            f32 d, f32 e);
 
 // Extern Data
 extern f32 lbl_804C4E10;
@@ -65,90 +68,6 @@ struct Unk802D5298 {
 };
 
 // ---- retry: fn_802D5298 ----
-/**
- * @brief Object with a bit flag word
- */
-struct Unk802D5298_Flags {
-    u8 pad00[0x44]; // at 0x00
-    u32 unk44;      // at 0x44
-};
-
-/**
- * @brief Object nested two levels below the root
- */
-struct Unk802D5298_Sub {
-    u8 pad00[0x170]; // at 0x00
-    s32 unk170;      // at 0x170
-};
-
-/**
- * @brief Root object of the owner
- */
-struct Unk802D5298_Root {
-    u8 pad00[0x74];          // at 0x00
-    s32 unk74;               // at 0x74
-    u8 pad78[0x4C];          // at 0x78
-    Unk802D5298_Sub* unkC4;  // at 0xC4
-    u8 padC8[0x18];          // at 0xC8
-    Unk802D5298_Flags* unkE0; // at 0xE0
-    Unk802D5298_Flags* unkE4; // at 0xE4
-};
-
-/**
- * @brief Interface with the virtual function of the owner
- */
-struct Unk802D5298_Iface {
-    u8 pad00[0x44];             // at 0x00
-    s32 (*unk44)(void* pObj);    // at 0x44
-};
-
-/**
- * @brief Owner of the state of the function
- */
-struct Unk802D5298_Owner {
-    Unk802D5298_Root* unk0;       // at 0x0
-    u8 pad04[0x40];               // at 0x04
-    u32 unk44;                    // at 0x44
-    u8 pad48[0xF8];               // at 0x48
-    u32 unk140;                   // at 0x140
-    Unk802D5298_Iface* unk144;     // at 0x144
-};
-
-/**
- * @brief First argument of the function
- */
-struct Unk802D5298_A {
-    u8 pad00[0x8];              // at 0x00
-    nw4r::math::VEC3 unk8;      // at 0x08
-    u8 pad14[0x50];             // at 0x14
-    Unk802D5298_Owner* unk64;    // at 0x64
-};
-
-/**
- * @brief Dispatch data of the second argument
- */
-struct Unk802D5298_Dispatch {
-    s32 unk0;  // at 0x0
-    u8 pad4[2]; // at 0x4
-    u8 unk6;   // at 0x6
-};
-
-/**
- * @brief Second argument of the function
- */
-struct Unk802D5298_B {
-    u8 pad00[0x40];                 // at 0x00
-    Unk802D5298_Dispatch* unk40;     // at 0x40
-};
-
-/**
- * @brief Third argument of the function
- */
-struct Unk802D5298_C {
-    u8 pad00[0x10];             // at 0x00
-    nw4r::math::VEC3 unk10;     // at 0x10
-    nw4r::math::VEC3* unk1C;    // at 0x1C
-};
 
 /**
  * @brief Adds the specified bits to the two masks of the object
@@ -211,58 +130,59 @@ extern "C" void fn_802D54C4(Unk802D5298* pObj) {
 }
 
 /**
- * @brief Updates the state of the owner from the given arguments
+ * @brief Takes a hit on a point of the torso's rope
  *
- * @param pA First argument
- * @param pB Second argument
- * @param pC Third argument
+ * @param pThis First argument
+ * @param pOther Second argument
+ * @param pContact Third argument
  * @param f Value compared against the threshold
  */
-extern "C" void fn_802D5298(Unk802D5298_A* pA, Unk802D5298_B* pB,
-                            Unk802D5298_C* pC, f32 f) {
-    s32 mode = pB->unk40->unk0;
-    nw4r::math::VEC3 vec;
-    nw4r::math::VEC3Add(&vec, &pA->unk8, pC->unk1C);
+extern "C" void fn_802D5298(RPBoxRopeHit* pThis, Unk803C9080* pOther,
+                            const RPBoxBallContact* pContact, f32 f) {
+    const RPBoxBallHitData* pData =
+        static_cast<RPBoxBallHitData*>(pOther->unk40);
+    nw4r::math::VEC3 pos;
+    nw4r::math::VEC3Add(&pos, &pThis->mPos, pContact->mpOffset);
 
-    switch (mode) {
+    switch (pData->mKind) {
     case 0: {
-        if (pB->unk40->unk6 > 3) {
+        if (pData->mUnk6 > 3) {
             break;
         }
-        Unk802D5298_Owner* pOwner = pA->unk64;
-        nw4r::math::VEC3 scale =
-            pC->unk10 *
+        RPBoxTorso* pTorso = pThis->mpTorso;
+        nw4r::math::VEC3 force =
+            pContact->mForce *
             (f > lbl_804C4E10 ? lbl_804C4E14 : lbl_804C4E40);
-        fn_801B9EC0(pOwner->unk140, lbl_8038FBD4[0], lbl_8038FBD4[1],
-                    lbl_8038FBD4[2], lbl_8038FBD4[3], lbl_8038FBD4[4],
-                    &scale, &vec);
+        fn_801B9EC0(pTorso->mpHolder, force, pos, lbl_8038FBD4[0],
+                    lbl_8038FBD4[1], lbl_8038FBD4[2], lbl_8038FBD4[3],
+                    lbl_8038FBD4[4]);
         break;
     }
     case 1: {
-        Unk802D5298_Owner* pOwner = pA->unk64;
-        nw4r::math::VEC3 scale =
-            pC->unk10 *
+        RPBoxTorso* pTorso = pThis->mpTorso;
+        nw4r::math::VEC3 force =
+            pContact->mForce *
             (f > lbl_804C4E10 ? lbl_804C4E14 : lbl_804C4E40);
-        fn_801B9EC0(pOwner->unk140, lbl_8038FBE8[0], lbl_8038FBE8[1],
-                    lbl_8038FBE8[2], lbl_8038FBE8[3], lbl_8038FBE8[4],
-                    &scale, &vec);
-        if (pOwner->unk0->unk74 == 4) {
-            if (pOwner->unk144->unk44(pOwner) == 1 &&
-                pOwner->unk0->unkC4->unk170 == 2) {
-                pOwner->unk44 |= 0x40;
+        fn_801B9EC0(pTorso->mpHolder, force, pos, lbl_8038FBE8[0],
+                    lbl_8038FBE8[1], lbl_8038FBE8[2], lbl_8038FBE8[3],
+                    lbl_8038FBE8[4]);
+
+        if (pTorso->mpBoxer->mUnk74 == 4) {
+            if (pTorso->unk44() == 1 &&
+                pTorso->mpBoxer->mpRoot->mUnk170 == 2) {
+                pTorso->mUnk44 |= 0x40;
             }
-        }
-        if (!(pOwner->unk44 & 0x10)) {
-            if (pOwner->unk144->unk44(pOwner) == 1 ||
-                pOwner->unk144->unk44(pOwner) == 0) {
-                if (!(pOwner->unk0->unkE0->unk44 & 0x10) &&
-                    !(pOwner->unk0->unkE4->unk44 & 0x10)) {
-                    pOwner->unk44 |= 0x20;
-                    pOwner->unk0->unkE0->unk44 |= 0x10;
-                    pOwner->unk0->unkE4->unk44 |= 0x10;
+            if (!(pTorso->mUnk44 & 0x10)) {
+                if (pTorso->unk44() == 1 || pTorso->unk44() == 0) {
+                    if (!(pTorso->mpBoxer->mpHead->mUnk44 & 0x10) &&
+                        !(pTorso->mpBoxer->mpTorso->mUnk44 & 0x10)) {
+                        pTorso->mUnk44 |= 0x20;
+                        pTorso->mpBoxer->mpHead->mUnk44 |= 0x10;
+                        pTorso->mpBoxer->mpTorso->mUnk44 |= 0x10;
+                    }
                 }
+                pTorso->mUnk44 |= 0x10;
             }
-            pOwner->unk44 |= 0x10;
         }
         break;
     }

@@ -138,19 +138,18 @@ extern "C" void fn_80243990(Unk803C4D00* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 89.39% registers: the ids copy loads through a copied base
-// instead of the lwzu form retail uses; the pane visibility block differs in
-// register colouring.
+// TODO(fork): 92.92% registers: the ids base takes r21 where retail has r22
+// (the pMsg temp the other way round); the pane visibility block computes
+// !flag with xori where retail normalizes it from cntlzw.
 extern "C" void fn_80243A14(Unk803C4D00* pObj) {
-    u32 ids[16] = {
-        lbl_8038BE28[0],  lbl_8038BE28[1],  lbl_8038BE28[2],  lbl_8038BE28[3],
-        lbl_8038BE28[4],  lbl_8038BE28[5],  lbl_8038BE28[6],  lbl_8038BE28[7],
-        lbl_8038BE28[8],  lbl_8038BE28[9],  lbl_8038BE28[10], lbl_8038BE28[11],
-        lbl_8038BE28[12], lbl_8038BE28[13], lbl_8038BE28[14], lbl_8038BE28[15],
-    };
-
     RPSysMessage* pMsg = *(RPSysMessage**)((u8*)lbl_804BF768 + 0x34);
-    bool flag = false;
+
+    const u32* pId = lbl_8038BE28;
+    u32 ids[16] = {
+        *pId++, *pId++, *pId++, *pId++, *pId++, *pId++, *pId++, *pId++,
+        *pId++, *pId++, *pId++, *pId++, *pId++, *pId++, *pId++, *pId++,
+    };
+    int flag = 0;
 
     if (pObj->mUnk4C[0] == 3 && pObj->mUnk4C[1] == 3) {
         flag = true;
@@ -262,9 +261,8 @@ extern "C" void fn_80243EA0(Unk803C4D00* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 91.20% registers: the name-table copies and the anm/pane/text
-// box loops have the right shape, but the register colours differ.
 extern "C" void fn_80243F60(Unk803C4D00* pObj) {
+    s32 j;
     RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
     void* pFile = RPSysResourceManager::GetFileFromArchive(
         RPUtlGameResourceMgr::instance()->getArchive(1), (const char*)(lbl_8038BE68 + 0xC7), NULL);
@@ -278,21 +276,21 @@ extern "C" void fn_80243F60(Unk803C4D00* pObj) {
         pObj->mpAnm[i] = pObj->mpLayout->createAnmObj(NULL, pAccessor, anmNames[i]);
     }
 
+    const char* const* ppPaneName = (const char* const*)lbl_8038BDF0;
     const char* paneNames[9] = {
-        (const char*)lbl_8038BDF0[0], (const char*)lbl_8038BDF0[1], (const char*)lbl_8038BDF0[2],
-        (const char*)lbl_8038BDF0[3], (const char*)lbl_8038BDF0[4], (const char*)lbl_8038BDF0[5],
-        (const char*)lbl_8038BDF0[6], (const char*)lbl_8038BDF0[7], (const char*)lbl_8038BDF0[8],
+        *ppPaneName++, *ppPaneName++, *ppPaneName++, *ppPaneName++, *ppPaneName++,
+        *ppPaneName++, *ppPaneName++, *ppPaneName++, *ppPaneName++,
     };
-    for (int i = 8; i >= 0; i--) {
-        pObj->mpPane[i] = pObj->mpLayout->findPane(paneNames[i]);
+    for (j = 8; j >= 0; j--) {
+        pObj->mpPane[j] = pObj->mpLayout->findPane(paneNames[j]);
     }
 
+    const char* const* ppBoxName = (const char* const*)lbl_8038BE18;
     const char* boxNames[4] = {
-        (const char*)lbl_8038BE18[0], (const char*)lbl_8038BE18[1],
-        (const char*)lbl_8038BE18[2], (const char*)lbl_8038BE18[3],
+        *ppBoxName++, *ppBoxName++, *ppBoxName++, *ppBoxName++,
     };
-    for (int i = 3; i >= 0; i--) {
-        pObj->mpTextBox[i] = pObj->mpLayout->findTextBox(boxNames[i]);
+    for (j = 3; j >= 0; j--) {
+        pObj->mpTextBox[j] = pObj->mpLayout->findTextBox(boxNames[j]);
     }
 }
 

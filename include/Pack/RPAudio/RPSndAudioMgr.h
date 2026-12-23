@@ -6,6 +6,7 @@
 #include <Pack/RPAudio/RPSndMoveParam.h>
 #include <Pack/RPAudio/RPSndStaticMgr.h>
 #include <Pack/RPSingleton.h>
+#include <Pack/RPSystem/RPSysProjectLocal.h>
 
 #include <egg/audio.h>
 
@@ -162,7 +163,25 @@ public:
      * @return Success
      */
     bool startBgm(const char* pName) {
-        return startBgm(changeNameToIdRP(pName));
+        u32 id = changeNameToIdRP(pName);
+
+        if (mHandleBgm.IsAttachedSound() && mHandleBgm.GetId() == id) {
+            return false;
+        }
+
+        mHandleBgm.Stop(0);
+        bool success = startSound(&mHandleBgm, id);
+
+        if (RPSysProjectLocal::instance()->getFrameRate() ==
+                RPSysProjectLocal::EFrameRate_50Hz &&
+            getSoundArchive().GetSoundType(id) == nw4r::snd::SOUND_TYPE_SEQ &&
+            mHandleBgm.IsAttachedSound() &&
+            (getSoundArchive().GetSoundUserParam(id) & 0x80000000)) {
+            nw4r::snd::SeqSoundHandle handle(&mHandleBgm);
+            handle.SetTempoRatio(50.0f / 60.0f);
+        }
+
+        return success;
     }
 
     /**
@@ -240,7 +259,65 @@ public:
      * @return Success
      */
     bool startStream(const char* pName) {
-        return startStream(changeNameToIdRP(pName));
+        const char* pStreamName = pName;
+        u32 id = changeNameToIdRP(pStreamName);
+        if (mHandleStream.detail_GetAttachedSound() != NULL &&
+            getStreamSoundId() == id) {
+            return false;
+        }
+
+        if (mIsDisableFanfare) {
+            return false;
+        }
+
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        if (pSound != NULL) {
+            pSound->Stop(0);
+        }
+
+        unk940 = OSGetTick();
+        mStreamPlayTick = 0;
+
+        return startSound(&mHandleStream, changeNameToIdRP(pStreamName));
+    }
+    /**
+     * @brief Starts the specified stream ("STRM_") sound and sets its effect
+     * send from the user parameter of the sound
+     *
+     * @param id Sound ID
+     */
+    void startStreamWithFx(unsigned int id) { // fabricated: name not recovered
+        if (mHandleStream.detail_GetAttachedSound() != NULL &&
+            getStreamSoundId() == id) {
+            return;
+        }
+
+        if (mIsDisableFanfare) {
+            return;
+        }
+
+        nw4r::snd::detail::BasicSound* pSound =
+            mHandleStream.detail_GetAttachedSound();
+        if (pSound != NULL) {
+            pSound->Stop(0);
+        }
+
+        unk940 = OSGetTick();
+        mStreamPlayTick = 0;
+
+        startSound(&mHandleStream, id);
+
+        if (mHandleStream.IsAttachedSound()) {
+            f32 send = static_cast<f32>(static_cast<u8>(
+                           getSoundArchive().GetSoundUserParam(
+                               getStreamSoundId()))) /
+                       127.0f;
+
+            if (send) {
+                mHandleStream.SetFxSend(nw4r::snd::AUX_A, send);
+            }
+        }
     }
     /**
      * @brief Stops the BGM sound, fading out over the given frames
@@ -374,6 +451,36 @@ public:
         }
 
         return startSound(&mHandleWaveSound, pName);
+    }
+
+    /**
+     * @brief Attempts to start the specified wave sound
+     *
+     * Same as startWaveSound(u32), but calls the unsigned int startSound
+     * overload (vtable slot 0xB8), as startStreamUnsigned does.
+     *
+     * @param id Sound ID
+     * @return Success
+     */
+    bool startWaveSoundUnsigned(unsigned int id) {
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[0] == 'B' && pName[1] == 'g' && pName[2] == 'm') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleWaveSound, id);
+    }
+    /**
+     * @brief Stops the wave sound, fading out over the given frames
+     *
+     * @param frames Fade frames
+     */
+    void stopWaveSound(int frames) { // fabricated: name not recovered
+        if (mHandleWaveSound.IsAttachedSound()) {
+            mHandleWaveSound.Stop(frames);
+        }
     }
 
     /**
@@ -709,6 +816,11 @@ public:
     //! Gets the handle of the stream sound channel
     nw4r::snd::SoundHandle* getStreamHandle() { // fabricated: no symbol
         return &mHandleStream;
+    }
+
+    //! Gets the handle of the BGM sound channel
+    nw4r::snd::SoundHandle* getBgmHandle() { // fabricated: no symbol
+        return &mHandleBgm;
     }
 
     //! Records the tick at which the current stream started

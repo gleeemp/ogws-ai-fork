@@ -8,6 +8,7 @@
 #include <Pack/RPKernel/RPSysMessage.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsButtonA.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
+#include <nw4r/lyt.h>
 #include <nw4r/math/math_types.h>
 
 // Extern Functions
@@ -39,27 +40,6 @@ struct UnkAnmObj {
 struct UnkPane {
     u8 pad_00[0xB7]; // at 0x0
     u8 unkB7;        // at 0xB7
-};
-
-/**
- * @brief Button object with a transform, as seen by this unit
- */
-struct UnkButtonTransform {
-    u8 pad_00[0x4C];         // at 0x0
-    f32 unk4C;               // at 0x4C
-    f32 unk50;               // at 0x50
-    u8 pad_54[0x30];         // at 0x54
-    nw4r::math::MTX34 unk84; // at 0x84
-    u8 pad_B4[0x2];          // at 0xB4
-    u8 unkB6;                // at 0xB6
-};
-
-/**
- * @brief Animation object array of the button object
- */
-struct UnkButtonAAnm {
-    u8 pad_00[0x18];   // at 0x0
-    void* mAnmObj[4]; // at 0x18
 };
 
 /**
@@ -296,9 +276,9 @@ extern "C" void fn_801D11B0(UnkButton* pButton) {
  *
  * @param pButton Button object
  */
-// TODO(fork): 84.45% scheduling: the six bind+setup blocks reload the
-// animation object differently (retail groups the unk05/unk06 stores under
-// one load) and interleave the lbl_804C1D14 load earlier.
+// TODO(fork): 96.69% registers: the sound name is recomputed from the string
+// base instead of kept in a callee-saved register, so the base stays live
+// across the sound id lookup; the six bind blocks and the frame match.
 extern "C" void fn_801D0334(UnkButton* pButton) DECOMP_DONT_INLINE {
     pButton->mState = 5;
     unbindAllAnmObj__11RPSysLayoutFv(pButton->mpLayout);
@@ -306,105 +286,60 @@ extern "C" void fn_801D0334(UnkButton* pButton) DECOMP_DONT_INLINE {
     void* pPane = findPane__11RPSysLayoutFPCc(
         pButton->mpLayout, (const char*)(lbl_80383ED0 + 0xE0));
     bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
-        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+        pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 
     pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
                                         (const char*)(lbl_80383ED0 + 0xF1));
     bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
-        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+        pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 
     pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
                                         (const char*)(lbl_80383ED0 + 0xC4));
     bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
-        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+        pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 
     pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
                                         (const char*)(lbl_80383ED0 + 0x102));
     bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
-        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+        pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 
     pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
                                         (const char*)(lbl_80383ED0 + 0x112));
     bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
-        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+        pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 
     pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
                                         (const char*)(lbl_80383ED0 + 0x122));
     bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        ((UnkButtonAAnm*)pButton)->mAnmObj[3], pPane, true);
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk14 =
-        (f32)((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk08;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk05 = 0;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk06 = 1;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)((UnkButtonAAnm*)pButton)->mAnmObj[3])->unk04 = 0;
+        pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 
-    u8* pSnd = (u8*)RP_GET_INSTANCE(RPSndAudioMgr);
-    u32 id1 = ((nw4r::snd::SoundArchive*)*(void**)(pSnd + 0x100))
-                  ->ConvertLabelStringToSoundId((const char*)(lbl_80383ED0 + 0x130));
-
-    if ((u32)(id1 + 0x10000) == 0xFFFF) {
-        system_halt("@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc", 0xCE,
-                    "@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc@0",
-                    (const char*)(lbl_80383ED0 + 0x130));
-    }
-
-    if ((*(s32(**)(void*, void*, u32))(*(u8**)pSnd + 0xB4))(pSnd,
-                                                             pSnd + 0x928,
-                                                             id1) != 0) {
-        ((RPSndAudioMgr*)pSnd)->setRemote(1);
-    }
-
-    u32 id2 = ((nw4r::snd::SoundArchive*)*(void**)(pSnd + 0x100))
-                  ->ConvertLabelStringToSoundId((const char*)(lbl_80383ED0 + 0x14E));
-
-    if ((u32)(id2 + 0x10000) == 0xFFFF) {
-        system_halt("@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc", 0xCE,
-                    "@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc@0",
-                    (const char*)(lbl_80383ED0 + 0x14E));
-    }
-
-    if ((*(s32(**)(void*, void*, u32))(*(u8**)pSnd + 0xB4))(pSnd,
-                                                             pSnd + 0x928,
-                                                             id2) != 0) {
-        ((RPSndAudioMgr*)pSnd)->setRemote(1);
-    }
+    RPSndAudioMgr* pSnd = RP_GET_INSTANCE(RPSndAudioMgr);
+    pSnd->startSystemSeWithRemote((const char*)(lbl_80383ED0 + 0x130), 1);
+    pSnd->startSystemSeWithRemote((const char*)(lbl_80383ED0 + 0x14E), 1);
 }
 
 /**
@@ -475,40 +410,41 @@ extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc) {
     pDst->y = pSrc->y / (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
 }
 
+// TODO(fork): 99.51% registers: the four anchor products (x and y, minus and
+// plus branches) emit their multiply operands swapped, `m00 * (width * K)`
+// where retail has `(width * K) * m00`; every other instruction agrees.
 /**
- * @brief Computes a transformed position from the button's transform block
+ * @brief Computes a transformed position from a pane's global matrix
  *
- * @param pButton Button object
+ * @param pPane Layout pane
  */
-extern "C" Vec2 fn_801D01F0(UnkButtonTransform* pButton) {
-    nw4r::math::MTX34 mtx = pButton->unk84;
-    u8 rem = pButton->unkB6 % 3;
-    u8 div = pButton->unkB6 / 3;
-    f32 scaleX = pButton->unk4C;
-    f32 scaleY = pButton->unk50;
-    f32 x;
-    f32 y;
+extern "C" Vec2 fn_801D01F0(nw4r::lyt::Pane* pPane) {
+    nw4r::math::MTX34 mtx = pPane->GetGlobalMtx();
+    u8 rem = pPane->GetBasePositionH();
+    u8 div = pPane->GetBasePositionV();
+    nw4r::lyt::Size size = pPane->GetSize();
+    f32 m03 = mtx._03;
+    f32 m13 = mtx._13;
+    f32 m00 = mtx._00;
+    f32 m11 = mtx._11;
+    Vec2 result;
 
     if (rem == 0) {
-        x = mtx._03 - scaleX * lbl_804C1D00 * mtx._00;
+        result.x = m03 + -(size.width * lbl_804C1D00 * m00);
     } else if (rem == 1) {
-        x = mtx._03;
+        result.x = m03;
     } else {
-        x = mtx._03 + scaleX * lbl_804C1D00 * mtx._00;
+        result.x = m03 + size.width * lbl_804C1D00 * m00;
     }
 
     if (div == 0) {
-        y = mtx._13 - scaleY * lbl_804C1D00 * mtx._11;
+        result.y = m13 + -(size.height * lbl_804C1D00 * m11);
     } else if (div == 1) {
-        y = mtx._13;
+        result.y = m13;
     } else {
-        y = mtx._13 + scaleY * lbl_804C1D00 * mtx._11;
+        result.y = m13 + size.height * lbl_804C1D00 * m11;
     }
 
-    Vec2 result;
-
-    result.x = x;
-    result.y = y;
     return result;
 }
 

@@ -283,7 +283,8 @@ extern "C" u8 fn_801F7FE4(void* pEntry);
 extern "C" void fn_802AAF88(void* pObj, s32 arg1, s32 arg2, s32 arg3);
 extern u8* lbl_804BF740;
 
-// TODO(fork): 92.83% registers: register allocation and two repeated loads differ from retail.
+// TODO(fork): 97.92% registers: total and arg swap r30/r31 (retail keeps total in
+// r30 and arg in r31), and mE4 is kept from the score load where retail reloads it.
 /**
  * @brief Updates the golf scene's score state
  *
@@ -318,8 +319,8 @@ extern "C" void fn_802BCD80(void* pObj) {
         }
 
         s32 arg = pState->mE4;
-        RPGolPlayerManager* pPlayerMgr = (RPGolPlayerManager*)lbl_804BF8D0;
-        s32 playerIndex = pPlayerMgr->mpCurrentPlayer - pPlayerMgr->mPlayers;
+        s32 playerIndex = ((RPGolPlayerManager*)lbl_804BF8D0)->mpCurrentPlayer -
+                          ((RPGolPlayerManager*)lbl_804BF8D0)->mPlayers;
         bool isMedal = fn_801F7FE4(fn_801F9390(lbl_804BF740, playerIndex)) == 4;
         s32 flag = pState->mE4 == 10;
         if (flag != 0) {
@@ -717,8 +718,8 @@ static void PlayGolfSe(u8* pSnd, u32 id) {
     ((RPSndAudioMgrSlots*)pSnd)->V44((u8*)pSnd + 0x928, id);
 }
 
-// TODO(fork): 94.22% registers: pObj and the sound manager swap r29/r30 and the final ternary keeps
-// a different branch shape.
+// TODO(fork): 95.37% registers: pObj and the sound manager swap r29/r30, and the
+// m7C select stores twice where retail merges it into one store.
 /**
  * @brief Updates the golf sound state
  *
@@ -748,9 +749,8 @@ extern "C" void fn_802BCA94(void* pObj) {
 
         pState->m68 = result;
         pState->m80 = 0;
+        pState->m7C = 7;
         if (result != 0) {
-            pState->m7C = 7;
-        } else {
             pState->m7C = 0;
         }
 

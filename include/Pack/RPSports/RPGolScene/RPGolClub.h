@@ -3,6 +3,8 @@
 #include <Pack/RPSports/RPGolScene/RPGolMapObjBase.h>
 #include <Pack/types_pack.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPAudio/RPSportsSndObject.h>
 
 class RPSysEffect;
 class RPGolClub795C;
@@ -39,11 +41,11 @@ public:
     virtual f32 V4();   // at 0x18 the club's current value
     virtual f32 V5(f32 value, void* pArg); // at 0x1C blends it towards the frame
     virtual f32 V6();   // at 0x20 the sampled value fn_802A9744 passes on
-    virtual void V7();  // at 0x24
+    virtual f32 V7();   // at 0x24
     virtual s32 V8();   // at 0x28 the power the bar and the selection scale
     virtual s32 V9();   // at 0x2C the ratio fn_802A98D8 scales
-    virtual void V10(); // at 0x30
-    virtual void V11(); // at 0x34
+    virtual f32 V10(); // at 0x30
+    virtual f32 V11(); // at 0x34
     virtual f32 V12();  // at 0x38 the scale RPGolPowerBar applies to acceleration
     virtual void V13(); // at 0x3C
 
@@ -52,41 +54,17 @@ public:
     RPGolClubSide* mpC;     // at 0xC
 };
 
-//! First part of the club's sound object (0x78 bytes, built inline by
-//! fn_802AA380): four nw4r::snd::Sound3DActor pointers at +0x0 and the audio
-//! actor subobject at +0x10 (vtable __vt__19RPSndAudioActorBase, its four
-//! sound handles at +0x58).
-struct RPGolClubSoundBase {
-    char unk00[0x78]; // at 0x0
-};
-
-//! The club's sound object (0x84 bytes, kept at RPGolClub+0x4): its own vtable
-//! follows the base at +0x78, the state byte fn_802AA380 clears at +0x7C, and
-//! the word fn_802A9744 sets to the current player's mask at +0x80.
-//! fn_802A9840 calls slot 0x48; fn_802B7770 (RPGolMapObjMato.cpp) calls 0x5C.
-class RPGolClubSound : public RPGolClubSoundBase {
+//! The club's sound object (0x84 bytes, kept at RPGolClub+0x4): the sports
+//! sound object. fn_802AA380 builds it, fn_802A9840 sets the position of its
+//! 3D actors (slot 0x48) and fn_802A9744 sets the player mask at +0x80.
+class RPGolClubSound : public RPSportsSndObject {
 public:
-    virtual void V0();  // at 0x8
-    virtual void V1();  // at 0xC
-    virtual void V2();  // at 0x10
-    virtual void V3();  // at 0x14
-    virtual void V4();  // at 0x18
-    virtual void V5();  // at 0x1C
-    virtual void V6();  // at 0x20
-    virtual void V7();  // at 0x24
-    virtual void V8();  // at 0x28
-    virtual void V9();  // at 0x2C
-    virtual void V10(); // at 0x30
-    virtual void V11(); // at 0x34
-    virtual void V12(); // at 0x38
-    virtual void V13(); // at 0x3C
-    virtual void V14(); // at 0x40
-    virtual void V15(); // at 0x44
-    virtual void V16(); // at 0x48
+    RPGolClubSound()
+        : RPSportsSndObject(RPSndAudioMgr::instance()->getPlayer(),
+                            RPSndAudioMgr::instance()->getSound3DManager(0),
+                            FLAG_REMOTE_ALL) {}
 
-    u8 m7C;          // at 0x7C
-    char unk7D[3];   // at 0x7D
-    u32 m80;         // at 0x80 (player mask)
+    virtual ~RPGolClubSound() {}
 };
 
 //! The club's per-swing state at RPGolClub+0x1874 (0x1AC bytes, built by

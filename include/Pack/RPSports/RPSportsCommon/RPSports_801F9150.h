@@ -46,10 +46,16 @@ public:
 public:
     //! State fn_801F96FC tests against 2
     s32 mUnk04; // at 0x4
-    char unk08[0xD0 - 0x8]; // at 0x8
+    char unk08[0xC4 - 0x8]; // at 0x8
+    //! Last index the cursor settled on
+    s32 mUnkC4; // at 0xC4
+    char unkC8[0xD0 - 0xC8]; // at 0xC8
     //! Index into the scene table lbl_80388608
     s32 mUnkD0; // at 0xD0
-    char unkD4[0x5A0 - 0xD4]; // at 0xD4
+    char unkD4[0xD6 - 0xD4]; // at 0xD4
+    //! Set once the cursor sound has played
+    u8 mUnkD6; // at 0xD6
+    char unkD7[0x5A0 - 0xD7]; // at 0xD7
     //! Screen the main scene hands this object in fn_801F96B4
     RPGrpScreen* mpUnk5A0; // at 0x5A0
     char unk5A4[0x5CC - 0x5A4]; // at 0x5A4

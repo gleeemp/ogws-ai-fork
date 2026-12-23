@@ -71,8 +71,8 @@ extern "C" void fn_802280C4(Unk80227C3C* pObj) {
     pObj->field_0x5C = 0;
     pObj->field_0x60 = 0;
     pObj->field_0x64 = 0;
-    pObj->field_0x6C = 0;
-    pObj->field_0x68 = 0;
+    pObj->field_0x68[1] = 0;
+    pObj->field_0x68[0] = 0;
     pObj->field_0x70 = 0;
     pObj->field_0x74 = 0;
     pObj->field_0x78 = 0;
@@ -145,7 +145,7 @@ extern "C" void fn_80227F48(Unk80227C3C* pObj) {
         s32 idxC = base ^ 1;
         s32 idxD = base ^ 3;
 
-        if (((s32)(pObj->field_0x68 + pObj->field_0x6C) & 1) != 0) {
+        if (((pObj->field_0x68[0] + pObj->field_0x68[1]) & 1) != 0) {
             s32 tmp = idxC;
             idxC = idxD;
             idxD = tmp;
@@ -183,13 +183,21 @@ extern "C" void fn_80227F3C(Unk80227C3C* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_80227F2C(Unk80227C3C* pObj) {
-    pObj->field_0x6C = 0;
-    pObj->field_0x68 = 0;
+    pObj->field_0x68[1] = 0;
+    pObj->field_0x68[0] = 0;
 
     fn_80216DB8(pObj);
 }
 
-// TODO(fork): best earlier attempt; not matched yet.
+// fabricated: accessor to the player table; it reads better than the repeated
+// index expression.
+static inline Unk80244D94Player* GetPlayer(Unk80227C3C* pObj, s32 i) {
+    return lbl_804BF768->mppPlayer[pObj->field_0x28[i] + 1];
+}
+
+// TODO(fork): 95.72% registers: the body is complete; the entry pointers are
+// recomputed from pObj + index instead of staying in callee-saved registers
+// (retail keeps them in r27/r29 across the call).
 /**
  * @brief Updates one player entry and the scene selection state
  *
@@ -211,10 +219,9 @@ extern "C" void fn_80227C3C(Unk80227C3C* pObj, Unk80227C3CArg* pArg, s32 arg) {
     pObj->field_0x94 = (u32)arg;
 
     s32 other = arg ^ 1;
-    Unk80244D94Player** pPlayers = lbl_804BF768->mppPlayer;
-    Unk80244D94Player* pA = pPlayers[pObj->field_0x28[other] + 1];
+    Unk80244D94Player* pA = GetPlayer(pObj, other);
     void* valA = fn_8021CAB4(pA);
-    Unk80244D94Player* pB = pPlayers[pObj->field_0x28[arg] + 1];
+    Unk80244D94Player* pB = GetPlayer(pObj, arg);
     void* valB = fn_8021CAB4(pB);
 
     fn_8021BA8C(pA, 0);
@@ -226,17 +233,14 @@ extern "C" void fn_80227C3C(Unk80227C3C* pObj, Unk80227C3CArg* pArg, s32 arg) {
 
     fn_80216C9C(pObj, pArg, 6);
 
-    s32* pEntry = (s32*)&pObj->field_0x68;
-    s32* pCur = pEntry + arg;
-    s32* pOtherEntry = pEntry + other;
-    s32 state = *pCur + 1;
-    *pCur = state;
+    s32 state = pObj->field_0x68[arg] + 1;
+    pObj->field_0x68[arg] = state;
 
     if (state == 4) {
-        if (*pOtherEntry == 4) {
-            *pCur = 3;
-            *pOtherEntry = 3;
-        } else if (*pOtherEntry < 3) {
+        if (pObj->field_0x68[other] == 4) {
+            pObj->field_0x68[arg] = 3;
+            pObj->field_0x68[other] = 3;
+        } else if (pObj->field_0x68[other] < 3) {
             pObj->field_0x88 = 1;
             pObj->field_0x7C++;
             fn_80220B38(lbl_804BF768->mppPlayer, 0);
@@ -249,7 +253,7 @@ extern "C" void fn_80227C3C(Unk80227C3C* pObj, Unk80227C3CArg* pArg, s32 arg) {
         fn_80227918(pObj, arg);
     }
 
-    if (*pCur == 3 && *pOtherEntry == 3) {
+    if (pObj->field_0x68[arg] == 3 && pObj->field_0x68[other] == 3) {
         pObj->field_0x90++;
     }
 
@@ -258,9 +262,10 @@ extern "C" void fn_80227C3C(Unk80227C3C* pObj, Unk80227C3CArg* pArg, s32 arg) {
 
     pObj->field_0x70 = 0;
 
-    for (s32 i = 1; i >= 0; i--) {
-        s32 a = pEntry[i];
-        s32 b = pEntry[i ^ 1];
+    s32 i = 1;
+    do {
+        s32 a = pObj->field_0x68[i];
+        s32 b = pObj->field_0x68[i ^ 1];
 
         if ((a == 3 && b < 3) || (a == 4 && b == 3)) {
             s32* pArr = (s32*)((u8*)pObj + 0x38 + i * 0x14) + pObj->field_0x78;
@@ -269,14 +274,18 @@ extern "C" void fn_80227C3C(Unk80227C3C* pObj, Unk80227C3CArg* pArg, s32 arg) {
             if (prev == val + 1 && (s32)pObj->field_0x78 + 1 == max) {
                 pObj->field_0x70 = 2;
             } else {
-                pObj->field_0x70 = (i == (s32)pObj->field_0x8) ? 3 : 4;
+                s32 sel = 4;
+                if (i == (s32)pObj->field_0x8) {
+                    sel = 3;
+                }
+                pObj->field_0x70 = sel;
             }
             break;
         }
-    }
+    } while (--i >= 0);
 
     for (s32 i = 1; i >= 0; i--) {
-        s32 id = pEntry[i];
+        s32 id = pObj->field_0x68[i];
 
         if ((u32)(pObj->field_0x88 - 1) <= 2) {
             id = 5;

@@ -114,17 +114,15 @@ extern "C" void fn_802CB9F4(Unk802CB9F4* pObj, s32 arg1, s32 arg2) {
     f32 divisor;
 
     switch (pObj->m00) {
-    case 3:
-        divisor = lbl_804C4D74;
-        break;
     case 0:
-        divisor = lbl_804C4D70;
-        break;
     case 1:
         divisor = lbl_804C4D70;
         break;
     case 2:
         divisor = lbl_804C4D70;
+        break;
+    case 3:
+        divisor = lbl_804C4D74;
         break;
     case 4:
         divisor = lbl_804C4D70;
@@ -142,56 +140,21 @@ extern "C" void fn_802CB9F4(Unk802CB9F4* pObj, s32 arg1, s32 arg2) {
     Unk80306A48 copy2;
 
     fn_80306A48(&param);
+    param.m28 = arg1;
+    param.m2C = 0;
     param.m00 = 3;
     param.m04 = 7;
-
-    copy.m00 = 3;
-    copy.m04 = 7;
-    copy.m08 = param.m08;
-    copy.m0Cw = param.m0Cw;
-    copy.m10w = param.m10w;
-    copy.m14 = param.m14;
-    copy.m18 = param.m18;
-    copy.m1C = param.m1C;
-    copy.m20 = param.m20;
-    copy.m24 = param.m24;
-    copy.m28 = arg1;
-    copy.m2C = 0;
-    copy.m30 = param.m30;
-    copy.m34 = param.m34;
-    copy.m38 = param.m38;
-    copy.m3C = param.m3C;
-    copy.m40 = param.m40;
-    copy.m44 = param.m44;
+    copy = param;
 
     fn_80306FB4(lbl_804BF990, &copy);
 
     if (arg2 != -1) {
         fn_80306A48(&param2);
-        param2.m00 = 3;
-        param2.m04 = 7;
         param2.m28 = -arg2;
         param2.m2C = 1;
-
-        copy2.m00 = 3;
-        copy2.m04 = 7;
-        copy2.m08 = param2.m08;
-        copy2.m0Cw = param2.m0Cw;
-        copy2.m10w = param2.m10w;
-        copy2.m14 = param2.m14;
-        copy2.m18 = param2.m18;
-        copy2.m1C = param2.m1C;
-        copy2.m20 = param2.m20;
-        copy2.m24 = param2.m24;
-        copy2.m28 = -arg2;
-        copy2.m2C = 1;
-        copy2.m30 = param2.m30;
-        copy2.m34 = param2.m34;
-        copy2.m38 = param2.m38;
-        copy2.m3C = param2.m3C;
-        copy2.m40 = param2.m40;
-        copy2.m44 = param2.m44;
-
+        param2.m00 = 3;
+        param2.m04 = 7;
+        copy2 = param2;
         fn_80306FB4(lbl_804BF990, &copy2);
     }
 }

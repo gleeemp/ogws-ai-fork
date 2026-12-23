@@ -139,8 +139,8 @@ extern "C" void fn_801A1A5C(RPSysPauseMenu* pMenu) {
     pMenu->mUNK_0x7E = 0;
     pMenu->mUNK_0x7F = 0;
     pMenu->mUNK_0x74 = 1;
-    pMenu->mUNK_0x10 = pMenu->mUNK_0x08->mFrameCtrl.mEndFrame -
-                       pMenu->mUNK_0x08->mFrameCtrl.mStartFrame;
+    pMenu->mUNK_0x10 = pMenu->mUNK_0x08->getFrameCtrl().mEndFrame -
+                       pMenu->mUNK_0x08->getFrameCtrl().mStartFrame;
     pMenu->mLayout->unbindAnmObj(pMenu->mUNK_0x08);
     pMenu->mUNK_0x08->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
     pMenu->mUNK_0x08->mFrameCtrl.restart();
@@ -298,11 +298,11 @@ extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu) {
                 pMenu->mUNK_0x0C->mFrameCtrl.restart();
                 RPSysLayout::bindAnmObjToPane(pMenu->mUNK_0x0C,
                                               pMenu->mUNK_0x14, true);
-                pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->mFrameCtrl.mEndFrame -
-                                   pMenu->mUNK_0x0C->mFrameCtrl.mStartFrame;
+                pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->getFrameCtrl().mEndFrame -
+                                   pMenu->mUNK_0x0C->getFrameCtrl().mStartFrame;
             } else {
-                pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->mFrameCtrl.mEndFrame -
-                                   pMenu->mUNK_0x0C->mFrameCtrl.mStartFrame;
+                pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->getFrameCtrl().mEndFrame -
+                                   pMenu->mUNK_0x0C->getFrameCtrl().mStartFrame;
             }
             fn_801A0CE0(pMenu);
         }
@@ -383,8 +383,8 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
             rAnm.mAnmObj[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
             rAnm.mAnmObj[2]->mFrameCtrl.restart();
             RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[2], rAnm.mPane, true);
-            pMenu->mUNK_0x84 = rAnm.mAnmObj[2]->mFrameCtrl.mEndFrame -
-                               rAnm.mAnmObj[2]->mFrameCtrl.mStartFrame;
+            pMenu->mUNK_0x84 = rAnm.mAnmObj[2]->getFrameCtrl().mEndFrame -
+                               rAnm.mAnmObj[2]->getFrameCtrl().mStartFrame;
             u8 idx = pMenu->mUNK_0x80;
             switch (pMenu->mUNK_0x7F) {
             case 0:
@@ -407,8 +407,8 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
             }
             pMenu->mUNK_0x7C = 0;
             pMenu->mUNK_0x10 =
-                pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->mFrameCtrl.mEndFrame -
-                pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->mFrameCtrl.mStartFrame;
+                pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mEndFrame -
+                pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mStartFrame;
         }
     }
 
@@ -421,8 +421,8 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
             rAnm.mAnmObj[0]->play(
                 (s16)(rAnm.mAnmObj[0]->getFrameMax() - 1.0f));
             RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[0], rAnm.mPane, true);
-            pMenu->mUNK_0x84 = rAnm.mAnmObj[0]->mFrameCtrl.mEndFrame -
-                               rAnm.mAnmObj[0]->mFrameCtrl.mStartFrame;
+            pMenu->mUNK_0x84 = rAnm.mAnmObj[0]->getFrameCtrl().mEndFrame -
+                               rAnm.mAnmObj[0]->getFrameCtrl().mStartFrame;
             pMenu->mUNK_0x7F = 0;
         }
         pMenu->mUNK_0x74 = 4;
@@ -432,8 +432,8 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
             rAnm.mAnmObj[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
             rAnm.mAnmObj[2]->mFrameCtrl.restart();
             RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[2], rAnm.mPane, true);
-            pMenu->mUNK_0x84 = rAnm.mAnmObj[2]->mFrameCtrl.mEndFrame -
-                               rAnm.mAnmObj[2]->mFrameCtrl.mStartFrame;
+            pMenu->mUNK_0x84 = rAnm.mAnmObj[2]->getFrameCtrl().mEndFrame -
+                               rAnm.mAnmObj[2]->getFrameCtrl().mStartFrame;
         }
         u8 idx = pMenu->mUNK_0x80;
         switch (pMenu->mUNK_0x7F) {
@@ -457,8 +457,8 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
         }
         pMenu->mUNK_0x7C = 0;
         pMenu->mUNK_0x10 =
-            pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->mFrameCtrl.mEndFrame -
-            pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->mFrameCtrl.mStartFrame;
+            pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mEndFrame -
+            pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mStartFrame;
     }
 
     fn_801C8A08(pMenu->mUtlCursor, pMenu->mAnm[pMenu->mUNK_0x7F].mBounding);
@@ -517,8 +517,8 @@ extern "C" void fn_801A0E30(RPSysPauseMenu* pMenu) {
             RPSysLayout::bindAnmObjToPane(pMenu->mAnm[i].mAnmObj[cur],
                                           pMenu->mAnm[i].mPane, true);
             pMenu->mUNK_0x84 =
-                pMenu->mAnm[i].mAnmObj[cur]->mFrameCtrl.mEndFrame -
-                pMenu->mAnm[i].mAnmObj[cur]->mFrameCtrl.mStartFrame;
+                pMenu->mAnm[i].mAnmObj[cur]->getFrameCtrl().mEndFrame -
+                pMenu->mAnm[i].mAnmObj[cur]->getFrameCtrl().mStartFrame;
         }
         pMenu->mAnm[i].mUNK_0x01 = pMenu->mAnm[i].mUNK_0x00;
     }

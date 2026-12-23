@@ -1,5 +1,6 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndObject.h>
+#include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPGraphics.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
@@ -53,10 +54,11 @@ extern "C" f32 lbl_804A4770[];
 extern "C" void fn_8022EF18(void* pObj);
 extern "C" void fn_8022DF20(void* pObj);
 extern "C" void fn_8021BE50(void* pObj, void* pArg, s32 arg);
+extern "C" void fn_80241D88(void* pObj, f32* pVec, s32 index, u32 value);
 extern "C" void* lbl_804BF770;
 extern "C" const f32 lbl_804C2AB0;
 extern "C" u8 lbl_8038B670[];
-extern "C" void* spInstance__13RPSndAudioMgr;
+extern "C" u8 lbl_8038B698[];
 extern "C" void fn_802233D8(void* pObj, s32 count, Vec* pPos, Vec* pVec);
 extern "C" void fn_80222B04(void* pObj);
 extern "C" s32 fn_80223F7C(void* pObj, nw4r::math::VEC3* pVec, f32 a, f32 b,
@@ -136,7 +138,6 @@ extern "C" void fn_8022FAC8(Unk8022F1EC* pObj) {
  * @param pObjArg Object
  * @param state New state
  */
-// TODO(fork): 99.64% registers: the chain of loads runs through an object whose vtable sits at 0x68; no class for it yet
 extern "C" void fn_8022FAE8(void* pObjArg, int state) {
     Unk8022F1EC* pObj = (Unk8022F1EC*)pObjArg;
 
@@ -157,8 +158,7 @@ extern "C" void fn_8022FAE8(void* pObjArg, int state) {
             u8* p = *(u8**)(pChain + 0x34);
             p = *(u8**)(p + 0x4);
             p = *(u8**)(p + 0x2C);
-            void** pTable = *(void***)(p + 0x68);
-            ((void (*)(void*, int, int, f32))pTable[0x40 / 4])(p, 0, 0, 0.0f);
+            ((RPGrpModelAnm*)p)->Start(RPGrpModelAnm::Anm_Chr, 0, 0.0f);
             pChain -= 4;
         }
         break;
@@ -169,8 +169,7 @@ extern "C" void fn_8022FAE8(void* pObjArg, int state) {
             u8* p = *(u8**)(pChain + 0x34);
             p = *(u8**)(p + 0x4);
             p = *(u8**)(p + 0x2C);
-            void** pTable = *(void***)(p + 0x68);
-            ((void (*)(void*, int, int))pTable[0x3C / 4])(p, 0, 0);
+            ((RPGrpModelAnm*)p)->Cancel(RPGrpModelAnm::Anm_Chr, 0);
             pChain -= 4;
         }
         break;
@@ -185,7 +184,7 @@ extern "C" void fn_8022FAE4(void) {}
 /**
  * @brief Interpolates a field towards a target and updates the object
  */
-extern "C" void fn_802300E8(Unk8022F1EC* pObj) {
+extern "C" void fn_802300E8(Unk8022F1EC* pObj) DECOMP_DONT_INLINE {
     f32 target = lbl_804C2A60;
     f32 value = pObj->field_14;
 
@@ -200,12 +199,16 @@ extern "C" void* fn_80230698(void* pEntry) DECOMP_DONT_INLINE {
     return pEntry;
 }
 
-// TODO(fork): 85.56% registers: audio and float blocks differ in scheduling
+// TODO(fork): 99.29% registers: the two flag-counter blocks test the same bit and
+// reach the same targets, but retail branches to the 5-count arm first
 /**
  * @brief Handles a training command on the object
  */
 extern "C" void fn_80230904(Unk8022F1EC* pObj, Unk80230904Arg* pArg, s32 index) {
-    if (pObj->field_04 == 3 || pArg->field_1C4 == 4) {
+    if (pObj->field_04 == 3) {
+        return;
+    }
+    if (pArg->field_1C4 == 4) {
         return;
     }
 
@@ -229,10 +232,10 @@ extern "C" void fn_80230904(Unk8022F1EC* pObj, Unk80230904Arg* pArg, s32 index) 
         }
         fn_80216B98(pObj, pArg, 2, 0xA0);
         {
-            bool flag = (*(u32*)&pObj->field_18 & 2) != 0;
+            u32 flag = *(u32*)&pObj->field_18 & 2;
             pObj->field_44--;
-            pObj->field_54++;
-            if ((flag && pObj->field_54 >= 5) || (!flag && pObj->field_54 >= 10)) {
+            s32 count = ++pObj->field_54;
+            if ((flag && count >= 5) || count >= 10) {
                 s32 tmp = *(s32*)&pObj->field_18;
                 pObj->field_54 = 0;
                 *(s32*)&pObj->field_18 = *(s32*)&pObj->field_20;
@@ -250,18 +253,8 @@ extern "C" void fn_80230904(Unk8022F1EC* pObj, Unk80230904Arg* pArg, s32 index) 
             *(s32*)&pObj->field_38 = 999;
         }
         pArg->field_1C4 = 4;
-        {
-            u8* pMgr = (u8*)spInstance__13RPSndAudioMgr;
-            bool skip = false;
-            if (pMgr[0x970] != 0 && lbl_8038B670[7] == 'B' && lbl_8038B670[8] == 'G' &&
-                lbl_8038B670[9] == 'M') {
-                skip = true;
-            }
-            if (!skip) {
-                void** vt = *(void***)pMgr;
-                ((void (*)(void*, u8*, u8*))vt[0xBC / 4])(pMgr, pMgr + 0x928, lbl_8038B670);
-            }
-        }
+        const char* pName = (const char*)lbl_8038B670;
+        RPSndAudioMgr::instance()->startSystemSe(pName);
         if (*(void**)((u8*)lbl_804BF770 + 0x1C) == NULL) {
             break;
         }
@@ -284,53 +277,27 @@ extern "C" void fn_80230904(Unk8022F1EC* pObj, Unk80230904Arg* pArg, s32 index) 
         break;
     case 6:
         pArg->field_1C4 = 4;
-        {
-            u8* pMgr = (u8*)spInstance__13RPSndAudioMgr;
-            bool skip = false;
-            if (pMgr[0x970] != 0) {
-                const char* pLabel =
-                    ((nw4r::snd::SoundArchive*)*(void**)(pMgr + 0x100))->GetSoundLabelString(0x26);
-                if (pLabel[7] == 'B' && pLabel[8] == 'G' && pLabel[9] == 'M') {
-                    skip = true;
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x26);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x3D);
+        if (*(void**)((u8*)lbl_804BF770 + 0x1C) != NULL) {
+            pObj->field_48 = 0;
+            pObj->field_3C++;
+            if (pObj->field_04 != 3 &&
+                pObj->field_3C + *(s32*)&pObj->field_38 >= 50) {
+                f32 ratio = (f32)pObj->field_4C / 50.0f;
+                f32 sqrtTerm = (ratio <= 0.0f) ? 0.0f
+                                               : ratio * nw4r::math::FrSqrt(ratio);
+                f32 ratio2 = (f32)(50 - pObj->field_3C) / 50.0f;
+                if (ratio2 < 0.0f) {
+                    ratio2 = 0.0f;
                 }
+                pObj->field_04 = 3;
+                pObj->field_50 *= ratio2 * sqrtTerm;
+            } else {
+                fn_8022DF20(*(void**)((u8*)*(void**)((u8*)lbl_804BF768 + 0x18) + 0x1DC));
             }
-            if (!skip) {
-                void** vt = *(void***)pMgr;
-                ((void (*)(void*, u8*, int))vt[0xB8 / 4])(pMgr, pMgr + 0x928, 0x26);
-            }
-            skip = false;
-            if (pMgr[0x970] != 0) {
-                const char* pLabel =
-                    ((nw4r::snd::SoundArchive*)*(void**)(pMgr + 0x100))->GetSoundLabelString(0x3D);
-                if (pLabel[7] == 'B' && pLabel[8] == 'G' && pLabel[9] == 'M') {
-                    skip = true;
-                }
-            }
-            if (!skip) {
-                void** vt = *(void***)pMgr;
-                ((void (*)(void*, u8*, int))vt[0xB8 / 4])(pMgr, pMgr + 0x928, 0x3D);
-            }
-        }
-        if (*(void**)((u8*)lbl_804BF770 + 0x1C) == NULL) {
+        } else {
             pObj->field_04 = 3;
-            break;
-        }
-        pObj->field_48 = 0;
-        pObj->field_3C++;
-        if (pObj->field_04 == 3 || pObj->field_3C + *(s32*)&pObj->field_38 < 50) {
-            fn_8022DF20(*(void**)((u8*)*(void**)((u8*)lbl_804BF768 + 0x18) + 0x1DC));
-            break;
-        }
-        {
-            f32 ratio = (f32)pObj->field_4C / 50.0f;
-            f32 sqrtTerm = (ratio <= 0.0f) ? 0.0f
-                                                   : ratio * nw4r::math::FrSqrt(ratio);
-            f32 ratio2 = (f32)(50 - pObj->field_3C) / 50.0f;
-            if (ratio2 < 0.0f) {
-                ratio2 = 0.0f;
-            }
-            pObj->field_04 = 3;
-            pObj->field_50 *= ratio2 * sqrtTerm;
         }
         break;
     case 7:
@@ -344,10 +311,10 @@ extern "C" void fn_80230904(Unk8022F1EC* pObj, Unk80230904Arg* pArg, s32 index) 
         break;
     case 8:
         {
-            bool flag = (*(u32*)&pObj->field_18 & 2) != 0;
+            u32 flag = *(u32*)&pObj->field_18 & 2;
             pObj->field_44--;
-            pObj->field_54++;
-            if ((flag && pObj->field_54 >= 5) || (!flag && pObj->field_54 >= 10)) {
+            s32 count = ++pObj->field_54;
+            if ((flag && count >= 5) || count >= 10) {
                 s32 tmp = *(s32*)&pObj->field_18;
                 pObj->field_54 = 0;
                 *(s32*)&pObj->field_18 = *(s32*)&pObj->field_20;
@@ -386,6 +353,132 @@ extern "C" void fn_80230EA8(void) {}
  */
 extern "C" void fn_80230F74(Unk8022F1EC* pObj) DECOMP_DONT_INLINE {
     pObj->field_4C = 5;
+}
+
+struct Unk8022F1ECMode {
+    u8 pad_00[0x1C];
+    void* mpUnk1C; // at 0x1C
+};
+
+/**
+ * @brief Handles a training command on the object
+ */
+extern "C" void fn_80230F80(Unk8022F1EC* pObj, Unk80230904Arg* pArg, s32 index) {
+    if (pObj->field_04 == 3) {
+        return;
+    }
+    if (pArg->field_1C4 == 4) {
+        return;
+    }
+
+    switch (index) {
+    case 1:
+        if (fn_8021C480(pArg->field_1DC) != 0) {
+            fn_80241D88(((Unk80244BF768*)lbl_804BF768)->mpUnk30->mpUnk0C,
+                        (f32*)&pArg->mVec08, 1, 0xA0);
+            fn_80216C9C(pObj, pArg, 0xC);
+        }
+        break;
+    case 2:
+        if (fn_8021C480(pArg->field_1DC) != 0 || pObj->field_04 != 2) {
+            break;
+        }
+        fn_80216B98(pObj, pArg, 2, 0xA0);
+        pObj->field_44--;
+        fn_8021BE50(((Unk80244BF768*)lbl_804BF768)->mppPlayer[1], pArg, 1);
+        fn_80216C9C(pObj, pArg, 6);
+        break;
+    case 11:
+        pArg->field_1C4 = 4;
+        {
+            const char* pName = (const char*)lbl_8038B698;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+        }
+        if (pObj->field_04 != 3 && pObj->field_4C > 0) {
+            RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x37);
+            pObj->field_4C = 0;
+        }
+        (*(s32*)&pObj->field_38)++;
+        if (*(s32*)&pObj->field_38 > 999) {
+            *(s32*)&pObj->field_38 = 999;
+        }
+        if (((Unk8022F1ECMode*)lbl_804BF770)->mpUnk1C == NULL) {
+            break;
+        }
+        if ((pArg->field_1E8 & 0x20) != 0) {
+            *(f32*)&pObj->field_48 += 0.026666667f;
+        } else {
+            *(f32*)&pObj->field_48 += 0.033333335f;
+        }
+        if (pObj->field_04 == 3 || pObj->field_3C + *(s32*)&pObj->field_38 < 30) {
+            break;
+        }
+        {
+            f32 ratio = (f32)(30 - pObj->field_3C) / 30.0f;
+            if (ratio < 0.0f) {
+                ratio = 0.0f;
+            }
+            pObj->field_04 = 3;
+            *(f32*)&pObj->field_48 *= ratio * ratio;
+        }
+        break;
+    case 12:
+        fn_80241D88(((Unk80244BF768*)lbl_804BF768)->mpUnk30->mpUnk0C,
+                    (f32*)&pArg->mVec08, 1, 0xA0);
+        if (((Unk8022F1ECMode*)lbl_804BF770)->mpUnk1C != NULL) {
+            if (pObj->field_04 == 3) {
+                break;
+            }
+            if ((pArg->field_1E8 & 0x20) != 0) {
+                *(f32*)&pObj->field_48 += 0.013333334f;
+            } else {
+                *(f32*)&pObj->field_48 += 0.0033333334f;
+            }
+            fn_80216C9C(pObj, pArg, 6);
+            break;
+        } else {
+            fn_80216C9C(pObj, pArg, 6);
+            break;
+        }
+    case 6:
+        pArg->field_1C4 = 4;
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x3E);
+        if (((Unk8022F1ECMode*)lbl_804BF770)->mpUnk1C != NULL) {
+            pObj->field_3C++;
+            if (pObj->field_04 != 3 &&
+                pObj->field_3C + *(s32*)&pObj->field_38 >= 30) {
+                f32 ratio = (f32)(30 - pObj->field_3C) / 30.0f;
+                if (ratio < 0.0f) {
+                    ratio = 0.0f;
+                }
+                pObj->field_04 = 3;
+                *(f32*)&pObj->field_48 *= ratio * ratio;
+            } else {
+                fn_802300E8(
+                    (Unk8022F1EC*)((Unk80244BF768*)lbl_804BF768)->mpUnk28->mpUnk28);
+            }
+        } else {
+            const char* pName = (const char*)(lbl_8038B698 + 0x26);
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+            pObj->field_04 = 3;
+        }
+        break;
+    case 7:
+        if (((Unk8022F1ECMode*)lbl_804BF770)->mpUnk1C != NULL) {
+            if (--pObj->field_40 <= 0) {
+                pObj->field_40 = 0;
+                RPTnsSndObject* pSnd =
+                    (RPTnsSndObject*)((Unk80244BF768*)lbl_804BF768)->mppPlayer[2];
+                pSnd->mFlagsC0 &= ~1u;
+            }
+        }
+        break;
+    case 8:
+        pObj->field_44--;
+        break;
+    default:
+        break;
+    }
 }
 
 /**

@@ -51,6 +51,12 @@ public:
     void SetLightDir(const nw4r::math::VEC3& rDir) {
         VEC_0x78 = rDir;
     }
+    // Assumed name: the assert gives the parameter name and the line
+    void SetAdjust(f32 adjust) {
+#line 191
+        EGG_ASSERT(adjust >= 0.f);
+        mUnk74 = adjust;
+    }
     void SetBlurRadius(int i, f32 radius) {
         BlurParam param = mBlurParam[i];
         param.radius = radius;

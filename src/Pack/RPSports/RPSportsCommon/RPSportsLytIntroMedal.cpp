@@ -950,6 +950,11 @@ extern "C" u32 lbl_803C2FE8[3];
 extern "C" void* lbl_804BF708;
 extern "C" void* lbl_804BF760;
 
+// fabricated
+static inline void* GetInstance804BF760() {
+    return lbl_804BF760;
+}
+
 // Declarations of functions defined in other units
 extern "C" void fn_801EE518(void* pMgr, u32 arg);
 extern "C" void fn_802016CC(void* pUnk);
@@ -996,8 +1001,6 @@ struct Unk801FAF28Obj {
  *
  * @param pObj Object
  */
-// TODO(fork): 99.96% registers: every instruction but the three of the case-2 tail matches; the compiler
-// keeps the scene creator instance in r29 (the register pObj just died in) where retail keeps it in r28.
 extern "C" void fn_801FAF28(UnkIntroMedalSequence* pObj) {
     Unk801FAF28Obj* pUnk;
     Unk801FAF28Mgr* pMgr = (Unk801FAF28Mgr*)lbl_804BF730;
@@ -1021,7 +1024,7 @@ extern "C" void fn_801FAF28(UnkIntroMedalSequence* pObj) {
         fn_801F935C(lbl_804BF740);
         fn_801E73B0(lbl_804BF708);
         fn_801ECA7C(0);
-        void* pUnk2 = lbl_804BF760;
+        void* pUnk2 = GetInstance804BF760();
         fn_80212000(pUnk2, fn_801F9390(lbl_804BF740, -1));
         fn_801F9098(lbl_804BF740);
     }
@@ -1104,7 +1107,7 @@ extern "C" void fn_801FB4A8(UnkIntroMedalSequence* pObj) {
         void* pUnk2;
         s32 i = (s32)fn_801F9410(lbl_804BF740) - 1;
         do {
-            pUnk2 = lbl_804BF760;
+            pUnk2 = GetInstance804BF760();
             fn_80212000(pUnk2, fn_801F9390(lbl_804BF740, i));
         } while (--i >= 0);
         fn_801F9098(lbl_804BF740);

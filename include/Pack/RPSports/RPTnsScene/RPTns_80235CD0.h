@@ -44,18 +44,24 @@ public:
  */
 class Unk80235CD0State {
 public:
-    char unk00[0x38 - 0x0]; // at 0x0
-    u32 mUnk38;            // at 0x38
+    char unk00[0x8 - 0x0];   // at 0x0
+    s32 mUnk8;               // at 0x8
+    char unk0C[0x2C - 0xC];  // at 0xC
+    s32 mUnk2C;              // at 0x2C
+    char unk30[0x34 - 0x30]; // at 0x30
+    s32 mUnk34;              // at 0x34
+    u32 mUnk38;              // at 0x38
     char unk3C[0x4C - 0x3C]; // at 0x3C
-    u32 mUnk4C;            // at 0x4C
+    u32 mUnk4C;              // at 0x4C
     char unk50[0x68 - 0x50]; // at 0x50
-    s32 mUnk68;            // at 0x68
-    s32 mUnk6C;            // at 0x6C
-    s32 mUnk70;            // at 0x70
-    char unk74[0x88 - 0x74]; // at 0x74
-    s32 mUnk88;            // at 0x88
-    char unk8C[0x94 - 0x8C]; // at 0x8C
-    s32 mUnk94;            // at 0x94
+    s32 mUnk68[2];           // at 0x68
+    s32 mUnk70;              // at 0x70
+    char unk74[0x84 - 0x74]; // at 0x74
+    s32 mUnk84;              // at 0x84
+    s32 mUnk88;              // at 0x88
+    char unk8C[0x90 - 0x8C]; // at 0x8C
+    s32 mUnk90;              // at 0x90
+    s32 mUnk94;              // at 0x94
 };
 
 /**

@@ -288,181 +288,193 @@ extern "C" void fn_801CA18C(Unk801CB0D8* pObj, s32 value) {
     static_cast<nw4r::lyt::Pane*>(pObj->m1B8[value])->SetSize(size);
 }
 
-//! Animation frame values read from the animation data
-struct AnimValues {
-    f32 m00; // at 0x0
-    f32 m04; // at 0x4
-    f32 m08; // at 0x8
-    f32 m0C; // at 0xC
-    f32 m10; // at 0x10
-    f32 m14; // at 0x14
-    f32 m18; // at 0x18
-    f32 m1C; // at 0x1C
-    f32 m20; // at 0x20
-    f32 m24; // at 0x24
-    f32 m28; // at 0x28
-    f32 m2C; // at 0x2C
+//! Snapshot of one layout cursor target
+struct Unk801CA3DCTarget {
+    Unk801CA3DCTarget() : mSize(0.0f, 0.0f) {}
+
+    bool mValid;                  // at 0x0
+    char mName[100];              // at 0x1
+    nw4r::lyt::Size mSize;        // at 0x68
+    nw4r::math::VEC2 mScale;      // at 0x70
+    nw4r::math::VEC3 mTrans;      // at 0x78
+    u8 mBasePosH;                 // at 0x84
+    u8 mBasePosV;                 // at 0x85
 };
 
-//! Animation data applied to the layout state
-struct Unk801CA3DCData {
-    u8 pad00[0x4C];     // at 0x0
-    f32 m4C;            // at 0x4C
-    f32 m50;            // at 0x50
-    u8 pad54[0x30];     // at 0x54
-    AnimValues mValues; // at 0x84
-    u8 padB4[0x2];      // at 0xB4
-    u8 mB6;             // at 0xB6
-    char mName[0x100];  // at 0xB8
-};
-
-//! Layout animation state object
+//! Layout cursor with one window pane
 struct Unk801CA3DC {
-    u8 pad00[0x8];     // at 0x0
-    s32 m8;            // at 0x8
-    s32 mC;            // at 0xC
-    s32 m10;           // at 0x10
-    s32 m14;           // at 0x14
-    s32 m18;           // at 0x18
-    s32 m1C;           // at 0x1C
-    Name101 mName0;    // at 0x20
-    u8 pad85[0x3];     // at 0x85
-    AnimState mState0; // at 0x88
-    Name101 mName1;    // at 0xA8
-    u8 pad10D[0x3];    // at 0x10D
-    AnimState mState1; // at 0x110
-    Name101 mName2;    // at 0x130
-    AnimState mState2; // at 0x198
-    void* m1B8[1];     // at 0x1B8
-    Name101 mName3;    // at 0x1BC
-    AnimState mState3; // at 0x224
-    s32 m244;          // at 0x244
-    s32 m248;          // at 0x248
-    RPSysLayout* m24C; // at 0x24C
+    u8 pad00[0x8];                    // at 0x0
+    s32 m8;                           // at 0x8
+    s32 mC;                           // at 0xC
+    s32 m10;                          // at 0x10
+    s32 m14;                          // at 0x14
+    s32 m18;                          // at 0x18
+    s32 m1C;                          // at 0x1C
+    Unk801CA3DCTarget mTarget;        // at 0x20
+    Unk801CA3DCTarget mPrevTarget;    // at 0xA8
+    Unk801CA3DCTarget mNextTarget;    // at 0x130
+    nw4r::lyt::Pane* mpWindow;        // at 0x1B8
+    Unk801CA3DCTarget mDrawTarget;    // at 0x1BC
+    s32 m244;                         // at 0x244
+    s32 m248;                         // at 0x248
+    RPSysLayout* m24C;                // at 0x24C
 };
 
 /**
- * @brief Copies the animation frame values of the data into a state
+ * @brief Tests whether the cursor's window pane is missing
  *
- * @param rState Destination state
- * @param pData Animation data
+ * @param pObj Cursor
+ * @return Whether the pane is missing
  */
-static inline void SetState(AnimState& rState, Unk801CA3DCData* pData) {
-    AnimValues values = pData->mValues;
-
-    rState.m00 = pData->m4C;
-    rState.m04 = pData->m50;
-    rState.m10 = values.m0C;
-    rState.m14 = values.m1C;
-    rState.m08 = values.m00;
-    rState.m0C = values.m14;
-    rState.m1C = pData->mB6 % 3;
-    rState.m1D = pData->mB6 / 3;
+static inline bool IsWindowUnavailable(Unk801CA3DC* pObj) {
+    nw4r::lyt::Pane** ppPanes = &pObj->mpWindow;
+    for (s32 i = 0; i < 1; i++) {
+        if (ppPanes[i] == NULL) {
+            return true;
+        }
+    }
+    return false;
 }
 
-// TODO(fork): 30.76% big: control flow and field mapping are in place, the
-// 0x880-byte frame (retail) and the per-branch two-step copies still differ.
+/**
+ * @brief Writes the layout-animation fields of a target
+ *
+ * @param rTarget Target to update
+ * @param mtx Global matrix to take scale and translation from
+ * @param width Pane width
+ * @param height Pane height
+ */
+static inline void SetTargetLayout(Unk801CA3DCTarget& rTarget,
+                                   nw4r::math::MTX34 mtx, f32 width,
+                                   f32 height) {
+    rTarget.mSize.width = width;
+    rTarget.mSize.height = height;
+    rTarget.mTrans.x = mtx._03;
+    rTarget.mTrans.y = mtx._13;
+    rTarget.mScale.x = mtx._00;
+    rTarget.mScale.y = mtx._11;
+}
+
+/**
+ * @brief Fills a target from a pane
+ *
+ * @param rTarget Target to fill
+ * @param pPane Source pane
+ */
+static inline void SetTargetInfo(Unk801CA3DCTarget& rTarget,
+                                 nw4r::lyt::Pane* pPane) {
+    rTarget.mValid = true;
+    strcpy(rTarget.mName, pPane->GetName());
+    s32 baseH = pPane->GetBasePositionH();
+    s32 baseV = pPane->GetBasePositionV();
+    f32 width = pPane->GetSize().width;
+    f32 height = pPane->GetSize().height;
+    SetTargetLayout(rTarget, pPane->GetGlobalMtx(), width, height);
+    rTarget.mBasePosH = baseH;
+    rTarget.mBasePosV = baseV;
+}
+
+/**
+ * @brief Copies one target into another
+ *
+ * @param rDst Destination target
+ * @param src Source target
+ */
+static inline void CopyTarget(Unk801CA3DCTarget& rDst,
+                              Unk801CA3DCTarget src) {
+    rDst.mValid = src.mValid;
+    strcpy(rDst.mName, src.mName);
+    rDst.mSize = src.mSize;
+    rDst.mScale = src.mScale;
+    rDst.mTrans = src.mTrans;
+    rDst.mBasePosH = src.mBasePosH;
+    rDst.mBasePosV = src.mBasePosV;
+}
+
+/**
+ * @brief Copies a target
+ *
+ * @param rTarget Target to copy
+ * @return Copy of the target
+ */
+static inline Unk801CA3DCTarget GetTarget(const Unk801CA3DCTarget& rTarget) {
+    Unk801CA3DCTarget target = rTarget;
+    return target;
+}
+
+/**
+ * @brief Tests whether a pane has the specified name
+ *
+ * @param pPane Pane to test
+ * @param pName Name to compare with
+ * @return Whether the names are equal
+ */
+static inline bool SameTarget(nw4r::lyt::Pane* pPane, const char* pName) {
+    Unk801CA3DCTarget paneTarget;
+    SetTargetInfo(paneTarget, pPane);
+    return strcmp(pPane->GetName(), pName) == 0;
+}
+
+/**
+ * @brief Tests whether a target is valid
+ *
+ * @param rTarget Target to test
+ * @return Whether the target is valid
+ */
+static inline bool IsValidTarget(const Unk801CA3DCTarget& rTarget) {
+    Unk801CA3DCTarget target = rTarget;
+    return target.mValid;
+}
+
+// TODO(fork): 91.01% scheduling: only the inlined SetTargetInfo load order differs
+// (the pane size loads follow the matrix copy instead of interleaving with it).
 /**
  * @brief Applies one animation frame of the data to the layout state
  *
  * @param pObj Layout state object
- * @param pData Animation data
+ * @param pPane Target pane
  */
-extern "C" void fn_801CA3DC(Unk801CA3DC* pObj, Unk801CA3DCData* pData) {
-    if (pObj->m1B8[0] == NULL) {
+extern "C" void fn_801CA3DC(Unk801CA3DC* pObj, nw4r::lyt::Pane* pPane) {
+    if (IsWindowUnavailable(pObj)) {
         return;
     }
-
-    if (pObj->m8 != 1 && pObj->m18 != 2) {
-        return;
-    }
-
-    if (pObj->m14 != 1) {
-        pObj->mName3.flag = 1;
-        strcpy(pObj->mName3.text, pData->mName);
-        SetState(pObj->mState3, pData);
-        return;
-    }
-
-    {
-        Name101 name1 = pObj->mName1;
-        Name101 nameTmp = name1;
-        AnimState state1 = pObj->mState1;
-
-        if (nameTmp.flag != 0 && pObj->m18 == 2) {
-            pObj->mName2.flag = 1;
-            strcpy(pObj->mName2.text, pData->mName);
-            SetState(pObj->mState2, pData);
-            pObj->mName3 = pObj->mName1;
-            pObj->mState3 = state1;
-            return;
-        }
-    }
-
-    {
-        Name101 nameTmp = pObj->mName1;
-        AnimState stateTmp = pObj->mState1;
-
-        if (nameTmp.flag != 0 &&
-            strcmp(pData->mName, pObj->mName1.text) == 0) {
-            pObj->m1C = 0;
-
-            Name101 name = pObj->mName1;
-            AnimState state = pObj->mState1;
-
-            pObj->mName0 = name;
-            pObj->mState0 = state;
-            pObj->mName1.flag = 1;
-            strcpy(pObj->mName1.text, pData->mName);
-            SetState(pObj->mState1, pData);
-
-            pObj->mName3 = pObj->mName1;
-            pObj->mState3 = pObj->mState0;
-        }
-    }
-
-    if (pObj->m18 == 1) {
-        pObj->mName1.flag = 1;
-        strcpy(pObj->mName1.text, pData->mName);
-        SetState(pObj->mState1, pData);
-
-        if (pObj->m1C > 0) {
-            Name101 name = pObj->mName0;
-            if (name.flag != 0) {
-                pObj->mName3 = pObj->mName0;
-                pObj->mState3 = pObj->mState0;
+    // Two unused targets: their constructors are the four hoisted 0.0f stores
+    Unk801CA3DCTarget t0;
+    Unk801CA3DCTarget t1;
+    if (pObj->m8 == 1 || pObj->m18 == 2) {
+        if (pObj->m14 == 1) {
+            if (GetTarget(pObj->mPrevTarget).mValid && pObj->m18 == 2) {
+                SetTargetInfo(pObj->mNextTarget, pPane);
+                CopyTarget(pObj->mDrawTarget, pObj->mPrevTarget);
+                return;
+            }
+            if (GetTarget(pObj->mPrevTarget).mValid &&
+                !SameTarget(pPane, pObj->mPrevTarget.mName)) {
+                pObj->m1C = 0;
+                CopyTarget(pObj->mTarget, pObj->mPrevTarget);
+                SetTargetInfo(pObj->mPrevTarget, pPane);
+                CopyTarget(pObj->mDrawTarget, pObj->mTarget);
+                pObj->m18 = 1;
+                return;
+            }
+            if (pObj->m18 == 1) {
+                SetTargetInfo(pObj->mPrevTarget, pPane);
+                if (pObj->m1C > 0 && IsValidTarget(pObj->mTarget)) {
+                    pObj->mDrawTarget = pObj->mTarget;
+                    return;
+                }
+                pObj->mDrawTarget = pObj->mPrevTarget;
+                return;
+            }
+            if (GetTarget(pObj->mPrevTarget).mValid && pObj->m18 == 3) {
+                SetTargetInfo(pObj->mDrawTarget, pPane);
+                SetTargetInfo(pObj->mPrevTarget, pPane);
+                SetTargetInfo(pObj->mNextTarget, pPane);
                 return;
             }
         }
-
-        pObj->mName3 = pObj->mName1;
-        pObj->mState3 = pObj->mState1;
-        return;
+        SetTargetInfo(pObj->mDrawTarget, pPane);
     }
-
-    {
-        Name101 name = pObj->mName1;
-        AnimState state = pObj->mState1;
-
-        if (name.flag != 0 && pObj->m18 == 3) {
-            pObj->mName3.flag = 1;
-            strcpy(pObj->mName3.text, pData->mName);
-            SetState(pObj->mState3, pData);
-
-            pObj->mName1.flag = 1;
-            strcpy(pObj->mName1.text, pData->mName);
-            SetState(pObj->mState1, pData);
-
-            pObj->mName2.flag = 1;
-            strcpy(pObj->mName2.text, pData->mName);
-            SetState(pObj->mState2, pData);
-            return;
-        }
-    }
-
-    pObj->mName3.flag = 1;
-    strcpy(pObj->mName3.text, pData->mName);
-    SetState(pObj->mState3, pData);
 }
 
 /**

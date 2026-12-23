@@ -12,7 +12,7 @@ extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
                                              int freeFlag);
 
 // Declarations of data defined in other units
-extern u8 lbl_804BCE80[];
+extern "C" BowlingPhysicsData lbl_804BCE80;
 extern u8 lbl_80392D28[];
 
 /**
@@ -145,54 +145,65 @@ extern "C" Unk803CA770* fn_8033B5D8(Unk803CA770* pLane, int freeFlag) {
 } // namespace Bowling
 
 namespace Bowling {
-// ---------------------------------------------------------------------------
-// fn_8033AC68: configures the lane from gBowlingPhysicsData (partial attempt:
-// the first 0x2080..0x20C8 field block; the 0x200-byte copy that follows is
-// field-by-field in retail and is not reproduced yet).
-// ---------------------------------------------------------------------------
-
+// TODO(fork): 96.40% registers: the 0x200-byte copy spills two fewer GPR pairs and
+// moves one extra FPR pair through the stack than retail; the frame and other
+// instructions match.
 /**
  * @brief Initializes the lane's shot configuration
  *
  * @param pLane Lane object
- * @param pArg Physics data pointer
+ * @param pArg Pin setter handed to the lane
  */
 extern "C" void fn_8033AC68(Unk803CA770* pLane, void* pArg) {
-    fn_80327858(pLane, 1, 0x5B, pArg, lbl_804C62BC);
+    fn_80327858(pLane, 1, 0x5B, pArg, 0.0f);
 
     pLane->field_0x2088 = 0;
     pLane->field_0x20A8 = 0;
     pLane->field_0x20F5 = 0;
-    pLane->field_0x2080 = lbl_804C6338;
-    pLane->field_0x2084 = lbl_804C633C;
-    pLane->field_0x2090 = lbl_804C62C4;
-    pLane->field_0x208C = lbl_804C62F8;
-    pLane->field_0x2094 = lbl_804C62F8;
-    pLane->field_0x2098 = lbl_804C6340;
-    pLane->field_0x209C = lbl_804C6344;
-    pLane->field_0x20A4 = lbl_804C62D4;
-    pLane->field_0x20A0 = lbl_804C6348;
-    pLane->field_0x20AC = lbl_804C634C;
-    pLane->field_0x20B0 = lbl_804C6350;
-    pLane->field_0x20B4 = lbl_804C6354;
-    pLane->field_0x20D0 = lbl_804C6358;
-    pLane->field_0x20CC = lbl_804C635C;
-    pLane->field_0x20D4 = lbl_804C6360;
-    pLane->field_0x20D8 = lbl_804C62D8;
+    pLane->field_0x2080 = 3.05f;
+    pLane->field_0x2084 = 2.642f;
+    pLane->field_0x2090 = 10.0f;
+    pLane->field_0x208C = 2.0f;
+    pLane->field_0x2094 = 2.0f;
+    pLane->field_0x2098 = 0.2f;
+    pLane->field_0x209C = 60.0f;
+    pLane->field_0x20A4 = 1.0f;
+    pLane->field_0x20A0 = 3.44131f;
+    pLane->field_0x20AC = -0.4f;
+    pLane->field_0x20B0 = 1.4f;
+    pLane->field_0x20B4 = 0.001f;
+    pLane->field_0x20D0 = -326.0f;
+    pLane->field_0x20CC = 3.0f;
+    pLane->field_0x20D4 = 0.015f;
+    pLane->field_0x20D8 = 0.3f;
     pLane->pUnk_0x20DC = (void*)0x118;
     pLane->pUnk_0x20E0 = (void*)0x21C;
-    pLane->field_0x20E4 = lbl_804C6364;
-    pLane->field_0x20E8 = lbl_804C6368;
-    pLane->field_0x20EC = lbl_804C636C;
-    pLane->field_0x20F0 = lbl_804C62D8;
+    pLane->field_0x20E4 = 20.9f;
+    pLane->field_0x20E8 = 4.0f;
+    pLane->field_0x20EC = -340.0f;
+    pLane->field_0x20F0 = 0.3f;
     pLane->field_0x20F4 = 0x96;
     pLane->field_0x20F6 = 0;
     pLane->field_0x20F7 = 0xFF;
-    pLane->field_0x20B8 = lbl_804C6370;
-    pLane->field_0x20BC = lbl_804C62E4;
-    pLane->field_0x20C0 = lbl_804C6374;
-    pLane->field_0x20C4 = lbl_804C62D4;
-    pLane->field_0x20C8 = lbl_804C6378;
+    pLane->field_0x20B8 = 0.01f;
+    pLane->field_0x20BC = 0.5f;
+    pLane->field_0x20C0 = 0.18f;
+    pLane->field_0x20C4 = 1.0f;
+    pLane->field_0x20C8 = -260.0f;
+
+    lbl_804BCE80 = gBowlingPhysicsData;
+    lbl_804BCE80.field_158 = 0.0f;
+    lbl_804BCE80.field_10 = -330.0f;
+    lbl_804BCE80.field_40 = -400.0f;
+    lbl_804BCE80.field_BC = 0.6f;
+    lbl_804BCE80.field_20C = 0.0f;
+    lbl_804BCE80.field_210 = 0.0f;
+    lbl_804BCE80.field_204 *= 0.5f;
+    lbl_804BCE80.field_208 *= 0.5f;
+    lbl_804BCE80.field_B8 = 0.00005f;
+    lbl_804BCE80.field_70 = -0.004f;
+    lbl_804BCE80.field_138 = 30;
+    pLane->field_0x294C = 0;
 }
 } // namespace Bowling
 
@@ -208,7 +219,7 @@ namespace Bowling {
  * @param pLane Lane object
  */
 extern "C" void fn_8033A564(Unk803CA770* pLane) {
-    Unk804BCE80* g = (Unk804BCE80*)lbl_804BCE80;
+    Unk804BCE80* g = (Unk804BCE80*)&lbl_804BCE80;
 
     u32 n = pLane->field_0x294C + 1;
     if (pLane->field_0x2088 >= 1) {

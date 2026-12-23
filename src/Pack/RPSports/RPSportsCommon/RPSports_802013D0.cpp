@@ -1,5 +1,7 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_80201A48.h>
@@ -29,7 +31,7 @@ struct Unk802013D0Entry {
     s32 field_0x18; // at 0x18
 };
 
-extern "C" s32 fn_801F9390(void* pObj, s32 arg);
+extern "C" Unk80201A48Entry* fn_801F9390(void* pObj, s32 arg);
 extern "C" const char* fn_801F84C0(void* pObj);
 extern "C" u8* fn_801F8534(void* pObj);
 extern "C" void fn_80206AE8(Unk80206A70* pObj);
@@ -45,6 +47,7 @@ extern "C" const char* lbl_803C31E4[];
 extern "C" Unk802013D0Entry lbl_804A4AA0[];
 extern "C" wchar_t lbl_804A5408[];
 extern "C" s32 lbl_804BF75C;
+extern "C" char lbl_80389958[];
 
 /**
  * @brief Unused stub
@@ -73,6 +76,21 @@ extern "C" void fn_80201A30(Unk802013D0* pObj) {
  * @brief Unused stub
  */
 extern "C" void fn_80201A2C() {}
+
+/**
+ * @brief Starts the stream sound for the current player state
+ */
+extern "C" void fn_802016CC() {
+    Unk80201A48Entry* pPlayer = fn_801F9390(lbl_804BF740, -1);
+
+    if (pPlayer->mUnk28 != 0) {
+        RPSndAudioMgr::instance()->startStream(lbl_80389958 + 0x3D1);
+    } else if (pPlayer->mUnk29 != 0) {
+        RPSndAudioMgr::instance()->startStream(lbl_80389958 + 0x3E8);
+    } else {
+        RPSndAudioMgr::instance()->startStream(lbl_80389958 + 0x3FF);
+    }
+}
 
 /**
  * @brief Sets up the text boxes of the sports menu from the entry table

@@ -1,11 +1,17 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbFieldCloud.h>
 
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 
 #include <Pack/RPGraphics/RPGrpCaptureTexture.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
+#include <Pack/RPKernel/RPSysKokeshiIcon.h>
+#include <Pack/RPKernel/RPSysMiddleDB.h>
 #include <Pack/RPUtility/RPUtlModelDebugObj.h>
+
+#include <egg/gfxe/eggDrawGX.h>
 
 // Extern Functions
 extern "C" void fn_801C18B0(void* pObj, int flag);
@@ -96,6 +102,50 @@ extern "C" void fn_80256A30(RPBsbFieldCloud* pObj) {
 extern "C" void fn_80256A18(RPBsbFieldCloud* pObj) {
     if (pObj->mpUnk68 != NULL) {
         pObj->mpUnk68->Capture();
+    }
+}
+
+/**
+ * @brief Creates the two Mii icons of the field score
+ *
+ * @param pObj Field cloud that owns the icons
+ */
+// TODO(fork): 99.54% registers: the BLACK color word and the constant 1 take
+// each other's callee-saved register (r29/r30), the rest of the body matches
+extern "C" void fn_80256890(RPBsbFieldCloud* pObj) {
+    RPSysMiddleDB* pMiddleDB = lbl_804BF730->mpUnk90->mpMiddleDB;
+    RPSysKokeshiGenInfo info;
+    GXColor bgColor = EGG::DrawGX::BLACK;
+
+    info.SetIconWidth(0x80);
+    info.SetIconHeight(0x80);
+    info.SetIconMipMap(true);
+    info.SetIconBGType(RFLIconBG_Direct);
+    info.SetIconBGColor(bgColor);
+    info.SetIconEdgeWidth(3);
+    info.SetIconView(RPSysKokeshiManager::IconView_Front);
+    info.SetIconEdge(true);
+
+    for (int i = 0; i < 2; i++) {
+        if (pObj->mUnk74[i] == 0) {
+            info.SetPlayerNo(i);
+            info.SetGenType(RPSysKokeshiManager::GenType_Player);
+            GXColor edgeColor = EGG::DrawGX::BLACK;
+            info.SetIconEdgeColor(edgeColor);
+        } else {
+            pMiddleDB->SetCurrentIndex(pObj->mUnk6C[i]);
+
+            RPSysKokeshiLocation location;
+            location.SetDataSource(RFLDataSource_Middle);
+            location.SetMiddleDB(pMiddleDB);
+
+            info.SetGenType(RPSysKokeshiManager::GenType_Friend);
+            info.SetLocation(location);
+            GXColor edgeColor = EGG::DrawGX::BLACK;
+            info.SetIconEdgeColor(edgeColor);
+        }
+
+        pObj->mpUnk7C[i] = new RPSysKokeshiIcon(&info);
     }
 }
 

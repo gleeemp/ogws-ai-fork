@@ -167,15 +167,10 @@ extern "C" void fn_8034F070(Unk803CA9D8* pObj, RPGrpModel* pModel) {
     }
 }
 
-// Extern Functions
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
-
 // Extern Data
 extern const f32 lbl_804C6900;
 extern const f32 lbl_804C6904;
 extern const f32 lbl_804C692C;
-extern char lbl_803C5418[];
-extern char lbl_803C5428[];
 
 /**
  * @brief Fits the shadow texture to the ten matrices and updates the models
@@ -222,11 +217,7 @@ extern "C" void fn_8034F168(Unk803CA9D8* pObj) {
 
         RPGrpShadowTexture* pShadowTexture = pObj->mpShadowTexture;
 
-        if (!((lbl_804C6904 + maxDist) * lbl_804C692C >= 0.0f)) {
-            system_halt(lbl_803C5428, 0xBF, lbl_803C5418);
-        }
-
-        pShadowTexture->mUnk74 = (lbl_804C6904 + maxDist) * lbl_804C692C;
+        pShadowTexture->SetAdjust((lbl_804C6904 + maxDist) * lbl_804C692C);
         mtx.m[0][3] = center.x;
         mtx.m[1][3] = center.y;
         mtx.m[2][3] = center.z;

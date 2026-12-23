@@ -65,7 +65,7 @@ struct UnkBoxInfo {
     u8 unk00[0x10];        // at 0x0
     UnkBoxRecord* mpRecord; // at 0x10
     UnkBoxRecord* mpUnk14;  // at 0x14
-    RPGrpCamera* mpCamera;  // at 0x18
+    UnkBoxRecord* mpCamera; // at 0x18
     UnkBoxRecord* mpCameras[2]; // at 0x1C
 };
 
@@ -132,12 +132,14 @@ struct UnkBoxFade {
     UnkBoxFadeValue* mpUnk10; // at 0x10
 };
 
+class RPBoxMainGameObjA0;
+
 struct UnkBoxScene {
     u8 unk00[0x34];          // at 0x0
     RPSysEffectCreator* mpEffectCreator; // at 0x34
     u8 unk38[0x9C - 0x38];   // at 0x38
     UnkBoxMgr* mpMgr;        // at 0x9C
-    u8 unkA0[0xA4 - 0xA0];   // at 0xA0
+    RPBoxMainGameObjA0* mpA0; // at 0xA0
     void* mpSound;           // at 0xA4
     u8 unkA8[0xAC - 0xA8];   // at 0xA8
     UnkBoxMode* mpMode;      // at 0xAC

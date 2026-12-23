@@ -98,19 +98,25 @@ extern "C" void fn_80295B24(f32* pMtx) {
  * @param pMtxA Matrix transposed in the product
  * @param pMtxB Matrix multiplied on the right
  */
-// TODO(fork): 80.40% registers: the operand order of the sums is unconfirmed
+// TODO(fork): 89.79% registers: the statement order is the best known; the FPR allocation still differs
 extern "C" void fn_802959D0(f32* pOut, const f32* pMtxA, const f32* pMtxB) {
-    pOut[0] = pMtxB[0] * pMtxA[0] + pMtxB[3] * pMtxA[3] + pMtxB[6] * pMtxA[6];
-    pOut[1] = pMtxB[0] * pMtxA[1] + pMtxB[3] * pMtxA[4] + pMtxB[6] * pMtxA[7];
     pOut[2] = pMtxB[0] * pMtxA[2] + pMtxB[3] * pMtxA[5] + pMtxB[6] * pMtxA[8];
 
+    pOut[1] = pMtxB[0] * pMtxA[1] + pMtxB[3] * pMtxA[4] + pMtxB[6] * pMtxA[7];
+
+    pOut[0] = pMtxB[0] * pMtxA[0] + pMtxB[3] * pMtxA[3] + pMtxB[6] * pMtxA[6];
+
     pOut[3] = pMtxB[1] * pMtxA[0] + pMtxB[4] * pMtxA[3] + pMtxB[7] * pMtxA[6];
+
     pOut[4] = pMtxB[1] * pMtxA[1] + pMtxB[4] * pMtxA[4] + pMtxB[7] * pMtxA[7];
+
     pOut[5] = pMtxB[1] * pMtxA[2] + pMtxB[4] * pMtxA[5] + pMtxB[7] * pMtxA[8];
 
-    pOut[6] = pMtxB[2] * pMtxA[0] + pMtxB[5] * pMtxA[3] + pMtxB[8] * pMtxA[6];
-    pOut[7] = pMtxB[2] * pMtxA[1] + pMtxB[5] * pMtxA[4] + pMtxB[8] * pMtxA[7];
     pOut[8] = pMtxB[2] * pMtxA[2] + pMtxB[5] * pMtxA[5] + pMtxB[8] * pMtxA[8];
+
+    pOut[6] = pMtxB[2] * pMtxA[0] + pMtxB[5] * pMtxA[3] + pMtxB[8] * pMtxA[6];
+
+    pOut[7] = pMtxB[2] * pMtxA[1] + pMtxB[5] * pMtxA[4] + pMtxB[8] * pMtxA[7];
 }
 
 /**
@@ -234,8 +240,8 @@ extern "C" void fn_802957E4(f32* pMtx, const Vec* pVec, f32 angle) {
  * @param pMtx Destination, nine floats
  * @param angle Rotation angle in radians
  */
-// TODO(fork): 84.00% scheduling: sin/cos stores now follow the loads (0x8 is cos, 0xC is sin), was 84.10% with them swapped
 extern "C" void fn_80295768(f32* pMtx, f32 angle) {
+    f32 c1;
     f32 sin, cos;
 
     nw4r::math::SinCosFIdx(&sin, &cos, 40.743664f * angle);
@@ -246,12 +252,16 @@ extern "C" void fn_80295768(f32* pMtx, f32 angle) {
     pMtx[1] = zero;
     pMtx[0] = one;
     pMtx[2] = zero;
+    f32 s1 = sin;
+    c1 = cos;
     pMtx[3] = zero;
-    pMtx[4] = cos;
-    pMtx[5] = sin;
+    pMtx[4] = c1;
+    pMtx[5] = s1;
+    f32 c2 = cos;
+    f32 s2 = sin;
     pMtx[6] = zero;
-    pMtx[7] = -sin;
-    pMtx[8] = cos;
+    pMtx[7] = -s2;
+    pMtx[8] = c2;
 }
 
 /**
@@ -336,16 +346,24 @@ extern "C" void fn_802955D0(nw4r::math::VEC3* pMtx, const Vec* pVecA, const Vec*
  * @param pVec Translation
  * @param pOut Destination, twelve floats
  */
-// TODO(fork): 35.02% registers: the loop form does not schedule like the original; the draft is kept as the closest shape
-extern "C" void fn_80295520(const f32* pMtx, const nw4r::math::VEC3* pVec, Mtx pOut) {
-    for (int i = 0; i < 3; i++) {
-        pOut[i][0] = pMtx[0];
-        pOut[i][1] = pMtx[1];
-        pOut[i][2] = pMtx[2];
-        pOut[i][3] = -nw4r::math::VEC3Dot(
-            reinterpret_cast<const nw4r::math::VEC3*>(pMtx), pVec);
-        pMtx += 3;
-    }
+extern "C" void fn_80295520(f32* pMtx, const nw4r::math::VEC3* pVec, Mtx pOut) {
+    pOut[0][0] = pMtx[0];
+    pOut[0][1] = pMtx[1];
+    pOut[0][2] = pMtx[2];
+    pOut[0][3] = -nw4r::math::VEC3Dot(
+        reinterpret_cast<const nw4r::math::VEC3*>(&pMtx[0]), pVec);
+
+    pOut[1][0] = pMtx[3];
+    pOut[1][1] = pMtx[4];
+    pOut[1][2] = pMtx[5];
+    pOut[1][3] = -nw4r::math::VEC3Dot(
+        reinterpret_cast<const nw4r::math::VEC3*>(&pMtx[3]), pVec);
+
+    pOut[2][0] = pMtx[6];
+    pOut[2][1] = pMtx[7];
+    pOut[2][2] = pMtx[8];
+    pOut[2][3] = -nw4r::math::VEC3Dot(
+        reinterpret_cast<const nw4r::math::VEC3*>(&pMtx[6]), pVec);
 }
 
 /**
@@ -354,24 +372,33 @@ extern "C" void fn_80295520(const f32* pMtx, const nw4r::math::VEC3* pVec, Mtx p
  * @param pMtx Destination and left matrix, nine floats
  * @param pMtx2 Right matrix, 3x3 with a 0x10 row stride
  */
-// TODO(fork): 70.55% registers: the right matrix is read with the 0x10 row stride of a Mtx
+// TODO(fork): 83.64% registers: the statement order follows retail's compute order; the FPR allocation of the products still differs (an order search reached 83.86%)
 extern "C" void fn_80295388(f32* pMtx, const f32* pMtx2) {
-    f32 a0 = pMtx[0], a1 = pMtx[1], a2 = pMtx[2];
-    f32 a3 = pMtx[3], a4 = pMtx[4], a5 = pMtx[5];
-    f32 a6 = pMtx[6], a7 = pMtx[7], a8 = pMtx[8];
+    f32 a[9];
+
+    a[0] = pMtx[0];
+    a[1] = pMtx[3];
+    a[2] = pMtx[6];
+    a[3] = pMtx[1];
+    a[4] = pMtx[4];
+    a[5] = pMtx[7];
+    a[6] = pMtx[2];
+    a[7] = pMtx[5];
+    a[8] = pMtx[8];
+
     f32 b0 = pMtx2[0], b1 = pMtx2[1], b2 = pMtx2[2];
     f32 b4 = pMtx2[4], b5 = pMtx2[5], b6 = pMtx2[6];
     f32 b8 = pMtx2[8], b9 = pMtx2[9], b10 = pMtx2[10];
 
-    pMtx[0] = a0 * b0 + a3 * b4 + a6 * b8;
-    pMtx[1] = a0 * b1 + a3 * b5 + a6 * b9;
-    pMtx[2] = a0 * b2 + a3 * b6 + a6 * b10;
-    pMtx[3] = a1 * b0 + a4 * b4 + a7 * b8;
-    pMtx[4] = a1 * b1 + a4 * b5 + a7 * b9;
-    pMtx[5] = a1 * b2 + a4 * b6 + a7 * b10;
-    pMtx[6] = a2 * b0 + a5 * b4 + a8 * b8;
-    pMtx[7] = a2 * b1 + a5 * b5 + a8 * b9;
-    pMtx[8] = a2 * b2 + a5 * b6 + a8 * b10;
+    pMtx[1] = a[3] * b0 + a[4] * b4 + a[5] * b8;
+    pMtx[2] = a[6] * b0 + a[7] * b4 + a[8] * b8;
+    pMtx[0] = a[0] * b0 + a[1] * b4 + a[2] * b8;
+    pMtx[4] = a[3] * b1 + a[4] * b5 + a[5] * b9;
+    pMtx[5] = a[6] * b1 + a[7] * b5 + a[8] * b9;
+    pMtx[3] = a[0] * b1 + a[1] * b5 + a[2] * b9;
+    pMtx[8] = a[6] * b2 + a[7] * b6 + a[8] * b10;
+    pMtx[6] = a[0] * b2 + a[1] * b6 + a[2] * b10;
+    pMtx[7] = a[3] * b2 + a[4] * b6 + a[5] * b10;
 }
 
 /**
@@ -380,7 +407,7 @@ extern "C" void fn_80295388(f32* pMtx, const f32* pMtx2) {
  * @param pOut Quaternion
  * @param pMtx Source, nine floats
  */
-extern "C" void fn_80295304(Quaternion* pOut, const f32* pMtx) {
+extern "C" void fn_80295304(const f32* pMtx, Quaternion* pOut) {
     Mtx mtx;
 
     mtx[0][1] = pMtx[3];

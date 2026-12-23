@@ -97,8 +97,20 @@ public:
 
     //! Direction the camera looks along, negated (fn_802C445C measures it)
     nw4r::math::VEC3 mUnk48; // at 0x48
-    char unk54[0x58 - 0x54]; // at 0x54
-    char unk58[0x80 - 0x58]; // at 0x58 (size the manager allocates)
+    //! Point the camera is moved towards (fn_802C531C interpolates it)
+    nw4r::math::VEC3 mUnk54; // at 0x54
+    //! Offset of the point the field of view is measured with
+    nw4r::math::VEC3 mUnk60; // at 0x60
+    //! Near limit of the vertical field of view
+    f32 mUnk6C; // at 0x6C
+    //! Far limit of the vertical field of view
+    f32 mUnk70; // at 0x70
+    //! Frames the camera has been interpolating
+    s32 mUnk74; // at 0x74
+    //! Optional point the view is interpolated to (none while NULL)
+    nw4r::math::VEC3* mpUnk78; // at 0x78
+    //! Progress of the interpolation towards mpUnk78
+    f32 mUnk7C; // at 0x7C (size the manager allocates)
 };
 
 /**

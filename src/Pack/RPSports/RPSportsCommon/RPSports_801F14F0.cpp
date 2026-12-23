@@ -95,7 +95,7 @@ extern "C" void fn_801F18E8(Unk801F14F0* pObj) {
 // loads retail hoists into them, and the clear loop keeps pointer/counter in
 // the opposite registers.
 extern "C" Unk801F14F0* fn_801F17D4(Unk801F14F0* pObj,
-                                     Unk801F17D4Desc* pDesc) {
+                                     const Unk801F17D4Desc* pDesc) {
     u32* pField;
     s32 i;
 
@@ -148,8 +148,9 @@ extern "C" void fn_801F1770(Unk801F14F0* pObj) {
 /**
  * @brief Updates the layout state
  */
-// TODO(fork): 83.03% registers: the button argument lands in r26 where retail
-// has r28 and the loop counter takes r28 instead of r26.
+// TODO(fork): 91.62% registers: pSub lands in r6 where retail has r4 (which
+// moves the flags/status loads to r4/r0 instead of r0/r3), and the label base
+// is kept as r28+0x1B where retail materializes the +0x1B once in r28.
 extern "C" s32 fn_801F14F0(Unk801F14F0* pObj, u32 button, s32 bind) {
     s32 result = 0;
     s32 i = 2;
@@ -172,24 +173,31 @@ extern "C" s32 fn_801F14F0(Unk801F14F0* pObj, u32 button, s32 bind) {
     }
 
     switch (pObj->state) {
+    case 1:
+        if (button != 0) {
+            fn_801F133C(pObj, 0);
+        }
+        break;
     case 0:
         if (button != 0) {
             if (pressed == 0) {
                 break;
             }
 
-            u32 id = RPSndAudioMgr::instance()->changeNameToIdRP(
-                &lbl_80387DE0[0x1B]);
-            if (((RPSndAudioMgrVt*)RPSndAudioMgr::instance())
-                    ->V43((u8*)RPSndAudioMgr::instance() + 0x928, id)) {
-                RPSndAudioMgr::instance()->setRemote(0xF);
+            {
+                RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+                u32 id = pMgr->changeNameToIdRP(&lbl_80387DE0[0x1B]);
+                if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+                    pMgr->setRemote(0xF);
+                }
             }
 
-            id = RPSndAudioMgr::instance()->changeNameToIdRP(
-                &lbl_80387DE0[0x3B]);
-            if (((RPSndAudioMgrVt*)RPSndAudioMgr::instance())
-                    ->V43((u8*)RPSndAudioMgr::instance() + 0x928, id)) {
-                RPSndAudioMgr::instance()->setRemote(1);
+            {
+                RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+                u32 id = pMgr->changeNameToIdRP(&lbl_80387DE0[0x3B]);
+                if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+                    pMgr->setRemote(1);
+                }
             }
 
             RPSndAudioMgr::instance()->setAutoFadeOnRetry();
@@ -199,13 +207,8 @@ extern "C" s32 fn_801F14F0(Unk801F14F0* pObj, u32 button, s32 bind) {
             fn_801F133C(pObj, 1);
         }
         break;
-    case 1:
-        if (button != 0) {
-            fn_801F133C(pObj, 0);
-        }
-        break;
     case 2:
-        if ((*(u8*)((u8*)pObj->anmObjs[2] + 5) & 1) != 0) {
+        if (pObj->anmObjs[2]->isFinished()) {
             result = 1;
         }
         break;

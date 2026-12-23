@@ -500,47 +500,44 @@ extern "C" int fn_801BC854(Unk801BC7C8* pSelf, u32* pUnk44, u32 unk) {
  * @param pExt Box extents
  * @return Whether the center could be located
  */
-// TODO(fork): 58.19% big: the corner math and its CSE are right, but retail saves six floats in
-// f26-f31 (frame 0x90 against 0x60) and stores the coordinates in another order.
+// TODO(fork): 65.07% registers: the corner math and its CSE match retail's exactly (same
+// fadds/fsubs/fmuls counts); what is left is the allocator's schedule, retail keeping six
+// half-corner floats in f26-f31 (frame 0x90) and spilling the three half extents.
 extern "C" int fn_801BC564(Unk801BC7C8* pSelf, const Unk801BC7C8_Vec* pPos, const f32* pBasis,
                            const f32* pExt) {
     if (!fn_801BD3C4(pSelf, pPos)) {
         return 0;
     }
 
-    f32 ex = 0.5f * pExt[0];
-    f32 ey = 0.5f * pExt[1];
-    f32 ez = 0.5f * pExt[2];
-
-    f32 ax = pBasis[0] * ex;
-    f32 ay = pBasis[1] * ex;
-    f32 az = pBasis[2] * ex;
-    f32 bx = pBasis[3] * ey;
-    f32 by = pBasis[4] * ey;
-    f32 bz = pBasis[5] * ey;
-    f32 cx = pBasis[6] * ez;
-    f32 cy = pBasis[7] * ez;
-    f32 cz = pBasis[8] * ez;
+    f32 ax = pBasis[0] * (0.5f * pExt[0]);
+    f32 ay = pBasis[1] * (0.5f * pExt[0]);
+    f32 az = pBasis[2] * (0.5f * pExt[0]);
+    f32 bx = pBasis[3] * (0.5f * pExt[1]);
+    f32 by = pBasis[4] * (0.5f * pExt[1]);
+    f32 bz = pBasis[5] * (0.5f * pExt[1]);
+    f32 cx = pBasis[6] * (0.5f * pExt[2]);
+    f32 cy = pBasis[7] * (0.5f * pExt[2]);
+    f32 cz = pBasis[8] * (0.5f * pExt[2]);
 
     f32 x0 = pPos->x - ax;
-    f32 x1 = pPos->x + ax;
     f32 y0 = pPos->y - ay;
-    f32 y1 = pPos->y + ay;
     f32 z0 = pPos->z - az;
+    f32 x1 = pPos->x + ax;
+    f32 y1 = pPos->y + ay;
     f32 z1 = pPos->z + az;
 
-    pSelf->unk5C[1].unk0.x = cx + (bx + x1);
-    pSelf->unk5C[1].unk0.y = cy + (by + y1);
-    pSelf->unk5C[1].unk0.z = cz + (bz + z1);
     pSelf->unk5C[0].unk0.x = cx + (bx + x0);
     pSelf->unk5C[0].unk0.y = cy + (by + y0);
     pSelf->unk5C[0].unk0.z = cz + (bz + z0);
-    pSelf->unk5C[3].unk0.x = (bx + x0) - cx;
-    pSelf->unk5C[3].unk0.y = (by + y0) - cy;
-    pSelf->unk5C[3].unk0.z = (bz + z0) - cz;
+    pSelf->unk5C[1].unk0.x = cx + (bx + x1);
+    pSelf->unk5C[1].unk0.y = cy + (by + y1);
+    pSelf->unk5C[1].unk0.z = cz + (bz + z1);
     pSelf->unk5C[2].unk0.x = (bx + x1) - cx;
     pSelf->unk5C[2].unk0.y = (by + y1) - cy;
     pSelf->unk5C[2].unk0.z = (bz + z1) - cz;
+    pSelf->unk5C[3].unk0.x = (bx + x0) - cx;
+    pSelf->unk5C[3].unk0.y = (by + y0) - cy;
+    pSelf->unk5C[3].unk0.z = (bz + z0) - cz;
     pSelf->unk5C[4].unk0.x = cx + (x0 - bx);
     pSelf->unk5C[4].unk0.y = cy + (y0 - by);
     pSelf->unk5C[4].unk0.z = cz + (z0 - bz);

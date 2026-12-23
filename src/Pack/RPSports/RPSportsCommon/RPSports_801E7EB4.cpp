@@ -723,8 +723,6 @@ extern "C" void fn_801E9FF8(Unk801E7EB4Obj* p, void* q) {
     }
 }
 
-// TODO(fork): 93.69% registers: retail spills the two f32 locals (0x8/0xC of the
-// frame) and reloads 0x5C for the call; we keep them in f1/f0 and reuse pEntry.
 // 0x801E8BF0
 extern "C" void fn_801E8BF0(Unk801E7EB4Layout* p) {
     fn_801E943C(p->mpUnk08);
@@ -738,11 +736,12 @@ extern "C" void fn_801E8BF0(Unk801E7EB4Layout* p) {
         while (i < lbl_804BF710->mUnk08) {
             nw4r::lyt::Pane* pPane = p->mpPanes[2 + i];
             Unk801E7EB4Entry* pEntry = p->mpEntries[i];
-            f32 y = pPane->mGlbMtx._13;
-            f32 x = pPane->mGlbMtx._03;
-            pEntry->mUnk0C = x;
-            pEntry->mUnk10 = y;
-            pEntry->calc();
+            EGG::Vector2f pos;
+            pos.y = pPane->mGlbMtx._13;
+            pos.x = pPane->mGlbMtx._03;
+            pEntry->mUnk0C = pos.x;
+            pEntry->mUnk10 = pos.y;
+            p->mpEntries[i]->calc();
             i++;
         }
     }
@@ -861,13 +860,12 @@ extern "C" s32 sTVMode__Q23EGG6Screen;
 // 0x801E7EB4
 extern "C" void fn_801E7EB4(Unk801E7EB4Layout* pObj, s32 index) {
     nw4r::lyt::Pane* pPane = pObj->mpPanes[index];
-    f32 vec[2];
-
-    vec[0] = pPane->mGlbMtx._03 / (f32)sTVModeWidths__Q23EGG6Screen[sTVMode__Q23EGG6Screen];
-    vec[1] = pPane->mGlbMtx._13 / (f32)sTVModeHeights__Q23EGG6Screen[sTVMode__Q23EGG6Screen];
+    EGG::Vector2f pos(pPane->mGlbMtx._03, pPane->mGlbMtx._13);
+    pos.x /= (f32)(u16)((u32)sTVModeWidths__Q23EGG6Screen[sTVMode__Q23EGG6Screen] >> 1);
+    pos.y /= (f32)(u16)((u32)sTVModeHeights__Q23EGG6Screen[sTVMode__Q23EGG6Screen] >> 1);
 
     spInstance__13RPSndAudioMgr->startPointCursorSe(
-        (const char*)(lbl_80387168 + 0xDD), *(nw4r::math::VEC2*)vec, 0.5f, 0);
+        (const char*)(lbl_80387168 + 0xDD), pos, 0.5f, 0);
 }
 
 extern "C" int fn_801D7374(RPSysLytMenuFrame* pObj);

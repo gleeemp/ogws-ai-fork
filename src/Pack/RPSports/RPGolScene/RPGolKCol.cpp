@@ -457,9 +457,9 @@ extern "C" void fn_802A696C(RPGolClub7E88* pObj, u8* pNode, u32 offset, RPGolKCo
  * @param pVec Entry data
  * @param radius Radius
  */
-// TODO(fork): 53.50% registers: the bounds, shifted starts, ends and fractional
-// values compete for the callee-saved band; retail reuses each bound's register
-// for its shifted and fractional form, ours keeps them apart.
+// TODO(fork): 95.48% registers: the frame, the call setup and the loop nest match retail; left:
+// the clamped bounds and their shifted masks keep retail's callee-saved band (retail r24-r29,
+// ours volatile r5-r10), and retail's z guard emits a blt to the body plus a b to the exit.
 extern "C" void fn_802A6D3C(RPGolClub7E88* pObj, const f32* pPos, const u32* pVec, f32 radius) {
     s32 x0 = (s32)(pPos[0] - radius - pObj->mUnk18);
     s32 y0 = (s32)(pPos[1] - radius - pObj->mUnk1C);
@@ -477,47 +477,40 @@ extern "C" void fn_802A6D3C(RPGolClub7E88* pObj, const f32* pPos, const u32* pVe
     s32 x1 = (s32)(pPos[0] + radius - pObj->mUnk18);
     s32 y1 = (s32)(pPos[1] + radius - pObj->mUnk1C);
     s32 z1 = (s32)(pPos[2] + radius - pObj->mUnk20);
-    s32 maxX = ~pObj->mUnk24;
-    s32 maxY = ~pObj->mUnk28;
-    s32 maxZ = ~pObj->mUnk2C;
-    if (x1 > maxX) {
-        x1 = maxX;
+    if (x1 > (s32)~pObj->mUnk24) {
+        x1 = (s32)~pObj->mUnk24;
     }
-    if (y1 > maxY) {
-        y1 = maxY;
+    if (y1 > (s32)~pObj->mUnk28) {
+        y1 = (s32)~pObj->mUnk28;
     }
-    if (z1 > maxZ) {
-        z1 = maxZ;
+    if (z1 > (s32)~pObj->mUnk2C) {
+        z1 = (s32)~pObj->mUnk2C;
     }
 
     if (x0 < x1 && y0 < y1 && z0 < z1) {
-        u32 shift = pObj->mUnk30;
-        u32 xStart = (u32)x0 >> shift;
-        u32 yStart = (u32)y0 >> shift;
-        u32 zStart = (u32)z0 >> shift;
-        u32 xEnd = (u32)x1 >> shift;
-        u32 yEnd = (u32)y1 >> shift;
-        u32 zEnd = (u32)z1 >> shift;
-        u32 back = 31 - shift;
-        u32 fx0 = (u32)x0 << back;
-        u32 fy0 = (u32)y0 << back;
-        u32 fz0 = (u32)z0 << back;
-        u32 fx1 = (u32)x1 << back;
-        u32 fy1 = (u32)y1 << back;
-        u32 fz1 = (u32)z1 << back;
+        u8* pNode = pObj->mp10;
+        u32 xStart = (u32)x0 >> pObj->mUnk30;
+        u32 xEnd = (u32)x1 >> pObj->mUnk30;
+        u32 yStart = (u32)y0 >> pObj->mUnk30;
+        u32 yEnd = (u32)y1 >> pObj->mUnk30;
+        u32 zStart = (u32)z0 >> pObj->mUnk30;
+        u32 zEnd = (u32)z1 >> pObj->mUnk30;
+        u32 back = 31 - pObj->mUnk30;
+        x0 = (u32)x0 << back;
+        y0 = (u32)y0 << back;
+        z0 = (u32)z0 << back;
+        x1 = (u32)x1 << back;
+        y1 = (u32)y1 << back;
+        z1 = (u32)z1 << back;
 
-        for (u32 z = zStart; z <= zEnd; z++) {
+        for (u32 x = xStart; x <= xEnd; x++) {
             for (u32 y = yStart; y <= yEnd; y++) {
-                for (u32 x = xStart; x <= xEnd; x++) {
-                    u32 offset = x | (y << pObj->mUnk34) | (z << pObj->mUnk38);
-                    s32 wx = x == xStart ? fx0 : 0;
-                    s32 wy = y == yStart ? fy0 : 0;
-                    s32 wz = z == zStart ? fz0 : 0;
-                    s32 vx = x == xEnd ? fx1 : -1;
-                    s32 vy = y == yEnd ? fy1 : -1;
-                    s32 vz = z == zEnd ? fz1 : -1;
-                    RPGolKColFunc func = *(RPGolKColFunc*)pVec;
-                    fn_802A696C(pObj, pObj->mp10, offset << 2, func, wx, wy, wz, vx, vy, vz);
+                for (u32 z = zStart; z <= zEnd; z++) {
+                    u32 offset = (x | (y << pObj->mUnk34) | (z << pObj->mUnk38)) << 2;
+                    fn_802A696C(pObj, pNode, offset, *(RPGolKColFunc*)pVec,
+                                x == xStart ? x0 : 0, y == yStart ? y0 : 0,
+                                z == zStart ? z0 : 0, x == xEnd ? x1 : -1,
+                                y == yEnd ? y1 : -1, z == zEnd ? z1 : -1);
                 }
             }
         }
@@ -579,7 +572,7 @@ extern "C" void fn_802A5248(RPGolClub7E88* pObj, const f32* pPos, f32) {
             for (u32 i = 0; i <= count; i++) {
                 s32 offset = x | (y << pObj->mUnk38);
                 offset = offset | (i << pObj->mUnk34);
-                fn_802A4760(pObj, base, (s32)(offset * 4), shift, dx, dy);
+                ((void (*)(RPGolClub7E88*, u8*, s32, s32, u32, u32))fn_802A4760)(pObj, base, (s32)(offset * 4), shift, dx, dy);
             }
         }
     }
@@ -1062,19 +1055,20 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
     }
 }
 
-// TODO(fork): 10.65% big: retail unrolls this recursion four levels (2792 bytes); marking it
-// inline unrolls it here (87%) but also inlines it into fn_802A5248, which retail calls
-extern "C" void fn_802A4760(RPGolClub7E88* pObj, u8* pNode, s32 offset, s32 depth, u32 dx, u32 dy) {
+// TODO(fork): 98.84% registers: retail unrolls the recursion five levels via inline and the
+// instruction sequence matches; only the callee-saved register assignment differs. The cast
+// function pointer at the fn_802A5248 call site keeps that caller from inlining the body.
+extern "C" DECOMP_INLINE void fn_802A4760(RPGolClub7E88* pObj, u8* pNode, s32 offset, s32 depth, u32 dx, u32 dy) {
     u32 value = *(u32*)(pNode + offset);
     if ((value & 0x80000000) != 0) {
         fn_802A433C(pObj, (u16*)(pNode + (value & 0x7FFFFFFF)));
         return;
     }
-    s32 d = depth - 1;
-    u8* pChild = pNode + value;
-    u32 index = (((dx >> d) & 1) | (((dy >> d) & 1) << 2)) * 4;
-    fn_802A4760(pObj, pChild, index, d, dx, dy);
-    fn_802A4760(pObj, pChild, index + 8, d, dx, dy);
+    pNode += value;
+    depth--;
+    u32 index = ((((dy >> depth) & 1) << 2) | ((dx >> depth) & 1)) * 4;
+    fn_802A4760(pObj, pNode, index, depth, dx, dy);
+    fn_802A4760(pObj, pNode, index + 8, depth, dx, dy);
 }
 
 /**

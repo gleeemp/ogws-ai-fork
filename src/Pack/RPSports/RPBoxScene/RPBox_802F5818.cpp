@@ -4,8 +4,13 @@
 #include <Pack/RPSports/RPBoxScene/RPBox_802C7924.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_802F5A68.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_803001EC.h>
+#include <Pack/RPUtility/RPUtlDohMath.h>
 
 #include <egg/core.h>
+
+#include <MSL/internal/float.h>
+#include <nw4r/math.h>
+#include <revolution/MTX.h>
 
 // Extern Functions
 extern "C" void* getNthController__Q23EGG17CoreControllerMgrFi(int index);
@@ -20,20 +25,17 @@ extern "C" void fn_80310FA8(void* pObj);
 extern "C" void* fn_802C9A24(void* pObj, int arg1, int arg2, u8 arg3);
 extern "C" int fn_801F93FC(void* pObj);
 extern "C" int fn_801F93C4(void* pObj, int arg1);
+extern "C" void fn_801BAF60(Unk802C9A24Obj* pAnalyzer, f32 x, f32 y, f32 z);
 extern "C" void fn_802F59A0(f32 value) __attribute__((never_inline));
 extern "C" void fn_802F5A30(s32 count);
+extern "C" void fn_802F5B1C(Unk80311040Owner* pObj) __attribute__((never_inline));
 
 // Extern Data
 extern "C" Unk804BF958_Mgr* lbl_804BF958;
 extern "C" u8* lbl_804BF740;
 extern "C" u8* sInstance__Q23EGG17CoreControllerMgr;
-extern "C" u32 lbl_804C5390;
-extern "C" f32 lbl_804C539C;
-extern "C" f32 lbl_804C53A4;
+extern "C" u32 lbl_804C5390[2];
 extern "C" f32 VEC3_ZERO__12RPUtlDohMath[];
-extern "C" f32 AXIS_ZN__12RPUtlDohMath[];
-extern "C" f32 AXIS_YP__12RPUtlDohMath[];
-extern "C" f32 AXIS_YN__12RPUtlDohMath[];
 extern "C" f32 lbl_80390D48[3];
 extern "C" f32 lbl_80390D54[3];
 extern "C" u8* lbl_80390D60[];
@@ -214,26 +216,54 @@ extern "C" s32 fn_802F5AB0(Unk80311040Owner* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 16.68% registers: the clamp logic was not taken past the first draft.
+// TODO(fork): 96.66% registers: the clamp helper is inlined three times; the
+// FPRs of the averaged vector and of the x-axis clamp still differ from retail.
+// fabricated
+static inline void ClampAxis(f32* pDest, const f32& rValue, s32 axis) {
+    f32 absValue = nw4r::math::FAbs(rValue);
+
+    if (absValue >= lbl_80390D48[axis]) {
+        f32 max = lbl_80390D54[axis];
+        f32 ratio;
+        if (absValue <= lbl_80390D48[axis]) {
+            ratio = 0.0f;
+        } else if (absValue >= max) {
+            ratio = 1.0f;
+        } else {
+            ratio = (absValue - lbl_80390D48[axis]) /
+                    (max - lbl_80390D48[axis]);
+        }
+        f32 sign = rValue > 0.0f ? 1.0f : -1.0f;
+        *pDest = sign * ratio;
+    }
+}
+
 extern "C" void fn_802F5B1C(Unk80311040Owner* pObj) {
-    // TODO(fork): the vectors are still reached by offset; the typed members
-    // put the three loads in a different order (10.15% instead of 10.16%).
-    u8* p = (u8*)pObj;
-    f32 vec[3];
-    f32 vec2[3];
+    nw4r::math::VEC3 vec;
+    nw4r::math::VEC3 avg;
 
-    vec2[0] = VEC3_ZERO__12RPUtlDohMath[0];
-    vec2[1] = VEC3_ZERO__12RPUtlDohMath[1];
-    vec2[2] = VEC3_ZERO__12RPUtlDohMath[2];
+    pObj->unkA4[0] = VEC3_ZERO__12RPUtlDohMath[0];
+    pObj->unkA4[1] = VEC3_ZERO__12RPUtlDohMath[1];
+    pObj->unkA4[2] = VEC3_ZERO__12RPUtlDohMath[2];
 
-    *(f32*)(p + 0xA4) = VEC3_ZERO__12RPUtlDohMath[0];
-    *(f32*)(p + 0xA8) = VEC3_ZERO__12RPUtlDohMath[1];
-    *(f32*)(p + 0xAC) = VEC3_ZERO__12RPUtlDohMath[2];
+    nw4r::math::VEC3Sub(&vec, (nw4r::math::VEC3*)pObj->unk84[0],
+                        (nw4r::math::VEC3*)pObj->unk84[1]);
+    nw4r::math::VEC3Len(&vec);
 
-    vec[0] = *(f32*)(p + 0x84) - *(f32*)(p + 0x90);
-    vec[1] = *(f32*)(p + 0x88) - *(f32*)(p + 0x94);
-    vec[2] = *(f32*)(p + 0x8C) - *(f32*)(p + 0x98);
-    PSVECMag((const Vec*)vec);
+    if (nw4r::math::FAbs(pObj->unk9C[0] - pObj->unk9C[1]) <= 0.7f) {
+        f32 stateVal = pObj->mpState->unk3CC;
+        if (0.0f == stateVal) {
+            pObj->unk20 = 2;
+        }
+
+        nw4r::math::VEC3Add(&avg, (nw4r::math::VEC3*)pObj->unk84[0],
+                            (nw4r::math::VEC3*)pObj->unk84[1]);
+        nw4r::math::VEC3Scale(&avg, &avg, 0.5f);
+
+        ClampAxis(&pObj->unkA4[0], avg.x, 0);
+        ClampAxis(&pObj->unkA4[1], avg.y, 1);
+        ClampAxis(&pObj->unkA4[2], avg.z, 2);
+    }
 }
 
 /**
@@ -241,16 +271,222 @@ extern "C" void fn_802F5B1C(Unk80311040Owner* pObj) {
  *
  * @param pObj Object
  */
+// fabricated
+static inline void UpdateAccelAxis(f32* pOut, f32 value) {
+    if (value != *(f32*)__float_nan &&
+        0.0f <= nw4r::math::FAbs(value) &&
+        nw4r::math::FAbs(value) < 100.0f) {
+        *pOut = value;
+    }
+}
+
+// fabricated
+static inline void GetColumn(const nw4r::math::MTX34& rMtx, int column,
+                             nw4r::math::VEC3* pOut) {
+    if (pOut != NULL) {
+        pOut->x = rMtx.m[0][column];
+        pOut->y = rMtx.m[1][column];
+        pOut->z = rMtx.m[2][column];
+    }
+}
+
+// fabricated
+static inline void SetColumn(nw4r::math::MTX34& rMtx, int column,
+                             const nw4r::math::VEC3* pVec) {
+    if (pVec != NULL) {
+        rMtx.m[0][column] = pVec->x;
+        rMtx.m[1][column] = pVec->y;
+        rMtx.m[2][column] = pVec->z;
+    }
+}
+
+// fabricated
+static inline void ApplyHandState(Unk802C9A24Obj* pHand,
+                                  Unk80311040Block* pBlock) {
+    if (pHand->unk88 != 0) {
+        pBlock->unk14 = pHand->unk8C;
+        pBlock->unk10 = pHand->unk88;
+        pBlock->unkC |= 8;
+        if (pHand->unk88 == 1) {
+            pBlock->unkC |= 0x20;
+        } else if (pHand->unk88 == 2) {
+            pBlock->unkC |= 0x40;
+        } else if (pHand->unk88 == 3) {
+            pBlock->unkC |= 0x80;
+        }
+    }
+}
+
+// TODO(fork): 95.97% registers: the length and filter FPRs swap and the hand-state tail reloads differ.
 extern "C" void fn_802F5D84(Unk80311040Owner* pObj) __attribute__((never_inline));
 extern "C" void fn_802F5D84(Unk80311040Owner* pObj) {
-    int index = fn_802F5A7C(pObj);
+    s32 index = fn_802F5AB0(pObj);
 
     if (index == -1) {
         return;
     }
 
-    u8* pCtrl = (u8*)getNthController__Q23EGG17CoreControllerMgrFi(index);
+    bool useDefault = false;
+    EGG::CoreController* pCtrl =
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(index);
+
+    nw4r::math::VEC3 handPos[2];
+    f32 handLen[2];
+
+    for (s32 i = 0; i < 2; i++) {
+        s32 sample = pCtrl->getReadLength();
+
+        if (sample > 0) {
+            EGG::CoreStatus* pStatus = pCtrl->getCoreStatus(0);
+            nw4r::math::VEC3 accel(0.0f, -1.0f, 0.0f);
+
+            switch (i) {
+            case 0:
+                if (pStatus->dev_type == 1) {
+                    while (--sample >= 0) {
+                        EGG::CoreStatus* pSample =
+                            pCtrl->getCoreStatus(sample);
+
+                        UpdateAccelAxis(&accel.x, pSample->ex_status.fs.acc.x);
+                        UpdateAccelAxis(&accel.y, pSample->ex_status.fs.acc.y);
+                        UpdateAccelAxis(&accel.z, pSample->ex_status.fs.acc.z);
+                        fn_801BAF60(pObj->unk18[i], accel.x, accel.y, accel.z);
+                    }
+                } else {
+                    useDefault = true;
+                }
+                break;
+            case 1:
+                while (--sample >= 0) {
+                    EGG::CoreStatus* pSample = pCtrl->getCoreStatus(sample);
+
+                    UpdateAccelAxis(&accel.x, pSample->acc.x);
+                    UpdateAccelAxis(&accel.y, pSample->acc.y);
+                    UpdateAccelAxis(&accel.z, pSample->acc.z);
+                    fn_801BAF60(pObj->unk18[i], accel.x, accel.y, accel.z);
+                }
+                break;
+            }
+
+            if (pStatus->hold & lbl_804C5390[i]) {
+                (&pObj->unk24)[i].unkC |= 1;
+            }
+            if (pStatus->trig & lbl_804C5390[i]) {
+                (&pObj->unk24)[i].unkC |= 2;
+            }
+            if (pStatus->release & lbl_804C5390[i]) {
+                (&pObj->unk24)[i].unkC |= 4;
+            }
+        } else {
+            useDefault = true;
+        }
+
+        if (useDefault) {
+            fn_801BAF60(pObj->unk18[i], 0.0f, 0.0f, -1.0f);
+        }
+
+        ((Unk802C9A24ObjVt*)pObj->unk18[i])->update();
+
+        Unk802C9A24Obj* pHand = pObj->unk18[i];
+        handPos[i].x = pHand->mPos.x;
+        handPos[i].y = pHand->mPos.y;
+        handPos[i].z = pHand->mPos.z;
+        handLen[i] = nw4r::math::FSqrt(handPos[i].x * handPos[i].x +
+                                       handPos[i].y * handPos[i].y +
+                                       handPos[i].z * handPos[i].z);
+        f32 len = handLen[i];
+
+        if (len > 0.0f && nw4r::math::FAbs(len - 1.0f) <= 2.0f) {
+            f32 inv = 1.0f / handLen[i];
+            nw4r::math::VEC3 vec;
+            vec.x = handPos[i].x * inv;
+            vec.y = handPos[i].z * inv;
+            vec.z = handPos[i].y * inv;
+
+            f32 lean;
+            if (i == 0) {
+                lean = -0.14f;
+            } else {
+                lean = -0.1f;
+            }
+            nw4r::math::MTX34 rot;
+            PSMTXRotRad(rot, 'x', 3.1415927f * lean);
+            PSMTXMultVec(rot, vec, vec);
+
+            nw4r::math::VEC3 axis;
+            axis.x = RPUtlDohMath::AXIS_ZN.x;
+            axis.y = RPUtlDohMath::AXIS_ZN.y;
+            axis.z = RPUtlDohMath::AXIS_ZN.z;
+            f32 dot = nw4r::math::VEC3Dot(&vec, &axis);
+            if (dot > 0.5f) {
+                axis.x = RPUtlDohMath::AXIS_YN.x;
+                axis.y = RPUtlDohMath::AXIS_YN.y;
+                axis.z = RPUtlDohMath::AXIS_YN.z;
+            } else if (dot < -0.5f) {
+                axis.x = RPUtlDohMath::AXIS_YP.x;
+                axis.y = RPUtlDohMath::AXIS_YP.y;
+                axis.z = RPUtlDohMath::AXIS_YP.z;
+            }
+
+            nw4r::math::MTX34 mtx;
+            PSMTXIdentity(mtx);
+            SetColumn(mtx, 1, &vec);
+            SetColumn(mtx, 2, &axis);
+            RPUtlDohMath::MTX34Normalize(&mtx, &mtx,
+                                         RPUtlDohMath::AxisOrder_YZ);
+            GetColumn(mtx, 1, &vec);
+            GetColumn(mtx, 2, &axis);
+
+            (&pObj->unk24)[i].unk0 = vec.x;
+            (&pObj->unk24)[i].unk4 = vec.y;
+            (&pObj->unk24)[i].unk8 = vec.z;
+        } else {
+            (&pObj->unk24)[i].unk0 = (&pObj->unk54)[i].unk0;
+            (&pObj->unk24)[i].unk4 = (&pObj->unk54)[i].unk4;
+            (&pObj->unk24)[i].unk8 = (&pObj->unk54)[i].unk8;
+            (&pObj->unk24)[i].unkC |= 0x100;
+        }
+
+        pObj->unk84[i][0] = handPos[i].x;
+        pObj->unk84[i][1] = handPos[i].y;
+        pObj->unk84[i][2] = handPos[i].z;
+        f32 mag = PSVECMag((const Vec*)pObj->unk84[i]);
+        f32 next = mag * 0.9f;
+        pObj->unk9C[i] = next + pObj->unk9C[i] * (1.0f - 0.9f);
+    }
+
     fn_802F5B1C(pObj);
+
+    if (pObj->unk20 != 0) {
+        pObj->unk20--;
+    }
+
+    if (pObj->unk20 == 0) {
+        ApplyHandState(pObj->unk18[0], &pObj->unk24);
+        ApplyHandState(pObj->unk18[1], &pObj->unk3C);
+    }
+
+    f32 minValue = 0.0f;
+    f32 maxValue = 1.0f;
+    f32 value = pObj->unk24.unk14;
+    if (value < minValue) {
+        pObj->unk24.unk14 = minValue;
+    } else if (value > maxValue) {
+        pObj->unk24.unk14 = maxValue;
+    }
+    value = pObj->unk3C.unk14;
+    if (value < minValue) {
+        pObj->unk3C.unk14 = minValue;
+    } else if (value > maxValue) {
+        pObj->unk3C.unk14 = maxValue;
+    }
+
+    if (pObj->mpState->unk1E & 0x40) {
+        Unk80311040Block tmp;
+        tmp = pObj->unk3C;
+        pObj->unk3C = pObj->unk24;
+        pObj->unk24 = tmp;
+    }
 }
 
 /**
@@ -258,51 +494,42 @@ extern "C" void fn_802F5D84(Unk80311040Owner* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 94.57% registers: the inlined fn_802F5AB0 check uses a different branch layout.
-extern "C" void fn_802F65E8(u8* pObj) {
-    // TODO(fork): pObj is still untyped here; the rest of the function works on
-    // offsets until its members are recovered.
-    s32 mode = *(s32*)(pObj + 0x14);
-    switch (mode) {
+extern "C" void fn_802F65E8(Unk80311040Owner* pObj) {
+    switch (pObj->unk14) {
     case 0: {
-    int index = fn_802F5AB0((Unk80311040Owner*)pObj);
-    int i;
+        int index = fn_802F5AB0(pObj);
 
-    if (index == -1) {
-        return;
-    }
+        if (index == -1) {
+            return;
+        }
 
-    EGG::CoreController* pCtrl =
-        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(index);
-    for (i = 0; i < 2; i++) {
-        u8* pPlayer = *(u8**)(pObj + 0x10) + i * 4;
-        u8* pStatus = *(u8**)(pPlayer + 0xE8);
-        if (*(u32*)(pStatus + 0x680) & 0x40) {
-            if (*(u32*)(pStatus + 0x3E0) == 1 || *(u32*)(pStatus + 0x3E0) == 8) {
-                pCtrl->startPatternRumble("******", 0);
-            } else if (*(u32*)(pStatus + 0x3E0) == 7) {
-                pCtrl->startPatternRumble("******--**-**", 0);
-            } else {
-                const char* sRumblePatterns[5] = {
-                    "**",
-                    "*****--***--**",
-                    "*******--***--****",
-                    "*********--****--*****",
-                    "*********-******-***-**-*****",
-                };
-                pCtrl->startPatternRumble(
-                    sRumblePatterns[*(u32*)(pStatus + 0x3E4)], 0);
+        EGG::CoreController* pCtrl =
+            EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(index);
+        for (int i = 0; i < 2; i++) {
+            Unk80311040Sub* pStatus = pObj->mpState->unkE8[i];
+            if (pStatus->unk680 & 0x40) {
+                if (pStatus->unk3E0 == 1 || pStatus->unk3E0 == 8) {
+                    pCtrl->startPatternRumble("******", 0);
+                } else if (pStatus->unk3E0 == 7) {
+                    pCtrl->startPatternRumble("******--**-**", 0);
+                } else {
+                    const char* sRumblePatterns[5] = {
+                        "**",
+                        "*****--***--**",
+                        "*******--***--****",
+                        "*********--****--*****",
+                        "*********-******-***-**-*****",
+                    };
+                    pCtrl->startPatternRumble(sRumblePatterns[pStatus->unk3E4], 0);
+                }
             }
         }
-    }
 
-    if (fn_802D98BC(*(u8**)(pObj + 0x10), 0x23)) {
-        pCtrl->startPatternRumble("*******", 0);
+        if (fn_802D98BC(pObj->mpState, 0x23)) {
+            pCtrl->startPatternRumble("*******", 0);
+        }
+        break;
     }
-    break;
-    }
-    default:
-        return;
     }
 }
 
@@ -311,75 +538,44 @@ extern "C" void fn_802F65E8(u8* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 71.36% registers: the block copies still allocate different registers than retail.
-extern "C" void fn_802F678C(u8* pObj) {
-    if (*(s32*)(*(u8**)(pObj + 0x10) + 0x14) == 2) {
-        if (*(s32*)(*(u8**)(pObj + 0x10) + 0x50) == 0xA) {
-            *(u32*)(pObj + 0x14) = 2;
+extern "C" void fn_802F678C(Unk80311040Owner* pObj) {
+    if (pObj->mpState->unk14 == 2) {
+        if (pObj->mpState->unk50 == 0xA) {
+            pObj->unk14 = 2;
         } else {
-            *(u32*)(pObj + 0x14) = 3;
+            pObj->unk14 = 3;
         }
     }
 
-    *(u32*)(pObj + 0x54) = *(u32*)(pObj + 0x24);
-    *(u32*)(pObj + 0x58) = *(u32*)(pObj + 0x28);
-    *(u32*)(pObj + 0x5C) = *(u32*)(pObj + 0x2C);
-    *(u32*)(pObj + 0x60) = *(u32*)(pObj + 0x30);
-    *(u8*)(pObj + 0x64) = *(u8*)(pObj + 0x34);
-    *(f32*)(pObj + 0x68) = *(f32*)(pObj + 0x38);
+    for (int i = 0; i < 2; i++) {
+        (&pObj->unk54)[i] = (&pObj->unk24)[i];
+        (&pObj->unk24)[i].unk0 = 0.0f;
+        (&pObj->unk24)[i].unk4 = 1.0f;
+        (&pObj->unk24)[i].unk8 = 0.0f;
+        (&pObj->unk24)[i].unkC = 0;
+        (&pObj->unk24)[i].unk14 = 0.0f;
+        (&pObj->unk24)[i].unk10 = 0;
+    }
 
-    f32 c = lbl_804C539C;
-    f32 d = lbl_804C53A4;
-    *(f32*)(pObj + 0x24) = c;
-    *(f32*)(pObj + 0x28) = d;
-    *(f32*)(pObj + 0x2C) = c;
-    *(u32*)(pObj + 0x30) = 0;
-    *(f32*)(pObj + 0x38) = c;
-    *(u8*)(pObj + 0x34) = 0;
-
-    *(u32*)(pObj + 0x6C) = *(u32*)(pObj + 0x3C);
-    *(u32*)(pObj + 0x70) = *(u32*)(pObj + 0x40);
-    *(u32*)(pObj + 0x74) = *(u32*)(pObj + 0x44);
-    *(u32*)(pObj + 0x78) = *(u32*)(pObj + 0x48);
-    *(u8*)(pObj + 0x7C) = *(u8*)(pObj + 0x4C);
-    *(f32*)(pObj + 0x80) = *(f32*)(pObj + 0x50);
-
-    *(f32*)(pObj + 0x3C) = c;
-    *(f32*)(pObj + 0x40) = d;
-    *(f32*)(pObj + 0x44) = c;
-    *(u32*)(pObj + 0x48) = 0;
-    *(f32*)(pObj + 0x50) = c;
-    *(u8*)(pObj + 0x4C) = 0;
-
-    switch (*(s32*)(pObj + 0x14)) {
+    switch (pObj->unk14) {
     case 0:
-        // TODO(fork): pObj stays untyped until the rest of this function is
-        // recovered.
-        fn_802F5D84((Unk80311040Owner*)pObj);
+        fn_802F5D84(pObj);
         break;
     case 1:
-        fn_80310350(*(u8**)(pObj + 0xB0));
+        fn_80310350(pObj->mpLytEx);
         break;
     case 2:
-        fn_80310078(*(u8**)(pObj + 0xB0));
+        fn_80310078(pObj->mpLytEx);
+        break;
+    case 3:
         break;
     default:
         break;
     }
 
-    u8* pDst = *(u8**)(pObj + 0x10);
-    *(u32*)(pDst + 0x20) = *(u32*)(pObj + 0x24);
-    *(u32*)(pDst + 0x24) = *(u32*)(pObj + 0x28);
-    *(u32*)(pDst + 0x28) = *(u32*)(pObj + 0x2C);
-    *(u32*)(pDst + 0x2C) = *(u32*)(pObj + 0x30);
-    *(u8*)(pDst + 0x30) = *(u8*)(pObj + 0x34);
-    *(f32*)(pDst + 0x34) = *(f32*)(pObj + 0x38);
-    *(u32*)(pDst + 0x38) = *(u32*)(pObj + 0x3C);
-    *(u32*)(pDst + 0x3C) = *(u32*)(pObj + 0x40);
-    *(u32*)(pDst + 0x40) = *(u32*)(pObj + 0x44);
-    *(u32*)(pDst + 0x44) = *(u32*)(pObj + 0x48);
-    *(u8*)(pDst + 0x48) = *(u8*)(pObj + 0x4C);
-    *(f32*)(pDst + 0x4C) = *(f32*)(pObj + 0x50);
+    Unk80311040State* pState = pObj->mpState;
+    pState->unk20 = pObj->unk24;
+    pState->unk38 = pObj->unk3C;
 }
 
 /**
@@ -414,15 +610,12 @@ extern "C" void fn_802F6928(Unk80311040Owner* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 95.97% registers: direct member indexing fixes the loop base; the block copy still uses float stores and the virtual calls load the vtable through a local.
 extern "C" void fn_802F69F0(Unk80311040Owner* pObj) {
     int i;
 
     for (i = 0; i < 2; i++) {
-        void** vt = (void**)pObj->unk18[i]->unk40;
-        ((void (*)(void*))vt[0xC / 4])(pObj->unk18[i]);
-        vt = (void**)pObj->unk18[i]->unk40;
-        ((void (*)(void*))vt[0x14 / 4])(pObj->unk18[i]);
+        ((Unk802C9A24ObjVt*)pObj->unk18[i])->unk0C();
+        ((Unk802C9A24ObjVt*)pObj->unk18[i])->unk14();
         pObj->unkB4[i] = 0;
         (&pObj->unk24)[i].unk0 = 0.0f;
         (&pObj->unk24)[i].unk4 = -1.0f;
@@ -430,12 +623,7 @@ extern "C" void fn_802F69F0(Unk80311040Owner* pObj) {
         (&pObj->unk24)[i].unkC = 0;
         (&pObj->unk24)[i].unk14 = 0.0f;
         (&pObj->unk24)[i].unk10 = 0;
-        (&pObj->unk54)[i].unk0 = (&pObj->unk24)[i].unk0;
-        (&pObj->unk54)[i].unk4 = (&pObj->unk24)[i].unk4;
-        (&pObj->unk54)[i].unk8 = (&pObj->unk24)[i].unk8;
-        (&pObj->unk54)[i].unkC = (&pObj->unk24)[i].unkC;
-        (&pObj->unk54)[i].unk10 = (&pObj->unk24)[i].unk10;
-        (&pObj->unk54)[i].unk14 = (&pObj->unk24)[i].unk14;
+        (&pObj->unk54)[i] = (&pObj->unk24)[i];
         pObj->unk84[i][0] = 0.0f;
         pObj->unk84[i][1] = -1.0f;
         pObj->unk84[i][2] = 0.0f;

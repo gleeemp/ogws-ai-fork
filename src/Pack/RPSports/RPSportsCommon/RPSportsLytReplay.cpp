@@ -35,7 +35,7 @@ struct Unk802068A4 {
 };
 
 // Extern Data
-extern "C" f32 lbl_804C21F8;
+extern "C" const f32 lbl_804C21F8;
 
 // Extern Functions
 extern "C" f32 fn_8020634C(f32 value);
@@ -189,7 +189,7 @@ extern "C" void fn_80206B54(Unk80206B6C* pObj) {
 }
 
 // Extern Data
-extern "C" f32 lbl_804C21F8;
+extern "C" const f32 lbl_804C21F8;
 
 // Extern Functions
 
@@ -234,8 +234,8 @@ extern "C" void* fn_80206A30(void* pBlock, int freeFlag)
 
 // Extern Data
 extern "C" const char* lbl_803C34A8[];
-extern "C" u32 lbl_8038A2F0[];
-extern "C" u8 lbl_8038A308[];
+extern "C" const u32 lbl_8038A2F0[];
+extern "C" const u8 lbl_8038A308[];
 extern "C" const char* lbl_803C3490[];
 extern "C" char* lbl_804BDD58;
 extern "C" char* lbl_804BDD5C;
@@ -257,11 +257,19 @@ extern "C" void fn_801CE31C(void* pObj, s32 key, s32 arg1,
 extern "C" s32 fn_801CE040(void* pObj, s32 key);
 
 // Extern Data
-extern "C" u32 lbl_8038A200[];
-extern "C" u32 lbl_8038A278[];
+extern "C" const u32 lbl_8038A200[];
+extern "C" const u32 lbl_8038A278[];
 extern "C" const u32 lbl_804C21D8[2];
 
-// TODO(fork): 65.59% registers: prologue keeps one fewer callee-saved register and the sound-call stack slots are ordered differently
+// TODO(fork): 90.19% registers: the active controller stays in r29 where retail loads it into r5 after the position calls
+// fabricated: the two identical point-SE call sequences need separate scopes to reproduce retail's VEC2 stack slots
+static inline void PlayPointSe(Unk803C34B8* pObj, const char* pSeName) {
+    RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
+    nw4r::math::VEC2 pos = fn_801D01F0(fn_801CB564(pObj->mpUnk34));
+    RPSndAudioMgr::instance()->startPointCursorSe(
+        pSeName, pos, 0.5f, fn_801D0120(pCtrl->getPlayerNo()));
+}
+
 /**
  * @brief Runs this object's replay state machine
  *
@@ -286,17 +294,9 @@ extern "C" void fn_80205D10(Unk803C34B8* pObj) {
                     ->getCoreStatus()
                     ->trig &
                 EGG::cCORE_BUTTON_A) != 0) {
-        nw4r::math::VEC2 pos = fn_801D01F0(fn_801CB564(pObj->mpUnk34));
-        RPSndAudioMgr::instance()->startPointCursorSe(
-            (const char*)(lbl_8038A308 + 0xA2), pos, 0.5f,
-            fn_801D0120(
-                RPSysCoreController::getActiveController()->getPlayerNo()));
-
-        nw4r::math::VEC2 pos2 = fn_801D01F0(fn_801CB564(pObj->mpUnk34));
-        RPSndAudioMgr::instance()->startPointCursorSe(
-            (const char*)(lbl_8038A308 + 0xBD), pos2, 0.5f,
-            fn_801D0120(
-                RPSysCoreController::getActiveController()->getPlayerNo()));
+        const char* pBase = (const char*)lbl_8038A308;
+        PlayPointSe(pObj, pBase + 0xA2);
+        PlayPointSe(pObj, pBase + 0xBD);
 
         pObj->mUnk28 = 4;
         fn_801CE31C(pObj->mpUnk30, 0, 3, pObj->mpLayout);
@@ -304,7 +304,7 @@ extern "C" void fn_80205D10(Unk803C34B8* pObj) {
     }
 }
 
-// TODO(fork): 76.13% registers: the first text box load is scheduled late and the start-frame store is dropped
+// TODO(fork): 90.15% scheduling: setPlayMode's store lands after the reset's frame conversion where retail stores it first
 /**
  * @brief Sets up this object's replay text boxes and binds its animation
  *
@@ -341,8 +341,8 @@ extern "C" void fn_80205E98(Unk803C34B8* pObj, s32 index) {
 
     pObj->mpLayout->unbindAnmObj(pAnm);
 
-    pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
     pAnm->resetFrame();
+    pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
     pAnm->setFrame((f32)index);
     pAnm->stop();
 
@@ -431,13 +431,15 @@ extern "C" void fn_80206190(Unk803C34B8* pObj, EGG::Archive* pArchive) {
         NULL, pObj->mpAccessor, (const char*)(lbl_8038A308 + 0x126));
 }
 
-// TODO(fork): 89.54% registers: frame is 0x30 instead of 0x40; retail keeps the redundant pB key copy
+// TODO(fork): 92.57% registers: the else-branch Key copy goes through the stack tmp where retail copies through eight registers, and the r31 save sits one slot early
 /**
  * @brief Compares an entry against another and writes the chosen one out
  */
 extern "C" s32 fn_80206670(Unk80206A70* pA, Unk80206A70* pB,
                            Unk80206A70* pOut) {
-    Unk80206A70::Key tmp = pB->mKey;
+    Unk80206A70 tmpObj;
+    Unk80206A70::Key& tmp = tmpObj.mKey;
+    tmp = pB->mKey;
     tmp.mUnk0 = pA->mKey.mUnk0;
     tmp.mUnk4 = pA->mKey.mUnk4;
     tmp.mUnk8 = pA->mKey.mUnk8;
@@ -488,12 +490,12 @@ extern "C" s32 fn_80206670(Unk80206A70* pA, Unk80206A70* pB,
     if (result != 0) {
         pOut->mKey = tmp;
     } else {
-        pOut->mKey = pA->mKey;
+        pOut->mKey = tmp = pA->mKey;
     }
     return result;
 }
 
-// TODO(fork): 81.96% registers: copy loop schedule and callee-saved allocation differ; frame and loops match
+// TODO(fork): 85.03% registers: callee-saved allocation and the prologue frame differ; the copy loops now use Key assignments
 /**
  * @brief Copies an entry array sorted by the comparison above
  */
@@ -522,40 +524,13 @@ extern "C" void fn_80206370(Unk80206A70* pSrc, Unk80206A70* pDst, s32 count) {
     Unk80206A70* pCur = pDst;
     for (s32 j = 0; j < count - 1; j++) {
         Unk80206A70* pEntry = pCur + 1;
-        u32* pF4 = &pEntry->mKey.mUnk0;
-        u32* pF8 = &pEntry->mKey.mUnk4;
-        u32* pFC = &pEntry->mKey.mUnk8;
-        u32* pF10 = &pEntry->mKey.mUnkC[0];
-        s32* pF1C = &pEntry->mKey.mUnk18;
-        u32* pF20 = &pEntry->mKey.mUnk1C;
         for (s32 k = j + 1; k < count; k++) {
             if (fn_80206670(pCur, pEntry, &tmp) != 0) {
                 for (s32 m = k; m > j + 1; m--) {
-                    pDst[m].mKey.mUnk0 = pDst[m - 1].mKey.mUnk0;
-                    pDst[m].mKey.mUnk4 = pDst[m - 1].mKey.mUnk4;
-                    pDst[m].mKey.mUnk8 = pDst[m - 1].mKey.mUnk8;
-                    pDst[m].mKey.mUnkC[0] = pDst[m - 1].mKey.mUnkC[0];
-                    pDst[m].mKey.mUnkC[1] = pDst[m - 1].mKey.mUnkC[1];
-                    pDst[m].mKey.mUnkC[2] = pDst[m - 1].mKey.mUnkC[2];
-                    pDst[m].mKey.mUnk18 = pDst[m - 1].mKey.mUnk18;
-                    pDst[m].mKey.mUnk1C = pDst[m - 1].mKey.mUnk1C;
+                    pDst[m].mKey = pDst[m - 1].mKey;
                 }
-                *pF4 = pCur->mKey.mUnk0;
-                *pF8 = pCur->mKey.mUnk4;
-                *pFC = pCur->mKey.mUnk8;
-                pF10[0] = pCur->mKey.mUnkC[0];
-                pF10[1] = pCur->mKey.mUnkC[1];
-                pF10[2] = pCur->mKey.mUnkC[2];
-                *pF1C = pCur->mKey.mUnk18;
-                *pF20 = pCur->mKey.mUnk1C;
-                pCur->mKey.mUnk0 = tmp.mKey.mUnk0;
-                pCur->mKey.mUnk4 = tmp.mKey.mUnk4;
-                pCur->mKey.mUnk8 = tmp.mKey.mUnk8;
-                pCur->mKey.mUnkC[0] = tmp.mKey.mUnkC[0];
-                pCur->mKey.mUnkC[1] = tmp.mKey.mUnkC[1];
-                pCur->mKey.mUnkC[2] = tmp.mKey.mUnkC[2];
-                pCur->mKey.mUnk18 = tmp.mKey.mUnk18;
-                pCur->mKey.mUnk1C = tmp.mKey.mUnk1C;
+                pEntry->mKey = pCur->mKey;
+                pCur->mKey = tmp.mKey;
             }
             pEntry++;
         }
@@ -584,7 +559,7 @@ extern "C" void fn_80206B6C(Unk80206B6C* pObj) {
 }
 
 // Extern Data
-extern "C" u8 lbl_8038A450[];
+extern "C" const u8 lbl_8038A450[];
 
 /**
  * @brief Creates this object's layout and text box

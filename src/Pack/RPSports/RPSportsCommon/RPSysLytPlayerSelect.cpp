@@ -20,6 +20,8 @@ extern "C" void fn_801DC4F0(RPSysLytPlayerSelect* pThis, s32 arg);
 
 // Functions defined in other units
 extern "C" void fn_801D7220(void* pObj, s32 a, s32 b);
+extern "C" s32 fn_801D7374(void* pObj);
+extern "C" void fn_801D7210(void* pObj, u32 value);
 extern "C" void fn_801DBC94(void* pObj, s32 value);
 extern "C" void fn_801DC37C(RPSysLytPlayerSelect* pThis, s32 value);
 extern "C" void* fn_801DC224(void* pObj, u8 field);
@@ -48,6 +50,7 @@ extern "C" void fn_801DD40C(RPSysLytPlayerSelect* pThis);
 extern "C" void fn_801DD56C(RPSysLytPlayerSelect* pThis);
 
 extern "C" const char lbl_803857F8[];
+extern "C" s32 lbl_80385718[2][6][4];
 extern "C" RPSysSystemWinMgr* lbl_804BF5A0;
 
 extern "C" s32 fn_801C9764(void* pObj);
@@ -311,15 +314,28 @@ extern "C" nw4r::lyt::Pane* fn_801DEFF0(RPSysLytPlayerSelect* pThis,
     return pThis->mpLayout->findPane(names[idx]);
 }
 
-// TODO(fork): 88.16% registers: the loop base and counter take r6/r0 where retail has r5/r6, and the
-// last check is if-converted; every other instruction pairs.
+// TODO(fork): 93.15% registers: only the dead loop-index updates (li r6, 0xE and addi r6, r6, 5) and
+// the last check's if-conversion are left.
 extern "C" s32 fn_801DEEAC(RPSysLytPlayerSelect* pThis) {
     RPSysLytAnmObj** pAnm = (RPSysLytAnmObj**)((u8*)pThis + 0x38);
     for (s32 i = 0xE; i < 0x18; i += 5) {
-        for (s32 j = 0; j < 6; j++) {
-            if (pAnm[j + 18]->mFrameCtrl.mIsEnabled == 1) {
-                return 0;
-            }
+        if (pAnm[18]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[19]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[20]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[21]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[22]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[23]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
         }
         pAnm += 6;
     }
@@ -344,16 +360,29 @@ extern "C" s32 fn_801DEEAC(RPSysLytPlayerSelect* pThis) {
     return 1;
 }
 
-// TODO(fork): 89.14% registers: the loop base and counter take r6/r0 where retail has r5/r6, and the
-// last check is if-converted; every other instruction pairs.
+// TODO(fork): 94.19% registers: the loop base takes r6 where retail has r5, the dead index updates
+// are gone, and the last check is if-converted.
 extern "C" s32 fn_801DED6C(RPSysLytPlayerSelect* pThis) {
     RPSysLytAnmObj** pAnm = (RPSysLytAnmObj**)((u8*)pThis + 0x8);
     s32 i = 2;
     while (i < 12) {
-        for (s32 j = 0; j < 6; j++) {
-            if (pAnm[j + 18]->mFrameCtrl.mIsEnabled == 1) {
-                return 0;
-            }
+        if (pAnm[18]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[19]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[20]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[21]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[22]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
+        }
+        if (pAnm[23]->mFrameCtrl.mIsEnabled == 1) {
+            return 0;
         }
         pAnm += 6;
         i += 5;
@@ -930,8 +959,23 @@ extern "C" void fn_801DD56C(RPSysLytPlayerSelect* pThis) {
     fn_801DC4F0(pThis, selected >= 0);
 }
 
-// TODO(fork): 98.75% registers: retail reloads mUnk10 for the last
-// fn_801DB97C call; ours keeps it in r4 from the comparison.
+/**
+ * @brief Tests whether the selected entry can be chosen
+ */
+static inline bool IsSelectable(const RPSysLytPlayerSelect* pThis) {
+    if (pThis->mUnk10 == 4) {
+        if (RPSysProjectLocal::instance()->getPack() == 0) {
+            s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
+            if (sceneID == 3 || sceneID == 7) {
+                return pThis->mUnk0C < 2;
+            }
+            return pThis->mUnk0C < 4;
+        }
+        return pThis->mUnk0C < 2;
+    }
+    return true;
+}
+
 extern "C" void fn_801DD40C(RPSysLytPlayerSelect* pThis) {
     if (fn_801DB49C(pThis->mpUnk24) != 0) {
         return;
@@ -949,23 +993,7 @@ extern "C" void fn_801DD40C(RPSysLytPlayerSelect* pThis) {
         }
     }
 
-    bool enabled;
-    if (pThis->mUnk10 == 4) {
-        if (RPSysProjectLocal::instance()->getPack() == 0) {
-            s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-            if (sceneID == 3 || sceneID == 7) {
-                enabled = pThis->mUnk0C < 2;
-            } else {
-                enabled = pThis->mUnk0C < 4;
-            }
-        } else {
-            enabled = pThis->mUnk0C < 2;
-        }
-    } else {
-        enabled = true;
-    }
-
-    if (enabled) {
+    if (IsSelectable(pThis)) {
         s32 index = pThis->mUnk10;
         fn_801DB97C(pThis->mpUnk24, index, 1);
     }
@@ -1053,12 +1081,245 @@ extern "C" void fn_801DD0D0(RPSysLytPlayerSelect* pThis, u8* pA, u8* pB) {
     pThis->mUnk14 = selected;
 }
 
-// TODO(fork): 97.64% registers: the integers the two scales convert are
-// right, but retail keeps the 2^52 constant in f4 and this body in f3 (and
-// shifts A0/h/w by one), so the FPR colouring of the block still differs.
+// fabricated: split out so the two window paths share one condition
+static inline bool IsTooFewPlayers(RPSysLytPlayerSelect* pThis) {
+    if (RPSysProjectLocal::instance()->getPack() == 0) {
+        s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
+        if (sceneID == 0xE || sceneID == 4 || sceneID == 0xA) {
+            return pThis->mUnk0C == 0;
+        }
+    }
+    return pThis->mUnk10 + 1 > pThis->mUnk0C;
+}
+
+// TODO(fork): 99.14% registers: the instruction stream is the same but the
+// FPR colouring of the cursor panes and some callee-saved GPRs differ.
 /**
  * @brief Handles the player-select input and its sounds
  */
+extern "C" void fn_801DC784(RPSysLytPlayerSelect* pThis, u8 a, u8 b) {
+    u32 masks[4] = {0x00010008, 0x00080002, 0x00020004, 0x00040001};
+
+    RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
+    s32 next;
+    u32 speaker;
+    RPSndAudioMgr* pMgr;
+    const char* pName;
+    u32 id;
+
+    for (s32 i = 0; i < 4; i++) {
+        if ((pCtrl->mCursorHold & masks[i]) == 0) {
+            continue;
+        }
+        if (fn_801C9764(pThis->mpUnk20) != 0) {
+            next = lbl_80385718[pThis->mVisible][pThis->mUnk10][i];
+            if (pThis->mUnk10 != next) {
+                nw4r::lyt::Pane* pPane = (nw4r::lyt::Pane*)(u32)fn_801DB768(
+                    pThis->mpUnk24, pThis->mUnk10);
+                f32 paneY = pPane->GetGlobalMtx()._13;
+                f32 paneX = pPane->GetGlobalMtx()._03;
+                nw4r::math::VEC2 vec;
+                vec.y = paneY /
+                        (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)
+                                    [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+                vec.x = paneX /
+                        (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)
+                                    [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+                if (next == 4) {
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        lbl_803857F8, vec, 0.5f, 0);
+                } else {
+                    RPSndAudioMgr::instance()->startPointCursorSe(
+                        lbl_803857F8 + 0x1B, vec, 0.5f, 0);
+                }
+            }
+            pThis->mUnk10 = next;
+            return;
+        }
+        if (a == 0) {
+            return;
+        }
+        fn_801C9778(pThis->mpUnk20, 1);
+        bool enabled;
+        if (pThis->mUnk10 == 4) {
+            if (RPSysProjectLocal::instance()->getPack() == 0) {
+                s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
+                if (sceneID == 3 || sceneID == 7) {
+                    enabled = pThis->mUnk0C < 2;
+                } else {
+                    enabled = pThis->mUnk0C < 4;
+                }
+            } else {
+                enabled = pThis->mUnk0C < 2;
+            }
+        } else {
+            enabled = true;
+        }
+        if (enabled) {
+            fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 1);
+        }
+        {
+            bool isCancel = (pThis->mUnk10 == 4) ? true : false;
+            nw4r::lyt::Pane* pPane = (nw4r::lyt::Pane*)(u32)fn_801DB768(
+                pThis->mpUnk24, pThis->mUnk10);
+            f32 paneY = pPane->GetGlobalMtx()._13;
+            f32 paneX = pPane->GetGlobalMtx()._03;
+            nw4r::math::VEC2 vec;
+            vec.y = paneY /
+                    (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)
+                                [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+            vec.x = paneX /
+                    (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)
+                                [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
+            if (isCancel) {
+                RPSndAudioMgr::instance()->startPointCursorSe(lbl_803857F8,
+                                                              vec, 0.5f, 0);
+            } else {
+                RPSndAudioMgr::instance()->startPointCursorSe(
+                    lbl_803857F8 + 0x1B, vec, 0.5f, 0);
+            }
+        }
+        return;
+    }
+
+    u32 trigger = pCtrl->getCoreStatus()->getTrigger();
+    if ((trigger & (EGG::cCORE_BUTTON_B | EGG::cCORE_BUTTON_MINUS)) != 0) {
+        if (fn_801D7374(pThis->mpUnk1C) != 0) {
+            for (s32 j = 0; j < 6; j++) {
+                fn_801DB97C(pThis->mpUnk24, j, 0);
+            }
+            u32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+            fn_801D7210(pThis->mpUnk1C, speaker);
+            fn_801C9778(pThis->mpUnk20, 0);
+            pThis->mState = 0xC;
+        }
+        return;
+    }
+    if ((trigger & EGG::cCORE_BUTTON_A) == 0) {
+        return;
+    }
+    if (fn_801C9764(pThis->mpUnk20) == 0) {
+        if (a != 0) {
+            return;
+        }
+    }
+    if (b != 0) {
+        if (fn_801D7374(pThis->mpUnk1C) == 0) {
+            return;
+        }
+        u32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+        fn_801D7210(pThis->mpUnk1C, speaker);
+        pThis->mState = 0xC;
+        return;
+    }
+    if (pThis->mUnk10 == 4) {
+        bool enabled;
+        if (pThis->mUnk10 == 4) {
+            if (RPSysProjectLocal::instance()->getPack() == 0) {
+                s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
+                if (sceneID == 3 || sceneID == 7) {
+                    enabled = pThis->mUnk0C < 2;
+                } else {
+                    enabled = pThis->mUnk0C < 4;
+                }
+            } else {
+                enabled = pThis->mUnk0C < 2;
+            }
+        } else {
+            enabled = true;
+        }
+        if (enabled) {
+            fn_801C9778(pThis->mpUnk20, 0);
+            fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 2);
+            speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+            pMgr = RPSndAudioMgr::instance();
+            pName = lbl_803857F8 + 0x36;
+            id = pMgr->changeNameToIdRP(pName);
+            if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+                pMgr->setRemote(speaker);
+            }
+            speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+            pMgr = RPSndAudioMgr::instance();
+            pName = lbl_803857F8 + 0x51;
+            id = pMgr->changeNameToIdRP(pName);
+            if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+                pMgr->setRemote(speaker);
+            }
+            pThis->mState = 2;
+            return;
+        }
+        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+        pMgr = RPSndAudioMgr::instance();
+        pName = lbl_803857F8 + 0x6C;
+        id = pMgr->changeNameToIdRP(pName);
+        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+            pMgr->setRemote(speaker);
+        }
+        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+        pMgr = RPSndAudioMgr::instance();
+        pName = lbl_803857F8 + 0x88;
+        id = pMgr->changeNameToIdRP(pName);
+        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+            pMgr->setRemote(speaker);
+        }
+        return;
+    } else if (pThis->mUnk10 < 4) {
+        bool tooFew = IsTooFewPlayers(pThis);
+        if (tooFew) {
+            RPSysSystemWinMgr* pWinMgr = RPSysSystemWinMgr::instance();
+            wchar_t buffer[8];
+            RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk10 + 1,
+                                                        buffer, 8, false);
+            pWinMgr->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
+                                     0xC8, NULL, 1, buffer);
+            pWinMgr->setCursors();
+            pThis->mState = 7;
+            return;
+        }
+        if (RPSysProjectLocal::instance()->getPack() == 0) {
+            tooFew = pThis->mUnk10 + 1 > pThis->mUnk0C;
+        } else {
+            tooFew = false;
+        }
+        if (tooFew) {
+            RPSysSystemWinMgr* pWinMgr = RPSysSystemWinMgr::instance();
+            wchar_t bufA[8];
+            wchar_t bufB[8];
+            RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk10 + 1,
+                                                        bufA, 8, false);
+            RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk0C, bufB, 8,
+                                                        false);
+            pWinMgr->setSystemWindow(
+                RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
+                (u16)(0xD2 + (pThis->mUnk0C > 1)), NULL, 2, bufB, bufA);
+            pWinMgr->setCursors();
+            pThis->mState = 8;
+            return;
+        }
+        fn_801C9778(pThis->mpUnk20, 0);
+        fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 2);
+        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+        pMgr = RPSndAudioMgr::instance();
+        pName = lbl_803857F8 + 0x36;
+        id = pMgr->changeNameToIdRP(pName);
+        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+            pMgr->setRemote(speaker);
+        }
+        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+        pMgr = RPSndAudioMgr::instance();
+        pName = lbl_803857F8 + 0x51;
+        id = pMgr->changeNameToIdRP(pName);
+        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
+            pMgr->setRemote(speaker);
+        }
+        pThis->mState = 9;
+        return;
+    }
+}
+
+// TODO(fork): 97.64% registers: the integers the two scales convert are
+// right, but retail keeps the 2^52 constant in f4 and this body in f3 (and
+// shifts A0/h/w by one), so the FPR colouring of the block still differs.
 extern "C" void fn_801DC4F0(RPSysLytPlayerSelect* pThis, s32 arg) {
     u32 masks[4] = {0x00010008, 0x00080002, 0x00020004, 0x00040001};
 

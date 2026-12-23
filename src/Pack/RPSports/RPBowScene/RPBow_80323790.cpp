@@ -1093,7 +1093,7 @@ extern "C" void fn_803256C4(Bowling::LaneContext* pLane, Bowling::BowlingPhysics
     }
     pLane->VF_0x18();
 
-    bool record = false;
+    BOOL record = false;
     s32 steps = 4;
     s32 mode = pLane->field_0x2028;
     if (pLane->flag_0x2078 && mode != 2) {
@@ -1196,7 +1196,7 @@ extern "C" void fn_803256C4(Bowling::LaneContext* pLane, Bowling::BowlingPhysics
             }
         }
 
-        bool notStarted = !(pLane->setterAnm.animOffsetZ > 0.0f);
+        BOOL notStarted = !(pLane->setterAnm.animOffsetZ > 0.0f);
 
         for (s32 i = 0; i < pLane->pinCount; i++) {
             fn_8032A0BC(pLane->pPinManager->pPinBodies[i], pThrow->field_0xE0);

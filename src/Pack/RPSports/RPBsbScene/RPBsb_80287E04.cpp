@@ -395,9 +395,7 @@ extern "C" void fn_80289F24(RPBsbBattingPaneHolder* pObj) {
     v.z = zero;
     for (int i = 0; i < 9; i++) {
         RPBsbBattingSubObj* pInner = pObj->mpUnk14[i];
-        // TODO(fork): R13 kept, the embedded sub-object's vtable word at
-        // 0x28 and slot 0xB have no known real class to call through.
-        ((void (*)(RPBsbBattingSubObj*))((void**)pInner->mpUnk28)[0xB])(pInner);
+        ((RPBsbBattingSubObjVt*)pInner)->unk2C();
         pInner->mUnk170.x = v.x;
         pInner->mUnk170.y = v.y;
         pInner->mUnk170.z = v.z;

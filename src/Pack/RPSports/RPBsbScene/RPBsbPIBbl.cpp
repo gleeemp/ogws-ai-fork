@@ -1,9 +1,12 @@
+#include <Pack/RPGraphics/RPGrpRenderer.h>
+#include <nw4r/g3d/res/g3d_rescommon.h>
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytAnmObj.h>
 #include <Pack/RPKernel/RPSysLytPicture.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPKernel/RPSysStringUtility.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbPIBbl.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80265870.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_80272A5C.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_80201A48.h>
 #include <Pack/RPUtility/RPUtlObject.h>
@@ -35,14 +38,6 @@ extern "C" void* lbl_804BE7C4;
 extern "C" void* lbl_804BE7C8;
 extern "C" void* lbl_804BE7CC;
 
-/**
- * @brief Object passed as the second argument of fn_8028B50C
- */
-struct Unk8028B50CArg {
-    u8 pad_00[0x180]; // at 0x0
-    s32 field180;     // at 0x180
-};
-
 // Declarations of functions defined in other units
 extern "C" s32 fn_801BFD0C(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, s32 p1, s32 p2);
@@ -50,19 +45,22 @@ extern "C" void fn_801C41F0();
 extern "C" RPBsbAnmEntry* fn_801C4538(void* pObj, s32 p1);
 extern "C" void fn_801C42F0(void* pAnm, void* pTextBox);
 extern "C" void fn_801C42FC(void* pAnm, void* pTextBox);
+extern "C" void fn_801C40D4(RPBsbAnmEntry* pEntry);
+extern "C" void fn_801C413C(RPBsbAnmEntry* pEntry);
 extern "C" s32 fn_801F93C4(s32 pMgr, s32 index);
 extern "C" void fn_801F4D44(void* p1, s32 p2, s32* p3, s32* p4, s32 p5,
                            f32 f1, f32 f2);
-extern "C" s32 fn_802656BC(s32 handle, s32 idx);
-extern "C" void fn_8028AFB4(void* pObj, void* pArg);
+extern "C" s32 fn_802656A4(Unk80265870Score* pScore, s32 row, s32 col);
+extern "C" s32 fn_802656BC(Unk80265870Score* pScore, s32 row);
+extern "C" s32 fn_80265828(Unk80265870Score* pScore);
+extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg);
 extern "C" void fn_801AF40C();
 extern "C" void fn_801F9390(s32 p1, s32 p2);
 struct Unk8028B610TextBox {
     u8 pad_00[0xB5]; // at 0x0
     u8 fieldB5;      // at 0xB5
 };
-extern "C" nw4r::lyt::Pane* fn_801C4528(void* pObj, s32 idx, u8 b, u8 g,
-                                        u8 r);
+extern "C" nw4r::lyt::Pane* fn_801C4528(void* pObj, s32 idx);
 extern "C" Unk80201A48Mgr* lbl_804BF730;
 f32 lbl_804BE7D0 = 30.0f;
 f32 lbl_804BE7D4 = 100.0f;
@@ -96,7 +94,10 @@ struct Unk8028B610 {
  * @brief Object operated on by fn_8028B880
  */
 struct Unk20 {
-    u32 v[8];
+    union {
+        u32 v[8];
+        u8 bytes[0x20];
+    };
 };
 
 struct UnkPaneB7 {
@@ -269,16 +270,21 @@ extern "C" void fn_8028B880(RPBsbPIBblLyt* pObj) {
     ((UnkPaneB7 * (*)(void*, s32))fn_801C4528)(pObj, 3)->fieldB7 &= ~1;
     ((UnkPaneB7 * (*)(void*, s32))fn_801C4528)(pObj, 4)->fieldB7 &= ~1;
 
+    Unk20 ids;
+    u32* pRow = ids.v;
+    u32* pId;
     for (int i = 0; i < 2; i++) {
+        pId = pRow;
         for (int j = 0; j < 4; j++) {
             wchar_t buf[0x20];
-            Unk20 ids;
             RPSysStringUtility::GetStringHalfSizeNumber(0, buf, 0x20, false);
             ids = *(Unk20*)lbl_8038DDF0;
-            RPSysLytTextBox* pBox = pObj->mpLayout->findTextBox((const char*)ids.v[i * 4 + j]);
+            RPSysLytTextBox* pBox = pObj->mpLayout->findTextBox((const char*)*pId);
             ((UnkPaneB7*)pBox)->fieldB7 &= ~1;
             pBox->setText(buf, 0);
+            pId++;
         }
+        pRow += 4;
     }
 
     RPSysLytTextBox* pBox = pObj->mpLayout->findTextBox((const char*)lbl_8038DE10 + 0x104);
@@ -332,6 +338,8 @@ extern "C" void fn_8028B71C(RPBsbPIBblLyt* pObj) {
 /**
  * @brief Draws the Mii icons of the object
  */
+// TODO(fork): 93.45% registers: color temp and draw-call argument slots are assigned in the other order, and the
+// lane constants land in different registers
 extern "C" s32 fn_8028B610(Unk8028B610* pObj) {
     if (lbl_804A4830.field14 == lbl_804BF615 && lbl_804BDC0C == 5 &&
         pObj->pLayout != NULL) {
@@ -339,19 +347,15 @@ extern "C" s32 fn_8028B610(Unk8028B610* pObj) {
         s32 mgr = lbl_804BF740;
         fn_801F9390(mgr, 0);
         fn_801F9390(mgr, 1);
-        GXColor color = {
+        GXColor color = nw4r::g3d::detail::GetRGBA(
             lbl_804C3E20, lbl_804C3E21, lbl_804C3E22,
-            ((Unk8028B610TextBox*)((nw4r::lyt::Pane * (*)(void*, s32)) &
-                                   fn_801C4528)(pObj, 0))
-                ->fieldB5};
-        RPSysLayout::drawKokeshiIcon(
-            spCurrentScreen__13RPGrpRenderer,
-            fn_801C4528(pObj, 1, color.b, color.g, color.r),
-            (RPSysKokeshiIcon*)pObj->pIcon34, color);
-        RPSysLayout::drawKokeshiIcon(
-            spCurrentScreen__13RPGrpRenderer,
-            ((nw4r::lyt::Pane * (*)(void*, s32)) & fn_801C4528)(pObj, 2),
-            (RPSysKokeshiIcon*)pObj->pIcon38, color);
+            ((Unk8028B610TextBox*)fn_801C4528(pObj, 0))->fieldB5);
+        RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
+                                    fn_801C4528(pObj, 1),
+                                    (RPSysKokeshiIcon*)pObj->pIcon34, color);
+        RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
+                                    fn_801C4528(pObj, 2),
+                                    (RPSysKokeshiIcon*)pObj->pIcon38, color);
         fn_801AF40C();
     }
     return 0;
@@ -367,17 +371,17 @@ extern "C" void fn_8028B60C(void* pObj) {
 /**
  * @brief Sets up the object when it becomes active
  */
-extern "C" void fn_8028B50C(RPBsbPIBblLyt* pObj, Unk8028B50CArg* pArg) {
+extern "C" void fn_8028B50C(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg) {
     pObj->reset();
     if (fn_801BFD0C(pObj) == 0) {
         pObj->mState = 0;
         pObj->mUnk2C = 0.0f;
-        s32 handle = pArg->field180;
+        Unk80265870Score* pScore = pArg->mpScore;
         s32 vals[4];
-        vals[0] = fn_802656BC(handle, 0);
-        vals[1] = fn_802656BC(handle, 1);
-        vals[2] = fn_802656BC(handle, 0);
-        vals[3] = fn_802656BC(handle, 1);
+        vals[0] = fn_802656BC(pScore, 0);
+        vals[1] = fn_802656BC(pScore, 1);
+        vals[2] = fn_802656BC(pScore, 0);
+        vals[3] = fn_802656BC(pScore, 1);
         fn_801F4D44(lbl_804BF730->mpSoundState, 4, &vals[2], &vals[0], -1, 0.0f,
                     lbl_804BE7D4);
         fn_8028AFB4(pObj, pArg);
@@ -392,6 +396,129 @@ extern "C" void fn_8028B50C(RPBsbPIBblLyt* pObj, Unk8028B50CArg* pArg) {
  */
 extern "C" s32 fn_8028B4F8(RPBsbPIBblLyt* pObj) {
     return pObj->mState == 3;
+}
+
+/**
+ * @brief Fills the score text boxes of the two teams
+ */
+extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg) {
+    Unk80265870Score* pScore;
+    u32 flags;
+    s32 count;
+    s32 offset;
+    s32 index;
+    pScore = pArg->mpScore;
+    flags = pArg->mFlags;
+    count = pScore->mRows[1][9];
+    index = fn_80265828(pScore);
+
+    {
+        wchar_t buf[0x20];
+        RPSysStringUtility::GetStringHalfSizeNumber(
+            fn_802656A4(pScore, 0, 1), buf, 0x20, false);
+        Unk20 ids;
+        ids = *(Unk20*)lbl_8038DDF0;
+        RPSysLytTextBox* pBox =
+            pObj->mpLayout->findTextBox((const char*)ids.v[0]);
+        pBox->SetVisible(true);
+        pBox->setText(buf, 0);
+    }
+    {
+        wchar_t buf[0x20];
+        RPSysStringUtility::GetStringHalfSizeNumber(
+            fn_802656A4(pScore, 1, 1), buf, 0x20, false);
+        Unk20 ids;
+        ids = *(Unk20*)lbl_8038DDF0;
+        RPSysLytTextBox* pBox =
+            pObj->mpLayout->findTextBox((const char*)ids.v[4]);
+        pBox->SetVisible(true);
+        pBox->setText(buf, 0);
+    }
+    if (count >= 2) {
+        {
+            wchar_t buf[0x20];
+            RPSysStringUtility::GetStringHalfSizeNumber(
+                fn_802656A4(pScore, 0, 2), buf, 0x20, false);
+            Unk20 ids;
+            ids = *(Unk20*)lbl_8038DDF0;
+            RPSysLytTextBox* pBox =
+                pObj->mpLayout->findTextBox((const char*)ids.v[1]);
+            pBox->SetVisible(true);
+            pBox->setText(buf, 0);
+        }
+        {
+            wchar_t buf[0x20];
+            RPSysStringUtility::GetStringHalfSizeNumber(
+                fn_802656A4(pScore, 1, 2), buf, 0x20, false);
+            Unk20 ids;
+            ids = *(Unk20*)lbl_8038DDF0;
+            RPSysLytTextBox* pBox =
+                pObj->mpLayout->findTextBox((const char*)ids.v[5]);
+            pBox->SetVisible(true);
+            pBox->setText(buf, 0);
+        }
+    }
+    if (count >= 3) {
+        {
+            wchar_t buf[0x20];
+            RPSysStringUtility::GetStringHalfSizeNumber(
+                fn_802656A4(pScore, 0, 3), buf, 0x20, false);
+            Unk20 ids;
+            ids = *(Unk20*)lbl_8038DDF0;
+            RPSysLytTextBox* pBox =
+                pObj->mpLayout->findTextBox((const char*)ids.v[2]);
+            pBox->SetVisible(true);
+            pBox->setText(buf, 0);
+        }
+        if (!(flags & 0x100000)) {
+            wchar_t buf[0x20];
+            RPSysStringUtility::GetStringHalfSizeNumber(
+                fn_802656A4(pScore, 1, 3), buf, 0x20, false);
+            Unk20 ids;
+            ids = *(Unk20*)lbl_8038DDF0;
+            RPSysLytTextBox* pBox =
+                pObj->mpLayout->findTextBox((const char*)ids.v[6]);
+            pBox->SetVisible(true);
+            pBox->setText(buf, 0);
+        }
+    }
+    {
+        wchar_t buf[0x20];
+        RPSysStringUtility::GetStringHalfSizeNumber(
+            fn_802656BC(pScore, 0), buf, 0x20, false);
+        offset = index * 4;
+        Unk20 ids;
+        ids = *(Unk20*)lbl_8038DDF0;
+        RPSysLytTextBox* pBox = pObj->mpLayout->findTextBox(
+            (const char*)*(u32*)(ids.bytes + offset));
+        pBox->SetVisible(true);
+        pBox->setText(buf, 0);
+    }
+    {
+        wchar_t buf[0x20];
+        RPSysStringUtility::GetStringHalfSizeNumber(
+            fn_802656BC(pScore, 1), buf, 0x20, false);
+        Unk20 ids;
+        ids = *(Unk20*)lbl_8038DDF0;
+        RPSysLytTextBox* pBox = pObj->mpLayout->findTextBox(
+            (const char*)*(u32*)(ids.bytes + 0x10 + offset));
+        pBox->SetVisible(true);
+        pBox->setText(buf, 0);
+    }
+    if (count >= 3) {
+        if (flags & 0x100000) {
+            fn_801C4528(pObj, 3)->SetVisible(true);
+            return;
+        }
+        if (flags & 0x80000) {
+            fn_801C4528(pObj, 4)->SetVisible(true);
+            if (fn_802656A4(pScore, 1, index) > 9) {
+                fn_801C40D4(fn_801C4538(pObj, 1));
+            } else {
+                fn_801C413C(fn_801C4538(pObj, 1));
+            }
+        }
+    }
 }
 
 /**

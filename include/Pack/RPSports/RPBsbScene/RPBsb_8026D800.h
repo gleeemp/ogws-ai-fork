@@ -1,5 +1,6 @@
 #ifndef RP_SPORTS_BSB_8026D800_H
 #define RP_SPORTS_BSB_8026D800_H
+#include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPUtility/RPUtlObject.h>
 #include <Pack/types_pack.h>
 
@@ -85,8 +86,8 @@ struct Unk8026F108Shot {
     nw4r::math::VEC3 mUnk10;     // at 0x10 (entry 0x14)
     nw4r::math::VEC3 mRot;       // at 0x1C (entry 0x20)
     f32 mUnk28;                  // at 0x28 (entry 0x2C)
-    u32 mUnk2C;                  // at 0x2C (entry 0x30)
-    u32 mUnk30;                  // at 0x30 (entry 0x34)
+    void* mpUnk2C;               // at 0x2C (entry 0x30)
+    void* mpUnk30;               // at 0x30 (entry 0x34)
 };
 
 /******************************************************************************
@@ -99,6 +100,8 @@ struct Unk8026F108Shot {
 struct Unk8026E440;
 class Unk8026F128;
 struct Unk8026F120;
+struct Unk80265870Model;
+struct Unk80265870Models;
 class RPBsbAreaHitTarget;
 class Unk8027B9C0Obj;
 class Unk8027BE84Obj;
@@ -144,6 +147,17 @@ public:
     virtual void Unk0C();   // at 0xC
     virtual void Unk10();   // at 0x10
     virtual void Unk14();   // at 0x14
+    virtual void Unk18();   // at 0x18
+    virtual void Unk1C();   // at 0x1C
+    virtual void Unk20();   // at 0x20
+    virtual void Unk24();   // at 0x24
+    virtual void Unk28();   // at 0x28
+    virtual void Unk2C();   // at 0x2C
+    virtual void Unk30();   // at 0x30
+    virtual void Unk34();   // at 0x34
+    virtual void Unk38();   // at 0x38
+    virtual void Unk3C();   // at 0x3C
+    virtual void Unk40();   // at 0x40
 
 public:
     Unk803C17F8 mNode;          // at 0x2C
@@ -169,19 +183,31 @@ public:
     Unk8026E440* mpUnk26C;      // at 0x26C
     Unk8026F128* mpUnk270;      // at 0x270
     Unk8026F120* mpUnk274;      // at 0x274
-    s32 mUnk278;                // at 0x278
+    Unk80265870Model* mUnk278;   // at 0x278
     Unk803C6148* mpUnk27C;      // at 0x27C
-    char unk280[0x284 - 0x280]; // at 0x280
+    Unk80265870Models* mpUnk280; // at 0x280
     f32 mUnk284;                // at 0x284
     f32 mUnk288;                // at 0x288
     f32 mUnk28C;                // at 0x28C
     nw4r::math::VEC3 mUnk290;   // at 0x290
-    char unk29C[0x2AC - 0x29C]; // at 0x29C
+    nw4r::math::VEC3 mUnk29C;   // at 0x29C
+    u8 mUnk2A8;                 // at 0x2A8
+    char unk2A9[0x2AC - 0x2A9]; // at 0x2A9
     s32 mUnk2AC;                // at 0x2AC
     f32 mUnk2B0;                // at 0x2B0
     nw4r::math::VEC3 mUnk2B4;   // at 0x2B4
     nw4r::math::VEC3 mUnk2C0;   // at 0x2C0
-    char unk2CC[0x308 - 0x2CC]; // at 0x2CC
+    nw4r::math::VEC3 mUnk2CC;   // at 0x2CC
+    nw4r::math::VEC3 mUnk2D8;   // at 0x2D8
+    f32 mUnk2E4;                // at 0x2E4
+    f32 mUnk2E8;                // at 0x2E8
+    f32 mUnk2EC;                // at 0x2EC
+    f32 mUnk2F0;                // at 0x2F0
+    char unk2F4[0x2F8 - 0x2F4]; // at 0x2F4
+    f32 mUnk2F8;                // at 0x2F8
+    f32 mUnk2FC;                // at 0x2FC
+    f32 mUnk300;                // at 0x300
+    f32 mUnk304;                // at 0x304
     f32 mUnk308;                // at 0x308
     f32 mUnk30C;                // at 0x30C
     char unk310[0x314 - 0x310]; // at 0x310
@@ -261,9 +287,24 @@ struct Unk8026F120 {
  * the branch that restarts the shot.
  */
 struct Unk8026F128Inner {
-    char unk00[0xAB]; // at 0x0
+    char unk00[0xA9]; // at 0x0
+    u8 mUnkA9;        // at 0xA9
+    u8 mUnkAA;        // at 0xAA
     u8 mUnkAB;        // at 0xAB
     u8 mUnkAC;        // at 0xAC
+    char unkAD[0xB8 - 0xAD]; // at 0xAD
+    f32 mUnkB8;              // at 0xB8
+};
+
+/**
+ * @brief Object the motion object's 0x7C points to
+ *
+ * TODO(fork): placeholder name; only its s32 at 0xC is reached from this unit,
+ * where the shot compares it with 9, 10 and 12.
+ */
+struct Unk8026F128State {
+    char unk00[0xC]; // at 0x0
+    s32 mUnk0C;      // at 0xC
 };
 
 /******************************************************************************
@@ -290,9 +331,11 @@ public:
     char unk04[0x8 - 0x4];      // at 0x4
     Unk8026F128Inner* mpUnk08;  // at 0x8
     char unk0C[0x18 - 0xC];     // at 0xC
-    f32 mUnk18;                // at 0x18
-    f32 mUnk1C;                // at 0x1C
-    f32 mUnk20;                // at 0x20
+    f32 mUnk18;                 // at 0x18
+    f32 mUnk1C;                 // at 0x1C
+    f32 mUnk20;                 // at 0x20
+    char unk24[0x7C - 0x24];    // at 0x24
+    Unk8026F128State* mpUnk7C;  // at 0x7C
 };
 
 /******************************************************************************
@@ -312,6 +355,34 @@ struct Unk8026F130 {
     Unk8026F128* mpUnk14; // at 0x14
 };
 
+/**
+ * @brief Object whose member function the shot actor's callbacks call
+ *
+ * TODO(fork): placeholder name; the callback blocks store member function
+ * pointers that dispatch through the actor's vtable at 0x28, this view only
+ * types the this pointer they receive.
+ */
+class BsbInner {
+public:
+    virtual void v0();
+};
+
+//! Member function pointer the shot actor's callbacks store (12 bytes)
+typedef void (BsbInner::*BsbPmf)();
+
+/**
+ * @brief One of the six state blocks at the shot actor's 0x144
+ *
+ * vtable lbl_803C620C, owner at 0x4 and two member function pointers at
+ * 0x8 and 0x14 (0x20 bytes). fn_8027033C calls 0x8 and fn_8027036C 0x14.
+ */
+struct BsbOuter {
+    void* mpVtbl;        // at 0x0
+    BsbInner* mpObj;     // at 0x4
+    BsbPmf mpPmf;        // at 0x8
+    BsbPmf mpPmf2;       // at 0x14
+};
+
 /******************************************************************************
  *
  * Unk803C6148
@@ -324,9 +395,8 @@ struct Unk8026F130 {
  * TODO(fork): placeholder name; nothing in the binary names the class. Its
  * vtable is lbl_803C6148 in RPBsb_8026FED0 (+0xC4, two header words and the
  * forty-seven slots below, filled by the functions named after each slot),
- * the constructor is fn_8026FF28, and the object carries further
- * pointer-to-member sub-objects at 0x144, 0x164, 0x184, 0x1A4 and 0x1C4
- * that the constructor fills with lbl_803C620C. Member names are
+ * the constructor is fn_8026FF28, and the object carries six state blocks at
+ * 0x144 that the constructor fills with lbl_803C620C. Member names are
  * placeholders by offset.
  *
  * The scene factory fn_8027AE18 allocates it as 0x238 bytes for game mode 1,
@@ -406,13 +476,14 @@ public:
     Unk8026F128* mpUnk128;            // at 0x128
     Unk80282BC8Obj* mpUnk12C;          // at 0x12C
     Unk8026F130* mpUnk130;            // at 0x130
-    char unk134[0x204 - 0x134];
+    char unk134[0x144 - 0x134];        // at 0x134
+    BsbOuter mCallbacks[6];            // at 0x144
     Unk80282BC8Widget* mpUnk204;      // at 0x204
     Unk80282BC8Widget* mpUnk208;      // at 0x208
     Unk80282BC8Widget* mpUnk20C;      // at 0x20C
     Unk8027B9C0Obj* mpUnk210;         // at 0x210
     Unk8027BE84Obj* mpUnk214;         // at 0x214
-    char unk218[0x21C - 0x218];
+    u32 mUnk218;                      // at 0x218
     s32 mUnk21C;                      // at 0x21C
     s32 mUnk220;                      // at 0x220
     s32 mUnk224;                      // at 0x224
@@ -510,15 +581,6 @@ struct Unk8026E440Target {
 };
 
 /**
- * @brief Angle object at the pose object's 0x34
- */
-struct Unk8026E440Angle {
-    char unk00[0x10]; // at 0x0
-    f32 mUnk10;       // at 0x10
-    f32 mUnk14;       // at 0x14
-};
-
-/**
  * @brief Camera shot: where it looks from and to, and how wide (0x38 bytes)
  *
  * TODO(fork): placeholder name.
@@ -536,7 +598,7 @@ public:
     nw4r::math::VEC3 mUnk20;    // at 0x20
     f32 mUnk2C;                 // at 0x2C
     Unk8026E440Target* mpUnk30; // at 0x30
-    Unk8026E440Angle* mpUnk34;  // at 0x34
+    RPGrpScreen* mpUnk34;       // at 0x34
 };
 
 //! @}

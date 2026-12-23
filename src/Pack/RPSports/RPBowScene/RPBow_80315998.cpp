@@ -1,9 +1,9 @@
 #include <Pack/RPAudio/RPSndObject.h>
+#include <Pack/RPSports/RPBowScene/RPBowSound.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 // Declarations of data defined in other units
-extern u8 lbl_804BF9A4;
-extern f32 lbl_804BF9A0;
+extern u32 lbl_804BE960;
 extern f32 lbl_804C5B00;
 extern f32 lbl_804C5B04;
 extern f32 lbl_804C5B0C;
@@ -229,6 +229,64 @@ extern "C" void fn_80315F14(TRPSndObject<4>* pObj, int mode, f32 value) {
     if (pSound != NULL) {
         pSound->SetPitch(lbl_804C5B3C * value + lbl_804C5B38);
     }
+}
+
+// TODO(fork): 99.78% registers: the LCG multiplier temp and the counter
+// load land in swapped registers (retail r4/r0, ours r0/r6); every other
+// instruction matches.
+/**
+ * @brief Writes a volume into the sound the random selector picks
+ *
+ * @param pObj Sound object of the ball
+ * @param value Volume
+ */
+extern "C" void fn_80315DB0(RPBowBallSndObject* pObj, f32 value) {
+    if (lbl_804BF9A4 == 1) {
+        return;
+    }
+
+    s32 index;
+    u32 rnd = lbl_804BE960 * 0x19660D + 0x3C6EF35F;
+    s32 isOdd = pObj->field_0x84 % 2;
+    lbl_804BE960 = rnd;
+    s32 r = (s32)(rnd >> 16) >> 14;
+
+    if (isOdd == 1) {
+        if ((u16)r == 3 && pObj->field_0x88 == 0 && pObj->field_0x8C == 0) {
+            pObj->field_0x88 = 1;
+            index = 0;
+        } else {
+            pObj->field_0x88 = 0;
+            index = 1;
+        }
+    } else {
+        if ((u16)r == 3 && pObj->field_0x88 == 0 && pObj->field_0x8C == 0) {
+            pObj->field_0x8C = 1;
+            index = 2;
+        } else {
+            pObj->field_0x8C = 0;
+            index = 3;
+        }
+    }
+
+    pObj->field_0x84++;
+
+    nw4r::snd::SoundHandle* pHandle =
+        pObj->startSoundWithRemotePlayer(index + 0x23, 0);
+
+    if (pHandle == NULL) {
+        return;
+    }
+
+    if (value > lbl_804C5B10) {
+        value = lbl_804C5B10;
+    }
+
+    if (value < lbl_804C5B00) {
+        value = lbl_804C5B00;
+    }
+
+    pHandle->SetVolume(value, 0);
 }
 
 /**

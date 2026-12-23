@@ -42,7 +42,6 @@ CpuTexture* LightTexture::spNormalEnvironment;
 extern "C" void fn_800914A0(const GXColor& rColor);
 extern "C" void fn_800915F4();
 extern "C" void fn_800917A0();
-extern "C" void fn_800928F0(LightTexture* pTexture);
 
 void LightTexture::initialize(u16 textureSize, Heap* pHeap) {
     if (pHeap == NULL) {
@@ -230,7 +229,7 @@ void LightTexture::draw(int) {
         addLight(*pLight);
     }
 
-    fn_800928F0(this);
+    endDraw();
 }
 
 static inline void drawQuad(f32 x, f32 y) {
@@ -358,6 +357,46 @@ void LightTexture::addLight(const LightObject& rLight) {
     }
 
     mSetting.mLightCnt++;
+}
+
+void LightTexture::endDraw() {
+    EGG_ASSERT_LINE(734, mSetting.mStatus == cDrawStatus_Drawing);
+
+    int stage = mSetting.mLightCnt % mSetting.mPassNum;
+    if (stage > 0) {
+        GXColor black;
+        black.r = black.g = black.b = 0;
+        black.a = 255;
+
+        for (; stage < mSetting.mPassNum; stage++) {
+            setTevColor(stage, black);
+            GXSetTevKColor(static_cast<GXTevKColorID>(stage), black);
+        }
+
+        f32 x = mDrawType == 2 ? 0.5f : 0.0f;
+        f32 y = mDrawType == 2 ? 0.5f : 0.0f;
+        drawQuad(x, y);
+    }
+
+    mSetting.mStatus = cDrawStatus_Drawn;
+}
+
+void LightTexture::capture(bool clear) {
+    if (mSetting.mStatus != cDrawStatus_Drawn) {
+        return;
+    }
+
+    if (clear) {
+        enableColorUpdate();
+        enableAlphaUpdate();
+        setClearColor(StateGX::getEfbClearColor());
+    } else {
+        disableColorUpdate();
+        disableAlphaUpdate();
+    }
+
+    CapTexture::capture(sDrawPosX + mSetting.mPosX, sDrawPosY + mSetting.mPosY);
+    mSetting.mStatus = cDrawStatus_None;
 }
 
 const char* LightTexture::GetBinaryType() const {

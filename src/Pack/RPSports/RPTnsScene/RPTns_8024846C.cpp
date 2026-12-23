@@ -1,5 +1,6 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_8024846C.h>
 #include <Pack/RPSports/RPTnsScene/RPTnsScene.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
 #include <types.h>
 
 #include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
@@ -10,6 +11,8 @@
 #include <Pack/RPUtility/RPUtlGameResourceMgr.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPGraphics/RPGrpDrawPathDOF.h>
+#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
 #include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <nw4r/math.h>
@@ -19,18 +22,8 @@
 // Declarations of data defined in other units
 
 // Declarations of data used by fn_8024846C
-
-/**
- * @brief Table filled by fn_8024846C (fabricated)
- */
-struct Unk804A61B8Table {
-    f32 values[90];
-};
-
-extern "C" Unk804A61B8Table lbl_804A61B8;
-
-// Declarations of data used by fn_8024846C (second table)
-extern "C" f32 lbl_804A6320[];
+extern "C" nw4r::math::MTX33 lbl_804A61B8[10];
+extern "C" nw4r::math::VEC3 lbl_804A6320[10];
 
 //! Name table copied by fn_8024A384 (fabricated)
 struct RPNameTable4 {
@@ -95,129 +88,81 @@ extern "C" void fn_8024A384(Unk803C4E7C* pObj) {
     } while ((i -= 1) >= 0);
 }
 
-// TODO(fork): 42.49% scheduling: both tables written as element assignments;
-// retail fills the first table through a local copy (GPR blocks).
+/**
+ * @brief Stores one matrix row
+ *
+ * fabricated: file-local row store the table below is written with.
+ */
+static inline void SetRow(UnkRow& rRow, f32 x, f32 y, f32 z) {
+    UnkRow row;
+    row.x = x;
+    row.y = y;
+    row.z = z;
+    rRow = row;
+}
+
 extern "C" void fn_8024846C(void) {
-    lbl_804A61B8.values[0] = -0.991132f;
-    lbl_804A61B8.values[1] = 0.0f;
-    lbl_804A61B8.values[2] = 0.132883f;
-    lbl_804A61B8.values[3] = -0.004954f;
-    lbl_804A61B8.values[4] = 0.999305f;
-    lbl_804A61B8.values[5] = -0.036947f;
-    lbl_804A61B8.values[6] = -0.13279f;
-    lbl_804A61B8.values[7] = -0.037278f;
-    lbl_804A61B8.values[8] = -0.990443f;
-    lbl_804A61B8.values[9] = -0.81585f;
-    lbl_804A61B8.values[10] = 0.0f;
-    lbl_804A61B8.values[11] = -0.578263f;
-    lbl_804A61B8.values[12] = -0.014128f;
-    lbl_804A61B8.values[13] = 0.999701f;
-    lbl_804A61B8.values[14] = 0.019933f;
-    lbl_804A61B8.values[15] = 0.578091f;
-    lbl_804A61B8.values[16] = 0.024432f;
-    lbl_804A61B8.values[17] = -0.815607f;
-    lbl_804A61B8.values[18] = 0.784435f;
-    lbl_804A61B8.values[19] = 0.0f;
-    lbl_804A61B8.values[20] = -0.620212f;
-    lbl_804A61B8.values[21] = 0.132797f;
-    lbl_804A61B8.values[22] = 0.976808f;
-    lbl_804A61B8.values[23] = 0.16796f;
-    lbl_804A61B8.values[24] = 0.605828f;
-    lbl_804A61B8.values[25] = -0.214116f;
-    lbl_804A61B8.values[26] = 0.766242f;
-    lbl_804A61B8.values[27] = -0.859773f;
-    lbl_804A61B8.values[28] = 0.0f;
-    lbl_804A61B8.values[29] = 0.510676f;
-    lbl_804A61B8.values[30] = 0.051043f;
-    lbl_804A61B8.values[31] = 0.994992f;
-    lbl_804A61B8.values[32] = 0.085936f;
-    lbl_804A61B8.values[33] = -0.508119f;
-    lbl_804A61B8.values[34] = 0.099952f;
-    lbl_804A61B8.values[35] = -0.855468f;
-    lbl_804A61B8.values[36] = 0.792867f;
-    lbl_804A61B8.values[37] = 0.0f;
-    lbl_804A61B8.values[38] = -0.609395f;
-    lbl_804A61B8.values[39] = -0.011699f;
-    lbl_804A61B8.values[40] = 0.999816f;
-    lbl_804A61B8.values[41] = -0.015221f;
-    lbl_804A61B8.values[42] = 0.609283f;
-    lbl_804A61B8.values[43] = 0.019198f;
-    lbl_804A61B8.values[44] = 0.792721f;
-    lbl_804A61B8.values[45] = 0.906308f;
-    lbl_804A61B8.values[46] = 0.0f;
-    lbl_804A61B8.values[47] = -0.422618f;
-    lbl_804A61B8.values[48] = -0.055163f;
-    lbl_804A61B8.values[49] = 0.991445f;
-    lbl_804A61B8.values[50] = -0.118297f;
-    lbl_804A61B8.values[51] = 0.419003f;
-    lbl_804A61B8.values[52] = 0.130526f;
-    lbl_804A61B8.values[53] = 0.898554f;
-    lbl_804A61B8.values[54] = 1.0f;
-    lbl_804A61B8.values[55] = 0.0f;
-    lbl_804A61B8.values[56] = 0.0f;
-    lbl_804A61B8.values[57] = 0.0f;
-    lbl_804A61B8.values[58] = 0.999848f;
-    lbl_804A61B8.values[59] = 0.017452f;
-    lbl_804A61B8.values[60] = 0.0f;
-    lbl_804A61B8.values[61] = -0.017452f;
-    lbl_804A61B8.values[62] = 0.999848f;
-    lbl_804A61B8.values[63] = 0.5f;
-    lbl_804A61B8.values[64] = 0.0f;
-    lbl_804A61B8.values[65] = -0.866026f;
-    lbl_804A61B8.values[66] = -0.030224f;
-    lbl_804A61B8.values[67] = 0.999391f;
-    lbl_804A61B8.values[68] = -0.01745f;
-    lbl_804A61B8.values[69] = 0.865498f;
-    lbl_804A61B8.values[70] = 0.034899f;
-    lbl_804A61B8.values[71] = 0.499695f;
-    lbl_804A61B8.values[72] = -0.859773f;
-    lbl_804A61B8.values[73] = 0.0f;
-    lbl_804A61B8.values[74] = 0.510676f;
-    lbl_804A61B8.values[75] = 0.051043f;
-    lbl_804A61B8.values[76] = 0.994992f;
-    lbl_804A61B8.values[77] = 0.085936f;
-    lbl_804A61B8.values[78] = -0.508119f;
-    lbl_804A61B8.values[79] = 0.099952f;
-    lbl_804A61B8.values[80] = -0.855468f;
-    lbl_804A61B8.values[81] = 0.792867f;
-    lbl_804A61B8.values[82] = 0.0f;
-    lbl_804A61B8.values[83] = -0.609395f;
-    lbl_804A61B8.values[84] = -0.011699f;
-    lbl_804A61B8.values[85] = 0.999816f;
-    lbl_804A61B8.values[86] = -0.015221f;
-    lbl_804A61B8.values[87] = 0.609283f;
-    lbl_804A61B8.values[88] = 0.019198f;
-    lbl_804A61B8.values[89] = 0.792721f;
-    lbl_804A6320[0] = -109.69576f;
-    lbl_804A6320[1] = 15.162841f;
-    lbl_804A6320[2] = -155.32607f;
-    lbl_804A6320[3] = 62.9697f;
-    lbl_804A6320[4] = 21.137291f;
-    lbl_804A6320[5] = -494.11465f;
-    lbl_804A6320[6] = 126.24172f;
-    lbl_804A6320[7] = 10.936904f;
-    lbl_804A6320[8] = -274.10696f;
-    lbl_804A6320[9] = -75.75381f;
-    lbl_804A6320[10] = 13.497676f;
-    lbl_804A6320[11] = -171.60257f;
-    lbl_804A6320[12] = 154.217f;
-    lbl_804A6320[13] = 43.076584f;
-    lbl_804A6320[14] = 249.26381f;
-    lbl_804A6320[15] = 138.27095f;
-    lbl_804A6320[16] = 49.073643f;
-    lbl_804A6320[17] = 296.52286f;
-    lbl_804A6320[18] = -14.0f;
-    lbl_804A6320[19] = 15.982549f;
-    lbl_804A6320[20] = 340.99985f;
-    lbl_804A6320[21] = 250.86551f;
-    lbl_804A6320[22] = 9.0349f;
-    lbl_804A6320[23] = 50.499687f;
-    lbl_804A6320[24] = -75.75381f;
-    lbl_804A6320[25] = 13.497676f;
-    lbl_804A6320[26] = -171.60257f;
-    lbl_804A6320[27] = 154.217f;
-    lbl_804A6320[28] = 43.076584f;
-    lbl_804A6320[29] = 249.26381f;
+    SetRow(((UnkRow*)lbl_804A61B8)[0], -0.991132f, 0.0f, 0.132883f);
+    SetRow(((UnkRow*)lbl_804A61B8)[1], -0.004954f, 0.999305f, -0.036947f);
+    SetRow(((UnkRow*)lbl_804A61B8)[2], -0.13279f, -0.037278f, -0.990443f);
+    SetRow(((UnkRow*)lbl_804A61B8)[3], -0.81585f, 0.0f, -0.578263f);
+    SetRow(((UnkRow*)lbl_804A61B8)[4], -0.014128f, 0.999701f, 0.019933f);
+    SetRow(((UnkRow*)lbl_804A61B8)[5], 0.578091f, 0.024432f, -0.815607f);
+    SetRow(((UnkRow*)lbl_804A61B8)[6], 0.784435f, 0.0f, -0.620212f);
+    SetRow(((UnkRow*)lbl_804A61B8)[7], 0.132797f, 0.976808f, 0.16796f);
+    SetRow(((UnkRow*)lbl_804A61B8)[8], 0.605828f, -0.214116f, 0.766242f);
+    SetRow(((UnkRow*)lbl_804A61B8)[9], -0.859773f, 0.0f, 0.510676f);
+    SetRow(((UnkRow*)lbl_804A61B8)[10], 0.051043f, 0.994992f, 0.085936f);
+    SetRow(((UnkRow*)lbl_804A61B8)[11], -0.508119f, 0.099952f, -0.855468f);
+    SetRow(((UnkRow*)lbl_804A61B8)[12], 0.792867f, 0.0f, -0.609395f);
+    SetRow(((UnkRow*)lbl_804A61B8)[13], -0.011699f, 0.999816f, -0.015221f);
+    SetRow(((UnkRow*)lbl_804A61B8)[14], 0.609283f, 0.019198f, 0.792721f);
+    SetRow(((UnkRow*)lbl_804A61B8)[15], 0.906308f, 0.0f, -0.422618f);
+    SetRow(((UnkRow*)lbl_804A61B8)[16], -0.055163f, 0.991445f, -0.118297f);
+    SetRow(((UnkRow*)lbl_804A61B8)[17], 0.419003f, 0.130526f, 0.898554f);
+    SetRow(((UnkRow*)lbl_804A61B8)[18], 1.0f, 0.0f, 0.0f);
+    SetRow(((UnkRow*)lbl_804A61B8)[19], 0.0f, 0.999848f, 0.017452f);
+    SetRow(((UnkRow*)lbl_804A61B8)[20], 0.0f, -0.017452f, 0.999848f);
+    SetRow(((UnkRow*)lbl_804A61B8)[21], 0.5f, 0.0f, -0.866026f);
+    SetRow(((UnkRow*)lbl_804A61B8)[22], -0.030224f, 0.999391f, -0.01745f);
+    SetRow(((UnkRow*)lbl_804A61B8)[23], 0.865498f, 0.034899f, 0.499695f);
+    SetRow(((UnkRow*)lbl_804A61B8)[24], -0.859773f, 0.0f, 0.510676f);
+    SetRow(((UnkRow*)lbl_804A61B8)[25], 0.051043f, 0.994992f, 0.085936f);
+    SetRow(((UnkRow*)lbl_804A61B8)[26], -0.508119f, 0.099952f, -0.855468f);
+    SetRow(((UnkRow*)lbl_804A61B8)[27], 0.792867f, 0.0f, -0.609395f);
+    SetRow(((UnkRow*)lbl_804A61B8)[28], -0.011699f, 0.999816f, -0.015221f);
+    SetRow(((UnkRow*)lbl_804A61B8)[29], 0.609283f, 0.019198f, 0.792721f);
+
+    lbl_804A6320[0].x = -109.69576f;
+    lbl_804A6320[0].y = 15.162841f;
+    lbl_804A6320[0].z = -155.32607f;
+    lbl_804A6320[1].x = 62.9697f;
+    lbl_804A6320[1].y = 21.137291f;
+    lbl_804A6320[1].z = -494.11465f;
+    lbl_804A6320[2].x = 126.24172f;
+    lbl_804A6320[2].y = 10.936904f;
+    lbl_804A6320[2].z = -274.10696f;
+    lbl_804A6320[3].x = -75.75381f;
+    lbl_804A6320[3].y = 13.497676f;
+    lbl_804A6320[3].z = -171.60257f;
+    lbl_804A6320[4].x = 154.217f;
+    lbl_804A6320[4].y = 43.076584f;
+    lbl_804A6320[4].z = 249.26381f;
+    lbl_804A6320[5].x = 138.27095f;
+    lbl_804A6320[5].y = 49.073643f;
+    lbl_804A6320[5].z = 296.52286f;
+    lbl_804A6320[6].x = -14.0f;
+    lbl_804A6320[6].y = 15.982549f;
+    lbl_804A6320[6].z = 340.99985f;
+    lbl_804A6320[7].x = 250.86551f;
+    lbl_804A6320[7].y = 9.0349f;
+    lbl_804A6320[7].z = 50.499687f;
+    lbl_804A6320[8].x = -75.75381f;
+    lbl_804A6320[8].y = 13.497676f;
+    lbl_804A6320[8].z = -171.60257f;
+    lbl_804A6320[9].x = 154.217f;
+    lbl_804A6320[9].y = 43.076584f;
+    lbl_804A6320[9].z = 249.26381f;
 }
 
 
@@ -516,15 +461,12 @@ extern "C" s32 fn_80216D84(void* pObj);
 extern "C" void fn_802281FC(void* pObj, Vec* pVec, Vec* pBasis, f32* pOut1, f32* pOut2);
 extern "C" int fn_801BE1A8(void* pDst, void* pSrc);
 extern "C" void fn_801BDDE0(f32* pOut, f32* pBasis, nw4r::math::MTX34* pMtx);
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
 
 // Declarations of data defined in other units, used by fn_8024A5CC
 extern void* lbl_804BF768;
 extern "C" Vec lbl_804A4794;
 extern s32 sTVMode__Q23EGG6Screen;
 extern "C" const f32 lbl_804C3120;
-extern "C" char lbl_803C4BA8[];
-extern "C" char lbl_803C4B9C[];
 
 /**
  * @brief Camera object updated by fn_8024A5CC, as seen by this unit
@@ -681,19 +623,15 @@ extern "C" void fn_8024A5CC(Unk8024A5CC* pObj) {
                                  0.7111111f * pObj->field_90, 0.0f);
     fn_801BDDE0((f32*)((u8*)pObj + 0x14), (f32*)((u8*)pObj + 0x68), &mtx);
 
-    void* pDrawPath = RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
-    void* pSub = *(void**)((u8*)pDrawPath + 0x30);
+    RPGrpDrawPathDOF* pDrawPath =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(0)->GetDrawPathDOF();
     f32 posMag = PSVECMag(&pObj->field_08);
     if (posMag < 0.0001f) {
         posMag = 0.0001f;
     }
-    void* pDest = *(void**)((u8*)pSub + 0xC);
-    *(f32*)((u8*)pDest + 0x84) = posMag;
-    if (!((1.85f * posMag) > 0.0f)) {
-        system_halt(lbl_803C4BA8, 0x77, lbl_803C4B9C);
-    }
-    *(f32*)((u8*)pDest + 0x88) = 1.85f * posMag;
-    *(f32*)((u8*)pDest + 0x90) = 1.8f;
+    pDrawPath->mpDOF->SetFocusDepth(posMag);
+    pDrawPath->mpDOF->SetFocusRange(1.85f * posMag);
+    pDrawPath->mpDOF->SetBlurRadius(1.8f);
 }
 
 
@@ -1195,35 +1133,23 @@ extern "C" void* fn_802491A8(Unk8024846C* pObj) {
 Unk803C4E38::~Unk803C4E38() {}
 
 /**
- * @brief Vtable of the sub-object at +0x4, as fn_8024929C sees its slot at 0x40
- */
-struct Unk8024929CVtbl {
-    u8 pad00[0x40]; // offset 0x0, size 0x40
-    void* (*field_40)(void* pThis, s32 arg); // offset 0x40, size 0x4
-};
-
-struct Unk8024929CSub {
-    u8 pad00[0x44]; // offset 0x0, size 0x44
-    Unk8024929CVtbl* mpVtbl; // offset 0x44, size 0x4
-};
-
-/**
  * @brief Advances the object along its facing direction until it is clear
  */
-// TODO(fork): 90.95% registers: `one` (1.0f) lives in a volatile FPR, so this
-// function saves one callee-saved float fewer than retail (frame 0xd0 against
-// 0xe0) and every local is 0x10 short; the step copy from pVec is three
-// lfs/stfs where retail copies the three words, and the first scaled product
-// gets an extra frsp.
+// TODO(fork): 91.23% registers: the allocator gives the object r28 and the
+// vector r31 where retail has the object in r31 and the vector in r28, which
+// shifts the stack slots of every local in the block; the first scaled product
+// also gets an extra frsp, and the step copy from pVec is three lfs/stfs where
+// retail copies the three words.
 void fn_8024929C(void* pObj, f32* pVec) {
     u8* pBytes = (u8*)pObj;
 
     if (*(s32*)((u8*)*(void**)((u8*)lbl_804BF768 + 0x2C) + 0x14) != 1) {
+        f32 boundsMin[3];
+        f32 boundsMax[3];
         nw4r::math::VEC3 fwd;
         f32 diff[3];
         f32 step[3];
-        f32 boundsMin[3];
-        f32 boundsMax[3];
+        f32 len;
         f32 stepLen;
         s32 found;
         s32 i;
@@ -1239,7 +1165,7 @@ void fn_8024929C(void* pObj, f32* pVec) {
         diff[1] = *(f32*)(pBytes + 0x54) - pVec[1];
         diff[2] = *(f32*)(pBytes + 0x58) - pVec[2];
 
-        f32 len = PSVECMag((const Vec*)diff);
+        len = PSVECMag((const Vec*)diff);
 
         if (len == 0.0f) {
             diff[0] = lbl_804A4770.x;
@@ -1277,12 +1203,8 @@ void fn_8024929C(void* pObj, f32* pVec) {
                     step[2] += diff[2];
                 }
 
-                boundsMin[0] = zero;
-                boundsMin[1] = zero;
-                boundsMin[2] = zero;
-                boundsMax[0] = zero;
-                boundsMax[1] = zero;
-                boundsMax[2] = zero;
+                boundsMin[0] = boundsMin[1] = boundsMin[2] = zero;
+                boundsMax[0] = boundsMax[1] = boundsMax[2] = zero;
                 found = 0;
 
                 if (fn_801BC7C8(pCtx, step, 2.7f) != 0) {
@@ -1342,9 +1264,8 @@ void fn_8024929C(void* pObj, f32* pVec) {
 
     fn_801BE348(pObj);
     {
-        void* pSubObj = *(void**)(pBytes + 4);
-        void* pResult =
-            ((Unk8024929CSub*)pSubObj)->mpVtbl->field_40(pSubObj, 0);
+        RPGrpModel* pModel = (RPGrpModel*)*(void**)(pBytes + 4);
+        void* pResult = (void*)pModel->GetWorldMtx(0);
         void* p44 = *(void**)(pBytes + 0x44);
         fn_801BD8C0((u8*)p44 + 8, (u8*)p44 + 0x14, pResult);
         fn_801BE348(p44);

@@ -9,6 +9,7 @@
 
 #include <Pack/RPGraphics/RPGrpCaptureTexture.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelAnm.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPKernel/RPSysKokeshi.h>
@@ -57,13 +58,6 @@ extern "C" void* GetDrawPathManager__17RPGrpModelManagerCFUc(void* pMgr,
                                                              u8 index);
 extern "C" void SetTexture__26RPGrpDrawPathShadowTextureFP18RPGrpShadowTexture(
     void* pDrawPath, void* pTexture);
-
-// Local view of the texture storage fn_80257998 hands to RPGrpTexture's
-// constructor: retail destroys nothing, so the real class (0x24 bytes with a
-// virtual destructor) cannot be the object on the stack here.
-struct RPGrpTextureBuffer {
-    u32 unk00[0x10];
-};
 
 //! Sums two vectors into a new one, RPUtlMath.cpp
 extern "C" RPUtlVec3 fn_801BF308(const RPUtlVec3& rA, const RPUtlVec3& rB);
@@ -122,7 +116,7 @@ extern "C" void* spCurrent__13RPGrpRenderer;
 extern "C" void* spCurrent__17RPGrpModelManager;
 extern "C" u8 lbl_8038C980[];
 extern "C" u8 lbl_803C4018[];
-extern "C" u8 lbl_803C5460[];
+extern "C" const char* lbl_803C5460[];
 extern "C" u8 lbl_803C54B8[];
 
 extern "C" const f32 lbl_804BDF08;
@@ -401,6 +395,8 @@ extern "C" void* fn_802580CC(void* pObj, int freeFlag) {
 /**
  * @brief Creates the field cloud's shadow textures
  */
+// TODO(fork): 93.7% frame-only: the light-direction temporary's 0x10-byte stack
+// slot and one saved GPR are missing; the rest is register naming.
 extern "C" void fn_80257F30(void* pSelf) {
     u8* p = (u8*)pSelf;
     fn_8026E838(pSelf);
@@ -408,21 +404,21 @@ extern "C" void fn_80257F30(void* pSelf) {
         spCurrent__17RPGrpModelManager, 0);
 
     u8* pConfig = lbl_803C4018;
+    EGG::ShadowTexture** ppTexture = (EGG::ShadowTexture**)(p + 0x50);
     for (int i = 0; i < 2; i++) {
         EGG::ShadowTexture* pTexture = new EGG::ShadowTexture(0x80, 1, 4);
         *(void**)((u8*)pTexture + 0x14) = pConfig;
-        *(void**)(p + 0x50 + i * 4) = pTexture;
+        ppTexture[i] = pTexture;
+        ((void (*)(void*))(*(void (***)())((u8*)pTexture + 0x14))[0x18 / 4])(
+            pTexture);
 
-        ((void (*)(void*))(*(void (***)())((u8*)pTexture + 0x14))[0x18 / 4])(pTexture);
-
-        *(u16*)((u8*)pTexture + 0x70) |= 2;
-        *(u8*)((u8*)pTexture + 0x72) = 0x78;
-        *(f32*)((u8*)pTexture + 0x78) = 0.2f;
-        *(f32*)((u8*)pTexture + 0x7C) = -1.0f;
-        *(f32*)((u8*)pTexture + 0x80) = 0.0f;
+        ppTexture[i]->SHORT_0x70 |= 2;
+        ppTexture[i]->BYTE_0x72 = 0x78;
+        nw4r::math::VEC3 lightDir(0.2f, -1.0f, 0.0f);
+        ppTexture[i]->SetLightDir(lightDir);
 
         SetTexture__26RPGrpDrawPathShadowTextureFP18RPGrpShadowTexture(
-            *(void**)((u8*)pDrawPath + 0x1C), pTexture);
+            *(void**)((u8*)pDrawPath + 0x1C), ppTexture[i]);
     }
 
     void* pObj = ::operator new(0xC);
@@ -448,6 +444,8 @@ extern "C" void fn_80257F30(void* pSelf) {
 /**
  * @brief Initializes the field cloud's pin models
  */
+// TODO(fork): 91.9% registers: the frame is 0x10 small and one callee-saved GPR
+// short; the rest is register naming in the unrolled model loop.
 extern "C" void fn_80257998(void* pSelf) {
     u8* p = (u8*)pSelf;
 
@@ -469,8 +467,8 @@ extern "C" void fn_80257998(void* pSelf) {
         pModelAnm);
 
     for (int i = 0; i < count; i++) {
-        void* pModel =
-            *(void**)((u8*)pModelAnm + 0x30 + i * 0x4);
+        RPGrpModelMaterial* pModel =
+            ((RPGrpModel*)*(void**)(p + 0xC))->mppMaterials[i];
         *(u8*)((u8*)pModel + 0x2C) = lbl_804BDED4;
         *(u8*)((u8*)pModel + 0x2D) = *((u8*)&lbl_804BDED4 + 1);
         *(u8*)((u8*)pModel + 0x2E) = *((u8*)&lbl_804BDED4 + 2);
@@ -482,13 +480,13 @@ extern "C" void fn_80257998(void* pSelf) {
     void* pAnmBuf = *(void**)((u8*)pAnm + 0x2C);
     CreateBuffer__13RPGrpModelAnmFQ213RPGrpModelAnm3AnmUs(pAnmBuf, 3, 2);
 
-    void (**vt)() = *(void (***)())pAnmBuf;
-    ((void (*)(int, int, u16, void*, int))vt[0x10 / 4])(3, 0, (u16)pData,
-                                                       lbl_804BDECC, 0);
-    ((void (*)(int, int, f32))vt[0x40 / 4])(3, 0, 0.0f);
-    ((void (*)(int, int, u16, void*, int))vt[0x10 / 4])(3, 1, (u16)pData,
-                                                       lbl_804BDED0, 0);
-    ((void (*)(int, int, f32))vt[0x40 / 4])(3, 1, 0.0f);
+    RPGrpModelAnm* pAnmObj = (RPGrpModelAnm*)pAnmBuf;
+    pAnmObj->RegistFromResFile(RPGrpModelAnm::Anm_TexSrt, 0, (u16)pData,
+                               (const char*)lbl_804BDECC, 0);
+    pAnmObj->Start(RPGrpModelAnm::Anm_TexSrt, 0, 0.0f);
+    pAnmObj->RegistFromResFile(RPGrpModelAnm::Anm_TexSrt, 1, (u16)pData,
+                               (const char*)lbl_804BDED0, 0);
+    pAnmObj->Start(RPGrpModelAnm::Anm_TexSrt, 1, 0.0f);
 
     Replace__18RPGrpShadowTextureFP10RPGrpModelPCce(
         *(void**)(p + 0x50), (void*)pData, (const char*)lbl_804BDEC4, 0);
@@ -528,18 +526,16 @@ extern "C" void fn_80257998(void* pSelf) {
 
     if (*(void**)(p + 0x7C) != NULL) {
         void* pTIMG = GetResTIMG__16RPSysKokeshiIconFv(*(void**)(p + 0x7C));
-        RPGrpTextureBuffer tex;
-        __ct__12RPGrpTextureFPCQ23EGG7ResTIMG(&tex, pTIMG);
-        ((void (*)(const char*, RPGrpTextureBuffer*, int))(
+        RPGrpTexture tex((const EGG::ResTIMG*)pTIMG);
+        ((void (*)(const char*, RPGrpTexture*, int))(
             *(void (***)())(*(u8**)(p + 0x64) + 0x44))[0x20 / 4])(
             (const char*)(lbl_8038C980 + 0x18F), &tex, 1);
     }
 
     if (*(void**)(p + 0x80) != NULL) {
         void* pTIMG = GetResTIMG__16RPSysKokeshiIconFv(*(void**)(p + 0x80));
-        RPGrpTextureBuffer tex;
-        __ct__12RPGrpTextureFPCQ23EGG7ResTIMG(&tex, pTIMG);
-        ((void (*)(const char*, RPGrpTextureBuffer*, int))(
+        RPGrpTexture tex((const EGG::ResTIMG*)pTIMG);
+        ((void (*)(const char*, RPGrpTexture*, int))(
             *(void (***)())(*(u8**)(p + 0x64) + 0x44))[0x20 / 4])(
             (const char*)(lbl_8038C980 + 0x19B), &tex, 1);
     }
@@ -548,65 +544,45 @@ extern "C" void fn_80257998(void* pSelf) {
 /**
  * @brief Initializes the field cloud's render objects
  */
-extern "C" void fn_80257804(void* pSelf) {
-    u8* p = (u8*)pSelf;
-    *(u8*)(p + 0x5C) = 1;
+// TODO(fork): 89.5% registers: the table walking pointers and the frame differ;
+// the rest is register naming.
+extern "C" void fn_80257804(RPBsbFieldCloud* pSelf) {
+    pSelf->mUnk5C = 1;
 
-    void* pObj60 = *(void**)(p + 0x60);
-    void (**vt60)() = *(void (***)())pObj60;
-    vt60[5]();
-
-    void* pObj64 = *(void**)(p + 0x64);
-    void (**vt64)() = *(void (***)())pObj64;
-    vt64[5]();
+    pSelf->mpUnk60->unk14();
+    pSelf->mpUnk64->unk14();
 
     for (int i = 0; i < 2; i++) {
-        u8* pBase = (u8*)((u8*)lbl_803C5460 + i * 0x10);
-
         for (int j = 1; j <= 3; j++) {
-            void* pMgr = *(void**)(p + 0x64);
-            void* pAnmMgr = *(void**)((u8*)pMgr + 0x4);
-            void* pAnm = *(void**)((u8*)pAnmMgr + 0x2C);
-            void (**vtAnm)() = *(void (***)())pAnm;
-            ((void (*)(int, u16, f32))vtAnm[0x54 / 4])(3,
-                                                      (u16)(j + i * 4 - 1),
-                                                      0.0f);
+            int index = j + i * 4 - 1;
 
-            void* pObj = *(void**)(p + 0x64);
-            void* pAnm2 = *(void**)((u8*)pObj + 0x4);
-            void* pMgr2 = *(void**)((u8*)pAnm2 + 0x44);
-            void* pArray = *(void**)((u8*)pMgr2 + 0x30);
-            int modelIdx = ((int (*)(void*))(
-                *(void (***)())((u8*)pMgr2 + 0x64))[0x64 / 4])(pBase);
-            void* pModel = *(void**)((u8*)pArray + (u16)modelIdx * 4);
+            pSelf->mpUnk64->mpModel->GetModelAnm()->SetFrame(
+                (RPGrpModelAnm::Anm)3, (u16)index, 0.0f);
 
-            nw4r::math::VEC3 vec;
-            fn_801B2CF0(pModel, &vec);
-            ((u8*)&vec)[0xC] = 1;
-            fn_801B28C8(pModel, &vec);
+            RPGrpModelMaterial* pMaterial =
+                pSelf->mpUnk64->mpModel->GetMaterial(lbl_803C5460[index]);
+
+            u8 mode[8];
+            fn_801B2CF0(pMaterial, mode);
+            mode[4] = 1; // cull front faces
+            fn_801B28C8(pMaterial, mode);
         }
 
-        void* pMgr = *(void**)(p + 0x64);
-        void* pAnmMgr = *(void**)((u8*)pMgr + 0x4);
-        void* pAnm = *(void**)((u8*)pAnmMgr + 0x2C);
-        void (**vtAnm)() = *(void (***)())pAnm;
-        ((void (*)(int, u16, f32))vtAnm[0x54 / 4])(3, (u16)(i + 3),
-                                                  0.0f);
+        int index = i * 4 + 3;
 
-        void* pObj = *(void**)(p + 0x64);
-        void* pAnm2 = *(void**)((u8*)pObj + 0x4);
-        void* pMgr2 = *(void**)((u8*)pAnm2 + 0x44);
-        void* pArray = *(void**)((u8*)pMgr2 + 0x30);
-        int modelIdx = ((int (*)(void*))(
-            *(void (***)())((u8*)pMgr2 + 0x64))[0x64 / 4])(pBase);
-        void* pModel = *(void**)((u8*)pArray + (u16)modelIdx * 4);
+        pSelf->mpUnk64->mpModel->GetModelAnm()->SetFrame(
+            (RPGrpModelAnm::Anm)3, (u16)index, 0.0f);
 
-        nw4r::math::VEC3 vec;
-        fn_801B2CF0(pModel, &vec);
-        ((u8*)&vec)[0xC] = 2;
-        fn_801B28C8(pModel, &vec);
+        RPGrpModelMaterial* pMaterial =
+            pSelf->mpUnk64->mpModel->GetMaterial(lbl_803C5460[index]);
+
+        u8 mode[8];
+        fn_801B2CF0(pMaterial, mode);
+        mode[4] = 2; // cull back faces
+        fn_801B28C8(pMaterial, mode);
     }
 }
+
 
 extern "C" f32 lbl_804BDEE4;
 extern "C" void fn_80253060(Vec* pOut, void* pArg);
@@ -695,6 +671,39 @@ extern "C" void fn_80257738(Unk80256EDC* pObj, int mode) {
         pObj->mpModels[0]->mUnk8 = false;
         pObj->mpModels[1]->mUnk8 = true;
         break;
+    }
+}
+
+/**
+ * @brief Sets a model material's animation frame and cull mode
+ *
+ * @param pSelf Object
+ * @param flag Whether to cull back faces
+ * @param group Animation group (0 or 1)
+ * @param entry Entry inside the group
+ * @param angle Animation frame
+ */
+extern "C" void fn_8025762C(RPBsbFieldCloud* pSelf, int flag, int group,
+                            int entry, int angle) {
+    int index = entry + group * 4 - 1;
+
+    pSelf->mpUnk64->mpModel->GetModelAnm()->SetFrame((RPGrpModelAnm::Anm)3,
+                                                    (u16)index, (f32)angle);
+
+    RPGrpModel* pModel = pSelf->mpUnk64->mpModel;
+    u16 materialIdx = (u16)pModel->GetMaterialIndex(lbl_803C5460[index]);
+    RPGrpModelMaterial* pMaterial = pModel->mppMaterials[materialIdx];
+
+    if (flag != 0) {
+        u8 mode[8];
+        fn_801B2CF0(pMaterial, mode);
+        mode[4] = 2;
+        fn_801B28C8(pMaterial, mode);
+    } else {
+        u8 mode[8];
+        fn_801B2CF0(pMaterial, mode);
+        mode[4] = 1;
+        fn_801B28C8(pMaterial, mode);
     }
 }
 

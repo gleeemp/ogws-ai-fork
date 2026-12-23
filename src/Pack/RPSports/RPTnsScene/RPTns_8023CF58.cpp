@@ -1,6 +1,8 @@
 #include <Pack/RPSports/RPTnsScene.h>
 
 #include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelAnm.h>
+#include <Pack/RPGraphics/RPGrpModelMaterial.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023D650.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023D998.h>
 
@@ -84,9 +86,6 @@ struct Unk8023D020 {
     f32 field_0x18;             // at 0x18
 };
 
-typedef s32 (*Unk8023D020FindFn)(void*, const char*);
-typedef void (*Unk8023D020Fn40)(void*, s32, s32, f32);
-
 /**
  * @brief Advances the cursor of the list and returns the next item
  *
@@ -116,10 +115,10 @@ extern "C" void fn_8023D5F4(Unk803C4A4C* pObj) {
     }
 }
 
-// TODO(fork): 79.06% scheduling: retail CSEs the three float constants
-// into frame slots and counts the object loop down with subic.; the two
-// indirect calls through fields at model+0x44/+0x68 keep the raw vtable
-// form because the classes behind those fields are not identified.
+// TODO(fork): 80.06% registers: the calls are real class calls now, but
+// MWCC assigns the callee-saved registers differently from retail (the
+// argument lands in r29 where retail uses r30) and turns the object loop
+// into a bdnz loop where retail counts down with subic..
 /**
  * @brief Clears both node lists, refills the second with the core's
  * objects, initialises them and sets up the model of the first object
@@ -289,15 +288,11 @@ extern "C" void fn_8023D020(Unk8023D020* pArg) {
         {
             Unk8023D020Sub* pSub0 = pObjSel->mpSubs;
             RPGrpModel* pModel = pSub0->mpModel;
+            RPGrpModelMaterial* pMat;
             nw4r::math::MTX34 mtx;
             nw4r::math::MTX34 lightMtx;
             nw4r::math::MTX34 mtx2;
             nw4r::math::MTX34 mtx3;
-            void** ppVtable44;
-            void** ppMats;
-            u8* pMat;
-            void* pMtxDest;
-            s32 idx;
 
             pSub0->mPos.x = 0.0f;
             pSub0->mPos.y = pObjSel->mPos.y;
@@ -308,39 +303,31 @@ extern "C" void fn_8023D020(Unk8023D020* pArg) {
             fn_801BE098(&mtx, &pSub0->mPos, &pSub0->mRot);
 
             {
-                void* pRoot = *(void**)((u8*)pModel + 0x40);
-                void* pScnObj = *(void**)((u8*)pRoot + 0x8);
+                nw4r::g3d::ScnObj* pScnObj = pModel->GetScnObj();
                 if (pScnObj != NULL) {
-                    ((nw4r::g3d::ScnObj*)pScnObj)
-                        ->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+                    pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
                 }
             }
 
             pModel->Calc();
             pSub0->field_0x50 = 1;
 
-            ppVtable44 = *(void***)((u8*)pModel + 0x44);
-            idx = ((Unk8023D020FindFn)(ppVtable44[25]))(pModel, lbl_8038BA80);
-            ppMats = *(void***)((u8*)pModel + 0x30);
-            pMat = (u8*)*(void**)((u8*)ppMats + (((idx & 0xFFFF) << 2)));
-            pMtxDest = *(void**)(pMat + 0x5C);
+            pMat = pModel->GetMaterial((const char*)lbl_8038BA80);
 
             C_MTXLightOrtho(((f32 (*)[4])&lightMtx), 0.9f, -0.9f,
                             (-0.9f), 0.9f, 1.0f,
                             1.0f, 0.5f, 0.5f);
             fn_801BE098(&mtx2, (nw4r::math::VEC3*)lbl_804A610C, &pSub0->mRot);
             fn_801BDF7C(&mtx3, &mtx2);
-            PSMTXConcat(((f32 (*)[4])&lightMtx), ((f32 (*)[4])&mtx3), ((f32 (*)[4])pMtxDest));
-            *(u32*)pMat |= 0x200;
+            PSMTXConcat(((f32 (*)[4])&lightMtx), ((f32 (*)[4])&mtx3),
+                        ((f32 (*)[4])pMat->mpEffectMtx[1]));
+            pMat->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_EffectMtx);
 
             if (pSub0->mCount == 1) {
-                void* pSubModel = *(void**)((u8*)pModel + 0x2C);
-                void** ppVtable68 = *(void***)((u8*)pSubModel + 0x68);
-                ((Unk8023D020Fn40)(ppVtable68[16]))(pSubModel, 1, 0,
-                                                     0.0f);
+                pModel->GetModelAnm()->Start(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
             }
 
-            *(u8*)((u8*)pModel + 0x4) = 8;
+            pModel->unk4 = 8;
         }
 
         pArg->field_0x0C = 0.0f;

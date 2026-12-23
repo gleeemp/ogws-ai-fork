@@ -39,9 +39,19 @@ public:
     virtual void setActorVolume(f32 volume, int frames);
     virtual void update();
 
-    // TODO(fork): the slot is unverified; fn_80322B68 calls it as
-    // (id, remote flag) through the actor's primary vtable at 0x54.
-    virtual void startSoundWithRemotePlayer(u32 id, u32 remoteFlag);
+    // Slots after the base virtuals, in the retail vtable order.
+    virtual void updateVolume();                                       // at 0x38
+    virtual nw4r::snd::SoundHandle* startSound(u32 id);                // at 0x3C
+    virtual nw4r::snd::SoundHandle* startSoundWithFlag(u32 id, u32 playerFlag); // at 0x40
+    virtual nw4r::snd::SoundHandle* startSoundAtIndex(u32 id, s32 index); // at 0x44
+    virtual nw4r::snd::SoundHandle* startSound(unsigned int id);       // at 0x48
+    virtual nw4r::snd::SoundHandle* holdSound(u32 id);                 // at 0x4C
+    virtual nw4r::snd::SoundHandle* holdSound(const char* pName);      // at 0x50
+    virtual void startSoundWithRemotePlayer(u32 id, u32 remoteFlag);   // at 0x54
+    virtual nw4r::snd::SoundHandle* holdSound(const char* pName, u32 playerFlag); // at 0x58
+    virtual nw4r::snd::SoundHandle* prepareSound(u32 id);              // at 0x5C
+    virtual nw4r::snd::SoundHandle* prepareSoundAtIndex(u32 id, s32 index); // at 0x60
+    virtual f32 getVolume();                                           // at 0x64
 
     u32 field_0x68; // at 0x68, not set by the constructor
 };
@@ -77,6 +87,24 @@ public:
     u32 field_0x84; // at 0x84
     u32 field_0x88; // at 0x88
     u32 field_0x8C; // at 0x8C
+};
+
+/**
+ * @brief Layout of the bowling sound object destroyed by fn_80320C7C
+ *
+ * The vtable group at 0x78 is the object's own, the one at 0x10 belongs to
+ * RPSndAudioActorBase and the one at 0x4C to its set of eight 4-byte sound
+ * handles.
+ */
+struct Unk80320C7CObj {
+    char unk00[0x10];                       // at 0x0
+    void* mpBaseVtable;                     // at 0x10
+    char unk14[0x4C - 0x14];                 // at 0x14
+    void* mpHandlesVtable;                  // at 0x4C
+    u32 mHandleCount;                       // at 0x50
+    u32 unk54;                              // at 0x54
+    nw4r::snd::SoundHandle mSoundHandles[8]; // at 0x58
+    void* mVtable;                          // at 0x78
 };
 
 //! @}

@@ -126,6 +126,7 @@ its project profile and overrides the skill where they differ.
   the asm explains it and it invents nothing; note both scores in the TODO.
 - One change at a time, then recompile: small changes move registers and scheduling elsewhere.
 - Use a tool (Python, a shell) for offsets, sizes and hex arithmetic.
+- Only registers or order differ: check the table in `docs/matching.md` first. Add a cause there when you find a new one.
 
 ## Comments in source
 
@@ -168,4 +169,4 @@ One commit per unit or batch, naming its paths. Never commit `build/`, `orig/` o
 ## Sources of these rules
 
 Adapted from the agent guides of `stuffed9/wrbs-decomp` (`CLAUDE.md`) and `doldecomp/sms` (`AGENTS.md`), both CC0; what
-the work found is in `docs/fork-notes.md`.
+the work found is in `docs/matching.md`.

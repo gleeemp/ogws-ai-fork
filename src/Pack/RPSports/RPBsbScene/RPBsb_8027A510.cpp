@@ -85,12 +85,12 @@ extern "C" void fn_8027A61C(Unk8027A510Obj* pObj) {
     Unk8026E440* pIcon = pObj->mpUnk20;
 
     pIcon->mpUnk30 = (Unk8026E440Target*)lbl_804A4830[0];
-    pIcon->mpUnk34 = (Unk8026E440Angle*)lbl_804A4830[2];
+    pIcon->mpUnk34 = (RPGrpScreen*)lbl_804A4830[2];
 
     pIcon = pObj->mpUnk24;
 
     pIcon->mpUnk30 = (Unk8026E440Target*)lbl_804A4830[1];
-    pIcon->mpUnk34 = (Unk8026E440Angle*)lbl_804A4830[3];
+    pIcon->mpUnk34 = (RPGrpScreen*)lbl_804A4830[3];
 
     if (pObj->mpUnk2C != NULL) {
         pObj->mpUnk2C->unk48();

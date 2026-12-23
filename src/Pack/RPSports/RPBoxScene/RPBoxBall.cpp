@@ -2712,8 +2712,8 @@ struct Unk802F8B78 {
 /**
  * @brief Constructs the object
  */
-// TODO(fork): 86.40% codegen: the loop keeps a cursor where retail indexes, and the blur
-// parameter is copied in another order
+// TODO(fork): 87.74% registers: the loop advances a pointer where retail adds an
+// offset, and the two blur parameter copies are not scheduled across each other
 extern "C" Unk802F8B78* fn_802F8B78(Unk802F8B78* pObj, void* pArg, u8 arg2) {
     pObj->unk0 = lbl_803C9920;
     pObj->unk4 = lbl_803C9920 + 0x1C;
@@ -2753,6 +2753,7 @@ extern "C" Unk802F8B78* fn_802F8B78(Unk802F8B78* pObj, void* pArg, u8 arg2) {
     pObj->unk28 = new RPGrpShadowTexture(0x40, 1, 4);
     pObj->unk28->InitList();
     pObj->unk28->SetLightDir(nw4r::math::VEC3(0.0f, -1.0f, 0.0f));
+    pObj->unk28->SHORT_0x70 |= 2;
     pObj->unk28->mUnk74 = 1.2f;
     pObj->unk28->SetBlurRadius(0, 0.5f);
     pObj->unk28->SetBlurRadius(1, 2.0f);

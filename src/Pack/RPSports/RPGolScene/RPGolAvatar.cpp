@@ -188,8 +188,6 @@ extern "C" void fn_802B134C() {
  *
  * @param pThis Object to construct
  */
-// TODO(fork): 99.71% registers: pModel at the end lands in r28 where retail
-// reuses r30; every instruction is otherwise the same.
 extern "C" void fn_802B1648(RPGolPlayerModel* pThis) {
     RPSysKokeshiOverloadInfo info;
     info.SetClothesType(5);
@@ -227,7 +225,7 @@ extern "C" void fn_802B1648(RPGolPlayerModel* pThis) {
     }
 
     RPGrpModel* pModel = pThis->mpUnkBC->mpModel;
-    pModel->SetCallback(pThis);
+    pThis->mpUnkBC->mpModel->SetCallback(pThis);
 
     lbl_804BF928 = pModel->GetJointIndex(lbl_8038ECF8 + 0xED);
     lbl_804BF92A = pModel->GetJointIndex(lbl_8038ECF8 + 0xF5);

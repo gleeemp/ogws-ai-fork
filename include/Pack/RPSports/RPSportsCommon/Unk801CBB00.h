@@ -18,7 +18,8 @@ struct Unk801CBB00 {
     u8 mUnkB4;              // at 0xB4
     u8 mUnkB5;              // at 0xB5
     u8 mUnkB6;              // at 0xB6
-    char unkB7[0xBC - 0xB7]; // at 0xB7
+    u8 mUnkB7;              // at 0xB7
+    s32 mUnkB8;             // at 0xB8
 };
 
 //! @}

@@ -598,8 +598,8 @@ extern "C" void fn_801E60E8(Unk801E51B4* pObj) {
 extern "C" void fn_801E6014(Unk801E51B4* pObj) {
     RPSysLytAnmObj* pAnm = pObj->field_130;
 
-    pObj->field_F4 = pAnm->mFrameCtrl.mEndFrame - pAnm->mFrameCtrl.mStartFrame;
-    pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+    pObj->field_F4 = pAnm->getFrameCtrl().mEndFrame - pAnm->getFrameCtrl().mStartFrame;
+    pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
     pAnm->mFrameCtrl.mFlags = 0;
     pAnm->mFrameCtrl.mIsEnabled = 1;
     pObj->field_130->mFrameCtrl.mFrame = lbl_804C1F00;
@@ -710,8 +710,24 @@ extern "C" s32 fn_801E7118(s32 index) {
     return table.values[index];
 }
 
-// TODO(fork): 71.77% inlining: retail keeps a per-iteration copy of the
-// lookup table that the inlined fn_801E7118 does not emit from this source.
+/**
+ * @brief Reads one entry of the sports table
+ *
+ * @param rTable Table to read
+ * @param index Entry index
+ * @return Entry value, or -1 for the sentinel index
+ */
+static inline s32 GetTableValue(const Unk801E7118& rTable, s32 index) {
+    if (index == 9) {
+        return -1;
+    }
+    Unk801E7118 table = rTable;
+    return table.values[index];
+}
+
+// TODO(fork): 99.57% registers: retail puts the once-copied table at 0x8
+// and the per-iteration copy at 0x2C; MWCC allocates ours the other way
+// round, the instruction sequence is otherwise identical.
 /**
  * @brief Finds the table index of a value
  *
@@ -722,8 +738,9 @@ extern "C" s32 fn_801E718C(s32 value) {
     if (value == -1) {
         return 9;
     }
+    Unk801E7118 table = *(Unk801E7118*)lbl_80386EE0;
     for (s32 i = 0; i < 9; i++) {
-        if (fn_801E7118(i) == value) {
+        if (GetTableValue(table, i) == value) {
             return i;
         }
     }
@@ -742,11 +759,11 @@ extern "C" void fn_801E5D3C(Unk801E51B4* pObj, RPSysLayout* pLayout);
  */
 extern "C" void fn_801E6DA0(Unk801E51B4* pObj, void* pArg) {
     RPSysLytAnmObj* pAnm = pObj->field_130;
-    s16 start = pAnm->mFrameCtrl.mStartFrame;
-    s16 end = pAnm->mFrameCtrl.mEndFrame;
+    s16 start = pAnm->getFrameCtrl().mStartFrame;
+    s16 end = pAnm->getFrameCtrl().mEndFrame;
 
     pObj->field_F4 = end - start;
-    pAnm->mFrameCtrl.mFrame = (f32)pAnm->mFrameCtrl.mStartFrame;
+    pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
     pAnm->mFrameCtrl.mFlags = 0;
     pAnm->mFrameCtrl.mIsEnabled = 1;
     pObj->field_004 = 3;
@@ -798,8 +815,8 @@ extern "C" void fn_801E6EC0(Unk801E51B4* pObj, EGG::Archive* pArchive,
     pObj->pLayout->bindAnmObjToPane(
         pObj->field_130, (const char*)(lbl_80386A18 + 0x4A4), true);
 
-    s16 startFrame = pObj->field_130->mFrameCtrl.mStartFrame;
-    pObj->field_F4 = pObj->field_130->mFrameCtrl.mEndFrame - startFrame;
+    s16 startFrame = pObj->field_130->getFrameCtrl().mStartFrame;
+    pObj->field_F4 = pObj->field_130->getFrameCtrl().mEndFrame - startFrame;
     fn_801E5D3C(pObj, pObj->pLayout);
 
     pObj->sub_134.v0(arg2);
@@ -827,7 +844,7 @@ extern "C" u8* spInstance__13RPSndAudioMgr;
                                                                                       \
         if (*(u8*)(pMgr_ + 0x970) == 0 || pSnd_[7] != 'B' || pSnd_[8] != 'G' ||        \
             pSnd_[9] != 'M') {                                                        \
-            (*(void (**)(u8*, u8*))(*(u32*)pMgr_ + 0xBC))(pMgr_, pMgr_ + 0x928);      \
+            ((RPSndAudioMgrVt*)pMgr_)->V45(pMgr_ + 0x928, pSnd_);                     \
         }                                                                             \
     }
 
@@ -839,15 +856,13 @@ extern "C" u8* spInstance__13RPSndAudioMgr;
  * @param pArgs Unused sound arguments
  */
 extern "C" void fn_801E5234(u8* pObj, s32 value, const u32* pArgs) {
-    struct ArgPair {
-        u32 v[2];
-    } args = *(const ArgPair*)pArgs;
+    EGG::Vector2f args = *(const nw4r::math::VEC2*)pArgs;
 
     if (*(u8*)(pObj + 0x10C) == 1) {
-        if (*(s32*)(pObj + 0xF8) / 2 == value / 2) {
-            RPSPORTS_STOP_SE(lbl_80386A18 + 0x3B9);
-        } else {
+        if (*(s32*)(pObj + 0xF8) / 2 != value / 2) {
             RPSPORTS_STOP_SE(lbl_80386A18 + 0x39E);
+        } else {
+            RPSPORTS_STOP_SE(lbl_80386A18 + 0x3B9);
         }
     } else {
         *(u8*)(pObj + 0x10C) = 1;
@@ -895,7 +910,7 @@ const char* lbl_803C2598[12] = {
 const char* lbl_804BDCB8 = "playerSelect_01_activeBar_00.brlan";
 const char* lbl_804BDCBC = "playerSelect_01_onOffSports_00.brlan";
 
-// TODO(fork): 86.53% registers: the loop's induction pointers and the object
+// TODO(fork): 88.36% registers: the loop's induction pointers and the object
 // register differ from retail; the structure and the call set match.
 /**
  * @brief Rebinds the animation objects of the inactive player slots
@@ -912,28 +927,31 @@ extern "C" void fn_801E59FC(Unk801E51B4* pObj) {
             nw4r::lyt::Pane* pPane = pObj->pLayout->findPane(lbl_803C2598[i]);
             RPSysLytAnmObj* pAnmObj = pObj->field_E0[i];
             pObj->pLayout->unbindAnmObj(pAnmObj);
-            pAnmObj->mFrameCtrl.mFrame = (f32)pAnmObj->mFrameCtrl.mEndFrame;
+            pAnmObj->mFrameCtrl.mFrame = (f32)pAnmObj->getFrameCtrl().mEndFrame;
             RPSysLayout::bindAnmObjToPane(pAnmObj, pPane, true);
 
+            s32 idx = i * 2;
+            RPSportsAnmEntry** pAnm = pObj->anmObjs;
+
             if (i == 0) {
-                pObj->anmObjs[0]->field_30 = 0;
-                pObj->anmObjs[1]->field_30 = 0;
-                fn_801CBA0C(pObj->anmObjs[0], pObj->pLayout);
-                fn_801CBA0C(pObj->anmObjs[1], pObj->pLayout);
+                pAnm[idx]->field_30 = 0;
+                pAnm[idx + 1]->field_30 = 0;
+                fn_801CBA0C(pAnm[idx], pObj->pLayout);
+                fn_801CBA0C(pAnm[idx + 1], pObj->pLayout);
             } else if (i == 1) {
-                pObj->anmObjs[2]->field_30 = 0;
-                pObj->anmObjs[3]->field_30 = 0;
-                fn_801CBA0C(pObj->anmObjs[2], pObj->pLayout);
-                fn_801CBA0C(pObj->anmObjs[3], pObj->pLayout);
-                pObj->anmObjs[4]->field_30 = 0;
-                pObj->anmObjs[5]->field_30 = 0;
-                fn_801CBA0C(pObj->anmObjs[4], pObj->pLayout);
-                fn_801CBA0C(pObj->anmObjs[5], pObj->pLayout);
+                pAnm[idx]->field_30 = 0;
+                pAnm[idx + 1]->field_30 = 0;
+                fn_801CBA0C(pAnm[idx], pObj->pLayout);
+                fn_801CBA0C(pAnm[idx + 1], pObj->pLayout);
+                pAnm[idx + 2]->field_30 = 0;
+                pAnm[idx + 3]->field_30 = 0;
+                fn_801CBA0C(pAnm[idx + 2], pObj->pLayout);
+                fn_801CBA0C(pAnm[idx + 3], pObj->pLayout);
             } else {
-                pObj->anmObjs[(i + 1) * 2]->field_30 = 0;
-                pObj->anmObjs[(i + 1) * 2 + 1]->field_30 = 0;
-                fn_801CBA0C(pObj->anmObjs[(i + 1) * 2], pObj->pLayout);
-                fn_801CBA0C(pObj->anmObjs[(i + 1) * 2 + 1], pObj->pLayout);
+                pAnm[idx + 2]->field_30 = 0;
+                pAnm[idx + 3]->field_30 = 0;
+                fn_801CBA0C(pAnm[idx + 2], pObj->pLayout);
+                fn_801CBA0C(pAnm[idx + 3], pObj->pLayout);
             }
         }
     }

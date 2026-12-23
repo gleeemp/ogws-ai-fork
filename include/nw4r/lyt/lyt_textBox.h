@@ -86,6 +86,9 @@ public:
     const wchar_t* GetString() const {
         return mTextBuf;
     }
+    u16 GetTextLength() const {
+        return mTextLen;
+    }
     const wchar_t* GetStringBuffer() const {
         return mTextBuf;
     }

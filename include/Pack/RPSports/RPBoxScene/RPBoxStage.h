@@ -3,6 +3,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxState.h>
 
 #include <nw4r/math.h>
 
@@ -12,41 +13,10 @@
 // Forward declarations
 class IRPGrpModelCallback;
 class RPGrpCaptureTexture;
+class RPGrpModel;
+struct Unk802DEFBC_Obj;
 struct Unk802E5B24Obj;
 struct Unk80311040Owner;
-
-/**
- * @brief Flag record written through the parts of RPBoxStage
- *
- * fn_802DFA50 sets bit 1 and writes the float at 0x4; fn_802DFB30 sets bit 0
- * and writes the id at 0x40.
- *
- * TODO(fork): placeholder name; the class is not named in symbols.txt.
- */
-class RPBoxStageFlags {
-public:
-    u16 mFlags;            // at 0x0
-    char unk2[0x4 - 0x2];  // at 0x2
-    f32 mValue;            // at 0x4
-    char unk8[0x40 - 0x8]; // at 0x8
-    u16 mId;               // at 0x40
-};
-
-/**
- * @brief Sub-object held by RPBoxStage at 0x1C..0x30 and by its pairs
- *
- * fn_802DF8D8 sets and clears bit 0 of the flag word at 0x8; the flag record
- * at 0x38 is what fn_802DFA50 and fn_802DFB30 write.
- *
- * TODO(fork): placeholder name; the class is not named in symbols.txt.
- */
-class RPBoxStagePart {
-public:
-    char unk0[0x8];           // at 0x0
-    u16 mFlags;               // at 0x8
-    char unkA[0x38 - 0xA];    // at 0xA
-    RPBoxStageFlags* mpFlags; // at 0x38
-};
 
 /**
  * @brief Control point of a stage pair with its bounding box
@@ -74,8 +44,8 @@ public:
     char unk0[0x4];        // at 0x0
     u8 unk4;               // at 0x4
     char unk5[0x8 - 0x5];   // at 0x5
-    RPBoxStagePart* mp8;   // at 0x8
-    RPBoxStagePart* mpC;   // at 0xC
+    RPGrpModel* mp8;       // at 0x8
+    RPGrpModel* mpC;       // at 0xC
     RPBoxStageEntry mEntries[9]; // at 0x10
     nw4r::math::VEC3 mAxisX;     // at 0x1C0
     nw4r::math::VEC3 mAxisZ;     // at 0x1CC
@@ -93,9 +63,18 @@ public:
  */
 class RPBoxStageObject {
 public:
-    char unk0[0x8];          // at 0x0
-    nw4r::math::VEC3 mPos;   // at 0x8
-    char unk14[0x5C - 0x14]; // at 0x14
+    u8 mFlags;                // at 0x0
+    u8 unk1;                  // at 0x1
+    char unk2[0x4 - 0x2];     // at 0x2
+    s32 unk4;                 // at 0x4
+    nw4r::math::VEC3 mPos;    // at 0x8
+    nw4r::math::VEC3 mScale;  // at 0x14
+    s32 unk20;                // at 0x20
+    char unk24[0x44 - 0x24];  // at 0x24
+    f32 unk44;                // at 0x44
+    f32 unk48;                // at 0x48
+    f32 unk4C;                // at 0x4C
+    char unk50[0x5C - 0x50];  // at 0x50
 
     virtual void VF_0x8();  // at 0x8
     virtual void VF_0xC();  // at 0xC
@@ -118,16 +97,13 @@ class RPBoxStage : public RP_DEBUG_STUB_1 {
 public:
     char unk4[0xC - 0x4];                   // at 0x4
     u16 mFlags;                             // at 0xC
-    char unkE[0x1C - 0xE];                  // at 0xE
-    RPBoxStagePart* mp1C;                   // at 0x1C
-    RPBoxStagePart* mp20;                   // at 0x20
-    RPBoxStagePart* mp24;                   // at 0x24
-    RPBoxStagePart* mp28;                   // at 0x28
-    RPBoxStagePart* mp2C;                   // at 0x2C
-    RPBoxStagePart* mp30;                   // at 0x30
+    char unkE[0x18 - 0xE];                  // at 0xE
+    RPGrpModel* mpModels[7];                // at 0x18
     char unk34[0x38 - 0x34];                // at 0x34
     RPBoxStagePair* mpPair[4];              // at 0x38
-    char unk48[0x88 - 0x48];                // at 0x48
+    char unk48[0x4C - 0x48];                // at 0x48
+    nw4r::math::VEC3 mCorners[4];           // at 0x4C
+    char unk7C[0x88 - 0x7C];                // at 0x7C
     u32 mMode;                              // at 0x88
     RPBoxStageObject* mpObject;             // at 0x8C
     RPBoxStageObject* mpObjects[5];         // at 0x90
@@ -151,9 +127,23 @@ public:
  */
 class Unk802E0C58Obj : public RP_DEBUG_STUB_1 {
 public:
-    char unk4[0x8C - 0x4];   // at 0x4
-    RPBoxStageObject* mpObject; // at 0x8C
-    char unk90[0xC8 - 0x90]; // at 0x90
+    char unk4[0x18 - 0x4];                   // at 0x4
+    RPGrpModel* mpModels[7];                 // at 0x18
+    RPGrpModel* mpExtraModel;                // at 0x34
+    Unk802DEFBC_Obj* mpPair[4];              // at 0x38
+    u16 mHandles[2];                         // at 0x48
+    char unk4C[0x88 - 0x4C];                 // at 0x4C
+    u32 mMode;                               // at 0x88
+    RPBoxStageObject* mpObject;              // at 0x8C
+    RPBoxStageObject* mpObjects[5];          // at 0x90
+    RPGrpCaptureTexture* mpCaptureTexture;   // at 0xA4
+    u8 mUnkA8;                               // at 0xA8
+    char unkA9[0xAC - 0xA9];                 // at 0xA9
+    RPUtlStateBase<ERPBoxState> mState;      // at 0xAC
+    void* mpVtbl;                            // at 0xC8
+    u8 mUnkCC;                               // at 0xCC
+    char unkCD[0x3];                         // at 0xCD
+    f32 mUnkD0;                              // at 0xD0
 
     virtual ~Unk802E0C58Obj(); // at 0x8
 };

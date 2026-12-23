@@ -40,6 +40,21 @@ struct Unk803C4230Owner {
 };
 
 /**
+ * @brief One pose the trial keeps in its four-entry history
+ */
+struct UnkTns80225A00Entry {
+    s32 field_00; // at 0x0
+    s32 field_04; // at 0x4
+    f32 field_08; // at 0x8
+    s32 field_0C; // at 0xC
+    s32 field_10; // at 0x10
+    s32 field_14; // at 0x14
+    s32 field_18; // at 0x18
+    f32 field_1C; // at 0x1C
+    f32 field_20; // at 0x20
+};
+
+/**
  * @brief Scene object with the kokeshi and the four trial nodes, vtable
  * lbl_803C4230
  *
@@ -79,6 +94,8 @@ public:
     u16 mJointIndex1;             // at 0xC2
     char unkC4[0xC8 - 0xC4];       // at 0xC4
     RPSysEffect* mpEffects[2];     // at 0xC8
+    char unkD0[0xD4 - 0xD0];       // at 0xD0
+    UnkTns80225A00Entry mHistory[4]; // at 0xD4
 };
 
 //! @}

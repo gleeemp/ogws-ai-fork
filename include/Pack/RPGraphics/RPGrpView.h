@@ -467,6 +467,13 @@ public:
     }
 
     /**
+     * @brief Sets this view's framebuffer clear color
+     */
+    void SetClearColor(const GXColor& rColor) { // fabricated
+        mClearColor = rColor;
+    }
+
+    /**
      * @brief Gets the screen attached to this view
      */
     RPGrpScreen* GetScreen() const {

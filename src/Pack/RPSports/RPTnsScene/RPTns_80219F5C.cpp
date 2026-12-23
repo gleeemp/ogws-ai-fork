@@ -150,8 +150,6 @@ extern "C" void fn_8021A3A4(Unk803C3CA8* pObj) {
  * @param pObj Object
  * @param state Requested state
  */
-// TODO(fork): first body from the disassembly; the state machine is
-// reconstructed, the register allocation is not settled yet.
 extern "C" void fn_8021A110(Unk803C3CA8* pObj, s32 state) {
     if (pObj->mpUnk04->mUnkBC == 1) {
         if (pObj->mpUnk04->mpEntryC8 != NULL && pObj->mUnk14 == 0 &&
@@ -163,59 +161,58 @@ extern "C" void fn_8021A110(Unk803C3CA8* pObj, s32 state) {
     if (state == pObj->mpUnk04->mpUnk14->mUnk8) {
         return;
     }
-    if (lbl_804BF770->mUnk10 == 0) {
+    if (lbl_804BF770->mUnk10 != 0) {
+        if (state == 0) {
+            if (fn_80221F20(pObj->mpUnk04->mpUnk14, 0, 0, 0, 0, 0) != 0) {
+                fn_8021C9D4(pObj->mpUnk04, 0);
+                return;
+            }
+            if (fn_80221F20(pObj->mpUnk04->mpUnk14, 1, 0, 0, 0, 0) != 0) {
+                fn_8021C9D4(pObj->mpUnk04, 1);
+                return;
+            }
+            RPTnsSndEntry* pTarget = fn_8021BD48(pObj->mpUnk04);
+            if (pTarget == NULL) {
+                fn_8021C9D4(pObj->mpUnk04, 0);
+                return;
+            }
+            nw4r::math::VEC3 vec;
+            fn_802233D8(pTarget, 5, &vec, 0);
+            fn_8021D26C(pObj->mpUnk04, &vec, &vec);
+            if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= 0.0f) {
+                fn_8021C9D4(pObj->mpUnk04, 0);
+                return;
+            }
+            fn_8021C9D4(pObj->mpUnk04, 1);
+        } else {
+            if (fn_80221F20(pObj->mpUnk04->mpUnk14, 1, 0, 0, 0, 0) != 0) {
+                fn_8021C9D4(pObj->mpUnk04, 1);
+                return;
+            }
+            if (fn_80221F20(pObj->mpUnk04->mpUnk14, 0, 0, 0, 0, 0) != 0) {
+                fn_8021C9D4(pObj->mpUnk04, 0);
+                return;
+            }
+            RPTnsSndEntry* pTarget = fn_8021BD48(pObj->mpUnk04);
+            if (pTarget == NULL) {
+                fn_8021C9D4(pObj->mpUnk04, 1);
+                return;
+            }
+            nw4r::math::VEC3 vec;
+            fn_802233D8(pTarget, 5, &vec, 0);
+            fn_8021D26C(pObj->mpUnk04, &vec, &vec);
+            if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= 0.0f) {
+                fn_8021C9D4(pObj->mpUnk04, 0);
+                return;
+            }
+            fn_8021C9D4(pObj->mpUnk04, 1);
+        }
+    } else {
         if (state == 0) {
             fn_8021C9D4(pObj->mpUnk04, 0);
         } else {
             fn_8021C9D4(pObj->mpUnk04, 1);
         }
-        return;
-    }
-
-    if (state == 0) {
-        if (fn_80221F20(pObj->mpUnk04->mpUnk14, 0, 0, 0, 0, 0) != 0) {
-            fn_8021C9D4(pObj->mpUnk04, 0);
-            return;
-        }
-        if (fn_80221F20(pObj->mpUnk04->mpUnk14, 1, 0, 0, 0, 0) != 0) {
-            fn_8021C9D4(pObj->mpUnk04, 1);
-            return;
-        }
-        RPTnsSndEntry* pTarget = fn_8021BD48(pObj->mpUnk04);
-        if (pTarget == NULL) {
-            fn_8021C9D4(pObj->mpUnk04, 0);
-            return;
-        }
-        nw4r::math::VEC3 vec;
-        fn_802233D8(pTarget, 5, &vec, 0);
-        fn_8021D26C(pObj->mpUnk04, &vec, &vec);
-        if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= 0.0f) {
-            fn_8021C9D4(pObj->mpUnk04, 0);
-            return;
-        }
-        fn_8021C9D4(pObj->mpUnk04, 1);
-    } else {
-        if (fn_80221F20(pObj->mpUnk04->mpUnk14, 1, 0, 0, 0, 0) != 0) {
-            fn_8021C9D4(pObj->mpUnk04, 1);
-            return;
-        }
-        if (fn_80221F20(pObj->mpUnk04->mpUnk14, 0, 0, 0, 0, 0) != 0) {
-            fn_8021C9D4(pObj->mpUnk04, 0);
-            return;
-        }
-        RPTnsSndEntry* pTarget = fn_8021BD48(pObj->mpUnk04);
-        if (pTarget == NULL) {
-            fn_8021C9D4(pObj->mpUnk04, 1);
-            return;
-        }
-        nw4r::math::VEC3 vec;
-        fn_802233D8(pTarget, 5, &vec, 0);
-        fn_8021D26C(pObj->mpUnk04, &vec, &vec);
-        if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= 0.0f) {
-            fn_8021C9D4(pObj->mpUnk04, 0);
-            return;
-        }
-        fn_8021C9D4(pObj->mpUnk04, 1);
     }
 }
 

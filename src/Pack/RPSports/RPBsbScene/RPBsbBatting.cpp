@@ -4,6 +4,7 @@
 
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_80260314.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80264194.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_80287E04.h>
 
 // Extern Data
@@ -61,6 +62,23 @@ extern f32 lbl_804BE6A4;
 extern f32 lbl_804BE6A8;
 extern f32 lbl_804BE6AC;
 extern f32 lbl_804BE6B0;
+extern f32 lbl_804BE6B4;
+extern f32 lbl_804BE6B8;
+extern f32 lbl_804BE6BC;
+extern f32 lbl_804BE6C0;
+extern f32 lbl_804BE6C4;
+extern f32 lbl_804BE6C8;
+extern f32 lbl_804BE6CC;
+extern f32 lbl_804BE6D0;
+extern f32 lbl_804BE6D4;
+extern f32 lbl_804BE6D8;
+extern f32 lbl_804BE6DC;
+extern f32 lbl_804BE6E0;
+extern f32 lbl_804BE6E4;
+extern f32 lbl_804BE6E8;
+extern f32 lbl_804BE6EC;
+extern f32 lbl_804BE6F0;
+extern f32 lbl_804BE780;
 extern f32 lbl_804BE758;
 extern f32 lbl_804BE75C;
 extern f32 lbl_804BE760;
@@ -111,8 +129,16 @@ extern "C" void fn_8025C0AC(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pA,
 extern "C" void fn_801BF32C(nw4r::math::VEC3* pOut,
                            const nw4r::math::VEC3* pIn, f32 scale);
 extern "C" void fn_801C48F4(void* pObj, void* pUnk);
-extern "C" void fn_801BEC50(nw4r::math::VEC3* pOut, const f32* pMtx,
+extern "C" void fn_801BEC50(nw4r::math::VEC3* pOut, const void* pMtx,
                            const nw4r::math::VEC3* pVec);
+extern "C" void fn_801BEB18(void* pMtx);
+extern "C" void fn_801BEAF4(nw4r::math::MTX34* pMtx,
+                           const nw4r::math::VEC3* pAxis, f32 rad);
+extern "C" void fn_80257470(nw4r::math::VEC3* pOut, void* pBox, s32 index);
+extern "C" void fn_80254AEC(void* pObj, nw4r::math::VEC3* pVec);
+extern "C" s32 fn_802629CC(void* pObj);
+extern "C" void fn_8026044C(RPBsbBattingSubObj* pSub);
+extern "C" void fn_80260300(RPBsbBattingSubObj* pSub);
 extern "C" void fn_801BEC2C(nw4r::math::VEC3* pOut, const void* pMtx,
                            s32 idx);
 extern "C" void fn_801BF308(nw4r::math::VEC3* pOut,
@@ -260,18 +286,19 @@ extern "C" void fn_802859B8(RPBsbBattingObj* pObj, const nw4r::math::VEC3* pVec,
  *
  * @param pObj Object
  */
-// TODO(fork): 87.12% registers: stack slots and the v2/v3 temporaries are allocated differently;
-// a copy of v2 into mUnk3CC and a scale local were tried, both lower.
+// TODO(fork): 90.23% scheduling: the v2 stores, the pInner/mUnk10C stores and the case 1
+// adds are scheduled differently; the swing block follows retail's narrowing (frsp) with
+// a (f32)(f64) cast, which is a hypothesis, not proven source.
 extern "C" void fn_80285D00(RPBsbBattingObj* pObj) {
     RPBsbBattingSubObj* pSub = pObj->mpUnk24C;
+    RPBsbBattingLeafObj* pInner = pSub->mpUnk54->mpUnk8;
     RPBsbBattingSub54Obj* p54 = pSub->mpUnk54;
     f32 f31 = pSub->mUnk118;
-    RPBsbBattingLeafObj* pInner = p54->mpUnk8;
 
     nw4r::math::VEC3 dir;
     fn_80253060(&dir, pInner);
 
-    f32 f = PSVECMag(dir) * lbl_804BE6A0;
+    f32 f = lbl_804BE6A0 * PSVECMag(dir);
     if (f > 0.5f) {
         f = 0.5f;
     } else if (f < 0.25f) {
@@ -281,6 +308,7 @@ extern "C" void fn_80285D00(RPBsbBattingObj* pObj) {
     switch (pObj->mUnk250) {
     case 0: {
         f32 swing = f * f31 + pSub->mUnk3E8;
+        pSub->mUnk3E8 = swing;
         if (swing > 1.0f) {
             swing = 1.0f;
         } else if (swing < 0.0f) {
@@ -288,7 +316,7 @@ extern "C" void fn_80285D00(RPBsbBattingObj* pObj) {
         }
         pSub->mUnk3E8 = swing;
 
-        if (swing >= 1.0f) {
+        if ((f32)(f64)swing >= 1.0f) {
             pSub->mUnk3E0 = 0;
             fn_80253470(p54);
             pInner->mUnkA8 = 1;
@@ -296,12 +324,15 @@ extern "C" void fn_80285D00(RPBsbBattingObj* pObj) {
 
             nw4r::math::VEC3 v2;
             fn_80253060(&v2, pInner);
-            pSub->mUnk3CC.x = v2.x;
-            pSub->mUnk3CC.y = v2.y;
-            pSub->mUnk3CC.z = v2.z;
-            pSub->mUnk3CC.x *= lbl_804BE788;
-            pSub->mUnk3CC.y *= lbl_804BE788;
-            pSub->mUnk3CC.z *= lbl_804BE788;
+            f32 x = v2.x;
+            f32 y = v2.y;
+            f32 z = v2.z;
+            f32 scale = lbl_804BE788;
+            pSub->mUnk3CC.x = x;
+            pSub->mUnk3CC.y = y;
+            pSub->mUnk3CC.x = x * scale;
+            pSub->mUnk3CC.y = y * scale;
+            pSub->mUnk3CC.z = z * scale;
             if (pSub->mUnk3CC.y < 0.0f) {
                 pSub->mUnk3CC.y = 0.0f;
             }
@@ -342,7 +373,7 @@ extern "C" void fn_80285D00(RPBsbBattingObj* pObj) {
 
         if (pObj->mUnk254 >= lbl_804BE78C) {
             fn_80253DBC(p54, 0);
-            fn_801C48F4(pObj, &pObj->mUnk1EC);
+            fn_801C48F4(pObj, &pObj->mUnk20C);
         }
         break;
     }
@@ -671,6 +702,148 @@ extern "C" void fn_802868DC(RPBsbBattingObj* pObj) {
     fn_80262364(pSub, &v.x, lbl_804BE700);
 
     fn_80258820(pSub);
+}
+
+/**
+ * @brief Advances the bat swing motion and its effects
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802869E0(RPBsbBattingObj* pObj) {
+    RPBsbBattingSubObj* pSub = pObj->mpUnk24C;
+    RPBsbBattingLeafObj* pInner;
+    Unk80264194* p234;
+    RPBsbBattingSub54Obj* p54;
+    p54 = pSub->mpUnk54;
+    p234 = pSub->mpUnk234;
+    pInner = p54->mpUnk8;
+
+    nw4r::math::VEC3 v80;
+    nw4r::math::VEC3 v74;
+    nw4r::math::VEC3 v68;
+    nw4r::math::VEC3 v5C;
+    nw4r::math::VEC3 v50;
+    nw4r::math::VEC3 v44;
+    nw4r::math::VEC3 v38;
+    nw4r::math::VEC3 v2C;
+    nw4r::math::VEC3 v20;
+    nw4r::math::VEC3 v14;
+    nw4r::math::VEC3 v08;
+
+    fn_80258978(&v80, pSub);
+
+    v74.x = 0.0f;
+    v74.y = 1.0f;
+    v74.z = 0.0f;
+
+    fn_80257470(&v50, p234->mp44, 1);
+
+    fn_80254AD0(&v44, pInner);
+
+    f32 f31 = pSub->mUnk118;
+
+    fn_801BF1CC(&v38, &v50, &v80);
+
+    v68 = v38;
+    v68.y = 0.0f;
+    bool shortSwing = v68.LenSq() <= 1.1920929e-7f;
+
+    if (shortSwing) {
+        v68.x = -1.0f;
+        v68.y = 0.0f;
+        v68.z = 1.0f;
+    } else {
+        PSVECNormalize(v68, v68);
+    }
+
+    f32 scale = lbl_804BE780 * f31;
+    pSub->mUnk3C0 *= scale;
+    pSub->mUnk3C4 *= scale;
+    pSub->mUnk3C8 *= scale;
+    pSub->mUnk3DC =
+        (lbl_804BE68C * f31) * (lbl_804BE684 - pSub->mUnk3DC) + pSub->mUnk3DC;
+
+    switch (pObj->mUnk250) {
+    case 0: {
+        nw4r::math::MTX34 m90;
+        fn_801BEB18(&m90);
+        fn_801BEAF4(&m90, &v74,
+                    pSub->mUnkF5 ? lbl_804BE6B8 : lbl_804BE6B4);
+        fn_801BEC50(&v2C, &m90, &v68);
+        v68 = v2C;
+        fn_80262364(pSub, &v68.x,
+                    pSub->mUnkF5 ? lbl_804BE6C0 : lbl_804BE6BC);
+        pObj->mUnk254 = 0.0f;
+        pObj->mUnk250++;
+        break;
+    }
+    case 1:
+        if (pObj->mUnk254 > (pSub->mUnkF5 ? lbl_804BE6CC : lbl_804BE6C8)) {
+            pSub->mUnk409 = 1;
+            fn_8026044C(pSub);
+            fn_80260300(pSub);
+            pObj->mUnk254 = 0.0f;
+            pObj->mUnk250++;
+        }
+        break;
+    case 2: {
+        fn_8025C0AC(&v20, &v44, &pSub->mUnk20C, lbl_804BE6E4);
+        v44 = v20;
+        fn_80254AEC(pInner, &v44);
+        if (pObj->mUnk254 > lbl_804BE6D0) {
+            pObj->mUnk254 = 0.0f;
+            pObj->mUnk250++;
+        }
+        break;
+    }
+    case 3: {
+        fn_8026044C(pSub);
+        fn_8025C0AC(&v14, &v44, &pSub->mUnk20C, lbl_804BE6E4);
+        v44 = v14;
+        fn_80254AEC(pInner, &v44);
+        fn_80262364(pSub, &v68.x, lbl_804BE6C4);
+        if (pObj->mUnk254 > lbl_804BE6D4) {
+            v5C.x = v68.x;
+            v5C.z = v68.z;
+            v5C.y = lbl_804BE6F0;
+            f32 f = fn_802629CC(pSub) ? lbl_804BE6E8 : lbl_804BE6EC;
+            fn_801BF32C(&v08, &v5C, f);
+            pInner->mUnk6C.x = v08.x;
+            pInner->mUnk6C.y = v08.y;
+            pInner->mUnk6C.z = v08.z;
+            pInner->mUnkA8 = 0;
+            pInner->mUnkC0 = -1;
+            pObj->mUnk254 = 0.0f;
+            pObj->mUnk250++;
+        }
+        break;
+    }
+    case 4: {
+        fn_80262364(pSub, &v68.x, lbl_804BE6C4);
+        f32 limit = fn_802629CC(pSub) ? lbl_804BE6D8 : lbl_804BE6DC;
+        if (pObj->mUnk254 > limit) {
+            fn_80253DBC(p54, 0);
+            pObj->mUnk254 = 0.0f;
+            pObj->mUnk250++;
+        }
+        break;
+    }
+    case 5:
+        fn_80262364(pSub, &v68.x, lbl_804BE6C4);
+        if (pObj->mUnk254 > lbl_804BE6E0) {
+            if (pSub->mUnkE8.x > pSub->mUnkE8.z) {
+                if (pSub->mUnk114 == 1 || pSub->mUnk114 == 2) {
+                    break;
+                }
+            }
+            pSub->mUnk3F0 = 0x14;
+        }
+        break;
+    }
+
+    pObj->mUnk254 += f31;
+    pSub->mUnk164.x *= lbl_804BE6B0;
+    pSub->mUnk164.z *= lbl_804BE6B0;
 }
 
 /**
@@ -1236,45 +1409,56 @@ extern "C" void fn_80287D90(RPBsbBattingObj* pObj) {
     pSub->mpSound5C->unk60(0x16, 0);
 }
 
-// TODO(fork): the stack layout differs from retail (the draft this follows was
-// 91% in its own types); the index check on pSub->mpUnk234 is skipped because
-// Unk80264194 is defined only in RPBsb_80264194.cpp.
+// TODO(fork): 95.87% registers: the p54/pLeaf locals land in r31/r29 instead of
+// retail's r29/r31, and the mpUnk234 index loads are scheduled after the leaf
+// flag test; the stack slots now follow retail (dir 0x2C as a block local).
 extern "C" void fn_80285A94(RPBsbBattingObj* pObj, f32 f) {
     f32 f30 = f;
     RPBsbBattingSubObj* pSub = pObj->mpUnk24C;
+    RPBsbBattingLeafObj* pLeaf = pSub->mpUnk54->mpUnk8;
     RPBsbBattingSub54Obj* p54 = pSub->mpUnk54;
-    RPBsbBattingLeafObj* pLeaf = p54->mpUnk8;
 
-    nw4r::math::VEC3 dir;
-    fn_802858F0(&dir, pObj);
+    nw4r::math::VEC3 dirCopy;
     nw4r::math::VEC3 diff;
-    fn_801BF1CC(&diff, &pSub->mUnk188, &dir);
-
     nw4r::math::VEC3 v;
+    nw4r::math::VEC3 zero;
+    nw4r::math::VEC3 pos;
+    nw4r::math::VEC3 d;
+    {
+        nw4r::math::VEC3 dir;
+        fn_802858F0(&dir, pObj);
+        dirCopy = dir;
+    }
+    fn_801BF1CC(&diff, &pSub->mUnk188, &dirCopy);
+
     bool shortDir = diff.LenSq() <= lbl_804C3DA4;
     if (shortDir) {
-        v.x = lbl_804C3DAC;
-        v.y = lbl_804C3DAC;
-        v.z = lbl_804C3DAC;
+        v.x = v.y = v.z = lbl_804C3DAC;
     } else {
         f32 mag = PSVECMag(diff);
         PSVECNormalize(diff, diff);
         f32 max = pSub->mUnk224 * f30;
-        nw4r::math::VEC3 tmp;
         if (mag > max) {
+            nw4r::math::VEC3 tmp;
             fn_801BF32C(&tmp, &diff, max);
+            v.x = tmp.x;
+            v.y = tmp.y;
+            v.z = tmp.z;
         } else {
+            nw4r::math::VEC3 tmp;
             fn_801BF32C(&tmp, &diff, mag);
+            v.x = tmp.x;
+            v.y = tmp.y;
+            v.z = tmp.z;
         }
-        v = tmp;
     }
 
-    nw4r::math::VEC3 zero;
     zero.x = lbl_804C3DAC;
     zero.y = lbl_804C3DAC;
     zero.z = lbl_804C3DAC;
 
-    if (pLeaf->mUnkAB == 0 && pSub->mpUnk234 != NULL && p54->mUnkE == 0) {
+    if (pLeaf->mUnkAB == 0 && pSub->mpUnk234->mIndex >= 0 &&
+        pSub->mpUnk234->mIndex != pSub->mUnk10C && p54->mUnkE == 0) {
         nw4r::math::VEC3 m;
         fn_8025C0AC(&m, &pSub->mUnk164, &zero, lbl_804C3DB0);
         pSub->mUnk164 = m;
@@ -1283,11 +1467,10 @@ extern "C" void fn_80285A94(RPBsbBattingObj* pObj, f32 f) {
     }
 
     if ((pSub->mUnk3FD && pLeaf->mUnkAB) || p54->mUnkE) {
-        nw4r::math::VEC3 pos;
         fn_80258978(&pos, pSub);
-        nw4r::math::VEC3 d;
         fn_801BF1CC(&d, &pSub->mUnk188, &pos);
-        if (!(d.LenSq() <= lbl_804C3DA4)) {
+        bool shortDir2 = d.LenSq() <= lbl_804C3DA4;
+        if (!shortDir2) {
             PSVECNormalize(d, d);
             fn_80262364(pSub, &d.x, lbl_804BE794);
         }

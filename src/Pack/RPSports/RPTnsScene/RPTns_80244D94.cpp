@@ -37,13 +37,27 @@ extern "C" void* lbl_804BF730;
 
 // Extern Data
 extern "C" u32 lbl_803C4D98[];
+extern "C" u32 lbl_803C4D28[];
+extern "C" u32 lbl_803C4D70[];
+extern "C" u32 lbl_803C4D4C[];
+extern "C" f32 lbl_804C2ED8;
 extern "C" void* sInstance__Q23EGG17CoreControllerMgr;
-extern "C" f32 lbl_804BF670[2];
+union Unk804BF670Value {
+    f32 f;
+    u32 u;
+};
+extern "C" Unk804BF670Value lbl_804BF670[2];
+extern "C" u32 lbl_804BF674;
 
 extern "C" void fn_8023191C(void* pMgr, const EGG::Vector3f* pSrc,
                               EGG::Vector3f* pDst);
 extern "C" void calc__11RPSysLayoutFv(void* pObj);
 extern "C" Unk80244BF768* lbl_804BF768;
+
+// fabricated
+static inline RPSysMessage* GetSceneMessage() {
+    return lbl_804BF768->mpMessage;
+}
 
 extern "C" void* create__19RPSysLytResAccessorFPQ23EGG4Heap(void* pHeap);
 extern "C" void* GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(void* pMgr, const char* pName, u32* pSize);
@@ -132,28 +146,23 @@ extern "C" void* fn_802473B0(Unk80244D98* pObj) {
     return pObj;
 }
 
-// TODO(fork): 99.76% registers: the message pointer takes r28 where retail has r30, the
-// register it also gives the two name pointers (one variable spelled at every name site)
-extern "C" void fn_8024720C(u8* pObj) {
-    void* pMessage;
-    void* pAccessor = create__19RPSysLytResAccessorFPQ23EGG4Heap(NULL);
-    void* pFile = GetFileFromArchive__20RPSysResourceManagerFPQ23EGG7ArchivePCcPUl(
-        *(void**)((u8*)spInstance__20RPUtlGameResourceMgr + 0x8), (const char*)(lbl_8038C410 + 0x65), NULL);
-    mountArchive__19RPSysLytResAccessorFPvPCc(pAccessor, pFile, NULL);
-    *(void**)(pObj + 0x8) = create__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
-        NULL, pAccessor, (const char*)(lbl_8038C410 + 0x70));
+extern "C" void fn_8024720C(Unk80244D98* pObj) {
+    RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
+    void* pFile = RPSysResourceManager::GetFileFromArchive(
+        RPUtlGameResourceMgr::instance()->getArchive(1), (const char*)(lbl_8038C410 + 0x65), NULL);
+    pAccessor->mountArchive(pFile, NULL);
+    pObj->mpLayout = RPSysLayout::create(NULL, pAccessor, (const char*)(lbl_8038C410 + 0x70));
 
     const char* pName = lbl_804C2F08;
     s32 i = 0;
     do {
-        *(void**)(pObj + i * 4 + 0xC) = (*(RPSysLayout**)(pObj + 0x8))
-                                            ->createAnmObj(NULL, (RPSysLytResAccessor*)pAccessor, pName);
+        (&pObj->mpAnm)[i] = pObj->mpLayout->createAnmObj(NULL, pAccessor, pName);
     } while (--i >= 0);
 
     pName = lbl_804C2F0C;
     i = 0;
     do {
-        *(void**)(pObj + i * 4 + 0x10) = (*(RPSysLayout**)(pObj + 0x8))->findPane(pName);
+        (&pObj->mpPane)[i] = pObj->mpLayout->findPane(pName);
     } while (--i >= 0);
 
     const char* names[6] = {
@@ -161,14 +170,14 @@ extern "C" void fn_8024720C(u8* pObj) {
     };
     i = 5;
     do {
-        *(void**)(pObj + i * 4 + 0x14) = (*(RPSysLayout**)(pObj + 0x8))->findTextBox(names[i]);
+        pObj->mpTextBox[i] = pObj->mpLayout->findTextBox(names[i]);
     } while (--i >= 0);
 
-    pMessage = *(void**)((u8*)lbl_804BF768 + 0x34);
-    (*(RPSysLytTextBox**)(pObj + 0x1C))->setMessage((RPSysMessage*)pMessage, 0x533E, 0, 0);
-    (*(RPSysLytTextBox**)(pObj + 0x20))->setMessage((RPSysMessage*)pMessage, 0x533E, 0, 0);
-    (*(RPSysLytTextBox**)(pObj + 0x24))->setMessage((RPSysMessage*)pMessage, 0x533E, 1, 0);
-    (*(RPSysLytTextBox**)(pObj + 0x28))->setMessage((RPSysMessage*)pMessage, 0x533E, 1, 0);
+    RPSysMessage* pMessage = GetSceneMessage();
+    pObj->mpTextBox[2]->setMessage(pMessage, 0x533E, 0, 0);
+    pObj->mpTextBox[3]->setMessage(pMessage, 0x533E, 0, 0);
+    pObj->mpTextBox[4]->setMessage(pMessage, 0x533E, 1, 0);
+    pObj->mpTextBox[5]->setMessage(pMessage, 0x533E, 1, 0);
 }
 
 extern "C" void fn_80247170(u8* pObj) {
@@ -304,7 +313,62 @@ extern "C" void* fn_80246DD8(Unk80244D28* pObj, s32 flag) {
     return pObj;
 }
 
-extern "C" void fn_8024668C(u8* pObj) { (void)pObj; }
+// TODO(fork): 78.91% scheduling: the pair float copies from lbl_804BF670/lbl_804BF674 stay load-store sequential where retail pairs the two loads before the two stores
+extern "C" Unk80244D28* fn_8024668C(Unk80244D28* pObj) {
+    fn_802400A4(pObj);
+    pObj->mpVtbl = (void**)lbl_803C4D28;
+    pObj->mFlags = 0;
+
+    Unk80244D28Entry* pEntry = pObj->mEntry;
+    do {
+        pEntry->mState = 1;
+        pEntry->mpUnk04 = NULL;
+        pEntry->mPadIndex = 0;
+        pEntry->mUnk0CU = lbl_804BF670[0].u;
+        pEntry->mUnk10U = lbl_804BF674;
+        pEntry->mUnk14U = lbl_804BF670[0].u;
+        pEntry->mUnk18U = lbl_804BF674;
+        pEntry->mUnk1CU = lbl_804BF670[0].u;
+        pEntry->mUnk20U = lbl_804BF674;
+        pEntry->mBlend = lbl_804C2ED8;
+        pEntry->mTimer = 0;
+        pEntry->mUnk2C = 0;
+        pEntry++;
+    } while (pEntry < &pObj->mEntry[4]);
+
+    Unk80244D28Target* pTarget = pObj->mTarget;
+    do {
+        pTarget->mUnk00 = 0;
+        pTarget->mUnk04 = 0;
+        pTarget->mUnk08 = 0;
+        pTarget->mUnk0C = 0;
+        pTarget->mUnk10U = lbl_804BF670[0].u;
+        pTarget->mUnk14U = lbl_804BF674;
+        pTarget->mpUnk18 = NULL;
+        pTarget->mUnk28 = 0;
+        pTarget++;
+    } while (pTarget < &pObj->mTarget[8]);
+
+    for (s32 i = 3; i >= 0; i--) {
+        Unk80244D70* pWidget = (Unk80244D70*)::operator new(0x160);
+        if (pWidget != NULL) {
+            fn_802400A4(pWidget);
+            pWidget->mpVtbl = (void**)lbl_803C4D70;
+            pWidget->mUnk5C = 0;
+            pWidget->mPadIndex = i;
+        }
+        pObj->mpWidget[i] = pWidget;
+        Unk80244D4C* pIndicator = (Unk80244D4C*)::operator new(0x2C);
+        if (pIndicator != NULL) {
+            fn_802400A4(pIndicator);
+            pIndicator->mpVtbl = (void**)lbl_803C4D4C;
+            pIndicator->mPadIndex = i;
+        }
+        pObj->mpIndicator[i] = pIndicator;
+    }
+
+    return pObj;
+}
 
 // TODO(fork): 91.50% registers: frame 0x70 vs retail 0x80 and the pointer-init store schedule differs; raw offsets follow this unit's existing idiom
 extern "C" void fn_80246254(u8* pObj) {
@@ -484,12 +548,12 @@ extern "C" void fn_80245E48(u8* pObj) {
         *(u32*)(p6 + 0x7C) = 1;
         *(u32*)(p6 + 0x80) = (u32)p5;
         *(u32*)(p6 + 0x84) = n1;
-        *(f32*)(p6 + 0x88) = lbl_804BF670[0];
-        *(f32*)(p6 + 0x8C) = lbl_804BF670[1];
-        *(f32*)(p6 + 0x90) = lbl_804BF670[0];
-        *(f32*)(p6 + 0x94) = lbl_804BF670[1];
-        *(f32*)(p6 + 0x98) = lbl_804BF670[0];
-        *(f32*)(p6 + 0x9C) = lbl_804BF670[1];
+        *(f32*)(p6 + 0x88) = lbl_804BF670[0].f;
+        *(f32*)(p6 + 0x8C) = lbl_804BF670[1].f;
+        *(f32*)(p6 + 0x90) = lbl_804BF670[0].f;
+        *(f32*)(p6 + 0x94) = lbl_804BF670[1].f;
+        *(f32*)(p6 + 0x98) = lbl_804BF670[0].f;
+        *(f32*)(p6 + 0x9C) = lbl_804BF670[1].f;
         *(f32*)(p6 + 0xA0) = zero;
         *(u32*)(p6 + 0xA4) = 0;
         *(u32*)(p6 + 0xA8) = 0;
@@ -502,8 +566,8 @@ extern "C" void fn_80245E48(u8* pObj) {
     u8* p5b = pObj + 0x134;
     s32 n2 = 7;
     do {
-        *(f32*)(p5b + 0x160) = lbl_804BF670[0];
-        *(f32*)(p5b + 0x164) = lbl_804BF670[1];
+        *(f32*)(p5b + 0x160) = lbl_804BF670[0].f;
+        *(f32*)(p5b + 0x164) = lbl_804BF670[1].f;
         *(u32*)(p5b + 0x168) = 0;
         *(u32*)(p5b + 0x178) = 0;
         p5b -= 0x2C;
@@ -512,8 +576,8 @@ extern "C" void fn_80245E48(u8* pObj) {
     u8* p4 = pObj + 0x18;
     s32 n3 = 3;
     do {
-        *(f32*)(p4 + 0x2B0) = lbl_804BF670[0];
-        *(f32*)(p4 + 0x2B4) = lbl_804BF670[1];
+        *(f32*)(p4 + 0x2B0) = lbl_804BF670[0].f;
+        *(f32*)(p4 + 0x2B4) = lbl_804BF670[1].f;
         p4 -= 0x8;
     } while (--n3 >= 0);
 
@@ -538,14 +602,14 @@ extern "C" void fn_80245D20(Unk80244D70* pObj) {
     pObj->mpAnm[2]->restart();
     pObj->mpAnm[3]->restart();
     pObj->mpAnm[4]->restart();
-    pObj->mPos.x = lbl_804BF670[0];
-    pObj->mPos.y = lbl_804BF670[1];
+    pObj->mPos.x = lbl_804BF670[0].f;
+    pObj->mPos.y = lbl_804BF670[1].f;
 }
 
 extern "C" void fn_80245C90(Unk80244D4C* pObj) {
     pObj->mpLayout->unbindAllAnmObj();
-    pObj->mPos.x = lbl_804BF670[0];
-    pObj->mPos.y = lbl_804BF670[1];
+    pObj->mPos.x = lbl_804BF670[0].f;
+    pObj->mPos.y = lbl_804BF670[1].f;
     pObj->mUnk28 = 0;
     pObj->mpLayout->unbindAllAnmObj();
     RPSysLayout::bindAnmObjToPane(pObj->mpAnm[1], pObj->mpPane[1], true);
@@ -737,9 +801,10 @@ extern "C" void fn_8024572C(u8* pObj) {
     } while (k >= 0);
 }
 
-// TODO(fork): 97.51% registers: bool flag gets one norm where retail has two, saved-register order differs; raw offsets follow this unit's existing idiom
+// TODO(fork): 97.42% registers: bool flag gets one norm where retail has two, saved-register order differs; raw offsets
+// follow this unit's existing idiom. Reading the message without the getter scores 97.52% but is no closer in shape.
 extern "C" void fn_802454C8(u8* pObj) {
-    void* pMessage;
+    RPSysMessage* pMessage;
     u8* pCtrl = *(u8**)(*(u8**)((u8*)lbl_804BF768 + 0x18) + *(s32*)(pObj + 0x8) * 4 + 4);
     u8* pAnm = *(u8**)(pObj + 0x24);
     bool b = *(s32*)(pCtrl + 0x2C) != 0;
@@ -758,15 +823,15 @@ extern "C" void fn_802454C8(u8* pObj) {
     s32 number = fn_80248CE8(*(f32*)(*(u8**)(pCtrl + 0x38) + 0x18));
     RPSysStringUtility::GetStringHalfSizeNumber(number, (wchar_t*)(pObj + 0x60), 0x80, 0);
 
-    pMessage = *(void**)((u8*)lbl_804BF768 + 0x34);
+    pMessage = GetSceneMessage();
     void* pArg = *(void**)(*(u8**)(pCtrl + 0x38) + 0xC);
     u32 fmt = fn_80248CE0(*(void**)(pCtrl + 0x38));
     (*(RPSysLytTextBox**)(pObj + 0x48))
-        ->setMessage((RPSysMessage*)pMessage, 0x52EE, 0, 3, pArg, fmt, (wchar_t*)(pObj + 0x60));
+        ->setMessage(pMessage, 0x52EE, 0, 3, pArg, fmt, (wchar_t*)(pObj + 0x60));
     pArg = *(void**)(*(u8**)(pCtrl + 0x38) + 0xC);
     fmt = fn_80248CE0(*(void**)(pCtrl + 0x38));
     (*(RPSysLytTextBox**)(pObj + 0x4C))
-        ->setMessage((RPSysMessage*)pMessage, 0x52EE, 0, 3, pArg, fmt, (wchar_t*)(pObj + 0x60));
+        ->setMessage(pMessage, 0x52EE, 0, 3, pArg, fmt, (wchar_t*)(pObj + 0x60));
 
     s32 player = *(s32*)(*(u8**)(pCtrl + 0x38) + 0x8);
     unbindAllAnmObj__11RPSysLayoutFv(*(void**)(pObj + 0xC));

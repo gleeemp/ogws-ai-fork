@@ -69,7 +69,8 @@ extern Unk8023A7D4Context* lbl_804BF768;
 // Extern Functions
 void fn_801BC564(void* p1, void* p2, void* p3, f32* p4);
 int fn_801BC418(void* p1, void* p2);
-void fn_8023A7D4(Unk803C4990* pSelf, f32 a, f32 b, f32 c, f32* p4, void* p5);
+int fn_8023A7D4(Unk803C4990* pSelf, f32 a, f32 b, f32 c,
+                const nw4r::math::VEC3* pPos, const nw4r::math::VEC3* pDir);
 }
 
 /**
@@ -391,6 +392,35 @@ static inline Unk8023A7D4Node* cursorNext(Unk8023A7D4List* pList) {
     return *(Unk8023A7D4Node**)pLink->pEntry;
 }
 
+/**
+ * @brief Takes the current cursor node of the list off it and returns it
+ *
+ * @param pList List
+ */
+static inline Unk8023A7D4Node* cursorPop(Unk8023A7D4List* pList) {
+    Unk8023A7D4Link* pLink = pList->pCursor_0x20;
+    Unk8023A7D4Node* pNode;
+
+    if (pLink == NULL) {
+        return NULL;
+    }
+
+    pNode = *(Unk8023A7D4Node**)pLink->pEntry;
+    if (pLink->pNext != NULL) {
+        pLink->pNext->pPrev = pLink->pPrev;
+    }
+    if (pLink->pPrev != NULL) {
+        pLink->pPrev->pNext = pLink->pNext;
+    }
+    if (pList->pCursor_0x20 == pList->pCursor_0x24) {
+        pList->pCursor_0x24 = pList->pCursor_0x24->pNext;
+    }
+    pLink->pNext = pList->pFree;
+    pList->pFree = pLink;
+
+    return pNode;
+}
+
 extern "C" void fn_8023CCDC(Unk8023A7D4Walker* pObj) {
     Unk8023A7D4List* pList = pObj->pHolder->pList;
     Unk8023A7D4Node* pNode;
@@ -417,9 +447,206 @@ extern "C" void fn_8023CC3C(Unk8023A7D4Walker* pObj, void* p4, void* p5) {
     }
 }
 
-extern "C" void fn_8023A7D4(Unk803C4990*, f32, f32, f32, f32*, void*) {
-}
+extern "C" nw4r::math::VEC3 lbl_804A4770;
 
+/**
+ * @brief Accumulates the three trail bounds of the entry from the markers
+ *
+ * @param pSelf Entry
+ * @param scale Scale of the marker direction
+ * @param radius Radius of the trail
+ * @param spread Spread of the second pass
+ * @param pPos Marker position
+ * @param pDir Marker direction
+ * @return Whether the marker was accepted
+ */
+// TODO(fork): 95.58% registers: the body and frame match; the zero comparisons use literals where retail loaded the shared zero, and the zero-vector copy uses lfs/stfs where retail word-copied.
+extern "C" int fn_8023A7D4(Unk803C4990* pSelf, f32 scale, f32 radius,
+                           f32 spread, const nw4r::math::VEC3* pPos,
+                           const nw4r::math::VEC3* pDir) {
+    nw4r::math::VEC3 dirScaled;
+    nw4r::math::VEC3 trailAxis;
+    nw4r::math::VEC3 delta;
+    nw4r::math::VEC3 side;
+    nw4r::math::VEC3 pos;
+    nw4r::math::VEC3 q;
+    nw4r::math::VEC3 work;
+    nw4r::math::VEC3 axis;
+    nw4r::math::VEC3 deltaDir;
+    nw4r::math::VEC3 cross;
+
+    dirScaled.x = pDir->x * scale;
+    dirScaled.y = pDir->y * scale;
+    dirScaled.z = pDir->z * scale;
+
+    if (dirScaled.x < pSelf->mUnk5C[0]) {
+        pSelf->mUnk5C[0] = dirScaled.x;
+    } else if (dirScaled.x > pSelf->mUnk5C[3]) {
+        pSelf->mUnk5C[3] = dirScaled.x;
+    }
+    if (dirScaled.y < pSelf->mUnk5C[1]) {
+        pSelf->mUnk5C[1] = dirScaled.y;
+    } else if (dirScaled.y > pSelf->mUnk5C[4]) {
+        pSelf->mUnk5C[4] = dirScaled.y;
+    }
+    if (dirScaled.z < pSelf->mUnk5C[2]) {
+        pSelf->mUnk5C[2] = dirScaled.z;
+    } else if (dirScaled.z > pSelf->mUnk5C[5]) {
+        pSelf->mUnk5C[5] = dirScaled.z;
+    }
+
+    f32 trailMag = PSVECMag((const Vec*)&pSelf->mUnk50);
+    if (trailMag > 0.0f) {
+        f32 inv = 1.0f / trailMag;
+        trailAxis.x = pSelf->mUnk50.x * inv;
+        trailAxis.y = pSelf->mUnk50.y * inv;
+        trailAxis.z = pSelf->mUnk50.z * inv;
+    } else {
+        trailAxis.x = lbl_804A4770.x;
+        trailAxis.y = lbl_804A4770.y;
+        trailAxis.z = lbl_804A4770.z;
+    }
+
+    nw4r::math::VEC3Sub(&delta, pPos,
+                        (const nw4r::math::VEC3*)&pSelf->mPos);
+    f32 lenSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+    f32 dot = delta.x * trailAxis.x + delta.y * trailAxis.y +
+              delta.z * trailAxis.z;
+    f32 perpSq = lenSq - dot * dot;
+    f32 perp = 0.0f;
+    if (perpSq > 0.0f) {
+        perp = perpSq * nw4r::math::FrSqrt(perpSq);
+    }
+    f32 extent = trailMag * perp;
+
+    side = lbl_804A4770;
+    PSVECCrossProduct((const Vec*)&trailAxis, (const Vec*)&delta,
+                      (Vec*)&side);
+    f32 sideMag = PSVECMag((const Vec*)&side);
+    if (sideMag == 0.0f) {
+        side.x = lbl_804A4770.x;
+        side.y = lbl_804A4770.y;
+        side.z = lbl_804A4770.z;
+    } else {
+        f32 inv = extent / sideMag;
+        side.x *= inv;
+        side.y *= inv;
+        side.z *= inv;
+    }
+
+    pos.x = pSelf->mVel.x + side.x;
+    pos.y = pSelf->mVel.y + side.y;
+    pos.z = pSelf->mVel.z + side.z;
+    f32 along = -pDir->x * pos.x - pDir->y * pos.y - pDir->z * pos.z;
+    if (along <= 0.0f) {
+        return 0;
+    }
+
+    q.x = pos.x + pDir->x * along;
+    q.y = pos.y + pDir->y * along;
+    q.z = pos.z + pDir->z * along;
+    f32 qMag = PSVECMag((const Vec*)&q);
+    f32 qLimit = along * radius;
+    if (qMag > qLimit) {
+        f32 inv = qLimit / qMag;
+        q.x *= inv;
+        q.y *= inv;
+        q.z *= inv;
+    }
+
+    f32 offset = along * (1.0f + spread);
+    work.x = pDir->x * offset - q.x;
+    work.y = pDir->y * offset - q.y;
+    work.z = pDir->z * offset - q.z;
+    f32 workMag = PSVECMag((const Vec*)&work);
+    if (workMag == 0.0f) {
+        return 0;
+    }
+    f32 invWork = 1.0f / workMag;
+    axis.x = work.x * invWork;
+    axis.y = work.y * invWork;
+    axis.z = work.z * invWork;
+
+    f32 dotAxis = axis.x * delta.x + axis.y * delta.y + axis.z * delta.z;
+    f32 axisPerpSq = lenSq - dotAxis * dotAxis;
+    f32 axisPerp = 0.0f;
+    if (axisPerpSq > 0.0f) {
+        axisPerp = axisPerpSq * nw4r::math::FrSqrt(axisPerpSq);
+    }
+    f32 factor = (50.0f - axisPerp) / 50.0f;
+    if (factor < 0.0f) {
+        factor = 0.0f;
+    }
+    dirScaled.x = work.x * factor;
+    dirScaled.y = work.y * factor;
+    dirScaled.z = work.z * factor;
+
+    if (dirScaled.x < pSelf->mUnk5C[6]) {
+        pSelf->mUnk5C[6] = dirScaled.x;
+    } else if (dirScaled.x > pSelf->mUnk5C[9]) {
+        pSelf->mUnk5C[9] = dirScaled.x;
+    }
+    if (dirScaled.y < pSelf->mUnk5C[7]) {
+        pSelf->mUnk5C[7] = dirScaled.y;
+    } else if (dirScaled.y > pSelf->mUnk5C[10]) {
+        pSelf->mUnk5C[10] = dirScaled.y;
+    }
+    if (dirScaled.z < pSelf->mUnk5C[8]) {
+        pSelf->mUnk5C[8] = dirScaled.z;
+    } else if (dirScaled.z > pSelf->mUnk5C[11]) {
+        pSelf->mUnk5C[11] = dirScaled.z;
+    }
+
+    work.x -= dirScaled.x;
+    work.y -= dirScaled.y;
+    work.z -= dirScaled.z;
+
+    f32 deltaMag = 0.0f;
+    if (lenSq > 0.0f) {
+        deltaMag = lenSq * nw4r::math::FrSqrt(lenSq);
+    }
+    if (deltaMag == 0.0f) {
+        return 1;
+    }
+    f32 invDelta = 1.0f / deltaMag;
+    deltaDir.x = delta.x * invDelta;
+    deltaDir.y = delta.y * invDelta;
+    deltaDir.z = delta.z * invDelta;
+
+    f32 dotRest = deltaDir.x * work.x + deltaDir.y * work.y +
+                  deltaDir.z * work.z;
+    work.x = (work.x - deltaDir.x * dotRest) * 2.5f;
+    work.y = (work.y - deltaDir.y * dotRest) * 2.5f;
+    work.z = (work.z - deltaDir.z * dotRest) * 2.5f;
+    f32 workMag2 = PSVECMag((const Vec*)&work);
+
+    PSVECCrossProduct((const Vec*)&delta, (const Vec*)&work, (Vec*)&cross);
+    f32 crossMag = PSVECMag((const Vec*)&cross);
+    if (crossMag == 0.0f) {
+        return 1;
+    }
+    f32 invCross = workMag2 / crossMag;
+    cross.x *= invCross;
+    cross.y *= invCross;
+    cross.z *= invCross;
+
+    if (cross.x < pSelf->mUnk5C[12]) {
+        pSelf->mUnk5C[12] = cross.x;
+    } else if (cross.x > pSelf->mUnk5C[15]) {
+        pSelf->mUnk5C[15] = cross.x;
+    }
+    if (cross.y < pSelf->mUnk5C[13]) {
+        pSelf->mUnk5C[13] = cross.y;
+    } else if (cross.y > pSelf->mUnk5C[16]) {
+        pSelf->mUnk5C[16] = cross.y;
+    }
+    if (cross.z < pSelf->mUnk5C[14]) {
+        pSelf->mUnk5C[14] = cross.z;
+    } else if (cross.z > pSelf->mUnk5C[17]) {
+        pSelf->mUnk5C[17] = cross.z;
+    }
+    return 1;
+}
 /**
  * @brief 12-byte row copied verbatim
  */
@@ -428,7 +655,7 @@ struct Unk8023AE4CRow {
 };
 
 // Extern Data for fn_8023AE4C
-extern "C" f32 lbl_804A4770[3];
+extern "C" nw4r::math::VEC3 lbl_804A4770;
 extern "C" f32 lbl_804A477C[3];
 extern "C" f32 lbl_804A4788[3];
 extern "C" nw4r::math::VEC3 lbl_804A4794;
@@ -449,21 +676,21 @@ extern "C" void fn_8023AE4C(Unk803C4990* pSelf, f32* pPos) {
     f32 y = pPos[1];
     f32 z = pPos[2];
 
-    pSelf->mPos.x = lbl_804A4770[0];
-    pSelf->mPos.y = lbl_804A4770[1];
-    pSelf->mPos.z = lbl_804A4770[2];
-    pSelf->mVel.x = lbl_804A4770[0];
-    pSelf->mVel.y = lbl_804A4770[1];
-    pSelf->mVel.z = lbl_804A4770[2];
+    pSelf->mPos.x = lbl_804A4770.x;
+    pSelf->mPos.y = lbl_804A4770.y;
+    pSelf->mPos.z = lbl_804A4770.z;
+    pSelf->mVel.x = lbl_804A4770.x;
+    pSelf->mVel.y = lbl_804A4770.y;
+    pSelf->mVel.z = lbl_804A4770.z;
     *(Unk8023AE4CRow*)&pSelf->mUnk2C._00 =
         *(Unk8023AE4CRow*)&lbl_804A47AC._00;
     *(Unk8023AE4CRow*)&pSelf->mUnk2C._10 =
         *(Unk8023AE4CRow*)&lbl_804A47AC._10;
     *(Unk8023AE4CRow*)&pSelf->mUnk2C._20 =
         *(Unk8023AE4CRow*)&lbl_804A47AC._20;
-    pSelf->mUnk50.x = lbl_804A4770[0];
-    pSelf->mUnk50.y = lbl_804A4770[1];
-    pSelf->mUnk50.z = lbl_804A4770[2];
+    pSelf->mUnk50.x = lbl_804A4770.x;
+    pSelf->mUnk50.y = lbl_804A4770.y;
+    pSelf->mUnk50.z = lbl_804A4770.z;
     pSelf->mUnk0C = one;
     pSelf->mUnk10 = one;
     pSelf->mState = 0;
@@ -643,7 +870,7 @@ struct Unk8023B52CArg {
 };
 
 extern u8 lbl_8038B9F0[];
-extern f32 lbl_804A4770[3];
+extern "C" nw4r::math::VEC3 lbl_804A4770;
 extern "C" nw4r::math::VEC3 lbl_804A4794;
 
 // Extern Data
@@ -656,41 +883,35 @@ extern const f32 lbl_804C2C18;
 extern const f32 lbl_804C2C1C;
 extern const f32 lbl_804C2BD8;
 
-extern "C" void fn_8023B52C(Unk803C4990* pSelf, Unk8023B52CArg* pA,
-                            void* pB) {
+// TODO(fork): 89.99% registers: the capsule and trail math match; the FPR allocation of the t/trail block and the store interleaving differ.
+extern "C" s32 fn_8023B52C(Unk803C4990* pSelf, Unk8023B52CArg* pA,
+                           s32 arg2) {
     if (pSelf->mState != 0) {
-        return;
+        return 0;
     }
 
     f32 dx = pSelf->mPos.x - pA->mPos.x;
     f32 dy = pSelf->mPos.y - pA->mPos.y;
     f32 f29 = lbl_804C2BB4 * pA->mUnk1D8 + lbl_804C2BB4;
-    f32 len = lbl_804C2BB8;
-    f32 len2 = dx * dx + dy * dy;
     f32 vec[4];
 
-    if (len2 > lbl_804C2BB8) {
-        f32 root = FrSqrt__Q24nw4r4mathFf(len2);
-        len = (dx * dx + dy * dy) * root;
-    }
-
+    f32 len = nw4r::math::FSqrt(dx * dx + dy * dy);
     f32 ratio = len / f29;
-    f32 one = lbl_804C2BEC;
-    if (ratio >= one) {
-        ratio = one;
+    if (ratio >= lbl_804C2BEC) {
+        ratio = lbl_804C2BEC;
     }
 
     f32 unk0C = pSelf->mUnk0C;
-    f32 t = one - ratio;
+    f32 t = lbl_804C2BEC - ratio;
     t = t * t;
     t = t * t;
     f32 a = lbl_804C2C10 * pA->mUnk1D8;
     t = t * a;
-    pSelf->mPos.z = lbl_804C2BF8 - lbl_804C2BFC * (one - unk0C);
+    pSelf->mPos.z = lbl_804C2BF8 - lbl_804C2BFC * (lbl_804C2BEC - unk0C);
     pSelf->mUnk0C = unk0C - t;
 
-    if (pB == NULL && pSelf->mUnk0C >= lbl_804C2BB8) {
-        return;
+    if (arg2 == 0 && pSelf->mUnk0C >= lbl_804C2BB8) {
+        return 0;
     }
 
     vec[0] = dx;
@@ -732,9 +953,9 @@ extern "C" void fn_8023B52C(Unk803C4990* pSelf, Unk8023B52CArg* pA,
                       (Vec*)&pSelf->mUnk50);
 
     if (!fn_801BE1A8(&pSelf->mUnk50, &pSelf->mUnk50)) {
-        pSelf->mUnk50.x = lbl_804A4770[0];
-        pSelf->mUnk50.y = lbl_804A4770[1];
-        pSelf->mUnk50.z = lbl_804A4770[2];
+        pSelf->mUnk50.x = lbl_804A4770.x;
+        pSelf->mUnk50.y = lbl_804A4770.y;
+        pSelf->mUnk50.z = lbl_804A4770.z;
     } else {
         nw4r::math::VEC3Scale((nw4r::math::VEC3*)&pSelf->mUnk50,
                               (const nw4r::math::VEC3*)&pSelf->mUnk50, f29);
@@ -744,6 +965,8 @@ extern "C" void fn_8023B52C(Unk803C4990* pSelf, Unk8023B52CArg* pA,
     effect.create();
     effect.setPos(*(nw4r::math::VEC3*)&pSelf->mPos);
     effect.update();
+
+    return 1;
 }
 
 extern "C" void fn_8023B7F0(Unk803C4990* pObj) {
@@ -843,7 +1066,7 @@ extern const f32 lbl_804C2C48;
  * @brief Tests two positions and builds the horizontal vector between them
  */
 extern "C" bool fn_8023BD9C(void* pUnused, const nw4r::math::VEC3* pA,
-                            const nw4r::math::VEC3* pB, f32 range,
+                            const nw4r::math::_VEC3* pB, f32 range,
                             nw4r::math::VEC3* pOut, f32* pDist) {
     (void)pUnused;
     nw4r::math::VEC3 delta;
@@ -894,17 +1117,19 @@ extern f32 lbl_804A4788[3];
 /**
  * @brief Tests a position against a capsule and builds the contact vector
  */
-extern "C" int fn_8023BEF4(void* pUnused, nw4r::math::VEC3* pA,
+// TODO(fork): 92.90% registers: body and constants match; halfWidth lands in f6 instead of f7, and the pOut block is scheduled differently.
+extern "C" int fn_8023BEF4(void* pUnused, nw4r::math::_VEC3* pA,
                            nw4r::math::VEC3* pOut, f32* pDist, f32 range) {
     (void)pUnused;
+    f32 halfWidth = 63.95f;
     f32 len;
     f32 dy;
     f32 dist;
 
-    if (pA->x >= 63.95f + range) {
+    if (pA->x >= halfWidth + range) {
         return 0;
     }
-    if (pA->x <= -63.95f - range) {
+    if (pA->x <= -halfWidth - range) {
         return 0;
     }
     if (pA->y >= 10.7f + range) {
@@ -917,13 +1142,10 @@ extern "C" int fn_8023BEF4(void* pUnused, nw4r::math::VEC3* pA,
         return 0;
     }
 
-    dy = pA->y - (9.15f + 1.5500002f * __fabsf(pA->x) / 63.95f);
+    dy = pA->y - (9.15f + 1.5500002f * __fabsf(pA->x) / halfWidth);
     if (dy > 0.0f) {
         len = dy * dy + pA->z * pA->z;
-        dist = 0.0f;
-        if (len > dist) {
-            dist = len * FrSqrt__Q24nw4r4mathFf(len);
-        }
+        dist = nw4r::math::FSqrt(len);
         *pDist = range - dist;
         if (*pDist <= 0.0f) {
             return 0;
@@ -979,7 +1201,7 @@ extern "C" void fn_801C7E80(void* pObj, int a, f32* pMtx, void* pSelf);
  */
 struct Unk8023C1C8Target {
     u8 pad_00[0x8];       // at 0x0
-    nw4r::math::VEC3 vec08; // at 0x8
+    nw4r::math::_VEC3 vec08; // at 0x8
     u8 pad_14[0x1B0];      // at 0x14
     s32 unk1C4;           // at 0x1C4
     u32 unk1C8;           // at 0x1C8
@@ -995,7 +1217,11 @@ struct Unk8023C1C8Target {
  */
 extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
                             Unk8023C1C8Target* pTarget, int flag) {
-    nw4r::math::VEC3 pos;
+    if (pTarget->unk1C4 == 2) {
+        return;
+    }
+
+    nw4r::math::_VEC3 pos = pTarget->vec08;
     nw4r::math::VEC3 vecOut;
     nw4r::math::VEC3 vecA;
     f32 dist;
@@ -1004,19 +1230,14 @@ extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
     int hit;
     RPGrpModelAnm* pAnm;
 
-    if (pTarget->unk1C4 == 2) {
-        return;
-    }
-
-    pos = pTarget->vec08;
     pos.x -= pSelf->mUnk0C;
 
     range = *(f32*)(*(u8**)((u8*)lbl_804BF768 + 0x1C) + 0xC);
 
     if (pSelf->mType != 0) {
-        vecA.x = 63.95f;
         vecA.y = 5.4f;
         vecA.z = 0.0f;
+        vecA.x = 63.95f;
         hit = fn_8023BD9C(pSelf, &vecA, &pos, range, &vecOut, &dist);
         vecA.x = -63.95f;
         hit |= fn_8023BD9C(pSelf, &vecA, &pos, range, &vecOut, &dist);
@@ -1058,8 +1279,8 @@ extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
                     pAnm->Start(RPGrpModelAnm::Anm_Chr, 1, 0.0f);
                     pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, 1, 1.0f);
                 } else {
-                    pAnm->Start(RPGrpModelAnm::Anm_Chr, 1, 0.0f);
-                    pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, 1, 0.0f);
+                    pAnm->Start(RPGrpModelAnm::Anm_Chr, 0, 0.0f);
+                    pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, 0, 1.0f);
                 }
 
                 PSMTXIdentity((f32(*)[4])mtx);
@@ -1330,9 +1551,9 @@ extern "C" void fn_8023C760(Unk8023C760Context* pSelf) {
         }
     } while (--count >= 0);
 
-    pObj->mPos.x = lbl_804A4770[0];
-    pObj->mPos.y = lbl_804A4770[1];
-    pObj->mPos.z = lbl_804A4770[2];
+    pObj->mPos.x = lbl_804A4770.x;
+    pObj->mPos.y = lbl_804A4770.y;
+    pObj->mPos.z = lbl_804A4770.z;
     pObj->mState = 0;
     pObj->mUnk04 = 1.0f;
 
@@ -1343,12 +1564,12 @@ extern "C" void fn_8023C760(Unk8023C760Context* pSelf) {
             Unk8023D998Entry* pEntry =
                 pSub->mpEntries + (pSub->mCount - 1);
             do {
-                pEntry->pos.x = lbl_804A4770[0];
-                pEntry->pos.y = lbl_804A4770[1];
-                pEntry->pos.z = lbl_804A4770[2];
-                pEntry->dir.x = lbl_804A4770[0];
-                pEntry->dir.y = lbl_804A4770[1];
-                pEntry->dir.z = lbl_804A4770[2];
+                pEntry->pos.x = lbl_804A4770.x;
+                pEntry->pos.y = lbl_804A4770.y;
+                pEntry->pos.z = lbl_804A4770.z;
+                pEntry->dir.x = lbl_804A4770.x;
+                pEntry->dir.y = lbl_804A4770.y;
+                pEntry->dir.z = lbl_804A4770.z;
                 *(Unk8023AE4CRow*)&pEntry->rot._00 =
                     *(Unk8023AE4CRow*)&lbl_804A47AC._00;
                 *(Unk8023AE4CRow*)&pEntry->rot._10 =
@@ -1453,6 +1674,7 @@ struct Unk8023CD60Entry {
     Unk8023CD60Owner* pOwner;   // at 0x8
 };
 
+// TODO(fork): 94.75% registers: the pop helper matches; pObj and pNode swap r31/r30 and the owner block's temporaries differ.
 extern "C" void fn_8023CD60(Unk8023A7D4Walker* pObj) {
     Unk8023A7D4List* pList = pObj->pHolder->pList;
     Unk8023A7D4Node* pNode;
@@ -1473,23 +1695,7 @@ extern "C" void fn_8023CD60(Unk8023A7D4Walker* pObj) {
 
                     Unk8023CD60Owner* pOwner =
                         ((Unk8023CD60Entry*)pNode->pEntry)->pOwner;
-                    Unk8023A7D4List* pL = pOwner->pList;
-                    Unk8023A7D4Link* pLink = pL->pCursor_0x20;
-                    Unk8023A7D4Node* pN = NULL;
-                    if (pLink != NULL) {
-                        pN = *(Unk8023A7D4Node**)pLink->pEntry;
-                        if (pLink->pNext != NULL) {
-                            pLink->pNext->pPrev = pLink->pPrev;
-                        }
-                        if (pLink->pPrev != NULL) {
-                            pLink->pPrev->pNext = pLink->pNext;
-                        }
-                        if (pL->pCursor_0x20 == pL->pCursor_0x24) {
-                            pL->pCursor_0x24 = pL->pCursor_0x24->pNext;
-                        }
-                        pLink->pNext = pL->pFree;
-                        pL->pFree = pLink;
-                    }
+                    Unk8023A7D4Node* pN = cursorPop(pOwner->pList);
                     if (pN != NULL) {
                         Unk8023CD60List2* pList2 = pOwner->pList2;
                         Unk8023A7D4Link* pFree = pList2->pFree;

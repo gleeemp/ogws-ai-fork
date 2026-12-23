@@ -102,10 +102,18 @@ public:
     RPUtlModelDebugObj* mpUnk60;  // at 0x60
     RPUtlModelDebugObj* mpUnk64;  // at 0x64
     RPGrpCaptureTexture* mpUnk68; // at 0x68
-    void* mpUnk6C;            // at 0x6C
-    nw4r::math::VEC3 mUnk70;   // at 0x70
-    RPSysKokeshiIcon* mpUnk7C; // at 0x7C
-    RPSysKokeshiIcon* mpUnk80; // at 0x80
+    union {
+        struct {
+            void* mpUnk6C;          // at 0x6C
+            nw4r::math::_VEC3 mUnk70; // at 0x70
+        };
+        // fabricated: fn_80256890 reads the same bytes as two arrays
+        struct {
+            u32 mUnk6C[2]; // at 0x6C
+            u32 mUnk74[2]; // at 0x74
+        };
+    };
+    RPSysKokeshiIcon* mpUnk7C[2]; // at 0x7C
     char unk84[0x88 - 0x84];   // at 0x84
     nw4r::math::MTX34 mUnk88;  // at 0x88
     char unkB8[0xF5 - 0xB8];   // at 0xB8

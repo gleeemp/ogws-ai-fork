@@ -372,6 +372,8 @@ extern "C" void fn_8025E364(Unk803C591C* pObj) {
     pObj->mVec2D0.z = out.z;
 }
 
+// TODO(fork): 88.58% scheduling: retail loads the zero constant once for 0x4B4/0x4C8
+// and the two globals early; ours reloads them at each store.
 extern "C" void fn_8025C934(Unk803C591C* pObj) {
     nw4r::math::VEC3 v;
 
@@ -381,9 +383,9 @@ extern "C" void fn_8025C934(Unk803C591C* pObj) {
     pObj->mpUnk48->mUnk0C = a;
     fn_8026EA24(pObj->mpUnk48, 2, pObj->mUnk290, pObj->mUnk294);
     fn_8025ABEC(&v, pObj);
-    ((f32*)&pObj->mUnk49C)[0] = ((f32*)&pObj->mUnk4A8)[0];
-    ((f32*)&pObj->mUnk49C)[2] = ((f32*)&pObj->mUnk4A8)[1];
-    ((f32*)&pObj->mUnk49C)[1] = ((f32*)&pObj->mUnk4A8)[2];
+    pObj->mUnk49C = pObj->mUnk4A8;
+    pObj->mUnk4A4 = pObj->mUnk4B0;
+    pObj->mUnk4A0 = pObj->mUnk4AC;
     pObj->mUnk4A8 = v.x;
     pObj->mUnk4AC = v.y;
     pObj->mUnk4B0 = v.z;
@@ -441,14 +443,18 @@ struct UnkD7D8Cb {
     virtual void v14(f32 f);
 };
 
-// TODO(fork): 87.45% registers: the divisor constant loads late; retail hoists it into the prologue.
+// TODO(fork): 96.07% registers: the 0x490 clamp result and the alpha product still take different FPRs than retail (f4 for 0x490).
 extern "C" void fn_8025CFA8(Unk803C591C* pObj) {
     f32 dt = pObj->mUnk118;
     f32 t = pObj->mUnk120 + dt;
 
     f32 ratio = t / lbl_804BE04C;
     pObj->mUnk120 = t;
-    ratio = CLAMP(0.0f, lbl_804C344C, ratio);
+    if (lbl_804C344C < ratio) {
+        ratio = lbl_804C344C;
+    } else if (ratio < 0.0f) {
+        ratio = 0.0f;
+    }
 
     nw4r::math::MTX34 mtx;
     fn_801BEFC4(&mtx, &pObj->mMtx3A0, &pObj->mMtx400, ratio);
@@ -457,12 +463,29 @@ extern "C" void fn_8025CFA8(Unk803C591C* pObj) {
     }
 
     pObj->mUnk4B4 += pObj->mUnk4B8 * dt;
-    pObj->mUnk4B4 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk4B4);
+    f32 b4 = pObj->mUnk4B4;
+    if (b4 > lbl_804C344C) {
+        b4 = lbl_804C344C;
+    } else if (b4 < 0.0f) {
+        b4 = 0.0f;
+    }
+    pObj->mUnk4B4 = b4;
     pObj->mUnk490 += pObj->mUnk494 * dt;
-    pObj->mUnk490 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk490);
+    f32 v90 = pObj->mUnk490;
+    if (v90 > lbl_804C344C) {
+        v90 = lbl_804C344C;
+    } else if (v90 < 0.0f) {
+        v90 = 0.0f;
+    }
+    pObj->mUnk490 = v90;
 
     pObj->mUnk278 += dt;
-    f32 alpha = CLAMP(0.0f, lbl_804C348C, lbl_804BE034 * pObj->mUnk278);
+    f32 alpha = lbl_804BE034 * pObj->mUnk278;
+    if (alpha > lbl_804C348C) {
+        alpha = lbl_804C348C;
+    } else if (alpha < 0.0f) {
+        alpha = 0.0f;
+    }
     int alphaI = (int)alpha;
 
     Unk8025C2A8Color* pColor = pObj->mpDraw2A8->mpColor;
@@ -478,7 +501,7 @@ extern "C" void fn_8025CFA8(Unk803C591C* pObj) {
     }
 }
 
-// TODO(fork): 89.59% registers: three extra fmr around the f30 clamp.
+// TODO(fork): 98.36% registers: the 0x490 clamp result lands in f1 where retail keeps it in f4.
 extern "C" void fn_8025C664(Unk803C591C* pObj) {
     nw4r::math::VEC3 buf5C = ((UnkD7D8Cb*)pObj->mpUnk50)->v9(0);
     nw4r::math::VEC3 vec50;
@@ -496,7 +519,13 @@ extern "C" void fn_8025C664(Unk803C591C* pObj) {
     f32 f30 = 0.0f;
     f32 t = pObj->mpUnk48->mUnk10;
     if (t >= lbl_804BDFE4) {
-        f30 = CLAMP(0.0f, lbl_804C344C, (t - lbl_804BDFE4) / lbl_804BDFE8);
+        f32 scale = (t - lbl_804BDFE4) / lbl_804BDFE8;
+        if (scale > lbl_804C344C) {
+            scale = lbl_804C344C;
+        } else if (scale < 0.0f) {
+            scale = 0.0f;
+        }
+        f30 = scale;
     }
 
     fn_8025BF00(pObj, &buf5C, dt,
@@ -519,17 +548,34 @@ extern "C" void fn_8025C664(Unk803C591C* pObj) {
     fn_8025C0AC(&out20, &v14, &v8, lbl_804C344C);
 
     v8 = out20;
-    pObj->mMtx3D0.m[0][3] = out20.x;
-    pObj->mMtx3D0.m[1][3] = out20.y;
-    pObj->mMtx3D0.m[2][3] = out20.z;
+    pObj->mMtx3D0.m[0][3] = v8.x;
+    pObj->mMtx3D0.m[1][3] = v8.y;
+    pObj->mMtx3D0.m[2][3] = v8.z;
 
     pObj->mUnk4B4 += pObj->mUnk4B8 * dt;
-    pObj->mUnk4B4 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk4B4);
+    f32 b4 = pObj->mUnk4B4;
+    if (b4 > lbl_804C344C) {
+        b4 = lbl_804C344C;
+    } else if (b4 < 0.0f) {
+        b4 = 0.0f;
+    }
+    pObj->mUnk4B4 = b4;
     pObj->mUnk490 += pObj->mUnk494 * dt;
-    pObj->mUnk490 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk490);
+    f32 v90 = pObj->mUnk490;
+    if (v90 > lbl_804C344C) {
+        v90 = lbl_804C344C;
+    } else if (v90 < 0.0f) {
+        v90 = 0.0f;
+    }
+    pObj->mUnk490 = v90;
 
     pObj->mUnk278 += dt;
-    f32 alpha = CLAMP(0.0f, lbl_804C344C, lbl_804C348C - lbl_804BE038 * pObj->mUnk278);
+    f32 alpha = lbl_804C348C - lbl_804BE038 * pObj->mUnk278;
+    if (alpha > lbl_804C348C) {
+        alpha = lbl_804C348C;
+    } else if (alpha < 0.0f) {
+        alpha = 0.0f;
+    }
     int alphaI = (int)alpha;
 
     Unk8025C2A8Color* pColor = pObj->mpDraw2A8->mpColor;
@@ -549,28 +595,35 @@ struct Unk8025C54 {
 
 extern "C" void fn_80254AD0(nw4r::math::VEC3* pOut, void* pArg);
 
-// TODO(fork): 84.81% registers: the clamp bound sits in f2, retail keeps it in f0.
+// TODO(fork): 93.24% registers: the clamp stores and the float registers still differ; retail
+// keeps the 0x4B4/0x490 values in f3/f4 across the branches.
 extern "C" void fn_8025C9F4(Unk803C591C* pObj) {
     f32 dt = pObj->mUnk118;
 
-    f32 value = pObj->mUnk4B4 + pObj->mUnk4B8 * dt;
-    if (value > lbl_804C344C) {
-        value = lbl_804C344C;
-    } else if (value < 0.0f) {
-        value = 0.0f;
+    pObj->mUnk4B4 += pObj->mUnk4B8 * dt;
+    f32 b4 = pObj->mUnk4B4;
+    if (b4 > lbl_804C344C) {
+        b4 = lbl_804C344C;
+    } else if (b4 < 0.0f) {
+        b4 = 0.0f;
     }
-    pObj->mUnk4B4 = value;
-
-    value = pObj->mUnk490 + pObj->mUnk494 * dt;
-    if (value > lbl_804C344C) {
-        value = lbl_804C344C;
-    } else if (value < 0.0f) {
-        value = 0.0f;
+    pObj->mUnk4B4 = b4;
+    pObj->mUnk490 += pObj->mUnk494 * dt;
+    f32 v90 = pObj->mUnk490;
+    if (v90 > lbl_804C344C) {
+        v90 = lbl_804C344C;
+    } else if (v90 < 0.0f) {
+        v90 = 0.0f;
     }
-    pObj->mUnk490 = value;
+    pObj->mUnk490 = v90;
 
     pObj->mUnk278 += dt;
-    f32 alpha = CLAMP(0.0f, lbl_804C344C, lbl_804C348C - lbl_804BE038 * pObj->mUnk278);
+    f32 alpha = lbl_804C348C - lbl_804BE038 * pObj->mUnk278;
+    if (alpha > lbl_804C348C) {
+        alpha = lbl_804C348C;
+    } else if (alpha < 0.0f) {
+        alpha = 0.0f;
+    }
     int alphaI = (int)alpha;
 
     Unk8025C2A8Color* pColor = pObj->mpDraw2A8->mpColor;
@@ -585,7 +638,8 @@ extern "C" void fn_8025C9F4(Unk803C591C* pObj) {
     if (pObj->mpUnk54 != NULL) {
         nw4r::math::VEC3 v;
         fn_80254AD0(&v, ((Unk8025C54*)pObj->mpUnk54)->unk8);
-        if (v.x < lbl_804BE0C8 || v.z < lbl_804BE0C8) {
+        bool hit = v.x < lbl_804BE0C8 || v.z < lbl_804BE0C8;
+        if (hit) {
             goto call;
         }
     }
@@ -737,6 +791,8 @@ extern f32 lbl_804BDF70;
 extern f32 lbl_804BDFB4;
 extern f32 lbl_804BDFB8;
 
+// TODO(fork): 96.18% registers: the 0x268 argument and dt loads swap, and the
+// v8/v20 copies keep different float registers.
 extern "C" void fn_8025D1C4(Unk803C591C* pObj) {
     nw4r::math::MTX34 mtx;  // at 0x80
     nw4r::math::VEC3 v74;   // at 0x74
@@ -799,7 +855,13 @@ extern "C" void fn_8025D1C4(Unk803C591C* pObj) {
         break;
     }
 
-    pObj->mUnk460 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk460);
+    f32 value = pObj->mUnk460;
+    if (value > lbl_804C344C) {
+        value = lbl_804C344C;
+    } else if (value < 0.0f) {
+        value = 0.0f;
+    }
+    pObj->mUnk460 = value;
     pObj->mUnk120 += dt;
 }
 
@@ -813,7 +875,7 @@ extern f32 lbl_804BE07C;
 extern f32 lbl_804BF7BC;
 extern const f32 lbl_804C3444;
 
-// TODO(fork): 93% registers: the two off-track bool blocks and the dt/mUnk268 load order still differ
+// TODO(fork): 94.24% registers: the dt/mUnk268 load order and the v8/v20 copies still differ
 extern "C" void fn_8025D430(Unk803C591C* pObj) {
     nw4r::math::MTX34 mtx;  // at 0x80
     nw4r::math::VEC3 v74;   // at 0x74
@@ -869,7 +931,8 @@ extern "C" void fn_8025D430(Unk803C591C* pObj) {
 
     switch (pObj->mUnk11C) {
     case 0:
-        pObj->mUnk460 += (lbl_804C344C / lbl_804BDFF4) * dt;
+        f32 step = lbl_804C344C / lbl_804BDFF4;
+        pObj->mUnk460 += step * dt;
         if (pObj->mUnk120 > lbl_804BDFF4) {
             fn_8026EA24(pObj->mpUnk48, 5, lbl_804C3444, lbl_804C3430);
             pObj->mUnk460 = lbl_804C344C;
@@ -901,7 +964,13 @@ extern "C" void fn_8025D430(Unk803C591C* pObj) {
         break;
     }
 
-    pObj->mUnk460 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk460);
+    f32 value = pObj->mUnk460;
+    if (value > lbl_804C344C) {
+        value = lbl_804C344C;
+    } else if (value < 0.0f) {
+        value = 0.0f;
+    }
+    pObj->mUnk460 = value;
     pObj->mUnk120 += dt;
 }
 
@@ -1245,7 +1314,8 @@ extern const f32 lbl_804C3498;
  *
  * @param pObj Object
  */
-// TODO(fork): 89.73% registers: the static base now stays in r31; the vec5C4 copies still fold their displacements.
+// TODO(fork): 93.21% layout: the local static sVec5C4 is addressed through its
+// own symbol, retail folds it into the lbl_804A69A8 base; vec54 loads fold too.
 extern "C" void fn_8025DC58(Unk803C591C* pObj) {
     nw4r::math::VEC3 v2C;
     Unk804A69A8* pData = &lbl_804A69A8;
@@ -1308,9 +1378,10 @@ extern "C" void fn_8025DC58(Unk803C591C* pObj) {
     v14.z = pObj->mMtx3D0.m[2][3];
     fn_8025C0AC(&out20, &v14, &v8, lbl_804C344C);
 
-    pObj->mMtx3D0.m[0][3] = out20.x;
-    pObj->mMtx3D0.m[1][3] = out20.y;
-    pObj->mMtx3D0.m[2][3] = out20.z;
+    v8 = out20;
+    pObj->mMtx3D0.m[0][3] = v8.x;
+    pObj->mMtx3D0.m[1][3] = v8.y;
+    pObj->mMtx3D0.m[2][3] = v8.z;
 }
 
 /**

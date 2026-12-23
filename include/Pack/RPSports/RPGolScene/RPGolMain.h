@@ -36,8 +36,9 @@ public:
     //! stores here
     RPGolScene* unk04; // at 0x4
 
-private:
-    char unk08[0x14 - 0x8]; // at 0x8
+    char unk08[0xC - 0x8]; // at 0x8
+    u32 mUnk0C;            // at 0xC (position passed to the tutorial window)
+    char unk10[0x14 - 0x10]; // at 0x10
 };
 
 //! @}

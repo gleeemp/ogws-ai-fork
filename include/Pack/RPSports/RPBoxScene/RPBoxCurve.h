@@ -13,7 +13,7 @@
  * TODO(fork): placeholder name; the class is not named in the retail symbols.
  */
 class RPBoxCurve {
-private:
+public:
     f32 mX0;     // at 0x0
     f32 mY0;     // at 0x4
     f32 mSlope0; // at 0x8

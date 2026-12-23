@@ -49,22 +49,24 @@ RPGolConfig* lbl_804BF8C4;
  *
  * @param pObj Object
  */
+// TODO(fork): 94.22% registers: FPR assignment of the from/to temps in points[]
+// and of the saved y, and the r4/r5 load order in the mpUnk40 += blocks
 extern "C" void fn_8029C2F8(RPGolCameraStatic* pObj) {
     Unk8029C180Ctx* pContext = lbl_804BF8D0->pContext;
-    f32 f1;
-    f32 f28;
-    f32 f29;
-    f32 f30;
     f32 f31;
-    nw4r::math::_VEC2 from;
-    nw4r::math::_VEC2 to;
-    nw4r::math::_VEC2 vec;
-    nw4r::math::_VEC2 out;
+    f32 f30;
+    f32 f29;
+    f32 f28;
+    f32 f1;
     f32 points[10];
+    nw4r::math::_VEC3 out;
+    nw4r::math::_VEC2 vec;
+    nw4r::math::_VEC2 to;
+    nw4r::math::_VEC2 from;
 
     pObj->m48 = pContext->field_0x40;
-    vec.x = pContext->field_0x40;
     pObj->m4C = pContext->field_0x44;
+    vec.x = pContext->field_0x40;
     vec.x = -vec.x;
     vec.y = -pObj->m4C;
 
@@ -106,9 +108,10 @@ extern "C" void fn_8029C2F8(RPGolCameraStatic* pObj) {
     fn_802957E4((f32*)pObj->mpRow, (nw4r::math::VEC2*)&vec,
                 0.017453292f * f28);
 
-    pObj->mpUnk40->x = pContext->mPos.x;
-    pObj->mpUnk40->y = pContext->mPos.y;
-    pObj->mpUnk40->z = pContext->mPos.z;
+    nw4r::math::VEC3* pUp = pObj->mpUnk40;
+    pUp->x = pContext->mPos.x;
+    pUp->y = pContext->mPos.y;
+    pUp->z = pContext->mPos.z;
 
     pObj->mpUnk40->x += pObj->mpRow[0].x * f31 + pObj->mpRow[2].x * f29;
     pObj->mpUnk40->y += f30;
@@ -118,8 +121,8 @@ extern "C" void fn_8029C2F8(RPGolCameraStatic* pObj) {
     fn_802A39E0(&from, (const Vec*)pObj->mpUnk40);
 
     f32 f11 = from.x;
-    f32 f10 = from.y;
     f32 f9 = to.x;
+    f32 f10 = from.y;
     f32 f7 = to.y;
 
     points[0] = f11;
@@ -134,18 +137,20 @@ extern "C" void fn_8029C2F8(RPGolCameraStatic* pObj) {
     points[9] = f10 + f7 * 10.0f;
 
     f28 = pObj->mpUnk40->y;
+    f32* pPoint = points;
     for (int i = 0; i < 5; i++) {
-        fn_802A3DE4(lbl_804BF908, &points[i * 2], &out, 0, 0, 0);
+        fn_802A3DE4(lbl_804BF908, pPoint, &out, 0, 0, 0);
         f32 y = out.y + f30;
         if (y > pObj->mpUnk40->y) {
             pObj->mpUnk40->y = y;
         }
+        pPoint += 2;
     }
 
     if (pObj->mpUnk40->y > f28) {
         f32 diff = pObj->mpUnk40->y - f28;
 
-        pObj->mpRow[1].y += diff / f29;
+        pObj->mpRow[2].y += diff / f29;
         fn_80295B78(pObj->mpRow);
     }
 }

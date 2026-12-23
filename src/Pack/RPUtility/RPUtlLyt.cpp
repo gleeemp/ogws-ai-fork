@@ -1,8 +1,6 @@
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
-
-// Forward declarations
-struct RPUtlLytEntry;
+#include <Pack/RPUtility/RPUtlLytEntry.h>
 
 //! Mirror of the layout animation object's observable fields
 struct RPUtlLytAnm {
@@ -16,15 +14,6 @@ struct RPUtlLytAnm {
     s16 mLoopFrame;   // at 0xC
     f32 mUpdateRate;  // at 0x10
     f32 mFrame;       // at 0x14
-};
-
-//! Layout entry (0x14 bytes)
-struct RPUtlLytEntry {
-    void* mpVTable;   // at 0x0
-    RPUtlLytAnm* mpAnmObj; // at 0x4
-    void* mpLayout;   // at 0x8
-    void* mpData;     // at 0xC
-    s32 mCount;       // at 0x10
 };
 
 //! Layout wrapper
@@ -47,9 +36,6 @@ struct RPUtlLytPane {
     u8 mFlags; // at 0xB7
 };
 
-extern "C" void* __construct_new_array(void* pArray, void* pCtor,
-                                      void* pDtor, u32 size, u32 count);
-
 extern "C" void fn_801BFE4C(RPUtlLyt* p);
 extern "C" int fn_801BFD20(RPUtlLyt* p);
 extern "C" void* fn_801C15D4(void* p, const char* pName, int arg);
@@ -60,7 +46,6 @@ extern u8 lbl_804BF615;
 extern void* lbl_804BF698;
 
 extern void* lbl_803C19A8[];
-extern void* lbl_803C19D4[];
 
 extern "C" void fn_801C40C4(RPUtlLyt* p) {
     p->mpAnmObj->mIsEnabled = 0;
@@ -136,20 +121,13 @@ extern "C" void fn_801C4308(RPUtlLyt* p, const char* pName) {
         ->bindAnmObjToPane((RPSysLytAnmObj*)p->mpAnmObj, pName, true);
 }
 
-extern "C" RPUtlLytEntry* fn_801C4320(RPUtlLytEntry* pEntry, int mode) {
-    if (pEntry != NULL && mode > 0) {
-        ::operator delete(pEntry);
-    }
-    return pEntry;
-}
+RPUtlLytEntry::~RPUtlLytEntry() {}
 
-extern "C" RPUtlLytEntry* fn_801C4360(RPUtlLytEntry* pEntry) {
-    pEntry->mpAnmObj = NULL;
-    pEntry->mpVTable = lbl_803C19D4;
-    pEntry->mpLayout = NULL;
-    pEntry->mpData = NULL;
-    pEntry->mCount = 0;
-    return pEntry;
+RPUtlLytEntry::RPUtlLytEntry() {
+    mpAnmObj = NULL;
+    mpLayout = NULL;
+    mpData = NULL;
+    mCount = 0;
 }
 
 extern "C" int fn_801C4384(RPUtlLyt* p, s32 index) {
@@ -187,6 +165,20 @@ extern "C" RPUtlLytEntry* fn_801C43E4(RPUtlLyt* p, s32 index,
         pEntry->mpData = ::operator new[](count * 0xC);
     }
     return pEntry;
+}
+
+extern "C" void fn_801C446C(RPUtlLyt* p, s32 numEntries, s32 numPanes) {
+    p->mNumEntries = numEntries;
+    if (numEntries > 0) {
+        p->mpEntries = new RPUtlLytEntry[numEntries];
+    }
+    p->mNumPanes = numPanes;
+    if (numPanes > 0) {
+        p->mppPanes = (void**)::operator new[](numPanes * sizeof(void*));
+        for (s32 i = 0; i < p->mNumPanes; i++) {
+            p->mppPanes[i] = NULL;
+        }
+    }
 }
 
 extern "C" void* fn_801C4528(RPUtlLyt* p, s32 index) {

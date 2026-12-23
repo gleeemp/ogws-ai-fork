@@ -410,7 +410,7 @@ extern "C" void fn_80295140(void) {
 
 // Declarations for the draw manager constructor
 extern "C" void fn_801AE1B4(void* pMgr, u32 a, u32 b, u32 c, u32 d, u32 e);
-extern "C" void fn_80294C08(void* pObj);
+extern "C" void fn_80294C08(RPGolDrawManager* pObj);
 extern "C" void fn_80294AE8(RPGolDrawManager* pObj);
 extern "C" void fn_801AF628(void* pRenderer, u32 a, u32 b, void* pObj);
 extern "C" void fn_801AF58C(void* pRenderer, u32 a, void* pObj);
@@ -418,7 +418,7 @@ extern "C" void fn_801AF454(void* pRenderer);
 
 
 inline RPGolDrawManager::RPGolDrawManager() {
-    fn_80294C08((u8*)this);
+    fn_80294C08(this);
 
     void* pMgr = spCurrent__17RPGrpModelManager;
     fn_801AE1B4(pMgr, 0, 0x2F, 1, 0, 0);
@@ -469,4 +469,48 @@ extern "C" void fn_80294AE8(RPGolDrawManager* pObj) {
 
     pRenderer->GetView(3)->SetDrawScene(4);
     fn_801AF454(pRenderer);
+}
+
+/**
+ * @brief Sets up the draw manager's screens
+ *
+ * @param pObj Draw manager
+ */
+extern "C" void fn_80294C08(RPGolDrawManager* pObj) {
+    u16 width = EGG::Screen::GetSizeXMax();
+    u16 height = EGG::Screen::GetSizeYMax();
+    s32 halfWidth = width / 2;
+    s32 halfHeight = height / 2;
+
+    RPGrpScreen* pRoot = new RPGrpScreen(0.0f, 0.0f, (f32)width,
+                                        (f32)height, NULL,
+                                        EGG::Frustum::CANVAS_LU);
+    pRoot->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+
+    f32 zero = 0.0f;
+    s32 smallWidth = 194;
+    s32 smallHeight = 250;
+    s32 tinyWidth = 80;
+    s32 tinyHeight = 64;
+    pObj->mpUnk04 = new RPGrpScreen(
+        (f32)(s16)(-halfWidth), (f32)(s16)halfHeight, (f32)width,
+        (f32)height, pRoot, EGG::Frustum::CANVAS_LU);
+    pObj->mpUnk08 = new RPGrpScreen(
+        (f32)(s16)(-halfWidth), (f32)(s16)halfHeight, (f32)width,
+        (f32)height, pRoot, EGG::Frustum::CANVAS_LU);
+    pObj->mpUnk0C = new RPGrpScreen(
+        (f32)(s16)zero, (f32)(s16)zero, (f32)(u16)smallWidth,
+        (f32)(u16)smallHeight, pRoot, EGG::Frustum::CANVAS_LU);
+    pObj->mpUnk10 = new RPGrpScreen(
+        (f32)(s16)(-halfWidth), (f32)(s16)halfHeight, (f32)width,
+        (f32)height, pRoot, EGG::Frustum::CANVAS_LU);
+    pObj->mpUnk14 = new RPGrpScreen(
+        (f32)(s16)zero, (f32)(s16)zero, (f32)(u16)tinyWidth,
+        (f32)(u16)tinyHeight, pRoot, EGG::Frustum::CANVAS_LU);
+
+    pObj->mpUnk04->SetCanvasMode(EGG::Frustum::CANVAS_LU);
+    pObj->mpUnk08->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+    pObj->mpUnk0C->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+    pObj->mpUnk10->SetCanvasMode(EGG::Frustum::CANVAS_LU);
+    pObj->mpUnk14->SetCanvasMode(EGG::Frustum::CANVAS_CC);
 }

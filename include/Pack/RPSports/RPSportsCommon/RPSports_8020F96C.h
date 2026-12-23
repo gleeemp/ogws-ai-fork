@@ -25,6 +25,7 @@ class RPSysMessage;
 class RPSysLytBounding;
 class RPSysLytResAccessor;
 struct UnkButtonA;
+struct Unk801CBB00;
 
 /**
  * @brief Builds the layout frame cursor at the given address
@@ -51,6 +52,10 @@ public:
     u32 mUnk1970;                       // at 0x1970
     u32 mUnk1974;                       // at 0x1974
     u32 mUnk1978;                       // at 0x1978
+    char unk197C[0x1994 - 0x197C];      // at 0x197C
+    s32 mUnk1994;                       // at 0x1994
+    char unk1998[0x19E0 - 0x1998];      // at 0x1998
+    u8 mUnk19E0;                        // at 0x19E0
 };
 
 /**
@@ -81,12 +86,12 @@ public:
     virtual void unk1C();                                            // at 0x1C
 
     s32 mState;                         // at 0x4
-    char mUnk08[0x0C - 0x8];            // at 0x8
+    s32 mUnk08;                         // at 0x8
     s32 mUnk0C;                         // at 0xC
     void* mpUnk10;                      // at 0x10
-    void* mpUnk14[2];                   // at 0x14
+    Unk801CBB00* mpUnk14[2];            // at 0x14
     void* mpUnk1C;                      // at 0x1C
-    void* mpUnk20[8];                   // at 0x20
+    Unk801CBB00* mpUnk20[8];            // at 0x20
     nw4r::lyt::Pane* mpPane;            // at 0x40
     nw4r::lyt::Pane* mpUnk44;           // at 0x44
     nw4r::lyt::Pane* mpUnk48;           // at 0x48
@@ -122,14 +127,14 @@ public:
     void* mpUnk308;                     // at 0x308
     RPSysKokeshiIcon* mpIcon;           // at 0x30C
     void* mpUnk310;                     // at 0x310
-    void* mpUnk314;                     // at 0x314
+    Unk803C36C8Sound* mpUnk314;         // at 0x314
     char unk318[0x330 - 0x318];         // at 0x318
     void* mpCommonFile;                // at 0x330
     UnkButtonA* mpButton;               // at 0x334
     void* mpUnk338;                     // at 0x338
     RPSysEffect* mpEffect33C;           // at 0x33C
     RPSysEffect* mpEffect340;           // at 0x340 (both created in unk0C)
-    char unk344[0x348 - 0x344];         // at 0x344
+    s32 mUnk344;                        // at 0x344
 };
 
 //! @}

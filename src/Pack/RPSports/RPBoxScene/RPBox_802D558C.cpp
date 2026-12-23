@@ -380,10 +380,10 @@ static inline f32 Lerp(f32 a, f32 b, f32 t) {
 extern "C" f32 lbl_804C4E14;
 extern "C" f32 lbl_804C4DF0[2];
 extern "C" f32 lbl_804C4DF8[2];
-// TODO(fork): 93.8% regalloc: literal and extern load order
 extern "C" f32 fn_802D9790() {
+    f32 a = lbl_804C4DF8[0];
     f32 x = lbl_804BDC30;
-    return lbl_804C4DF8[0] * (1.0f - x) + lbl_804C4DF0[0] * x;
+    return a * (1.0f - x) + lbl_804C4DF0[0] * x;
 }
 
 /**
@@ -510,11 +510,11 @@ struct Unk802D5EB0 {
     void* unk4F4;    // at 0x4F4
 };
 extern "C" s32 fn_801C0D90(void* pObj, void* pOut);
-// TODO(fork): 94.3% regalloc: argument load order
 extern "C" void fn_802D5EB0(Unk802D5EB0* pObj) {
     f32 vec[2];
     if (fn_801C0D90(pObj->unk4F4, vec) != 0) {
-        fn_801BA284(pObj->unk140, vec, lbl_804C4E00[0], lbl_804C4E00[1], 1.0f);
+        f32 b = lbl_804C4E00[1];
+        fn_801BA284(pObj->unk140, vec, lbl_804C4E00[0], b, 1.0f);
     }
 }
 
@@ -1253,17 +1253,20 @@ extern "C" void fn_802D7920(RPBoxHead* pThis) {
 /**
  * @brief Poses the torso from the root and places its collision shapes
  */
-// TODO(fork): 90.6% regalloc: vector blend and matrix temporaries
+// TODO(fork): 99.4% regalloc: float registers in the inlined lerps, and the
+// hits loop's index/pointer registers are swapped
 extern "C" void fn_802D5F08(RPBoxTorso* pThis) {
     fn_802D8CE4(pThis);
 
     Mtx mtx;
     PSMTXConcat(pThis->mpBoxer->mpRoot->mMtx, pThis->mUnk178, mtx);
-    UnkBoxRoot* pRoot = pThis->mpBoxer->mpRoot;
     RPBoxBallBody* pBody = pThis->mpHolder;
+    UnkBoxRoot* pRoot = pThis->mpBoxer->mpRoot;
     f32 ratio = pRoot->mUnk260;
-    nw4r::math::VEC3 rootPos(pRoot->mMtx._03, pRoot->mMtx._13,
-                             pRoot->mMtx._23);
+    nw4r::math::VEC3 rootPos;
+    rootPos.x = pRoot->mMtx._03;
+    rootPos.y = pRoot->mMtx._13;
+    rootPos.z = pRoot->mMtx._23;
     BlendVec(&pBody->mPos, pBody->mPos, rootPos, ratio);
     fn_802D8C94(pThis, mtx, fn_802D9790(), fn_802D976C());
 
@@ -1271,14 +1274,15 @@ extern "C" void fn_802D5F08(RPBoxTorso* pThis) {
     C_QUATMtx(&pThis->mpHolder->mRot, pThis->mMtx);
     if (pThis->mUnk44 & 0x40) {
         nw4r::math::VEC3 pos;
-        GetColumn(pThis->mUnk3D4, 3, &pos);
+        pos.x = pThis->mUnk3D4._03;
+        pos.y = pThis->mUnk3D4._13;
+        pos.z = pThis->mUnk3D4._23;
         pThis->mpHolder->mPos.x = pos.x;
         pThis->mpHolder->mPos.z = pos.z;
     }
 
     PSMTXConcat(pThis->mMtx, pThis->mUnk1A8, pThis->mUnk23C);
-    pThis->mUnk26C = pThis->mUnkC4 * (1.0f - pThis->mUnk4C) +
-                     0.0f * pThis->mUnk4C;
+    pThis->mUnk26C = Lerp(pThis->mUnkC4, 0.0f, pThis->mUnk4C);
     fn_802FC7F8(&pThis->mUnk208);
     fn_802D5B3C(pThis);
     fn_802D558C(pThis);
@@ -1299,7 +1303,7 @@ extern "C" void fn_802D5F08(RPBoxTorso* pThis) {
 /**
  * @brief Turns the torso's second joint to face along the legs
  */
-// TODO(fork): 92.9% regalloc: float register allocation
+// TODO(fork): 97.7% regalloc: float register allocation
 extern "C" void fn_802D5B3C(RPBoxTorso* pThis) {
     RPBoxBallBody* pLegA = pThis->mpBoxer->mpLegs[0]->mpHolder;
     RPBoxBallBody* pLegB = pThis->mpBoxer->mpLegs[1]->mpHolder;
@@ -1335,8 +1339,7 @@ extern "C" void fn_802D5B3C(RPBoxTorso* pThis) {
     pThis->mUnk308._03 = pThis->mpHolder->mPos.x;
     pThis->mUnk308._13 = pThis->mpHolder->mPos.y;
     pThis->mUnk308._23 = pThis->mpHolder->mPos.z;
-    pThis->mUnk338 = pThis->mUnkC4 * (1.0f - pThis->mUnk4C) +
-                     0.0f * pThis->mUnk4C;
+    pThis->mUnk338 = Lerp(pThis->mUnkC4, 0.0f, pThis->mUnk4C);
     fn_802FC7F8(&pThis->mUnk2D4);
 }
 
@@ -1401,8 +1404,10 @@ extern "C" void fn_802D72EC(RPBoxRopeHit* pThis, Unk803C9080* pOther,
 /**
  * @brief Creates the head's body, joint and collision shape
  */
-// TODO(fork): 87.8% regalloc: load order of the body data copies
+// TODO(fork): 94.3% regalloc: the two Vec copies and the physics copy still
+// load field by field where retail addresses them from the base
 extern "C" void fn_802D8598(RPBoxHead* pThis) {
+    UnkBoxBodyData* pData = &lbl_8038FBC8;
     RPBoxBallBody* pBody =
         static_cast<RPBoxBallBody*>(::operator new(sizeof(RPBoxBallBody)));
     if (pBody != NULL) {
@@ -1422,7 +1427,7 @@ extern "C" void fn_802D8598(RPBoxHead* pThis) {
     pThis->mpHit = new RPBoxHeadHit(pThis);
     pThis->mpHit->unk0C();
 
-    UnkBoxPhys phys = lbl_8038FBC8.mHead;
+    UnkBoxPhys phys = pData->mHead;
     pThis->mPhys = phys;
     pThis->mUnk148 = 2.55f;
     pThis->mUnk14C = 1.6f;
@@ -1430,9 +1435,9 @@ extern "C" void fn_802D8598(RPBoxHead* pThis) {
     pThis->mUnk154 = 0.1f;
     pThis->mUnk178 = 0.15f;
     pThis->mUnk158 = 0.05f;
-    Vec vec248 = lbl_8038FBC8.mHeadUnk248;
+    Vec vec248 = pData->mHeadUnk248;
     pThis->mUnk15C = vec248;
-    Vec vec254 = lbl_8038FBC8.mHeadUnk254;
+    Vec vec254 = pData->mHeadUnk254;
     pThis->mUnk168 = vec254;
     pThis->mUnk174 = 15;
     pThis->mUnk176 = 25;
@@ -1612,7 +1617,8 @@ extern "C" void fn_802D6DEC(RPBoxTorso* pThis) {
 /**
  * @brief Puts the torso back into its initial state
  */
-// TODO(fork): 91.8% regalloc: float register allocation
+// TODO(fork): 95.7% layout: retail's frame is 0x40 larger (dead constant
+// spills in the tail) and the float registers differ
 extern "C" void fn_802D6B18(RPBoxTorso* pThis) {
     ResetBodyPart(pThis);
     fn_802FCA2C(&pThis->mUnk2D4);
@@ -1627,6 +1633,7 @@ extern "C" void fn_802D6B18(RPBoxTorso* pThis) {
     PSMTXIdentity(pThis->mUnk3D4);
     pThis->mUnk1D8._13 = 1.75f;
     pThis->mUnk434 = 1.0f;
+    pThis->mState.Clear();
     pThis->mState.Reset(ERPBoxState_0);
 
     for (int i = 0; i < 4; i++) {
@@ -1659,14 +1666,15 @@ extern "C" void fn_802D6B18(RPBoxTorso* pThis) {
     pThis->mpRope->unk0C();
 
     f32 mass = pThis->mPhys.mMass;
-    pThis->mpHolder->mMass = mass;
-    pThis->mpHolder->mInvMass = 1.0f / mass;
+    RPBoxBallBody* pHolder = pThis->mpHolder;
+    pHolder->mMass = mass;
+    pHolder->mInvMass = 1.0f / mass;
     fn_801BA6B0(pThis->mpHolder, pThis->mPhys.mUnk4.x, pThis->mPhys.mUnk4.y,
                 pThis->mPhys.mUnk4.z, 1.0f);
     pThis->mUnk438 = 0.0f;
     pThis->mUnk410 = 1.0f;
     pThis->mUnk404 = RPUtlDohMath::VEC3_ZERO;
-    pThis->mpUnk370->unk10();
+    pThis->mpUnk370->unk10(RPUtlDohMath::VEC3_ZERO, 1.0f, 2.5f, 3.2f, 0.0f);
 }
 
 //! Punch as the boxer it lands on reads it

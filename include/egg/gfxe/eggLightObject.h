@@ -84,6 +84,10 @@ public:
         mAmbIndex = index;
     }
 
+    const nw4r::math::VEC3& GetDir() const {
+        return mDir;
+    }
+
     f32 GetDistance() const {
         return mDistance;
     }

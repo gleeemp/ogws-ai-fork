@@ -315,11 +315,11 @@ extern "C" void fn_801FDA24(Unk801FD328* pObj, EGG::Archive* pArchive) {
     pObj->pMessage2F4 = new RPSysMessage(pRes, NULL);
 }
 
-// TODO(fork): 92.95% registers: whole statement sequence and all calls match;
-// MWCC keeps the two sound-name pointers in callee-saved r29 and re-spills the
-// manager into r28 in retail, ours rematerializes base+ofs at each call, so the
-// prologue saves one register fewer and every address/rendering differs from
-// instruction 7 on
+// TODO(fork): 95.18% registers: the statement sequence and all calls match;
+// base and manager are callee-saved as in retail, but the sound-name pointer
+// is rematerialized at each call instead of held in a register, so the
+// prologue saves three registers where retail saves four (r28) and every
+// address/rendering differs from there on
 /**
  * @brief Runs the state machine of the object
  *
@@ -373,17 +373,18 @@ extern "C" void fn_801FD3C8(Unk801FD328* pObj) {
             } else {
                 if (RPSysCoreController::getActiveController()->downTrigger(
                         EGG::cCORE_BUTTON_A)) {
-                    const char* pName = (const char*)(lbl_80388DF8 + 0xE5);
-                    const char* pName2 = (const char*)(lbl_80388DF8 + 0x100);
+                    const char* pBase = (const char*)lbl_80388DF8;
+                    const char* pName = pBase + 0xE5;
                     nw4r::math::VEC2 pos = fn_801D01F0(fn_801CB564(pObj->pArg58));
                     RP_GET_INSTANCE(RPSndAudioMgr)->startPointCursorSe(
                         pName, pos, 0.5f,
                         fn_801D0120(
                             RPSysCoreController::getActiveController()->getPlayerNo()));
+                    pName = pBase + 0x100;
                     nw4r::math::VEC2 pos2 =
                         fn_801D01F0(fn_801CB564(pObj->pArg58));
                     RP_GET_INSTANCE(RPSndAudioMgr)->startPointCursorSe(
-                        pName2, pos2, 0.5f,
+                        pName, pos2, 0.5f,
                         fn_801D0120(
                             RPSysCoreController::getActiveController()->getPlayerNo()));
                     pObj->field4C = 4;
@@ -404,8 +405,13 @@ struct Unk80388CF0Entry {
 };
 extern "C" const Unk80388CF0Entry lbl_80388CF0[];
 extern "C" const char* lbl_803C3040[];
-extern "C" const u32 lbl_804C2120[];
+extern "C" const u32 lbl_804C2120[2];
 
+// TODO(fork): 71.95% registers: the statement order and every call match; the
+// register allocation of the table bases differs, and retail keeps the frame
+// controller's first mFrame store where ours is dead-store eliminated.
+// Swept: table-entry pointer locals, the frame tail's store order and
+// RPSysFrameCtrl access through a pointer.
 /**
  * @brief Sets up the three title text boxes and the pane animation of one entry
  */
@@ -439,12 +445,12 @@ extern "C" void fn_801FD730(Unk801FD328* pThis, s32 index) {
     pThis->field8 = 2;
     pThis->pLayout8C->unbindAnmObj(pAnm);
 
-    u8* pBytes = (u8*)pAnm;
-    pBytes[0x4] = 0;
-    *(f32*)(pBytes + 0x14) = (f32)*(s16*)(pBytes + 0x8);
-    pBytes[0x5] = 0;
-    *(f32*)(pBytes + 0x14) = (f32)index;
-    *(s16*)(pBytes + 0x6) = 0;
+    RPSysFrameCtrl* pCtrl = &pAnm->mFrameCtrl;
+    pCtrl->mFrame = (f32)pCtrl->mStartFrame;
+    pCtrl->mPlayMode = 0;
+    pCtrl->mFlags = 0;
+    pCtrl->mFrame = (f32)index;
+    pCtrl->mIsEnabled = 0;
 
     RPSysLayout::bindAnmObjToPane(pAnm, pThis->pPane24, true);
 }
@@ -702,8 +708,16 @@ extern s32 sTVMode__Q23EGG6Screen;
 extern u16 sTVModeWidths__Q23EGG6Screen[2];
 extern u16 sTVModeHeights__Q23EGG6Screen[2];
 
-// TODO(fork): 87.80% registers: the row/sign test lowers to a branch tree we
-// do not reproduce; everything else matches.
+// fabricated: the row/sign test's helper; retail's branch tree is what an
+// inlined helper leaves behind
+static inline bool SameSign(s32 a, s32 b) {
+    return ((a >= 0) && (b >= 0) || (a < 0) && (b < 0));
+}
+
+// TODO(fork): 88.54% registers: the row/sign test still lowers to another
+// branch tree (retail materializes the division compare and re-tests the
+// signs), and the second fn_801CE31C recomputes index / 3 where ours reuses
+// the condition's value.
 /**
  * @brief Moves the training menu cursor to a game and updates the layout
  *
@@ -746,10 +760,8 @@ extern "C" void fn_801FE230(Unk801FE230* pThis, s32 index) {
         }
     }
 
-    s32 same = (pThis->mUnk94 / 3 == index / 3) &&
-               ((pThis->mUnk94 < 0) && (index < 0) ||
-                (pThis->mUnk94 >= 0) && (index >= 0));
-    if (same) {
+    if ((index / 3 == pThis->mUnk94 / 3) &&
+        SameSign(index, pThis->mUnk94)) {
         return;
     }
 
@@ -806,11 +818,10 @@ extern "C" void fn_801FEEC8(Unk801FE230* pThis) {
     pThis->mUnk04 = 2;
     pThis->mpPane->SetVisible(true);
 
-    u32 value = pThis->mUnk88;
     pThis->mUnk98 = 0;
     pThis->mUnk99 = 1;
     pThis->mUnk94 = -1;
-    pThis->mUnk90 = value;
+    pThis->mUnk90 = pThis->mUnk88;
     pThis->mUnk08 = 2;
     pThis->mUnk9A = 0;
 
@@ -846,7 +857,7 @@ extern "C" void fn_801FEFC0(Unk801FE230* pThis) {
 
     RPSysLytAnmObj* pAnmObj = pThis->mpAnmObj;
     s32 frameNum =
-        pAnmObj->mFrameCtrl.mEndFrame - pAnmObj->mFrameCtrl.mStartFrame;
+        pAnmObj->getFrameCtrl().mEndFrame - pAnmObj->getFrameCtrl().mStartFrame;
     f32 rate = pAnmObj->mFrameCtrl.mUpdateRate;
     pThis->mUnk84 = (s32)((f32)frameNum / rate);
     pAnmObj->restart();
@@ -1136,8 +1147,8 @@ extern "C" void fn_801FF6F0(Unk801FE230* pThis, EGG::Archive* pArchive,
     pThis->mpLayout->bindAnmObjToPane(pThis->mpAnmObj, lbl_80389028 + 0x3C8,
                                       true);
 
-    s32 frameNum = pThis->mpAnmObj->mFrameCtrl.mEndFrame -
-                   pThis->mpAnmObj->mFrameCtrl.mStartFrame;
+    s32 frameNum = pThis->mpAnmObj->getFrameCtrl().mEndFrame -
+                   pThis->mpAnmObj->getFrameCtrl().mStartFrame;
     f32 rate = pThis->mpAnmObj->mFrameCtrl.mUpdateRate;
     pThis->mUnk84 = (s32)((f32)frameNum / rate);
 
@@ -1475,13 +1486,13 @@ extern "C" s32 fn_802068A4(void* pDst, s32 a, void* pSrc, s32 size, s32 flag);
  */
 extern "C" void fn_801FFFBC(Unk801FE230Icon* pThis) {
     Unk801FFFBCVirt* pVt = (Unk801FFFBCVirt*)pThis->mpVtbl34;
-    void* pOwner = fn_801F9390(lbl_804BF740, pThis->mId);
+    void* pOwner = fn_801F9390(lbl_804BF740, pThis->mData.mId);
     RPSysMessage* pMsg = *(RPSysMessage**)((u8*)pThis->mpSub38 + 0x20);
 
-    pThis->mpText24->setMessage(pMsg, pThis->mIdx5C + 0x7469, 0, 0);
-    pThis->mpText20->setMessage(pMsg, pThis->mIdx5C + 0x7469, 0, 0);
+    pThis->mpText24->setMessage(pMsg, pThis->mData.mIdx + 0x7469, 0, 0);
+    pThis->mpText20->setMessage(pMsg, pThis->mData.mIdx + 0x7469, 0, 0);
 
-    if (pThis->mIdx5C == 0) {
+    if (pThis->mData.mIdx == 0) {
         f32 vec[3] = {0.0f, 50.0f + *(f32*)((u8*)pThis->mpUnk08 + 0xA0), 0.0f};
         pVt->v0C();
         pVt->v7C();
@@ -1493,7 +1504,7 @@ extern "C" void fn_801FFFBC(Unk801FE230Icon* pThis) {
     RPSysLytAnmObj* pAnm = pThis->mpAnm;
     RPSysLayout::unbindAnmObjToPane(pAnm, pThis->mpPaneC, true);
 
-    if (pThis->mIdx5C == 0) {
+    if (pThis->mData.mIdx == 0) {
         RPSysLayout::bindAnmObjToPane(pAnm, pThis->mpPaneC, true);
         u8* pBytes = (u8*)pAnm;
         *(f32*)(pBytes + 0x14) = (f32)*(s16*)(pBytes + 0x8);
@@ -1505,8 +1516,8 @@ extern "C" void fn_801FFFBC(Unk801FE230Icon* pThis) {
     s32 extra = fn_801F8534(pOwner);
     pThis->mpText28->setMessage(pMsg, 0x746D, 0, 2, extra, remaining);
 
-    pThis->mpWindow1C->applyPlayerColor(pThis->mId, true);
-    pThis->mpPicture14->applyPlayerColor(pThis->mId);
+    pThis->mpWindow1C->applyPlayerColor(pThis->mData.mId, true);
+    pThis->mpPicture14->applyPlayerColor(pThis->mData.mId);
 
     u32 msgId = 0x7472;
     s32 r4 = 0;
@@ -1602,7 +1613,7 @@ extern "C" void fn_80200418(Unk801FE230* pThis) {
         fn_801F90E0(&tmp, lbl_804BF740, i);
         pEntry->mData = tmp.mData;
         fn_80206A30(&tmp, -1);
-        pEntry->mData.mWords[7] = i;
+        pEntry->mData.mId = i;
         pEntry = (Unk801FE230IconParams*)((u8*)pEntry - 0x24);
     } while (--i >= 0);
 
@@ -1632,9 +1643,9 @@ extern "C" void fn_801AF40C();
 extern "C" void fn_801F18E8(void* pObj);
 
 // Extern Data
-extern "C" const u8 lbl_804C218C;
-extern "C" const u8 lbl_804C218D;
-extern "C" const u8 lbl_804C218E;
+extern "C" u8 lbl_804C218C;
+extern "C" u8 lbl_804C218D;
+extern "C" u8 lbl_804C218E;
 
 /**
  * @brief Object drawn by fn_801FFEE0, as seen by this unit
@@ -1652,8 +1663,12 @@ struct Unk801FFEE0 {
     s32 mCount;                  // at 0x80
 };
 
-// TODO(fork): 86.76% registers: the object pointer lands in r31 where retail
-// keeps it in r26.
+// TODO(fork): 98.42% registers: every instruction is retail's but the
+// callee-saved map is permuted (index r28 vs r27, walk r30 vs r28, icon r27 vs
+// r30, manager byte r29 vs r31, screen r31 vs r29) and the by-value GXColor
+// local and its argument copy swap stack slots (retail's local at 8, copy at
+// 12). Loop forms (for/while/pointer walk/inline indexing) and declaration
+// orders all compile to the same coloring.
 
 /**
  * @brief Draws the training menu's game icons
@@ -1674,17 +1689,16 @@ extern "C" void fn_801FFEE0(Unk801FFEE0* pObj) {
 
     pObj->mpLayout->draw();
 
+    u8 mgrByte = pObj->mpMgr[0xB5];
     s32 i = pObj->mCount - 1;
-    Unk801FE230Icon** ppIcon = &pObj->mpIcons[i];
-    u8 alpha = pObj->mpMgr[0xB5];
     do {
-        Unk801FE230Icon* pIcon = *ppIcon;
+        Unk801FE230Icon* pIcon = pObj->mpIcons[i];
         pIcon->mpLayout->draw();
-        GXColor color = {lbl_804C218C, lbl_804C218D, lbl_804C218E, alpha};
+        void* pData = fn_801F9390(lbl_804BF740, pIcon->mData.mId);
+        GXColor color = {lbl_804C218C, lbl_804C218D, lbl_804C218E, mgrByte};
         RPSysLayout::drawKokeshiIcon(
             RPGrpRenderer::GetCurrentScreen(), pIcon->mpPane,
-            fn_801F84B8(fn_801F9390(lbl_804BF740, pIcon->mId)), color);
-        ppIcon--;
+            fn_801F84B8(pData), color);
     } while (--i >= 0);
 
     fn_801AF40C();

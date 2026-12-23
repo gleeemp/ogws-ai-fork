@@ -105,14 +105,6 @@ static inline void Blend(nw4r::math::VEC3& r, const nw4r::math::VEC3& v,
     r += nw4r::math::VEC3(v * t);
 }
 
-//! Moves a value from one range to another along a power curve
-static inline f32 Curve(f32 value, f32 inLow, f32 inHigh, f32 outLow,
-                        f32 outHigh, f32 power) {
-    return (outHigh - outLow) *
-               fn_802A3CF4(power, (value - inLow) / (inHigh - inLow)) +
-           outLow;
-}
-
 //! Moves a value along a power curve and clamps the result in place
 static inline f32 ClampedCurve(f32 outLow, f32 outHigh, f32 inLow, f32 inHigh,
                                f32 value, f32 power) {

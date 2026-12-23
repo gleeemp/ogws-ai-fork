@@ -4,6 +4,7 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_8022B7D4.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023E50C.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802356E4.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80227C3C.h>
 
 #include <nw4r/math/math_arithmetic.h>
 #include <nw4r/math/math_types.h>
@@ -21,6 +22,7 @@
 extern "C" void fn_801BE340(void* pObj);
 extern "C" void fn_80249284(void* pObj);
 extern "C" void fn_80225A00(void* pObj, int arg1, int arg2);
+extern "C" s32 fn_8021C480(RPTnsSndObject* pObj);
 extern "C" void fn_801BDDE0(f32* pOut, f32* pA, nw4r::math::MTX34* pB);
 extern "C" int fn_801BE1A8(f32* pDst, f32* pSrc);
 extern "C" void* fn_8021BD48();
@@ -33,7 +35,7 @@ extern "C" void fn_801BE348(void* pObj);
 extern "C" void fn_80225F10(void* pObj, s32 arg);
 extern "C" void fn_802263E4(void* pObj);
 extern "C" void fn_80225530(void* pObj);
-extern "C" void fn_8024929C(void* pObj, f32* pVec);
+extern "C" void fn_8024929C(void* pObj, nw4r::math::VEC3* pVec);
 extern "C" void fn_801BD8C0(void* pDst0, void* pDst1, void* pSrc);
 extern "C" void fn_801FFE90(void* pObj);
 extern "C" void fn_801FFCF8(void* pObj, f32 arg);
@@ -117,19 +119,6 @@ extern "C" void fn_80226D00(void* pObj, int mode) {
 }
 
 /**
- * @brief Interface object at 0x44 of a model, as this unit calls it
- *
- * fabricated: nothing in the binary names the class; only slot 0x1C is read
- * from the retail call, which passes the model itself and a boolean.
- */
-struct UnkTnsModelInterfaceVtbl {
-    char unk00[0x1C];                              // at 0x0
-    void (*field_1C)(RPGrpModel* pModel, bool arg); // at 0x1C
-};
-
-// TODO(fork): 99.68% registers: mwcc loads the owner's 0x14 word into r5 where
-// retail reuses r4 (the model's interface vtable then takes r4 instead of r12).
-/**
  * @brief Registers the trial's models with the shadow texture and syncs state
  *
  * @param pObj Object
@@ -140,8 +129,7 @@ extern "C" void fn_80226BCC(Unk803C4230* pObj) {
 
     Unk803C4230Owner* pOwner = pObj->mpUnkAC;
     RPGrpModel* pModel = pObj->mpUnk50->mpModel;
-    (*(UnkTnsModelInterfaceVtbl**)((u8*)pModel + 0x44))
-        ->field_1C(pModel, pOwner->mUnk14 != 0);
+    pModel->SetReverseCulling(pOwner->mUnk14 != 0);
 
     RPGrpShadowTexture* pShadow =
         *(RPGrpShadowTexture**)((u8*)pObj->mpUnk04 + 0x18);
@@ -466,8 +454,8 @@ extern "C" int fn_80225C60(Unk803C4230* pObj, int idx) {
  */
 struct UnkTns802265B4Node {
     char pad_00[0x8]; // offset 0x0, size 0x8
-    f32 mPos[3];      // offset 0x8, size 0xC
-    f32 mRot[9];      // offset 0x14, size 0x24
+    nw4r::math::VEC3 mPos;  // offset 0x8, size 0xC
+    nw4r::math::MTX33 mRot; // offset 0x14, size 0x24
 };
 
 /**
@@ -541,23 +529,6 @@ struct UnkTns802263E4Vtbl {
 struct UnkTns802263E4Model {
     char pad_00[0x44];               // offset 0x0, size 0x44
     UnkTns802263E4Vtbl* mpVtbl;      // offset 0x44, size 0x4
-};
-
-/**
- * @brief Vtable of the object fn_80225F10 drives, slots at 0x40, 0x54 and 0x5C
- */
-struct UnkTns80225F10Vtbl {
-    char pad_00[0x40]; // offset 0x0, size 0x40
-    void (*field_40)(void* pThis, s32 arg0, f32 arg1, s32 arg2); // offset 0x40
-    char pad_44[0x10]; // offset 0x44, size 0x10
-    void (*field_54)(void* pThis, s32 arg0, f32 arg1, s32 arg2); // offset 0x54
-    char pad_58[0x4];  // offset 0x58, size 0x4
-    void (*field_5C)(void* pThis, s32 arg0, f32 arg1, s32 arg2); // offset 0x5C
-};
-
-struct UnkTns80225F10Obj {
-    char pad_00[0x68]; // offset 0x0, size 0x68
-    UnkTns80225F10Vtbl* mpVtbl; // offset 0x68, size 0x4
 };
 
 extern "C" const f32 lbl_804C2718;
@@ -642,14 +613,13 @@ extern "C" void fn_802263E4(void* pArg) {
 /**
  * @brief Advances the object's leaning state for one frame
  */
-// TODO(fork): 75.78% jump table: the mode switch's table is an external
-// symbol in retail; the shared case body and the schedule are left. The frame
-// is 0x60 against retail's 0x90, and ours widens one argument with
-// `clrlwi r5, r29, 16` where retail passes r29 unchanged.
+// TODO(fork): 76.37% jump table: the mode switch's blocks are laid out in
+// another order than retail's and its jump table is a named external symbol;
+// the saved FPR assignment differs (retail keeps f25..f31).
 extern "C" void fn_80225F10(void* pObj, s32) {
     u8* pBytes = (u8*)pObj;
-    UnkTns80225F10Obj* pTargetObj = (UnkTns80225F10Obj*)*(void**)(
-        (u8*)*(void**)((u8*)*(void**)(pBytes + 0x50) + 4) + 0x2C);
+    RPGrpModel* pModel = *(RPGrpModel**)((u8*)*(void**)(pBytes + 0x50) + 4);
+    RPGrpModelAnm* pAnm = pModel->GetModelAnm();
     f32 ratio = (*(f32*)((u8*)*(void**)((u8*)*(void**)(pBytes + 4) + 0xC) +
                          0x48) -
                  0.4f) /
@@ -784,21 +754,15 @@ extern "C" void fn_80225F10(void* pObj, s32) {
 
         {
             s32 idx = fn_80225C60((Unk803C4230*)pObj, *(s32*)(pBytes + 0xD4));
-            pTargetObj->mpVtbl->field_40(pTargetObj, 0, 0.0f,
-                                          (u16)idx);
-            pTargetObj->mpVtbl->field_5C(pTargetObj, 0, 0.0f,
-                                          (u16)idx);
-            pTargetObj->mpVtbl->field_54(pTargetObj, 0, pRamp->mValue,
-                                          (u16)idx);
+            pAnm->Start(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
+            pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
+            pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, (u16)idx, pRamp->mValue);
         }
         {
             s32 idx = fn_80225C60((Unk803C4230*)pObj, *(s32*)(pBytes + 0xD8));
-            pTargetObj->mpVtbl->field_40(pTargetObj, 0, 0.0f,
-                                          (u16)idx);
-            pTargetObj->mpVtbl->field_5C(pTargetObj, 0, 0.0f,
-                                          (u16)idx);
-            pTargetObj->mpVtbl->field_54(pTargetObj, 0, pRamp->mValue,
-                                          (u16)idx);
+            pAnm->Start(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
+            pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
+            pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, (u16)idx, pRamp->mValue);
         }
     }
 
@@ -817,9 +781,9 @@ extern "C" void fn_802265B4(UnkTns802265B4* pObj) {
     pModel->mpVtbl->field_3C(pModel, pObj->field_C2, &mtx, pObj->mpNode50);
 
     UnkTns802265B4Node* pNode = pObj->mpNode4C;
-    pNode->mPos[0] = mtx.m[0][3];
-    pNode->mPos[1] = mtx.m[1][3];
-    pNode->mPos[2] = mtx.m[2][3];
+    pNode->mPos.x = mtx.m[0][3];
+    pNode->mPos.y = mtx.m[1][3];
+    pNode->mPos.z = mtx.m[2][3];
 
     f32 basis[9];
     if (pObj->mpOwner->mUnk14 != 0) {
@@ -846,15 +810,15 @@ extern "C" void fn_802265B4(UnkTns802265B4* pObj) {
 
     UnkTns802265B4Scene* pScene = pObj->mpScene;
     if ((pScene->mFlags & 4) != 0 || pScene->field_BC == 1) {
-        pNode->mRot[0] = basis[0];
-        pNode->mRot[1] = basis[1];
-        pNode->mRot[2] = basis[2];
-        pNode->mRot[3] = basis[3];
-        pNode->mRot[4] = basis[4];
-        pNode->mRot[5] = basis[5];
-        pNode->mRot[6] = basis[6];
-        pNode->mRot[7] = basis[7];
-        pNode->mRot[8] = basis[8];
+        pNode->mRot.a[0] = basis[0];
+        pNode->mRot.a[1] = basis[1];
+        pNode->mRot.a[2] = basis[2];
+        pNode->mRot.a[3] = basis[3];
+        pNode->mRot.a[4] = basis[4];
+        pNode->mRot.a[5] = basis[5];
+        pNode->mRot.a[6] = basis[6];
+        pNode->mRot.a[7] = basis[7];
+        pNode->mRot.a[8] = basis[8];
         pObj->mAngleX = 0.0f;
         pObj->mAngleY = 0.0f;
         return;
@@ -871,15 +835,15 @@ extern "C" void fn_802265B4(UnkTns802265B4* pObj) {
 
         f32 out[9];
         fn_801BDDE0(out, basis, &rot);
-        pNode->mRot[0] = out[3];
-        pNode->mRot[1] = out[4];
-        pNode->mRot[2] = out[5];
-        pNode->mRot[3] = out[6];
-        pNode->mRot[4] = out[7];
-        pNode->mRot[5] = out[8];
-        pNode->mRot[6] = out[0];
-        pNode->mRot[7] = out[1];
-        pNode->mRot[8] = out[2];
+        pNode->mRot.a[0] = out[3];
+        pNode->mRot.a[1] = out[4];
+        pNode->mRot.a[2] = out[5];
+        pNode->mRot.a[3] = out[6];
+        pNode->mRot.a[4] = out[7];
+        pNode->mRot.a[5] = out[8];
+        pNode->mRot.a[6] = out[0];
+        pNode->mRot.a[7] = out[1];
+        pNode->mRot.a[8] = out[2];
         return;
     }
 
@@ -915,9 +879,9 @@ extern "C" void fn_802265B4(UnkTns802265B4* pObj) {
     }
 
     f32 dir[3];
-    dir[0] = target[0] - pNode->mPos[0];
-    dir[1] = target[1] - pNode->mPos[1];
-    dir[2] = target[2] - pNode->mPos[2];
+    dir[0] = target[0] - pNode->mPos.x;
+    dir[1] = target[1] - pNode->mPos.y;
+    dir[2] = target[2] - pNode->mPos.z;
     if (fn_801BE1A8(dir, dir) == 0) {
         dir[0] = lbl_804A4794[0];
         dir[1] = lbl_804A4794[1];
@@ -993,15 +957,15 @@ extern "C" void fn_802265B4(UnkTns802265B4* pObj) {
 
     f32 out[9];
     fn_801BDDE0(out, basis, &rot);
-    pNode->mRot[0] = out[3];
-    pNode->mRot[1] = out[4];
-    pNode->mRot[2] = out[5];
-    pNode->mRot[3] = out[6];
-    pNode->mRot[4] = out[7];
-    pNode->mRot[5] = out[8];
-    pNode->mRot[6] = out[0];
-    pNode->mRot[7] = out[1];
-    pNode->mRot[8] = out[2];
+    pNode->mRot.a[0] = out[3];
+    pNode->mRot.a[1] = out[4];
+    pNode->mRot.a[2] = out[5];
+    pNode->mRot.a[3] = out[6];
+    pNode->mRot.a[4] = out[7];
+    pNode->mRot.a[5] = out[8];
+    pNode->mRot.a[6] = out[0];
+    pNode->mRot.a[7] = out[1];
+    pNode->mRot.a[8] = out[2];
 }
 
 /**
@@ -1037,16 +1001,6 @@ struct UnkTns80226DA0Action {
 };
 
 /**
- * @brief Table object holding the materials, as this function sees it
- */
-struct UnkTns80226DA0TableObj {
-    char pad_00[0x30];   // offset 0x0, size 0x30
-    void** mpMaterials;  // offset 0x30, size 0x4
-    char pad_34[0x10];   // offset 0x34, size 0x10
-    UnkTns802265B4Vtbl* mpVtbl; // offset 0x44, size 0x4
-};
-
-/**
  * @brief Object this function operates on
  */
 struct UnkTns80226DA0 {
@@ -1056,7 +1010,7 @@ struct UnkTns80226DA0 {
     f32 field_C;       // offset 0xC, size 0x4
     f32 field_10;      // offset 0x10, size 0x4
     f32 field_14;      // offset 0x14, size 0x4
-    f32 field_18[9];   // offset 0x18, size 0x24
+    nw4r::math::MTX33 field_18; // offset 0x18, size 0x24
     f32 field_3C;      // offset 0x3C, size 0x4
     f32 field_40;      // offset 0x40, size 0x4
     f32 field_44;      // offset 0x44, size 0x4
@@ -1079,8 +1033,9 @@ struct UnkTns80226DA0 {
 /**
  * @brief Updates the scene object for one frame
  */
-// TODO(fork): 75.26% big: the table calls are hypotheses from the retail
-// sequences; the frame is 0x60 against retail's 0x50.
+// TODO(fork): 89.10% registers: the material loop is a pointer walk where
+// retail indexes from count-1, and the action-loop temporaries are scheduled
+// differently; the paired stores at the start are false positives.
 extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
     if (pObj->field_B8 != 0) {
         ((RPSysKokeshiManager*)spInstance__19RPSysKokeshiManager)
@@ -1096,35 +1051,27 @@ extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
                 (RPGrpModel*)*(void**)((u8*)pObj->mpNode54 + 4), 0, 0x46,
                 0x46, 0x5A);
 
-        UnkTns80226DA0TableObj* pTableObj =
-            *(UnkTns80226DA0TableObj**)((u8*)pObj->field_8->field_48 + 4);
-        u16 count = pTableObj->mpVtbl->field_5C(pTableObj);
-        void** ppMaterial = pTableObj->mpMaterials + count;
-        while (ppMaterial > pTableObj->mpMaterials) {
+        RPGrpModel* pModel =
+            *(RPGrpModel**)((u8*)pObj->field_8->field_48 + 4);
+        u16 count = pModel->GetMaterialNum();
+        RPGrpModelMaterial** ppMaterial = pModel->mppMaterials + count;
+        while (ppMaterial > pModel->mppMaterials) {
             --ppMaterial;
-            void* pMaterial = *ppMaterial;
-            *(u16*)((u8*)pMaterial + 0x36) = 0;
-            *(u16*)((u8*)pMaterial + 0x30) = 0x46;
-            *(u16*)((u8*)pMaterial + 0x32) = 0x46;
-            *(u16*)((u8*)pMaterial + 0x34) = 0x5A;
-            *(u32*)pMaterial |= 0x10;
+            RPGrpModelMaterial* pMaterial = *ppMaterial;
+            pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].a = 0;
+            pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].r = 0x46;
+            pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].g = 0x46;
+            pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].b = 0x5A;
+            pMaterial->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
         }
     }
 
     UnkTns802265B4Node* pNode50 = pObj->mpNode50;
-    pNode50->mRot[0] = pObj->field_18[0];
-    pNode50->mRot[1] = pObj->field_18[1];
-    pNode50->mRot[2] = pObj->field_18[2];
-    pNode50->mRot[3] = pObj->field_18[3];
-    pNode50->mRot[4] = pObj->field_18[4];
-    pNode50->mRot[5] = pObj->field_18[5];
-    pNode50->mRot[6] = pObj->field_18[6];
-    pNode50->mRot[7] = pObj->field_18[7];
-    pNode50->mRot[8] = pObj->field_18[8];
-    pNode50->mPos[0] = pObj->field_C;
-    pNode50->mPos[1] = pObj->field_10;
-    pNode50->mPos[2] = pObj->field_14;
-    fn_80225F10(pObj, *(s32*)&pObj->field_18[6]);
+    pNode50->mRot = pObj->field_18;
+    pNode50->mPos.x = pObj->field_C;
+    pNode50->mPos.y = pObj->field_10;
+    pNode50->mPos.z = pObj->field_14;
+    fn_80225F10(pObj, *(s32*)&pObj->field_18._20);
 
     void* pModeObj = *(void**)((u8*)lbl_804BF768 + 0x2C);
     u16 modeWord = *(u16*)((u8*)pModeObj + 8);
@@ -1180,11 +1127,9 @@ extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
     fn_802263E4(pObj);
     pObj->field_8->field_4C = pObj->field_B8;
 
-    f32 vec[3];
-    vec[0] = pNode50->mPos[0];
-    vec[1] = pNode50->mPos[1] + 10.0f;
-    vec[2] = pNode50->mPos[2];
-    fn_8024929C(pObj->field_8, vec);
+    nw4r::math::VEC3 vec = pNode50->mPos;
+    vec.y += 10.0f;
+    fn_8024929C(pObj->field_8, &vec);
 
     fn_802265B4((UnkTns802265B4*)pObj);
 
@@ -1275,13 +1220,12 @@ extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
         fn_80225530(pObj);
 
         void* pObjF = *(void**)((u8*)pObj->field_4 + 0x38);
-        s32 var = *(s32*)((u8*)pObjF + 8) >= 0
-                      ? *(s32*)((u8*)pObjF + 4)
-                      : 4;
-        void* pObjX =
-            *(void**)((u8*)*(void**)((u8*)pObj->field_8 + 4) + 0x2C);
-        ((UnkTns802265B4Model*)pObjX)->mpVtbl->field_54(pObjX, 2, 0,
-                                                         (f32)var);
+        s32 var = *(s32*)((u8*)pObjF + 8) < 0
+                      ? 4
+                      : *(s32*)((u8*)pObjF + 4);
+        RPGrpModel* pModel8 = *(RPGrpModel**)((u8*)pObj->field_8 + 4);
+        RPGrpModelAnm* pAnm8 = pModel8->GetModelAnm();
+        pAnm8->SetFrame(RPGrpModelAnm::Anm_TexPat, 0, (f32)var);
     }
 }
 
@@ -1406,78 +1350,234 @@ extern "C" Unk803C4230* fn_80227778(Unk803C4230* pObj,
 }
 
 /**
+ * @brief One of the two hit-effect entries at 0x88 of the object
+ */
+struct UnkTns80225530Entry {
+    nw4r::math::VEC3 mPos;   // at 0x0
+    f32 mUnk0C;             // at 0xC
+    nw4r::math::VEC3 mVec10; // at 0x10
+    u16 mUnk1C;             // at 0x1C
+    u16 mUnk1E;             // at 0x1E
+    s32 mUnk20;             // at 0x20
+};
+
+/**
+ * @brief Object fn_80225530 operates on, with its two hit-effect entries
+ */
+struct UnkTns80225530Obj {
+    char pad_00[0x64];             // at 0x0
+    UnkTns80225530Entry mEntry[2]; // at 0x64
+};
+
+/**
  * @brief Spawns the trial's hit effect for the object's two entries
  *
  * @param pObj Object
  */
-// TODO(fork): 94.11% registers: the model call is a real RPGrpModel method
-// now (r12), but the second table call at 0x78/0x60 still loads into r6, and
-// the matrix stores are scheduled differently.
 extern "C" void fn_80225530(void* pObj) {
-    u8* pEntry = (u8*)pObj + 0x88;
+    Unk803C4230* pThis = (Unk803C4230*)pObj;
+    UnkTns80225530Entry* pEntry = &((UnkTns80225530Obj*)pObj)->mEntry[1];
 
-    for (s32 i = 1; i >= 0; i--, pEntry -= 0x24) {
+    for (s32 i = 1; i >= 0; i--, pEntry--) {
         f32 mtx[3][4];
 
-        void* pMgr = *(void**)((u8*)pObj + 0x50);
-        RPGrpModel* pSub = *(RPGrpModel**)((u8*)pMgr + 4);
-        pSub->GetWorldMtx(*(u16*)(pEntry + 0x1C), (nw4r::math::MTX34*)mtx);
+        RPGrpModel* pSub = pThis->mpUnk50->mpModel;
+        pSub->GetWorldMtx(pEntry->mUnk1C, (nw4r::math::MTX34*)mtx);
 
-        PSMTXMultVec((const f32(*)[4])mtx, (const Vec*)(pEntry + 0x10),
-                     (Vec*)pEntry);
+        PSMTXMultVec((const f32(*)[4])mtx, (const Vec*)&pEntry->mVec10,
+                     (Vec*)&pEntry->mPos);
 
-        if (*(f32*)(pEntry + 4) >= *(f32*)(pEntry + 0xC)) {
-            *(s32*)(pEntry + 0x20) = 0;
+        if (pEntry->mPos.y >= pEntry->mUnk0C) {
+            pEntry->mUnk20 = 0;
         } else {
-            if (*(s32*)(pEntry + 0x20) == 0) {
+            if (pEntry->mUnk20 == 0) {
                 const char* pEffectName = lbl_8038B4A0 + 0x126;
                 RPSysEffect effect(pEffectName, 0, 0);
                 effect.create();
 
-                EGG::Vector3f pos = *(EGG::Vector3f*)pEntry;
+                nw4r::math::VEC3 pos = pEntry->mPos;
                 pos.y = 0.0f;
                 effect.setPos(pos);
                 effect.update();
 
-                void* pOther = *(void**)((u8*)pObj + 4);
-                void* pSub2 = *(void**)((u8*)pOther + 4);
-                void* pVt2 = *(void**)((u8*)pSub2 + 0x78);
-                ((void (*)(void*, s32, s32))(
-                    *(void**)((u8*)pVt2 + 0x60)))(pSub2, 0x22, 0);
+                pThis->mpUnk04->mpSndObject->startSound((u32)0x22, (u32)0);
 
                 f32 mtx2[3][4];
+                void* pModeMgr = lbl_804BF768->mpUnk2C;
                 mtx2[0][3] = pos.x;
                 mtx2[1][3] = pos.y;
                 mtx2[2][3] = pos.z;
-                fn_801C7E80(*(void**)((u8*)lbl_804BF768 + 0x2C), 3, mtx2, NULL);
+                fn_801C7E80(pModeMgr, 3, mtx2, NULL);
             }
-            *(s32*)(pEntry + 0x20) = 1;
+            pEntry->mUnk20 = 1;
         }
     }
 }
-
-// Extern Functions
-extern "C" void fn_8022569C(void* pObj, s32 mode, s32* pOutValue,
-                            s32* pOutFrame);
 
 // Extern Data
 extern "C" const f32 lbl_804C2718;
 const s32 lbl_8038B448[22] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0};
 
 /**
- * @brief One pose the trial keeps in its four-entry history
+ * @brief Picks the trial's pose value and frame offset for a mode
+ *
+ * @param pObj Object
+ * @param mode Pose mode
+ * @param pOutValue Pose value
+ * @param pOutFrame Frame offset
  */
-struct UnkTns80225A00Entry {
-    s32 field_00; // at 0x0
-    s32 field_04; // at 0x4
-    f32 field_08; // at 0x8
-    s32 field_0C; // at 0xC
-    s32 field_10; // at 0x10
-    s32 field_14; // at 0x14
-    s32 field_18; // at 0x18
-    f32 field_1C; // at 0x1C
-    f32 field_20; // at 0x20
-};
+extern "C" void fn_8022569C(Unk803C4230* pThis, s32 mode, s32* pOutValue,
+                            s32* pOutFrame) {
+    s32 i;
+    UnkTns80225A00Entry* pEntry;
+    s32 value;
+    s32 frame;
+
+    switch (mode) {
+    case 0:
+        if (((Unk80227C3C*)((Unk802356E4Mgr*)lbl_804BF768->mpUnk24)
+                                 ->mpUnk1A0)
+                    ->state == 2 &&
+            fn_8021C480(pThis->mpUnk04) != 0) {
+            if (pThis->mpUnk04->mUnk80 == 1) {
+                value = 2;
+            } else if (pThis->mpUnk04->mUnk80 == 0) {
+                value = 1;
+            } else {
+                value = 0;
+            }
+        } else {
+            value = 0;
+        }
+        break;
+    case 1:
+        if (fn_8021C480(pThis->mpUnk04) != 0 &&
+            pThis->mpUnk04->mUnk80 == 1) {
+            value = 4;
+        } else {
+            value = 3;
+        }
+        break;
+    case 2:
+        if (fn_8021C480(pThis->mpUnk04) != 0 &&
+            pThis->mpUnk04->mUnk80 == 0) {
+            value = 6;
+        } else {
+            value = 5;
+        }
+        break;
+    case 3:
+        if (pThis->mpUnk04->mpUnk0C->mUnk44 >= 0.4f) {
+            value = 0xF;
+        } else {
+            value = 0xE;
+        }
+        break;
+    case 4:
+        if (pThis->mpUnk04->mpUnk0C->mUnk44 >= 0.4f) {
+            value = 0x11;
+        } else {
+            value = 0x10;
+        }
+        break;
+    case 5:
+        value = 0x12;
+        break;
+    case 6:
+        value = 0x13;
+        break;
+    case 7:
+        value = 0x14;
+        break;
+    }
+
+    switch (value) {
+    case 1:
+    case 2: {
+        f32 weight;
+        f32 remaining;
+        f32 total;
+        total = 0.0f;
+        remaining = 1.0f;
+        pEntry = pThis->mHistory;
+        for (i = 0; i < 4; i++, pEntry++) {
+            weight = remaining * pEntry->field_1C;
+            remaining -= weight;
+            if (remaining < 0.0f) {
+                remaining = 0.0f;
+            }
+            if (fn_80225C60(pThis, pEntry->field_00) == 0x14) {
+                total += weight;
+            }
+        }
+        if (total > 0.0f) {
+            value = 0;
+        }
+        break;
+    }
+    case 6: {
+        f32 weight;
+        f32 remaining;
+        f32 total;
+        total = 0.0f;
+        remaining = 1.0f;
+        UnkTns80225A00Entry* pEntry = pThis->mHistory;
+        for (s32 i = 0; i < 4; i++, pEntry++) {
+            weight = remaining * pEntry->field_1C;
+            remaining -= weight;
+            if (remaining < 0.0f) {
+                remaining = 0.0f;
+            }
+            if (fn_80225C60(pThis, pEntry->field_00) == 0x14) {
+                total += weight;
+            }
+        }
+        if (total > 0.0f) {
+            value = 5;
+        }
+        break;
+    }
+    case 4: {
+        f32 weight;
+        f32 remaining;
+        f32 total;
+        total = 0.0f;
+        remaining = 1.0f;
+        UnkTns80225A00Entry* pEntry = pThis->mHistory;
+        for (s32 i = 0; i < 4; i++, pEntry++) {
+            weight = remaining * pEntry->field_1C;
+            remaining -= weight;
+            if (remaining < 0.0f) {
+                remaining = 0.0f;
+            }
+            if (fn_80225C60(pThis, pEntry->field_00) == 0x14) {
+                total += weight;
+            }
+        }
+        if (total > 0.0f) {
+            value = 3;
+        }
+        break;
+    }
+    }
+
+    switch (mode) {
+    case 0:
+    case 1:
+    case 2:
+        frame = value + 7;
+        break;
+    case 7:
+        frame = 21;
+        break;
+    default:
+        frame = value;
+        break;
+    }
+
+    *pOutValue = value;
+    *pOutFrame = frame;
+}
 
 // TODO(fork): 85.43% registers: the descending blend loop is a do-while now;
 // the callee-saved allocation still spans fewer registers than retail's
@@ -1698,7 +1798,7 @@ extern "C" void fn_80225A00(void* pObj, int mode, int force) {
 
     s32 value;
     s32 frame;
-    fn_8022569C(pObj, mode, &value, &frame);
+    fn_8022569C((Unk803C4230*)pObj, mode, &value, &frame);
 
     if (force == 0 && value == *(s32*)(pBytes + 0xD4)) {
         return;

@@ -58,7 +58,7 @@ public:
 
 //! Spline point, 0x30 bytes, built as an array by fn_801C71F4
 struct UnkSplinePoint {
-    UnkSplinePoint() {}
+    UnkSplinePoint();
     f32 unk[12]; // at 0x0
 };
 
@@ -126,12 +126,17 @@ struct UnkVirtualHolder {
 
 
 extern "C" UnkBig* fn_801C71F4(UnkBig* p, int arg);
-extern f32 lbl_804C1BC0;
-extern f32 lbl_804C1BC4;
-extern f32 lbl_804C1BC8;
+extern const f32 lbl_804C1BC0;
+extern const f32 lbl_804C1BC4;
+extern const f32 lbl_804C1BC8;
+extern const f32 lbl_804C1BA0;
+extern const f32 lbl_804C1BA4;
+extern const f32 lbl_804C1BA8;
+extern const f32 lbl_804C1BAC;
+extern const f32 lbl_804C1BB0;
 
 extern void* lbl_803C1B00[];
-extern f32 lbl_804C1BDC;
+extern const f32 lbl_804C1BDC;
 
 extern "C" void fn_801C76D0(UnkFrameState* p, f32 value);
 extern "C" UnkArray* fn_801C82E0(UnkArray* p, u16 count) DECOMP_DONT_INLINE;
@@ -553,7 +558,75 @@ extern "C" void fn_801C72A0(u8* p) {
     memset(p + 0x4, 0, 0xC);
 }
 
-extern "C" void fn_801C729C() {}
+// fabricated: index wrap helper shared by the spline fills in this unit
+static s32 WrapSplineIndex(UnkBig* p, s32 index) {
+    while (index < 0) {
+        index += p->m190;
+    }
+    while (index >= p->m190) {
+        index -= p->m190;
+    }
+    return index;
+}
+
+// fabricated: Hermite value and companion term at t
+static inline void EvalHermite(f32 t, f32 v0, f32 v1, f32 s0, f32 s1,
+                               f32* pOut) {
+    f32 t2 = t * t;
+    f32 h00 = lbl_804C1BA0 + (2.0f * t * t * t - 3.0f * t * t);
+    f32 h01 = -2.0f * t * t * t + 3.0f * t * t;
+    f32 h10 = t + (t * t * t - 2.0f * t * t);
+    f32 h11 = t * t * t - t2;
+
+    pOut[0] = v0 * h00 + v1 * h01 + s0 * h10 + s1 * h11;
+    pOut[1] = lbl_804C1BA4 * h00 + v1 * h01 + lbl_804C1BA0 * h10 +
+              lbl_804C1BA0 * h11;
+}
+
+// TODO(fork): 59.44% big: Hermite spline fill; the frame is 0xA0 against retail's
+// 0x110, so the original kept more intermediates live across the loop
+extern "C" void fn_801C67B8(UnkBig* p, s32 arg, f32 f1, f32 f2) {
+    f32 scale = p->m1B4;
+    s32* pKey = &p->m198;
+    for (s32 comp = 0; comp < 3; comp++, pKey++) {
+        s32 key = *pKey;
+        if (key >= 0) {
+            s32 end = p->m18C;
+            if (end < key) {
+                end += p->m190;
+            }
+            s32 span = end - key;
+            UnkSplinePoint* pPts = p->m194;
+
+            f32 diff = pPts[WrapSplineIndex(p, key - 1)].unk[3 + comp] -
+                       pPts[WrapSplineIndex(p, key - 2)].unk[3 + comp];
+            f32 tanA = diff * (f1 * (f32)(arg + span) + p->m1AC);
+            f32 tanB = -diff * (f2 * (f32)(arg + span) + p->m1B0);
+            f32 base = pPts[WrapSplineIndex(p, key - 1)].unk[3 + comp];
+            f32 nextF = (f32)(arg + span + 1);
+
+            s32 idx = key;
+            s32 count = span;
+            if (key < end) {
+                do {
+                    f32 t = (f32)(idx + 1 - key) / (f32)(span + 1);
+                    f32 out[2];
+                    EvalHermite(t, base, nextF, tanA, tanB, out);
+
+                    f32 v = out[0];
+                    if (!(v > lbl_804C1BA4)) {
+                        v = -v;
+                    }
+                    if (v > scale) {
+                        pPts[WrapSplineIndex(p, idx)].unk[3 + comp] = out[0];
+                    }
+                    idx++;
+                } while (--count != 0);
+            }
+            *pKey = -1;
+        }
+    }
+}
 
 /**
  * @brief Sets up the big state object with n spline points
@@ -562,15 +635,17 @@ extern "C" void fn_801C729C() {}
  * @param n Number of spline points
  * @return Big state object
  */
-// TODO(fork): 95.31% registers: retail passes fn_801C729C as the array constructor (the empty ctor is elided here, so NULL), and keeps n and p in r31 and r30; the permuter found no match
 extern "C" UnkBig* fn_801C71F4(UnkBig* p, int n) {
     p->m190 = n;
     p->m194 = new UnkSplinePoint[n];
     memset(p->m194, 0, n * 0x30);
 
-    f32 a = lbl_804C1BC0;
-    f32 b = lbl_804C1BC4;
-    f32 c = lbl_804C1BC8;
+    f32 c;
+    f32 b;
+    f32 a;
+    a = lbl_804C1BC0;
+    b = lbl_804C1BC4;
+    c = lbl_804C1BC8;
     p->m18C = 0;
     p->m1A0 = -1;
     p->m19C = -1;
@@ -582,3 +657,5 @@ extern "C" UnkBig* fn_801C71F4(UnkBig* p, int n) {
     p->m1B4 = c;
     return p;
 }
+
+UnkSplinePoint::UnkSplinePoint() {}

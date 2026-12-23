@@ -60,6 +60,10 @@ public:
         return mpShadowTextureManager->IsEnable();
     }
 
+    EGG::ShadowTextureManager* GetShadowTextureManager() const {
+        return mpShadowTextureManager;
+    }
+
 private:
     //! Shadow texture manager
     EGG::ShadowTextureManager* mpShadowTextureManager; // at 0xC

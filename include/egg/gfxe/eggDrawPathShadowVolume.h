@@ -30,6 +30,11 @@ public:
     //! Flag word the draw path setup sets; public for RPGrpDrawPathManager
     u16 m_0x7C; // at 0x7C
 
+    //! Sets the color used by the shadow volume outline
+    void SetColor(const GXColor& rColor) { // fabricated
+        m_0x88 = rColor;
+    }
+
 private:
     u8 m_0x7E;
     u8 m_0x7F;

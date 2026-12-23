@@ -345,7 +345,7 @@ extern "C" void fn_8029859C(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pIn,
 
 //! Sound player of the current scene
 extern "C" void fn_8029A5EC(void* a, void* b, void* c);
-extern "C" void fn_80299C70(void* a, s32 b, s32 c);
+extern "C" void fn_80299C70(RPGolSimulateManagerObj* pObj, s32 frame, s32 flag);
 
 /**
  * @brief Initializes the ball sound and animation
@@ -1956,6 +1956,149 @@ extern "C" void fn_8029A3FC(Unk802973F4Ball* __restrict pObj,
     }
     pObj->unk14B = pSrc->unk14B;
     pObj->unk5E = pSrc->unk5E;
+}
+
+extern "C" void* fn_80291060(void* pField, const Vec* pPoint);
+
+/**
+ * @brief Steps the ball toward the given animation frame
+ *
+ * @param pObj Ball object
+ * @param frame Target animation frame, or -1
+ * @param flag Whether to copy the source state after the update
+ */
+// TODO(fork): 97.06% registers: three instructions short (call argument load,
+// done flag allocation, field_D0 reload), FPR allocation in the ground-distance
+// block and the state-test pointer/flag registers are swapped.
+extern "C" void fn_80299C70(RPGolSimulateManagerObj* pObj, s32 frame, s32 flag) {
+    while (((RPGolSimulateManagerObj*)lbl_804BF878)->field_5C != 0 &&
+           (frame < 0 || pObj->field_108 != frame)) {
+        s32 advance = 0;
+        if (flag != 0 && pObj->field_108 == frame - 1) {
+            advance = 1;
+        }
+        Unk802973F4Ball* pSrcBall =
+            (Unk802973F4Ball*)lbl_804BF878;
+        fn_80299890(pSrcBall, advance);
+
+        nw4r::math::VEC3* pPos = ((RPGolSimulateManagerObj*)lbl_804BF878)->mpUnk4C;
+        pObj->field_CC = pPos->x;
+        pObj->field_D0 = pPos->y;
+        pObj->field_D4 = pPos->z;
+        pObj->field_108 = ((RPGolSimulateManagerObj*)lbl_804BF878)->field_58;
+        pObj->field_128 = ((RPGolSimulateManagerObj*)lbl_804BF878)->field_5E;
+
+        {
+            RPGolSimulateManagerObj* pBall =
+                (RPGolSimulateManagerObj*)lbl_804BF878;
+            if (pBall->field_98 != 0 && pBall->field_9C / 4 > 0x78) {
+                RPGolSimulateManagerObj* pCurrent =
+                    ((RPGolSimulateManager*)lbl_804BF890)->pCurrent;
+                if (pCurrent->field_5D != 0 || pCurrent->field_138 == 0) {
+                    pBall->field_78.x = 0.0f;
+                    pBall->field_78.y = 0.0f;
+                    pBall->field_78.z = 0.0f;
+                    pBall->field_1A0.x = 0.0f;
+                    pBall->field_1A0.y = 0.0f;
+                    pBall->field_1A0.z = 0.0f;
+                    pBall->field_5C = 0;
+                    if (pBall->field_50 == 0) {
+                        pBall->field_13C->fade();
+                    }
+                    if (pBall->field_90 == 0xE) {
+                        pBall->field_B8 = 1;
+                    }
+                }
+            }
+        }
+
+        if (((RPGolSimulateManagerObj*)lbl_804BF878)->field_5C == 0) {
+            pObj->field_E4.x = pObj->field_CC;
+            pObj->field_E4.y = pObj->field_D0;
+            pObj->field_E4.z = pObj->field_D4;
+            pObj->field_114 = pObj->field_108;
+            pObj->field_120 = ((RPGolSimulateManagerObj*)lbl_804BF878)->field_90;
+            pObj->field_124 = ((RPGolSimulateManagerObj*)lbl_804BF878)->field_98;
+            if (pObj->field_10C < 0) {
+                pObj->field_D8 = pObj->field_CC;
+                pObj->field_DC = pObj->field_D0;
+                pObj->field_E0 = pObj->field_D4;
+                pObj->field_10C = pObj->field_108;
+            }
+            if (pObj->field_110 < 0) {
+                RPGolSimulateManagerObj* pBall =
+                    (RPGolSimulateManagerObj*)lbl_804BF878;
+                f32 y = pBall->mpUnk4C->y;
+                s32 done = ((u16)(pBall->field_90 + 0xFFF6) <= 1 &&
+                            y < fn_80292294(lbl_804BF868)->y) ? 1 : 0;
+                if (done != 0) {
+                    pObj->field_110 = pObj->field_108;
+                }
+            }
+            break;
+        }
+
+        if (pObj->field_10C < 0) {
+            s32 reset = 0;
+            if ((((RPGolSimulateManagerObj*)lbl_804BF878)->field_54 < 8 ||
+                 ((RPGolSimulateManagerObj*)lbl_804BF878)->field_90 == 0) &&
+                ((RPGolSimulateManagerObj*)lbl_804BF878)->field_98 != 1) {
+                reset = 1;
+            }
+            if (reset == 0) {
+                pObj->field_D8 = pObj->field_CC;
+                pObj->field_DC = pObj->field_D0;
+                pObj->field_E0 = pObj->field_D4;
+                pObj->field_10C = pObj->field_108;
+            }
+        }
+        if (pObj->field_110 < 0 &&
+            ((RPGolSimulateManagerObj*)lbl_804BF878)->field_90 == 0xB) {
+            pObj->field_110 = pObj->field_108;
+        }
+
+        nw4r::math::VEC3* pCtx = fn_80292294(lbl_804BF868);
+        nw4r::math::VEC2 cur;
+        cur.y = pObj->field_D4 - pCtx->z;
+        cur.x = pObj->field_CC - pCtx->x;
+        nw4r::math::VEC2 prev;
+        prev.x = pObj->field_F0 - pCtx->x;
+        prev.y = pObj->field_F8 - pCtx->z;
+        if (cur.x * cur.x + cur.y * cur.y <
+            prev.x * prev.x + prev.y * prev.y) {
+            pObj->field_F0 = pObj->field_CC;
+            pObj->field_F4 = pObj->field_D0;
+            pObj->field_F8 = pObj->field_D4;
+            pObj->field_118 = pObj->field_108;
+        }
+        if (pObj->field_10C < 0 && pObj->field_D0 > pObj->field_FC.y) {
+            f32 x = pObj->field_CC;
+            f32 y = pObj->field_D0;
+            f32 z = pObj->field_D4;
+            s32 f = pObj->field_108;
+            pObj->field_FC.x = x;
+            pObj->field_FC.y = y;
+            pObj->field_FC.z = z;
+            pObj->field_11C = f;
+        }
+    }
+
+    if (flag != 0) {
+        fn_8029A3FC((Unk802973F4Ball*)pObj, (Unk802973F4Ball*)lbl_804BF878,
+                    1);
+    }
+    s32 stateOk = 0;
+    Unk802985B8Scene* pScene = (Unk802985B8Scene*)lbl_804BF8C4;
+    if (pScene->mState == 5 || pScene->mState == 8) {
+        stateOk = 1;
+    }
+    if (stateOk != 0) {
+        nw4r::math::VEC3* pVec = (nw4r::math::VEC3*)fn_80291060(
+            lbl_804BF868, (const Vec*)&pObj->field_D8);
+        pObj->field_12C = pVec->x;
+        pObj->field_130 = pVec->y;
+        pObj->field_134 = pVec->z;
+    }
 }
 
 /**

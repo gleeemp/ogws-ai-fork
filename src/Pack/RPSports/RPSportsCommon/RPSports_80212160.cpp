@@ -387,6 +387,46 @@ extern "C" void fn_802131C8(Unk80213E14Socket* pSocket, s32* pRing,
     }
 }
 
+
+// TODO(fork): 95.76% layout/types: cal and display swap stack slots (retail
+// keeps cal at 0x20 and display at 0x48), the instance load is scheduled late,
+// and GetStringHalfSizeTime's fourth (default) argument is missing.
+/**
+ * @brief Builds the date and time line of one event
+ *
+ * @param pObj Socket holding the message resource
+ * @param pBuffer Output buffer
+ * @param maxLen Buffer length in wide characters
+ * @param date16 Date as a 16-bit calendar time
+ * @param date32 Date as a 32-bit calendar time
+ */
+extern "C" void fn_80212160(Unk80213E14Socket* pObj, wchar_t* pBuffer,
+                            u32 /* maxLen */, u16 date16, u32 date32) {
+    RPSysSystem* pSystem = RPSysSystem::instance();
+    OSCalendarTime cal;
+    wchar_t buf[0x80];
+
+    pBuffer[0] = 0;
+    fn_802095E0((s32*)&cal, date16);
+
+    OSCalendarTime display = cal;
+    display.month = cal.month + 1;
+
+    RPSysStringUtility::GetStringHalfSizeDate(display.year, display.month,
+                                              display.mday, buf, 0x80, 4);
+    wcscat(pBuffer, buf);
+    wcscat(pBuffer, lbl_804BDDC8);
+    wcscat(pBuffer,
+           ((RPSysMessage*)pObj->mpUnk08)->GetMsg(0x698D, display.wday));
+    wcscat(pBuffer, lbl_804BDDC8);
+
+    RPTime32 time32 = date32;
+    u32 year, mon, mday, hour, min;
+    pSystem->getCalendarTime(&time32, year, mon, mday, hour, min);
+    RPSysStringUtility::GetStringHalfSizeTime(hour, min, buf);
+    wcscat(pBuffer, buf);
+}
+
 // TODO(fork): 87.45% big: the message-id chain and every formatting branch are
 // ported; the stack frame (0x22C0 here, 0xDF0 in retail) and the register
 // allocation differ.
@@ -804,14 +844,9 @@ extern "C" void fn_80213B60(u32, Unk80213B60List* pList, Unk80213B60Obj* pObj, u
         pList->mCount++;
     }
 
-    if (pObj->m29 != 0 && fn_801F7FE4(pObj) >= 3 && fn_801F8010(pObj) > 1) {
-        pList->mEntries[pList->mCount].mA = 0;
-        pList->mEntries[pList->mCount].mB = 0;
-        pList->mEntries[pList->mCount].mC = 0x14;
-        pList->mEntries[pList->mCount].mD = 0x14;
-        pList->mEntries[pList->mCount].mE = 0x14;
-        pList->mCount++;
-    } else if (flag != 0) {
+    if ((pObj->m29 != 0 && fn_801F7FE4(pObj) >= 3 &&
+         fn_801F8010(pObj) > 1) ||
+        flag != 0) {
         pList->mEntries[pList->mCount].mA = 0;
         pList->mEntries[pList->mCount].mB = 0;
         pList->mEntries[pList->mCount].mC = 0x14;
@@ -820,3 +855,4 @@ extern "C" void fn_80213B60(u32, Unk80213B60List* pList, Unk80213B60Obj* pObj, u
         pList->mCount++;
     }
 }
+

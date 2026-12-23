@@ -5,6 +5,8 @@
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80214F44.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 #include <nw4r/math.h>
 #include <nw4r/snd.h>
@@ -31,7 +33,8 @@ int fn_801BE1A8(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pIn);
 void fn_801BD7E0(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pA,
                  const nw4r::math::VEC3* pB, const nw4r::math::VEC3* pC,
                  const nw4r::math::VEC3* pD, f32 t);
-void fn_80229564(void* pObj, f32* pVec, f32* pRot);
+void fn_80229564(Unk803C42E0* pThis, nw4r::math::VEC3* pPos,
+                 nw4r::math::MTX33* pRot);
 
 // Extern Data
 extern s32 sTVMode__Q23EGG6Screen;
@@ -76,9 +79,12 @@ extern nw4r::math::VEC3 lbl_804A4794;
 extern UnkRow lbl_804A47AC[3];
 }
 
-// TODO(fork): 81.53% registers: the frame matches and the vector subtraction
-// is grouped like retail's; what differs is the FPR colouring and the order
-// of the yaw multiply against the z compare.
+// fabricated: retail keeps the asin result in a temp FPR before multiplying,
+// which an inline conversion produces and a plain expression does not.
+static inline f32 ToDegrees(f32 rad) {
+    return rad * 57.295776f;
+}
+
 /**
  * @brief Projects a direction onto a basis and returns two angles of it
  *
@@ -87,10 +93,9 @@ extern UnkRow lbl_804A47AC[3];
  * @param pOut1 Receives the negated pitch angle in degrees
  * @param pOut2 Receives the yaw angle in degrees
  */
-// TODO(fork): 81.53% registers: same 118 instructions as retail, but mwcc
-// colours the second dot product's FPRs differently and interleaves the two
-// dot products in another order; the yaw threshold test reads its operands the
-// other way round.
+// TODO(fork): 87.46% registers: the ToDegrees inline recovers retail's frsp
+// temp and multiply order, but the prologue still batches the GPR saves where
+// retail interleaves them with the first dot product.
 extern "C" void fn_802281FC(void*, nw4r::math::VEC3* pVec,
                            nw4r::math::MTX33* pBasis, f32* pOut1,
                            f32* pOut2) {
@@ -116,27 +121,26 @@ extern "C" void fn_802281FC(void*, nw4r::math::VEC3* pVec,
         vec.z = lbl_804A4794.z;
     }
 
-    f32 dot2 = vec.x * pBasis->m[0][0] + vec.y * pBasis->m[0][1] +
-               vec.z * pBasis->m[0][2];
     f32 dotZ = vec.x * pBasis->m[2][0] + vec.y * pBasis->m[2][1] +
                vec.z * pBasis->m[2][2];
+    f32 dot2 = vec.x * pBasis->m[0][0] + vec.y * pBasis->m[0][1] +
+               vec.z * pBasis->m[0][2];
     if (dot2 > 1.0f) {
         dot2 = 1.0f;
     } else if (dot2 < -1.0f) {
         dot2 = -1.0f;
     }
 
-    f32 angle = (f32)asin((f64)dot2);
-    angle *= 57.295776f;
+    f32 angle = ToDegrees((f32)asin((f64)dot2));
     if (dotZ < 0.0f) {
-        if (0.0f <= angle) {
+        if (angle >= 0.0f) {
             angle = 180.0f - angle;
         } else {
             angle = -180.0f - angle;
         }
     }
 
-    *pOut1 = -((f32)asin((f64)dot) * 57.295776f);
+    *pOut1 = -ToDegrees((f32)asin((f64)dot));
     *pOut2 = angle;
 }
 
@@ -583,7 +587,7 @@ void Unk803C42E0::unk14() {
     mUnk88 = lbl_804C27DC;
     mUnk8C = lbl_804C27DC;
 
-    fn_80229564(this, &mPos.x, &mRot.m[0][0]);
+    fn_80229564(this, &mPos, &mRot);
 
     f32 ratio = lbl_804C27F8;
     f32 len = __fabsf(mRot.m[2][1]);
@@ -998,156 +1002,305 @@ extern "C" void fn_8022A7C0(Unk8022A750Obj* pObj) {
 
 // Declarations of data and functions used by fn_80229564
 extern "C" {
-extern void* lbl_804BF768;
-extern const f32 lbl_804C27CC;
-extern const f32 lbl_804C2800;
-extern const f32 lbl_804C280C;
-extern const f32 lbl_804C2810;
-extern const f32 lbl_804C2814;
-extern const f32 lbl_804C2818;
-extern const f32 lbl_804C281C;
-extern const f32 lbl_804C2820;
-extern const f32 lbl_804C2824;
-extern const f32 lbl_804C2828;
-extern const f32 lbl_804C282C;
-void fn_801BE810(void* pObj, f32 arg1, f32 arg2, f32 arg3);
-s32 fn_8021BD48(void* pObj);
-void fn_802233D8(void* pObj, s32 arg1, f32* pVec);
-void MTX34RotXYZFIdx__Q24nw4r4mathFPQ34nw4r4math5MTX34fff(
-    nw4r::math::MTX34* pMtx, f32 x, f32 y, f32 z);
+void fn_801BDDE0(nw4r::math::MTX33* pOut, const nw4r::math::MTX33* pA,
+                 const nw4r::math::MTX34* pB);
+RPTnsSndEntry* fn_8021BD48(RPTnsSndObject* pObj);
+void fn_802233D8(RPTnsSndEntry* pEntry, s32 arg, nw4r::math::VEC3* pVec,
+                 s32 arg2);
 }
 
-// TODO(fork): 37.32% big: only the head of this camera update is translated
-// (through the first basis construction); the 700-iteration loop that
-// follows in the retail code is not yet written.
-extern "C" void fn_80229564(void* pObj, f32* pVec, f32* pRot) {
-    u8* pThis = (u8*)pObj;
-    void* pCtx = lbl_804BF768;
-    void* pField4 = *(void**)(pThis + 0x4);
+// TODO(fork): 96.31% registers: the body matches retail's 501 instructions,
+// but side's initial -1 sits at the top instead of inside the loop, the pInfo
+// index branch and a few load/FPR schedules differ.
+/**
+ * @brief Projects the current actor onto its basis and advances the camera
+ *
+ * @param pThis Actor
+ * @param pPos Output position
+ * @param pRot Output rotation basis
+ */
+extern "C" void fn_80229564(Unk803C42E0* pThis, nw4r::math::VEC3* pPos,
+                            nw4r::math::MTX33* pRot) {
+    Unk803C42D0* pOwner = pThis->mpOwner;
 
-    s32 flag31 = *(s32*)((u8*)pField4 + 0x4);
-    if (*(s32*)((u8*)*(void**)((u8*)pCtx + 0x14) + 0x20) == 0) {
-        void* pBase = *(void**)((u8*)pCtx + 0x18);
-        void* pIdx = *(void**)((u8*)*(void**)((u8*)pCtx + 0x24) + 0x1A0);
-        s32 index0 = *(s32*)((u8*)pIdx + 0x2C);
-        s32 index1 = *(s32*)((u8*)pIdx + 0x34);
-        void* pEntry0 = *(void**)((u8*)pBase + index0 * 4 + 4);
-        void* pEntry1 = *(void**)((u8*)pBase + index1 * 4 + 4);
-        if (*(s32*)((u8*)pEntry0 + 0x30) == 1
-            || *(s32*)((u8*)pEntry1 + 0x30) == 1) {
-            flag31 = 1;
+    s32 sideFlag = pOwner->mMode;
+    f32 angle = 0.0f;
+    s32 side = -1;
+    RPTnsSndObject* pSnd26;
+    RPTnsSndObject* pSnd25;
+    s32 lastSide;
+    s32 frame;
+    bool hit56;
+    bool hit3;
+    bool hit4;
+    bool hit56B;
+    s32 sideB;
+    bool hit56C;
+    s32 sideC;
+
+    if (lbl_804BF768->mpUnk14->mUnk20 == 0) {
+        RPTnsSndInfoArray* pInfo = lbl_804BF768->mpInfoHolder->mpInfo;
+        RPTnsSndObject** ppSnd = lbl_804BF768->mppSndObject;
+        RPTnsSndObject* pSnd0 = ppSnd[pInfo->mUnk2C + 1];
+        RPTnsSndObject* pSnd1 = ppSnd[pInfo->mUnk34 + 1];
+        if (pSnd0->mUnk30 == 1 || pSnd1->mUnk30 == 1) {
+            sideFlag = 1;
         }
     }
 
-    f32 aspectA;
-    f32 aspectB;
+    f32 scaleA;
+    f32 scaleB;
     if (sTVMode__Q23EGG6Screen == 0) {
-        aspectA = lbl_804C280C;
-        aspectB = lbl_804C2810;
+        scaleA = 0.9f;
+        scaleB = 0.8f;
     } else {
-        aspectA = lbl_804C2814;
-        aspectB = lbl_804C2818;
+        scaleA = 0.95f;
+        scaleB = 0.85f;
     }
-    f32 aspect = aspectB;
-    if (flag31 != 0) {
-        aspect = aspectA;
-        aspectA = aspectB;
+    f32 scaleX;
+    f32 scaleY;
+    if (sideFlag == 0) {
+        scaleX = scaleB;
+        scaleY = scaleA;
+    } else {
+        scaleX = scaleA;
+        scaleY = scaleB;
     }
-    (void)aspect;
 
-    void* pView = *(void**)((u8*)pField4 + 0x3C);
-    pView = *(void**)((u8*)pView + 0x10);
-    f32 width = *(f32*)((u8*)pView + 0xC);
-    f32 height = *(f32*)((u8*)pView + 0x8);
-    fn_801BE810(*(void**)(pThis + 0x60), (f32)(u16)(s32)width,
-                (f32)(u16)(s32)height, *(f32*)(pThis + 0x38));
+    RPGrpScreen* pScreen = ((RPGrpView*)pOwner->mUnk3C)->GetScreen();
+    TnsView::fn_801BE810(pThis->mpClipper, (f32)pScreen->GetWidth(),
+                         (f32)pScreen->GetHeight(), pThis->mUnk38,
+                         pScreen->GetNearZ(), pScreen->GetFarZ(), scaleX,
+                         scaleY, 0.75f, 0.75f);
 
-    void* pField24 = *(void**)((u8*)pCtx + 0x24);
-    void* pList = *(void**)((u8*)pField24 + 0x1A0);
+    RPTnsSndInfoArray* pInfo = lbl_804BF768->mpInfoHolder->mpInfo;
     s32 indexA;
     s32 indexB;
-    if (flag31 != 0) {
-        indexA = *(s32*)((u8*)pList + 0x34);
-        indexB = *(s32*)((u8*)pList + 0x2C);
+    if (sideFlag != 0) {
+        indexA = pInfo->mUnk34;
+        indexB = pInfo->mUnk2C;
     } else {
-        indexA = *(s32*)((u8*)pList + 0x30);
-        indexB = *(s32*)((u8*)pList + 0x28);
+        indexA = pInfo->mUnk30;
+        indexB = pInfo->mUnk28;
     }
-    void* pBase2 = *(void**)((u8*)pCtx + 0x18);
-    void* pObjA = *(void**)((u8*)pBase2 + indexA * 4);
-    pObjA = *(void**)((u8*)pObjA + 0x4);
-    if (*(s32*)((u8*)pObjA + 0x3C) == 0) {
+
+    RPTnsSndObject** ppSnd = lbl_804BF768->mppSndObject;
+    if (ppSnd[indexA + 1]->mUnk3C == 0) {
         indexA = indexB;
     }
-    void* pObjB = *(void**)((u8*)pBase2 + indexA * 4);
-    pObjB = *(void**)((u8*)pObjB + 0x4);
-    if (*(s32*)((u8*)pObjB + 0x3C) == 0) {
+    if (ppSnd[indexB + 1]->mUnk3C == 0) {
         indexB = indexA;
     }
-    void* pObj25 = *(void**)((u8*)pBase2 + indexB * 4 + 4);
-    void* pObj26 = *(void**)((u8*)pBase2 + indexA * 4 + 4);
-
-    f32 vec[3];
-    if (fn_8021BD48(pObj25) == 0) {
-        vec[0] = lbl_804A4770.x;
-        vec[1] = lbl_804A4770.y;
-        vec[2] = lbl_804A4770.z;
-    } else {
-        s32 value = (s32)(lbl_804C2820 * *(f32*)(pThis + 0x8C)
-                          * *(f32*)((u8*)pObj25 + 0x1D8));
-        fn_802233D8(pObj25, value, vec);
-    }
-
-    if ((*(u32*)(pThis + 0x74) & 4) != 0) {
-        f32 rate = *(f32*)(pThis + 0x8C);
-        *(f32*)(pThis + 0x7C) = rate * (vec[0] - *(f32*)(pThis + 0x7C))
-                                + *(f32*)(pThis + 0x7C);
-        *(f32*)(pThis + 0x80) = rate * (vec[1] - *(f32*)(pThis + 0x80))
-                                + *(f32*)(pThis + 0x80);
-        *(f32*)(pThis + 0x84) = rate * (vec[2] - *(f32*)(pThis + 0x84))
-                                + *(f32*)(pThis + 0x84);
-    }
-    vec[0] = *(f32*)(pThis + 0x7C);
-    vec[1] = *(f32*)(pThis + 0x80);
-    vec[2] = *(f32*)(pThis + 0x84);
-
-    if (flag31 == 0) {
-        pVec[2] = *(f32*)((u8*)pObj25 + 0x4C) + lbl_804C27F8;
-    } else {
-        pVec[2] = *(f32*)((u8*)pObj25 + 0x4C) - lbl_804C27F8;
-    }
-    pVec[1] = lbl_804C2824;
-    pVec[0] = *(f32*)((u8*)pObj25 + 0x44);
+    pSnd25 = ppSnd[indexB + 1];
+    pSnd26 = ppSnd[indexA + 1];
 
     nw4r::math::MTX34 mtx;
-    f32 unitVec[3];
-    if (flag31 == 0) {
-        unitVec[0] = lbl_804C27DC;
-        unitVec[1] = lbl_804C27DC;
-        unitVec[2] = lbl_804C27CC;
-        MTX34RotXYZFIdx__Q24nw4r4mathFPQ34nw4r4math5MTX34fff(
-            &mtx, lbl_804C2828, lbl_804C27DC, lbl_804C27DC);
-    } else {
-        unitVec[0] = lbl_804C27DC;
-        unitVec[1] = lbl_804C27DC;
-        unitVec[2] = lbl_804C27D8;
-        MTX34RotXYZFIdx__Q24nw4r4mathFPQ34nw4r4math5MTX34fff(
-            &mtx, lbl_804C282C, lbl_804C27DC, lbl_804C27DC);
-    }
-    PSMTXMultVec((const f32(*)[4])&mtx, (Vec*)unitVec,
-                 (Vec*)(pRot + 0x18));
+    nw4r::math::MTX34 mtxWorld;
+    nw4r::math::MTX34 mtxInv;
+    nw4r::math::MTX34 mtxRot;
+    nw4r::math::VEC3 vec;
+    nw4r::math::VEC3 unitVec;
+    nw4r::math::VEC3 clipVec;
+    nw4r::math::VEC3 pt;
 
-    pRot[5] = lbl_804C27DC;
-    pRot[3] = lbl_804C27DC;
-    pRot[4] = lbl_804C27CC;
-    PSVECCrossProduct((Vec*)&pRot[3],
-                      (Vec*)&pRot[6],
-                      (Vec*)pRot);
-    PSVECNormalize((Vec*)pRot, (Vec*)pRot);
-    PSVECCrossProduct((Vec*)&pRot[6],
-                      (Vec*)pRot,
-                      (Vec*)&pRot[3]);
-    (void)pObj26;
+    RPTnsSndEntry* pEntry = fn_8021BD48(pSnd25);
+    if (pEntry == NULL) {
+        vec = lbl_804A4770;
+    } else {
+        s32 value = (s32)(30.0f * pThis->mUnk8C * pEntry->mUnk1D8);
+        fn_802233D8(pEntry, value, &vec, 0);
+    }
+
+    if ((pThis->mUnk74 & 4) != 0) {
+        f32 rate = pThis->mUnk8C;
+        pThis->mUnk7C.x += rate * (vec.x - pThis->mUnk7C.x);
+        pThis->mUnk7C.y += rate * (vec.y - pThis->mUnk7C.y);
+        pThis->mUnk7C.z += rate * (vec.z - pThis->mUnk7C.z);
+    }
+    vec = pThis->mUnk7C;
+
+    if (sideFlag == 0) {
+        pPos->z = pSnd25->mVecs[0].z + 100.0f;
+    } else {
+        pPos->z = pSnd25->mVecs[0].z - 100.0f;
+    }
+    pPos->y = 62.5f;
+    pPos->x = pSnd25->mVecs[0].x;
+
+    if (sideFlag == 0) {
+        unitVec.y = 0.0f;
+        unitVec.x = 0.0f;
+        unitVec.z = 1.0f;
+        nw4r::math::MTX34RotXYZFIdx(&mtx, -14.222222f, 0.0f, 0.0f);
+    } else {
+        unitVec.y = 0.0f;
+        unitVec.x = 0.0f;
+        unitVec.z = -1.0f;
+        nw4r::math::MTX34RotXYZFIdx(&mtx, 14.222222f, 0.0f, 0.0f);
+    }
+    PSMTXMultVec((const f32(*)[4])&mtx, (Vec*)&unitVec,
+                 (Vec*)&pRot->m[2][0]);
+
+    pRot->m[1][2] = 0.0f;
+    pRot->m[1][0] = 0.0f;
+    pRot->m[1][1] = 1.0f;
+    PSVECCrossProduct((Vec*)&pRot->m[1][0], (Vec*)&pRot->m[2][0],
+                      (Vec*)&pRot->m[0][0]);
+    PSVECNormalize((Vec*)&pRot->m[0][0], (Vec*)&pRot->m[0][0]);
+    PSVECCrossProduct((Vec*)&pRot->m[2][0], (Vec*)&pRot->m[0][0],
+                      (Vec*)&pRot->m[1][0]);
+
+    lastSide = -1;
+    frame = 0;
+    while (true) {
+        frame++;
+        if (frame > 700) {
+            break;
+        }
+        fn_801BE098(&mtxWorld, pPos, pRot);
+        fn_801BDF7C(&mtxInv, &mtxWorld);
+        fn_801BE7C0(pThis->mpClipper, &mtxInv, &vec, -1.25f);
+
+        hit56 = false;
+        hit3 = false;
+        hit4 = false;
+        s32 plane;
+        while ((pThis->mUnk74 & 1) != 0 &&
+               (plane = fn_801BE574(pThis->mpClipper, &clipVec, NULL)) != 0) {
+            switch (plane) {
+            case 3:
+                hit3 = true;
+                break;
+            case 4:
+                hit4 = true;
+                break;
+            case 5:
+                hit56 = true;
+                side = 1;
+                break;
+            case 6:
+                hit56 = true;
+                side = 0;
+                break;
+            }
+        }
+
+        pt = pSnd25->mVecs[0];
+        pt.y += 6.5f;
+        fn_801BE7C0(pThis->mpClipper, &mtxInv, &pt, -6.5f);
+
+        hit56B = false;
+        sideB = -1;
+        while ((plane = fn_801BE574(pThis->mpClipper, &clipVec, NULL)) != 0) {
+            switch (plane) {
+            case 5:
+                hit56B = true;
+                sideB = 1;
+                break;
+            case 6:
+                hit56B = true;
+                sideB = 0;
+                break;
+            }
+        }
+
+        pt = pSnd26->mVecs[0];
+        pt.y += 6.5f;
+        fn_801BE7C0(pThis->mpClipper, &mtxInv, &pt, -6.5f);
+
+        hit56C = false;
+        sideC = -1;
+        while ((plane = fn_801BE574(pThis->mpClipper, &clipVec, NULL)) != 0) {
+            switch (plane) {
+            case 5:
+                hit56C = true;
+                sideC = 1;
+                break;
+            case 6:
+                hit56C = true;
+                sideC = 0;
+                break;
+            }
+        }
+
+        if (hit3) {
+            angle += 0.02f;
+            nw4r::math::MTX34RotXYZFIdx(&mtx, 0.7111111f * angle, 0.0f,
+                                        0.0f);
+            fn_801BDDE0(pRot, pRot, &mtx);
+            if (!hit4 && !hit56 && !hit56B && !hit56C) {
+                continue;
+            }
+        } else {
+            if (!hit4 && !hit56 && !hit56B && !hit56C) {
+                break;
+            }
+        }
+
+        if (hit4) {
+            goto apply;
+        }
+        if (hit56) {
+            s32 opposite = side ^ 1;
+            if (hit56B && sideB == opposite) {
+                goto apply;
+            }
+            if (hit56C && sideC == opposite) {
+                goto apply;
+            }
+        } else if (hit56B) {
+            if (hit56C && sideC == (sideB ^ 1)) {
+                goto apply;
+            }
+            side = sideB;
+        } else {
+            side = sideC;
+        }
+        if ((side ^ 1) == lastSide) {
+            goto apply;
+        }
+        lastSide = side;
+        if ((side ^ sideFlag) == 0) {
+            pPos->x -= 0.5f;
+        } else {
+            pPos->x += 0.5f;
+        }
+        continue;
+
+    apply:
+        pPos->x += 0.15f * pRot->m[2][0];
+        pPos->y += 0.15f * pRot->m[2][1];
+        pPos->z += 0.15f * pRot->m[2][2];
+    }
+
+    if ((pThis->mUnk74 & 2) != 0) {
+        RPTnsSndInfoArray* pInfo2 = lbl_804BF768->mpInfoHolder->mpInfo;
+        if (pInfo2->mUnk04 == 1) {
+            pThis->mUnk78 = 1.0f;
+        } else {
+            pThis->mUnk78 -= 0.005f;
+            if (pThis->mUnk78 < 0.0f) {
+                pThis->mUnk78 = 0.0f;
+            }
+        }
+
+        f32 zOffset;
+        f32 angleScale;
+        if (sTVMode__Q23EGG6Screen == 0 &&
+            lbl_804BF768->mpUnk14->mUnk20 != 0) {
+            zOffset = 0.0f;
+            angleScale = 3.2f;
+        } else {
+            zOffset = 21.0f;
+            angleScale = 5.0f;
+        }
+        nw4r::math::MTX34RotXYZFIdx(
+            &mtxRot, 0.7111111f * (angleScale * pThis->mUnk78), 0.0f, 0.0f);
+        fn_801BDDE0(pRot, pRot, &mtxRot);
+
+        f32 dz = pThis->mUnk78 * zOffset;
+        pPos->z += pRot->m[2][2] >= 0.0f ? dz : -dz;
+    }
 }
 
 // TODO(fork): 73.68% registers: the whole statement sequence matches retail
@@ -1331,10 +1484,11 @@ public:
     s32 mState8C;           // at 0x8C
 };
 
-// TODO(fork): 89.5% registers: the LCG multiplier is built in r0 where retail
-// builds it in r6, and the random word is compared in r6 instead of r0.
+// TODO(fork): 92.32% registers: everything matches but the LCG preamble, where
+// the multiplier is built in r0 instead of retail's r6, so the random word lands
+// in r6 and the counter in r8 instead of r0.
 /**
- * @brief Picks the next sound to play and updates its pitch and volume
+ * @brief Picks the next sound to play and updates its pan and volume
  *
  * @param pObj Sound selection object
  * @param mode Animation mode (0 to 3)
@@ -1371,45 +1525,47 @@ extern "C" void fn_8022A17C(Unk8022A17CObj* pObj, s32 mode, s32 kind,
     }
     pObj->mCounter++;
 
-    s32 flag = 0;
+    s32 flag;
     if (((Unk8022A17CCtx*)lbl_804BF768)->mpMgr->mMode == 1) {
         if (mode == 0 || mode == 2) {
             flag = 0;
         } else {
             flag = 1;
         }
+    } else {
+        flag = 0;
     }
 
     nw4r::snd::SoundHandle* pHandle;
-    if (kind == 1) {
-        pHandle = pObj->startSoundById(sel + 0x2C, flag);
+    if (kind != 1) {
+        pHandle = pObj->startSoundById(sel + 0x1C, flag);
         if (pHandle == NULL) {
             return;
         }
     } else {
-        pHandle = pObj->startSoundById(sel + 0x1C, flag);
+        pHandle = pObj->startSoundById(sel + 0x2C, flag);
         if (pHandle == NULL) {
             return;
         }
     }
 
     if (((Unk8022A17CCtx*)lbl_804BF768)->mpMgr->mMode == 1) {
-        f32 pitch = 0.0f;
+        f32 pan = 0.0f;
         switch (mode) {
         case 0:
-            pitch = lbl_804C2870;
+            pan = lbl_804C2870;
             break;
         case 1:
-            pitch = 1.0f;
+            pan = 1.0f;
             break;
         case 2:
-            pitch = lbl_804C2870;
+            pan = lbl_804C2870;
             break;
         case 3:
-            pitch = 1.0f;
+            pan = 1.0f;
             break;
         }
-        pHandle->SetPitch(pitch);
+        pHandle->SetPan(pan);
     }
     pHandle->SetVolume(value, 0);
 }
@@ -1578,7 +1734,7 @@ void Unk803C42E0::unk1C() {
 
     nw4r::math::VEC3 pos;
     nw4r::math::MTX33 rot;
-    fn_80229564(this, &pos.x, &rot.m[0][0]);
+    fn_80229564(this, &pos, &rot);
     fn_801BDA58(&mRot, &mRot, &rot, lbl_804C2804);
 
     f32 scale;

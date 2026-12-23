@@ -40,7 +40,7 @@ extern "C" nw4r::math::VEC3* fn_802922EC(void* pArg);
 extern "C" nw4r::math::VEC3* fn_8029CA4C();
 extern "C" void fn_8029CAD8(f32* pValue);
 extern "C" void fn_8029CAAC(f32* pValue);
-extern "C" u8 fn_8029CB14();
+extern "C" s32 fn_8029CB14();
 extern "C" nw4r::math::VEC3* fn_80290F78();
 extern "C" void fn_80295E44(const Vec* pVecA, f32 t, const Vec* pVecB,
                             Vec* pOut);
@@ -173,8 +173,9 @@ extern "C" void fn_802B51D0(RPGolCameraB4F2C* pObj, u32 arg) {
     pObj->mUnk4C = 0x29;
 }
 
-// TODO(fork): 86.94% layout/types: the sound actor's slot 0x54 is not declared,
-// and one reload of the config state and one frsp are still missing.
+// TODO(fork): 98.36% registers: the config pointer stays in r4 instead of r5,
+// so the second mode test reuses it instead of reloading, and the clamped
+// timer is stored twice.
 /**
  * @brief Updates the camera every frame
  */
@@ -211,18 +212,17 @@ void RPGolCameraB4F2C::unk1C() {
 
     if (mUnk48 != 0) {
         if (mUnk4C == 0) {
-            f32 x = mUnk50 + 0.025f;
-            f32 v = x > 1.0f ? 1.0f : x;
-            mUnk50 = v;
+            mUnk50 += 0.025f;
+            mUnk50 = mUnk50 > 1.0f ? 1.0f : mUnk50;
 
-            if (v < 1.0f) {
+            if (mUnk50 < 1.0f) {
                 mUnk4C = 1;
             }
 
-            RPGolPlayer* pPlayer = lbl_804BF8D0->mpCurrentPlayer;
-            bool isZero = pPlayer->mUnk74 == 0.0f;
-            if (isZero && !fn_8029CB14()) {
-                // TODO(fork): the sound actor's slot 0x54 is not declared yet.
+            bool isNotZero = lbl_804BF8D0->mpCurrentPlayer->mUnk74 != 0.0f;
+            if (!isNotZero && !fn_8029CB14()) {
+                mpSoundActor->unk54(
+                    0x4c, 1 << lbl_804BF8D0->mpCurrentPlayer->mUnk84);
             }
         }
 
@@ -242,8 +242,8 @@ void RPGolCameraB4F2C::unk1C() {
     }
 
     f32 t = mUnk50;
-    fn_802945F4(lbl_804BF870,
-                y + (2.0f * t - 3.0f) * (t * (t * (y - mUnk58))));
+    f32 d = y - mUnk58;
+    fn_802945F4(lbl_804BF870, y + (2.0f * t - 3.0f) * (t * (t * d)));
 }
 
 // TODO(fork): 93.10% scheduling: retail finishes the handle block's construction

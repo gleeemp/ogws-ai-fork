@@ -67,6 +67,10 @@ public:
     ModelList* mpLists; // at 0xA0
 
 public:
+    RPGrpModelScene(u32 createFlags, u8 viewNum,
+                    RPGrpLightManager* pLightManager,
+                    RPGrpFogManager* pFogManager);
+
     virtual ~RPGrpModelScene();                      // at 0x8
     virtual void CalcView();                         // at 0xC
     virtual void CalcDrawList();                     // at 0x10

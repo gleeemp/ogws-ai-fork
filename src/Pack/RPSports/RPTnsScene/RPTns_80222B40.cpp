@@ -173,7 +173,14 @@ struct Unk80222B40 {
     s32 f1E8;         // offset 0x1E8, size 0x4
     s32 f1EC;           // offset 0x1EC, size 0x4
     Unk24C80* p1F0;     // offset 0x1F0, size 0x4
-    u8 bits;            // offset 0x1F4, size 0x1
+    union {
+        u8 bits;        // offset 0x1F4, size 0x1
+        //! Bit 7 is the flag fn_80224174, fn_802231CC and fn_80224188 test.
+        struct {
+            u8 high:1;  // offset 0x1F4
+            u8 low:7;   // offset 0x1F4
+        } flag1F4;
+    };
     u8 pad1F5[3];       // offset 0x1F5, size 0x3
     f32 f1F8;           // offset 0x1F8, size 0x4
     f32 f1FC;           // offset 0x1FC, size 0x4
@@ -522,8 +529,9 @@ extern "C" s32 fn_80216D84(void* pObj);
 /**
  * @brief Updates the sound-entry state of the object
  */
-// TODO(fork): 90.42% registers: the switch blocks and the double cast match; the
-// entry-call temporaries land in different registers
+// TODO(fork): 99.45% registers: every instruction and its order match; the
+// entry-call scratch registers differ because the calls still go through the
+// raw vtable field instead of a class with real virtuals
 extern "C" void fn_80224188(Unk80222B40* pObj) {
     RPTnsSndSub* pSnd = lbl_804BF768->mpUnk2C;
     u32 state = pSnd->mUnk14;
@@ -538,7 +546,7 @@ extern "C" void fn_80224188(Unk80222B40* pObj) {
             *(u16*)(pRec + 0x40) = frame;
         }
 
-        pObj->bits = (pObj->bits & ~0x80) | ((pObj->f1B0 & 1) << 7);
+        pObj->flag1F4.high = pObj->f1B0;
 
         typedef void (*VFunc0C)(void*, void*, void*);
         Unk24C80* pEntry = pObj->p1F0;
@@ -548,11 +556,11 @@ extern "C" void fn_80224188(Unk80222B40* pObj) {
         break;
     }
     case 2:
-        pObj->bits = (pObj->bits & ~0x80) | ((pObj->f1B0 & 1) << 7);
+        pObj->flag1F4.high = pObj->f1B0;
         break;
     case 1: {
-        u8* pRec = (u8*)pObj->p04->mpRecord;
         s32 idx = (s32)value;
+        u8* pRec = (u8*)pObj->p04->mpRecord;
         u16 next = idx + 1;
 
         *(u16*)(pRec + 0x0) |= 2;
@@ -564,9 +572,11 @@ extern "C" void fn_80224188(Unk80222B40* pObj) {
 
         typedef void (*VFunc10)(void*, void*, void*, void*, f32);
         Unk24C80* pEntry = pObj->p1F0;
+        u8* pData = (u8*)pEntry->data;
+        f32 frac = value - (f32)(s32)value;
         ((VFunc10)((void**)pEntry->vtable)[4])(
-            pEntry, &pObj->bits, (u8*)pEntry->data + (u16)idx,
-            (u8*)pEntry->data + next, value - (f32)(s32)value);
+            pEntry, &pObj->bits, pData + (u16)idx,
+            pData + next, frac);
         break;
     }
     }
@@ -580,9 +590,8 @@ extern "C" void fn_80224188(Unk80222B40* pObj) {
         pObj->f200 = *(f32*)(p + 0x38);
     } else {
         s32 idx = fn_80216D84(lbl_804BF768->mpMgr->mpUnk1A0);
-        u8* p = (u8*)lbl_804BF768->mppPlayer[idx];
-        p = *(u8**)(p + 0x4);
-        p = *(u8**)(p + 0x8);
+        Unk80244D94Player* pPlayer = lbl_804BF768->mppPlayer[idx + 1];
+        u8* p = *(u8**)((u8*)pPlayer + 0x8);
         pObj->f1F8 = *(f32*)(p + 0x3C);
         pObj->f1FC = *(f32*)(p + 0x40);
         pObj->f200 = *(f32*)(p + 0x44);

@@ -1,4 +1,5 @@
 #include <Pack/RPKernel.h>
+#include <Pack/RPAudio/RPSndUtility.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
@@ -303,10 +304,10 @@ extern "C" void fn_8031FCB4(nw4r::math::VEC3* pOut,
     pOut->z = b + c * a * b;
 }
 
-// TODO(fork): registers: the field copies match; the two virtual calls go
-// through RPGrpModel::mpModelAnm's vtable slot 0x40 and the loop's register
-// allocation differs.
-extern "C" void fn_80320830(Bowling::NpcLaneDataHolder* pObj, int arg1, int arg2) {
+// TODO(fork): 86.72% registers: the field copies and both Start calls match;
+// the loop's index computation uses r0 where retail uses r3 and adds the pair
+// offset before the index.
+extern "C" void fn_80320830(Bowling::NpcLaneDataHolder* pObj, u16 arg1, u16 arg2) {
     pObj->anmPairs[1].anmIdx[0] = pObj->anmPairs[0].anmIdx[0];
     pObj->anmPairs[1].anmIdx[1] = pObj->anmPairs[0].anmIdx[1];
     pObj->anmPairs[1].frame[0] = pObj->anmPairs[0].frame[0];
@@ -317,12 +318,12 @@ extern "C" void fn_80320830(Bowling::NpcLaneDataHolder* pObj, int arg1, int arg2
     pObj->anmPairs[0].frame[1] = 0.0f;
 
     for (int i = 0; i < 2; i++) {
-        Bowling::NpcModelGroup* pGroup =
-            ((Bowling::NpcModelGroup**) &pObj->groups[pObj->field_0x08])[i];
-        void* pAnm = *(void**)((u8*)pGroup->mModelA8 + 0x2C);
-        typedef void (*AnmStart)(void*, int, int, f32);
-        ((AnmStart)(*(u8**)pAnm + 0x40))(pAnm, 0, arg1, 0.0f);
-        ((AnmStart)(*(u8**)pAnm + 0x40))(pAnm, 0, arg2, 0.0f);
+        ((Bowling::NpcModelGroup**) &pObj->groups[pObj->field_0x08])[i]
+            ->mModelA8->GetModelAnm()
+            ->Start(RPGrpModelAnm::Anm_Chr, arg1, 0.0f);
+        ((Bowling::NpcModelGroup**) &pObj->groups[pObj->field_0x08])[i]
+            ->mModelA8->GetModelAnm()
+            ->Start(RPGrpModelAnm::Anm_Chr, arg2, 0.0f);
     }
 
     pObj->blendTimer[0] = 0.0f;
@@ -574,22 +575,16 @@ extern "C" void* fn_801FFE90(void* pObj, void* pArg);
 extern "C" Unk801FE230Expression* fn_801FFE98(Unk801FE230Expression* pObj);
 
 extern "C" void* fn_80320C0C(Bowling::NpcLaneDataHolder* pObj, int freeFlag);
-extern "C" void* fn_80320C7C(void* pObj, int freeFlag);
+extern "C" void* fn_80320C7C(Unk80320C7CObj* pObj, int freeFlag);
 
 // More declarations of functions defined in other units
-extern "C" void StopAllSound__Q34nw4r3snd11SoundPlayerFi(void* pPlayer, int mode);
-extern "C" void* GetSoundPlayer__Q34nw4r3snd18SoundArchivePlayerFUl(
-    void* pPlayer, u32 index);
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
 extern "C" void __dt__Q23EGG8DisposerFv(void* pObj, int freeFlag);
-extern "C" void List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(void* pList, void* pObj);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, int count, int size);
 
 // More declarations of data defined in other units
 extern "C" u8 lbl_803C3E14[];
-extern "C" void* spSoundArchivePlayer__12RPSndUtility;
 extern "C" u8 __vt__19RPSndAudioActorBase[];
-extern "C" u8 sActorList__19RPSndAudioActorBase[];
 
 /**
  * @brief Destroys this object and frees it when requested
@@ -598,35 +593,37 @@ extern "C" u8 sActorList__19RPSndAudioActorBase[];
  * @param freeFlag Whether to free the object
  * @return Destroyed object
  */
-extern "C" void* fn_80320C7C(void* pObj, int freeFlag) {
+extern "C" void* fn_80320C7C(Unk80320C7CObj* pObj, int freeFlag) {
     if (pObj != NULL) {
         if (pObj != NULL) {
-            *(void**)((u8*)pObj + 0x78) = lbl_803C3E14;
-            *(void**)((u8*)pObj + 0x10) = lbl_803C3E14 + 0x8;
-            *(void**)((u8*)pObj + 0x4C) = lbl_803C3E14 + 0x2C;
+            pObj->mVtable = lbl_803C3E14;
+            pObj->mpBaseVtable = lbl_803C3E14 + 0x8;
+            pObj->mpHandlesVtable = lbl_803C3E14 + 0x2C;
 
-            for (u32 i = 0; i < *(u32*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0x30);
-                 i++) {
-                StopAllSound__Q34nw4r3snd11SoundPlayerFi(
-                    GetSoundPlayer__Q34nw4r3snd18SoundArchivePlayerFUl(
-                        spSoundArchivePlayer__12RPSndUtility, i),
-                    0);
+            for (u32 i = 0;
+                 i < RPSndUtility::getPlayer()->GetSoundPlayerCount(); i++) {
+                RPSndUtility::getPlayer()->GetSoundPlayer(i).StopAllSound(0);
             }
 
-            if (pObj != NULL && (u8*)pObj + 0x10 != NULL) {
-                if ((u8*)pObj + 0x4C != NULL) {
-                    *(u32*)((u8*)pObj + 0x50) = 0;
-                    *(u32*)((u8*)pObj + 0x54) = 0;
+            if (pObj != NULL) {
+                if (&pObj->mpBaseVtable != NULL) {
+                    if (&pObj->mpHandlesVtable != NULL) {
+                        pObj->mHandleCount = 0;
+                        pObj->unk54 = 0;
 
-                    __destroy_arr((u8*)pObj + 0x58,
-                                  (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4, 8);
-                }
+                        __destroy_arr(
+                            pObj->mSoundHandles,
+                            (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4, 8);
+                    }
 
-                if ((u8*)pObj + 0x10 != NULL) {
-                    *(void**)((u8*)pObj + 0x10) = __vt__19RPSndAudioActorBase;
-                    List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(
-                        sActorList__19RPSndAudioActorBase, (u8*)pObj + 0x10);
-                    __dt__Q23EGG8DisposerFv((u8*)pObj + 0x10, 0);
+                    if (&pObj->mpBaseVtable != NULL) {
+                        pObj->mpBaseVtable = __vt__19RPSndAudioActorBase;
+                        nw4r::ut::List_Remove(
+                            &RPSndAudioActorBase::getActorList(),
+                            &pObj->mpBaseVtable);
+                        reinterpret_cast<EGG::Disposer*>(&pObj->mpBaseVtable)
+                            ->~Disposer();
+                    }
                 }
             }
         }

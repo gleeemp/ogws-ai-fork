@@ -1,5 +1,7 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPBoxScene/RPBoxAvatar.h>
+
 // Extern Functions
 extern "C" void fn_802E5ABC(void* pObj);
 
@@ -51,7 +53,6 @@ struct Unk802DC458Obj {
 extern "C" int fn_802D98BC(void* pObj, int arg);
 extern "C" void fn_80302C38(void* pObj);
 extern "C" void fn_803053C8(void* p1, void* p2, void* p3, void* p4, int p5);
-extern "C" void PSMTXMultVec(const void* m, const void* src, void* dst);
 extern "C" void fn_802DA574(void* pObj);
 
 // Extern Data
@@ -67,6 +68,11 @@ struct Unk802DC27CD0 {
     f32 field_10;   // at 0x10
     u8 pad14[0x38]; // at 0x14
     u8 field_4C;    // at 0x4C
+
+    // fabricated
+    f32 GetField10() const {
+        return field_10;
+    }
 };
 
 /**
@@ -111,6 +117,7 @@ struct Unk802DC864MgrInner {
 struct Unk802DC864Mgr {
     u8 pad00[0xB0];                    // at 0x00
     Unk802DC864MgrInner* field_B0;    // at 0xB0
+    Unk802F4F40Local* field_B4;       // at 0xB4
 };
 
 /**
@@ -179,6 +186,121 @@ extern "C" void fn_802DC864(Unk802DC864Obj* pObj) {
     pObj->field_3E2 = 0;
 }
 
+// Extern Functions
+extern "C" void fn_803030DC(void* pObj);
+extern "C" void fn_80305CC4(void* pObj, BOOL isMoving, BOOL isReset);
+extern "C" void fn_802E467C(RPBoxGlove* pObj);
+extern "C" void fn_802E6A00(UnkBoxTrail* pObj);
+extern "C" void fn_802F65E8(Unk80311040Owner* pObj);
+extern "C" void fn_802DA2C8(UnkBoxer* pObj);
+
+/**
+ * @brief Reads one column of a matrix
+ */
+static void MTX34GetColumnInline(const nw4r::math::MTX34* pMtx, int axis,
+                                 nw4r::math::VEC3* pOut) {
+    if (pOut != NULL) {
+        pOut->x = pMtx->m[0][axis];
+        pOut->y = pMtx->m[1][axis];
+        pOut->z = pMtx->m[2][axis];
+    }
+}
+
+/**
+ * @brief Removes the part of a point that lies beyond a distance on an axis
+ */
+static inline void LimitOnAxisInline(nw4r::math::VEC3* pOut,
+                                     const nw4r::math::VEC3* pIn,
+                                     const nw4r::math::VEC3* pAxis,
+                                     f32 limit) {
+    f32 excess = nw4r::math::VEC3Dot(pAxis, pIn) - limit;
+    pOut->x = pIn->x - excess * pAxis->x;
+    pOut->y = pIn->y - excess * pAxis->y;
+    pOut->z = pIn->z - excess * pAxis->z;
+}
+
+/**
+ * @brief Updates the boxer's pose and the camera against its partner
+ *
+ * @param pObj Boxer
+ */
+extern "C" void fn_802DC518(UnkBoxer* pObj) {
+    if (((Unk802DC864Mgr*)lbl_804BF958)->field_B0->field_1C == 1) {
+        return;
+    }
+
+    fn_803030DC(pObj->mpRoot);
+
+    pObj->mpTorso->unk20();
+    for (int i = 0; i < 2; i++) {
+        pObj->mpArms[i]->unk20();
+    }
+    pObj->mpHead->unk20();
+    for (int i = 0; i < 2; i++) {
+        pObj->mpLegs[i]->unk20();
+    }
+
+    nw4r::math::VEC3 vDir;
+    nw4r::math::VEC3Sub(&vDir, &pObj->mpArms[0]->mpHolder->mPos,
+                        &pObj->mpArms[1]->mpHolder->mPos);
+
+    nw4r::math::VEC3 vCol2;
+    nw4r::math::VEC3 vCol1;
+    MTX34GetColumnInline(&pObj->mMtx, 1, &vCol1);
+    MTX34GetColumnInline(&pObj->mMtx, 2, &vCol2);
+
+    LimitOnAxisInline(&vDir, &vDir, &vCol2, 0.0f);
+
+    f32 min;
+    f32 max;
+    max = pObj->mUnk1E0;
+    min = pObj->mUnk1DC;
+    f32 ratio = PSVECMag((const Vec*)&vDir);
+    if (ratio <= min) {
+        ratio = 0.0f;
+    } else if (ratio >= max) {
+        ratio = 1.0f;
+    } else {
+        ratio = (ratio - min) / (max - min);
+    }
+
+    f32 ratio2;
+    f32 limit = pObj->mUnk1DC;
+    pObj->mUnk108 = 1.0f - ratio;
+
+    f32 dot = __fabsf(nw4r::math::VEC3Dot(&vCol1, &vDir));
+    if (dot <= 0.5f) {
+        ratio2 = 0.0f;
+    } else if (dot >= limit) {
+        ratio2 = 1.0f;
+    } else {
+        ratio2 = (dot - 0.5f) / (limit - 0.5f);
+    }
+    pObj->mUnk10C = pObj->mUnk108 * (1.0f - ratio2);
+
+    int r4 = fn_802D98BC(pObj, 0x20);
+    fn_80305CC4(
+        pObj->mpCondition, r4,
+        !((((Unk802DC864Mgr*)lbl_804BF958)->field_B4->mUnk44) & 1));
+
+    pObj->mpUnkC0->mUnk400 = pObj->mpTorso->mUnk410;
+    pObj->mpUnkC0->Update();
+
+    fn_802E467C(pObj->mpGlove);
+    fn_802E6A00(pObj->mpUnkBC);
+    fn_802F65E8(pObj->mpUnkB4);
+
+    if (pObj->mpUnk104 != NULL && pObj->mUnk14 == 2) {
+        for (int i = 0; i < 2; i++) {
+            PSMTXCopy(pObj->mpArms[i]->mMtx,
+                      pObj->mpUnk104->mMtx[(u8)i]);
+        }
+        pObj->mpUnk104->mUnk330 = pObj->mpPartner->mpArm->mUnk38;
+    }
+
+    fn_802DA2C8(pObj);
+}
+
 /**
  * @brief Forwards the object held at offset 0xBC to fn_802E5ABC
  *
@@ -216,12 +338,14 @@ extern "C" void fn_802DC27C(Unk802DC27CObj* pObj) {
 
     if (pObj->field_FC != 0) {
         f32 vec[3];
-        PSMTXMultVec((u8*)pObj->field_E0 + 0x108, lbl_8038FBFC, vec);
+        PSMTXMultVec((const f32 (*)[4])((u8*)pObj->field_E0 + 0x108),
+                     (const Vec*)lbl_8038FBFC, (Vec*)vec);
         fn_803053C8(pObj->field_D0, vec, (u8*)pObj + 0x11C,
                     (u8*)pObj + 0x14C, fn_802D98BC(pObj->field_FC, 0xE));
 
         int r4 = 0;
-        if (pObj->field_D0->field_00 == 3 && pObj->field_D0->field_10 == lbl_804C4E10) {
+        if (pObj->field_D0->field_00 == 3 &&
+            pObj->field_D0->GetField10() == lbl_804C4E10) {
             r4 = 1;
         }
         pObj->field_3E2 = (pObj->field_3E2 | r4) != 0;

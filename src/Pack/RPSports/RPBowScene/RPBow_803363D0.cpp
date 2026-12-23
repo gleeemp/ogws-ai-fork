@@ -238,20 +238,18 @@ extern "C" void fn_8031EFE4(void* pMtx, void* pObj);
 extern "C" s32 fn_80347AC4(void* pObj);
 extern "C" u32 fn_80347B0C(void* pObj);
 extern "C" void fn_80347C9C(void* pObj, s32 arg);
-extern "C" u32 ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-    void* pArchive, const char* pName);
-extern "C" void setRemote__13RPSndAudioMgrFUl(void* pMgr, u32 remote);
 extern u8 lbl_80392CC0[];
-extern u8 spInstance__13RPSndAudioMgr[];
 
 /**
  * @brief Updates the lane state of this object each frame
  *
  * @param pThis Unknown object
  */
+// TODO(fork): 89.0% registers: the r27-r30 rotation in the sound blocks and two branch shapes left.
 extern "C" void fn_80337204(u8* pThis) {
     if (*(s32*)(pThis + 0x38) == 0) {
         u8* pLane = *(u8**)(pThis + 0x14);
+        u8* pMgr;
         s32 value = *(s32*)(pLane + 0x3CC);
 
         if (value < 0) {
@@ -259,7 +257,7 @@ extern "C" void fn_80337204(u8* pThis) {
             value = *(s32*)(pLane + value + 0xDC);
         }
 
-        u8* pMgr = *(u8**)(pThis + 0x10);
+        pMgr = *(u8**)(pThis + 0x10);
 
         if (*(s32*)(pMgr + 0x328) != 8) {
             *(s32*)(pMgr + 0x328) = 8;
@@ -295,15 +293,10 @@ extern "C" void fn_80337204(u8* pThis) {
         *(s32*)(offset + 0x78) =
             *(s32*)(*(u8**)(pThis + 0x24) + idx * 4 + 0xC);
 
-        u8* pSnd = spInstance__13RPSndAudioMgr;
-        u8* pStr = lbl_80392CC0;
+        RPSndAudioMgr* pSnd = RPSndAudioMgr::instance();
+        const char* pName = (const char*)lbl_80392CC0 + 0x4B;
 
-        if (*(u8*)(pSnd + 0x970) != 0 && pStr[0x4B] == 'B' &&
-            pStr[0x4C] == 'g' && pStr[0x4D] == 'm') {
-        } else {
-            (*(void (**)(void*, void*))(*(u8**)pSnd + 0xBC))(pSnd,
-                                                             pSnd + 0x92C);
-        }
+        pSnd->startWaveSound(pName);
     }
 
     s32 flag = 0;
@@ -311,35 +304,20 @@ extern "C" void fn_80337204(u8* pThis) {
     if (fn_80347AC4(*(void**)(pThis + 0x24)) != 0 &&
         *(s32*)(pThis + 0x38) > 10) {
         u32 remote1 = fn_80347B0C(*(void**)(pThis + 0x24));
-        u8* pSnd = spInstance__13RPSndAudioMgr;
-        u32 id1 = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-            *(void**)(pSnd + 0x100), (const char*)lbl_80392CC0);
+        RPSndAudioMgr* pSnd = RPSndAudioMgr::instance();
+        u32 id1 = pSnd->changeNameToIdRP((const char*)lbl_80392CC0);
 
-        if ((u32)(id1 + 0x10000) == 0xFFFF) {
-            system_halt("@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc", 0xCE,
-                        "@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc@0",
-                        (const char*)lbl_80392CC0);
-        }
-
-        if ((*(s32(**)(void*, void*, u32))(*(u8**)pSnd + 0xB4))(
-                pSnd, pSnd + 0x928, id1) != 0) {
-            setRemote__13RPSndAudioMgrFUl(pSnd, remote1);
+        if (pSnd->startSound(pSnd->getSystemSeHandle(), id1)) {
+            pSnd->setRemote(remote1);
         }
 
         u32 remote2 = fn_80347B0C(*(void**)(pThis + 0x24));
-        pSnd = spInstance__13RPSndAudioMgr;
-        u32 id2 = ConvertLabelStringToSoundId__Q34nw4r3snd12SoundArchiveCFPCc(
-            *(void**)(pSnd + 0x100), (const char*)lbl_80392CC0 + 0x23);
+        pSnd = RPSndAudioMgr::instance();
+        u32 id2 =
+            pSnd->changeNameToIdRP((const char*)lbl_80392CC0 + 0x23);
 
-        if ((u32)(id2 + 0x10000) == 0xFFFF) {
-            system_halt("@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc", 0xCE,
-                        "@STRING@changeNameToIdRP__13RPSndAudioMgrFPCc@0",
-                        (const char*)lbl_80392CC0 + 0x23);
-        }
-
-        if ((*(s32(**)(void*, void*, u32))(*(u8**)pSnd + 0xB4))(
-                pSnd, pSnd + 0x928, id2) != 0) {
-            setRemote__13RPSndAudioMgrFUl(pSnd, remote2);
+        if (pSnd->startSound(pSnd->getSystemSeHandle(), id2)) {
+            pSnd->setRemote(remote2);
         }
 
         flag = 1;
@@ -413,6 +391,7 @@ extern const f32 lbl_804C62A4;
  * @param pThis Object of the mode selected in the scene
  * @return Whether the object reached state 8
  */
+// TODO(fork): 81.0% layout/types: stack slot placement and register allocation left.
 extern "C" s32 fn_8033763C(Unk803363D0* pThis) {
     *(f32*)((u8*)pThis->pUnk_0x0C + 0x44) = Bowling::gBowlingPhysicsData.field_1C;
     *(f32*)((u8*)pThis->pUnk_0x18 + 0x4E8) = Bowling::gBowlingPhysicsData.field_1C;
@@ -582,7 +561,7 @@ extern "C" s32 fn_8033763C(Unk803363D0* pThis) {
     }
 
     if (pThis->field_0x34 <= 5) {
-        (*(void (**)(void*, s32))(*(u8**)pThis->pSound + 0x4C))(pThis->pSound, 0x3B);
+        pThis->pSound->holdSound(0x3B);
     }
 
     fn_80315990(pThis->field_0x34 == 6 || pThis->field_0x34 == 7);

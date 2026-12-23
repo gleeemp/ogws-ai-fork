@@ -4,6 +4,7 @@
 #include <string.h>
 #include <types.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbRangeBoardData.h>
 
 /**
  * @brief Pane object returned by the layout helpers
@@ -61,6 +62,20 @@ extern "C" void* fn_801C4538(void* pObj, int id);
 extern "C" void fn_801C45A0(void* pObj);
 extern "C" void fn_801C45D4(void* pObj, const char* pName0, const char* pName1);
 extern "C" void fn_80272D30(void* pObj, int arg);
+extern "C" void fn_80272D70(Unk803C6FF0* pObj);
+
+extern "C" u8 lbl_803C6FF0[];
+extern "C" u8 lbl_803C70B4[];
+
+typedef void (Unk803C6FF0::*Unk803C6FF0Pmf)();
+extern "C" Unk803C6FF0Pmf __ptmf_null;
+
+// fabricated: bundles the two member function pointers an action block gets
+struct Unk80283210Pair {
+    Unk803C6FF0Pmf mpUpdate;
+    Unk803C6FF0Pmf mpCallback;
+};
+extern "C" Unk80283210Pair lbl_803C6F60[6];
 
 /**
  * @brief Scene driven by this unit
@@ -108,27 +123,6 @@ struct Unk80283944 {
     Unk80283914Obj* mpObj;            // at 0x4
     u32 unk8[3];                      // at 0x8
     void (Unk80283914Obj::*mpFunc)(); // at 0x14
-};
-
-/**
- * @brief Interface of the animation object, reachable at 0x68
- */
-struct Unk8028370CAnmVtbl {
-    u8 pad_00[0x10]; // at 0x0
-    void (*mpFn4)(void* pAnm, int anm, int idx, u16 handle, void* pName,
-                  int id);                             // at 0x10
-    u8 pad_14[0x2C];                                   // at 0x14
-    void (*mpFn16)(void* pAnm, int anm, int idx, f32 frame); // at 0x40
-    u8 pad_44[0x18];                                   // at 0x44
-    void (*mpFn23)(void* pAnm, int anm, int idx, f32 rate);  // at 0x5C
-};
-
-/**
- * @brief Layout of the animation object with the interface at 0x68
- */
-struct Unk8028370CAnmLayout {
-    u8 pad_00[0x68];              // at 0x0
-    Unk8028370CAnmVtbl* mpVtbl;   // at 0x68
 };
 
 /**
@@ -368,12 +362,9 @@ extern "C" void fn_802837DC(Unk802831B8Scene* pObj, void* pArg1, void* pArg2) {
     RPGrpModelAnm* pAnm = ((Unk8028370CScene*)pObj)->pInner->pAnm;
     pAnm->CreateBuffer(RPGrpModelAnm::Anm_Shp, 1);
 
-    ((Unk8028370CAnmLayout*)pAnm)->mpVtbl->mpFn4(pAnm, RPGrpModelAnm::Anm_Shp,
-                                                 0, idx, pArg2, 0);
-    ((Unk8028370CAnmLayout*)pAnm)->mpVtbl->mpFn16(
-        pAnm, RPGrpModelAnm::Anm_Shp, 0, lbl_804C3D28);
-    ((Unk8028370CAnmLayout*)pAnm)->mpVtbl->mpFn23(
-        pAnm, RPGrpModelAnm::Anm_Shp, 0, lbl_804C3D28);
+    pAnm->RegistFromResFile(RPGrpModelAnm::Anm_Shp, 0, idx, (const char*)pArg2, 0);
+    pAnm->Start(RPGrpModelAnm::Anm_Shp, 0, lbl_804C3D28);
+    pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Shp, 0, lbl_804C3D28);
 }
 
 /**
@@ -389,12 +380,9 @@ extern "C" void fn_8028370C(Unk802831B8Scene* pObj, void* pArg1, void* pArg2) {
     RPGrpModelAnm* pAnm = ((Unk8028370CScene*)pObj)->pInner->pAnm;
     pAnm->CreateBuffer(RPGrpModelAnm::Anm_TexSrt, 1);
 
-    ((Unk8028370CAnmLayout*)pAnm)->mpVtbl->mpFn4(pAnm, RPGrpModelAnm::Anm_TexSrt,
-                                                 0, idx, pArg2, 0);
-    ((Unk8028370CAnmLayout*)pAnm)->mpVtbl->mpFn16(
-        pAnm, RPGrpModelAnm::Anm_TexSrt, 0, lbl_804C3D28);
-    ((Unk8028370CAnmLayout*)pAnm)->mpVtbl->mpFn23(
-        pAnm, RPGrpModelAnm::Anm_TexSrt, 0, lbl_804C3D2C);
+    pAnm->RegistFromResFile(RPGrpModelAnm::Anm_TexSrt, 0, idx, (const char*)pArg2, 0);
+    pAnm->Start(RPGrpModelAnm::Anm_TexSrt, 0, lbl_804C3D28);
+    pAnm->SetUpdateRate(RPGrpModelAnm::Anm_TexSrt, 0, lbl_804C3D2C);
 }
 
 /**
@@ -439,6 +427,106 @@ extern "C" void fn_80283638(Unk802831B8Scene* pObj) {
 extern "C" void* fn_802835F8(Unk802831B8Scene* pObj, int freeFlag) {
     if ((pObj != NULL) && (freeFlag > 0)) {
         ::operator delete(pObj);
+    }
+
+    return pObj;
+}
+
+/**
+ * @brief Constructs the range board game object
+ *
+ * @param pObj Object to construct
+ * @return Constructed object
+ */
+// TODO(fork): 63.21% registers: retail keeps the action table base in a
+// callee-saved register loaded before the base constructor call and computes
+// each member function pointer address with addi; ours folds the table into one
+// base register with displacements.
+extern "C" Unk803C6FF0* fn_80283210(Unk803C6FF0* pObj) {
+    fn_80272D70(pObj);
+    *(void**)((u8*)pObj + 0x28) = lbl_803C6FF0;
+
+    pObj->mActions[0].mpVTable = lbl_803C70B4;
+    pObj->mActions[0].mpOwner = NULL;
+    pObj->mActions[0].mpCallback = __ptmf_null;
+    pObj->mActions[0].mpUpdate = __ptmf_null;
+
+    pObj->mActions[1].mpVTable = lbl_803C70B4;
+    pObj->mActions[1].mpOwner = NULL;
+    pObj->mActions[1].mpCallback = __ptmf_null;
+    pObj->mActions[1].mpUpdate = __ptmf_null;
+
+    pObj->mActions[2].mpVTable = lbl_803C70B4;
+    pObj->mActions[2].mpOwner = NULL;
+    pObj->mActions[2].mpCallback = __ptmf_null;
+    pObj->mActions[2].mpUpdate = __ptmf_null;
+
+    pObj->mActions[3].mpVTable = lbl_803C70B4;
+    pObj->mActions[3].mpOwner = NULL;
+    pObj->mActions[3].mpCallback = __ptmf_null;
+    pObj->mActions[3].mpUpdate = __ptmf_null;
+
+    pObj->mActions[4].mpVTable = lbl_803C70B4;
+    pObj->mActions[4].mpOwner = NULL;
+    pObj->mActions[4].mpCallback = __ptmf_null;
+    pObj->mActions[4].mpUpdate = __ptmf_null;
+
+    pObj->mActions[5].mpVTable = lbl_803C70B4;
+    pObj->mActions[5].mpOwner = NULL;
+    pObj->mActions[5].mpCallback = __ptmf_null;
+    pObj->mActions[5].mpUpdate = __ptmf_null;
+
+    pObj->mpUnk204 = NULL;
+    pObj->mpUnk208 = NULL;
+    pObj->mpUnk20C = NULL;
+    pObj->mpUnk210 = NULL;
+    pObj->mUnk254 = 0;
+    pObj->mUnk258 = -1;
+    pObj->mUnk25C = 0;
+    pObj->mUnk270 = 0;
+    pObj->mUnk274 = 0;
+    pObj->mUnk278 = 0.0f;
+    pObj->mpPanels[0] = NULL;
+    pObj->mpPanels[1] = NULL;
+    pObj->mpPanels[2] = NULL;
+    pObj->mpPanels[3] = NULL;
+    pObj->mpPanels[4] = NULL;
+
+    {
+        Unk80283210Pair pair = lbl_803C6F60[0];
+        pObj->mActions[0].mpOwner = pObj;
+        pObj->mActions[0].mpCallback = pair.mpCallback;
+        pObj->mActions[0].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80283210Pair pair = lbl_803C6F60[1];
+        pObj->mActions[1].mpOwner = pObj;
+        pObj->mActions[1].mpCallback = pair.mpCallback;
+        pObj->mActions[1].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80283210Pair pair = lbl_803C6F60[2];
+        pObj->mActions[2].mpOwner = pObj;
+        pObj->mActions[2].mpCallback = pair.mpCallback;
+        pObj->mActions[2].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80283210Pair pair = lbl_803C6F60[3];
+        pObj->mActions[3].mpOwner = pObj;
+        pObj->mActions[3].mpCallback = pair.mpCallback;
+        pObj->mActions[3].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80283210Pair pair = lbl_803C6F60[4];
+        pObj->mActions[4].mpOwner = pObj;
+        pObj->mActions[4].mpCallback = pair.mpCallback;
+        pObj->mActions[4].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80283210Pair pair = lbl_803C6F60[5];
+        pObj->mActions[5].mpOwner = pObj;
+        pObj->mActions[5].mpCallback = pair.mpCallback;
+        pObj->mActions[5].mpUpdate = pair.mpUpdate;
     }
 
     return pObj;

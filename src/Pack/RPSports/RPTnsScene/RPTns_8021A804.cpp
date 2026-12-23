@@ -614,7 +614,7 @@ extern "C" f32 lbl_804C2524;
 
 // Declarations of functions defined in other units
 extern "C" void fn_802190E0(void* pObj, f32 arg, nw4r::math::VEC3* pOut1,
-                            nw4r::math::VEC3* pOut2);
+                            f32* pOut2);
 extern "C" u32 fn_8021CAB4(u8* pObj);
 
 /**
@@ -622,7 +622,9 @@ extern "C" u32 fn_8021CAB4(u8* pObj);
  *
  * @param pObj Object
  */
-// TODO(fork): 73.17%: first body from the assembly, not yet measured
+// TODO(fork): 83.23% registers: the structure follows retail; left are the register
+// homes (retail keeps pObj in r31 and pEntry in r30, here reversed) and the LCG's float
+// registers, which also leave our frame 0x10 short of retail's 0x50.
 extern "C" void fn_8021AB58(void* pArg) {
     Unk803C3D08* pObj = (Unk803C3D08*)pArg;
     RPTnsSndEntry* pEntry = fn_8021BD48(pObj->mpUnk04);
@@ -632,14 +634,15 @@ extern "C" void fn_8021AB58(void* pArg) {
     }
 
     nw4r::math::VEC3 vec1;
-    nw4r::math::VEC3 vec2;
-    fn_802190E0(pEntry->mpUnk1E0, lbl_804C250C, &vec1, &vec2);
+    f32 w;
+    fn_802190E0(pEntry->mpUnk1E0, lbl_804C250C, &vec1, &w);
 
     u8* pOther = (u8*)fn_8021CAB4((u8*)pObj->mpUnk04);
 
     f32 dz = vec1.z - *(f32*)(pOther + 0x4C);
     f32 dx = vec1.x - *(f32*)(pOther + 0x44);
-    f32 dist = nw4r::math::FSqrt(dx * dx + dz * dz);
+    f32 dist2 = dx * dx + dz * dz;
+    f32 dist = nw4r::math::FSqrt(dist2);
 
     f32 ratio = dist / lbl_804C2510;
     if (ratio > lbl_804C250C) {
@@ -648,8 +651,8 @@ extern "C" void fn_8021AB58(void* pArg) {
         ratio = 0.0f;
     }
 
-    f32 dy = pEntry->mVec08.z - *(f32*)(pOther + 0x4C);
-    f32 scale = (lbl_804C2518 * ratio + lbl_804C2514) * *(f32*)(pOther + 0xA8);
+    f32 dy = pEntry->mVec08.z - pObj->mpUnk04->mVecs[0].z;
+    f32 scale = (lbl_804C2518 * ratio + lbl_804C2514) * pObj->mpUnk04->mUnkA8;
 
     f32 frame = (nw4r::math::FAbs(dy) - lbl_804C251C) / lbl_804C2510;
     if (frame > lbl_804C250C) {
@@ -668,9 +671,8 @@ extern "C" void fn_8021AB58(void* pArg) {
     u32 y = x >> 1;
     u32 r = seed ^ y;
     lbl_804BF67C = y;
-    f32 rnd = (f32)((r >> 16) & 0x7FFF) / lbl_804C24D0;
-
     f32 limit = scale * (lbl_804C2524 * frame + lbl_804C2520);
+    f32 rnd = (f32)((r >> 1) & 0x7FFF) / lbl_804C24D0;
 
     if (rnd >= limit) {
         pObj->mUnk14 = 0;

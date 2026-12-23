@@ -588,8 +588,8 @@ namespace Bowling {
  * @param pPin Pin
  * @param pMtx Pin pose
  */
-// TODO(fork): 86.6% scheduling: retail computes the overlap before storing the
-// offset vectors.
+// TODO(fork): 98.1% registers: the negation is scheduled before the add in both
+// loops (retail negates the sum) and loop 2 keeps its impulse in f6, not f0.
 extern "C" void fn_8033E69C(LaneContext* pLane, PinPhysicsBody* pPin,
                             nw4r::math::MTX34* pMtx) {
     if (pLane->setterAnm.animOffsetZ > 0.0f) {
@@ -608,7 +608,7 @@ extern "C" void fn_8033E69C(LaneContext* pLane, PinPhysicsBody* pPin,
                     fn_803281C4(pPin,
                                 pos + nw4r::math::VEC3(0.0f, 0.0f, radius),
                                 nw4r::math::VEC3(
-                                    0.0f, 0.0f, -(0.3f * vel.z + 0.1f * over)), 1, 1,
+                                    0.0f, 0.0f, -(0.3f * vel.z) - 0.1f * over), 1, 1,
                                 -1.0f);
 
                     if (pMtx->_11 > 0.98f && RPUtlRandom::getU32() % 500 == 0) {
@@ -631,9 +631,10 @@ extern "C" void fn_8033E69C(LaneContext* pLane, PinPhysicsBody* pPin,
         f32 front = pos.z + radius;
         if (front > pLane->setterAnm.animRotationY) {
             f32 over = front - pLane->setterAnm.animRotationY;
+            f32 z = -(0.3f * vel.z);
+            z -= 0.1f * over;
             fn_803281C4(pPin, pos + nw4r::math::VEC3(0.0f, 0.0f, radius),
-                        nw4r::math::VEC3(
-                                    0.0f, 0.0f, -(0.3f * vel.z + 0.1f * over)), 1, 1, -1.0f);
+                        nw4r::math::VEC3(0.0f, 0.0f, z), 1, 1, -1.0f);
         }
     }
 }

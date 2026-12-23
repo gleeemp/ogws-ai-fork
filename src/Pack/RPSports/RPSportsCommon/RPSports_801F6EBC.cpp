@@ -13,24 +13,10 @@ extern "C" void fn_801F86C4(void* pEntry);
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 elemSize, u32 count);
 
-/**
- * @brief Object fn_801F7150 awards a medal on
- * @details Reads a player data pointer at 0x1C and writes five medal flags at
- * 0x34, so it is not the 0x10-byte table object.
- * TODO(fork): placeholder name and offsets; the class is not recovered yet.
- */
-struct Unk801F7150Obj {
-    u32* mpVtbl;                  // at 0x0
-    u32 mUnk04;                   // at 0x4
-    Unk801F6EBC_Entry* mpEntry08; // at 0x8
-    Unk801F6EBC_Entry* mpEntry0C; // at 0xC
-    char unk10[0x1C - 0x10];      // at 0x10
-    void* mpData1C;               // at 0x1C
-    char unk20[0x34 - 0x20];      // at 0x20
-    u8 mMedals34[5];              // at 0x34
-};
+#define GET_PLAYER_DATA(p)                                                     \
+    ((p)->mpPlayer != NULL ? (p)->mpPlayer->getSportsPlayerData() : (p)->mpDefaultData)
 
-static u8 checkTrainingMedals(RPSportsPlayerData* pData, s32 level);
+static bool checkTrainingMedals(RPSportsPlayerData* pData, s32 level);
 
 /**
  * @brief Awards a training medal and updates the medal flags
@@ -40,27 +26,23 @@ static u8 checkTrainingMedals(RPSportsPlayerData* pData, s32 level);
  * @param sport Sport
  * @param game Game
  */
-// TODO(fork): 79.40% registers: the inlined medal scan keeps a different callee-saved set.
-extern "C" void fn_801F7150(Unk801F7150Obj* pObj, u8 medal,
+// TODO(fork): 99.02% registers: the callee-saved band rotates the outer pData,
+// the first loop's index and its inline player-data temp.
+extern "C" void fn_801F7150(Unk801F6EBC_Entry* pObj, u8 medal,
                             RPSportsPlayerData::ESport sport,
                             RPSportsPlayerData::EGame game) {
-    RPSportsPlayerData* pData;
-    if (pObj->mpEntry08 != NULL) {
-        pData = *(RPSportsPlayerData**)((u8*)pObj->mpEntry08 + 0x10);
-    } else {
-        pData = (RPSportsPlayerData*)pObj->mpData1C;
-    }
+    RPSportsPlayerData* pData = GET_PLAYER_DATA(pObj);
 
     u8 medals[5];
     for (s32 i = 0; i < 5; i++) {
-        medals[i] = checkTrainingMedals(pData, i);
+        medals[i] = checkTrainingMedals(GET_PLAYER_DATA(pObj), i);
     }
 
     pData->setTrainingMedal(medal, sport, game);
 
     for (s32 i = 0; i < 5; i++) {
-        if (medals[i] == 0) {
-            pObj->mMedals34[i] = checkTrainingMedals(pData, i) ? 1 : 0;
+        if (medals[i] == 0 && checkTrainingMedals(GET_PLAYER_DATA(pObj), i)) {
+            pObj->mMedals34[i] = 1;
         } else {
             pObj->mMedals34[i] = 0;
         }
@@ -109,7 +91,7 @@ extern "C" Unk801F6EBC* fn_801F704C(Unk801F6EBC* pObj) {
  * @param level Medal level
  * @return Whether every sport and game reaches the level
  */
-static u8 checkTrainingMedals(RPSportsPlayerData* pData, s32 level) {
+static bool checkTrainingMedals(RPSportsPlayerData* pData, s32 level) {
     for (s32 sport = 0; sport < 5; sport++) {
         for (s32 game = 0; game < 3; game++) {
             if (pData->getTrainingMedal((RPSportsPlayerData::ESport)sport,

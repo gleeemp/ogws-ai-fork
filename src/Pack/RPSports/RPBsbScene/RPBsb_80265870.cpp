@@ -44,10 +44,15 @@ s8 lbl_804BF7E0;
 extern "C" void fn_801BF1CC(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pA,
                             const nw4r::math::VEC3* pB);
 extern "C" void fn_801C48F4(Unk80265870Obj* pObj, void* pState);
+extern "C" void fn_80253060(nw4r::math::VEC3* pOut, RPBsbFieldData* pData);
 extern "C" void fn_802539B8(RPBsbField* pDst, RPBsbField* pSrc);
 extern "C" void fn_80254AD0(nw4r::math::VEC3* pOut, const void* pMtx);
+extern "C" bool fn_80256FD4(Unk80265870Box* pBox,
+                            const nw4r::math::VEC3* pVec);
 extern "C" int fn_80257164(Unk80265870Box* pBox, const nw4r::math::VEC3* pVec);
 extern "C" int fn_802571A0(Unk80265870Box* pBox, const nw4r::math::VEC3* pVec);
+extern "C" bool fn_802571DC(Unk80265870Box* pBox,
+                            const nw4r::math::VEC3* pVec);
 extern "C" void fn_80257470(nw4r::math::VEC3* pOut, Unk80265870Box* pBox,
                             s32 index);
 extern "C" bool fn_8025E2F8(Unk80265870Player* pPlayer);
@@ -402,6 +407,80 @@ extern "C" void fn_80265FF4(Unk80265870Obj* pObj) {
         pObj->mFlags |= 0x2000;
         break;
     }
+}
+
+/**
+ * @brief Judges the position of the field against the judge's boxes
+ *
+ * @param pObj Object
+ * @param state Ball state of the object (1 or 2)
+ * @return Whether the field or a model of the object is hit
+ */
+// TODO(fork): 98% registers: the logic, the calls and the instruction count
+// match; only the callee-saved GPRs of state/pField/flag are cycled.
+extern "C" int fn_80265DD8(Unk80265870Obj* pObj, s32 state) {
+    Unk80265870Context* pContext = pObj->mpContext;
+    RPBsbField* pField = pContext->mpField;
+    RPBsbFieldData* pData = pField->mpData;
+
+    bool flag = false;
+    nw4r::math::VEC3 dir;
+    fn_80253060(&dir, pData);
+    Unk80265870Box* pBox = pObj->mpJudge->mpBoxes->mpBox;
+    Unk80265870Models* pModels = pContext->mpModels;
+    f32 mag = PSVECMag((const Vec*)&dir);
+
+    if (dir.x > 0.0f && dir.z > 0.0f && mag > lbl_804C36E0) {
+        flag = true;
+    }
+
+    int judge = fn_80271178(pObj->mpJudge, pField, 1);
+    bool notStateOne = state != 1;
+
+    bool hit = false;
+    nw4r::math::VEC3 pos;
+    fn_80254AD0(&pos, pData);
+
+    nw4r::math::VEC3 scaled;
+    scaled.x = pos.x;
+    scaled.y = pos.y;
+    scaled.z = pos.z;
+    scaled.x += pObj->mUnk160.x;
+    scaled.y += pObj->mUnk160.y;
+    scaled.z += pObj->mUnk160.z;
+    scaled.x *= lbl_804C36E8;
+    scaled.y *= lbl_804C36E8;
+    scaled.z *= lbl_804C36E8;
+
+    if (pObj->mFlags & 0x2000) {
+        if (fn_802571DC(pBox, &pos) != 0) {
+            flag = false;
+        }
+        if (judge != 0 && fn_80256FD4(pBox, &pos) == 0) {
+            flag = false;
+        }
+        if (!flag && judge != 0 && notStateOne) {
+            if (pObj->mFlags & 0x4000) {
+                if (fn_80256FD4(pBox, &scaled) != 0) {
+                    hit = true;
+                }
+            } else {
+                hit = true;
+            }
+        }
+        if (pModels != NULL && fn_80265074(pModels, NULL) != 0 &&
+            notStateOne && !(pObj->mFlags & 0x4000)) {
+            hit = true;
+        }
+    } else if (pData->mUnkAA != 0 && (pObj->mFlags & 0x8000) &&
+               !(pObj->mFlags & 0x4000)) {
+        hit = true;
+    }
+
+    if (fn_80265B48(pObj, pContext, 0) != 0) {
+        hit = true;
+    }
+    return hit;
 }
 
 /**

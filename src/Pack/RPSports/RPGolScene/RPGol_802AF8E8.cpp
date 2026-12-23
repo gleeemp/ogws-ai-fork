@@ -1,4 +1,5 @@
 #include <types.h>
+#include <Pack/RPSports/RPGolScene/RPGolRemap.h>
 
 // Declarations of data defined in other units
 extern "C" void* lbl_804BF8D0;
@@ -26,20 +27,21 @@ extern "C" void fn_802A7B24(void* pObj, int arg);
 // Extern Data (curve constants and tables)
 extern "C" f32 lbl_804C44A8;
 extern "C" f32 lbl_804C44AC;
+extern "C" f32 lbl_804C4570;
 extern "C" f32 lbl_804C4574;
 extern "C" f32 lbl_804C4578;
 extern "C" f32 lbl_804C457C;
 extern "C" f32 lbl_804C4598;
+extern "C" const f32 lbl_804C4644;
+extern "C" const f32 lbl_804C4390;
 extern "C" f32 lbl_804BE880;
 f32 lbl_804A8D68[18];
-extern "C" void* lbl_803C7FE8;
+extern "C" u8 lbl_803C7FE8[];
 
 // Extern Functions (curve helpers)
-extern "C" f32 fn_802A3BF4(f32 base, f32 value);
-extern "C" f32 fn_802A3CF4(f32 base, f32 value);
 extern "C" f32 fn_8029683C(f32 value, f32 lo, f32 hi);
 extern "C" void fn_802A7B80(void* pObj, int arg);
-extern "C" void fn_802AA6B0(void* pObj);
+extern "C" void fn_802AA6B0();
 extern "C" void fn_802A7A64(void* p1, void* p2, void* p3, void* p4, f32 f1, f32 f2, f32 f3,
                             f32 f4, f32 f5);
 
@@ -67,29 +69,27 @@ extern "C" void* fn_802AFD80(void* pObj, int freeFlag) {
  *
  * @param pObj Object
  */
-// TODO(fork): 90.39% scheduling: retail loads f1 (C4560) before the vtable store; ours after (see the attempt)
 extern "C" void* fn_802AFCE8(void* pObj) {
     fn_802A7B80(pObj, 2);
-    *(void**)pObj = lbl_803C7FE8;
-    f32* pData = lbl_804A8D68;
-    pData[0] = 1.0f;
-    pData[1] = 1.0f;
-    pData[2] = 0.8f;
-    pData[3] = 0.8f;
-    pData[4] = 1.0f;
-    pData[5] = 1.0f;
-    pData[6] = 1.0f;
-    pData[7] = 1.0f;
-    pData[8] = 1.0f;
-    pData[9] = 1.0f;
-    pData[10] = 1.0f;
-    pData[11] = 1.0f;
-    pData[12] = 1.0f;
-    pData[13] = 1.0f;
-    pData[14] = 1.0f;
-    pData[15] = 1.0f;
-    pData[16] = 1.0f;
-    fn_802AA6B0(pData);
+    *(u8**)pObj = lbl_803C7FE8;
+    lbl_804A8D68[0] = 1.0f;
+    lbl_804A8D68[1] = 1.0f;
+    lbl_804A8D68[2] = 0.8f;
+    lbl_804A8D68[3] = 0.8f;
+    lbl_804A8D68[4] = 1.0f;
+    lbl_804A8D68[5] = 1.0f;
+    lbl_804A8D68[6] = 1.0f;
+    lbl_804A8D68[7] = 1.0f;
+    lbl_804A8D68[8] = 1.0f;
+    lbl_804A8D68[9] = 1.0f;
+    lbl_804A8D68[10] = 1.0f;
+    lbl_804A8D68[11] = 1.0f;
+    lbl_804A8D68[12] = 1.0f;
+    lbl_804A8D68[13] = 1.0f;
+    lbl_804A8D68[14] = 1.0f;
+    lbl_804A8D68[15] = 1.0f;
+    lbl_804A8D68[16] = 1.0f;
+    fn_802AA6B0();
     return pObj;
 }
 
@@ -147,28 +147,33 @@ extern "C" f32 fn_802AFC2C() {
  * @param a Start
  * @param b End
  */
-// TODO(fork): 93.49% registers: retail keeps delta in f5 and the results in f0 (see the attempt)
 extern "C" f32 fn_802AFB80(f32 a, f32 b) {
-    f32 delta = ((b > lbl_804C44AC) ? lbl_804C44AC : b) - a;
-    if (delta <= lbl_804C4578) {
+    f32 result;
+    f32 hi;
+    f32 range;
+    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
+
+    if (t <= lbl_804C4578) {
         return lbl_804C4578;
     }
 
-    f32 result;
-    if (delta < lbl_804C44A8) {
-        f32 span = lbl_804C44A8 - lbl_804C4578;
-        if (lbl_804C4578 == span) {
+    if (t < lbl_804C44A8) {
+        f32 denom = lbl_804C44A8 - lbl_804C4578;
+
+        if (lbl_804C4578 == denom) {
             result = lbl_804C4574;
         } else {
-            result = lbl_804C4574 + lbl_804C457C * (delta - lbl_804C4578) / span;
+            result = lbl_804C4574 + lbl_804C457C * (t - lbl_804C4578) / denom;
         }
     } else {
-        f32 base = lbl_804C4560;
-        f32 span = base - lbl_804C44A8;
-        if (lbl_804C4578 == span) {
-            result = base;
+        range = lbl_804C4560;
+        range -= lbl_804C44A8;
+        hi = lbl_804BE880;
+
+        if (lbl_804C4578 == range) {
+            result = lbl_804C4560;
         } else {
-            result = base + (lbl_804BE880 - base) * (delta - lbl_804C44A8) / span;
+            result = lbl_804C4560 + (hi - lbl_804C4560) * (t - lbl_804C44A8) / range;
         }
     }
 
@@ -184,33 +189,25 @@ extern "C" f32 fn_802AFB80(f32 a, f32 b) {
  * @param t Value
  * @param index Index into lbl_804A8D68
  */
-// TODO(fork): 85.41% registers: prologue load order and register allocation (see the attempt)
-extern "C" f32 fn_802AFA5C(void* /* unused */, f32 t, u16 index) {
-    f32 mid;
-    f32 value = t * lbl_804A8D68[index];
-    f32 ratio = (0.2f - 0.08f) / (1.0f - 0.08f);
-    mid = (1.0f - 0.08f) * fn_802A3CF4(0.5f, ratio) +
-          0.08f;
+extern "C" f32 fn_802AFA5C(void* /* unused */, f32 value, u16 index) {
+    f32 scaled = value * lbl_804A8D68[index];
+    f32 threshold = Curve(0.2f, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.5f);
+    f32 result;
 
-    f32 out;
-    if (value > 0.2f) {
-        f32 x = fn_802A3CF4(0.5f,
-                           (value - 0.08f) / (1.0f - 0.08f));
-        out = (1.0f - 0.08f) * x + 0.08f;
+    if (scaled > 0.2f) {
+        result = Curve(scaled, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.5f);
     } else {
-        f32 x = fn_802A3CF4(0.2f,
-                           (value - 0.08f) / (0.2f - 0.08f));
-        out = (mid - 0.08f) * x + 0.08f;
+        result = Curve(scaled, lbl_804C4644, 0.2f, lbl_804C4644, threshold, lbl_804C4390);
     }
 
     if (index == 2) {
-        out = fn_8029683C(out, 0.08f, 1.0f);
-    } else if (index == 3) {
-        out = fn_8029683C(out, 0.08f, 1.0f);
-    } else if (out < 0.08f) {
-        out = 0.08f;
+        return fn_8029683C(result, lbl_804C4644, 1.0f);
     }
-    return out;
+    if (index == 3) {
+        return fn_8029683C(result, lbl_804C4644, 1.0f);
+    }
+
+    return LimitLow(result, lbl_804C4644);
 }
 
 /**
@@ -219,23 +216,17 @@ extern "C" f32 fn_802AFA5C(void* /* unused */, f32 t, u16 index) {
  * @param t Value
  * @param index Index into lbl_804A8D68
  */
-// TODO(fork): 82.21% registers: prologue load order and register allocation (see the attempt)
-extern "C" f32 fn_802AF98C(void* /* unused */, f32 t, u16 index) {
-    f32 ratio = (0.2f - 0.08f) / (1.0f - 0.08f);
-    f32 mid = (1.0f - 0.08f) * fn_802A3CF4(0.5f, ratio) +
-              0.08f;
+extern "C" f32 fn_802AF98C(void* /* unused */, f32 value, u16 index) {
+    f32 threshold = Curve(0.2f, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.5f);
+    f32 result;
 
-    f32 out;
-    if (t > mid) {
-        f32 x = fn_802A3BF4(0.5f,
-                           (t - 0.08f) / (1.0f - 0.08f));
-        out = (1.0f - 0.08f) * x + 0.08f;
+    if (value > threshold) {
+        result = InverseCurve(value, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.5f);
     } else {
-        f32 x = fn_802A3BF4(0.2f, (t - 0.08f) / (mid - 0.08f));
-        out = (0.2f - 0.08f) * x + 0.08f;
+        result = InverseCurve(value, lbl_804C4644, threshold, lbl_804C4644, 0.2f, lbl_804C4390);
     }
 
-    return out / lbl_804A8D68[index];
+    return result / lbl_804A8D68[index];
 }
 
 /**

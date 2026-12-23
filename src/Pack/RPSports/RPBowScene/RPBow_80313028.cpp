@@ -5,15 +5,19 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPBowScene/RPBowScene.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
+#include <Pack/RPSports/RPSportsCommon/Unk803C3860.h>
 #include <Pack/RPSports/RPBowScene/RPBow_Entry.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPKernel.h>
+#include <MSL/new>
 #include <Pack/types_pack.h>
 
 // Functions in this unit keep their retail symbol names until the classes
 // they belong to are reconstructed.
 
 // Declarations of functions defined in other units
+extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor, u32 elemSize, u32 count);
+extern "C" void* lbl_803CA1E0[];
 extern "C" void __destroy_arr(void* pArray, void* pFunc, u32 size, u32 count);
 extern "C" void* __dt__18IRPSysHostIOSocketFv(void* pSocket, int freeFlag);
 extern "C" void* __dt__Q23EGG8DisposerFv(void* pDisposer, int freeFlag);
@@ -138,6 +142,30 @@ extern "C" void fn_80315560(f32* pObj) {
     pObj[5] = 1.1920929e-07f;
     pObj[6] = 0.0f;
     pObj[7] = 0.0f;
+}
+
+inline Bowling::RPBowBase::RPBowBase() {
+    __construct_array((u8*)this + 0x20, (void*)fn_80315560, (void*)fn_80315520, 0xE8, 0xF);
+    __construct_array((u8*)this + 0xDB8, (void*)fn_80315504, (void*)fn_803154C4, 0x108, 0xF);
+    f32* pFields = (f32*)((u8*)this + 0x1F88);
+    pFields[0] = 1.1920929e-7f;
+    pFields[1] = 1.1920929e-7f;
+    pFields[2] = 0.0f;
+    pFields[3] = 0.0f;
+    PinStatus* pStatus = (PinStatus*)((u8*)this + 0x2000);
+    pStatus->pinBits[0] = pStatus->pinBits[1] = pStatus->pinBits[2] = pStatus->pinBits[3] = -1;
+    pStatus->pinCount = 10;
+}
+
+inline Bowling::Unk803CA770::Unk803CA770() {
+    pinStatus.pinBits[0] = pinStatus.pinBits[1] = pinStatus.pinBits[2] = pinStatus.pinBits[3] = -1;
+    pinStatus.pinCount = 10;
+}
+
+inline Bowling::LaneContext::LaneContext() {}
+
+inline Unk803CA1E0::Unk803CA1E0() {
+    vtable = lbl_803CA1E0;
 }
 
 //! @brief Getter
@@ -336,8 +364,8 @@ extern "C" void fn_80313CCC(RPBowScene* pScene, int mode) {
  */
 struct Unk80313F60Mode {
     u8 pad_00[0x8]; // at 0x00
-    u32 unk08;      // at 0x08
-    u32 unk0C;      // at 0x0C
+    s32 unk08;      // at 0x08
+    s32 unk0C;      // at 0x0C
 };
 
 extern Unk80313F60Mode* lbl_804BF708;
@@ -441,6 +469,29 @@ extern "C" void fn_803153C0(Unk80214E40Obj* pObj, s32 arg) {
         return;
     }
 }
+
+/**
+ * @brief Sound hook allocated at RPBowScene::unkPtr_0xD0
+ */
+class BowSceneSndHookBase : public Unk803C3860 {
+public:
+    BowSceneSndHookBase() {
+        field_0x14 = RPSndAudioMgr::instance();
+        field_0x10 = -1;
+    }
+
+    s32 field_0x10;               // at 0x10
+    RPSndAudioMgr* field_0x14;    // at 0x14
+};
+
+class BowSceneSndHook : public BowSceneSndHookBase {
+public:
+    virtual ~BowSceneSndHook() {}
+
+    virtual void vf0C(s32 arg) {
+        fn_803153C0((Unk80214E40Obj*)this, arg);
+    }
+};
 
 // ---- fn_80313028 / fn_803136E8 / fn_80314104 / fn_803144E0 (partial drafts) ----
 
@@ -764,7 +815,6 @@ extern "C" void fn_80341390(void* pMgr, void* pRes);
 extern "C" void* fn_801C4790(void* pObj, int a, int b, int c);
 extern "C" void fn_801C478C(void* pObj, int a, const char* pName, void* pArg, int b);
 extern "C" u32 fn_80340C34(void* pLane);
-extern "C" void setEffectResource__18RPSysEffectCreatorFPvPv(void* pObj, void* a, void* b);
 extern "C" void fn_80316C7C(void* pObj);
 extern "C" void* fn_801ADE90(void* pMgr, u8 index);
 extern "C" void fn_801DABE8(void* pA, void* pB);
@@ -775,12 +825,10 @@ extern "C" void fn_803380DC(void*, void*, void*, void*, void*, void*, void*, voi
 extern "C" void fn_80346440(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*);
 extern "C" void fn_8034C8D4(void*, void*, void*, void*, void*, void*, void*);
 extern "C" void fn_8034D094();
-extern "C" void __ct__12RPSysMessageFPCvPQ23EGG4Heap(void* pObj, void* pRes, void* pHeap);
 extern "C" void fn_8034FAF4(void* pLyt, void* pAccessor, void* pArg, void* pUnk);
 extern "C" void fn_80330824(void* pObj, void* value);
 
 // Scene resource creation: retail builds screens, lights, effects, lane objects and sound archives.
-// TODO(fork): 95.36% registers: 250 instructions against 247, the rest cache the __nw/ctor results in callee-saved registers where retail keeps them in r3.
 extern "C" void fn_80314104(RPBowScene* pScene) {
     fn_80320E00(lbl_804BF9A8);
 
@@ -801,26 +849,23 @@ extern "C" void fn_80314104(RPBowScene* pScene) {
     pScene->unkPtr_0xDC = pNew;
     fn_801C478C(pNew, 0, lbl_803921D4 + 0x1ED, *(void**)((u8*)lbl_804BF9A8 + 4), 0x2BE4);
 
-    fn_801C478C(pScene->unkPtr_0xDC, 1, lbl_803921D4 + 0x1C9,
-                *(void**)((u8*)pScene->unkPtr_0xC8 + 8), (u32)fn_80340C34(pScene->unkPtr_0xC8));
-    fn_801C478C(pScene->unkPtr_0xDC, 2, lbl_803921D4 + 0x1DF,
-                *(void**)((u8*)pScene->unkPtr_0xCC + 8), (u32)fn_80340C34(pScene->unkPtr_0xCC));
+    void* pLaneRes1 = pScene->unkPtr_0xC8->pRes;
+    fn_801C478C(pScene->unkPtr_0xDC, 1, lbl_803921D4 + 0x1C9, pLaneRes1,
+                (u32)fn_80340C34(pScene->unkPtr_0xC8));
+    void* pLaneRes2 = pScene->unkPtr_0xCC->pRes;
+    fn_801C478C(pScene->unkPtr_0xDC, 2, lbl_803921D4 + 0x1DF, pLaneRes2,
+                (u32)fn_80340C34(pScene->unkPtr_0xCC));
 
     void* pBreff = fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x200);
     void* pBreft = fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x21C);
-    setEffectResource__18RPSysEffectCreatorFPvPv((void*)((u8*)pScene + 0x34), pBreff, pBreft);
+    pScene->getEffectCreator()->setEffectResource(pBreff, pBreft);
 
     fn_80316C7C(pScene->unkPtr_0xF4);
     fn_801DABE8(fn_801ADE90(pModelMgr, 0), fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x238));
 
     RPSndAudioMgr::instance()->attachArchive(lbl_803921D4 + 0x257, false, NULL);
 
-    {
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        void (*pFn)(RPSndAudioMgr*, int, int, int) =
-            *(void (**)(RPSndAudioMgr*, int, int, int))((u8*)*(void**)pMgr + 0x98);
-        pFn(pMgr, 0, 0, 0);
-    }
+    RPSndAudioMgr::instance()->loadGroup(0u, NULL, 0);
 
     void* pCol = fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x26A);
     void* pCol2 = fn_80320D9C(lbl_804BF9A8, lbl_803921D4 + 0x27C);
@@ -853,13 +898,9 @@ extern "C" void fn_80314104(RPBowScene* pScene) {
     fn_8034D094();
 
     void* pMsgRes = RPSysResourceManager::GetMessageResource(lbl_803921D4 + 0x291);
-    void* pMsg = ::operator new(0x20);
-    if (pMsg != NULL) {
-        __ct__12RPSysMessageFPCvPQ23EGG4Heap(pMsg, pMsgRes, NULL);
-    }
-    pScene->unkPtr_0xE0 = pMsg;
+    pScene->unkPtr_0xE0 = new RPSysMessage(pMsgRes, NULL);
     fn_8034FAF4(lbl_804BFA00, *(void**)((u8*)lbl_804BF9A8 + 0xC),
-                *(void**)((u8*)RPSysResourceManager::instance() + 0x30), pMsg);
+                RPSysResourceManager::instance()->mpStaticLocalArchive, pScene->unkPtr_0xE0);
     fn_80330824(pScene->unkPtr_0xF8, pScene->unkPtr_0xE0);
 }
 
@@ -871,7 +912,7 @@ extern "C" void fn_8034FBE8(void* pMgr, int a, int b, void* pScreen, int c, int 
 extern "C" void fn_801AE1B4(void* pMgr, int a, int b, int c, int d, int e);
 extern "C" void fn_803500DC();
 extern "C" void fn_801AF58C(void* pRenderer, u32 index, void* pObj);
-extern "C" void fn_801AF628(void* pRenderer, u8 index, void* pObj);
+extern "C" void fn_801AF628(void* pRenderer, u8 index, void* pObj, void* pScreen);
 extern "C" void fn_801AF454(void* pRenderer);
 extern "C" void fn_8031EBC8(void* pObj, void* pArg);
 extern "C" void fn_80318EB0(void* pObj, void* pScene, int a, int b);
@@ -892,13 +933,13 @@ extern "C" void fn_80347CF8(void* pObj);
  * Builds the screens, the renderer objects, the lane managers and the scene
  * sub-objects, then initializes the menu fields.
  */
-// TODO(fork): 43.92% big: the three large sub-object constructors (the
-// 0xD84 object at 0xFC, the 0x3E4 object at 0x100 and the two 0x1C80C objects
-// at 0xBC/0xC0) are only allocated, and the classes behind the remaining
-// vtables are not modelled yet.
+// TODO(fork): 97.98% scheduling: the isWide test folds to one unsigned range
+// compare, and Unk803CA770 misses the trailing pointer-range check before its
+// pinStatus initialization.
 extern "C" void fn_803144E0(RPBowScene* pScene) {
     bool isWide = false;
-    if (lbl_804BF708 != NULL && (lbl_804BF708->unk08 == 0 || lbl_804BF708->unk08 == 1)) {
+    if (lbl_804BF708 != NULL &&
+        (lbl_804BF708->unk08 == 0 || lbl_804BF708->unk08 == 1)) {
         isWide = true;
     }
 
@@ -908,7 +949,8 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
     RPGrpScreen* pScreen2 = new RPGrpScreen();
     RPGrpScreen* pScreen3 = new RPGrpScreen();
     RPGrpScreen* pScreen4 = new RPGrpScreen(
-        0.0f, 0.0f, (f32)EGG::Screen::GetSizeXMax(), (f32)EGG::Screen::GetSizeYMax(),
+        0.0f, 0.0f, (f32)EGG::Screen::GetSizeXMax(),
+        (f32)(u16)((u32)EGG::Screen::GetSizeYMax() >> 1),
         NULL, EGG::Frustum::CANVAS_LU);
     pScreen3->SetCanvasMode(EGG::Frustum::CANVAS_CC);
     pScreen4->SetCanvasMode(EGG::Frustum::CANVAS_CC);
@@ -916,7 +958,7 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
     pScene->unkPtr_0xF0 = new Unk803CA1C8();
     fn_80348858(pScene->unkPtr_0xF0);
 
-    pScene->unkPtr_0xEC = new RPGrpCamera();
+    pScene->unkPtr_0xEC = new Unk803CA2C0();
     fn_8031C0D4(pScene->unkPtr_0xEC, pScreen1, pScene->unkPtr_0xF0);
 
     RPGrpModelResManager::GetCurrent()->CreateResourceList(0x400);
@@ -926,16 +968,15 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
     fn_801AE1B4(pModelMgr, 0, 7, 1, 0, 0);
     fn_801AE1B4(pModelMgr, 1, 0, 1, 0, 0);
 
-    void* pRenderer = *(void**)((u8*)pScene + 0x2C);
-    fn_801AF58C(pRenderer, 0, pScreen4);
-    fn_801AF628(pRenderer, 1, pScene->unkPtr_0xEC);
-    fn_801AF58C(pRenderer, 2, pScreen3);
-    fn_801AF58C(pRenderer, 3, pScreen3);
-    fn_801AF58C(pRenderer, 4, pScreen2);
-    fn_801AF58C(pRenderer, 0x1B, pScreen3);
-    fn_801AF454(pRenderer);
-    *(u8*)(*(u32*)((u8*)pRenderer + 0x18) + 1) = 0;
-    *(u8*)(*(u32*)((u8*)pRenderer + 0x1C) + 1) = 1;
+    fn_801AF58C(*(void**)((u8*)pScene + 0x2C), 0, pScreen4);
+    fn_801AF628(*(void**)((u8*)pScene + 0x2C), 1, pScene->unkPtr_0xEC, pScreen1);
+    fn_801AF58C(*(void**)((u8*)pScene + 0x2C), 2, pScreen3);
+    fn_801AF58C(*(void**)((u8*)pScene + 0x2C), 3, pScreen3);
+    fn_801AF58C(*(void**)((u8*)pScene + 0x2C), 4, pScreen2);
+    fn_801AF58C(*(void**)((u8*)pScene + 0x2C), 0x1B, pScreen3);
+    fn_801AF454(*(void**)((u8*)pScene + 0x2C));
+    *(u8*)(*(u32*)((u8*)*(void**)((u8*)pScene + 0x2C) + 0x18) + 1) = 0;
+    *(u8*)(*(u32*)((u8*)*(void**)((u8*)pScene + 0x2C) + 0x1C) + 1) = 1;
 
     pScene->unk_0xD8 = 0;
     pScene->unkPtr_0xD4 = ::operator new(1);
@@ -960,29 +1001,10 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
     pScene->unkPtr_0xA0 = new Unk803CA260();
     fn_80323228(pScene->unkPtr_0xA0);
 
-    pScene->unkPtr_0xFC = ::operator new(0xD84);
-    pScene->unkPtr_0x100 = ::operator new(0x3E4);
-
-    // Two 0xE4-byte objects of a class that is not modelled yet.
-    void* pObj104 = ::operator new(0xE4);
-    if (pObj104 != NULL) {
-        *(u32*)((u8*)pObj104 + 0xC8) = -1;
-        *(u32*)((u8*)pObj104 + 0xC4) = -1;
-        *(u32*)((u8*)pObj104 + 0xC0) = -1;
-        *(u32*)((u8*)pObj104 + 0xBC) = -1;
-        *(u32*)((u8*)pObj104 + 0xCC) = 0xA;
-    }
-    pScene->unkPtr_0x104 = pObj104;
-
-    void* pObj108 = ::operator new(0xE4);
-    if (pObj108 != NULL) {
-        *(u32*)((u8*)pObj108 + 0xC8) = -1;
-        *(u32*)((u8*)pObj108 + 0xC4) = -1;
-        *(u32*)((u8*)pObj108 + 0xC0) = -1;
-        *(u32*)((u8*)pObj108 + 0xBC) = -1;
-        *(u32*)((u8*)pObj108 + 0xCC) = 0xA;
-    }
-    pScene->unkPtr_0x108 = pObj108;
+    pScene->unkPtr_0xFC = new Unk803CA274();
+    pScene->unkPtr_0x100 = new Unk803CA200();
+    pScene->unkPtr_0x104 = new Unk803CA1E0();
+    pScene->unkPtr_0x108 = new Unk803CA1E0();
 
     fn_8032B3AC(pScene->unkPtr_0xFC);
 
@@ -1002,21 +1024,22 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
         pScene->unkLaneCtx_0xA8 = (Bowling::LaneContext*)new Bowling::Unk803CA770();
         fn_8033AC68(pScene->unkLaneCtx_0xA8, *(void**)((u8*)pScene->unkPtr_0xF4 + 0xA4));
 
-        pScene->unkLaneCtx_0xAC = new Bowling::LaneContext();
+        pScene->unkLaneCtx_0xAC = new (::operator new(0x2104)) Bowling::LaneContext();
         fn_80342D60(pScene->unkLaneCtx_0xAC, *(void**)((u8*)pScene->unkPtr_0xF4 + 0xA4));
     }
 
-    pScene->unkPtr_0xB0 = new Unk803CA21C();
+    Unk803CA21C* pManagerContext = new Unk803CA21C();
+    pScene->unkPtr_0xB0 = pManagerContext;
+    ((Bowling::RPBowManagerContext*)pManagerContext)->Initialize();
 
-    void** ppSlot = &pScene->unkPtr_0xC8;
     for (int i = 0; i < 2; i++) {
-        *ppSlot++ = ::operator new(0x18);
+        ((void**)pScene)[0x32 + i] = ::operator new(0x18);
     }
 
-    pScene->unkPtr_0xB4 = ::operator new(0x78);
-    pScene->unkPtr_0xB8 = ::operator new(0x6C);
-    pScene->unkPtr_0xBC = ::operator new(0x1C80C);
-    pScene->unkPtr_0xC0 = ::operator new(0x1C80C);
+    pScene->unkPtr_0xB4 = new Unk803CA6B0();
+    pScene->unkPtr_0xB8 = new Unk803CA758();
+    pScene->unkPtr_0xBC = new Unk803CA248();
+    pScene->unkPtr_0xC0 = new Unk803CA880();
     pScene->unkPtr_0xC4 = new Unk803CA910();
 
     pScene->unk_0x10C[0] = 1;
@@ -1038,5 +1061,7 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
 
     RPSndAudioMgr::instance()->configureMiniGame(2);
 
-    pScene->unkPtr_0xD0 = new EGG::Disposer();
+    Unk803C3860* pHook = new BowSceneSndHook();
+    pScene->unkPtr_0xD0 = pHook;
+    pHook->vf0C(0);
 }

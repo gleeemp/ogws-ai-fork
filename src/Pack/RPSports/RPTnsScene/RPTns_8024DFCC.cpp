@@ -34,7 +34,12 @@ extern const f32 lbl_804C32A4;
 
 //! Orientation table of the scene modes
 struct Unk804A63B8Entry {
-    Vec3F v[6]; // at 0x0
+    Vec3F v0; // at 0x0
+    Vec3F v1; // at 0xC
+    Vec3F v2; // at 0x18
+    Vec3F v3; // at 0x24
+    Vec3F v4; // at 0x30
+    Vec3F v5; // at 0x3C
 };
 
 extern "C" Unk804A63B8Entry lbl_804A63B8;
@@ -138,16 +143,13 @@ extern "C" void fn_8024E180(Unk8024DFCC* pObj) {
         flags |= 1;
     }
 
-    f32 angle = lbl_804C3298 * (lbl_804C3290 + lbl_8038C890[flags]);
-    Vec3F* pEntry = &lbl_804A6418[flags];
-
-    pObj->mUnk08 = pEntry->x;
-    pObj->mUnk0C = pEntry->y;
-    pObj->mUnk10 = pEntry->z;
+    pObj->mUnk08 = lbl_804A6418[flags].x;
+    pObj->mUnk0C = lbl_804A6418[flags].y;
+    pObj->mUnk10 = lbl_804A6418[flags].z;
 
     nw4r::math::MTX34 mtx;
 
-    nw4r::math::MTX34RotXYZFIdx(&mtx, lbl_804C3294, angle, lbl_804C3294);
+    nw4r::math::MTX34RotXYZFIdx(&mtx, lbl_804C3294, lbl_804C3298 * (lbl_804C3290 + lbl_8038C890[flags]), lbl_804C3294);
 
     fn_801BDDE0(&pObj->mMtx, lbl_804A47AC, &mtx);
 }
@@ -155,16 +157,28 @@ extern "C" void fn_8024E180(Unk8024DFCC* pObj) {
 /**
  * @brief Initializes the orientation and position tables of the scene modes
  */
-// TODO(fork): 46.44% other: the aggregate copy compiles as a loop, not retail's unrolled 18-word copy
+// TODO(fork): 99.67% layout/types: every instruction matches except the stack slots of the
+// temporary aggregate, which MWCC lays out ascending while retail's first member sits highest
 extern "C" void fn_8024DFCC(void) {
-    Vec3F v0 = {lbl_804C3230, lbl_804C3234, lbl_804C3238};
-    Vec3F v1 = {lbl_804C323C, lbl_804C3240, lbl_804C3244};
-    Vec3F v2 = {lbl_804C3248, lbl_804C324C, lbl_804C3250};
-    Vec3F v3 = {lbl_804C3254, lbl_804C3234, lbl_804C3258};
-    Vec3F v4 = {lbl_804C325C, lbl_804C3260, lbl_804C3264};
-    Vec3F v5 = {lbl_804C3268, lbl_804C326C, lbl_804C3270};
-
-    Unk804A63B8Entry entry = {v0, v1, v2, v3, v4, v5};
+    Unk804A63B8Entry entry;
+    entry.v0.x = lbl_804C3230;
+    entry.v0.y = lbl_804C3234;
+    entry.v0.z = lbl_804C3238;
+    entry.v1.x = lbl_804C323C;
+    entry.v1.y = lbl_804C3240;
+    entry.v1.z = lbl_804C3244;
+    entry.v2.x = lbl_804C3248;
+    entry.v2.y = lbl_804C324C;
+    entry.v2.z = lbl_804C3250;
+    entry.v3.x = lbl_804C3254;
+    entry.v3.y = lbl_804C3234;
+    entry.v3.z = lbl_804C3258;
+    entry.v4.x = lbl_804C325C;
+    entry.v4.y = lbl_804C3260;
+    entry.v4.z = lbl_804C3264;
+    entry.v5.x = lbl_804C3268;
+    entry.v5.y = lbl_804C326C;
+    entry.v5.z = lbl_804C3270;
     lbl_804A63B8 = entry;
 
     lbl_804A6400[0].x = lbl_804C3274;

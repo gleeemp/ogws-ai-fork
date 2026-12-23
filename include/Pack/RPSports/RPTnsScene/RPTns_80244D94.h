@@ -42,12 +42,30 @@ struct Unk80244D28Entry {
     s32 mState;    // at 0x0
     void* mpUnk04; // at 0x4 (the object the pointer slides between)
     s32 mPadIndex; // at 0x8 (index of the controller that drives it)
-    f32 mUnk0C;    // at 0xC
-    f32 mUnk10;    // at 0x10
-    f32 mUnk14;    // at 0x14
-    f32 mUnk18;    // at 0x18
-    f32 mUnk1C;    // at 0x1C
-    f32 mUnk20;    // at 0x20
+    union {
+        f32 mUnk0C; // at 0xC
+        u32 mUnk0CU;
+    };
+    union {
+        f32 mUnk10; // at 0x10
+        u32 mUnk10U;
+    };
+    union {
+        f32 mUnk14; // at 0x14
+        u32 mUnk14U;
+    };
+    union {
+        f32 mUnk18; // at 0x18
+        u32 mUnk18U;
+    };
+    union {
+        f32 mUnk1C; // at 0x1C
+        u32 mUnk1CU;
+    };
+    union {
+        f32 mUnk20; // at 0x20
+        u32 mUnk20U;
+    };
     f32 mBlend;    // at 0x24
     s32 mTimer;    // at 0x28
     s32 mUnk2C;    // at 0x2C
@@ -193,9 +211,18 @@ public:
 //! the flag at +0x28.
 // TODO(fork): placeholder; nothing in the binary names it.
 struct Unk80244D28Target {
-    char unk00[0x10 - 0x0];  // at 0x0
-    f32 mUnk10;             // at 0x10
-    f32 mUnk14;             // at 0x14
+    s32 mUnk00;              // at 0x0
+    s32 mUnk04;              // at 0x4
+    s32 mUnk08;              // at 0x8
+    s32 mUnk0C;              // at 0xC
+    union {
+        f32 mUnk10;          // at 0x10
+        u32 mUnk10U;
+    };
+    union {
+        f32 mUnk14;          // at 0x14
+        u32 mUnk14U;
+    };
     void* mpUnk18;          // at 0x18
     char unk1C[0x28 - 0x1C]; // at 0x1C
     u32 mUnk28;             // at 0x28

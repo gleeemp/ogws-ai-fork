@@ -10,6 +10,7 @@
 #include <Pack/RPKernel/RPSysKokeshiIterater.h>
 #include <Pack/RPKernel/RPSysKokeshiLocation.h>
 #include <Pack/RPKernel/RPSysKokeshiManager.h>
+#include <Pack/RPSports/RPSportsCommon/RPSysKokeshiHead.h>
 #include <egg/math/eggMatrix.h>
 #include <nw4r/math.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
@@ -21,12 +22,6 @@ struct RPSysMenuKokeshiMgr;
 
 // Extern Functions
 extern "C" void* spInstance__19RPSysKokeshiManager;
-extern "C" void SetMaterialType__19RPSysKokeshiManagerFP10RPGrpModelQ213RPGrpModelRfl12MaterialType(
-    void* pMgr, void* pModel, int type);
-extern "C" void SetMatTevColorEffect__19RPSysKokeshiManagerFP10RPGrpModelUcUcUcUc(
-    void* pMgr, void* pModel, u8 a, u8 b, u8 c, u8 d);
-extern "C" void SetBrightnessColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor(
-    void* pMgr, void* pModel, u8* pColor);
 extern "C" void fn_801D8F84(void* pHead);
 
 /**
@@ -41,6 +36,13 @@ struct KokeshiMaterial {
  * @brief Kokeshi avatar model
  */
 struct KokeshiModel {
+    /**
+     * @brief Accesses the ID of the avatar
+     */
+    u32 getID() const {
+        return mID;
+    }
+
     u8 pad_0x0[0x10];        // at 0x0
     u16 mID;                // at 0x10
     u8 pad_0x12[0x8A];       // at 0x12
@@ -75,7 +77,7 @@ struct RPSysMenuKokeshiMgr : public IRPSysHostIOSocket {
     u8 mScreen;             // at 0x51
     u8 mSource;             // at 0x52
     u8 mCount[6];           // at 0x53
-    u8 mColor[4];           // at 0x59
+    GXColor mColor;         // at 0x59
     f32 mField60;           // at 0x60
     f32 mField64;           // at 0x64
     RPGrpCamera* mpCamera;  // at 0x68
@@ -328,15 +330,18 @@ extern "C" void fn_801D9D44(RPSysMenuKokeshiMgr* pThis) {
     pThis->mField60 = -2.0f;
     pThis->mField64 = 14.0f;
 
-    pThis->mpCamera->mPosition.x = 0.0f;
-    pThis->mpCamera->mPosition.y = 0.0f;
-    pThis->mpCamera->mPosition.z = 50.0f;
+    RPGrpCamera* pCamera = pThis->mpCamera;
+    pCamera->mPosition = nw4r::math::VEC3(0.0f, 0.0f, 50.0f);
 
     for (int source = 0; source < 6; source++) {
         for (int i = 0; i < pThis->mCount[source]; i++) {
             fn_801D8F84(pThis->mModels[source][i]);
-            ((KokeshiModel*)pThis->mModels[source][i])->mpMatA4->mFlags &= ~1;
-            ((KokeshiModel*)pThis->mModels[source][i])->mpMatA8->mFlags &= ~1;
+            ((RPSysKokeshi*)pThis->mModels[source][i])
+                ->GetNigaoeModel()
+                ->mFlags &= ~1;
+            ((RPSysKokeshi*)pThis->mModels[source][i])
+                ->GetBodyModel()
+                ->mFlags &= ~1;
             pThis->mArrays[source].mpFirst[i] = 0;
             pThis->mArrays[source].mpSecond[i] = 0;
         }
@@ -352,31 +357,31 @@ extern "C" void fn_801D9D44(RPSysMenuKokeshiMgr* pThis) {
  * @param entryCount Number of used entries in the model table
  */
 extern "C" void fn_801D95E0(RPSysMenuKokeshiMgr* pThis, int entryCount) {
-    void* pMgr = spInstance__19RPSysKokeshiManager;
+    RPSysKokeshiManager* pMgr =
+        (RPSysKokeshiManager*)spInstance__19RPSysKokeshiManager;
 
     for (int source = 0; source < 6; source++) {
         for (int i = 0; i < pThis->mCount[source]; i++) {
-            KokeshiModel* pModel =
-                (KokeshiModel*)pThis->mModels[source][i];
+            RPSysKokeshi* pModel =
+                (RPSysKokeshi*)pThis->mModels[source][i];
+            RPGrpModel* pFace = pModel->GetNigaoeModel();
+            RPGrpModel* pBody = pModel->GetBodyModel();
 
-            SetMaterialType__19RPSysKokeshiManagerFP10RPGrpModelQ213RPGrpModelRfl12MaterialType(
-                pMgr, pModel->mpMatA4, 0);
-            SetMatTevColorEffect__19RPSysKokeshiManagerFP10RPGrpModelUcUcUcUc(
-                pMgr, pModel->mpMatA8, 0xFF, 0, 0, 0);
+            pMgr->SetMaterialType(pFace, (RPGrpModelRfl::MaterialType)0);
+            pMgr->SetMatTevColorEffect(pBody, 0xFF, 0, 0, 0);
         }
     }
 
     for (int i = 0; i < entryCount; i++) {
-        KokeshiModel* pModel = (KokeshiModel*)pThis->mModels
+        RPSysKokeshi* pModel = (RPSysKokeshi*)pThis->mModels
             [pThis->mEntries[i].mSource][pThis->mEntries[i].mSlot];
+        RPGrpModel* pFace = pModel->GetNigaoeModel();
+        RPGrpModel* pBody = pModel->GetBodyModel();
 
-        SetMaterialType__19RPSysKokeshiManagerFP10RPGrpModelQ213RPGrpModelRfl12MaterialType(
-            pMgr, pModel->mpMatA4, 2);
-        SetBrightnessColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor(
-            pMgr, pModel->mpMatA4, pThis->mColor);
-        SetMatTevColorEffect__19RPSysKokeshiManagerFP10RPGrpModelUcUcUcUc(
-            pMgr, pModel->mpMatA8, pThis->mColor[3], pThis->mColor[0],
-            pThis->mColor[1], pThis->mColor[2]);
+        pMgr->SetMaterialType(pFace, (RPGrpModelRfl::MaterialType)2);
+        pMgr->SetBrightnessColor(pFace, pThis->mColor);
+        pMgr->SetMatTevColorEffect(pBody, pThis->mColor.a, pThis->mColor.r,
+                                   pThis->mColor.g, pThis->mColor.b);
     }
 }
 
@@ -547,8 +552,6 @@ extern "C" void fn_801DAD1C(RPSysMenuKokeshiMgr* pThis, int index, int arg) {
     fn_801DA2EC((RPSysMenuKokeshiMgr*)((u8*)pThis - 4), index, arg);
 }
 
-extern "C" void* fn_801D9010(void* pMem, const RPSysKokeshiGenInfo* pGenInfo);
-
 /**
  * @brief Creates one Kokeshi head and adds it to a model list
  *
@@ -556,36 +559,38 @@ extern "C" void* fn_801D9010(void* pMem, const RPSysKokeshiGenInfo* pGenInfo);
  * @param index Model list index
  * @param arg Mii index
  */
+// TODO(fork): 96.11% registers: only the dead `index` home (r28) and the
+// modelIndex copy before the location store differ from retail.
 extern "C" void fn_801DA2EC(RPSysMenuKokeshiMgr* pThis, int index, int arg) {
     s32 modelIndex = index + 2;
 
     RPSysKokeshiLocation location;
-    location.SetDataSource((RFLDataSource)modelIndex);
     location.SetIndex(arg);
+    location.SetDataSource((RFLDataSource)modelIndex);
 
     RPSysKokeshiGenInfo genInfo;
     genInfo.SetGenType((RPSysKokeshiManager::GenType)2);
     genInfo.SetBodyType(9);
     genInfo.SetLocation(location);
 
-    RPSysKokeshi* pModel = (RPSysKokeshi*)::operator new(0xF8);
-    if (pModel != NULL) {
-        pModel = (RPSysKokeshi*)fn_801D9010(pModel, &genInfo);
-    }
-
-    pThis->mModels[modelIndex][pThis->mCount[modelIndex]] = (u8*)pModel;
+    pThis->mModels[modelIndex][pThis->mCount[modelIndex]] =
+        (u8*)new Unk803C20A0(&genInfo);
 
     RPSysKokeshiOverloadInfo info;
     info.SetClothesType(4);
 
-    pModel->LoadResource(&info);
+    ((RPSysKokeshi*)pThis->mModels[modelIndex][pThis->mCount[modelIndex]])
+        ->LoadResource(&info);
+    ((RPSysKokeshi*)pThis->mModels[modelIndex][pThis->mCount[modelIndex]])
+        ->GetNigaoeModel()
+        ->SetDrawScene(pThis->mSource);
+    ((RPSysKokeshi*)pThis->mModels[modelIndex][pThis->mCount[modelIndex]])
+        ->GetBodyModel()
+        ->SetDrawScene(pThis->mSource);
+    ((RPSysKokeshi*)pThis->mModels[modelIndex][pThis->mCount[modelIndex]])
+        ->ApplyLightTexture(pThis->mSource);
 
-    ((u8*)((KokeshiModel*)pModel)->mpMatA4)[1] = pThis->mSource;
-    ((u8*)((KokeshiModel*)pModel)->mpMatA8)[1] = pThis->mSource;
-
-    pModel->ApplyLightTexture(pThis->mSource);
-
-    fn_801D8F84(pModel);
+    fn_801D8F84(pThis->mModels[modelIndex][pThis->mCount[modelIndex]]);
 
     pThis->mCount[modelIndex]++;
 }
@@ -690,29 +695,18 @@ extern "C" RPSysMenuKokeshiMgr* fn_801DA48C(RPSysMenuKokeshiMgr* pThis,
     pThis->mField50 = 0;
     pThis->mScreen = screen;
     pThis->mSource = source;
-    pThis->mColor[0] = 0x82;
-    pThis->mColor[1] = 0x8C;
-    pThis->mColor[2] = 0x96;
-    pThis->mColor[3] = 0;
+    pThis->mColor.r = 0x82;
+    pThis->mColor.g = 0x8C;
+    pThis->mColor.b = 0x96;
+    pThis->mColor.a = 0;
 
     pThis->mpCamera = new RPGrpCamera;
     pThis->mpCamera->mCameraType = RPGrpCamera::ECameraType_LookAt;
 
     RPGrpScreen* pScreen = new RPGrpScreen;
-    if (*(s32*)((u8*)pScreen + 4) != 0) {
-        *(u16*)((u8*)pScreen + 0x34) |= 1;
-        *(s32*)((u8*)pScreen + 4) = 0;
-    }
-    if (*(f32*)((u8*)pScreen + 0x10) != 5.0f) {
-        *(f32*)((u8*)pScreen + 0x10) = 5.0f;
-        f32 cosValue;
-        f32 sinValue;
-        nw4r::math::SinCosFIdx(
-            &sinValue, &cosValue,
-            0.7111111f * (*(f32*)((u8*)pScreen + 0x10) * 0.5f));
-        *(f32*)((u8*)pScreen + 0x14) = sinValue / cosValue;
-    }
-    *(u16*)((u8*)pScreen + 0x34) |= 7;
+    pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+    pScreen->SetFovy(5.0f);
+    pScreen->mFlags |= 7;
 
     fn_801AF628(spCurrent__13RPGrpRenderer, pThis->mScreen, pThis->mpCamera,
                 pScreen);
@@ -898,9 +892,6 @@ extern "C" void fn_801DA100(RPSysMenuKokeshiMgr* pThis, EGG::Archive* pArchive) 
  *
  * @param pThis Menu
  */
-// TODO(fork): 98.90% registers: the instruction stream, the call set and the
-// frame match; left is the callee-saved order - retail starts the band with the
-// second player's id (r29) and puts the other five values one register lower.
 extern "C" void fn_801D9E50(RPSysMenuKokeshiMgr* pThis) {
     u16 idI;
     u16 idJ;
@@ -911,8 +902,8 @@ extern "C" void fn_801D9E50(RPSysMenuKokeshiMgr* pThis) {
 
         for (s32 i = 0; i < pThis->mCount[0] - 1; i++) {
             for (s32 j = i + 1; j < pThis->mCount[0]; j++) {
-                idI = ((KokeshiModel*)pThis->mModels[0][i])->mID;
-                idJ = ((KokeshiModel*)pThis->mModels[0][j])->mID;
+                idI = ((KokeshiModel*)pThis->mModels[0][i])->getID();
+                idJ = ((KokeshiModel*)pThis->mModels[0][j])->getID();
                 RPSportsPlayerData dataI = RPSysSaveDataMgr::instance()->getSportsPlayerData(idI);
                 u32 timeI = dataI.getDebutTime();
                 RPSportsPlayerData dataJ = RPSysSaveDataMgr::instance()->getSportsPlayerData(idJ);
@@ -928,7 +919,7 @@ extern "C" void fn_801D9E50(RPSysMenuKokeshiMgr* pThis) {
         for (s32 i = 0; i < pThis->mCount[0]; i++) {
             RPSportsPlayerData data =
                 RPSysSaveDataMgr::instance()->getSportsPlayerData(
-                    ((KokeshiModel*)pThis->mModels[0][i])->mID);
+                    ((KokeshiModel*)pThis->mModels[0][i])->getID());
 
             if (data.getDebutTime() == 0) {
                 found = i;
@@ -940,8 +931,8 @@ extern "C" void fn_801D9E50(RPSysMenuKokeshiMgr* pThis) {
 
         for (s32 i = 0; i < pThis->mCount[0] - 1; i++) {
             for (s32 j = i + 1; j < pThis->mCount[0]; j++) {
-                idI = ((KokeshiModel*)pThis->mModels[0][i])->mID;
-                idJ = ((KokeshiModel*)pThis->mModels[0][j])->mID;
+                idI = ((KokeshiModel*)pThis->mModels[0][i])->getID();
+                idJ = ((KokeshiModel*)pThis->mModels[0][j])->getID();
                 RPPartyPlayerData dataI = RPSysSaveDataMgr::instance()->getPartyPlayerData(idI);
                 u32 timeI = dataI.getDebutTime();
                 RPPartyPlayerData dataJ = RPSysSaveDataMgr::instance()->getPartyPlayerData(idJ);
@@ -957,7 +948,7 @@ extern "C" void fn_801D9E50(RPSysMenuKokeshiMgr* pThis) {
         for (s32 i = 0; i < pThis->mCount[0]; i++) {
             RPPartyPlayerData data =
                 RPSysSaveDataMgr::instance()->getPartyPlayerData(
-                    ((KokeshiModel*)pThis->mModels[0][i])->mID);
+                    ((KokeshiModel*)pThis->mModels[0][i])->getID());
 
             if (data.getDebutTime() == 0) {
                 found = i;

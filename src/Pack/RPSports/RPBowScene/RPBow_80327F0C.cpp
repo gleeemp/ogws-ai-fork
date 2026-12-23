@@ -46,8 +46,9 @@ struct Unk80329184 {
  * @param pVecB Second input vector
  * @param pVecA First input vector
  */
-// TODO(fork): 84% registers: the body follows retail's instruction order, but MWCC
-// does not share the symmetric entries and the l*c products, so the FPRs differ
+// TODO(fork): 87.97% registers: the cross product, the shared off-diagonal bases and
+// the store order follow retail, but MWCC schedules the independent products
+// differently and fuses the l*c terms retail materialises, so the FPRs still differ
 extern "C" void fn_80327F0C(void* pUnused, nw4r::math::VEC3* pRow0,
                            nw4r::math::VEC3* pRow1, nw4r::math::VEC3* pRow2,
                            const nw4r::math::VEC3* pVecB,
@@ -76,8 +77,10 @@ extern "C" void fn_80327F0C(void* pUnused, nw4r::math::VEC3* pRow0,
     n.x *= invA;
     n.y *= invA;
     n.z *= invA;
-    nw4r::math::VEC3 c(b.y * n.z - b.z * n.y, b.z * n.x - b.x * n.z,
-                       b.x * n.y - b.y * n.x);
+    nw4r::math::VEC3 c;
+    c.x = b.y * n.z - b.z * n.y;
+    c.y = b.z * n.x - b.x * n.z;
+    c.z = b.x * n.y - b.y * n.x;
 
     f32 sx = b.x + pVecA->x;
     f32 sy = b.y + pVecA->y;
@@ -91,12 +94,15 @@ extern "C" void fn_80327F0C(void* pUnused, nw4r::math::VEC3* pRow0,
     pRow0->x = k * (b.x * b.x + n.x * n.x) + c.x * c.x;
     pRow1->y = k * (b.y * b.y + n.y * n.y) + c.y * c.y;
     pRow2->z = k * (b.z * b.z + n.z * n.z) + c.z * c.z;
-    pRow0->y = k * (b.x * b.y + n.x * n.y) + c.x * c.y - c.z * l;
-    pRow1->x = k * (b.x * b.y + n.x * n.y) + c.x * c.y + c.z * l;
-    pRow1->z = k * (b.y * b.z + n.y * n.z) + c.y * c.z - c.x * l;
-    pRow2->y = k * (b.y * b.z + n.y * n.z) + c.y * c.z + c.x * l;
-    pRow2->x = k * (b.x * b.z + n.x * n.z) + c.x * c.z - c.y * l;
-    pRow0->z = k * (b.x * b.z + n.x * n.z) + c.x * c.z + c.y * l;
+    f32 xy = k * (b.x * b.y + n.x * n.y) + c.x * c.y;
+    pRow0->y = xy + c.z * l;
+    pRow1->x = xy - c.z * l;
+    f32 yz = k * (b.y * b.z + n.y * n.z) + c.y * c.z;
+    pRow1->z = yz + c.x * l;
+    pRow2->y = yz - c.x * l;
+    f32 zx = k * (b.x * b.z + n.x * n.z) + c.x * c.z;
+    pRow2->x = zx + c.y * l;
+    pRow0->z = zx - c.y * l;
 }
 
 struct RPBowBounds;
@@ -105,8 +111,9 @@ extern "C" void fn_8032889C(RPBowBounds* pBounds,
 extern "C" void fn_803284C4(Unk80329184* pObj, nw4r::math::VEC3* pVecB,
                             nw4r::math::VEC3* pVecA);
 
-// TODO(fork): 72% registers: the frame size now matches retail (0xE0), but the
-// saved-register area and the paired-single registers after it are still shifted
+// TODO(fork): 88.84% registers: the frame is 0xF0 against retail's 0xE0 (two
+// extra vector slots), the stack slots are laid out differently and the pushed
+// vector is written in place
 /**
  * @brief Pushes a point out of a physics body and grows its deltas
  *
@@ -121,8 +128,8 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
                             nw4r::math::VEC3* pA, nw4r::math::VEC3* pB,
                             s32 r6, s32 r7, f32 f1) {
     f32 scale = 1.0f / pBody->interactionRadius;
-    f32 radius = pBody->angularResponseScale;
     nw4r::math::VEC3 origin = pBody->position;
+    f32 radius = pBody->angularResponseScale;
 
     if (f1 >= 0.0f) {
         radius = f1;
@@ -135,20 +142,21 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
     }
 
     f32 invB = 1.0f / lenB;
-    nw4r::math::VEC3 delta;
-    nw4r::math::VEC3Sub(&delta, pA, &origin);
+    nw4r::math::VEC3 delta = *pA - origin;
 
     nw4r::math::VEC3 normB;
     nw4r::math::VEC3Scale(&normB, pB, invB);
 
-    nw4r::math::VEC3 d = delta;
-    nw4r::math::VEC3 nb = normB;
+    nw4r::math::VEC3 d(delta.x, delta.y, delta.z);
+    nw4r::math::VEC3 nb(normB.x, normB.y, normB.z);
     f32 deltaLenSq = nw4r::math::VEC3Dot(&d, &d);
     f32 dot = nw4r::math::VEC3Dot(&d, &nb);
     f32 distSq = deltaLenSq - dot * dot;
     f32 dist = 0.0f;
 
-    if (distSq >= 0.000001f) {
+    if (distSq < 0.000001f) {
+        dist = 0.0f;
+    } else {
         dist = sqrt(distSq);
     }
 
@@ -166,7 +174,7 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
             t = 1.0f;
         }
         nw4r::math::VEC3 vec;
-        nw4r::math::VEC3Scale(&vec, pB, t);
+        vec = *pB * t;
         if (r6 != 0) {
             fn_8032889C((RPBowBounds*)pBody, &vec);
         }
@@ -178,19 +186,16 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
 
     f32 deltaLen = sqrt(deltaLenSq);
     f32 invDeltaLen = 1.0f / deltaLen;
-    nw4r::math::VEC3 normDelta;
-    nw4r::math::VEC3Scale(&normDelta, &delta, invDeltaLen);
+    nw4r::math::VEC3 normDelta = delta * invDeltaLen;
 
     f32 dot2 = nw4r::math::VEC3Dot(&normDelta, pB);
-    nw4r::math::VEC3 proj;
-    nw4r::math::VEC3Scale(&proj, &normDelta, dot2);
-    nw4r::math::VEC3 perp;
-    nw4r::math::VEC3Sub(&perp, pB, &proj);
+    nw4r::math::VEC3 proj = normDelta * dot2;
+    nw4r::math::VEC3 perp = *pB - proj;
 
-    nw4r::math::VEC3 scaled;
-    nw4r::math::VEC3Scale(&scaled, &perp, scale * radius);
+    scale *= radius;
+    nw4r::math::VEC3 scaled = perp * scale;
     nw4r::math::VEC3 pushed;
-    nw4r::math::VEC3Scale(&pushed, &scaled, 3.17f);
+    pushed = scaled * 3.17f;
 
     fn_803284C4((Unk80329184*)pBody, &normDelta, &pushed);
 }

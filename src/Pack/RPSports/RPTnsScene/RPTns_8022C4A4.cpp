@@ -54,7 +54,7 @@ extern "C" void fn_80224874(void* pObj);
 extern "C" void fn_8022C4C8(Unk8022C4A4Loop* pObj);
 extern "C" void fn_8022D590(void* pObj, s32 arg);
 extern "C" void fn_80224778(void* pObj);
-extern "C" void fn_8022E3F8(Unk8022E534* pObj, const EGG::Vector3f* pAccel);
+extern "C" void fn_8022E3F8(Unk8022E534* pObj, const nw4r::math::VEC3* pAccel);
 extern "C" const f32 lbl_804C2988;
 extern "C" const f32 lbl_804C298C;
 extern "C" const f32 lbl_804C2990;
@@ -1046,8 +1046,8 @@ extern "C" void fn_8022CECC(Unk8022C5E8Obj* pObj) {
     } while (--j >= 0);
 }
 
-// TODO(fork): 85.10% registers: 11 instructions short (retail 186, ours 175); the sample loop's
-// entry jump is missing and the prologue saves one FPR too many.
+// TODO(fork): 98.02% registers: all 186 instructions are the target's; pObj and the
+// sample counter land in r29/r30 the other way round, and the y/x sample loads swap.
 extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
     int saved = pObj->mUnk428;
     pObj->mUnk428 = 0;
@@ -1055,13 +1055,13 @@ extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
     int count = EGG::CoreControllerMgr::instance()
                     ->getNthController(chan)
                     ->getReadLength();
-    do {
-        EGG::Vector3f accel = EGG::CoreControllerMgr::instance()
-                                  ->getNthController(chan)
-                                  ->getCoreStatus(count)
-                                  ->getAccel();
+    while (--count >= 0) {
+        nw4r::math::VEC3 accel = EGG::CoreControllerMgr::instance()
+                                    ->getNthController(chan)
+                                    ->getCoreStatus(count)
+                                    ->getAccel();
         fn_8022E3F8(pObj, &accel);
-    } while (--count >= 0);
+    }
 
     int changed = 0;
     if (saved == 0 && pObj->mUnk428 != 0) {
@@ -1092,7 +1092,8 @@ extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
             f32 dx = pPoint->x - pNext->x;
             f32 dist = nw4r::math::FSqrt(dy * dy + dx * dx);
 
-            for (int j = 5; j >= 0; j--) {
+            int j = 5;
+            do {
                 if (dist > pObj->mValues[j]) {
                     for (int k = 0; k < j; k++) {
                         pObj->mValues[k] = pObj->mValues[k + 1];
@@ -1100,7 +1101,7 @@ extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
                     pObj->mValues[j] = dist;
                     break;
                 }
-            }
+            } while (--j >= 0);
 
             pPoint = pNext;
         }
@@ -1123,7 +1124,7 @@ extern "C" int fn_801BE0FC(nw4r::math::VEC2* pOut,
  * @param pObj Object
  * @param pAccel Accelerometer sample
  */
-extern "C" void fn_8022E3F8(Unk8022E534* pObj, const EGG::Vector3f* pAccel) {
+extern "C" void fn_8022E3F8(Unk8022E534* pObj, const nw4r::math::VEC3* pAccel) {
     pObj->mpUnk404->x = pAccel->x;
     pObj->mpUnk404->y = pAccel->y;
     pObj->mpUnk404++;
@@ -1493,21 +1494,30 @@ extern "C" Unk8022DD0CCallback lbl_803C43F0[];
  * @return Normalised value
  */
 static inline f32 CalcRollRatio(f32 value, f32 low, f32 high) {
+    f32 ratio;
     f32 range = high - low;
-    if (range == lbl_804C2940) {
-        return value > low ? lbl_804C293C : lbl_804C2940;
+
+    if (lbl_804C2940 == range) {
+        if (value > low) {
+            ratio = lbl_804C293C;
+        } else {
+            ratio = lbl_804C2940;
+        }
+    } else {
+        ratio = (value - low) / range;
+
+        if (ratio >= lbl_804C293C) {
+            ratio = lbl_804C293C;
+        } else if (ratio < lbl_804C2940) {
+            ratio = lbl_804C2940;
+        }
     }
-    f32 ratio = (value - low) / range;
-    if (ratio >= lbl_804C293C) {
-        ratio = lbl_804C293C;
-    } else if (ratio < lbl_804C2940) {
-        ratio = lbl_804C2940;
-    }
+
     return ratio;
 }
 
-// TODO(fork): 86.77% registers: the instruction count matches retail, but the
-// FPR allocation of the clamp constants and the lerp schedules differ.
+// TODO(fork): 96.62% registers: all 133 instructions are the target's; only the
+// FPR colouring of the clamp's operands differs.
 // 0x8022DD0C
 extern "C" void fn_8022DD0C(Unk803C4438* pThis) {
     f32 ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk34, pThis->mUnk38);
@@ -1529,8 +1539,8 @@ extern "C" void fn_8022DD0C(Unk803C4438* pThis) {
 /**
  * @brief Interpolates the widget's segment positions from its progress
  */
-// TODO(fork): 85.13% registers: the four clamps and lerps follow retail, but its
-// FPR allocation (0.0/1.0 and the lerp operands) schedules differently.
+// TODO(fork): 95.92% registers: all 120 instructions are the target's; only the
+// FPR colouring of the clamp's operands differs.
 extern "C" void fn_8022DF20(Unk803C4438* pThis) {
     pThis->mUnk20 *= 0.5f;
 
@@ -1552,9 +1562,8 @@ extern "C" void fn_8022DF20(Unk803C4438* pThis) {
  *
  * @param pThis Object
  */
-// TODO(fork): 84.62% scheduling: the clamp's 0.15 is hoisted into a
-// register here and reloaded from the pool by retail, which moves the
-// clamp and the lerp into the slots after it.
+// TODO(fork): 89.19% registers: all 68 instructions are the target's; the clamp's
+// lo takes f2 where retail takes f6, and the constant load order differs.
 extern "C" void fn_8022D814(Unk803C4438* pThis) {
     f32 unk44 = pThis->mUnk44;
     f32 unk24 = pThis->mUnk24;
@@ -1582,7 +1591,7 @@ extern "C" void fn_8022D814(Unk803C4438* pThis) {
     }
     u32 y = x >> 1;
     lbl_804BF67C = y;
-    u32 v = ((seed ^ y) >> 1) & 0x7FFF;
+    s32 v = (s32)((seed ^ y) >> 1) & 0x7FFF;
 
     f32 t = (f32)v / lbl_804C2928;
     f32 val = min + (max - min) * t;

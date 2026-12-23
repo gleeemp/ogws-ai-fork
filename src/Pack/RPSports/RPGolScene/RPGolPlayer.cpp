@@ -5,9 +5,12 @@
 #include <Pack/RPAudio/RPSndUtility.h>
 #include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
 #include <Pack/RPKernel/RPSysKokeshiIcon.h>
+#include <Pack/RPSports/RPGolScene/RPGolConfig.h>
+#include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayer.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerModel.h>
 #include <Pack/RPSports/RPGolScene/RPGolPowerBar.h>
+#include <Pack/RPSports/RPGolScene/RPGolSimulateManager.h>
 
 #include <egg/core/eggController.h>
 
@@ -59,15 +62,19 @@ extern "C" void fn_802B23C8(void* pObj);
 extern "C" void fn_802B1F78(void* pObj);
 extern "C" void fn_802B2350(void* pObj);
 extern "C" u32 getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(void* pThis, void* pArchive, u32 id);
-extern "C" void fn_8029FC08(void* pThis, void* pOut);
-extern "C" void fn_8029F788(void* pThis, void* pIn, s32 arg);
+extern "C" void fn_8029FC08(RPGolPlayer* pThis, void* pOut);
+extern "C" void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg);
+extern "C" int fn_80297074(RPGolSimulateManagerObj* pObj);
+extern "C" f32 fn_802A35A8(const nw4r::math::VEC2* pVecA,
+                           const nw4r::math::VEC3* pVecB);
 extern "C" nw4r::math::VEC3* fn_802922EC(s32 id);
-extern "C" void fn_80296E30(void* pOut, void* pSrc, void* pVec);
+extern "C" void fn_80296E30(void* pOut, const void* pSrc, void* pVec);
+extern "C" f32 fn_8029605C(const nw4r::math::VEC3* pIn, nw4r::math::VEC3* pOut);
 extern "C" void fn_802A37C8(void* pObj, void* pIn);
 extern "C" f32 fn_802A3864(void* pObj);
 extern "C" void fn_802A39E0(void* pOut, void* pVec);
 extern "C" f32 fn_802A3CF4(f32 a, f32 b);
-extern "C" void fn_802A3DE4(void* pObj, void* pIn, int a, int b, void* pOut, int c);
+extern "C" s32 fn_802A3DE4(void* pObj, void* pIn, void* pArg3, int b, void* pOut, int c);
 extern "C" int fn_8029D490();
 extern "C" int fn_8029D464();
 extern "C" void fn_802B0DD0(void* pObj, f32 value);
@@ -101,6 +108,29 @@ extern "C" int fn_802922B4(s32 id);
 extern "C" void* fn_802922C8(s32 id);
 extern "C" f32 fn_801F8360(void* pMgr, int arg);
 extern "C" void fn_802B08A0(void* pObj, u8 arg);
+extern "C" s32 fn_80297124(RPGolSimulateManagerObj* pObj);
+extern "C" u32 fn_802973C0(RPGolSimulateManagerObj* pObj);
+extern "C" s32 fn_802974B0(u8* pObj, nw4r::math::VEC3* pOutPos, u16* pOutType);
+extern "C" f32 fn_8029792C();
+extern "C" u32 fn_802AA614(RPGolClub7E88* pObj, nw4r::math::VEC3* pPos, u16 mode);
+extern "C" s32 fn_8029D3AC();
+extern "C" s32 fn_802A53BC(RPGolClub7E88* pObj, const f32* pA, const f32* pB,
+                           s32 arg6, f32* pOutPos, f32* pOutVec,
+                           u16* pOutIndex, f32* pOutAngle, f32 value0,
+                           f32 angle, f32 endAngle, f32 value3);
+extern "C" void fn_80295680(f32* pMtx, const nw4r::math::VEC3* pVecA,
+                            const nw4r::math::VEC3* pVecB);
+extern "C" void fn_80295388(f32* pMtx, const f32* pMtx2);
+extern "C" void fn_802955D0(nw4r::math::VEC3* pMtx,
+                            const nw4r::math::VEC3* pVecA,
+                            const nw4r::math::VEC3* pVecB);
+extern "C" void fn_802959D0(f32* pOut, const f32* pMtxA, const f32* pMtxB);
+extern "C" void fn_80295304(const f32* pMtx, Quaternion* pOut);
+extern "C" void fn_80295994(f32* pMtx, const f32* pVec);
+extern "C" f32 fn_80295D74(const nw4r::math::VEC3* pVecA,
+                           const nw4r::math::VEC3* pVecB,
+                           const nw4r::math::VEC3* pVecC);
+extern "C" f32 fn_802A3B84(f32 x);
 
 // Extern Data
 extern "C" {
@@ -116,10 +146,11 @@ float lbl_804C4250;
 void* spSoundArchivePlayer__12RPSndUtility;
 void* spInstance__13RPSndAudioMgr;
 s32 lbl_804BF868;
-RPGolPlayerUnk900* lbl_804BF900;
-RPGolPlayerUnk890* lbl_804BF890;
+RPGolClub* lbl_804BF900;
+RPGolSimulateManager* lbl_804BF890;
 RPGolPlayerUnk948* lbl_804BF948;
 void* lbl_804BF8D0;
+RPGolConfig* lbl_804BF8C4;
 float lbl_804C42A4;
 float lbl_804C4254;
 float lbl_804C4258;
@@ -127,13 +158,15 @@ float lbl_804C425C;
 float lbl_804C4240;
 float lbl_804C4244;
 float lbl_804C4248;
-void* lbl_804BF908;
+RPGolClub7E88* lbl_804BF908;
 float lbl_804C4270;
+u32 lbl_804C4450;
 float lbl_804C42A8;
 float lbl_804C42AC;
 float lbl_804C4234;
 float lbl_804C4260;
 float lbl_804C42B0;
+float lbl_804C422C;
 }
 
 extern "C" {
@@ -192,7 +225,7 @@ void fn_802A0200(RPGolPlayer* pThis, s32 flag) {
         fn_802B08E8(pThis->mpUnk28);
     }
     fn_8029FC08(pThis, sp8);
-    fn_8029F788(pThis, sp8, flag == 0);
+    fn_8029F788(pThis, (const nw4r::math::VEC3*)sp8, flag == 0);
     pThis->mUnk70 = fn_80290FAC((void*)lbl_804BF868, &pThis->mUnk54, lbl_804C42A4);
 
     RPGolPlayerCtl* pCtl = lbl_804BF948->mpCtl;
@@ -261,15 +294,15 @@ void fn_802A0674(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
     u8 sp8[8];
     fn_802A39E0(sp8, &pThis->mUnk54);
     fn_802A3DE4(lbl_804BF908, sp8, 0, 0, &pThis->mUnk6C, 0);
-    RPGolPlayerUnk88* p88 = pThis->mpUnk88;
+    RPGolSimulateManagerObj* p88 = pThis->mpUnk88;
     nw4r::math::VEC3* q = p88->mpUnk4C;
     q->x = pThis->mUnk54.x;
     q->y = pThis->mUnk54.y;
     q->z = pThis->mUnk54.z;
-    RPGolPlayerUnk88* p88b = pThis->mpUnk88;
+    RPGolSimulateManagerObj* p88b = pThis->mpUnk88;
     u16 s = pThis->mUnk6C;
-    p88b->mUnk92 = s;
-    p88b->mUnk90 = s;
+    p88b->field_92 = s;
+    p88b->field_90 = s;
     f32 c;
     f32 b;
     f32 a;
@@ -283,7 +316,7 @@ void fn_802A0674(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
     pThis->mUnk6E = s2;
     u8 sp10[0xC];
     fn_8029FC08(pThis, sp10);
-    fn_8029F788(pThis, sp10, 1);
+    fn_8029F788(pThis, (const nw4r::math::VEC3*)sp10, 1);
 }
 
 void fn_802A0B94(RPGolPlayer* pThis) {
@@ -298,7 +331,7 @@ void fn_802A08A0(RPGolPlayer* pThis, s32 arg1) {
     pThis->mUnk24 = 0;
     pThis->mUnk37 = 0;
 
-    pThis->mpUnk88 = &lbl_804BF890->mUnk04[arg1];
+    pThis->mpUnk88 = &lbl_804BF890->objects[arg1];
     fn_802B4CB0(pThis->mpUnk8C);
 
     nw4r::math::VEC3* pPos = fn_802922EC(lbl_804BF868);
@@ -375,7 +408,7 @@ void fn_802A08A0(RPGolPlayer* pThis, s32 arg1) {
 }
 
 
-void fn_8029FBEC(float* pDst, float* pSrc) {
+void fn_8029FBEC(float* pDst, float* pSrc) __attribute__((never_inline)) {
     float y = -pSrc[1];
     float x = -pSrc[0];
     pDst[1] = y;
@@ -429,10 +462,10 @@ void* fn_802A0CA8(RPGolPlayer* pThis) {
     return EGG::CoreControllerMgr::instance()->getNthController(pThis->mUnk84);
 }
 
-void fn_8029F73C(u8* pThis, s32 arg) __attribute__((never_inline)) {
+void fn_8029F73C(RPGolPlayer* pThis, s32 arg) __attribute__((never_inline)) {
     u8 sp8[0x10];
     fn_8029FC08(pThis, sp8);
-    fn_8029F788(pThis, sp8, arg);
+    fn_8029F788(pThis, (const nw4r::math::VEC3*)sp8, arg);
 }
 
 void fn_802A01A0(RPGolPlayer* pThis, int idx) {
@@ -854,6 +887,243 @@ extern "C" void* fn_8029EEE8(RPGolPlayerSoundActor* pThis, u32 id, u32 arg) {
 
 
 /**
+ * @brief Updates the golfer's state from the ball and aim
+ *
+ * @param pThis Golfer
+ * @param arg1 Whether to select the idle state
+ * @param arg2 Whether to skip the ball state check
+ */
+// TODO(fork): 97.49% registers: the state-range branch and the final position
+// update differ in register choice and order.
+void fn_8029F0A0(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
+    if (arg1 != 0) {
+        pThis->mUnk24 = 5;
+        return;
+    }
+
+    pThis->mUnk24 = 1;
+    if (arg2 == 0) {
+        if (fn_80297124(pThis->mpUnk88) != 0) {
+            pThis->mUnk24 = 2;
+        }
+        RPGolSimulateManagerObj* pSim = pThis->mpUnk88;
+        if (pSim->field_90 == 4 || pSim->field_90 == 16 ||
+            pSim->field_98 == 2 || pSim->field_98 == 3 ||
+            fn_802973C0(pSim) != 0) {
+            pThis->mUnk24 = 3;
+            if ((u32)(lbl_804BF8C4->field_94 - 9) <= 3) {
+                RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x39);
+            }
+        }
+        if (pThis->mpUnk88->field_98 == 1) {
+            pThis->mUnk24 = 4;
+            if ((u32)(lbl_804BF8C4->field_94 - 9) <= 3) {
+                RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x39);
+            }
+        }
+    }
+
+    bool ok = true;
+    if (fn_8029D3AC() != 0) {
+        nw4r::math::VEC3* pPos = fn_802922EC(lbl_804BF868);
+        pThis->mUnk60.x = pPos->x;
+        pThis->mUnk60.y = pPos->y;
+        pThis->mUnk60.z = pPos->z;
+        bool special = false;
+        if (lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8) {
+            special = true;
+        }
+        if (special) {
+            pThis->mUnk6E = 0xF;
+            pThis->mUnk60.y += 0.45f;
+        }
+    } else {
+        switch (pThis->mUnk24) {
+        case 2:
+            ok = false;
+            break;
+        case 3:
+            ok = false;
+            break;
+        case 4:
+            if (fn_802974B0((u8*)pThis->mpUnk88, &pThis->mUnk60,
+                            &pThis->mUnk6E) == 0) {
+                ok = false;
+            }
+            break;
+        default: {
+            nw4r::math::VEC3* pPos = pThis->mpUnk88->mpUnk4C;
+            pThis->mUnk60.x = pPos->x;
+            pThis->mUnk60.y = pPos->y;
+            pThis->mUnk60.z = pPos->z;
+            pThis->mUnk6E = pThis->mpUnk88->field_90;
+            break;
+        }
+        }
+    }
+
+    if ((u32)(lbl_804BF8C4->field_94 - 9) <= 3 && arg2 == 0) {
+        if (pThis->mUnk24 == 3 || pThis->mUnk24 == 4) {
+            pThis->mUnk7C = pThis->mUnk78 + 2;
+        } else {
+            pThis->mUnk7C = pThis->mUnk78 + 1;
+        }
+    }
+
+    if (ok) {
+        bool special = false;
+        if (lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8) {
+            special = true;
+        }
+        RPGolClub7E88* pCol = lbl_804BF908;
+        if (!special) {
+            u8 sp8[8];
+            fn_802A39E0(sp8, &pThis->mUnk60);
+            if (fn_802A3DE4(pCol, sp8, &pThis->mUnk60, 0,
+                            &pThis->mUnk6E, 0) != 0) {
+                pThis->mUnk60.y += fn_8029792C();
+                pThis->mUnk6E = (u16)fn_802AA614(pCol,
+                                                 &pThis->mUnk60, pThis->mUnk6E);
+            }
+        }
+    }
+}
+
+/**
+ * @brief Updates the golfer's aim, position and model orientation
+ *
+ * @param pThis Golfer
+ * @param pIn Direction of the aim
+ * @param arg Whether to snap the pose instead of blending
+ */
+// TODO(fork): 90.81% registers: the aim direction copy, the angle blend and
+// the basis rotation differ in FPR allocation and load/store order.
+void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
+    RPGolClubItem* pItem = lbl_804BF900->mItems[lbl_804BF900->mIndex];
+    f32 f30 = pItem->V10();
+    f32 f31 = 0.017453292f * pItem->V11();
+    f32 f29 = lbl_804BF900->mItems[lbl_804BF900->mIndex]->V10();
+
+    nw4r::math::VEC3 basis[3];
+    nw4r::math::VEC3 mtxE[3];
+    nw4r::math::MTX34 rot;
+    nw4r::math::VEC3 side[3];
+    nw4r::math::VEC3 pos;
+    nw4r::math::VEC3 normal;
+    nw4r::math::VEC3 diff;
+    Quaternion qA;
+    Quaternion qB;
+    nw4r::math::VEC3 axis;
+    nw4r::math::VEC3 axis2;
+    nw4r::math::VEC2 perp;
+    nw4r::math::VEC2 perp2;
+    nw4r::math::VEC2 neg;
+    nw4r::math::VEC2 dir;
+    f32 hitAngle;
+
+    if (pThis->mUnk80 != 0) {
+        dir.x = pThis->mUnk40[2];
+        dir.y = pThis->mUnk40[3];
+    } else {
+        fn_8029FBEC(&neg.x, &pThis->mUnk40[2]);
+        dir.x = neg.x;
+        dir.y = neg.y;
+    }
+
+    s32 found = fn_802A53BC(lbl_804BF908, (const f32*)pIn,
+                            (const f32*)&dir, lbl_804C4450, (f32*)&pos,
+                            (f32*)&normal, NULL, &hitAngle, f29,
+                            1.4835298f, -1.4835298f, 1.0f);
+    if (found == 0) {
+        pos.x = pIn->x;
+        pos.y = pIn->y;
+        pos.z = pIn->z;
+        pos.x += dir.x * f29;
+        pos.z += dir.y * f29;
+    }
+
+    if (found != 0) {
+        fn_80296E30(&diff, pIn, &pos);
+        fn_8029605C(&diff, &diff);
+        fn_80295680((f32*)basis, &diff, &normal);
+
+        f32 angle = fn_802A3B84((1.0f - fn_8029792C()) / f30);
+        f32 limit = 1.5707964f - angle;
+
+        perp.x = -basis[0].z;
+        perp.y = basis[0].x;
+        axis.x = perp.x;
+        axis.y = 0.0f;
+        axis.z = perp.y;
+        f32 yaw = fn_80295D74(&basis[2], &axis, &basis[0]);
+        f32 aim = fn_80295D74(&basis[2], &diff, &basis[0]);
+        f32 delta = aim - limit;
+        f32 range = lbl_804BF8C8;
+        f32 clamped = f31 + (delta - yaw);
+        if (clamped < -range) {
+            clamped = -range;
+        } else if (clamped > range) {
+            clamped = range;
+        }
+        pThis->mUnkC0 = 57.29578f * clamped;
+        f32 rest = f31 + (delta - clamped);
+
+        perp2.x = basis[2].z;
+        perp2.y = -basis[2].x;
+        axis2.x = perp2.x;
+        axis2.y = 0.0f;
+        axis2.z = perp2.y;
+        f32 pitch = fn_80295D74(&basis[0], &axis2, &basis[2]);
+        f32 rotX = 40.743664f * rest;
+        f32 rotZ = 40.743664f * (pitch + 0.5f * (0.0f - pitch));
+        nw4r::math::MTX34RotXYZFIdx(&rot, rotX, 0.0f, rotZ);
+        fn_80295388((f32*)basis, (const f32*)&rot);
+        fn_802955D0(&side[0], &normal, &basis[2]);
+        fn_802959D0((f32*)mtxE, (const f32*)&side[0], (const f32*)basis);
+        pos.x += basis[1].x * -1.0f;
+        pos.y += basis[1].y * -1.0f;
+        pos.z += basis[1].z * -1.0f;
+    } else {
+        pos.y -= 1.0f - fn_8029792C();
+        fn_80295994((f32*)basis, &pThis->mUnk40[2]);
+        mtxE[0].x = 1.0f;
+        mtxE[0].y = 0.0f;
+        mtxE[0].z = 0.0f;
+        mtxE[1].x = 0.0f;
+        mtxE[1].y = 1.0f;
+        mtxE[1].z = 0.0f;
+        mtxE[2].x = 0.0f;
+        mtxE[2].y = 0.0f;
+        mtxE[2].z = 1.0f;
+    }
+
+    if (arg != 0 || pThis->mUnk74 != 0.0f) {
+        pThis->mUnk94.x = pos.x;
+        pThis->mUnk94.y = pos.y;
+        pThis->mUnk94.z = pos.z;
+    } else {
+        pThis->mUnk94.x = pos.x;
+        pThis->mUnk94.y += (pos.y - pThis->mUnk94.y) * 0.3f;
+        pThis->mUnk94.z = pos.z;
+    }
+
+    if (arg != 0) {
+        fn_80295304((const f32*)basis, &pThis->mUnkA0);
+    } else {
+        fn_80295304((const f32*)basis, &qA);
+        C_QUATSlerp(&pThis->mUnkA0, &qA, &pThis->mUnkA0, 0.3f);
+        PSQUATNormalize(&pThis->mUnkA0, &pThis->mUnkA0);
+    }
+    if (arg != 0) {
+        fn_80295304((const f32*)mtxE, &pThis->mUnkB0);
+    } else {
+        fn_80295304((const f32*)mtxE, &qB);
+        C_QUATSlerp(&pThis->mUnkB0, &qB, &pThis->mUnkB0, 0.3f);
+        PSQUATNormalize(&pThis->mUnkB0, &pThis->mUnkB0);
+    }
+}
+
+/**
  * @brief Holds the sound matching a label and sets its remotes
  *
  * @param pThis Golfer
@@ -1051,18 +1321,18 @@ void fn_802A0040(RPGolPlayer* pThis, int idx) {
 }
 
 int fn_8029EC30(RPGolPlayer* pThis) {
-    RPGolPlayerCond* p5 = lbl_804BF890->mpCond;
+    RPGolSimulateManagerObj* p5 = lbl_804BF890->pCurrent;
     RPGolPowerBar* pObj = pThis->mpUnk8C;
     if (pObj->field_0x40 != 0) {
-        if (lbl_804BF900->mUnk1C == 3) {
+        if (lbl_804BF900->mIndex == 3) {
             if (fn_802B1A0C(pObj)) {
                 pThis->mUnk34 = 1;
                 pThis->mUnk35 = 0;
             }
         } else {
-            bool cond = p5->mUnk138 == 0 && p5->mUnk114 >= 0;
+            bool cond = p5->field_138 == 0 && p5->field_114 >= 0;
             if (cond) {
-                if (p5->mUnk58 > p5->mUnk11C) {
+                if (p5->field_58 > p5->field_11C) {
                     pThis->mUnk34 = 1;
                     pThis->mUnk35 = 0;
                 }
@@ -1081,7 +1351,7 @@ int fn_8029EC30(RPGolPlayer* pThis) {
 void fn_8029EACC(RPGolPlayer* pThis) {
     void* pObj = pThis->mpUnk28;
     s32 frames = 0x78;
-    if (lbl_804BF900->mUnk1C == 3) {
+    if (lbl_804BF900->mIndex == 3) {
         frames = 0x3C;
     }
     fn_802B0DD0(pObj, pThis->mUnk90 * (f32)frames);
@@ -1092,6 +1362,207 @@ void fn_8029EACC(RPGolPlayer* pThis) {
     } else {
         fn_802B0950(pThis->mpUnk28, lbl_804C4228, x, lbl_804C4230 - x);
     }
+}
+
+void fn_802A0320(RPGolPlayer* pThis, s32 arg1) {
+    if (arg1 != 0) {
+        fn_8029F0A0(pThis, 0, arg1);
+        pThis->mUnk54 = pThis->mUnk60;
+        u16 state = pThis->mUnk6E;
+        pThis->mUnk6C = state;
+        RPGolSimulateManagerObj* pSim = pThis->mpUnk88;
+        pSim->field_92 = state;
+        pSim->field_90 = state;
+    } else {
+        pThis->mUnk78 = pThis->mUnk7C;
+        pThis->mUnk54 = pThis->mUnk60;
+        pThis->mUnk6C = pThis->mUnk6E;
+        nw4r::math::VEC3* pPos = pThis->mpUnk88->mpUnk4C;
+        pPos->x = pThis->mUnk54.x;
+        pPos->y = pThis->mUnk54.y;
+        pPos->z = pThis->mUnk54.z;
+        RPGolSimulateManagerObj* pSim = pThis->mpUnk88;
+        u16 state = pThis->mUnk6C;
+        pSim->field_92 = state;
+        pSim->field_90 = state;
+        switch (pThis->mUnk24) {
+        case 0:
+        case 5:
+            break;
+        default:
+            if (fn_80297074(pThis->mpUnk88) != 0) {
+                fn_802A37C8(pThis->mUnk40, fn_802922C8(lbl_804BF868));
+                f32 v = fn_802A3864(pThis->mUnk40);
+                pThis->mUnk3C = v;
+                f32 t = -pThis->mUnk40[1];
+                pThis->mUnk40[3] = pThis->mUnk40[0];
+                pThis->mUnk40[2] = t;
+                fn_802A8E34(lbl_804BF900, v);
+            } else {
+                u8 sp10[0xC];
+                fn_80296E30(sp10, fn_80292294(lbl_804BF868),
+                            &pThis->mUnk54);
+                fn_802A37C8(pThis->mUnk40, sp10);
+                pThis->mUnk3C = fn_802A3864(pThis->mUnk40);
+                bool ok = true;
+                bool inRange = false;
+                u32 state = pThis->mUnk6C;
+                u32 mode = state + 0xFFFA;
+                if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+                    inRange = true;
+                }
+                if (!inRange && state != 9) {
+                    ok = false;
+                }
+                if (!ok) {
+                    f32 t3 = lbl_804C4230 -
+                             lbl_804C4244 * fn_802A3CF4(lbl_804C42A8,
+                                                       lbl_804C4230 * RPUtlRandom::getF32());
+                    f32 t2 = lbl_804C42AC * t3;
+                    f32 m = lbl_804C4270 * t2;
+                    f32 t1 = pThis->mUnk3C + m;
+                    pThis->mUnk3C = t1;
+                    fn_802A3894(pThis->mUnk40, t1, t2, t3);
+                }
+                f32 t = -pThis->mUnk40[1];
+                pThis->mUnk40[3] = pThis->mUnk40[0];
+                pThis->mUnk40[2] = t;
+                fn_802A8E34(lbl_804BF900, t);
+            }
+            break;
+        }
+        if (lbl_804BF900->mIndex == 3) {
+            nw4r::math::VEC2 v;
+            nw4r::math::VEC3* pPos = fn_80292294(lbl_804BF868);
+            v.y = pThis->mUnk54.z - pPos->z;
+            v.x = pThis->mUnk54.x - pPos->x;
+            f32 sq = v.x * v.x + v.y * v.y;
+            f32 norm = sq <= lbl_804C4228
+                           ? lbl_804C4228
+                           : sq * nw4r::math::FrSqrt(sq);
+            f32 range = lbl_804C422C;
+            range -= lbl_804C4228;
+            f32 ratio = (lbl_804C4228 == range)
+                            ? lbl_804C4228
+                            : lbl_804C4228 + (lbl_804C4230 * (norm - lbl_804C4228)) / range;
+            if (ratio < 0.0f) {
+                ratio = 0.0f;
+            } else if (ratio > 1.0f) {
+                ratio = 1.0f;
+            }
+            pThis->mUnk30 = ratio;
+        } else {
+            pThis->mUnk30 = lbl_804C4230;
+        }
+        pThis->mUnk34 = 1;
+        pThis->mUnk35 = 0;
+    }
+    fn_802A0200(pThis, arg1);
+}
+
+// TODO(fork): 96.52% registers: the callee-saved registers, the two FMADD
+// operand FPRs and the final angle FPR differ from retail.
+void fn_8029FC08(RPGolPlayer* pThis, void* pOut) {
+    nw4r::math::VEC3 vA;
+    nw4r::math::VEC3 vB;
+    nw4r::math::VEC3 vC;
+    nw4r::math::VEC3 diff;
+    nw4r::math::VEC2 dir;
+    nw4r::math::VEC2 neg1;
+    nw4r::math::VEC2 negDir;
+    nw4r::math::VEC2 neg2;
+    nw4r::math::VEC2 dir2;
+    nw4r::math::VEC2 neg3;
+    nw4r::math::VEC2 dir3;
+    RPGolClub7E88* pClub = lbl_804BF908;
+    bool ok = true;
+    bool found;
+    nw4r::math::VEC2* pDir;
+
+    if (pThis->mUnk80 != 0) {
+        pDir = (nw4r::math::VEC2*)&pThis->mUnk40[2];
+    } else {
+        fn_8029FBEC(&neg1.x, &pThis->mUnk40[2]);
+        pDir = &neg1;
+    }
+    dir.x = pDir->x;
+    dir.y = pDir->y;
+    s32 arg6 = lbl_804C4450;
+
+    fn_802A53BC(pClub, (const f32*)&pThis->mUnk54, (const f32*)&dir,
+                arg6, (f32*)&vA, NULL, NULL, NULL, 0.0f, 1.4835298f,
+                -1.4835298f, fn_8029792C());
+
+    f32 f31 = lbl_804BF900->mItems[lbl_804BF900->mIndex]->V10();
+
+    if (pThis->mUnk80 != 0) {
+        pDir = (nw4r::math::VEC2*)&pThis->mUnk40[2];
+    } else {
+        fn_8029FBEC(&neg2.x, &pThis->mUnk40[2]);
+        pDir = &neg2;
+    }
+    dir2.x = pDir->x;
+    dir2.y = pDir->y;
+
+    if (fn_802A53BC(lbl_804BF908, (const f32*)&vA, (const f32*)&dir2, arg6,
+                    (f32*)&vB, NULL, NULL, NULL, f31, 1.4835298f,
+                    -1.4835298f, 1.0f) != 0) {
+        found = true;
+    } else {
+        found = false;
+        vB.y = vA.y;
+        vB.x = dir2.x * f31 + vA.x;
+        vB.z = dir2.y * f31 + vA.z;
+    }
+    if (!found) {
+        ok = false;
+    }
+
+    fn_802A53BC(pClub, (const f32*)&pThis->mUnk54, (const f32*)&dir,
+                arg6, (f32*)&vA, NULL, NULL, NULL, 3.0f, 1.4835298f,
+                -1.4835298f, fn_8029792C());
+
+    f31 = lbl_804BF900->mItems[lbl_804BF900->mIndex]->V10();
+
+    if (pThis->mUnk80 != 0) {
+        pDir = (nw4r::math::VEC2*)&pThis->mUnk40[2];
+    } else {
+        fn_8029FBEC(&neg3.x, &pThis->mUnk40[2]);
+        pDir = &neg3;
+    }
+    dir3.x = pDir->x;
+    dir3.y = pDir->y;
+
+    if (fn_802A53BC(lbl_804BF908, (const f32*)&vA, (const f32*)&dir3, arg6,
+                    (f32*)&vC, NULL, NULL, NULL, f31, 1.4835298f,
+                    -1.4835298f, 1.0f) != 0) {
+        found = true;
+    } else {
+        found = false;
+        vC.y = vA.y;
+        vC.x = dir3.x * f31 + vA.x;
+        vC.z = dir3.y * f31 + vA.z;
+    }
+    if (!found) {
+        ok = false;
+    }
+
+    f32 angle = 0.0f;
+    if (ok) {
+        fn_8029FBEC(&negDir.x, &dir.x);
+        fn_80296E30(&diff, &vB, &vC);
+        angle = -(57.29578f * fn_802A35A8(&negDir, &diff));
+        if (angle < -85.0f) {
+            angle = -85.0f;
+        } else if (angle > 85.0f) {
+            angle = 85.0f;
+        }
+    }
+    f31 = 0.017453292f * angle;
+    f32 f30 = pThis->mUnk74 * -3.0f + 3.0f;
+    fn_802A53BC(pClub, (const f32*)&pThis->mUnk54, (const f32*)&dir, arg6,
+                (f32*)pOut, NULL, NULL, NULL, f30, 1.4835298f, f31,
+                fn_8029792C());
 }
 
 void fn_8029E7D0(RPGolPlayer* pThis) __attribute__((never_inline)) {
@@ -1266,11 +1737,11 @@ extern "C" float lbl_804C422C;
 //! @brief Updates the golfer's swing gauge and model transform each frame
 extern "C" void fn_8029F484(RPGolPlayer* pThis) {
     f32 f3 = 1.0f;
-    if (lbl_804BF900->mUnk1C == 3) {
+    if (lbl_804BF900->mIndex == 3) {
         f32 dist;
         if (pThis->mpUnk8C->field_0x40 != 0) {
             nw4r::math::VEC2 v;
-            nw4r::math::VEC3* pPos = lbl_804BF890->mpCond->mpUnk4C;
+            nw4r::math::VEC3* pPos = lbl_804BF890->pCurrent->mpUnk4C;
             v.y = pPos->z - pThis->mUnk54.z;
             v.x = pPos->x - pThis->mUnk54.x;
             dist = nw4r::math::VEC2Len(&v);
@@ -1295,12 +1766,12 @@ extern "C" void fn_8029F484(RPGolPlayer* pThis) {
     if (pThis->mUnk34 != 0) {
         pThis->mUnk30 += 0.03f * (f3 - pThis->mUnk30);
     } else if (pThis->mUnk35 != 0) {
-        pThis->mUnk30 *= (lbl_804BF900->mUnk1C == 3) ? 0.9f : 0.64f;
+        pThis->mUnk30 *= (lbl_804BF900->mIndex == 3) ? 0.9f : 0.64f;
     } else {
         pThis->mUnk30 *= 0.9f;
     }
     pThis->mpUnk28->mUnkCC = pThis->mUnk30;
-    fn_8029F73C((u8*)pThis, 0);
+    fn_8029F73C(pThis, 0);
 
     f32 mtx[4][3];
     fn_8029528C(&mtx[0][0], &pThis->mUnkB0);

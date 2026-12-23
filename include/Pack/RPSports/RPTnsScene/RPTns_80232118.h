@@ -75,7 +75,13 @@ public:
  */
 class Unk803C46B0 : public RP_DEBUG_STUB_2 {
 public:
+    Unk803C46B0();
     virtual ~Unk803C46B0(); // at 0x8
+
+public:
+    void* mpEntries[9]; // at 0x4
+    void* mpSlots[9];   // at 0x28
+    void* mpList;       // at 0x4C
 };
 
 //! @}

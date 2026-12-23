@@ -8,6 +8,7 @@ extern "C" void fn_8021BC9C(void* pObj, void* pArg);
 extern "C" void fn_8021BCB4(void* pObj, void* pArg);
 extern "C" void fn_8021BCC0(void* pObj, void* pArg, s32 arg1, s32 arg2,
                             s32 arg3);
+extern "C" void fn_8021BCA8(void* pObj, void* pArg);
 extern "C" void fn_8021BE50(void* pObj, s32 arg1, s32 arg2);
 extern "C" void fn_8021C04C(void* pObj, s32 arg);
 extern "C" void fn_8021C0DC(void* pObj, s32 arg);
@@ -218,6 +219,68 @@ extern "C" void fn_802210D0(Unk80220994* pObj) {
     pObj->field_284[2] = fn_8024C450(pObj->field_14, 6);
     pObj->field_284[3] = fn_8024C450(pObj->field_14, 7);
     pObj->field_284[4] = fn_8024C450(pObj->field_14, 8);
+}
+
+//! Object whose virtual at 0xC the scene reset calls
+//! TODO(fork): R13 kept, the class behind this virtual is not identified.
+class UnkPosSource {
+public:
+    virtual void unk00(); // at 0x8
+    virtual void unk0C(); // at 0xC
+};
+
+extern "C" void fn_802229B8(void* pObj);
+extern "C" void fn_80218E84(void* pObj);
+extern "C" void fn_8024C728(void* pObj);
+
+// TODO(fork): 99.02% registers: the two pointer walks of the field_138 and
+// field_168 loops are in r28/r29 swapped against retail (outer should be r29,
+// inner r28); every other instruction matches. Declaration order, row
+// pointers, inline helpers and pointer walks all keep the same band.
+/**
+ * @brief Resets the sub objects and relinks the sound objects
+ *
+ * @param pObj Object to reset
+ */
+extern "C" void fn_80220F88(Unk80220994* pObj) {
+    s32 i, j;
+
+    for (i = 3; i >= 0; i--) {
+        for (j = 2; j >= 0; j--) {
+            ((UnkPosSource*)pObj->field_138[i][j])->unk0C();
+        }
+    }
+
+    for (i = 3; i >= 0; i--) {
+        fn_802229B8(pObj->field_1C8[i]);
+    }
+
+    for (i = 3; i >= 0; i--) {
+        for (j = 5; j >= 0; j--) {
+            fn_80218E84(pObj->field_168[i][j]);
+        }
+    }
+
+    for (i = 3; i >= 0; i--) {
+        Unk80220994Child* pChild = pObj->children[i];
+
+        pChild->field_2C = 0;
+        pChild->field_30 = 0;
+        pChild->field_34 = 0;
+        fn_8021BC9C(pChild, pObj->field_168[i][0]);
+        fn_8021D8AC(pChild);
+    }
+
+    fn_8024C728(pObj->field_14);
+
+    for (i = 3; i >= 0; i--) {
+        Unk80220994Child* pChild = pObj->children[i];
+        void fn_8021BCC0(void* pObj, void* pArg);
+
+        fn_8021BCC0(pChild, pObj->field_18[i][0]);
+        fn_8021BCB4(pChild, pObj->field_138[i][0]);
+        fn_8021BCA8(pChild, pObj->field_1C8[i]);
+    }
 }
 
 extern "C" void fn_80220F40(Unk80220994* pObj) {

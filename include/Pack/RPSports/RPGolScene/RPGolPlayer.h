@@ -25,52 +25,7 @@ class ResTIMG;
  * RPGolPlayerModel.h.
  */
 class RPGolPlayerModel;
-
-/**
- * @brief Object at the player's +0x88 member
- *
- * TODO(fork): placeholder name; only the fields below are seen from RPGolPlayer.
- */
-class RPGolPlayerUnk88 {
-public:
-    char unk0[0x4C - 0x0];
-    nw4r::math::VEC3* mpUnk4C; // at 0x4C
-    char unk50[0x90 - 0x50];
-    u16 mUnk90; // at 0x90
-    u16 mUnk92; // at 0x92
-    char unk94[0x1AC - 0x94];
-};
-
-/**
- * @brief Condition object reached through lbl_804BF890
- *
- * TODO(fork): placeholder name; only the fields below are read from RPGolPlayer.
- */
-class RPGolPlayerCond {
-public:
-    char unk0[0x4C - 0x0];
-    nw4r::math::VEC3* mpUnk4C; // at 0x4C
-    char unk50[0x58 - 0x50];
-    s32 mUnk58; // at 0x58
-    char unk5C[0x114 - 0x5C];
-    s32 mUnk114; // at 0x114
-    char unk118[0x11C - 0x118];
-    s32 mUnk11C; // at 0x11C
-    char unk120[0x138 - 0x120];
-    s32 mUnk138; // at 0x138
-};
-
-/**
- * @brief Object behind lbl_804BF890
- *
- * TODO(fork): placeholder name; only the members below are seen from RPGolPlayer.
- */
-class RPGolPlayerUnk890 {
-public:
-    char unk0[0x4 - 0x0];
-    RPGolPlayerUnk88 mUnk04[4]; // at 0x4
-    RPGolPlayerCond* mpCond; // at 0x6B4
-};
+class RPGolSimulateManagerObj;
 
 /**
  * @brief Object behind lbl_804BF900
@@ -140,7 +95,7 @@ public:
     u8 mUnk80;                     // at 0x80
     char unk81[0x84 - 0x81];
     s32 mUnk84;                    // at 0x84
-    RPGolPlayerUnk88* mpUnk88;     // at 0x88
+    RPGolSimulateManagerObj* mpUnk88; // at 0x88
     RPGolPowerBar* mpUnk8C;     // at 0x8C
     f32 mUnk90;                    // at 0x90
     nw4r::math::VEC3 mUnk94;        // at 0x94

@@ -250,8 +250,8 @@ void RPSysNunchukCheckScene::Calculate() {
                     RPSysFrameCtrl::EPlayMode_OneTime);
                 pAnm->mFrameCtrl.restart();
                 RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-                pLyt->mUnk04 = pAnm->mFrameCtrl.mEndFrame -
-                               pAnm->mFrameCtrl.mStartFrame;
+                pLyt->mUnk04 = pAnm->getFrameCtrl().mEndFrame -
+                               pAnm->getFrameCtrl().mStartFrame;
 
                 pAnm = pLyt->mpAnmObjs[1];
                 pPane = pLyt->mpPanes[2];
@@ -270,8 +270,8 @@ void RPSysNunchukCheckScene::Calculate() {
                     RPSysFrameCtrl::EPlayMode_OneTime);
                 pAnm->mFrameCtrl.restart();
                 RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-                pLyt->mUnk04 = pAnm->mFrameCtrl.mEndFrame -
-                               pAnm->mFrameCtrl.mStartFrame;
+                pLyt->mUnk04 = pAnm->getFrameCtrl().mEndFrame -
+                               pAnm->getFrameCtrl().mStartFrame;
 
                 pAnm = pLyt->mpAnmObjs[3];
                 pPane = pLyt->mpPanes[2];
@@ -1124,8 +1124,8 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
             pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
             pAnm->restart();
             RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-            pLyt->mUnk04 = pAnm->mFrameCtrl.mEndFrame -
-                           pAnm->mFrameCtrl.mStartFrame;
+            pLyt->mUnk04 = pAnm->getFrameCtrl().mEndFrame -
+                           pAnm->getFrameCtrl().mStartFrame;
 
             pAnm = pLyt->mpAnmObjs[3];
             pPane = pLyt->mpPanes[2];

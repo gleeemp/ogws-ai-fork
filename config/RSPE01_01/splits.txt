@@ -4662,29 +4662,14 @@ Pack/RPSports/RPBsbScene/RPBsbMotion.cpp:
 	.sdata2     start:0x804C3440 end:0x804C3668
 
 Pack/RPSports/RPBsbScene/RPBsb_80260314.cpp:
-	.text       start:0x80260314 end:0x8026256C
-	.sdata2     start:0x804C3668 end:0x804C3680
-
-Pack/RPSports/RPBsbScene/RPBsb_8026256C.cpp:
-	.text       start:0x8026256C end:0x802629F0
-	.sdata2     start:0x804C3680 end:0x804C3688
-
-Pack/RPSports/RPBsbScene/RPBsb_802629F0.cpp:
-	.text       start:0x802629F0 end:0x802631B0
-
-Pack/RPSports/RPBsbScene/RPBsbCharacterModel.cpp:
-	.text       start:0x802631B0 end:0x80263878
-	.rodata     start:0x8038CC08 end:0x8038CD60
-	.data       start:0x803C5AC0 end:0x803C5BE8
-	.sdata      start:0x804BE0E8 end:0x804BE1B8
-
-Pack/RPSports/RPBsbScene/RPBsb_80263878.cpp:
-	.text       start:0x80263878 end:0x80263EE4
+	.text       start:0x80260314 end:0x80263EE4
 	.ctors      start:0x803551B8 end:0x803551BC
-	.data       start:0x803C5BE8 end:0x803C5C30
+	.rodata     start:0x8038CC08 end:0x8038CD60
+	.data       start:0x803C5AC0 end:0x803C5C30
 	.bss        start:0x804A70C8 end:0x804A73B0
+	.sdata      start:0x804BE0E8 end:0x804BE1B8
 	.sbss       start:0x804BF7C8 end:0x804BF7D8
-	.sdata2     start:0x804C3688 end:0x804C36C0
+	.sdata2     start:0x804C3668 end:0x804C36C0
 
 Pack/RPSports/RPBsbScene/RPBsb_80263EE4.cpp:
 	.text       start:0x80263EE4 end:0x80264194
@@ -4716,50 +4701,32 @@ Pack/RPSports/RPBsbScene/RPBsbPitcherAnim.cpp:
 	.sdata      start:0x804BE1D8 end:0x804BE210
 
 Pack/RPSports/RPBsbScene/RPBsb_80268F8C.cpp:
-	.text       start:0x80268F8C end:0x80269464
-
-Pack/RPSports/RPBsbScene/RPBsb_80269464.cpp:
-	.text       start:0x80269464 end:0x80269D9C
-	.rodata     start:0x8038CD60 end:0x8038CDC0
-	.data       start:0x803C5D58 end:0x803C5E30
-	.sdata      start:0x804BE210 end:0x804BE220
-	.sdata2     start:0x804C36F8 end:0x804C3710
-
-Pack/RPSports/RPBsbScene/RPBsb_80269D9C.cpp:
-	.text       start:0x80269D9C end:0x8026A19C
+	.text       start:0x80268F8C end:0x8026A19C
 	.ctors      start:0x803551C4 end:0x803551C8
-	.data       start:0x803C5E30 end:0x803C5E58
+	.rodata     start:0x8038CD60 end:0x8038CDC0
+	.data       start:0x803C5D58 end:0x803C5E58
 	.bss        start:0x804A7418 end:0x804A74E8
-	.sdata      start:0x804BE220 end:0x804BE240
-	.sdata2     start:0x804C3710 end:0x804C3720
+	.sdata      start:0x804BE210 end:0x804BE240
+	.sbss       start:0x804BF7E8 end:0x804BF7F0
+	.sdata2     start:0x804C36F8 end:0x804C3720
 
 Pack/RPSports/RPBsbScene/RPBsb_8026A19C.cpp:
-	.text       start:0x8026A19C end:0x8026C834
-	.data       start:0x803C5E58 end:0x803C5F58
-	.bss        start:0x804A74E8 end:0x804A7818
-	.sdata2     start:0x804C3720 end:0x804C37A8
-
-Pack/RPSports/RPBsbScene/RPBsb_8026C834.cpp:
-	.text       start:0x8026C834 end:0x8026CF68
-	.data       start:0x803C5F58 end:0x803C5FB8
-	.sdata2     start:0x804C37A8 end:0x804C37B0
-
-Pack/RPSports/RPBsbScene/RPBsb_8026CF68.cpp:
-	.text       start:0x8026CF68 end:0x8026D570
+	.text       start:0x8026A19C end:0x8026E440
+	.ctors      start:0x803551C8 end:0x803551CC
 	.rodata     start:0x8038CDC0 end:0x8038CEA0
-	.sdata      start:0x804BE240 end:0x804BE278
-
-Pack/RPSports/RPBsbScene/RPBsb_8026D570.cpp:
-	.text       start:0x8026D570 end:0x8026D800
+	.data       start:0x803C5E58 end:0x803C6080
+	.bss        start:0x804A74E8 end:0x804A7818
+	.sdata      start:0x804BE240 end:0x804BE2F0
+	.sbss       start:0x804BF7F0 end:0x804BF7F8
+	.sdata2     start:0x804C3720 end:0x804C37D8
 
 Pack/RPSports/RPBsbScene/RPBsb_8026D800.cpp:
-	.text       start:0x8026D800 end:0x8026F6AC
-	.ctors      start:0x803551C8 end:0x803551CC
-	.data       start:0x803C5FB8 end:0x803C60B8
+	.text       start:0x8026E440 end:0x8026F6AC
+	.data       start:0x803C6080 end:0x803C60B8
 	.bss        start:0x804A7818 end:0x804A7A18
-	.sdata      start:0x804BE278 end:0x804BE308
-	.sbss       start:0x804BF7E8 end:0x804BF800
-	.sdata2     start:0x804C37B0 end:0x804C3838
+	.sdata      start:0x804BE2F0 end:0x804BE308
+	.sbss       start:0x804BF7F8 end:0x804BF800
+	.sdata2     start:0x804C37D8 end:0x804C3838
 
 Pack/RPSports/RPBsbScene/RPBsb_8026F6AC.cpp:
 	.text       start:0x8026F6AC end:0x8026FA2C

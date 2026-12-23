@@ -2522,7 +2522,8 @@ extern "C" u8* fn_801FFE98(u8* pObj);
 /**
  * @brief Creates the glove of a boxer
  */
-// TODO(fork): retail schedules the two blur radius copies across each other
+// TODO(fork): 91.8% scheduling: retail schedules the two blur radius copies
+// across each other
 RPBoxGlove::RPBoxGlove(UnkBoxer* pBoxer)
     : mpBoxer(pBoxer),
       mpUnk24(NULL),
@@ -2541,8 +2542,9 @@ RPBoxGlove::RPBoxGlove(UnkBoxer* pBoxer)
     mpShadow->SetLightDir(nw4r::math::VEC3(0.0f, -1.0f, 0.0f));
     mpShadow->SHORT_0x70 |= 2;
     mpShadow->mUnk74 = 1.5f;
-    mpShadow->SetBlurRadius(0, 0.5f);
-    mpShadow->SetBlurRadius(1, 2.0f);
+    RPGrpShadowTexture* pShadow = mpShadow;
+    pShadow->SetBlurRadius(0, 0.5f);
+    pShadow->SetBlurRadius(1, 2.0f);
 
     u8* pEffect = static_cast<u8*>(::operator new(0x14));
     if (pEffect != NULL) {

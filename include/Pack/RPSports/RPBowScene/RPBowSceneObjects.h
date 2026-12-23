@@ -3,16 +3,22 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel.h>
+#include <Pack/RPGraphics/RPGrpCamera.h>
+#include <Pack/RPGraphics/RPGrpScreen.h>
+#include <nw4r/math.h>
 
 // Forward declarations
 namespace Bowling {
 struct LaneContext;
 struct NpcLaneDataHolder;
+struct SceneObjectManager;
 } // namespace Bowling
 
 namespace EGG {
 class Archive;
 } // namespace EGG
+
+class RPGrpCamera;
 
 //! @addtogroup rp_bow
 //! @{
@@ -27,6 +33,18 @@ class Archive;
 // vtable at 0, which is the single-inheritance shape.
 
 /**
+ * @brief Object at RPBowScene::unkPtr_0xEC, vtable lbl_803CA2C0
+ *
+ * 0x34C bytes; RPGrpCamera base plus trailing scene camera state.
+ */
+class Unk803CA2C0 : public RPGrpCamera {
+public:
+    virtual ~Unk803CA2C0();
+
+    char unk_178[0x34C - 0x178]; // at 0x178
+};
+
+/**
  * @brief Object at RPBowScene::unkPtr_0xF0
  *
  * 0x17D4 bytes, vtable lbl_803CA1C8. Built in the ctor and handed to fn_80348810.
@@ -35,8 +53,15 @@ class Unk803CA1C8 : public IRPSysHostIOSocket {
 public:
     virtual ~Unk803CA1C8(); // at 0x8
 
+    //! Transform fn_8034C230 copies into the scene camera
+    nw4r::math::VEC3 mPosition; // at 0x4
+    nw4r::math::VEC3 mTarget;   // at 0x10
+    nw4r::math::VEC3 mUp;       // at 0x1C
+    f32 mAngle;                 // at 0x28
+    s32 mMode;                  // at 0x2C
+
 private:
-    char unk04[0x17D4 - 0x4];
+    char unk30[0x17D4 - 0x30];
 };
 
 /**
@@ -115,7 +140,7 @@ private:
 class Unk803CA398 {
 public:
     virtual void VF_0x08(u32 arg0, u32 arg1, u8* pArg2, u32 arg3, s32 arg4);
-    virtual void VF_0x0C();
+    virtual s32 VF_0x0C();
     virtual void VF_0x10(u32 arg0, s32 arg1);
     virtual void VF_0x14();
 };
@@ -132,16 +157,17 @@ public:
     virtual ~Unk803CA910();
 
     virtual void VF_0x08(u32 arg0, u32 arg1, u8* pArg2, u32 arg3, s32 arg4);
+    virtual s32 VF_0x0C();
     virtual void VF_0x10(u32 arg0, s32 arg1);
     virtual void VF_0x14();
 
-    void* unkPtr_0x08;                         // at 0x8
-    void* unkPtr_0x0C;                         // at 0xC
-    u32 field_0x10;                            // at 0x10
-    u32 field_0x14;                            // at 0x14
-    Bowling::NpcLaneDataHolder* unkPtr_0x18;   // at 0x18
-    Bowling::LaneContext* unkPtr_0x1C;         // at 0x1C
-    u32 field_0x20;                            // at 0x20
+    Bowling::SceneObjectManager* mpSceneObjectManager; // at 0x8
+    Unk803CA1C8* mpTrack;                              // at 0xC
+    RPGrpScreen* mpScreen;                             // at 0x10
+    RPGrpCamera* mpCamera;                             // at 0x14
+    Bowling::NpcLaneDataHolder* unkPtr_0x18;           // at 0x18
+    Bowling::LaneContext* unkPtr_0x1C;                 // at 0x1C
+    s32 field_0x20;                                    // at 0x20
 };
 
 /**
@@ -169,6 +195,220 @@ public:
     EGG::Archive* mpCommonArchive; // at 0x8
     EGG::Archive* mpLocalArchive;  // at 0xC
 };
+
+/**
+ * @brief Pin status with its constructor defaults
+ */
+struct RPBowPinDefault {
+    u32 pinBits[4]; // at 0x0
+    s32 pinCount;   // at 0x10
+
+    RPBowPinDefault() {
+        pinBits[0] = pinBits[1] = pinBits[2] = pinBits[3] = -1;
+        pinCount = 10;
+    }
+};
+
+/**
+ * @brief One entry of the array in Unk803CA274, 0x4C bytes
+ */
+struct Unk803CA274Entry {
+    RPBowPinDefault mPins[3]; // at 0x00
+    char unk3C[0x10];         // at 0x3C
+};
+
+/**
+ * @brief Primary base of the object at RPBowScene::unkPtr_0xFC
+ */
+class Unk803CA378 {
+public:
+    virtual u32 VF_0x08();
+    virtual s32 VF_0x0C();
+    virtual u8 VF_0x10();
+    virtual void VF_0x14();
+    virtual s32 VF_0x18();
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0xFC, vtable lbl_803CA274
+ *
+ * 0xD84 bytes.
+ */
+class Unk803CA274 : public Unk803CA378, public IRPSysHostIOSocket {
+public:
+    virtual ~Unk803CA274();
+
+    char unk_08[0x38 - 0x08];         // at 0x08
+    RPBowPinDefault field_0x38;       // at 0x38
+    RPBowPinDefault field_0x4C;       // at 0x4C
+    char unk_60[0x74 - 0x60];         // at 0x60
+    Unk803CA274Entry mEntries[44];    // at 0x74
+};
+
+/**
+ * @brief One block of the object at RPBowScene::unkPtr_0x100, 0xE0 bytes
+ */
+struct Unk803CA200Block {
+    u32 unk_00;                    // at 0x00
+    RPBowPinDefault mPins[10];     // at 0x04
+    char unk_CC[0x14];             // at 0xCC
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0x100, vtable lbl_803CA200
+ *
+ * 0x3E4 bytes.
+ */
+class Unk803CA200 {
+public:
+    virtual void VF_0x08();
+    virtual void VF_0x0C();
+    virtual u8 VF_0x10();
+    virtual void VF_0x14();
+    virtual void VF_0x18();
+
+    char unk_04[0x0C - 0x04];         // at 0x04
+    Unk803CA200Block mBlocks[4];      // at 0x0C
+    RPBowPinDefault field_0x38C;      // at 0x38C
+    RPBowPinDefault field_0x3A0;      // at 0x3A0
+    RPBowPinDefault field_0x3B4;      // at 0x3B4
+    char unk_3C8[0x1C];               // at 0x3C8
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0x104 and 0x108, vtable lbl_803CA1E0
+ *
+ * 0xE4 bytes.
+ */
+class Unk803CA1E0 {
+public:
+    Unk803CA1E0();
+
+    void* vtable;                     // at 0x00
+    char unk_04[0xBC - 0x04];         // at 0x04
+    RPBowPinDefault mStatus;          // at 0xBC
+    char unk_D0[0x14];                // at 0xD0
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0xB4, vtable lbl_803CA6B0
+ *
+ * 0x78 bytes.
+ */
+class Unk803CA6B0 {
+public:
+    virtual void VF_0x08();
+    virtual void VF_0x0C();
+    virtual void VF_0x10();
+    virtual void VF_0x14();
+
+    char unk_04[0x78 - 0x04];         // at 0x04
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0xB8, vtable lbl_803CA758
+ *
+ * 0x6C bytes.
+ */
+class Unk803CA758 {
+public:
+    virtual void VF_0x08();
+    virtual void VF_0x0C();
+    virtual void VF_0x10();
+    virtual void VF_0x14();
+
+    char unk_04[0x6C - 0x04];         // at 0x04
+};
+
+/**
+ * @brief Lane element of the large objects at RPBowScene::unkPtr_0xBC and 0xC0
+ *
+ * 0xFC bytes, vtable lbl_803CA640.
+ */
+class Unk803CA640 {
+public:
+    virtual void VF_0x08();
+    virtual void VF_0x0C();
+
+    char unk_04[0xFC - 0x04];         // at 0x04
+};
+
+/**
+ * @brief One 0xF30-byte block of the large lane objects
+ */
+struct Unk803C1C80CBlock {
+    char unk_000[0x1E0];              // at 0x000
+    Unk803CA640 mLanes[10];           // at 0x1E0
+    char unk_BB8[0x378];              // at 0xBB8
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0xC0, vtable lbl_803CA880
+ *
+ * 0x1C80C bytes; derived Unk803CA248 is stored at 0xBC.
+ */
+class Unk803CA880 {
+public:
+    virtual void VF_0x08();
+    virtual void VF_0x0C();
+    virtual void VF_0x10();
+    virtual void VF_0x14();
+
+    char unk_04[0x30 - 0x04];         // at 0x04
+    Unk803C1C80CBlock mBlocks[30];    // at 0x30
+    char unk_1C7D0[0x3C];             // at 0x1C7D0
+};
+
+/**
+ * @brief Object at RPBowScene::unkPtr_0xBC, vtable lbl_803CA248
+ *
+ * 0x1C80C bytes.
+ */
+class Unk803CA248 : public Unk803CA880 {
+public:
+    virtual void VF_0x08();
+};
+
+namespace Bowling {
+
+/**
+ * @brief Header of the lane resource file
+ *
+ * The two words are added to the file's own address, so they are offsets
+ * inside the file.
+ */
+struct Unk80341390Res {
+    char unk00[0x28]; // at 0x00
+    u32 unk28;        // at 0x28
+    u32 unk2C;        // at 0x2C
+    u32 entryCount;   // at 0x30
+};
+
+/**
+ * @brief One entry of the two arrays kept by Unk80341390
+ */
+struct Unk80341504 {
+    // total size: 0x524
+    u8 pad_00[0x524]; // at 0x000
+};
+
+/**
+ * @brief Lane resource table at RPBowScene::unkPtr_0xC8 and 0xCC
+ *
+ * total size: 0x18. RPBow_80340C34.cpp still carries a local copy of this
+ * type and its helpers; the two must move here together.
+ */
+struct Unk80341390 {
+    // total size: 0x18
+    Unk80341504* pArr_0x0; // at 0x00
+    Unk80341504* pArr_0x4; // at 0x04
+    Unk80341390Res* pRes;  // at 0x08
+    u8* pUnk_0xC;         // at 0x0C
+    u8* pUnk_0x10;        // at 0x10
+    bool flag_0x14;       // at 0x14
+};
+
+} // namespace Bowling
 
 //! @}
 

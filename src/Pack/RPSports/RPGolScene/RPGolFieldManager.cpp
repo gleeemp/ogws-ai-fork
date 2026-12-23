@@ -10,11 +10,19 @@
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelMaterial.h>
 #include <Pack/RPGraphics/RPGrpDrawPathManager.h>
+#include <Pack/RPGraphics/RPGrpDrawPathBloom.h>
+#include <Pack/RPGraphics/RPGrpDrawPathLightMap.h>
 #include <Pack/RPGraphics/RPGrpDrawPathSV.h>
 #include <Pack/RPGraphics/RPGrpModelManager.h>
+#include <Pack/RPGraphics/RPGrpModelScene.h>
+#include <Pack/RPGraphics/RPGrpLightManager.h>
+#include <Pack/RPGraphics/RPGrpFogManager.h>
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
+#include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
+#include <Pack/RPSports/RPGolScene/RPGol_802B4F2C.h>
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPUtility/RPUtlMapData.h>
 
 #include <revolution/MTX/mtx.h>
@@ -30,14 +38,12 @@ extern "C" void fn_802B8D98(void* pObj);
 extern "C" void fn_802B6BD0(void* pObj, void* p5, void* p6);
 extern "C" void* fn_802B6F24(void* pObj);
 extern "C" void fn_802C6E28(void* pObj);
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
 extern "C" f32 fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn);
 extern "C" void fn_802A3758(const nw4r::math::VEC2* pIn, Vec* pOut, f32 rad);
 extern "C" s32 fn_8029D0E0();
 extern "C" s32 fn_8029CB14();
 extern "C" void fn_802AE07C(void* pObj);
 extern "C" void fn_80290DB0(RPGolFieldManager* pObj);
-extern "C" u8* spCurrent__17RPGrpModelManager;
 extern "C" BOOL fn_8029D970();
 extern "C" void fn_802AE33C(void* pObj);
 extern "C" void fn_802ADD2C(void* pObj, void* pArg, f32 f);
@@ -50,7 +56,7 @@ extern "C" void fn_802C6E84(void* pObj, const Vec* pVec, const Mtx mtx);
 extern "C" void* fn_802A0CA8(void* pObj);
 extern "C" BOOL fn_80294590(void* pObj);
 extern "C" BOOL fn_802B5194(void* pObj);
-extern "C" RPGolFieldAudioObj* fn_8028ED90();
+extern "C" RPGolCameraB4F2C* fn_8028ED90();
 extern "C" BOOL fn_8028ED30(void* pObj);
 extern "C" BOOL fn_8028EAFC();
 extern "C" void fn_802AE234(void* pObj);
@@ -67,7 +73,7 @@ f32 lbl_804BF86C;
 extern RPGolConfig* lbl_804BF8C4;
 extern RPGolField948* lbl_804BF948;
 extern RPGolField8D0* lbl_804BF8D0;
-extern u8* lbl_804BF870;
+extern RPGolDrawManager* lbl_804BF870;
 extern u8* lbl_804BF860;
 
 //! Small-data constants
@@ -80,8 +86,6 @@ extern const f32 lbl_804C3F14;
 extern const f32 lbl_804C3F18;
 extern const f32 lbl_804C3F1C;
 const f32 lbl_8038E2B0[3] = {45.0f, 45.0f, 45.0f};
-extern char lbl_803979AC[];
-extern char lbl_80397998[];
 extern const f32 lbl_804C3F28;
 extern const f32 lbl_804C3F20;
 extern const f32 lbl_804C3F00;
@@ -760,36 +764,20 @@ extern "C" void fn_802912AC(RPGolFieldManager* pObj) {
     }
 }
 
-//! Mirror of the light manager fields this unit reads
-struct UnkLightMgr {
-    u8 pad_00[0x4];  // at 0x0
-    u16 numLight;    // at 0x4
-    u8 pad_06[0x6];  // at 0x6
-    u8** ppLightSet; // at 0xc
-};
-
-//! Mirror of the light object the direction is read from
-struct UnkLightObj {
-    u8 pad_00[0x20]; // at 0x0
-    Vec dir;         // at 0x20
-};
-
+// TODO(fork): 99.89% registers: retail forms the address of dir before the
+// address of v2 for the call; nine spellings and the permuter give ours.
 /**
  * @brief Updates the light vectors and the light angle of the field
  *
  * @param pObj Object holding the lights and the result vector
  */
 extern "C" void fn_80290DB0(RPGolFieldManager* pObj) {
-    u8* pMgr = *(u8**)spCurrent__17RPGrpModelManager;
-    UnkLightMgr* pLightMgr = *(UnkLightMgr**)(pMgr + 0xC);
-    if (pLightMgr->numLight == 0) {
-        system_halt(lbl_803979AC, 0xA6, lbl_80397998);
-    }
-
-    UnkLightObj* pLight = (UnkLightObj*)pLightMgr->ppLightSet[0];
+    EGG::LightObject* pLight = RPGrpModelManager::GetCurrent()
+                                   ->GetModelScene(0)
+                                   ->mpLightManager->GetLightSet(0);
     nw4r::math::VEC2 v2;
-    Vec dir = pLight->dir;
-    fn_802A37C8(&v2, &dir);
+    nw4r::math::VEC3 dir = pLight->GetDir();
+    fn_802A37C8(&v2, dir);
 
     for (s32 i = 0; i < 3; i++) {
         f32 f = -lbl_8038E2B0[i];
@@ -825,7 +813,7 @@ extern "C" void fn_80290DB0(RPGolFieldManager* pObj) {
     }
     a = -a;
 
-    a *= *(f32*)(p38 + 0x3C);
+    a = a * (*(f32*)(p38 + 0x3C));
     pObj->mUnk5C.x = v2.x * a + pObj->mUnk5C.x;
     pObj->mUnk5C.z = v2.y * a + pObj->mUnk5C.z;
     pObj->mUnk5C.y = b * *(f32*)(p38 + 0x40) + pObj->mUnk5C.y;
@@ -894,12 +882,14 @@ public:
  *
  * @param pObj Object
  */
+// TODO(fork): 99.70% registers: pObj and pMat land swapped against retail's
+// r31/r29, and two of the three rows loads keep lwz+addi where retail fuses
+// lwzu.
 extern "C" void fn_802937C8(RPGolFieldManager* pObj) {
     s32 entry = lbl_804BF8C4->field_144[lbl_804BF8C4->field_BC]
                                     [lbl_804BF8C4->field_C0];
-    RPGolMapObjTee* pTee = &pObj->mpTees[entry];
-    pObj->mpSelectedTee = pTee;
-    pTee->mUnk50 = lbl_804BF8C4->field_944[lbl_804BF8C4->field_BC]
+    pObj->mpSelectedTee = &pObj->mpTees[entry];
+    pObj->mpSelectedTee->mUnk50 = lbl_804BF8C4->field_944[lbl_804BF8C4->field_BC]
                                    [lbl_804BF8C4->field_C0];
     RPGolMapObjPin* pPin =
         &pObj->mpPins[lbl_804BF8C4->field_C4[lbl_804BF8C4->field_BC]];
@@ -907,25 +897,23 @@ extern "C" void fn_802937C8(RPGolFieldManager* pObj) {
 
     fn_802B7670((u8*)pObj->mpUnk54, pPin->mpUnk4C);
     if (fn_8029D970()) {
-        Unk802937C8* pSub = *(Unk802937C8**)((u8*)pObj->mpUnk70 + 4);
-        u16 index = pSub->v23(lbl_804BE818);
-        u8* pTex = *(u8**)(*(u8**)((u8*)pSub + 0x30) + index * 4);
+        RPGrpModel* pModel = pObj->mpUnk70->mpModel;
+        RPGrpModelMaterial* pMat =
+            pModel->GetMaterial((const char*)lbl_804BE818);
 
         f32 f = lbl_804C3F3C * fn_802B7450() / lbl_804C3F40;
         Mtx mProj;
-        UnkRows rows[3];
         Mtx mLight;
         C_MTXLightOrtho(mLight, f, -f, f, -f, lbl_804C3F28, lbl_804C3F28,
                         lbl_804C3F44, lbl_804C3F48);
 
-        rows[0] = lbl_804A89E4;
-        rows[1] = lbl_804A89B4;
-        rows[2] = lbl_804A89CC;
+        nw4r::math::VEC3 rows[3] = {*(nw4r::math::VEC3*)&lbl_804A89E4,
+                                   *(nw4r::math::VEC3*)&lbl_804A89B4,
+                                   *(nw4r::math::VEC3*)&lbl_804A89CC};
 
         fn_80295520(rows, pObj->mpUnk54->mpUnk4C, mProj);
-        Mtx* pMtx = *(Mtx**)(pTex + 0x60);
-        PSMTXConcat(mLight, mProj, *pMtx);
-        *(u32*)(pTex + 0x0) |= 0x200;
+        PSMTXConcat(mLight, mProj, *pMat->mpEffectMtx[2]);
+        pMat->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_EffectMtx);
     }
 }
 
@@ -1022,6 +1010,8 @@ extern "C" void fn_802C71A4(void* pObj);
  *
  * @param pObj Object
  */
+// TODO(fork): 99.76% registers: pObj and the loop counter are swapped against
+// retail's r31/r30; the projection block has the same rotation as fn_802937C8.
 extern "C" void fn_80293978(RPGolFieldManager* pObj) {
     for (s32 i = 0; i < pObj->mUnk48; i++) {
         fn_80296F50(&pObj->mpTees[i]);
@@ -1029,9 +1019,8 @@ extern "C" void fn_80293978(RPGolFieldManager* pObj) {
 
     s32 entry = lbl_804BF8C4->field_144[lbl_804BF8C4->field_BC]
                                     [lbl_804BF8C4->field_C0];
-    RPGolMapObjTee* pTee = &pObj->mpTees[entry];
-    pObj->mpSelectedTee = pTee;
-    pTee->mUnk50 = lbl_804BF8C4->field_944[lbl_804BF8C4->field_BC]
+    pObj->mpSelectedTee = &pObj->mpTees[entry];
+    pObj->mpSelectedTee->mUnk50 = lbl_804BF8C4->field_944[lbl_804BF8C4->field_BC]
                                    [lbl_804BF8C4->field_C0];
     RPGolMapObjPin* pPin =
         &pObj->mpPins[lbl_804BF8C4->field_C4[lbl_804BF8C4->field_BC]];
@@ -1039,25 +1028,23 @@ extern "C" void fn_80293978(RPGolFieldManager* pObj) {
 
     fn_802B7670((u8*)pObj->mpUnk54, pPin->mpUnk4C);
     if (fn_8029D970()) {
-        Unk802937C8* pSub = *(Unk802937C8**)((u8*)pObj->mpUnk70 + 4);
-        u16 index = pSub->v23(lbl_804BE818);
-        u8* pTex = *(u8**)(*(u8**)((u8*)pSub + 0x30) + index * 4);
+        RPGrpModel* pModel = pObj->mpUnk70->mpModel;
+        RPGrpModelMaterial* pMat =
+            pModel->GetMaterial((const char*)lbl_804BE818);
 
         f32 f = lbl_804C3F3C * fn_802B7450() / lbl_804C3F40;
         Mtx mProj;
-        UnkRows rows[3];
         Mtx mLight;
         C_MTXLightOrtho(mLight, f, -f, f, -f, lbl_804C3F28, lbl_804C3F28,
                         lbl_804C3F44, lbl_804C3F48);
 
-        rows[0] = lbl_804A89E4;
-        rows[1] = lbl_804A89B4;
-        rows[2] = lbl_804A89CC;
+        nw4r::math::VEC3 rows[3] = {*(nw4r::math::VEC3*)&lbl_804A89E4,
+                                   *(nw4r::math::VEC3*)&lbl_804A89B4,
+                                   *(nw4r::math::VEC3*)&lbl_804A89CC};
 
         fn_80295520(rows, pObj->mpUnk54->mpUnk4C, mProj);
-        Mtx* pMtx = *(Mtx**)(pTex + 0x60);
-        PSMTXConcat(mLight, mProj, *pMtx);
-        *(u32*)(pTex + 0x0) |= 0x200;
+        PSMTXConcat(mLight, mProj, *pMat->mpEffectMtx[2]);
+        pMat->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_EffectMtx);
     }
 
     pObj->mUnk7C = false;
@@ -1074,28 +1061,19 @@ extern "C" u16 createModel__20RPGolResourceManagerFPCcQ220RPGolResourceManager8E
     const char* pName, int archive);
 extern "C" void fn_802908E8(void* pObj, u16 id, const char* pName, int a,
                            int b, int c, int d, int e, int f);
-extern "C" void* GetResAnmTexSrt__Q34nw4r3g3d7ResFileCFPCc(void* pResFile,
-                                                          const char* pName);
-extern "C" void* GetResAnmScn__Q34nw4r3g3d7ResFileCFPCc(void* pResFile,
-                                                        const char* pName);
-extern "C" void* GetResMdl__Q34nw4r3g3d7ResFileCFPCc(void* pResFile,
-                                                    const char* pName);
 extern "C" void fn_80290588(void* pObj, u16 id, int a, const char* pName,
                            int b);
 extern "C" void fn_8028EEC4(void* pObj, u16 id, const char* pName, u16 n);
-extern "C" void fn_801B284C(void* pTex, int a);
-extern "C" void LoadScnLight__17RPGrpLightManagerFUsPCcfUl(void* pObj, u16 id,
-                                                          const char* pName,
-                                                          f32 f, u32 n);
-extern "C" void LoadScnFog__15RPGrpFogManagerFUsPCcf(void* pObj, u16 id,
-                                                    const char* pName, f32 f);
+extern "C" void fn_801B284C(RPGrpModelMaterial* pMat, u32 mapMode);
 extern "C" BOOL checkFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
     const char* pName, int archive);
 extern "C" BOOL hasFile__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
     const char* pName, int archive);
-extern "C" void fn_801DAABC(void* pObj, u32 arg);
-extern "C" void fn_802328F4(void* pObj, u32 arg);
-extern "C" void fn_801DABE8(void* pObj, u32 arg);
+extern "C" void fn_80295994(f32* pMtx, const f32* pVec);
+extern "C" f32 fn_802A98D8();
+extern "C" void fn_801DAABC(void* pObj, void* arg);
+extern "C" void fn_802328F4(void* pObj, void* arg);
+extern "C" void fn_801DABE8(void* pObj, void* arg);
 extern "C" void fn_802A7248(void* pObj, void* pFile);
 extern "C" void fn_802B8CCC(void* pObj);
 extern "C" void fn_802B76D4(void* pObj);
@@ -1109,7 +1087,7 @@ extern const f32 lbl_804C3F68;
 extern u8* spCurrent__20RPGrpModelResManager;
 extern char lbl_8038E2BC[];
 extern u8* lbl_804BF918;
-extern const f32 lbl_804C3F74;
+extern u8 lbl_804C3F74;
 extern char* lbl_804BE81C;
 extern char* lbl_804BE820;
 extern char* lbl_804BE824;
@@ -1286,53 +1264,69 @@ extern "C" void fn_802917D4(RPGolFieldManager* pObj) {
 
 extern "C" void fn_802946C4(void* pObj, s32 index, RPGrpShadowTexture* pTex);
 extern "C" void fn_80290028(void* pObj, s32 count, void* pData);
-extern u16 lbl_804C3EE0[];
-extern u8 lbl_804C3EE8[];
+extern u16 lbl_804C3EE0[4];
+extern u8 lbl_804C3EE8[8];
 extern char* lbl_803C77F8[];
-extern const f32 lbl_804C3EF0;
+extern const u32 lbl_804C3EF0;
 extern const u32 lbl_804C3EF4;
-extern const f32 lbl_804C3EF8;
+extern const u32 lbl_804C3EF8;
 extern const u32 lbl_804C3EFC;
+
+//! Writes one shadow texture's density and filter constants
+static inline void SetShadowTextureParams(u8* pTex, u8 density) {
+    *(u8*)(pTex + 0x72) = density;
+
+    u32 w0 = lbl_804C3EF0;
+    u32 w1 = lbl_804C3EF4;
+    *(f32*)(pTex + 0xEC) = *(f32*)&w0;
+    *(u8*)(pTex + 0xF0) = *(u8*)&w1;
+
+    u32 w2 = lbl_804C3EF8;
+    u32 w3 = lbl_804C3EFC;
+    *(f32*)(pTex + 0xF4) = *(f32*)&w2;
+    *(u8*)(pTex + 0xF8) = *(u8*)&w3;
+}
 
 /**
  * @brief Creates the field's shadow textures
  *
  * @param pObj Object
  */
+// TODO(fork): 76.20% scheduling: retail reloads the texture pointer before
+// each parameter pair and keeps the constant loads after the density store;
+// ours caches the pointer in one register and interleaves the pairs.
 extern "C" void fn_80292068(RPGolFieldManager* pObj) {
     u8* p = (u8*)pObj;
 
     if (fn_8029D970()) {
         RPGrpShadowTexture** pTexs = (RPGrpShadowTexture**)(p + 4);
+        u16* pColor = lbl_804C3EE0;
+        u8* pFlag = lbl_804C3EE8;
+        char** ppName = lbl_803C77F8;
         for (s32 i = 0; i < 3; i++) {
-            pTexs[i] = new RPGrpShadowTexture(lbl_804C3EE0[i], 1, 0x80);
-            pTexs[i]->InitList();
-            if (lbl_804C3EE8[i] != 0) {
-                pTexs[i]->SHORT_0x70 |= 2;
+            *pTexs = new RPGrpShadowTexture(*pColor, 1, 0x80);
+            (*pTexs)->InitList();
+            if (*pFlag != 0) {
+                (*pTexs)->SHORT_0x70 |= 2;
             } else {
-                pTexs[i]->SHORT_0x70 &= ~2;
+                (*pTexs)->SHORT_0x70 &= ~2;
             }
-            fn_802946C4(lbl_804BF870, i, pTexs[i]);
-            pTexs[i]->Replace((RPGrpModel*)*(u32*)(*(u8**)(p + 0x70) + 4),
-                              lbl_803C77F8[i]);
+            fn_802946C4(lbl_804BF870, i, *pTexs);
+            (*pTexs)->Replace((RPGrpModel*)*(u32*)(*(u8**)(p + 0x70) + 4),
+                              *ppName);
+            pTexs++;
+            pColor++;
+            pFlag++;
+            ppName++;
         }
 
         if (fn_8029D970()) {
             fn_80290028(*(void**)(p + 0x70), 3, &lbl_804C3ED8);
 
             u8 density = *(&lbl_804C3ED8 + 3);
-            for (s32 i = 0; i < 3; i++) {
-                u8* pTex = *(u8**)(p + 4 + i * 4);
-                *(u8*)(pTex + 0x72) = density;
-                f32 f0 = lbl_804C3EF0;
-                u32 u0 = lbl_804C3EF4;
-                *(f32*)(pTex + 0xEC) = f0;
-                *(u8*)(pTex + 0xF0) = *(u8*)&u0;
-                f32 f1 = lbl_804C3EF8;
-                u32 u1 = lbl_804C3EFC;
-                *(f32*)(pTex + 0xF4) = f1;
-                *(u8*)(pTex + 0xF8) = *(u8*)&u1;
-            }
+            SetShadowTextureParams((u8*)pObj->mpShadows[0], density);
+            SetShadowTextureParams((u8*)pObj->mpShadows[1], density);
+            SetShadowTextureParams((u8*)pObj->mpShadows[2], density);
         }
 
         fn_80290DB0(pObj);
@@ -1340,58 +1334,273 @@ extern "C" void fn_80292068(RPGolFieldManager* pObj) {
 }
 
 /**
+ * @brief Draws and updates the field's render objects and effects
+ *
+ * @param pObj Object
+ */
+// TODO(fork): 88.37% layout/types: retail builds the effect matrix through a
+// 48-byte temporary copy (MTX33 plus VEC3) at 0x58 and a 0xe0 frame; ours
+// builds mtxT directly from rot and the translation fields, so the stack
+// layout and the matrix-copy block differ.
+extern "C" void fn_802926EC(void* pObj) {
+    RPGolFieldManager* p = (RPGolFieldManager*)pObj;
+
+    fn_80294390(lbl_804BF870);
+    RPGolCameraB4F2C* pCam = fn_8028ED90();
+    f32 fovScale;
+    if (pCam->mUnk48 == 0) {
+        fovScale = 1.0f;
+    } else {
+        f32 v54 = pCam->mUnk54;
+        f32 v58 = pCam->mUnk58;
+        f32 v50 = pCam->mUnk50;
+        fovScale = ((((2.0f * v50) - 3.0f) * (v50 * (v50 * (v54 - v58)))) +
+                    v54) /
+                   v58;
+    }
+
+    fn_80290580(p->mpUnk74);
+    if (fn_8029256C(p)) {
+        p->mpEffects[1]->forceKill();
+        p->mpEffects[3]->forceKill();
+        p->mpEffects[4]->forceKill();
+        p->mpEffects[5]->forceKill();
+        p->mpEffects[2]->forceKill();
+        p->mpEffects[0]->forceKill();
+        return;
+    }
+
+    RPGolDrawManager* pMgr = lbl_804BF870;
+    f32 screenScale = pMgr->mpUnk0C->GetScale().x;
+    f32 f1 = (0.04f * screenScale) / fovScale;
+    f32 f0 = (0.05f * screenScale) / fovScale;
+    nw4r::math::VEC2 vec2(f1, f1);
+    nw4r::math::VEC2 vec2b(f0, f0);
+
+    nw4r::math::MTX33 rot;
+    fn_80295994(rot.a, lbl_804BF8D0->mpUnk334->mUnk40);
+
+    nw4r::math::MTX34 mtxT;
+    mtxT._00 = rot._00;
+    mtxT._01 = rot._10;
+    mtxT._02 = rot._20;
+    mtxT._03 = lbl_804BF8D0->mpUnk334->mUnk54;
+    mtxT._10 = rot._01;
+    mtxT._11 = rot._11;
+    mtxT._12 = rot._21;
+    mtxT._13 = lbl_804BF8D0->mpUnk334->mUnk58;
+    mtxT._20 = rot._02;
+    mtxT._21 = rot._12;
+    mtxT._22 = rot._22;
+    mtxT._23 = lbl_804BF8D0->mpUnk334->mUnk5C;
+
+    if (!IsPausedMode() && IsRemoteSoundState()) {
+        nw4r::math::VEC2 vec21(2.1f, 2.1f);
+        p->mpEffects[1]->create();
+        p->mpEffects[1]->setPos(*p->mpUnk54->mpUnk4C);
+        p->mpEffects[1]->setParticleScale(vec21);
+        p->mpEffects[1]->update();
+    }
+
+    f32 scale = fn_802A98D8() / 2000.0f;
+    mtxT._02 *= scale;
+    mtxT._12 *= scale;
+    mtxT._22 *= scale;
+    p->mpEffects[3]->create();
+    p->mpEffects[3]->setMtx(mtxT);
+    nw4r::math::VEC2 vec2s(0.7f * vec2.x, vec2.y);
+    p->mpEffects[3]->setParticleScale(vec2s);
+    p->mpEffects[3]->update();
+
+    if (!IsPausedMode() && !IsRemoteSoundState()) {
+        p->mpEffects[0]->create();
+        p->mpEffects[0]->setPos(*p->mpUnk54->mpUnk4C);
+        p->mpEffects[0]->setParticleScale(vec2);
+        p->mpEffects[0]->update();
+    }
+
+    if (p->mUnkA4 != 0) {
+        p->mUnkA4 = 0;
+        p->mpEffects[5]->forceKill();
+    }
+
+    p->mpEffects[4]->create();
+    p->mpEffects[5]->create();
+    p->mpEffects[2]->create();
+    p->mpEffects[4]->setMtx(mtxT);
+    p->mpEffects[5]->setMtx(mtxT);
+    p->mpEffects[2]->setMtx(mtxT);
+    p->mpEffects[4]->setParticleScale(vec2b);
+    p->mpEffects[5]->setParticleScale(vec2);
+    p->mpEffects[2]->setParticleScale(vec2);
+    p->mpEffects[4]->update();
+    p->mpEffects[5]->update();
+    p->mpEffects[2]->update();
+}
+
+/**
  * @brief Loads the models, lights and draw paths of the field
  *
  * @param pObj Object
  */
+// TODO(fork): 87.85% scheduling: the string base and the course/suffix offsets
+// are reloaded before each fn_8029D978 call in retail, while ours keeps pBase
+// in one callee-saved register across the blocks; the remaining differences
+// are the CALLEE-saved register rotation and the string setup scheduling.
 extern "C" void fn_80293008(void* pObj) {
-    u8* p = (u8*)pObj;
-    u8* pModelRes = spCurrent__20RPGrpModelResManager;
-    const char* pLang = fn_8029D978();
-    u16 model;
+    RPGolFieldManager* p = (RPGolFieldManager*)pObj;
+    RPGrpModelResManager* pModelRes = RPGrpModelResManager::GetCurrent();
+    char* pBase = lbl_8038E2BC;
+    char* pArg;
+    char* pSuffix;
+    char* pExt;
+    const char* pLang;
+    RPGrpHandle model;
+    const char* pName;
 
-    if (lbl_8038E2BC + 0xDD != NULL) {
-        if (lbl_8038E2BC + 0xD9 != NULL) {
-            fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xA3,
-                        lbl_8038E2BC + 0xD9, lbl_8038E2BC + 0xCA, pLang,
-                        lbl_8038E2BC + 0xDD);
+    pArg = pBase + 0xCA;
+    pSuffix = pBase + 0xD9;
+    pExt = pBase + 0xDD;
+    pLang = fn_8029D978();
+    if (pExt != NULL) {
+        if (pSuffix != NULL) {
+            pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xA3, pSuffix, pArg,
+                                pLang, pExt);
         } else {
-            fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xB3,
-                        lbl_8038E2BC + 0xCA, pLang, lbl_8038E2BC + 0xDD);
+            pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xB3, pArg, pLang,
+                                pExt);
         }
     } else {
-        fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
-                    lbl_8038E2BC + 0xCA, pLang);
+        pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
     }
-    model = createModel__20RPGolResourceManagerFPCcQ220RPGolResourceManager8EArchive(
-        pLang, 2);
+    model = RPGolResourceManager::createModel(
+        pName, RPGolResourceManager::EArchive_GameStage);
+    pArg = pBase + 0xCA;
     pLang = fn_8029D978();
-    fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
-                lbl_8038E2BC + 0xCA, pLang);
-    pLang = fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
-                        lbl_8038E2BC + 0xCA, pLang);
-    fn_802908E8(*(void**)(p + 0x70), model, pLang, 0, 0, 1, 0, 0, 1);
-    *(u8*)(*(u8**)(*(u8**)(p + 0x70) + 4) + 3) = lbl_804C3F74;
-    u8* pRes = *(u8**)(pModelRes) + ((u32)model << 4);
-    u8* pFile = *(u8**)(pRes + 8);
-    if (GetResAnmTexSrt__Q34nw4r3g3d7ResFileCFPCc(pFile, pLang) != NULL) {
-        fn_80290588(*(void**)(p + 0x70), model, 3, pLang, 1);
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
+    fn_802908E8(p->mpUnk70, model, pName, 0, 0, 1, 0, 0, 1);
+    p->mpUnk70->mpModel->unk3 = lbl_804C3F74;
+    if (pModelRes
+            ->GetData<RPGrpModelResManager::Type_ResAnmTexSrt>(model, pName)
+            .IsValid()) {
+        fn_80290588(p->mpUnk70, model, 3, pName, 1);
     }
-    pLang = fn_802AAD34(lbl_804BF918, 0, lbl_8038E2BC + 0xC0,
-                        lbl_8038E2BC + 0xE3);
-    if (GetResAnmScn__Q34nw4r3g3d7ResFileCFPCc(pFile, pLang) != NULL) {
-        void* pScn = GetResAnmScn__Q34nw4r3g3d7ResFileCFPCc(pFile, pLang);
-        fn_8028EEC4(lbl_804BF860, model, pLang, *(u16*)((u8*)pScn + 0x30));
+    pArg = pBase + 0xE3;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
+    if (pModelRes->GetData<RPGrpModelResManager::Type_ResAnmScn>(model, pName)
+            .IsValid()) {
+        nw4r::g3d::ResAnmScn pScn =
+            pModelRes->GetData<RPGrpModelResManager::Type_ResAnmScn>(model,
+                                                                     pName);
+        fn_8028EEC4(lbl_804BF860, model, pName, pScn.ref().info.numFrame);
     }
     if (fn_8029D970()) {
-        Unk802937C8* pSub = *(Unk802937C8**)(*(u8**)(p + 0x70) + 4);
-        u16 index = pSub->v23(lbl_804BE818);
-        u8** ppTable = *(u8***)((u8*)pSub + 0x30);
-        fn_801B284C(ppTable[index], 0);
-        Unk802937C8* pSub2 = *(Unk802937C8**)(*(u8**)(p + 0x70) + 4);
-        u16 index2 = pSub2->v23(lbl_804BE818);
-        u8** ppTable2 = *(u8***)((u8*)pSub2 + 0x30);
-        fn_801B284C(ppTable2[index2], 2);
+        fn_801B284C(p->mpUnk70->mpModel->GetMaterial((const char*)lbl_804BE818),
+                    0);
+        fn_801B284C(p->mpUnk70->mpModel->GetMaterial((const char*)lbl_804BE818),
+                    2);
+    }
+
+    pArg = pBase + 0xE7;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
+    RPGrpLightManager* pLightMgr =
+        RPGrpModelManager::GetCurrent()->GetModelScene(0)->mpLightManager;
+    pLightMgr->LoadScnLight(model, pName, 0.0f, -1);
+    RPGrpModelManager::GetCurrent()
+        ->GetModelScene(0)
+        ->mpFogManager->LoadScnFog(model, pName, 0.0f);
+
+    RPGrpDrawPathLightMap* pLightMap =
+        RPGrpModelManager::GetCurrent()
+            ->GetDrawPathManager(0)
+            ->GetDrawPathLightMap();
+    pArg = pBase + 0xED;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0x86, pLang, pLang, pArg);
+    void* pData;
+    if (RPGolResourceManager::checkFile(
+            pName, RPGolResourceManager::EArchive_GameStage)) {
+        pData = RPGolResourceManager::hasFile(
+            pName, RPGolResourceManager::EArchive_GameStage);
+    } else {
+        pData = RPGolResourceManager::hasFile(
+            lbl_804BE820, RPGolResourceManager::EArchive_GameCommon);
+    }
+    fn_801DAABC(pLightMap->GetLightTextureManager(), pData);
+
+    RPGrpDrawPathBloom* pBloom =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(0)->GetDrawPathBloom();
+    pArg = pBase + 0xF3;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0x86, pLang, pLang, pArg);
+    if (RPGolResourceManager::checkFile(
+            pName, RPGolResourceManager::EArchive_GameStage)) {
+        pData = RPGolResourceManager::hasFile(
+            pName, RPGolResourceManager::EArchive_GameStage);
+    } else {
+        pData = RPGolResourceManager::hasFile(
+            lbl_804BE824, RPGolResourceManager::EArchive_GameCommon);
+    }
+    fn_802328F4((u8*)pBloom->GetBloom() + 0x7C, pData);
+
+    pArg = pBase + 0xF8;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0x86, pLang, pLang, pArg);
+    if (RPGolResourceManager::checkFile(
+            pName, RPGolResourceManager::EArchive_GameStage)) {
+        pData = RPGolResourceManager::hasFile(
+            pName, RPGolResourceManager::EArchive_GameStage);
+    } else {
+        pData = RPGolResourceManager::hasFile(
+            lbl_804BE81C, RPGolResourceManager::EArchive_GameCommon);
+    }
+    fn_801DABE8(pLightMgr, pData);
+
+    pArg = pBase + 0xFF;
+    pSuffix = pBase + 0xD9;
+    pExt = pBase + 0xDD;
+    pLang = fn_8029D978();
+    if (pExt != NULL) {
+        if (pSuffix != NULL) {
+            pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xA3, pSuffix,
+                                pBase + 0xFF, pLang, pExt);
+        } else {
+            pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xB3, pBase + 0xFF,
+                                pLang, pExt);
+        }
+    } else {
+        pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pBase + 0xFF,
+                            pLang);
+    }
+    model = RPGolResourceManager::createModel(
+        pName, RPGolResourceManager::EArchive_GameStage);
+    pArg = pBase + 0xFF;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
+    fn_802908E8(p->mpUnk74, model, pName, 1, 1, 1, 0, 0, 1);
+    if (pModelRes
+            ->GetData<RPGrpModelResManager::Type_ResAnmTexSrt>(model, pName)
+            .IsValid()) {
+        fn_80290588(p->mpUnk74, model, 3, pName, 1);
+    }
+
+    pArg = pBase + 0x103;
+    pLang = fn_8029D978();
+    pName = fn_802AAD34(lbl_804BF918, 0, pBase + 0xC0, pArg, pLang);
+    if (pModelRes->GetData<RPGrpModelResManager::Type_ResMdl>(model, pName)
+            .IsValid()) {
+        fn_802908E8(p->mpUnk78, model, pName, 1, 1, 1, 0, 0, 1);
+    } else {
+        p->mpUnk78 = NULL;
+    }
+
+    if (fn_8029D970()) {
+        fn_801B284C(p->mpUnk74->mpModel->GetMaterial((const char*)lbl_804BE818),
+                    0);
+        fn_801B284C(p->mpUnk74->mpModel->GetMaterial((const char*)lbl_804BE818),
+                    2);
     }
 }
 

@@ -2,11 +2,12 @@
 
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolRemap.h>
 
 // Extern Functions
-extern "C" f32 fn_802A3BF4(f32 base, f32 value);
-extern "C" f32 fn_802A3CF4(f32 base, f32 value);
 extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
+extern "C" const f32 lbl_804C4390;
+extern "C" const f32 lbl_804C4644;
 extern "C" void fn_802A7A64(void* p1, void* p2, void* p3, void* p4, f32 f1,
                             f32 f2, f32 f3, f32 f4, f32 f5);
 extern "C" u8* fn_802A7B80(u8* pObj, u32 arg);
@@ -27,6 +28,16 @@ extern "C" f32 lbl_804A9230[];
 
 // Small-data variable (.sdata), so it stays extern
 extern "C" f32 lbl_804BE880;
+
+// Shared curve constants, owned by other units
+extern "C" f32 lbl_804C44A8;
+extern "C" f32 lbl_804C44AC;
+
+// Curve constants owned by this unit
+extern "C" f32 lbl_804C4840;
+extern "C" f32 lbl_804C4854;
+extern "C" f32 lbl_804C485C;
+extern "C" f32 lbl_804C4860;
 
 /**
  * @brief Destructor
@@ -142,8 +153,6 @@ extern "C" f32 fn_802B5AA8() {
  * @param b Upper input, clamped to 1.25
  * @return Curve value, at least 0.2
  */
-// TODO(fork): 82.67% registers: the 0.0f comparisons fold differently than retail's
-// loads of the zero constant; the permuter did not get past it.
 extern "C" f32 fn_802B59FC(f32 a, f32 b) {
     f32 t = (b > 1.25f ? 1.25f : b) - a;
 
@@ -154,22 +163,12 @@ extern "C" f32 fn_802B59FC(f32 a, f32 b) {
     f32 result;
 
     if (t < 0.25f) {
-        f32 denom = 0.25f - 0.0f;
-
-        result = 0.0f == denom ? 0.2f : 0.2f + 0.8f * (t - 0.0f) / denom;
+        result = Remap(0.2f, 1.0f, 0.0f, 0.25f, t);
     } else {
-        f32 denom = 1.0f - 0.25f;
-
-        result = 0.0f == denom
-                     ? 1.0f
-                     : 1.0f + (lbl_804BE880 - 1.0f) * (t - 0.25f) / denom;
+        result = Remap(1.0f, lbl_804BE880, 0.25f, 1.0f, t);
     }
 
-    if (result < 0.2f) {
-        return 0.2f;
-    }
-
-    return result;
+    return LimitLow(result, 0.2f);
 }
 
 /**
@@ -177,40 +176,41 @@ extern "C" f32 fn_802B59FC(f32 a, f32 b) {
  * @details Multiplies t by the table entry at index, blends it through the two ramps, then clamps
  * to [0.08, 1] for index 2 and [0.08, 0.2 or the table max] for index 3.
  */
-// TODO(fork): 84.86% other: the blend and both clamps are written; the register order of the assembly
-// differs and the value is not yet compared with objdiff
-extern "C" f32 fn_802B58D8(f32 t, void*, u16 index) {
-    f32 scaled = t * lbl_804A9230[index];
-    f32 knee = fn_802A3CF4(0.55f, (0.2f - 0.08f) / (1.0f - 0.08f)) * (1.0f - 0.08f) + 0.08f;
+extern "C" f32 fn_802B58D8(f32 value, void*, u16 index) {
+    f32 scaled = value * lbl_804A9230[index];
+    f32 threshold = Curve(0.2f, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.55f);
     f32 result;
+
     if (scaled > 0.2f) {
-        result = fn_802A3CF4(0.55f, (scaled - 0.08f) / (1.0f - 0.08f)) * (1.0f - 0.08f) + 0.08f;
+        result = Curve(scaled, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.55f);
     } else {
-        result = fn_802A3CF4(0.2f, (scaled - 0.08f) / (0.2f - 0.08f)) * (knee - 0.08f) + 0.08f;
+        result = Curve(scaled, lbl_804C4644, 0.2f, lbl_804C4644, threshold, lbl_804C4390);
     }
+
     if (index == 2) {
-        return fn_8029683C(result, 0.08f, 1.0f);
+        return fn_8029683C(result, lbl_804C4644, 1.0f);
     }
     if (index == 3) {
-        return fn_8029683C(result, 0.08f, 0.75f);
+        return fn_8029683C(result, lbl_804C4644, 0.75f);
     }
-    return result >= 0.08f ? result : 0.08f;
+
+    return LimitLow(result, lbl_804C4644);
 }
 
 /**
  * @brief Eased blend of t between two ramps, divided by the table entry at index
  * @details Picks the lower or upper ramp by comparing t with the ramp's knee at 0.2.
  */
-// TODO(fork): 82.21% other: the prologue loads the float constants in another order and keeps
-// the result in f31; the knee and the two ramps are written from the assembly literals
-extern "C" f32 fn_802B5808(f32 t, void*, u16 index) {
-    f32 knee = fn_802A3CF4(0.55f, (0.2f - 0.08f) / (1.0f - 0.08f)) * (1.0f - 0.08f) + 0.08f;
+extern "C" f32 fn_802B5808(f32 value, void*, u16 index) {
+    f32 threshold = Curve(0.2f, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.55f);
     f32 result;
-    if (t > knee) {
-        result = fn_802A3BF4(0.55f, (t - 0.08f) / (1.0f - 0.08f)) * (1.0f - 0.08f) + 0.08f;
+
+    if (value > threshold) {
+        result = InverseCurve(value, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.55f);
     } else {
-        result = fn_802A3BF4(0.2f, (t - 0.08f) / (knee - 0.08f)) * (0.2f - 0.08f) + 0.08f;
+        result = InverseCurve(value, lbl_804C4644, threshold, lbl_804C4644, 0.2f, lbl_804C4390);
     }
+
     return result / lbl_804A9230[index];
 }
 

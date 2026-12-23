@@ -81,8 +81,9 @@ extern "C" void fn_802228D4(Unk803C40B8* pObj) {
     pObj->mUnk60 = fn_8021CAD4(pObj->mpSound) ? lbl_804C2604 : lbl_804C25B4;
 }
 
-// TODO(fork): 86.05% registers: retail spills sin/cos to the stack and keeps
-// the angle in f30/f31; our allocator keeps sin/cos in f28/f29 instead.
+// TODO(fork): 90.80% registers: retail spills sin and -cos to the stack while
+// all four callee-saved FPRs hold other values; ours keeps sin in one of them.
+// Declaration and store order did not move the allocator.
 extern "C" void fn_80221908(Unk803C40B8* pObj) {
     f32* pVec = &pObj->mVec24.x;
     f32* pMtx = &pObj->mRow30.x;
@@ -122,9 +123,9 @@ extern "C" void fn_80221908(Unk803C40B8* pObj) {
 
     f32 sin = nw4r::math::SinFIdx(40.743664f * pObj->mUnk0C);
     f32 cos = nw4r::math::CosFIdx(40.743664f * pObj->mUnk0C);
+    pMtx[5] = -cos;
     pMtx[3] = sin * nw4r::math::CosFIdx(40.743664f * f30);
     pMtx[4] = sin * nw4r::math::SinFIdx(40.743664f * f30);
-    pMtx[5] = -cos;
     pMtx[6] = 0.0f;
     pMtx[7] = 0.0f;
     pMtx[8] = pObj->mUnk0C >= 0.0f ? 1.0f : (-1.0f);
@@ -418,8 +419,10 @@ struct Unk802220B0Ctx {
 
 extern "C" Unk802220B0Ctx* lbl_804BF768;
 
-// TODO(fork): 86.76% registers: the && chain and the switch temporaries are allocated and scheduled
-// differently from retail; the frame matches.
+// TODO(fork): 91.27% registers: retail gives each && term its own li r0,0
+// early-out and normalizes the last one (z <= the plane) through mfcr/cntlzw;
+// our compiler folds the BOOL chain into one shared zero. No spelling of the
+// chain (bool, direct if, grouping) changed the shape.
 extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
     nw4r::math::VEC3 vec2;
     nw4r::math::VEC3 pos;
@@ -427,8 +430,8 @@ extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
 
     fn_8021D26C(pObj->mpSound, &vec, pData);
 
-    BOOL inRange = vec.z < lbl_804C25AC && vec.y < lbl_804C25D8 &&
-                   vec.x < lbl_804C25DC && vec.x > lbl_804C25E0 &&
+    BOOL inRange = vec.z >= lbl_804C25AC && vec.y >= lbl_804C25D8 &&
+                   vec.x >= lbl_804C25DC && vec.x <= lbl_804C25E0 &&
                    vec.z <= lbl_804C25E4 * (vec.y - lbl_804C25D8) / lbl_804C25D8;
     if (inRange) {
         return FALSE;
@@ -461,7 +464,10 @@ extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
     }
 
     f32 limit = lbl_804C25E8 * lbl_804C1A20;
-    if (f2 < -limit || f2 > limit) {
+    if (f2 < -limit) {
+        return FALSE;
+    }
+    if (f2 > limit) {
         return FALSE;
     }
 
@@ -471,14 +477,15 @@ extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
     pos.y = lbl_804C25C0 + pPos->y;
     pos.z = pPos->z;
 
+    f32 f5 = lbl_804C25EC * lbl_804C1A20;
+    f32 f4 = lbl_804C25F0 * lbl_804C1A20;
     return fn_802222E8(pObj, &vec2, &pos, pObj->mUnk0C, lbl_804C25C0,
-                       lbl_804C25D4, lbl_804C25F0 * lbl_804C1A20,
-                       lbl_804C25EC * lbl_804C1A20);
+                       lbl_804C25D4, f4, f5);
 }
 
-// TODO(fork): 78.74% registers: the arithmetic is instruction-for-instruction
-// right; MWCC keeps the angle and distance in different FPRs (f30/f31 against
-// retail's f31/f30) and rounds the cosine where retail does not.
+// TODO(fork): 87.94% registers: retail spills sin and -cos to the stack while
+// all four callee-saved FPRs hold other values, and rounds cos with frsp at
+// one use. Negation and operand-order spellings did not move the allocator.
 /**
  * @brief Tests whether the trail direction lies inside an angular window
  *
@@ -497,8 +504,8 @@ extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
                             f32 f4, f32 f5) {
     nw4r::math::VEC3 delta;
 
-    delta.y = (pVecA->y - pVecB->y) / pObj->mUnk60;
     delta.x = pVecA->x - pVecB->x;
+    delta.y = (pVecA->y - pVecB->y) / pObj->mUnk60;
     delta.z = pVecA->z - pVecB->z;
 
     f32 dist2 = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
@@ -510,26 +517,24 @@ extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
         return FALSE;
     }
 
-    f32 angle = f1;
-    if (angle < 0.0f) {
+    f32 angle;
+    if (f1 < 0.0f) {
         delta.x = -delta.x;
-        angle = -angle;
+        angle = -f1;
+    } else {
+        angle = f1;
     }
 
-    f32 sin = -nw4r::math::SinFIdx(40.743664f * f4);
+    f32 sin = nw4r::math::SinFIdx(40.743664f * f4);
     f32 cos = nw4r::math::CosFIdx(40.743664f * f4);
-    f32 negCos = -cos;
 
-    if (sin * delta.x + cos * delta.y > 0.0f) {
-        if (sin * delta.x + negCos * delta.y > 0.0f) {
+    if (-sin * delta.x + cos * delta.y > 0.0f) {
+        if (-sin * delta.x + -cos * delta.y > 0.0f) {
             return FALSE;
         }
     }
 
-    f32 dist = 0.0f;
-    if (dist2 > 0.0f) {
-        dist = dist2 * nw4r::math::FrSqrt(dist2);
-    }
+    f32 dist = dist2 <= 0.0f ? 0.0f : dist2 * nw4r::math::FrSqrt(dist2);
 
     f32 ratio = delta.z / dist;
 

@@ -90,17 +90,21 @@ static u16 getTrainingBest(const RPSportsPlayerData* pData,
     u16 best = 0;
 
     switch (sport) {
+    case RPSportsPlayerData::ESport_Bsb:
+        break;
     case RPSportsPlayerData::ESport_Tns:
         best = pData->getTnsTrainingBest(game);
         break;
     case RPSportsPlayerData::ESport_Gol:
         best = pData->getGolTrainingBest(game);
         break;
+    // The sport ids of the bow and box scores are swapped in the data, as in
+    // fn_801F7B08: sport 3 holds the boxing scores and sport 4 the bowling ones.
     case RPSportsPlayerData::ESport_Bow:
-        best = pData->getBowTrainingBest(game);
+        best = pData->getBoxTrainingBest(game);
         break;
     case RPSportsPlayerData::ESport_Box:
-        best = pData->getBoxTrainingBest(game);
+        best = pData->getBowTrainingBest(game);
         break;
     }
 
@@ -310,20 +314,22 @@ extern "C" f32 fn_801F8360(Unk801F8268* pObj, s32 count) {
 extern "C" void fn_801F8268(Unk801F8268* pObj, f32 skill) {
     RPSportsPlayerData* pData = GetPlayerData(pObj);
     f32 level = pData->getSkillLevel((RPSportsPlayerData::ESport)pObj->mSport);
-    s16 delta = (s16)((s32)(10.0f * level) -
-                      (s32)(10.0f * skill));
+    s32 skillScore = (s32)(10.0f * skill);
+    s32 levelScore = (s32)(10.0f * level);
+    s16 delta = (s16)(levelScore - skillScore);
 
-    for (u32 i = 0; i < 0x30; i++) {
+    s32 index = 0x30;
+    for (s32 i = 0; i < 0x30; i++, index--) {
         s16 point =
             pData->getSkillGraphPoint((RPSportsPlayerData::ESport)pObj->mSport,
-                                      0x2F - i);
-        pData->setSkillGraphPoint((s16)(point + delta),
+                                      index - 1);
+        pData->setSkillGraphPoint((s16)(delta + point),
                                   (RPSportsPlayerData::ESport)pObj->mSport,
-                                  0x30 - i);
+                                  index);
     }
 
     pData->setSkillGraphPoint(delta,
-                              (RPSportsPlayerData::ESport)pObj->mSport, 0);
+                              (RPSportsPlayerData::ESport)pObj->mSport, index);
     pData->setSkillLevel((RPSportsPlayerData::ESport)pObj->mSport, skill);
 }
 
@@ -376,15 +382,14 @@ extern "C" u16 fn_801F8118(Unk801F7B80* pObj) {
 /**
  * @brief Updates the training play count of a sport
  */
-// TODO(fork): 81.76% registers: game in a local costs one callee-saved register and a 0x20 frame
-// (retail reloads lbl_804BF708 at each call, 0x10 frame); expanded at each call the frame is right but 74.36%.
 extern "C" void fn_801F803C(Unk801F7B80* pObj) {
-    const RPSportsPlayerData::EGame game = (RPSportsPlayerData::EGame)lbl_804BF708->mOffset;
+    RPSportsPlayerData::EGame game = (RPSportsPlayerData::EGame)lbl_804BF708->mOffset;
     u16 count = GET_PLAYER_DATA(pObj)->getTrainingPlayCount(
         (RPSportsPlayerData::ESport)pObj->mSport, game);
 
     if (count == 0) {
         u16 date = RPSysSystem::instance()->getCalendarTime16();
+        game = (RPSportsPlayerData::EGame)lbl_804BF708->mOffset;
         GET_PLAYER_DATA(pObj)->setTrainingFirstDate(
             date, (RPSportsPlayerData::ESport)pObj->mSport, game);
     }
@@ -393,6 +398,7 @@ extern "C" void fn_801F803C(Unk801F7B80* pObj) {
         count++;
     }
 
+    game = (RPSportsPlayerData::EGame)lbl_804BF708->mOffset;
     GET_PLAYER_DATA(pObj)->setTrainingPlayCount(
         count, (RPSportsPlayerData::ESport)pObj->mSport, game);
 }
@@ -754,23 +760,28 @@ extern "C" void fn_801F7308(Unk801F7308Record* pThis, Unk801F8268* pArg,
     case RPSportsPlayerData::ESport_Bsb:
         switch (index) {
         case 0:
-            fn_80206A10(pThis, 0, value->getBsbHomerunRunsBest());
-            fn_80206A10(pThis, 1, value->getBsbHomerunDistBest());
+            u8 runs = value->getBsbHomerunRunsBest();
+            fn_80206A10(pThis, 0, runs);
+            u16 dist = value->getBsbHomerunDistBest();
+            fn_80206A10(pThis, 1, dist);
             break;
 
         case 1:
-            fn_80206A10(pThis, 0, value->getBsbUchiwakeBest());
+            u8 uchiwake = value->getBsbUchiwakeBest();
+            fn_80206A10(pThis, 0, uchiwake);
             break;
 
         case 2:
-            fn_80206A10(pThis, 0, value->getBsbRenzokuBest());
+            u8 renzoku = value->getBsbRenzokuBest();
+            fn_80206A10(pThis, 0, renzoku);
             break;
         }
         break;
 
     case RPSportsPlayerData::ESport_Bow:
         fn_80206A10(pThis, 0,
-                    getTrainingBest(value, (RPSportsPlayerData::EGame)index,
+                    getTrainingBest(value,
+                                    (RPSportsPlayerData::EGame)lbl_804BF708->mOffset,
                                     pArg->mSport));
         fn_80206A10(pThis, 1, (u32)pArg->mpUnk20);
         fn_80206A10(pThis, 2, pArg->mUnk24);
@@ -778,7 +789,8 @@ extern "C" void fn_801F7308(Unk801F7308Record* pThis, Unk801F8268* pArg,
 
     default:
         fn_80206A10(pThis, 0,
-                    getTrainingBest(value, (RPSportsPlayerData::EGame)index,
+                    getTrainingBest(value,
+                                    (RPSportsPlayerData::EGame)lbl_804BF708->mOffset,
                                     pArg->mSport));
         break;
     }

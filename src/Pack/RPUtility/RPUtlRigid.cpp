@@ -194,25 +194,59 @@ extern "C" void fn_801BAB70(Unk801B9EC0* pObj, f32 dt) {
 }
 
 /**
+ * @brief Turns a vector by a unit quaternion
+ */
+static inline void RotateByQuat(const Quaternion& rQuat,
+                                const nw4r::math::VEC3& rIn,
+                                nw4r::math::VEC3& rOut) {
+    Quaternion t;
+    t.x = rQuat.w * rIn.x + (rQuat.y * rIn.z - rQuat.z * rIn.y);
+    t.y = rQuat.w * rIn.y + (-rQuat.x * rIn.z + rQuat.z * rIn.x);
+    t.z = rQuat.w * rIn.z + (rQuat.x * rIn.y - rQuat.y * rIn.x);
+    t.w = -rQuat.x * rIn.x - rQuat.y * rIn.y - rQuat.z * rIn.z;
+
+    rOut.x = t.w * -rQuat.x +
+             (t.x * rQuat.w + t.y * -rQuat.z - t.z * -rQuat.y);
+    rOut.z = t.w * -rQuat.z +
+             (t.z * rQuat.w + (t.x * -rQuat.y - t.y * -rQuat.x));
+    rOut.y = t.w * -rQuat.y +
+             (t.z * -rQuat.x + (-t.x * -rQuat.z + t.y * rQuat.w));
+}
+
+/**
+ * @brief Moves a vector towards another one by a ratio
+ */
+static inline void BlendVec(nw4r::math::VEC3* pOut, const nw4r::math::VEC3& rA,
+                            const nw4r::math::VEC3& rB, f32 t) {
+    if (0.0f == t) {
+        *pOut = rA;
+    } else if (1.0f == t) {
+        *pOut = rB;
+    } else {
+        pOut->x = rA.x + t * (rB.x - rA.x);
+        pOut->y = rA.y + t * (rB.y - rA.y);
+        pOut->z = rA.z + t * (rB.z - rA.z);
+    }
+}
+
+/**
  * @brief Calculates the inverse inertia of the specified rigid body
  *
  * @param pObj Rigid body
  * @param pDest[out] Destination matrix
  */
-// TODO(fork): 72.32% registers: the three y products and the first row updates
-// are scheduled in a different order than retail.
+// TODO(fork): 89.03% registers: the instruction sequence matches retail, only
+// the FPR numbers differ.
 extern "C" void fn_801BAAF4(Unk801B9EC0* pObj, f32 (*pDest)[4]) {
-    f32 t0 = pObj->mVec80.y * pObj->mMtx33.m[0][1];
-    f32 t1 = pObj->mVec80.y * pObj->mMtx33.m[1][1];
-    f32 t2 = pObj->mVec80.y * pObj->mMtx33.m[2][1];
-
-    t0 = pObj->mVec80.x * pObj->mMtx33.m[0][0] + t0;
-    t1 = pObj->mVec80.y * pObj->mMtx33.m[1][0] + t1;
-    t2 = pObj->mVec80.z * pObj->mMtx33.m[2][0] + t2;
-
-    t0 = pObj->mVec80.z * pObj->mMtx33.m[0][2] + t0;
-    t1 = pObj->mVec80.z * pObj->mMtx33.m[1][2] + t1;
-    t2 = pObj->mVec80.z * pObj->mMtx33.m[2][2] + t2;
+    f32 t0 = pObj->mVec80.x * pObj->mMtx33.m[0][0] +
+             pObj->mVec80.y * pObj->mMtx33.m[0][1] +
+             pObj->mVec80.z * pObj->mMtx33.m[0][2];
+    f32 t1 = pObj->mVec80.y * pObj->mMtx33.m[1][0] +
+             pObj->mVec80.y * pObj->mMtx33.m[1][1] +
+             pObj->mVec80.z * pObj->mMtx33.m[1][2];
+    f32 t2 = pObj->mVec80.z * pObj->mMtx33.m[2][0] +
+             pObj->mVec80.y * pObj->mMtx33.m[2][1] +
+             pObj->mVec80.z * pObj->mMtx33.m[2][2];
 
     pDest[0][3] = 1.0f;
     pDest[0][0] = 0.5f * t0;
@@ -226,36 +260,22 @@ extern "C" void fn_801BAAF4(Unk801B9EC0* pObj, f32 (*pDest)[4]) {
  * @param pObj Rigid body
  * @param[out] pMtx Output matrix
  */
-// TODO(fork): 44.04% registers: prologue order and FPR allocation differ.
+// TODO(fork): 60.07% registers: the prologue saves are hoisted and the rotate
+// block's FPR allocation differs.
 extern "C" void fn_801BA9DC(Unk801B9EC0* pObj, Mtx* pMtx) {
-    Quaternion qv;
     nw4r::math::VEC3 offset;
 
-    qv.x = pObj->mQuatA4.w * pObj->mVecB4.x +
-           (pObj->mQuatA4.y * pObj->mVecB4.z -
-            pObj->mQuatA4.z * pObj->mVecB4.y);
-    qv.y = pObj->mQuatA4.w * pObj->mVecB4.y +
-           (pObj->mQuatA4.z * pObj->mVecB4.x -
-            pObj->mQuatA4.x * pObj->mVecB4.z);
-    qv.z = pObj->mQuatA4.w * pObj->mVecB4.z +
-           (pObj->mQuatA4.x * pObj->mVecB4.y -
-            pObj->mQuatA4.y * pObj->mVecB4.x);
-    qv.w = -(pObj->mQuatA4.x * pObj->mVecB4.x +
-             pObj->mQuatA4.y * pObj->mVecB4.y +
-             pObj->mQuatA4.z * pObj->mVecB4.z);
-
-    offset.x = pObj->mQuatA4.w * qv.x - pObj->mQuatA4.z * qv.y +
-               pObj->mQuatA4.y * qv.z - pObj->mQuatA4.x * qv.w;
-    offset.y = pObj->mQuatA4.w * qv.y + pObj->mQuatA4.z * qv.x -
-               pObj->mQuatA4.x * qv.z - pObj->mQuatA4.y * qv.w;
-    offset.z = pObj->mQuatA4.w * qv.z - pObj->mQuatA4.y * qv.x +
-               pObj->mQuatA4.x * qv.y - pObj->mQuatA4.z * qv.w;
+    RotateByQuat(pObj->mQuatA4, pObj->mVecB4, offset);
 
     PSMTXQuat(*pMtx, &pObj->mQuatA4);
 
-    (*pMtx)[0][3] = pObj->mVec68.x + offset.x;
-    (*pMtx)[1][3] = pObj->mVec68.y + offset.y;
-    (*pMtx)[2][3] = pObj->mVec68.z + offset.z;
+    f32 x = pObj->mVec68.x + offset.x;
+    f32 y = pObj->mVec68.y + offset.y;
+    f32 z = pObj->mVec68.z + offset.z;
+
+    (*pMtx)[0][3] = x;
+    (*pMtx)[1][3] = y;
+    (*pMtx)[2][3] = z;
 }
 
 /**
@@ -286,65 +306,32 @@ extern "C" void fn_801BA960(Unk801B9EC0* pObj, const Mtx* pMtx) {
  * @param t Interpolation factor
  * @param pIn Target matrix
  */
-// TODO(fork): 56.58% big: frame is 0x10 smaller and the slerp result path differs.
+// TODO(fork): 95.37% registers: the frame and instruction sequence match, only
+// the FPR allocation inside the rotate block differs.
 extern "C" void fn_801BA758(Unk801B9EC0* pObj, Mtx* pOut, f32 t,
                             const Mtx* pIn) {
-    Quaternion* pQuat = &pObj->mQuatA4;
-    Quaternion qv;
     nw4r::math::VEC3 offset;
 
-    qv.x = pQuat->w * pObj->mVecB4.x +
-           (pQuat->y * pObj->mVecB4.z - pQuat->z * pObj->mVecB4.y);
-    qv.y = pQuat->w * pObj->mVecB4.y +
-           (pQuat->z * pObj->mVecB4.x - pQuat->x * pObj->mVecB4.z);
-    qv.z = pQuat->w * pObj->mVecB4.z +
-           (pQuat->x * pObj->mVecB4.y - pQuat->y * pObj->mVecB4.x);
-    qv.w = -(pQuat->x * pObj->mVecB4.x + pQuat->y * pObj->mVecB4.y +
-             pQuat->z * pObj->mVecB4.z);
-
-    offset.x = pQuat->w * qv.x - pQuat->z * qv.y + pQuat->y * qv.z -
-               pQuat->x * qv.w;
-    offset.y = pQuat->w * qv.y + pQuat->z * qv.x - pQuat->x * qv.z -
-               pQuat->y * qv.w;
-    offset.z = pQuat->w * qv.z - pQuat->y * qv.x + pQuat->x * qv.y -
-               pQuat->z * qv.w;
+    RotateByQuat(pObj->mQuatA4, pObj->mVecB4, offset);
 
     Quaternion quat;
     C_QUATMtx(&quat, *pIn);
-    C_QUATSlerp(&quat, pQuat, pQuat, t);
-    PSMTXQuat(*pOut, pQuat);
+    C_QUATSlerp(&quat, &pObj->mQuatA4, &pObj->mQuatA4, t);
+    PSMTXQuat(*pOut, &pObj->mQuatA4);
 
-    f32 inX = (*pIn)[0][3];
-    f32 inY = (*pIn)[1][3];
-    f32 inZ = (*pIn)[2][3];
-    f32 outX = pObj->mVec68.x + offset.x;
-    f32 outY = pObj->mVec68.y + offset.y;
-    f32 outZ = pObj->mVec68.z + offset.z;
+    nw4r::math::VEC3 out(pObj->mVec68.x + offset.x,
+                         pObj->mVec68.y + offset.y,
+                         pObj->mVec68.z + offset.z);
+    nw4r::math::VEC3 pos((*pIn)[0][3], (*pIn)[1][3], (*pIn)[2][3]);
+    BlendVec(&pos, pos, out, t);
 
-    f32 posX;
-    f32 posY;
-    f32 posZ;
-    if (t == 0.0f) {
-        posX = inX;
-        posY = inY;
-        posZ = inZ;
-    } else if (t == 1.0f) {
-        posX = outX;
-        posY = outY;
-        posZ = outZ;
-    } else {
-        posX = t * (outX - inX) + inX;
-        posY = t * (outY - inY) + inY;
-        posZ = t * (outZ - inZ) + inZ;
-    }
+    (*pOut)[0][3] = pos.x;
+    (*pOut)[1][3] = pos.y;
+    (*pOut)[2][3] = pos.z;
 
-    (*pOut)[0][3] = posX;
-    (*pOut)[1][3] = posY;
-    (*pOut)[2][3] = posZ;
-
-    pObj->mVec68.x = posX - offset.x;
-    pObj->mVec68.y = posY - offset.y;
-    pObj->mVec68.z = posZ - offset.z;
+    pObj->mVec68.x = pos.x - offset.x;
+    pObj->mVec68.y = pos.y - offset.y;
+    pObj->mVec68.z = pos.z - offset.z;
 }
 
 /**
@@ -444,6 +431,98 @@ extern "C" void fn_801BA41C(Unk801B9EC0* pObj, const nw4r::math::VEC3* pA,
     }
 }
 
+// TODO(fork): 75.53% registers: FPR allocation and the vtable call's
+// argument register differ from retail.
+/**
+ * @brief Resolves a collision at a point of the specified rigid body
+ *
+ * @param pObj Rigid body
+ * @param pA Collision normal
+ * @param pB Collision point
+ * @param restitution Restitution coefficient
+ * @param friction Friction coefficient
+ * @param scale Scale applied to the tangential impulse
+ * @param spinA First angular factor
+ * @param spinB Second angular factor
+ */
+extern "C" void fn_801B9EC0(Unk801B9EC0* pObj, const nw4r::math::VEC3* pA,
+                           const nw4r::math::VEC3* pB, f32 restitution,
+                           f32 friction, f32 scale, f32 spinA, f32 spinB) {
+    f32 len = PSVECMag((Vec*)pA);
+    if (!(len > 0.0f)) {
+        return;
+    }
+
+    nw4r::math::VEC3 n;
+    nw4r::math::VEC3Scale(&n, pA, 1.0f / len);
+
+    f32 dot = nw4r::math::VEC3Dot(&n, &pObj->mVec74);
+
+    nw4r::math::VEC3 v;
+    v.x = dot * n.x - pObj->mVec74.x;
+    v.y = dot * n.y - pObj->mVec74.y;
+    v.z = dot * n.z - pObj->mVec74.z;
+
+    pObj->mVec8C.x += v.x * friction;
+    pObj->mVec8C.y += v.y * friction;
+    pObj->mVec8C.z += v.z * friction;
+
+    f32 d = -nw4r::math::VEC3Dot(&n, &pObj->mVec74);
+    if (d <= 0.0f) {
+        return;
+    }
+
+    f32 impulse = d * (1.0f + restitution);
+    pObj->mVec8C.x += n.x * impulse;
+    pObj->mVec8C.y += n.y * impulse;
+    pObj->mVec8C.z += n.z * impulse;
+
+    nw4r::math::VEC3 t;
+    t.x = d * v.x * scale;
+    t.y = d * v.y * scale;
+    t.z = d * v.z * scale;
+
+    nw4r::math::VEC3 u;
+    Quaternion r;
+    ((Unk801BAB70_Iface*)pObj)->vfn_0x24((nw4r::math::VEC3*)&r);
+
+    Quaternion q;
+    q.y = r.w * n.y + (r.z * n.x - r.x * n.z);
+    q.x = r.w * n.x + (r.y * n.z - r.z * n.y);
+    q.z = r.w * n.z + (r.x * n.y - r.y * n.x);
+    q.w = -(r.x * n.x + r.y * n.y + r.z * n.z);
+
+    u.x = q.w * -r.x + q.x * r.w + q.y * -r.z - q.z * -r.y;
+    u.y = q.w * -r.y - q.x * -r.z + q.y * r.w + q.z * -r.x;
+    u.z = q.w * -r.z + q.x * -r.y - q.y * -r.x + q.z * r.w;
+
+    f32 uDotN = nw4r::math::VEC3Dot(&u, &n);
+    u.x -= uDotN * n.x;
+    u.y -= uDotN * n.y;
+    u.z -= uDotN * n.z;
+
+    f32 mag = PSVECMag((Vec*)&u);
+    if (mag > 0.0f) {
+        f32 a = d * spinA / mag;
+        f32 b = d * spinB / mag;
+
+        pObj->mVec8C.x += u.x * a;
+        pObj->mVec8C.y += u.y * a;
+        pObj->mVec8C.z += u.z * a;
+
+        t.x += u.x * b;
+        t.y += u.y * b;
+        t.z += u.z * b;
+    }
+
+    nw4r::math::VEC3 diff;
+    diff.x = pB->x - pObj->mVec68.x;
+    diff.y = pB->y - pObj->mVec68.y;
+    diff.z = pB->z - pObj->mVec68.z;
+
+    fn_801BA41C(pObj, &diff, 0.0f, 1.0f, &t);
+}
+
 /**
  * @brief Applies the specified impulse to the specified rigid body
  *
@@ -453,7 +532,8 @@ extern "C" void fn_801BA41C(Unk801B9EC0* pObj, const nw4r::math::VEC3* pA,
  * @param friction Friction factor
  * @param scale Scale applied to the position delta
  */
-// TODO(fork): 93.10% registers: instructions match, FPR allocation differs.
+// TODO(fork): 93.10% registers: the instruction sequence matches retail, only
+// the FPR allocation differs.
 extern "C" void fn_801BA284(Unk801B9EC0* pObj, const nw4r::math::VEC3* pDelta,
                             f32 restitution, f32 friction, f32 scale) {
     pObj->mVec68.x += pDelta->x * scale;
@@ -467,9 +547,9 @@ extern "C" void fn_801BA284(Unk801B9EC0* pObj, const nw4r::math::VEC3* pDelta,
         nw4r::math::VEC3Scale(&n, pDelta, 1.0f / mag);
         f32 dot = nw4r::math::VEC3Dot(&pObj->mVec74, &n);
         nw4r::math::VEC3 impulse;
-        impulse.x = pObj->mVec74.x - (dot - 0.0f) * n.x;
-        impulse.y = pObj->mVec74.y - (dot - 0.0f) * n.y;
-        impulse.z = pObj->mVec74.z - (dot - 0.0f) * n.z;
+        impulse.x = pObj->mVec74.x - dot * n.x;
+        impulse.y = pObj->mVec74.y - dot * n.y;
+        impulse.z = pObj->mVec74.z - dot * n.z;
 
         nw4r::math::VEC3 fric;
         nw4r::math::VEC3Scale(&fric, &impulse, t);
@@ -482,6 +562,6 @@ extern "C" void fn_801BA284(Unk801B9EC0* pObj, const nw4r::math::VEC3* pDelta,
             fric.z += n.z * k;
         }
 
-        nw4r::math::VEC3Add(&pObj->mVec74, &pObj->mVec74, &fric);
+        nw4r::math::VEC3Add(&pObj->mVec74, &fric, &pObj->mVec74);
     }
 }

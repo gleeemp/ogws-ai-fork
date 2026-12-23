@@ -394,13 +394,15 @@ struct RPBsbRangeBoardAlt1E0 {
  * @brief One embedded state block of the board (0x20 bytes each from 0x2C)
  *
  * TODO(fork): placeholder name; the constructor stores the DF8 vtable, a zero
- * word and two null member-function pointers into each block.
+ * owner and two null member-function pointers into each block.
  */
+typedef void (RPBsbRangeBoard::*RPBsbRangeBoardCallback)();
+
 struct RPBsbRangeBoardState {
-    void* mpVtbl;     // at 0x0
-    u32 unk4;         // at 0x4
-    u32 unk8[3];      // at 0x8
-    u32 unk14[3];     // at 0x14
+    void* mpVtbl;                          // at 0x0
+    RPBsbRangeBoard* mpOwner;              // at 0x4
+    RPBsbRangeBoardCallback mpCallback;    // at 0x8
+    RPBsbRangeBoardCallback mpUpdate;      // at 0x14
 };
 
 /**
@@ -488,39 +490,44 @@ public:
     virtual void unk8C(float f);
     virtual void unk90(void* p);
 
-    RPBsbRangeBoardState mState2C; // at 0x2C
-    RPBsbRangeBoardState mState4C; // at 0x4C
-    RPBsbRangeBoardState mState6C; // at 0x6C
-    RPBsbRangeBoardState mState8C; // at 0x8C
-    RPBsbRangeBoardState mStateAC; // at 0xAC
-    RPBsbRangeBoardState mStateCC; // at 0xCC
-    RPBsbRangeBoardObjEC* mpUnkEC;   // at 0xEC
-    f32 mUnkF0;                    // at 0xF0
-    f32 mUnkF4;                    // at 0xF4
-    f32 mUnkF8;                    // at 0xF8
-    s32 mUnkFC;                    // at 0xFC
-    RPBsbRangeBoardObj100* mpUnk100; // at 0x100
-    char unk104[0x108 - 0x104];    // at 0x104
-    RPBsbRangeBoardObj74* mpUnk108; // at 0x108
-    RPBsbRangeBoardObj74* mpUnk10C; // at 0x10C
-    Unk80282BC8Obj* mpUnk110;         // at 0x110 (its 0x4 word is the controller channel)
-    char unk114[0x118 - 0x114];        // at 0x114
-    RPBsbRangeBoardObj118* mpUnk118;  // at 0x118
-    RPBsbRangeBoardObj11C* mpUnk11C;  // at 0x11C
-    RPBsbRangeBoardObj120* mpUnk120;  // at 0x120
-    Unk803C591C* mpUnk124;            // at 0x124 (four targets, 0x4F0 bytes each)
-    RPBsbRangeBoardTarget* mpUnk128;  // at 0x128 (the selected target)
-    RPBsbRangeBoardObj130* mpUnk12C[2]; // at 0x12C
-    void* mpUnk134;                // at 0x134
-    RPBsbRangeBoardObj138* mpUnk138; // at 0x138
-    RPBsbRangeBoardObj138* mpUnk13C; // at 0x13C
-    char unk140[0x144 - 0x140];    // at 0x140
-    RPBsbRangeBoardState mState144; // at 0x144
-    RPBsbRangeBoardState mState164; // at 0x164
-    RPBsbRangeBoardState mState184; // at 0x184
-    RPBsbRangeBoardState mState1A4; // at 0x1A4
-    char unk1C4[0x1C8 - 0x1C4];    // at 0x1C4
-    RPBsbGameResultLyt* mpGame;       // at 0x1C8
+    union {
+        struct {
+            RPBsbRangeBoardState mState2C; // at 0x2C
+            RPBsbRangeBoardState mState4C; // at 0x4C
+            RPBsbRangeBoardState mState6C; // at 0x6C
+            RPBsbRangeBoardState mState8C; // at 0x8C
+            RPBsbRangeBoardState mStateAC; // at 0xAC
+            RPBsbRangeBoardState mStateCC; // at 0xCC
+            RPBsbRangeBoardObjEC* mpUnkEC;   // at 0xEC
+            f32 mUnkF0;                    // at 0xF0
+            f32 mUnkF4;                    // at 0xF4
+            f32 mUnkF8;                    // at 0xF8
+            s32 mUnkFC;                    // at 0xFC
+            RPBsbRangeBoardObj100* mpUnk100; // at 0x100
+            char unk104[0x108 - 0x104];    // at 0x104
+            RPBsbRangeBoardObj74* mpUnk108; // at 0x108
+            RPBsbRangeBoardObj74* mpUnk10C; // at 0x10C
+            Unk80282BC8Obj* mpUnk110;         // at 0x110 (its 0x4 word is the controller channel)
+            char unk114[0x118 - 0x114];        // at 0x114
+            RPBsbRangeBoardObj118* mpUnk118;  // at 0x118
+            RPBsbRangeBoardObj11C* mpUnk11C;  // at 0x11C
+            RPBsbRangeBoardObj120* mpUnk120;  // at 0x120
+            Unk803C591C* mpUnk124;            // at 0x124 (four targets, 0x4F0 bytes each)
+            RPBsbRangeBoardTarget* mpUnk128;  // at 0x128 (the selected target)
+            RPBsbRangeBoardObj130* mpUnk12C[2]; // at 0x12C
+            void* mpUnk134;                // at 0x134
+            RPBsbRangeBoardObj138* mpUnk138; // at 0x138
+            RPBsbRangeBoardObj138* mpUnk13C; // at 0x13C
+            char unk140[0x144 - 0x140];    // at 0x140
+            RPBsbRangeBoardState mState144; // at 0x144
+            RPBsbRangeBoardState mState164; // at 0x164
+            RPBsbRangeBoardState mState184; // at 0x184
+            RPBsbRangeBoardState mState1A4; // at 0x1A4
+            char unk1C4[0x1C8 - 0x1C4];    // at 0x1C4
+            RPBsbGameResultLyt* mpGame;       // at 0x1C8
+        };
+        RPBsbRangeBoardState mStates[13]; // at 0x2C (the thirteen callback states)
+    };
     union {
         RPBsbRangeBoardTarget* mpTargets; // at 0x1CC (sighting-target view)
         RPBsbField* mpFields;             // at 0x1CC (the same array, as constructed)

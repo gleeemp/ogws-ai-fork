@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio/RPSndObject.h>
 #include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80221908.h>
 
@@ -92,22 +93,10 @@ extern "C" void fn_802240C0(void* pObj, nw4r::math::VEC3* pVec, f32 value);
 extern "C" void fn_802218FC(u8* pObj);
 extern "C" s32 fn_80248BB8(void* pObj);
 
-//! Vtable of the object at 0x4, reached at 0x78 + 0x60 (fabricated)
-struct Unk8021C4BCVtbl {
-    char pad_00[0x60];                              // at 0x0
-    void (*field_60)(void* pThis, s32, s32);         // at 0x60
-};
-
-//! Object at 0x4 of the sound object, as this function sees it (fabricated)
-struct Unk8021C4BCObj {
-    char pad_00[0x78];            // at 0x0
-    Unk8021C4BCVtbl* mpVtbl;      // at 0x78
-};
-
 extern "C" void fn_80216D48(void* pObj, void* pArg, s32 arg);
 extern "C" void fn_80216C9C(void* pObj, void* pArg, s32 arg);
 extern "C" s32 fn_80248BB8(void* pObj);
-extern "C" void fn_8022A3AC(void* pObj, s32 index, void* pRef, f32 value);
+extern "C" void fn_8022A3AC(f32 value, void* pObj, s32 index, void* pRef);
 
 /**
  * @brief Returns the slot after one, wrapping at the end
@@ -199,13 +188,9 @@ inline void RPTnsSndEntryList::Append(RPTnsSndEntry* pEntry) {
     mpTail = Next(mpTail);
 }
 
-//! Returns the sound object at 0x4 in this unit's stand-in view (fabricated)
-static inline Unk8021C4BCObj* SndView(RPTnsSndObject* pObj) {
-    return (Unk8021C4BCObj*)*(void**)((u8*)pObj + 0x4);
-}
-
-// TODO(fork): 93.45% registers: retail re-stores the vector's y in the mirror
-// branch and keeps the x/y temporaries in f4/f3, ours in f3/f0.
+// TODO(fork): 95.78% registers: retail re-stores all three vector components
+// after the mirror branch and keeps the x/y temporaries in f4/f3, ours in
+// f3/f0.
 /**
  * @brief Starts a sound entry from this object's position and selects its animations
  *
@@ -248,11 +233,11 @@ extern "C" s32 fn_8021C4BC(RPTnsSndObject* pObj, f32 value) {
     fn_802218FC((u8*)pObj->mpUnk14);
 
     if (pObj->mUnk30 == 1) {
-        *(s32*)((u8*)SndView(pObj) + 0x80) = fn_80248BB8(pObj->mpUnk38);
-        SndView(pObj)->mpVtbl->field_60(SndView(pObj), 0xE, 0);
-        SndView(pObj)->mpVtbl->field_60(SndView(pObj), 0xF, 0);
+        pObj->mpSndObject->mRemoteFlag = fn_80248BB8(pObj->mpUnk38);
+        pObj->mpSndObject->startSound((u32)0xE, 0);
+        pObj->mpSndObject->startSound((u32)0xF, 0);
     } else {
-        SndView(pObj)->mpVtbl->field_60(SndView(pObj), 0x10, 0);
+        pObj->mpSndObject->startSound((u32)0x10, 0);
     }
     return 1;
 }
@@ -275,8 +260,10 @@ extern "C" u32 fn_8021C480(RPTnsSndObject* pObj) {
  * @param pObj Object
  * @param pEntry Entry
  */
-// TODO(fork): 89.31% registers: the fn_8022A3AC argument loads come in a
-// different order and the index locals sit one register step apart.
+// TODO(fork): 98.42% registers: the fn_8022A3AC argument order is pinned by the
+// call sites (value first, then object, index and table ref); what is left is
+// the table index block's register choice (retail keeps mUnk40 in r0) and two
+// argument set-ups before the virtual calls.
 extern "C" void fn_8021C1D4(RPTnsSndObject* pObj, RPTnsSndEntry* pEntry) {
     if (pObj->mUnkBC == 1) {
         ((RPTnsDummy*)pObj->mpUnk10)->v6();
@@ -299,36 +286,30 @@ extern "C" void fn_8021C1D4(RPTnsSndObject* pObj, RPTnsSndEntry* pEntry) {
         if (pObj->mUnk30 == 1) {
             *(s32*)(*(u8**)((u8*)pObj + 0x4) + 0x80) =
                 fn_80248BB8(pObj->mpUnk38);
-            fn_8022A3AC(*(void**)((u8*)pObj + 0x4), index1,
-                        (void*)pObj->mUnk40, pEntry->mUnk1D8);
-            fn_8022A3AC(*(void**)((u8*)pObj + 0x4), index2,
-                        (void*)pObj->mUnk40, pEntry->mUnk1D8);
+            fn_8022A3AC(pEntry->mUnk1D8, *(void**)((u8*)pObj + 0x4), index1, (void*)pObj->mUnk40);
+            fn_8022A3AC(pEntry->mUnk1D8, *(void**)((u8*)pObj + 0x4), index2, (void*)pObj->mUnk40);
         } else {
-            fn_8022A3AC(*(void**)((u8*)pObj + 0x4), index3,
-                        (void*)pObj->mUnk40, pEntry->mUnk1D8);
+            fn_8022A3AC(pEntry->mUnk1D8, *(void**)((u8*)pObj + 0x4), index3, (void*)pObj->mUnk40);
         }
     } else {
         ((RPTnsDummy*)pObj->mpUnk10)->v7();
         fn_80216C9C(lbl_804BF768->mpInfoHolder->mpInfo, pEntry, 8);
 
         if (pObj->mUnk30 == 1) {
-            fn_8022A3AC(*(void**)((u8*)pObj + 0x4), 8, (void*)pObj->mUnk40,
-                        pEntry->mUnk1D8);
-            fn_8022A3AC(*(void**)((u8*)pObj + 0x4), 9, (void*)pObj->mUnk40,
-                        pEntry->mUnk1D8);
+            fn_8022A3AC(pEntry->mUnk1D8, *(void**)((u8*)pObj + 0x4), 8, (void*)pObj->mUnk40);
+            fn_8022A3AC(pEntry->mUnk1D8, *(void**)((u8*)pObj + 0x4), 9, (void*)pObj->mUnk40);
         } else {
-            fn_8022A3AC(*(void**)((u8*)pObj + 0x4), 0xA, (void*)pObj->mUnk40,
-                        pEntry->mUnk1D8);
+            fn_8022A3AC(pEntry->mUnk1D8, *(void**)((u8*)pObj + 0x4), 0xA, (void*)pObj->mUnk40);
         }
     }
 
     u32* pFlags = &lbl_804BF768->mpInfoHolder->mpInfo->mFlags[pObj->mUnk40];
     fn_802191E0(pEntry->mpUnk1E0, pEntry, !(*pFlags & 1));
 
-    RPTnsSndTableEntry* pEntry1 =
-        ((RPTnsSndTableEntry**)lbl_804BF768->mpTable)[(pObj->mUnk40 ^ 1) + 1];
     RPTnsSndTableEntry* pEntry2 =
         ((RPTnsSndTableEntry**)lbl_804BF768->mpTable)[(pObj->mUnk40 ^ 3) + 1];
+    RPTnsSndTableEntry* pEntry1 =
+        ((RPTnsSndTableEntry**)lbl_804BF768->mpTable)[(pObj->mUnk40 ^ 1) + 1];
 
     ((RPTnsDummyArg*)pEntry1->mpUnk0C)->v6(pEntry);
     ((RPTnsDummyArg*)pEntry1->mpUnk10)->v9(pEntry);

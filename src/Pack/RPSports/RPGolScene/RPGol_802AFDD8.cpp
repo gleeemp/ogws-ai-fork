@@ -4,14 +4,14 @@
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolSimulateManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolRemap.h>
 
 // Extern Functions
 extern "C" void fn_802A7B24(RPGolClubItem* pObj, int freeFlag);
 extern "C" void fn_802A7B80(RPGolClubItem* pObj, int arg1);
-extern "C" f32 fn_802A3CF4(f32 value, f32 scale);
 extern "C" void fn_802A7A64(void* pObj, int arg1, int arg2, int arg3, f32 f1, f32 f2, f32 f3,
                             f32 f4, f32 f5);
-extern "C" void fn_802AA6B0(void* pObj);
+extern "C" void fn_802AA6B0();
 extern "C" nw4r::math::VEC3* fn_80292294(void* pArg);
 extern "C" void fn_80296E30(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pA,
                             const nw4r::math::VEC3* pB);
@@ -21,6 +21,7 @@ extern "C" RPGolCameraManager* lbl_804BF860;
 extern "C" RPGolPlayerManager* lbl_804BF8D0;
 extern "C" void* lbl_804BF868;
 extern "C" const f32 lbl_804C45A4;
+extern "C" const f32 lbl_804C4640;
 extern "C" const f32 lbl_804C45C8;
 f32 lbl_804A8DB0[18];
 
@@ -30,7 +31,6 @@ extern "C" u32 lbl_803C8028[];
 // Extern Data (golf scene curve constants)
 
 // Extern Functions (curve helpers)
-extern "C" f32 fn_802A3BF4(f32 base, f32 value);
 extern "C" f32 fn_8029683C(f32 value, f32 lo, f32 hi);
 
 /**
@@ -95,16 +95,29 @@ extern "C" RPGolClubItem* fn_802B01B4(RPGolClubItem* pItem, int freeFlag) {
  *
  * @param pObj Object
  */
-// TODO(fork): 84.86% registers: fn_802AA6B0 is declared with an argument here, so the empty-argument form of the best attempt cannot be used (see the attempt)
 extern "C" u8* fn_802B0120(u8* pObj) {
     fn_802A7B80((RPGolClubItem*)pObj, 3);
-    *(u32*)pObj = (u32)lbl_803C8028;
+    *(u32**)pObj = lbl_803C8028;
 
-    for (int i = 0; i < 0x11; i++) {
-        lbl_804A8DB0[i] = lbl_804C45A4;
-    }
+    lbl_804A8DB0[0] = 1.0f;
+    lbl_804A8DB0[1] = 1.0f;
+    lbl_804A8DB0[2] = 1.0f;
+    lbl_804A8DB0[3] = 1.0f;
+    lbl_804A8DB0[4] = 1.0f;
+    lbl_804A8DB0[5] = 1.0f;
+    lbl_804A8DB0[6] = 1.0f;
+    lbl_804A8DB0[7] = 1.0f;
+    lbl_804A8DB0[8] = 1.0f;
+    lbl_804A8DB0[9] = 1.0f;
+    lbl_804A8DB0[10] = 1.0f;
+    lbl_804A8DB0[11] = 1.0f;
+    lbl_804A8DB0[12] = 1.0f;
+    lbl_804A8DB0[13] = 1.0f;
+    lbl_804A8DB0[14] = 1.0f;
+    lbl_804A8DB0[15] = 1.0f;
+    lbl_804A8DB0[16] = 1.0f;
 
-    fn_802AA6B0(pObj);
+    fn_802AA6B0();
     return pObj;
 }
 
@@ -173,34 +186,25 @@ extern "C" f32 fn_802B0070() {
  * @param value Value
  * @param index Index into lbl_804A8DB0
  */
-// TODO(fork): 85.00% registers: same curve as fn_802AFE7C; the index branch tail (see the attempt)
 extern "C" f32 fn_802AFF4C(void* /* unused */, f32 value, u16 index) {
-    f32 threshold;
     f32 scaled = value * lbl_804A8DB0[index];
-
-    f32 t = fn_802A3CF4(0.42f,
-                       (0.15f - 0.1f) / (1.0f - 0.1f));
-    threshold = t * (1.0f - 0.1f) + 0.1f;
+    f32 threshold = Curve(0.15f, lbl_804C4640, 1.0f, lbl_804C4640, 1.0f, 0.42f);
     f32 result;
 
     if (scaled > 0.15f) {
-        result = fn_802A3CF4(0.42f, (scaled - 0.1f) /
-                                                 (1.0f - 0.1f));
-        result = (1.0f - 0.1f) * result + 0.1f;
+        result = Curve(scaled, lbl_804C4640, 1.0f, lbl_804C4640, 1.0f, 0.42f);
     } else {
-        result = fn_802A3CF4(0.2f, (scaled - 0.1f) /
-                                                 (0.15f - 0.1f));
-        result = result * (threshold - 0.1f) + 0.1f;
+        result = Curve(scaled, lbl_804C4640, 0.15f, lbl_804C4640, threshold, 0.2f);
     }
 
     if (index == 2) {
-        return fn_8029683C(result, 0.1f, 1.0f);
+        return fn_8029683C(result, lbl_804C4640, 1.0f);
     }
     if (index == 3) {
-        return fn_8029683C(result, 0.1f, 1.0f);
+        return fn_8029683C(result, lbl_804C4640, 1.0f);
     }
 
-    return result < 0.1f ? 0.1f : result;
+    return LimitLow(result, lbl_804C4640);
 }
 
 /**
@@ -209,22 +213,14 @@ extern "C" f32 fn_802AFF4C(void* /* unused */, f32 value, u16 index) {
  * @param value Value
  * @param index Index into lbl_804A8DB0
  */
-// TODO(fork): 82.21% registers: constant load order and the divide tail (see the attempt)
 extern "C" f32 fn_802AFE7C(void* /* unused */, f32 value, u16 index) {
-    f32 t = fn_802A3CF4(0.42f,
-                       (0.15f - 0.1f) /
-                           (1.0f - 0.1f));
-    f32 threshold = (1.0f - 0.1f) * t + 0.1f;
+    f32 threshold = Curve(0.15f, lbl_804C4640, 1.0f, lbl_804C4640, 1.0f, 0.42f);
     f32 result;
 
     if (value > threshold) {
-        result = fn_802A3BF4(0.42f, (value - 0.1f) /
-                                                 (1.0f - 0.1f));
-        result = (1.0f - 0.1f) * result + 0.1f;
+        result = InverseCurve(value, lbl_804C4640, 1.0f, lbl_804C4640, 1.0f, 0.42f);
     } else {
-        result = fn_802A3BF4(0.2f, (value - 0.1f) /
-                                                 (threshold - 0.1f));
-        result = (0.15f - 0.1f) * result + 0.1f;
+        result = InverseCurve(value, lbl_804C4640, threshold, lbl_804C4640, 0.15f, 0.2f);
     }
 
     return result / lbl_804A8DB0[index];

@@ -1,83 +1,116 @@
-#include <Pack/RPGraphics/RPGrpDrawPath.h>
+#include <Pack/RPGraphics/RPGrpDrawPathManager.h>
+#include <Pack/RPGraphics/RPGrpDrawPathShadowTexture.h>
+#include <Pack/RPGraphics/RPGrpDrawPathXluSnap.h>
 #include <Pack/RPGraphics/RPGrpModelManager.h>
-#include <Pack/RPKernel/RPSysEffectCreator.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxScene.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
-
-#include <egg/gfxe.h>
 
 // Extern Data
 //! @brief Resource file names for the boxing scene
 extern char lbl_8038FB10[];
 
-// Extern Data
-//! @brief Current TV mode and its screen dimensions
-extern u32 sTVMode__Q23EGG6Screen;
-extern u16 sTVModeWidths__Q23EGG6Screen[];
-extern u16 sTVModeHeights__Q23EGG6Screen[];
-
 // Extern Functions
 //! @brief Releases the effects of the object at 0xA4
 extern "C" void fn_802EDB50(void* pObj);
-//! @brief Updates the object at 0xA4
 extern "C" void fn_802EDAAC(void* pObj);
-//! @brief Updates the object at 0xA8
 extern "C" void fn_802F59CC(void* pObj);
-//! @brief Updates the object at 0xA0
 extern "C" void fn_802EC618(void* pObj);
-//! @brief Updates the object at 0xB0
 extern "C" void fn_802F70E8(void* pObj);
-//! @brief Updates the object at 0xB4
 extern "C" void fn_803068A0(void* pObj);
 
-// Forward declarations
-class Unk802CB278VtObjA;
-class Unk802CB278VtObjB;
+/**
+ * @brief Sets up the screens and sub-objects of the boxing scene
+ *
+ * @param pScene Scene
+ */
+extern "C" void fn_802CAF30(RPBoxScene* pScene) {
+    RPGrpDrawPathManager* pPathMgr =
+        RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
+
+    pPathMgr->GetDrawPathXluSnap()->GetXluSnap()->BYTE_0x7D = 0xFF;
+    pPathMgr->GetDrawPathShadowTexture()->GetShadowTextureManager()->Reset();
+
+    for (s32 i = 0; i < 8; i++) {
+        EGG::Screen* pScreen = pScene->mpScreens[i];
+
+        switch (i) {
+        case 3:
+        case 5: {
+            EGG::Screen::TVMode tvMode = EGG::Screen::GetTVMode();
+            u32 height = EGG::Screen::GetSizeYMax(tvMode);
+            u32 width = EGG::Screen::GetSizeXMax(tvMode);
+            f32 sizeX;
+            f32 sizeY;
+            sizeY = (f32)(u16)height;
+            sizeX = (f32)(u16)(width >> 1);
+            pScreen->SetPositionX(0.0f);
+            pScreen->SetPositionY(0.0f);
+            pScreen->SetSizeX(sizeX);
+            pScreen->SetSizeY(sizeY);
+            pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+            break;
+        }
+
+        case 4:
+        case 6: {
+            EGG::Screen::TVMode tvMode = EGG::Screen::GetTVMode();
+            u32 height = EGG::Screen::GetSizeYMax(tvMode);
+            u32 width = EGG::Screen::GetSizeXMax(tvMode);
+            f32 sizeX;
+            f32 sizeY;
+            sizeY = (f32)(u16)height;
+            sizeX = (f32)(u16)(width >> 1);
+            f32 posX = (f32)(s16)(width >> 1);
+            pScreen->SetPositionX(posX);
+            pScreen->SetPositionY(0.0f);
+            pScreen->SetSizeX(sizeX);
+            pScreen->SetSizeY(sizeY);
+            pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+            break;
+        }
+        }
+    }
+
+    fn_802EDAAC(pScene->mpA4);
+    fn_802F59CC(pScene->mpA8);
+    pScene->mpAC->vf03();
+    pScene->mp9C->vf03();
+    fn_802EC618(pScene->mpA0);
+    fn_802F70E8(pScene->mpB0);
+    fn_803068A0(pScene->mpB4);
+
+    pScene->m100 &= ~8;
+
+    s32 state = pScene->mpAC->m0;
+    if (!(state != 2 && state != 3 && state != 4)) {
+        pScene->m100 |= 8;
+    }
+
+    pScene->m104 = 0;
+    pScene->m108 = 0;
+}
 
 /**
- * @brief Object operated on by this unit
+ * @brief Initialises the effects and sub-objects of the boxing scene
+ *
+ * @param pScene Scene
  */
-struct Unk802CB278 {
-    u8 pad_00[0x34];                 // offset 0x0, size 0x34
-    RPSysEffectCreator* pEffect_0x34; // offset 0x34, size 0x4
-    u8 pad_38[0x64];                 // offset 0x38, size 0x64
-    Unk802CB278VtObjA* pObj_0x9C;    // offset 0x9C, size 0x4
-    void* pObj_0xA0;                 // offset 0xA0, size 0x4
-    void* pObj_0xA4;                 // offset 0xA4, size 0x4
-    void* pObj_0xA8;                 // offset 0xA8, size 0x4
-    Unk802CB278VtObjB* pObj_0xAC;    // offset 0xAC, size 0x4
-    void* pObj_0xB0;                 // offset 0xB0, size 0x4
-    void* pObj_0xB4;                 // offset 0xB4, size 0x4
-    u8 pad_B8[0x20];                 // offset 0xB8, size 0x20
-    EGG::Screen* mpScreens[8];       // offset 0xD8, size 0x20
-    u8 pad_F8[0x8];                  // offset 0xF8, size 0x8
-    u16 field_0x100;                 // offset 0x100, size 0x2
-    u8 pad_102[0x2];                 // offset 0x102, size 0x2
-    u32 field_0x104;                 // offset 0x104, size 0x4
-    u32 field_0x108;                 // offset 0x108, size 0x4
-};
+// TODO(fork): 74.18% registers: retail computes pName + offset before each
+// LoadGameCommonArchive call and keeps the name base in r31; ours rematerializes
+// the offset after the call, with the base in r30 and the inlined creator
+// accessor taking r31.
+extern "C" void fn_802CB278(RPBoxScene* pScene) {
+    const char* const pName = lbl_8038FB10;
+    void* pBreff = RPSysResourceManager::GetFileFromArchive(
+        RPSysResourceManager::LoadGameCommonArchive(-1, NULL), pName + 0xE,
+        NULL);
 
-/**
- * @brief Object held at 0x9C, whose vtable pointer is at 0x408
- */
-class Unk802CB278VtObjA {
-public:
-    u8 pad_00[0x408];
-
-    virtual void vf00(); // at 0x8
-    virtual void vf01(); // at 0xC
-    virtual void vf02(); // at 0x10
-    virtual void vf03(); // at 0x14
-};
-
-/**
- * @brief Object held at 0xAC, whose vtable pointer is at 0xEC
- */
-class Unk802CB278VtObjB {
-public:
-    u8 pad_00[0xEC];
-
-    virtual void vf00(); // at 0x8
-    virtual void vf01(); // at 0xC
-    virtual void vf02(); // at 0x10
-    virtual void vf03(); // at 0x14
-};
+    pScene->getEffectCreator()->setEffectResource(
+        pBreff, RPSysResourceManager::GetFileFromArchive(
+                    RPSysResourceManager::LoadGameCommonArchive(-1, NULL),
+                    pName + 0x29, NULL));
+    pScene->getEffectCreator()->createSlowSystem();
+    fn_802EDB50(pScene->mpA4);
+    pScene->mpAC->vf02();
+    pScene->mp9C->vf02();
+}

@@ -65,7 +65,7 @@ class RPGolWindSound {
 public:
     s32 m0;                // at 0x0 (player index stored by fn_802C3E4C)
     s32 m4;                // at 0x4 (entry count copied by fn_802C3FC4)
-    char unk08[0x18 - 0x8];
+    s32 mScore[4];         // at 0x8 (total strokes minus par per player)
     u8 m18[4];             // at 0x18 (one flag per entry, set by fn_802C2604)
     u8 m1C;                // at 0x1C
     s32 m20[5];            // at 0x20 (one per entry, count RPGolWind8D0::m338)
@@ -89,7 +89,7 @@ public:
     s32 m74;              // at 0x74
     u8 m78;               // at 0x78
     s32 m7C;              // at 0x7C
-    u8 m80;               // at 0x80
+    bool m80;             // at 0x80
     u8 m81[0xB];          // at 0x81 (per-column values, fn_802C2604 fills them)
     s32 m8C;              // at 0x8C (column count, fn_802C2604 stores it)
     RPGolWindGridRow mGrid[4]; // at 0x90 (one row per entry)

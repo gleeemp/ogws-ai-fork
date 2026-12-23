@@ -3,7 +3,7 @@
 
 // Extern Functions
 extern "C" void fn_802E2928(void* pObj, u32 id);
-extern u32 lbl_804BF620;
+extern RPGrpCamera* lbl_804BF620;
 
 //! Virtual interface of the sound handles below
 struct UnkSoundHandle {
@@ -30,7 +30,8 @@ extern "C" void fn_802EBEC8() {}
 /**
  * @brief Returns the global at lbl_804BF620
  */
-extern "C" u32 fn_802E996C() {
+extern "C" RPGrpCamera* fn_802E996C() DECOMP_DONT_INLINE;
+extern "C" RPGrpCamera* fn_802E996C() {
     return lbl_804BF620;
 }
 
@@ -98,7 +99,6 @@ extern "C" void fn_802EBECC(void* pObj) {
         fn_802EBC20(pObj, i);
     }
 }
-f32 lbl_804A9904[7];
 
 /**
  * @brief Constructor
@@ -154,7 +154,7 @@ extern "C" void fn_801C734C(UnkViewValue* pValue, const f32* pTarget,
                             f32 threshold, f32 rateUp, f32 rateDown);
 extern "C" void fn_80302A34(UnkBoxRoot* pRoot, nw4r::math::MTX34* pMtx);
 // Extern Data
-const f32 lbl_80390708[92] = {1.0f, -4.0f, 0.0f, 0.05f, 0.06f, 0.0f, 0.2f, 0.4f, 1.0f, 0.2f, 0.2f, 0.2f, 0.0f, 3.0f, 2.73f, 0.0f, 4.32f, -5.17f, -2.73f, 0.06f, 0.0517f, -0.05f, -0.05f, 0.05f, 24.13f, -10.0f, -4.54f, 0.08f, 0.5f, 0.0f, 0.0f, 0.08f, 0.04f, 4.0f, 0.0f, 0.0f, 3.32f, 0.0f, 0.0f, 0.06f, 0.051f, 0.0f, 0.0f, 0.05f, 18.3f, 0.0f, 0.0f, 0.08f, 0.4f, 0.0f, 0.0f, 0.08f, 0.02f, 4.0f, 0.0f, 0.0f, 2.73f, 0.0f, 0.0f, 0.06f, 0.06f, 0.0f, 0.0f, 0.05f, 30.27f, -5.0f, 5.0f, 0.08f, 0.4f, -0.0f, 0.0f, 0.08f, 0.04f, 4.0f, 0.0f, 0.0f, 4.9f, 0.0f, 0.0f, 0.06f, -0.015f, 0.0f, 0.0f, 0.05f, 24.0f, -2.0f, 4.0f, 0.08f, 0.4f, 0.0f, 0.0f, 0.08f};
+const f32 lbl_80390708[3] = {1.0f, -4.0f, 0.0f};
 
 extern "C" void fn_802EB834(void* pObj, s32 state);
 
@@ -382,7 +382,7 @@ static inline void BlendMtx(nw4r::math::MTX34* pOut,
  * @brief Blends the sub-object's matrix towards its target and updates the
  * camera
  */
-// TODO(fork): 78.7% 168 retail against 166 built instructions, source shape differs
+// TODO(fork): 98.46% registers and scheduling: the blend order and register allocation differ
 extern "C" void fn_802EBC20(void* pObj, s32 index) {
     RPBoxCamSlot* pSlot =
         &static_cast<RPBoxMainGameObjA0*>(pObj)->mSlots[index];
@@ -623,7 +623,6 @@ extern "C" void fn_801C739C(UnkViewValue* pValue);
 /**
  * @brief Constructs the fight camera and loads its view tables
  */
-// TODO(fork): 100.0% registers or constant labels only
 Unk802EB22CCam::Unk802EB22CCam(void* pStage)
     : mpStage(static_cast<UnkBoxer*>(pStage)), mUnk224(0), mpViewParam(NULL) {
     mUnk288 = 0.01f;
@@ -721,8 +720,8 @@ void Unk802EB22CCam::Reset() {
 
 // Extern Data
 
-// TODO(fork): 91.73% registers: retail keeps the lerp constant and the 0/1 clamp bounds live in f31
-// (frame 0x50 against our 0x40) and multiplies by the 1.0f symbol; our allocation runs out of them.
+// TODO(fork): 92.88% registers and frame: the curve evaluation's float registers differ and
+// our frame is 0x40 against retail's 0x50 because retail keeps one temporary in f31.
 /**
  * @brief Computes the glove's blend factor and stores it as a byte
  */
@@ -733,17 +732,14 @@ extern f32 lbl_804C50FC;
 extern f32 lbl_804C5100;
 extern f32 lbl_804C5104;
 extern "C" void fn_802E9774(void* pObj, u8* pOut) {
-    u8* p = (u8*)pObj;
-    u8* base;
+    Unk802EB22CCam* pCam = static_cast<Unk802EB22CCam*>(pObj);
+    RPGrpCamera* pCamera = fn_802E996C();
     f32 vec[3];
     nw4r::math::VEC3 dotVec;
     f32 z;
     f32 lo;
     f32 hi;
     f32 t;
-    f32 u;
-    f32 u2;
-    f32 h;
     f32 s;
     f32 angle;
     f32 dot;
@@ -751,15 +747,14 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
     f32 blend;
     f32 m;
 
-    base = (u8*)((u32 (*)())fn_802E996C)();
     PSMTXMultVec(
-        (const f32(*)[4])base,
-        (const Vec*)(*(u8**)(*(u8**)(*(u8**)(p + 0x220) + 0xE0) + 0x140) + 0x68),
+        (const f32(*)[4])pCamera,
+        (const Vec*)&pCam->mpStage->mpHead->mpHolder->mPos,
         (Vec*)vec);
 
     z = -vec[2];
-    lo = *(f32*)(p + 0x3F0);
-    hi = *(f32*)(p + 0x3F4);
+    lo = pCam->mUnk3F0;
+    hi = pCam->mUnk3F4;
     if (z <= lo) {
         t = lbl_804C50F0;
     } else if (z >= hi) {
@@ -768,26 +763,25 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
         t = (z - lo) / (hi - lo);
     }
 
-    u = (*(f32*)(p + 0x418) - lbl_804A9904[0]) /
-        (lbl_804A9904[3] - lbl_804A9904[0]);
-    u2 = u * u;
     {
-        f32 a;
-        f32 b;
-        f32 c;
-        f32 d;
-        f32 e;
-        f32 f;
+        f32 x = pCam->mUnk418;
+        f32 p = x - sCameraCurve4.mX0;
+        f32 u = p / (sCameraCurve4.mX1 - sCameraCurve4.mX0);
+        f32 u2 = u * u;
+        f32 v = u2 - u;
+        f32 slope0 = sCameraCurve4.mSlope0;
+        f32 slope1 = sCameraCurve4.mSlope1;
+        f32 y0 = sCameraCurve4.mY0;
+        f32 y1 = sCameraCurve4.mY1;
+        f32 a = slope0 * v + slope0;
+        f32 b = (u + u) * v - u2;
+        f32 c = slope1 * v + a;
+        f32 d = b * (y0 - y1) + y0;
+        f32 e = u * slope0 - c;
+        f32 f = d - p * e;
 
-        h = u2 - u;
-        a = lbl_804A9904[2] * h + lbl_804A9904[2];
-        b = (u + u) * h - u2;
-        c = lbl_804A9904[5] * h + a;
-        d = b * (lbl_804A9904[1] - lbl_804A9904[4]) + lbl_804A9904[1];
-        e = u * lbl_804A9904[2] - c;
-        f = d - *(f32*)(p + 0x418) * e;
         m = lbl_804C50F4 - f;
-        s = *(f32*)(p + 0x404) * m + lbl_804C50F4 * f;
+        s = pCam->mUnk404 * m + lbl_804C50F4 * f;
     }
 
     if (s < lbl_804C50F0) {
@@ -796,12 +790,12 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
         s = lbl_804C50F4;
     }
 
-    dotVec.x = *(f32*)(*(u8**)(p + 0x220) + 0x124);
-    dotVec.y = *(f32*)(*(u8**)(p + 0x220) + 0x134);
-    dotVec.z = *(f32*)(*(u8**)(p + 0x220) + 0x144);
-    dot = nw4r::math::VEC3Dot(&dotVec, (const nw4r::math::VEC3*)(base + 0x100));
+    dotVec.x = pCam->mpStage->mMtx._02;
+    dotVec.y = pCam->mpStage->mMtx._12;
+    dotVec.z = pCam->mpStage->mMtx._22;
+    dot = nw4r::math::VEC3Dot(&dotVec, &pCamera->mForward);
 
-    angle = *(f32*)(p + 0x408);
+    angle = pCam->mUnk408;
     blend = s * (1 - angle) + lbl_804C50F0 * angle;
 
     if (dot <= lbl_804C50F8) {
@@ -838,7 +832,7 @@ static inline void RotateByQuat(const nw4r::math::QUAT& rQuat,
 /**
  * @brief Places the fight camera
  */
-// TODO(fork): 89.1% vector temporaries, the quaternion rotation and register order
+// TODO(fork): 90.49% vector temporaries, the quaternion rotation and register order
 extern "C" void fn_802E9974(Unk802EB22CCam* pCam) {
     f32 time = static_cast<UnkBoxScene*>(lbl_804BF958)->mpRound->mUnk14;
     pCam->mUnk46C = pCam->mUp;
@@ -1019,9 +1013,6 @@ struct UnkBoxCurve {
     }
 };
 
-// Extern Data
-UnkBoxCurve lbl_804A9864;
-UnkBoxCurve lbl_804A988C;
 
 //! Gets 1 for a positive value and -1 for any other
 static inline f32 SignOf(f32 value) {
@@ -1050,7 +1041,7 @@ static inline void LerpPos(nw4r::math::VEC3* pOut,
 /**
  * @brief Moves the fight camera after the boxer it follows
  */
-// TODO(fork): 85.4% registers and stack slots, the order of the curve and
+// TODO(fork): 85.78% registers and stack slots, the order of the curve and
 // matrix operations, and the inline forms of the round flag tests
 extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
     pCam->mUnk3FC = pCam->mUnk3FC * (1.0f - pCam->mUnk288) +
@@ -1139,7 +1130,7 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
         pCam->mUnk404 = 1.0f;
     }
 
-    f32 curve = lbl_804A988C.Calc(
+    f32 curve = sCameraCurve1.Eval(
         pCam->mpStage->mUnk3CC / 3.0f);
 
     center.x = axisY.x * pCam->mUnk284 + basePos.x;
@@ -1268,7 +1259,7 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
     f32 swing = SignOf(angle) *
                 RangeRatio(nw4r::math::FAbs(angle), 0.0f, 1.5f);
     f32 rollAmount =
-        SignOf(swing) * lbl_804A9864.Calc(nw4r::math::FAbs(swing));
+        SignOf(swing) * sCameraCurve0.Eval(nw4r::math::FAbs(swing));
     PSMTXRotRad(roll, 'z', 3.1415927f * (-0.1f * rollAmount));
 
     f32 keep = 1.0f - 0.8f * step;

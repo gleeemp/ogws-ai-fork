@@ -59,17 +59,17 @@ public:
 };
 
 /**
- * @brief Interface reached through Unk802C9A24Obj::unkC
+ * @brief Interface reached through Unk802C9A24Obj::unkC and unk14
  */
 class Unk802C7BB8IF : public Unk802C7BB8Base {
 public:
-    virtual void v0();                       // at 0x8
-    virtual void v1();                       // at 0xC
-    virtual void v2();                       // at 0x10
-    virtual void v3();                       // at 0x14
-    virtual void v4();                       // at 0x18
-    virtual void v5();                       // at 0x1C
-    virtual nw4r::math::VEC3* GetVec(u32 i); // at 0x20
+    virtual void destroy();                     // at 0x8
+    virtual void clear();                       // at 0xC
+    virtual void push(void* pValue);            // at 0x10
+    virtual void set(u8* pValue, u32 index);    // at 0x14
+    virtual void average(void* pOut, u32 count); // at 0x18
+    virtual void zero(void* pOut);              // at 0x1C
+    virtual nw4r::math::VEC3* GetVec(u32 i);    // at 0x20
 };
 
 /**
@@ -81,7 +81,12 @@ struct Unk802C9A24Obj {
     f32 unk4;              // at 0x4
     u8 unk8[0x4];          // at 0x8
     Unk802C7BB8IF* unkC;   // at 0xC
-    u8 unk10[0x30];        // at 0x10
+    u8 unk10[0x4];         // at 0x10
+    Unk802C7BB8IF* unk14;  // at 0x14
+    nw4r::math::VEC3 mPos; // at 0x18
+    nw4r::math::VEC3 mPrevPos; // at 0x24
+    nw4r::math::VEC3 mDelta;   // at 0x30
+    f32 mMag;              // at 0x3C
     void* unk40;           // at 0x40
     u8 unk44;              // at 0x44
     u8 unk45[0x3];         // at 0x45
@@ -97,15 +102,34 @@ struct Unk802C9A24Obj {
     u8 unk7E[0x2];         // at 0x7E
     u32 unk80;             // at 0x80
     u8 unk84[0x4];         // at 0x84
-    u32 unk88;             // at 0x88
+    s32 unk88;             // at 0x88
     f32 unk8C;             // at 0x8C
     u16 unk90;             // at 0x90
-    u16 unk92;             // at 0x92
-    u16 unk94;             // at 0x94
+    s16 unk92;             // at 0x92
+    s16 unk94;             // at 0x94
     u16 unk96;             // at 0x96
     Unk802C9830_98* unk98; // at 0x98
     Unk802C9830_9C* unk9C; // at 0x9C
     Unk802C9830_A0* unkA0; // at 0xA0
+};
+
+/**
+ * @brief Base of the host-object interface view, up to its vtable at 0x40
+ */
+class Unk802C9A24ObjVtBase {
+public:
+    char unk0[0x40]; // at 0x0
+};
+
+/**
+ * @brief Virtual interface of Unk802C9A24Obj (vtable at 0x40)
+ */
+class Unk802C9A24ObjVt : public Unk802C9A24ObjVtBase {
+public:
+    virtual void unk08(); // at 0x8
+    virtual void unk0C(); // at 0xC
+    virtual void update(); // at 0x10
+    virtual void unk14(); // at 0x14
 };
 
 /**
@@ -134,19 +158,15 @@ struct Unk802C9BCC_Sub {
 };
 
 /**
- * @brief Object whose embedded interface at 0xC is called by fn_802C9DB4
- */
-struct Unk802C9DB4_IF {
-    u8 unk0[0xC];       // at 0x0
-    Unk802C7BB8IF unkC; // at 0xC
-};
-
-/**
  * @brief Entry returned by fn_802C9BCC
  */
-struct Unk802C9BCC_Entry {
+class Unk802C9BCC_Entry {
+public:
     u8 unk0[0xC]; // at 0x0
-    void* unkC;   // at 0xC
+
+    virtual void v0(); // at vtable 0x8
+    virtual void v1(); // at vtable 0xC
+    virtual void v2(); // at vtable 0x10
 };
 
 /**

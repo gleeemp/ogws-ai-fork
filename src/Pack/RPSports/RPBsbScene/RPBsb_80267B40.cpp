@@ -15,6 +15,9 @@ extern "C" s32 lbl_804BE1E4;
 //! @brief Counter compared by fn_80268660
 extern "C" s32 lbl_804BE1E8;
 
+//! @brief Run difference that decides a close game
+extern "C" s32 lbl_804BE1F0;
+
 //! @brief Scale of fn_80268894
 extern "C" f32 lbl_804C36E4;
 
@@ -92,28 +95,9 @@ struct UnkScore80267B40 {
     s32 mCount4;  // at 0x4
     s32 mCount8;  // at 0x8
     s32 mCountC;  // at 0xC
-    s32 m10;      // at 0x10
-    s32 m14;      // at 0x14
-    s32 m18;      // at 0x18
-    s32 m1C;      // at 0x1C
-    s32 m20;      // at 0x20
-    s32 m24;      // at 0x24
-    s32 m28;      // at 0x28
-    s32 m2C;      // at 0x2C
-    s32 m30;      // at 0x30
-    s32 m34;      // at 0x34
-    s32 m38;      // at 0x38
-    s32 m3C;      // at 0x3C
-    s32 m40;      // at 0x40
-    s32 m44;      // at 0x44
-    s32 m48;      // at 0x48
-    s32 m4C;      // at 0x4C
-    s32 m50;      // at 0x50
-    s32 m54;      // at 0x54
-    s32 m58;      // at 0x58
-    s32 m5C;      // at 0x5C
-    s32 mValue60; // at 0x60
-    s32 mValue64; // at 0x64
+    s32 m10;          // at 0x10
+    s32 mRows[2][10]; // at 0x14
+    s32 mValue64;     // at 0x64
 };
 
 /**
@@ -198,24 +182,24 @@ extern "C" void fn_80268954(Unk80267B40* pObj) {
     pScore->mCount8 = zero;
     pScore->mCountC = zero;
     pScore->m10 = zero;
-    pScore->m14 = zero;
-    pScore->m18 = zero;
-    pScore->m1C = zero;
-    pScore->m20 = zero;
-    pScore->m24 = zero;
-    pScore->m28 = zero;
-    pScore->m2C = zero;
-    pScore->m30 = zero;
-    pScore->m38 = zero;
-    pScore->m3C = zero;
-    pScore->m40 = zero;
-    pScore->m44 = zero;
-    pScore->m48 = zero;
-    pScore->m4C = zero;
-    pScore->m50 = zero;
-    pScore->m54 = zero;
-    pScore->m58 = zero;
-    pScore->mValue60 = 1;
+    pScore->mRows[0][0] = zero;
+    pScore->mRows[0][1] = zero;
+    pScore->mRows[0][2] = zero;
+    pScore->mRows[0][3] = zero;
+    pScore->mRows[0][4] = zero;
+    pScore->mRows[0][5] = zero;
+    pScore->mRows[0][6] = zero;
+    pScore->mRows[0][7] = zero;
+    pScore->mRows[0][9] = zero;
+    pScore->mRows[1][0] = zero;
+    pScore->mRows[1][1] = zero;
+    pScore->mRows[1][2] = zero;
+    pScore->mRows[1][3] = zero;
+    pScore->mRows[1][4] = zero;
+    pScore->mRows[1][5] = zero;
+    pScore->mRows[1][6] = zero;
+    pScore->mRows[1][7] = zero;
+    pScore->mRows[1][9] = 1;
     pScore->mValue64 = zero;
     fn_801C4914(pObj);
 }
@@ -268,7 +252,7 @@ extern "C" void fn_802687FC(Unk80267B40* pObj) {
     UnkScore80267B40* pScore = pObj->mpScore;
 
     if (pScore->mValue64 == 1) {
-        pScore->mValue60++;
+        pScore->mRows[1][9]++;
     }
     pScore->mValue64 ^= 1;
     pScore->mCount4 = 0;
@@ -378,21 +362,54 @@ extern "C" void fn_802685A4(Vec* pOut, Unk80267B40* pObj) {
 }
 
 /**
- * @brief Sums the score entries of the object
+ * @brief Sums the counters of one row of the score table
  *
- * @param pObj Object
- * @param arg1 Entry index
- * @return Sum of the entries
+ * @param pScore Score table
+ * @param row Row index
+ * @return Sum of the row
  */
-extern "C" s32 fn_80267B40(Unk80267B40* pObj, s32 arg1) {
-    UnkScore80267B40* pScore = pObj->mpScore;
-    s32 count = lbl_804BE1EC;
+static inline s32 SumRow(const UnkScore80267B40* pScore, s32 row) {
     s32 sum = 0;
-    s32* p = (s32*)((u8*)pScore + arg1 * 0x28 + 0x14);
+    for (s32 i = 1; i <= lbl_804BE1EC; i++) {
+        sum += pScore->mRows[row][i - 1];
+    }
+    return sum;
+}
 
-    for (s32 i = 0; i < count; i++) {
-        sum += p[i];
+/**
+ * @brief Tests whether the score, the score state and the runs decide the game
+ *
+ * @param pScore Score table
+ * @return Whether the game is decided
+ */
+static inline bool IsGameDecided(UnkScore80267B40* pScore) {
+    s32 diffA = SumRow(pScore, 0) - SumRow(pScore, 1);
+    s32 diffB = SumRow(pScore, 1) - SumRow(pScore, 0);
+    if (pScore->mRows[1][9] < lbl_804BE1EC && pScore->mValue64 == 1) {
+        if (diffA >= lbl_804BE1F0) {
+            if (lbl_804BE1E4 == pScore->mCountC) {
+                return true;
+            }
+        } else if (diffB >= lbl_804BE1F0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+extern "C" void fn_80267B40(Unk80267B40* pObj, s32 arg1) {
+    UnkScore80267B40* pScore = pObj->mpScore;
+
+    if (SumRow(pScore, arg1) < 99) {
+        pScore->mRows[arg1][pScore->mRows[1][9] - 1]++;
     }
 
-    return sum;
+    if (IsGameDecided(pObj->mpScore)) {
+        pObj->m188 |= 0x60000;
+    }
+
+    s32 diff = SumRow(pObj->mpScore, 1) - SumRow(pObj->mpScore, 0);
+    if (arg1 == 1 && pObj->mpScore->mRows[1][9] >= lbl_804BE1EC && diff > 0) {
+        pObj->m188 |= 0xA0000;
+    }
 }

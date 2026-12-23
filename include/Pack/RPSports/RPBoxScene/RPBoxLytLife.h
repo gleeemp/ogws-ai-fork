@@ -39,7 +39,7 @@ public:
      */
     virtual void init(u32 drawGroup, s32 kind); // at 0xC
 
-    Mtx m4;                  // at 0x4
+    nw4r::math::MTX34 m4;    // at 0x4
     u8 m34;                  // at 0x34
     char unk35[0x38 - 0x35]; // at 0x35
     nw4r::math::VEC3 m38;    // at 0x38

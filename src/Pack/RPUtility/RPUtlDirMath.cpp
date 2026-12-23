@@ -344,3 +344,71 @@ extern "C" void fn_801BDDE0(nw4r::math::MTX33* pOut,
 
     *pOut = tmp;
 }
+
+// TODO(fork): 68.01% registers: the static initializer below is built from real
+// global constructors, but retail keeps five bases in callee-saved registers
+// (savegpr_27) where this source needs one, and schedules the word copy differently.
+// Declarations of data defined in this unit
+
+//! Direction math constants: the zero and unit vectors and the unit axes
+struct RPUtlDirMath {
+    nw4r::math::_VEC3 zero;   // at 0x00
+    nw4r::math::_MTX33 axes;  // at 0x0C
+    nw4r::math::_VEC3 one;    // at 0x30
+
+    RPUtlDirMath() {
+        zero.x = 0.0f;
+        zero.y = 0.0f;
+        zero.z = 0.0f;
+        axes.m[0][0] = 1.0f;
+        axes.m[0][1] = 0.0f;
+        axes.m[0][2] = 0.0f;
+        axes.m[1][0] = 0.0f;
+        axes.m[1][1] = 1.0f;
+        axes.m[1][2] = 0.0f;
+        axes.m[2][0] = 0.0f;
+        axes.m[2][1] = 0.0f;
+        axes.m[2][2] = 1.0f;
+        one.x = 1.0f;
+        one.y = 1.0f;
+        one.z = 1.0f;
+    }
+};
+
+RPUtlDirMath lbl_804A4770;
+
+//! One of the two direction angles, in radians
+struct RPUtlDirMathAngle {
+    f32 x; // at 0x0
+
+    RPUtlDirMathAngle() {
+        x = 0.0f;
+    }
+};
+
+RPUtlDirMathAngle lbl_804BF670;
+RPUtlDirMathAngle lbl_804BF674;
+
+//! Basis built from the axes and an identity transform
+struct RPUtlDirMathBasis {
+    nw4r::math::_MTX33 rot; // at 0x00
+    nw4r::math::MTX34 m;    // at 0x24
+
+    RPUtlDirMathBasis() {
+        rot = lbl_804A4770.axes;
+        m.m[0][0] = 1.0f;
+        m.m[0][1] = 0.0f;
+        m.m[0][2] = 0.0f;
+        m.m[0][3] = 0.0f;
+        m.m[1][0] = 0.0f;
+        m.m[1][1] = 1.0f;
+        m.m[1][2] = 0.0f;
+        m.m[1][3] = 0.0f;
+        m.m[2][0] = 0.0f;
+        m.m[2][1] = 0.0f;
+        m.m[2][2] = 1.0f;
+        m.m[2][3] = 0.0f;
+    }
+};
+
+RPUtlDirMathBasis lbl_804A47AC;

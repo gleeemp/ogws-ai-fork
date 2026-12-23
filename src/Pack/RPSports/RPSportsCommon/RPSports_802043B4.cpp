@@ -1223,7 +1223,7 @@ extern "C" void fn_802059D4(Unk803C3470* pObj, EGG::Archive* pCommon,
                                       true);
 
     pObj->mAnmFrameRange =
-        pObj->mpAnmA0->mFrameCtrl.mEndFrame - pObj->mpAnmA0->mFrameCtrl.mStartFrame;
+        pObj->mpAnmA0->getFrameCtrl().mEndFrame - pObj->mpAnmA0->getFrameCtrl().mStartFrame;
     pObj->mpAnmA4 = pObj->mpLayout98->createAnmObj(
         NULL, pObj->mpAccessor, lbl_80389EE0 + 0x2F5);
     pObj->mpAnmA4->mFrameCtrl.setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);

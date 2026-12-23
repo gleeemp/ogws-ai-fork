@@ -1,6 +1,11 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPBoxScene/RPBoxGlove.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxScene.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxStage.h>
+
+#include <egg/core.h>
+#include <revolution/MTX.h>
 
 // Extern Functions
 extern "C" void fn_802F69F0(Unk80311040Owner* pObj);
@@ -28,158 +33,300 @@ extern "C" void fn_80306BFC(void* pObj);
 // Extern Data
 extern const f32 lbl_804C4E10;
 extern const f32 lbl_804C4E14;
-extern const f32 VEC3_ZERO__12RPUtlDohMath[3];
+extern f32 VEC3_ZERO__12RPUtlDohMath[3];
 
 /**
- * @brief Object with a vtable after a data prefix
+ * @brief Resets one pair of a boxer's limb parts
  */
-struct Unk802DD00CBase {
-    u8 pad_00[0x144];  // at 0x0
-};
-
-/**
- * @brief Object of the boxing scene with a virtual method at 0x28
- */
-class Unk802DD00CChild : public Unk802DD00CBase {
-public:
-    virtual void v08();
-    virtual void v0C();
-    virtual void v10();
-    virtual void v14();
-    virtual void v18();
-    virtual void v1C();
-    virtual void v20();
-    virtual void v24(f32 value);
-    virtual void v28(); // at 0x28
-};
-
-/**
- * @brief Reset-state object held at 0xF8
- */
-struct Unk802DD00CSub {
-    u8 pad00[0x4];   // at 0x00
-    s32 field_04;    // at 0x04
-    s32 field_08;    // at 0x08
-    s32 field_0C;    // at 0x0C
-    s32 field_10;    // at 0x10
-    f32 field_14;    // at 0x14
-    f32 field_18;    // at 0x18
-    s32 field_1C;    // at 0x1C
-    u8 pad20[0x4];   // at 0x20
-    s32 field_24;    // at 0x24
-    s32 field_28;    // at 0x28
-    s32 field_2C;    // at 0x2C
-    s32 field_30;    // at 0x30
-    f32 field_34;    // at 0x34
-    f32 field_38;    // at 0x38
-    s32 field_3C;    // at 0x3C
-    u8 pad40[0x8];   // at 0x40
-    u16 field_48;    // at 0x48
-    u16 field_4A;    // at 0x4A
-    u16 field_4C;    // at 0x4C
-    u8 pad4E[0x6];   // at 0x4E
-    f32 field_54;    // at 0x54
-    f32 field_58;    // at 0x58
-};
-
-/**
- * @brief Scene object handled by fn_802DD00C
- */
-struct Unk802DD00CObj {
-    u8 pad00[0xB4];                  // at 0x00
-    void* field_B4;                  // at 0xB4
-    u8 padB8[0x10];                  // at 0xB8
-    void* field_C8;                  // at 0xC8
-    void* field_CC;                  // at 0xCC
-    void* field_D0;                  // at 0xD0
-    void* field_D4;                  // at 0xD4
-    void* field_D8;                  // at 0xD8
-    void* field_DC;                  // at 0xDC
-    Unk802DD00CChild* field_E0;      // at 0xE0
-    Unk802DD00CChild* field_E4;      // at 0xE4
-    Unk802DD00CChild* field_E8[2];   // at 0xE8
-    Unk802DD00CChild* field_F0[2];   // at 0xF0
-    Unk802DD00CSub* field_F8;        // at 0xF8
-    u8 padFC[0xC];                  // at 0xFC
-    f32 field_108;                  // at 0x108
-    f32 field_10C;                  // at 0x10C
-    u8 pad110[0x8];                 // at 0x110
-    f32 field_118;                  // at 0x118
-    u8 pad11C[0x60];                // at 0x11C
-    f32 field_17C[3][4];            // at 0x17C
-    f32 field_1AC;                  // at 0x1AC
-    f32 field_1B0;                  // at 0x1B0
-    f32 field_1B4;                  // at 0x1B4
-    f32 field_1B8;                  // at 0x1B8
-    u8 pad1BC[0x210];               // at 0x1BC
-    f32 field_3CC;                  // at 0x3CC
-    f32 field_3D0;                  // at 0x3D0
-    s32 field_3D4;                  // at 0x3D4
-    u8 pad3D8[0x4];                 // at 0x3D8
-    f32 field_3DC;                  // at 0x3DC
-    u16 field_3E0;                  // at 0x3E0
-    u8 pad3E2[0x2];                 // at 0x3E2
-    s32 field_3E4;                  // at 0x3E4
-};
+// fabricated
+template <typename T>
+static inline void ResetParts(T** ppParts) {
+    for (int i = 0; i < 2; i++) {
+        ppParts[i]->unk28();
+    }
+}
 
 /**
  * @brief Resets the scene objects of this unit
  *
- * @param pObj Scene object
+ * @param pObj Boxer
  */
-extern "C" void fn_802DD00C(Unk802DD00CObj* pObj) {
-    fn_802F6928(pObj->field_B4);
-    fn_80305A64(pObj->field_D8);
-    fn_80305DE4(pObj->field_D4);
-    fn_803044D0(pObj->field_CC);
-    fn_803048C0(pObj->field_C8);
+extern "C" void fn_802DD00C(UnkBoxer* pObj) {
+    fn_802F6928(pObj->mpUnkB4);
+    fn_80305A64(pObj->mpStrength);
+    fn_80305DE4(pObj->mpCondition);
+    fn_803044D0(pObj->mpArm);
+    fn_803048C0(pObj->mpUnkC8);
 
-    Unk802DD00CSub* pSub = pObj->field_F8;
-    pSub->field_08 = -1;
-    pSub->field_10 = -1;
-    pSub->field_0C = -1;
-    pSub->field_18 = lbl_804C4E10;
-    pSub->field_14 = lbl_804C4E10;
-    pSub->field_1C = 0;
-    pSub->field_08 = 0;
-    pSub->field_04 = 0;
-    pSub->field_30 = -1;
-    pSub->field_2C = -1;
-    pSub->field_38 = lbl_804C4E10;
-    pSub->field_34 = lbl_804C4E10;
-    pSub->field_3C = 0;
-    pSub->field_28 = 0;
-    pSub->field_24 = 0;
-    pSub->field_4A = 0;
-    pSub->field_48 = 0;
-    pSub->field_4C = (u16)-1;
-    pSub->field_54 = lbl_804C4E10;
-    pSub->field_58 = lbl_804C4E14;
+    UnkBoxAction* pAction = pObj->mpAction;
+    pAction->mUnk08 = -1;
+    pAction->mUnk10 = -1;
+    pAction->mUnk0C = -1;
+    pAction->mUnk18 = lbl_804C4E10;
+    pAction->mUnk14 = lbl_804C4E10;
+    pAction->mUnk1C = 0;
+    pAction->mUnk08 = 0;
+    pAction->mKind = 0;
+    pAction->mUnk30 = -1;
+    pAction->mUnk2C = -1;
+    pAction->mUnk38 = lbl_804C4E10;
+    pAction->mTimer = lbl_804C4E10;
+    pAction->mUnk3C = 0;
+    pAction->mUnk28 = 0;
+    pAction->mStep = 0;
+    pAction->mUnk4A = 0;
+    pAction->mUnk48 = 0;
+    pAction->mNumFrames = -1;
+    pAction->mUnk54 = lbl_804C4E10;
+    pAction->mUnk58 = lbl_804C4E14;
 
-    fn_803055D8(pObj->field_D0);
-    fn_80306BFC(pObj->field_DC);
+    fn_803055D8(pObj->mpPunch);
+    fn_80306BFC(pObj->mpGuard);
+
+    ResetParts(pObj->mpArms);
+    ResetParts(pObj->mpLegs);
+    pObj->mpTorso->unk28();
+    pObj->mpHead->unk28();
+
+    pObj->mUnk3E0 = 0;
+    pObj->mUnk118 = lbl_804C4E10;
+    pObj->mUnk1AC.x = VEC3_ZERO__12RPUtlDohMath[0];
+    pObj->mUnk1AC.y = VEC3_ZERO__12RPUtlDohMath[1];
+    pObj->mUnk1AC.z = VEC3_ZERO__12RPUtlDohMath[2];
+    pObj->mUnk1B8 = lbl_804C4E10;
+    pObj->mpUnk3E4 = NULL;
+    pObj->mUnk10C = lbl_804C4E10;
+    pObj->mUnk108 = lbl_804C4E10;
+    pObj->mUnk3CC = lbl_804C4E10;
+    pObj->mUnk3D0 = lbl_804C4E10;
+    pObj->mUnk3D4 = 0;
+    pObj->mUnk3DC = lbl_804C4E10;
+    PSMTXIdentity(pObj->mUnk17C);
+}
+
+// Extern Functions
+extern "C" s32 fn_802F5AB0(Unk80311040Owner* pObj);
+extern "C" s32 fn_802CB9CC(void* pObj, s32 index);
+extern "C" void fn_802F678C(Unk80311040Owner* pObj);
+extern "C" void fn_802DB700(UnkBoxer* pObj);
+extern "C" void fn_802DB098(UnkBoxer* pObj);
+extern "C" void fn_802DAA84(UnkBoxer* pObj);
+extern "C" s32 fn_802D98BC(UnkBoxer* pObj, s32 id);
+extern "C" void fn_803037E4(UnkBoxRoot* pRoot);
+extern "C" void fn_80303828(UnkBoxRoot* pRoot);
+extern "C" void fn_803048BC(void* pObj, UnkBoxer* pOwner);
+extern "C" void fn_80306B64(UnkBoxGuard* pObj);
+extern "C" void fn_80303DB4(UnkGloveArm* pArm, s32 index, f32 step);
+extern "C" void fn_80303214(UnkBoxRoot* pRoot);
+extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail);
+
+// Extern Data
+extern "C" RPBoxScene* lbl_804BF958;
+extern f32 lbl_804BDC30;
+
+/**
+ * @brief One of the training mitts (fabricated view)
+ */
+struct RPBoxMittView {
+    nw4r::math::MTX34 mMtx; // at 0x0
+    u8 unk30[0x48 - 0x30];  // at 0x30
+};
+
+/**
+ * @brief Training mitts held by the boxing scene (fabricated view)
+ */
+struct RPBoxMittsView {
+    RPBoxMittView mMitts[2]; // at 0x0
+    u8 unk90[0x1C8 - 0x90];  // at 0x90
+    u32 mFlags;              // at 0x1C8
+};
+
+/**
+ * @brief Mixes two values by a ratio
+ */
+// fabricated
+static inline f32 Lerp(f32 t, f32 from, f32 to) {
+    return from * (1.0f - t) + to * t;
+}
+
+/**
+ * @brief Updates one boxer of the boxing scene
+ *
+ * @param pObj Boxer
+ */
+// TODO(fork): 98.11% registers: 48 instructions differ, mostly saved-register
+// and FPR allocation; the leg-range loads and one switch constant load are
+// ordered differently.
+extern "C" void fn_802DCA18(UnkBoxer* pObj) {
+    if (static_cast<RPBoxScene*>(lbl_804BF958)->mpB0->mState == 1) {
+        return;
+    }
+
+    if (pObj->unk3E3 == 1) {
+        s8 controller = fn_802F5AB0(pObj->mpUnkB4);
+        if (controller != -1) {
+            EGG::CoreController* pCtrl =
+                EGG::CoreControllerMgr::instance()->getNthController(controller);
+            if (pCtrl->getReadLength() > 0) {
+                EGG::CoreStatus* pStatus = pCtrl->getCoreStatus(0);
+                if (pStatus->down(EGG::cCORE_BUTTON_1)) {
+                    if (fn_802CB9CC(
+                            static_cast<RPBoxScene*>(lbl_804BF958)->mpAC,
+                            (u8)controller)) {
+                        pObj->mLook.mFlags |= 0x400;
+                    }
+                }
+            }
+        }
+    }
+
+    if (pObj->unk3E3 != 0) {
+        pObj->unk3E3--;
+    }
+
+    {
+        RPBoxMittsView* pMitts = static_cast<RPBoxMittsView*>(
+            static_cast<RPBoxScene*>(lbl_804BF958)->mp9C->unk434);
+
+        if (pMitts->mFlags & 8) {
+            RPBoxMittView* pMitt = &pMitts->mMitts[pObj->mNo];
+            fn_803037E4(pObj->mpRoot);
+            PSMTXConcat(pMitt->mMtx, pObj->mpRoot->mMtx4, pObj->mMtx);
+            PSMTXInverse(pObj->mMtx, pObj->mUnk14C);
+            fn_80303828(pObj->mpRoot);
+
+            pObj->mpTorso->unk14();
+            for (int i = 0; i < 2; i++) {
+                pObj->mpArms[i]->unk14();
+            }
+            pObj->mpHead->unk14();
+            for (int i = 0; i < 2; i++) {
+                pObj->mpLegs[i]->unk14();
+            }
+        }
+    }
+
+    fn_802F678C(pObj->mpUnkB4);
+    fn_802DB700(pObj);
+    fn_802DB098(pObj);
+    fn_802DAA84(pObj);
+
+    if (pObj->mpArms[0]->mUnk14C > pObj->mpArms[1]->mUnk14C) {
+        pObj->mUnk3D4 = 0;
+    } else {
+        pObj->mUnk3D4 = 1;
+    }
+
+    f32 value;
+    if (pObj->mpArms[pObj->mUnk3D4]->mState.mState == 3) {
+        value = 2.0f + (1.0f -
+                        Lerp(pObj->mpArms[pObj->mUnk3D4]->mUnk158, 0.0f,
+                             pObj->mpArms[pObj->mUnk3D4]->mUnk3C4));
+    } else if (pObj->mpArms[pObj->mUnk3D4]->mUnk3D8 > 0.0f) {
+        value = pObj->mpArms[pObj->mUnk3D4]->mUnk3C4 +
+                Lerp(pObj->mpArms[pObj->mUnk3D4]->mUnk3D8,
+                     pObj->mpArms[pObj->mUnk3D4]->mUnk3D0 - pObj->mpArms[pObj->mUnk3D4]->mUnk3C4, 1.0f);
+    } else {
+        value = pObj->mpArms[pObj->mUnk3D4]->mUnk158;
+    }
+
+    pObj->mUnk3CC = value;
+    pObj->mUnk3D0 = pObj->mpArms[pObj->mUnk3D4]->mUnk3D8;
+    if (value == 0.0f) {
+        pObj->mUnk3DC = lbl_804BDC30 + pObj->mUnk3DC;
+    } else {
+        pObj->mUnk3DC = 0.0f;
+    }
+
+    if (pObj->mUnk3CC > 0.0f) {
+        if (pObj->mpArms[pObj->mUnk3D4]->mUnk2F4 != 5) {
+            pObj->mUnk118 = 0.0f;
+        }
+    } else {
+        pObj->mUnk118 = Lerp(0.05f * lbl_804BDC30, pObj->mUnk118, 1.0f);
+    }
+
+    if (fn_802D98BC(pObj, 0x11)) {
+        s32 mode = pObj->mpArms[pObj->mUnk3D4]->mUnk3E0;
+        if (!(mode != 3 && mode != 4)) {
+            pObj->mUnk3C4 += 0.3f;
+        }
+    } else if (fn_802D98BC(pObj, 0x12)) {
+        pObj->mUnk3C4 -= 0.6f;
+    } else if (fn_802D98BC(pObj, 0x1B)) {
+        pObj->mUnk3C4 -= 0.2f;
+    } else {
+        pObj->mUnk3C4 = Lerp(0.01f * lbl_804BDC30, pObj->mUnk3C4, 0.0f);
+    }
+
+    if (pObj->mUnk3C4 < -1.0f) {
+        pObj->mUnk3C4 = -1.0f;
+    } else if (pObj->mUnk3C4 > 1.0f) {
+        pObj->mUnk3C4 = 1.0f;
+    }
+
+    fn_803048BC(pObj->mpUnkC8, pObj);
+
+    {
+        RPBoxMittsView* pMitts = static_cast<RPBoxMittsView*>(
+            static_cast<RPBoxScene*>(lbl_804BF958)->mp9C->unk434);
+        RPBoxMittView* pMitt = &pMitts->mMitts[pObj->mNo];
+
+        fn_803037E4(pObj->mpRoot);
+        PSMTXConcat(pMitt->mMtx, pObj->mpRoot->mMtx4, pObj->mMtx);
+        PSMTXInverse(pObj->mMtx, pObj->mUnk14C);
+        fn_80306B64(pObj->mpGuard);
+    }
+
+    if (pObj->mpTorso->unk40(0)) {
+        pObj->mUnk1AC.x = pObj->mpTorso->mUnkFC.x;
+        pObj->mUnk1AC.y = pObj->mpTorso->mUnkFC.y;
+        pObj->mUnk1AC.z = pObj->mpTorso->mUnkFC.z;
+    } else if (pObj->mpHead->unk40(0)) {
+        pObj->mUnk1AC.x = pObj->mpHead->mUnkFC.x;
+        pObj->mUnk1AC.y = pObj->mpHead->mUnkFC.y;
+        pObj->mUnk1AC.z = pObj->mpHead->mUnkFC.z;
+    }
 
     for (int i = 0; i < 2; i++) {
-        pObj->field_E8[i]->v28();
+        pObj->mpArms[i]->unk18();
     }
-    for (int i = 0; i < 2; i++) {
-        pObj->field_F0[i]->v28();
-    }
-    pObj->field_E4->v28();
-    pObj->field_E0->v28();
 
-    pObj->field_3E0 = 0;
-    pObj->field_118 = lbl_804C4E10;
-    pObj->field_1AC = VEC3_ZERO__12RPUtlDohMath[0];
-    pObj->field_1B0 = VEC3_ZERO__12RPUtlDohMath[1];
-    pObj->field_1B4 = VEC3_ZERO__12RPUtlDohMath[2];
-    pObj->field_1B8 = lbl_804C4E10;
-    pObj->field_3E4 = 0;
-    pObj->field_10C = lbl_804C4E10;
-    pObj->field_108 = lbl_804C4E10;
-    pObj->field_3CC = lbl_804C4E10;
-    pObj->field_3D0 = lbl_804C4E10;
-    pObj->field_3D4 = 0;
-    pObj->field_3DC = lbl_804C4E10;
-    PSMTXIdentity(pObj->field_17C);
+    s32 index = 0;
+    switch (pObj->mUnk74) {
+    case 1:
+        index = 0;
+        break;
+    case 10:
+        index = 3;
+        break;
+    case 4:
+        index = 2;
+        break;
+    case 6:
+    case 7:
+    case 8:
+        index = 4;
+        break;
+    }
+
+    fn_80303DB4(pObj->mpArm, index, pObj->mUnk118);
+
+    for (int i = 0; i < 2; i++) {
+        pObj->mpRoot->mUnk1D0 =
+            pObj->mpLegs[i]->mUnk198 > pObj->mpRoot->mUnk1D0
+                ? pObj->mpLegs[i]->mUnk198
+                : pObj->mpRoot->mUnk1D0;
+    }
+
+    fn_80303214(pObj->mpRoot);
+
+    pObj->mpTorso->unk18();
+    pObj->mpHead->unk18();
+    for (int i = 0; i < 2; i++) {
+        pObj->mpLegs[i]->unk18();
+    }
+
+    pObj->mpUnk3E4 = NULL;
+    fn_802E5BB8(pObj->mpUnkBC);
 }

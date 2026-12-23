@@ -2,6 +2,8 @@
 #define RP_SPORTS_LYT_MENU_FRAME_H
 #include <Pack/types_pack.h>
 
+#include <egg/math/eggVector.h>
+
 #include <nw4r/math.h>
 
 // Forward declarations
@@ -29,7 +31,7 @@ public:
     RPSysLytResAccessor* mpResAccessor;          // at 0x4
     s32 mUnk08;                                  // at 0x8
     RPSysLytMenuFrameCallback* mpCb0C;           // at 0xC
-    nw4r::math::VEC3 mVecs[2];                   // at 0x10
+    EGG::Vector3f mVecs[2];                      // at 0x10
     nw4r::lyt::Pane* mpPane28;                   // at 0x28
     RPSysLytMenuFrameCallback* mpCb2C;           // at 0x2C
     s32 mUnk30;                                  // at 0x30

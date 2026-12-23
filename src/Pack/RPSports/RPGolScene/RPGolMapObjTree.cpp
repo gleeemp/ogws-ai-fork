@@ -1,9 +1,14 @@
 #include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelResManager.h>
 #include <Pack/RPSports/RPGolScene.h>
 #include <Pack/RPSports/RPGolScene/RPGolConfig.h>
+#include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolMapObjTree.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
+#include <Pack/RPUtility/RPUtlMapData.h>
 
+#include <nw4r/g3d.h>
 #include <nw4r/math.h>
 
 //! Distance from the camera, in world units squared
@@ -18,11 +23,16 @@ extern RPGolConfig* lbl_804BF8C4;
 //! Player manager singleton
 extern RPGolPlayerManager* lbl_804BF8D0;
 
+//! Draw manager of the golf scene
+extern "C" RPGolDrawManager* lbl_804BF870;
+
 // Declarations of functions defined in other units
 extern "C" f32 PSVECSquareDistance(const Vec* pA, const Vec* pB);
 extern "C" void fn_802902CC(RPGolMapObjBase* pObj);
 extern "C" void fn_80290304(RPGolMapObjBase* pObj);
+extern "C" void fn_80290580(RPGolMapObjBase* pObj);
 extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, s32 useMaterial);
+extern "C" f32 fn_8029BE40(RPGolCamera* pThis, const nw4r::math::VEC3* pSrc);
 extern "C" void fn_802A39BC(nw4r::math::VEC2* pOut, const nw4r::math::VEC3* pPos,
                             s32 arg2);
 extern "C" s32 fn_80296294(RPGolMapObjTree* pObj, s32 arg1, s32 arg2, s32 arg3,
@@ -38,6 +48,24 @@ extern "C" s32 fn_802C68A4(s32 arg1, nw4r::math::VEC3* pPos, f32 a, f32 b);
 
 //! Length added to the collision radius
 extern const f32 lbl_804C3FE4;
+
+//! Distance at which the tree starts to fade, in world units squared
+extern "C" const f32 lbl_804C3FEC;
+
+//! Fade distance, far end (where the fade starts)
+extern "C" const f32 lbl_804C3FF0;
+
+//! Fade opacity, base
+extern "C" const f32 lbl_804C3FF4;
+
+//! Fade opacity, slope
+extern "C" const f32 lbl_804C3FF8;
+
+//! Fade distance, near end (fully opaque below it)
+extern "C" const f32 lbl_804C3FFC;
+
+//! Fade opacity, maximum
+extern "C" const f32 lbl_804C4000;
 
 /**
  * @brief Tests the object against the given position and updates it
@@ -68,9 +96,23 @@ extern "C" f32 fn_80295D74(nw4r::math::VEC3* pA, nw4r::math::VEC3* pB,
                            void* pData);
 extern "C" char* fn_8029D978();
 extern "C" int strcmp(const char* s1, const char* s2);
+extern "C" char* fn_802AAD34(void* pManager, int index, const char* pFormat, ...);
+extern "C" void fn_80290588(RPGolMapObjBase* pObj, u16 model, u32 anm,
+                            const char* pName, u32 flag);
+extern "C" void fn_80290778(RPGolMapObjBase* pObj, void* pArg1, u32 arg2,
+                            u16 model, const char* pName, int mode, u32 arg7,
+                            u32 arg8, u32 arg9, u32 arg10);
 extern "C" char lbl_8038E4A0[];
 extern "C" u8 lbl_804A89CC[];
+extern "C" void* lbl_804BF918;
+extern "C" const u8 lbl_804C3F75;
+extern "C" const f32 lbl_804C4004;
+extern "C" const f32 lbl_804C4008;
 extern "C" const f32 lbl_804C400C;
+extern "C" const f32 lbl_804C4010;
+extern "C" const f32 lbl_804C4014;
+extern "C" const f32 lbl_804C4018;
+extern "C" const f32 lbl_804C401C;
 extern "C" const f32 lbl_804C4020;
 extern "C" const f32 lbl_804C4024;
 extern "C" const f32 lbl_804C4028;
@@ -168,6 +210,170 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max) {
     }
 
     return value;
+}
+
+// TODO(fork): 99.125% registers: pAnmName/pModel1 rotate through r27-r30 and the
+// three ResFile temporary stack slots sit at 0x18/0x14/0x10 instead of
+// 0x14/0x10/0x18; instruction kinds and order already match.
+/**
+ * @brief Builds the object's three models and applies its placement data
+ *
+ * @param pObj Tree object
+ * @param pData Map data entry
+ * @param arg2 Index of the entry
+ * @param arg3 Tree model kind
+ */
+extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
+                            u32 arg2, s32 arg3) {
+    const char* pModelName =
+        fn_802AAD34(lbl_804BF918, 0, lbl_8038E4A0, arg3);
+    const char* pAnmName =
+        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x15, arg3);
+
+    RPGolMapObjBase* pModel1 = new RPGolMapObjBase();
+    RPGrpHandle model1 = RPGolResourceManager::createModel(
+        pModelName, RPGolResourceManager::EArchive_GameCommon);
+
+    fn_80290778(pModel1, pData, arg2, model1, pAnmName, 0, 0, 1, 0x204, 0);
+    pModel1->mpModel->unk3 = lbl_804C3F75;
+
+    if (RPGrpModelResManager::GetCurrent()
+            ->GetData<RPGrpModelResManager::Type_ResAnmChr>(model1, pAnmName)
+            .IsValid()) {
+        fn_80290588(pModel1, model1, 0, pAnmName, 1);
+    }
+
+    if (RPGrpModelResManager::GetCurrent()
+            ->GetData<RPGrpModelResManager::Type_ResAnmTexSrt>(model1,
+                                                               pAnmName)
+            .IsValid()) {
+        fn_80290588(pModel1, model1, 3, pAnmName, 1);
+    }
+
+    pObj->mpUnk1C = pModel1;
+
+    const char* pAnmName2 =
+        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x20, arg3);
+
+    RPGolMapObjBase* pModel2 = new RPGolMapObjBase();
+    RPGrpHandle model2 = RPGolResourceManager::createModel(
+        pModelName, RPGolResourceManager::EArchive_GameCommon);
+
+    fn_80290778(pModel2, pData, arg2, model2, pAnmName2, 0, 0, 1, 0, 0);
+    pModel2->mpModel->unk3 = lbl_804C3F75;
+    pObj->mpUnk20 = pModel2;
+    pObj->mUnk18 = arg3;
+
+    RPGrpHandle model3 = RPGolResourceManager::createModel(
+        pModelName, RPGolResourceManager::EArchive_GameCommon);
+    const char* pName3 =
+        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x2F, arg3);
+
+    nw4r::g3d::ResMdl mdl =
+        RPGrpModelResManager::GetCurrent()
+            ->GetData<RPGrpModelResManager::Type_ResMdl>(model3, pName3);
+    nw4r::g3d::ResTev tev = mdl.GetResMat(0).GetResTev();
+
+    if (arg3 == 1) {
+        tev.GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXA, GX_CC_ONE,
+                            GX_CC_ZERO);
+    } else {
+        tev.GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXA, GX_CC_A0,
+                            GX_CC_ZERO);
+    }
+    tev.DCStore(false);
+
+    const char* pName4 =
+        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x2F, arg3);
+
+    RPGolMapObjBase* pModel3 = new RPGolMapObjBase();
+    fn_80290778(pModel3, pData, arg2,
+                RPGolResourceManager::createModel(
+                    pModelName, RPGolResourceManager::EArchive_GameCommon),
+                pName4, 0, 0, 1, 0, 0);
+    pModel3->mpModel->unk3 = lbl_804C3F75;
+    pObj->mpUnk28 = pModel3;
+    pModel3->mpModel->CreateBoundingInfo(1);
+
+    nw4r::math::VEC3 pos = pData->mPos;
+    pObj->mPos = pos;
+
+    nw4r::math::VEC3 scale = pData->mScale;
+    pObj->mUnk3C = scale;
+
+    if (pObj->mUnk18 == 1) {
+        pObj->mUnk04 = lbl_804C4004;
+        pObj->mUnk08 = lbl_804C4008;
+        pObj->mUnk0C = lbl_804C400C;
+        pObj->mUnk10 = lbl_804C4010;
+        pObj->mUnk14 = lbl_804C4010;
+    } else {
+        pObj->mUnk04 = lbl_804C4014;
+        pObj->mUnk08 = lbl_804C3FF0;
+        pObj->mUnk0C = lbl_804C4018;
+        pObj->mUnk10 = lbl_804C3FFC;
+        pObj->mUnk14 = lbl_804C401C;
+    }
+}
+
+// TODO(fork): 99.74% registers: the sq and 30/zero temporaries land in f2/f1/f0
+// where retail has f2/f0/f1; instruction kinds and order already match.
+/**
+ * @brief Updates the tree's models and its fade from the camera
+ *
+ * @param pObj Tree object
+ * @param pData Camera data
+ */
+extern "C" void fn_802966B4(RPGolMapObjTree* pObj, RPGolCamera* pData) {
+    if (pObj->mpUnk24 == NULL) {
+        return;
+    }
+
+    fn_80290580(pObj->mpUnk1C);
+    fn_80290580(pObj->mpUnk20);
+    fn_80290580(pObj->mpUnk28);
+
+    pObj->mUnk4C = fn_8029BE40(pData, &pObj->mPos);
+    if (pObj->mUnk4C < lbl_804C3FE8) {
+        return;
+    }
+
+    pObj->mUnk50 = fn_8029BE40(pData, &pObj->mPos);
+
+    pObj->mpUnk1C->mpModel->mDrawGroup = 2;
+
+    if (pObj->mUnk48 != 0) {
+        if (lbl_804BF870->mUnk1C > 0xB4) {
+            lbl_804BF870->mUnk1C = 0xB4;
+        }
+
+        pObj->mpUnk1C->mpModel->mDrawGroup = 1;
+    }
+
+    f32 dist = pObj->mUnk50;
+    if (dist < lbl_804C3FEC) {
+        f32 sq = dist <= lbl_804C3FE8
+                     ? lbl_804C3FE8
+                     : dist * nw4r::math::FrSqrt(dist);
+        f32 denom = lbl_804C3FF0;
+        denom -= lbl_804C3FFC;
+        f32 value;
+
+        if (lbl_804C3FE8 == denom) {
+            value = lbl_804C3FF4;
+        } else {
+            value = lbl_804C3FF4 +
+                    lbl_804C3FF8 * (sq - lbl_804C3FFC) / denom;
+        }
+
+        value = fn_8029683C(value, lbl_804C3FF4, lbl_804C4000);
+
+        if ((s32)value < lbl_804BF870->mUnk1C) {
+            lbl_804BF870->mUnk1C = (s32)value;
+        }
+
+        pObj->mpUnk1C->mpModel->mDrawGroup = 1;
+    }
 }
 
 /**

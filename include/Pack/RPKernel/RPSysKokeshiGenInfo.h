@@ -166,8 +166,8 @@ public:
     const GXColor& GetIconBGColor() const {
         return mIconBGColor;
     }
-    void SetIconBGColor(const GXColor& rColor) {
-        mIconBGColor = rColor;
+    void SetIconBGColor(GXColor color) {
+        mIconBGColor = color;
     }
 
     RPSysKokeshiManager::IconView GetIconView() const {
@@ -194,8 +194,8 @@ public:
     const GXColor& GetIconEdgeColor() const {
         return mIconEdgeColor;
     }
-    void SetIconEdgeColor(const GXColor& rColor) {
-        mIconEdgeColor = rColor;
+    void SetIconEdgeColor(GXColor color) {
+        mIconEdgeColor = color;
     }
 
     u16 GetIconEdgeWidth() const {

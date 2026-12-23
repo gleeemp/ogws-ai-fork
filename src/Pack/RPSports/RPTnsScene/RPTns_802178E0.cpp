@@ -58,9 +58,10 @@ extern "C" const f32 lbl_804C2430;
  * @param t2 Value of the third axis
  * @param t3 Value of the fourth axis
  */
-// TODO(fork): 84.64% registers: the body has retail's loop structure (four
-// nested two-trip countdown loops, four blend passes on a 4D work array), what
-// is left is the colouring of the walking offsets and some store forms.
+// TODO(fork): 91.92% registers: the body has retail's loop structure (four
+// nested two-trip countdown loops, four blend passes on a 4D work array), and
+// the blend passes address their pair through pointers; what is left is the
+// colouring of the gather loop's offsets and its store form.
 extern "C" Vec2 fn_8021958C(Unk803C38F8*, f32 t0, f32 t1, f32 t2, f32 t3) {
     Vec2 work[2][2][2][2];
     GridCell cell[4];
@@ -104,10 +105,11 @@ extern "C" Vec2 fn_8021958C(Unk803C38F8*, f32 t0, f32 t1, f32 t2, f32 t3) {
             do {
                 s32 a = 1;
                 do {
-                    work[a][b][c][0].x +=
-                        (work[a][b][c][1].x - work[a][b][c][0].x) * frac[3];
-                    work[a][b][c][0].y +=
-                        (work[a][b][c][1].y - work[a][b][c][0].y) * frac[3];
+                    Vec2* p0 = &work[a][b][c][0];
+                    Vec2* p1 = &work[a][b][c][1];
+                    f32 f = frac[3];
+                    p0->x += (p1->x - p0->x) * f;
+                    p0->y += (p1->y - p0->y) * f;
                 } while (--a >= 0);
             } while (--b >= 0);
         } while (--c >= 0);
@@ -117,10 +119,11 @@ extern "C" Vec2 fn_8021958C(Unk803C38F8*, f32 t0, f32 t1, f32 t2, f32 t3) {
         do {
             s32 a = 1;
             do {
-                work[a][b][0][0].x +=
-                    (work[a][b][1][0].x - work[a][b][0][0].x) * frac[2];
-                work[a][b][0][0].y +=
-                    (work[a][b][1][0].y - work[a][b][0][0].y) * frac[2];
+                Vec2* p0 = &work[a][b][0][0];
+                Vec2* p1 = &work[a][b][1][0];
+                f32 f = frac[2];
+                p0->x += (p1->x - p0->x) * f;
+                p0->y += (p1->y - p0->y) * f;
             } while (--a >= 0);
         } while (--b >= 0);
     }
@@ -807,7 +810,7 @@ extern "C" void fn_802188FC(Unk803C38F8* pObj) {
  * @return 0 above the upper bound, 1 below the lower bound, else the
  * comparison with the object's own angle
  */
-// TODO(fork): 84.66% scheduling: retail hoists both lfs ahead of the LR save; only
+// TODO(fork): 84.67% scheduling: retail hoists both lfs ahead of the LR save; only
 // the prologue save order differs.
 extern "C" int fn_80218920(Unk803C38F8* pObj, f32* pAngle) {
     if (*pAngle >= 30.0f) {
@@ -1409,7 +1412,7 @@ extern "C" void fn_80217EC4(Unk803C38F8* pObj, Vec3* pVec, f32 f1, f32 f2, f32 f
                 pObj->mUnk308 = mag;
             }
 
-            len = len * (1.0f + f3);
+            len *= (1.0f + f3);
             v.x = pVec->x * len - pos.x;
             v.y = pVec->y * len - pos.y;
             v.z = pVec->z * len - pos.z;

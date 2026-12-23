@@ -162,7 +162,7 @@ f32 RPGolCamera::unk0C(void*) {
  * @param pThis Camera object
  * @param pVec Vector to write
  */
-extern "C" void fn_8029BD28(RPGolCamera* pThis, nw4r::math::VEC3* pVec) {
+extern "C" void fn_8029BD28(const RPGolCamera* pThis, nw4r::math::VEC3* pVec) {
     nw4r::math::VEC3 vec = pThis->mpCamera->mForward;
 
     fn_802A37C8(pVec, &vec);
@@ -178,7 +178,7 @@ extern "C" void fn_8029BD28(RPGolCamera* pThis, nw4r::math::VEC3* pVec) {
  * @param pArg Direction argument
  * @return Scaled dot product
  */
-extern "C" f32 fn_8029BD90(RPGolCamera* pThis, void* pArg) {
+extern "C" f32 fn_8029BD90(const RPGolCamera* pThis, void* pArg) {
     nw4r::math::VEC3 vec;
 
     fn_80296E30(&vec, pThis->mpPos, pArg);
@@ -197,14 +197,13 @@ extern "C" f32 fn_8029BD90(RPGolCamera* pThis, void* pArg) {
  * @param radius Radius to test against
  * @return Whether the point is inside the radius
  */
-extern "C" bool fn_8029BDF8(RPGolCamera* pThis, const nw4r::math::VEC3* pSrc,
+extern "C" bool fn_8029BDF8(RPGolCamera* pThis, nw4r::math::VEC3* pSrc,
                             f32 radius) {
-    f32 r2 = radius * radius;
     nw4r::math::VEC2 diff;
-    diff.x = pThis->mpPos->x - pSrc->x;
     diff.y = pThis->mpPos->z - pSrc->z;
+    diff.x = pThis->mpPos->x - pSrc->x;
 
-    return diff.x * diff.x + diff.y * diff.y < r2;
+    return diff.x * diff.x + diff.y * diff.y < radius * radius;
 }
 
 /**
@@ -214,13 +213,13 @@ extern "C" bool fn_8029BDF8(RPGolCamera* pThis, const nw4r::math::VEC3* pSrc,
  * @param pSrc Point to measure from
  * @return Scaled squared distance
  */
-extern "C" f32 fn_8029BE40(RPGolCamera* pThis, const nw4r::math::VEC3* pSrc) {
+extern "C" f32 fn_8029BE40(RPGolCamera* pThis, nw4r::math::VEC3* pSrc) {
     nw4r::math::VEC2 diff;
 
     diff.y = pThis->mpPos->z - pSrc->z;
     diff.x = pThis->mpPos->x - pSrc->x;
 
-    f32 scale = lbl_804C4134 * pThis->mFovY;
+    f32 scale = pThis->mFovY * lbl_804C4134;
 
     return scale * (scale * (diff.x * diff.x + diff.y * diff.y));
 }

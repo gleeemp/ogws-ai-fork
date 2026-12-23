@@ -21,6 +21,10 @@ public:
      */
     RPSysKokeshiOverloadInfo();
 
+    // fabricated: one-argument overload so callers construct with the clothes
+    // type directly, matching the inlined constructor at those call sites
+    RPSysKokeshiOverloadInfo(u16 clothesType) : mClothesType(clothesType) {}
+
     /**
      * @brief Destructor
      */

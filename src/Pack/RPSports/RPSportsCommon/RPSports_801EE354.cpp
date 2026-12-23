@@ -51,6 +51,10 @@ extern "C" s32 fn_801F93FC(void* pObj);
 
 #include <Pack/RPGraphics.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
+#include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_801F8750.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_801FE230.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
 
 // Functions defined in other units, called by fn_801EE848 and fn_801EE974
 extern "C" void fn_801F5724(void* pObj);
@@ -108,6 +112,179 @@ extern "C" void fn_80200D38(void* pObj, void* pArchive, void* pMessage);
 extern "C" void fn_80206BEC(void* pObj, void* pArchive, void* pMessage);
 extern "C" void fn_801D2204(void* pObj, void* pArchive, void* pUnk64,
                             s32 flag);
+
+// Functions defined in other units, called by fn_801EEC88
+extern "C" void fn_801F94C8();
+extern "C" void fn_801F90D8(void* pObj, u32 value);
+extern "C" void fn_801F9430(void* pObj);
+extern "C" void* fn_801FBA3C(void* pObj);
+extern "C" Unk801F8750DB* fn_801F8FE4(Unk801F8750DB* pObj);
+extern "C" void fn_801F8F6C(Unk801F8750DB* pObj, EGG::Archive* pArchive);
+extern "C" void* fn_801F67CC(void* pObj, u8 arg);
+extern "C" void fn_801F67C8();
+extern "C" void fn_801F6680(void* pObj, u8 arg1, u8 arg2, u8 arg3);
+extern "C" void* fn_801F8D6C(void* pObj);
+extern "C" void* fn_80206C9C(void* pObj);
+extern "C" void* fn_801FC57C(void* pObj);
+extern "C" void* fn_802030CC(void* pObj);
+extern "C" void* fn_80201194(void* pObj);
+extern "C" void* fn_801F1190(void* pObj);
+extern "C" void* fn_801FD2B4(void* pObj);
+extern "C" void fn_8021442C();
+extern "C" void fn_80214320(void* pSocket, void* pObj, EGG::Heap* pHeap);
+extern "C" void fn_801AF58C(void* pRenderer, u32 index, void* pObj);
+extern "C" void fn_801D24DC(u8* pObj, s32 create);
+extern "C" Unk801E7290* lbl_804BF708;
+
+/**
+ * @brief Configures this scene's shared resources and sub-objects
+ *
+ * @param pThis Scene to configure
+ */
+extern "C" void fn_801EEC88(RPSportsBaseScene* pThis) {
+    void* pObj;
+
+    pThis->unk58 = 0;
+    pThis->unk68 = NULL;
+    pThis->mpUnk6C = NULL;
+    pThis->unk70 = NULL;
+    pThis->unk74 = NULL;
+    pThis->unk78 = NULL;
+    pThis->unk7C = NULL;
+    pThis->unk80 = NULL;
+    pThis->unk84 = NULL;
+    pThis->unk88 = NULL;
+
+    Unk801E7290* pState = lbl_804BF708;
+    switch (pState->field_0x8) {
+    case 2:
+        pThis->unk44 = 2;
+        break;
+    case 0:
+        pThis->unk44 = 0;
+        break;
+    case 1:
+        pThis->unk44 = 1;
+        break;
+    }
+
+    if (pThis->unk44 == 2) {
+        pThis->unk48 = 3;
+    } else {
+        switch (pState->mGame) {
+        case 0:
+            pThis->unk48 = 0;
+            break;
+        case 1:
+            pThis->unk48 = 1;
+            break;
+        case 2:
+            pThis->unk48 = 2;
+            break;
+        }
+    }
+
+    pThis->unk54 = RPSysSceneCreator::instance()->getSportID(-1);
+    RPGrpModelResManager::GetCurrent()->CreateResourceList(0x400);
+    fn_801F94C8();
+    fn_801F90D8(lbl_804BF740, pThis->unk54);
+    fn_801F9430(lbl_804BF740);
+
+    pObj = ::operator new(0x114);
+    if (pObj != NULL) {
+        pObj = fn_801FBA3C(pObj);
+    }
+    pThis->unk94 = pObj;
+
+    void* pRes = RPSysResourceManager::GetMessageResource(lbl_80387978 + 0xA7);
+    pThis->mpMessage = new RPSysMessage(pRes, NULL);
+
+    pRes = RPSysResourceManager::GetMessageResource(lbl_80387978 + 0xBA);
+    pThis->unk64 = new RPSysMessage(pRes, NULL);
+
+    Unk801F8750DB* pDb = (Unk801F8750DB*)::operator new(0xC);
+    if (pDb != NULL) {
+        pDb = fn_801F8FE4(pDb);
+    }
+    pThis->unk90 = pDb;
+    fn_801F8F6C(pDb, RPSysResourceManager::instance()->GetStaticCommonArchive());
+
+    pObj = ::operator new(0xB8);
+    if (pObj != NULL) {
+        pObj = fn_801F67CC(pObj, (u8)pThis->unk54);
+    }
+    pThis->mpUnk6C = pObj;
+    fn_801F67C8();
+
+    u16 width = EGG::Screen::GetSizeXMax();
+    u16 height = EGG::Screen::GetSizeYMax();
+    RPGrpScreen* pScreen =
+        new RPGrpScreen(0.0f, 0.0f, (f32)width, (f32)height);
+    pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+    fn_801AF58C(RPGrpRenderer::GetCurrent(), 0x1C, pScreen);
+    RPGrpView* pView = RPGrpRenderer::GetCurrent()->GetView(0x1C);
+    pView->SetDrawScene(0);
+    pView->CreateScreenEffect();
+
+    fn_801F6680(pThis->mpUnk6C, 0x1A, 0x19, 0x18);
+
+    pObj = ::operator new(0x2C);
+    if (pObj != NULL) {
+        pObj = fn_801F8D6C(pObj);
+    }
+    pThis->unk70 = pObj;
+
+    pThis->unk7C = new Unk801FE230Part;
+
+    pObj = ::operator new(0xC);
+    if (pObj != NULL) {
+        pObj = fn_80206C9C(pObj);
+    }
+    pThis->unk88 = pObj;
+
+    switch (pThis->unk44) {
+    case 2:
+        pObj = ::operator new(0xA4);
+        if (pObj != NULL) {
+            pObj = fn_801F1190(pObj);
+        }
+        pThis->unk68 = pObj;
+
+        pObj = ::operator new(0x78);
+        if (pObj != NULL) {
+            pObj = fn_801FD2B4(pObj);
+        }
+        pThis->unk78 = pObj;
+        break;
+    case 0:
+        pObj = ::operator new(0x68);
+        if (pObj != NULL) {
+            pObj = fn_801FC57C(pObj);
+        }
+        pThis->unk74 = pObj;
+
+        pObj = ::operator new(0x260);
+        if (pObj != NULL) {
+            pObj = fn_802030CC(pObj);
+        }
+        pThis->unk80 = pObj;
+
+        pObj = ::operator new(0x88);
+        if (pObj != NULL) {
+            pObj = fn_80201194(pObj);
+        }
+        pThis->unk84 = pObj;
+        break;
+    case 1:
+        break;
+    }
+
+    fn_8021442C();
+    fn_80214320(lbl_804BF760, pThis->mpMessage, NULL);
+
+    pThis->unk98 = ::operator new(0x160);
+    fn_801D24DC((u8*)pThis->unk98, 1);
+}
 
 /**
  * @brief Releases this scene's extra user-interface resources
@@ -303,8 +480,9 @@ extern "C" void fn_801EE838(Unk801EE354* pObj) {
     fn_801FAC10(pObj->unk94);
 }
 
-// TODO(fork): 61.01% registers: our compile keeps 4 callee-saved registers where
-// retail hoists the string bases and constants into 9 (stmw r23); frame 0x20 vs 0x30.
+// TODO(fork): 95.10% registers: the skipped flag reproduces retail's materialized
+// boolean, but the sound name, audio manager and sound id land in r25/r26/r27
+// rotated against retail's r27/r25/r26.
 /**
  * @brief Skips the demo when a player presses the skip button
  *
@@ -312,22 +490,26 @@ extern "C" void fn_801EE838(Unk801EE354* pObj) {
  */
 extern "C" s32 fn_801EE6A8() {
     s32 i = fn_801F9410(lbl_804BF740);
+    bool skipped = false;
 
     while (--i >= 0) {
         s32 player = fn_801F93C4(lbl_804BF740, i);
-        bool pressed = fn_8018CF28(RPSysPauseMgr::instance(), player)
-                           ? EGG::CoreControllerMgr::instance()
+        bool pressed = !fn_8018CF28(RPSysPauseMgr::instance(), player)
+                           ? false
+                           : EGG::CoreControllerMgr::instance()
                                  ->getNthController(player)
-                                 ->downTrigger(EGG::cCORE_BUTTON_MINUS)
-                           : false;
+                                 ->downTrigger(EGG::cCORE_BUTTON_MINUS);
 
         if (pressed) {
-            const char* pName = "SE_TR_Common_Sports_DemoSkipButton";
+            const char* pName = lbl_80387978 + 0x5C;
 
             RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 1 << player);
 
-            pName = "SE_TR_Common_Sports_DemoSkipButton_TVSP";
+            pName = lbl_80387978 + 0x7F;
             RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 0xF);
+            skipped = true;
+        }
+        if (skipped) {
             return 1;
         }
     }

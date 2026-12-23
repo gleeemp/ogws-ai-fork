@@ -361,6 +361,8 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
  *
  * @param pThis Object
  */
+// TODO(fork): 96.28% registers: the inlined sound helper's manager lands in r30
+// where retail reuses r29, and the m7C select still stores twice
 extern "C" void fn_802BB608(RPGolWind10* pThis) {
     f32 value = pThis->mEntries[pThis->mIndex];
 
@@ -391,17 +393,20 @@ extern "C" void fn_802BB608(RPGolWind10* pThis) {
             }
         } else {
             scale = 1.0f;
-            if (v >= scale) {
-                scale = v;
-            }
+            scale = v < scale ? scale : v;
         }
 
-        pThis->mD4 += fn_802BB458((RPGolWindParams*)pSound, scale);
+        pThis->mD4 += ((s32 (*)(RPGolWindParams*, f32))fn_802BB458)(
+            (RPGolWindParams*)pSound, scale);
         pSound->m68 = state;
         pSound->m80 = state == 0;
         pSound->m78 = 0;
-        pSound->m7C = state == 0 ? 7 : 0;
-        fn_802BABE8(lbl_804BF948, 9, 1);
+        if (state == 0) {
+            pSound->m7C = 7;
+        } else {
+            pSound->m7C = 0;
+        }
+        ((void (*)(RPGolWind948*, s32, s32))fn_802BABE8)(lbl_804BF948, 9, 1);
 
         if (9999.0f != value) {
             fn_801F5014(*(void**)(lbl_804BF730 + 0x6C), 0, 0.0f, 0.0f, 0xB, 0);
@@ -1343,11 +1348,13 @@ extern "C" void fn_802B98E8(u8* pThis) {
  *
  * @param pThis Object
  */
+// TODO(fork): 75.59% registers: the structure matches (shrinking range over a
+// used counter, signed decrement-and-test); the eight taken flags allocate from
+// r18 upward where retail has them at r15-r21 plus r29, and used/i land low
 extern "C" void fn_802B9688(RPGolWindField* pThis) {
     pThis->mD8[1] = 0;
     pThis->mD8[0] = 0;
 
-    bool t0 = false;
     bool t1 = false;
     bool t2 = false;
     bool t3 = false;
@@ -1355,34 +1362,43 @@ extern "C" void fn_802B9688(RPGolWindField* pThis) {
     bool t5 = false;
     bool t6 = false;
     bool t7 = false;
-    u32 n = 0;
-    for (u32 i = 0; i < 8; i++) {
-        n = (u32)((8 - i) * RPUtlRandom::getF32());
+    bool t0 = false;
+    u32 used = 0;
+    for (s32 i = 0; i < 8; i++) {
+        s32 n = (u32)((8 - used) * RPUtlRandom::getF32());
 
-        if (!t0 && n-- == 0) {
+        if (!t0 && --n < 0) {
             pThis->mD8[2 + i] = 0;
             t0 = true;
-        } else if (!t1 && n-- == 0) {
+            used++;
+        } else if (!t1 && --n < 0) {
             pThis->mD8[2 + i] = 1;
             t1 = true;
-        } else if (!t2 && n-- == 0) {
+            used++;
+        } else if (!t2 && --n < 0) {
             pThis->mD8[2 + i] = 2;
             t2 = true;
-        } else if (!t3 && n-- == 0) {
+            used++;
+        } else if (!t3 && --n < 0) {
             pThis->mD8[2 + i] = 3;
             t3 = true;
-        } else if (!t4 && n-- == 0) {
+            used++;
+        } else if (!t4 && --n < 0) {
             pThis->mD8[2 + i] = 4;
             t4 = true;
-        } else if (!t5 && n-- == 0) {
+            used++;
+        } else if (!t5 && --n < 0) {
             pThis->mD8[2 + i] = 5;
             t5 = true;
-        } else if (!t6 && n-- == 0) {
+            used++;
+        } else if (!t6 && --n < 0) {
             pThis->mD8[2 + i] = 6;
             t6 = true;
-        } else if (!t7 && n-- == 0) {
+            used++;
+        } else if (!t7 && --n < 0) {
             pThis->mD8[2 + i] = 7;
             t7 = true;
+            used++;
         }
     }
 
@@ -1524,16 +1540,15 @@ RPGolWindStubObj::RPGolWindStubObj() {
  * @param angleA First angle
  * @param angleB Second angle
  */
-// TODO(fork): 63.25% u32-to-f32 conversion: the target converts angleB before angleA through the 0x4330 stack pair; the scheme is open
+// TODO(fork): 98.91% registers: retail's last multiply lands in f1 and its int result in r4
 extern "C" void fn_802B8D98(RPGolWindStubObj* pThis, s32 angleA, s32 angleB) {
     f32 value = 6.2831855f * (f32)angleA * 0.125f;
 
     pThis->mUnk04 = value;
     pThis->mUnk08 = value;
 
-    f32 fb = (f32)angleB;
-    pThis->mUnk0C = fb;
-    pThis->mUnk10 = (s32)fb;
+    pThis->mUnk0C = (f32)angleB;
+    pThis->mUnk10 = (s32)pThis->mUnk0C;
 
     fn_80290BAC(lbl_804BF868);
 }

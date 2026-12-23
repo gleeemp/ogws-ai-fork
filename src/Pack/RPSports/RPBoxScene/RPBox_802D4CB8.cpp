@@ -1,4 +1,6 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPSports/RPBoxScene/RPBox_802CF94C.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxPunch.h>
 #include <nw4r/math/math_types.h>
 #include <revolution/MTX/vec.h>
 
@@ -345,4 +347,64 @@ extern "C" void* fn_802D4E24(void* pObj, s32 freeFlag) {
         ::operator delete(pObj);
     }
     return pObj;
+}
+
+// Extern Functions
+extern "C" RPBoxBallUnk64* fn_802FD228(RPBoxBallUnk64* pObj,
+                                       RPBoxBallBody* pBodyA,
+                                       RPBoxBallBody* pBodyB);
+extern "C" void* fn_80300010(void* pObj);
+extern "C" void* fn_802FFF90(void* pObj);
+
+/**
+ * @brief Element at 0x154 of Unk802CF94C, built on the collision-shape base
+ *
+ * TODO(fork): placeholder view; RPBox_802CF94C.h declares the same object as
+ * Unk802D3758Sub without its base class.
+ */
+class Unk802D3758SubInit : public Unk803C9080 {
+public:
+    Unk802D3758SubInit(Unk802CF94C* pOwner) : mpOwner(pOwner) {}
+
+    virtual void unk0C(); // at 0xC
+
+    Unk802CF94C* mpOwner; // at 0x60
+    f32 mUnk64;           // at 0x64
+};
+
+/**
+ * @brief Creates the sub-objects of this object
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802D4CB8(Unk802CF94C* pObj) {
+    pObj->mpUnk140 = new RPBoxBallBody;
+    pObj->mpUnk140->unk0C();
+
+    Unk802D3758SubInit* pSub = new Unk802D3758SubInit(pObj);
+    pObj->mpUnk154 = (Unk802D3758Sub*)pSub;
+    pSub->unk0C();
+
+    void* p = ::operator new(0x3C);
+    if (p != NULL) {
+        p = fn_80300010(p);
+    }
+    pObj->mpUnk538 = (Unk802CF94CPosed*)p;
+    pObj->mpUnk538->vf01();
+
+    if (pObj->mpUnk0->mUnk14 == 2) {
+        p = ::operator new(0x3C);
+        if (p != NULL) {
+            p = fn_802FFF90(p);
+        }
+        pObj->mpUnk53C = (Unk802CF94CPosed*)p;
+        pObj->mpUnk53C->vf01();
+    }
+
+    p = ::operator new(0x64);
+    if (p != NULL) {
+        p = fn_802FD228((RPBoxBallUnk64*)p, pObj->mpUnk140,
+                        pObj->mpUnk0->mpE4->mpBody);
+    }
+    pObj->mpUnk150 = (RPBoxBallUnk64*)p;
 }

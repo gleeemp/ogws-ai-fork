@@ -14,7 +14,7 @@
  */
 struct GolCfgEntry {
     // total size: 0x24
-    char* name;   // at 0x0
+    const char* name; // at 0x0
     s32 field_04; // at 0x4
     s32 field_08; // at 0x8
     f32 field_0C; // at 0xC
@@ -22,6 +22,8 @@ struct GolCfgEntry {
     f32 field_14; // at 0x14
     EGG::Vector3f field_18; // at 0x18
 };
+
+extern GolCfgEntry lbl_803C7AA0[15];
 
 // ---------------------------------------------------------------------------
 // Externs
@@ -48,7 +50,6 @@ const char* lbl_804BE848;
 const char lbl_8038E610[];
 const char* lbl_804BE84C;
 const char* lbl_804BE850;
-GolCfgEntry lbl_803C7AA0[];
 u32 lbl_804A8B54[];
 u32 lbl_804A8B78[];
 }
@@ -380,17 +381,11 @@ extern "C" void fn_8029CF24(RPGolConfig* pObj) {
     }
 }
 
+// TODO(fork): 92.14% registers: retail reloads field_94 for the second compare of the last two pairs; MWCC keeps one load.
 extern "C" u32 fn_8029D3AC(void) {
-    bool b = (lbl_804BF8C4->field_94 == 3 || lbl_804BF8C4->field_94 == 6) ||
-             (lbl_804BF8C4->field_94 == 4 || lbl_804BF8C4->field_94 == 7);
-    if (b) {
-        return 1;
-    }
-    bool c = lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8;
-    if (c) {
-        return 1;
-    }
-    return 0;
+    return (lbl_804BF8C4->field_94 == 3 || lbl_804BF8C4->field_94 == 6) ||
+           (lbl_804BF8C4->field_94 == 4 || lbl_804BF8C4->field_94 == 7) ||
+           (lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8);
 }
 
 extern "C" s32 fn_8029CC54(s32 arg0, s32 arg1) {
@@ -440,139 +435,28 @@ extern "C" void fn_8029D2C4(RPGolConfig* pObj, s32 idx, s32* pOut1, s32* pOut2) 
 }
 
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 size, u32 count);
-extern "C" void* fn_8029E5EC(void* pObj, int freeFlag);
 
-// TODO(fork): 57.73% scheduling: the target is the compiler-made static init of a global table (frame 0x130); this hand-written version has a 0x100 frame and different float-register allocation.
-extern "C" u32 lbl_804A896C[];
-extern "C" u8 lbl_804A8B48[];
-extern "C" void __register_global_object(void* pObj, void* pDtor, void* pArg);
-extern "C" void fn_8029E5D0(void);
+// The configuration table: constant members land in .data, the EGG::Vector3f
+// members are constructed at startup by the compiler's __sinit.
+extern EGG::Vector3f lbl_804A896C;
 
-extern "C" void fn_8029E2E8(void) {
-    u32* pTable;
-    u32* pSrc;
-    f32 f00;
-    f32 f01;
-    f32 f02;
-    f32 f03;
-    f32 f04;
-    f32 f05;
-    f32 f06;
-    f32 f07;
-    f32 f08;
-    f32 f09;
-    f32 f10;
-    f32 f11;
-    f32 f12;
-    f32 f13;
-    f32 f14;
-    f32 f15;
-    f32 f16;
-    f32 f17;
-    f32 f18;
-    f32 f19;
-    f32 f20;
-    f32 f21;
-    f32 f22;
-    f32 f23;
-    f32 f24;
-    f32 f25;
-    f32 f26;
-    f32 f27;
-    f32 f28;
-    f32 f29;
-
-    pTable = (u32*)lbl_803C7AA0;
-    pSrc = (u32*)lbl_804A896C;
-    f00 = 93.0f;
-    f01 = 140.3f;
-    f02 = -1522.8f;
-    f03 = 160.5f;
-    f04 = -6.6f;
-    f05 = -374.2f;
-    f06 = -489.7f;
-    f07 = -42.5f;
-    f08 = -2095.6f;
-    f09 = -79.4f;
-    f10 = 3.9f;
-    f11 = -710.0f;
-    f12 = 409.2f;
-    f13 = 2.2f;
-    f14 = -1959.8f;
-    f15 = 199.8f;
-    f16 = 110.5f;
-    f17 = -1720.0f;
-    f18 = 554.0f;
-    f19 = 107.8f;
-    f20 = -316.6f;
-    f21 = 335.0f;
-    f22 = 195.1f;
-    f23 = -861.0f;
-    f24 = -257.2f;
-    f25 = -61.8f;
-    f26 = -1466.4f;
-    f27 = 0.0f;
-    f28 = -24.0f;
-    f29 = -910.0f;
-
-    pTable[6] = *(u32*)&f00;
-    pTable[7] = *(u32*)&f01;
-    pTable[8] = *(u32*)&f02;
-    pTable[15] = *(u32*)&f03;
-    pTable[16] = *(u32*)&f04;
-    pTable[17] = *(u32*)&f05;
-    pTable[24] = *(u32*)&f06;
-    pTable[25] = *(u32*)&f07;
-    pTable[26] = *(u32*)&f08;
-    pTable[33] = *(u32*)&f09;
-    pTable[34] = *(u32*)&f10;
-    pTable[35] = *(u32*)&f11;
-    pTable[42] = *(u32*)&f12;
-    pTable[43] = *(u32*)&f13;
-    pTable[44] = *(u32*)&f14;
-    pTable[51] = *(u32*)&f15;
-    pTable[52] = *(u32*)&f16;
-    pTable[53] = *(u32*)&f17;
-    pTable[60] = *(u32*)&f18;
-    pTable[61] = *(u32*)&f19;
-    pTable[62] = *(u32*)&f20;
-    pTable[69] = *(u32*)&f21;
-    pTable[70] = *(u32*)&f22;
-    pTable[71] = *(u32*)&f23;
-    pTable[78] = *(u32*)&f24;
-    pTable[79] = *(u32*)&f25;
-    pTable[80] = *(u32*)&f26;
-    pTable[87] = *(u32*)&f27;
-    pTable[88] = *(u32*)&f28;
-    pTable[89] = *(u32*)&f29;
-    pTable[96] = pSrc[0];
-    pTable[97] = pSrc[1];
-    pTable[98] = pSrc[2];
-    pTable[105] = pSrc[0];
-    pTable[106] = pSrc[1];
-    pTable[107] = pSrc[2];
-    pTable[114] = pSrc[0];
-    pTable[115] = pSrc[1];
-    pTable[116] = pSrc[2];
-    pTable[123] = pSrc[0];
-    pTable[124] = pSrc[1];
-    pTable[125] = pSrc[2];
-
-    __register_global_object(NULL, (void*)fn_8029E5D0, lbl_804A8B48);
-}
-
-extern "C" void fn_8029E5D0(void) {
-    __destroy_arr(lbl_803C7AA0, (void*)fn_8029E5EC, 0x24, 0xF);
-}
-
-extern "C" void* fn_8029E5EC(void* pObj, int freeFlag) {
-    if (pObj != NULL) {
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
+GolCfgEntry lbl_803C7AA0[15] = {
+    {"fc1", 4, 0, -136.0f, -216.0f, -2.9f, EGG::Vector3f(93.0f, 140.3f, -1522.8f)},
+    {"fc3", 3, 3, 198.0f, -520.0f, 2.1f, EGG::Vector3f(160.5f, -6.6f, -374.2f)},
+    {"fc8", 5, 3, 958.0f, -246.0f, -4.3f, EGG::Vector3f(-489.7f, -42.5f, -2095.6f)},
+    {"fc14", 3, 2, 64.0f, -380.0f, 2.4f, EGG::Vector3f(-79.4f, 3.9f, -710.0f)},
+    {"fc5", 5, 2, -1354.0f, -96.0f, -3.0f, EGG::Vector3f(409.2f, 2.2f, -1959.8f)},
+    {"fc16", 4, 1, -980.0f, -451.0f, -1.3f, EGG::Vector3f(199.8f, 110.5f, -1720.0f)},
+    {"fc12", 4, 0, -331.0f, -940.0f, 2.4f, EGG::Vector3f(554.0f, 107.8f, -316.6f)},
+    {"fc9", 3, 2, -397.0f, -205.0f, 0.4f, EGG::Vector3f(335.0f, 195.1f, -861.0f)},
+    {"fc13", 5, 2, 1044.0f, -287.0f, -4.5f, EGG::Vector3f(-257.2f, -61.8f, -1466.4f)},
+    {"fc11", 3, 3, 0.0f, -205.0f, -0.8f, EGG::Vector3f(0.0f, -24.0f, -910.0f)},
+    {"E3", 4, 0, 0.0f, 0.0f, 0.0f, lbl_804A896C},
+    {"survey", 5, 0, 0.0f, 0.0f, 0.0f, lbl_804A896C},
+    {"angle", 5, 0, 0.0f, 0.0f, 0.0f, lbl_804A896C},
+    {"fc18", 5, 0, 0.0f, 0.0f, 0.0f, lbl_804A896C},
+    {},
+};
 
 extern "C" void* spActiveController__19RPSysCoreController;
 extern "C" u32 fn_801E7480(void* pObj, s32 row, s32 col);

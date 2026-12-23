@@ -194,8 +194,6 @@ extern "C" void fn_8029B2FC(RPGolSimulateManager* pThis) {
  *
  * @param pThis Manager
  */
-// TODO(fork): 99.14% registers: every instruction matches except that near,
-// the objects pointer and the item offset get a permuted set of r28..r30.
 extern "C" void fn_8029B43C(RPGolSimulateManager* pThis) {
     if (pThis->pCurrent->field_5C != 0) {
         if (pThis->pCurrent->field_138 != 0) {
@@ -215,7 +213,7 @@ extern "C" void fn_8029B43C(RPGolSimulateManager* pThis) {
         nw4r::math::VEC3* pPos = fn_80292294(lbl_804BF868);
         f32 dist = PSVECSquareDistance((const Vec*)pThis->pCurrent->mpUnk4C,
                                       (const Vec*)pPos);
-        bool near = dist < 10000.0f;
+        BOOL near = dist < 10000.0f;
 
         for (s32 i = 0; i < 4; i++) {
             fn_802B02A8(&pThis->pItems[i],

@@ -1,5 +1,8 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPKernel/RPSysTutorialWinMgr.h>
+#include <Pack/RPSports/RPGolScene/RPGolMain.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 
@@ -123,7 +126,7 @@ extern "C" void fn_8028E2EC(void* pObj, int arg);
 
 // Extern Data used by fn_802AB388
 extern "C" RPGolWindCtxHolder* lbl_804BF890;
-extern "C" void* lbl_804BF850;
+extern "C" UnkGolMainObj* lbl_804BF850;
 
 
 extern "C" void fn_802AC2A0(RPGolWindState* pState) __attribute__((never_inline)) {
@@ -415,5 +418,107 @@ extern "C" void fn_802AB778(void* pObj) {
                 }
             }
         }
+    }
+}
+
+
+extern "C" EGG::CoreController* fn_802A0CA8(RPGolPlayer* pPlayer);
+extern "C" void fn_802A2210(RPGolPlayerManager* pObj);
+extern "C" int fn_8019A40C(RPSysTutorialWinMgr* pMgr);
+extern "C" void fn_8019A644(RPSysTutorialWinMgr* pMgr, u32 window, u32 param);
+extern "C" int fn_8019A5CC(RPSysTutorialWinMgr* pMgr, u32 x, u32 y, u32 z);
+extern "C" int fn_8019A458(RPSysTutorialWinMgr* pMgr, u8 showButton,
+                           u16 autoCloseFrames);
+extern "C" void fn_8029B29C(void* pObj);
+extern "C" RPSysTutorialWinMgr* lbl_804BF560;
+
+extern "C" void fn_802ABD50() {
+    RPGolWindManager* pMgr = lbl_804BF920;
+    s32 state = pMgr->mUnk2C;
+    if (state == 5) {
+        RPSysTutorialWinMgr* pWin = lbl_804BF560;
+        u32 flags = pWin->mFlags;
+        if (flags & 1) {
+            if (flags & 8) {
+                RPSndAudioMgr::instance()->startSystemSe((unsigned int)0xBF);
+            }
+            fn_8019A40C(pWin);
+            return;
+        }
+        pMgr->mUnk2C = 0;
+        pMgr->mUnk24 = 0;
+        return;
+    }
+
+    if (lbl_804BF8D0->mUnk33C == 0) {
+        if (lbl_804BF560->mFlags & 1) {
+            pMgr->mUnk2C = 5;
+        }
+        return;
+    }
+
+    switch (state) {
+    case 0: {
+        if (!lbl_804BF8D0->mpCurrentPlayer->mUnk38) {
+            return;
+        }
+        s32 count = pMgr->mUnk24 + 1;
+        pMgr->mUnk24 = count;
+        if (count > 0x384) {
+            lbl_804BF948->mpSound->mB4 = 1;
+            pMgr->mUnk2C = 1;
+        }
+        if (fn_802A0CA8(lbl_804BF8D0->mpCurrentPlayer)->getCoreStatus()->getHold() &
+            0x70F) {
+            pMgr->mUnk24 = 0;
+        }
+        return;
+    }
+    case 1: {
+        if (fn_802A0CA8(lbl_804BF8D0->mpCurrentPlayer)->getCoreStatus()->getRelease() &
+            0x800) {
+            pMgr->mUnk2C = 2;
+        }
+        return;
+    }
+    case 2: {
+        if (fn_802A0CA8(lbl_804BF8D0->mpCurrentPlayer)->getCoreStatus()->getRelease() &
+            0x800) {
+            lbl_804BF8D0->mUnk33D = 0;
+            pMgr->mUnk2C = 3;
+        }
+        return;
+    }
+    case 3: {
+        u16 mode = lbl_804BF8D0->mpCurrentPlayer->mUnk6C;
+        bool inRange = mode == 6 || mode == 10 || mode == 11;
+        u32 y = inRange ? 0x5A5F : 0x5A5E;
+        lbl_804BF948->mpSound->mB4 = 1;
+        fn_8019A644(lbl_804BF560, 0, 0);
+        fn_8019A5CC(lbl_804BF560, lbl_804BF850->mUnk0C, y, 0);
+        fn_8019A458(lbl_804BF560, 0, 0);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0xBE);
+        pMgr->mUnk2C = 4;
+        return;
+    }
+    case 4: {
+        fn_802A2210(lbl_804BF8D0);
+        if (fn_802A0CA8(lbl_804BF8D0->mpCurrentPlayer)->getCoreStatus()->getTrigger() &
+            0xF0F) {
+            fn_8019A40C(lbl_804BF560);
+            RPSndAudioMgr::instance()->startSystemSe((unsigned int)0xBF);
+            lbl_804BF948->mpSound->mB4 = 0;
+            RPGolPlayerManager* p = lbl_804BF8D0;
+            fn_8029E62C(p->mpCurrentPlayer, 0);
+            p->mUnk33D = 1;
+            pMgr->mUnk2C = 5;
+            pMgr->mUnk28 = 0;
+            return;
+        }
+        if (pMgr->mUnk28 != 0) {
+            fn_8029B29C(lbl_804BF890);
+        }
+        break;
+    }
     }
 }

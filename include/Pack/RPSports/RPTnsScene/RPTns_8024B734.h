@@ -16,6 +16,7 @@ class RPSysLayout;
 class RPSysLytAnmObj;
 class RPSysKokeshiIcon;
 class Unk803C4230;
+struct Unk8024846C;
 
 //! @addtogroup rp_tns_scene
 //! @{
@@ -60,10 +61,10 @@ public:
     Unk803C4230* mpUnk54[9];         // at 0x54
     RPSysKokeshiIcon* mpUnk78[5];    // at 0x78
     RPSysKokeshiIcon* mpUnk8C[9];    // at 0x8C
-    void* mpUnkB0[5];                // at 0xB0
-    void* mpUnkC4[9];                // at 0xC4
-    void* mpUnkE8[5];                // at 0xE8
-    void* mpUnkFC[9];                // at 0xFC
+    RPSysKokeshiIcon* mpUnkB0[5];    // at 0xB0
+    RPSysKokeshiIcon* mpUnkC4[9];    // at 0xC4
+    Unk8024846C* mpUnkE8[5];         // at 0xE8
+    Unk8024846C* mpUnkFC[9];         // at 0xFC
 };
 
 /**
@@ -81,8 +82,8 @@ public:
     virtual ~Unk803C4F58(); // at 0x8
 
 public:
-    u32 mUnk60; // at 0x60
-    u32 mUnk64; // at 0x64
+    s32 mUnk60; // at 0x60
+    s32 mUnk64; // at 0x64
 };
 
 //! @}

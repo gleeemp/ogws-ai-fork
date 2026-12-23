@@ -99,14 +99,6 @@ extern "C" s32 fn_8020943C(u32 arg);
 extern "C" void fn_80211CB4(void* pObj, void* pRecord);
 
 /**
- * @brief Player object held by this unit's object
- */
-struct Unk80209320_Player {
-    u8 pad_00[0x10];                         // at 0x0
-    RPSportsPlayerData* mpSportsPlayerData;  // at 0x10
-};
-
-/**
  * @brief Looks up a pair in the three tables
  */
 extern "C" s32 fn_80208744(s32 arg0, s32 arg1) {
@@ -159,7 +151,7 @@ struct Unk80208814Record {
 extern "C" void fn_80208814(u32 arg0, s32 arg1) {
     RPSysPlayerMgr* pMgr = RPSysPlayerMgr::instance();
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)pMgr->getPlayer(0)).mpSportsPlayerData;
+        pMgr->getPlayer(0).getSportsPlayerData();
     void* pObj = lbl_804BF708;
     u32 valueA;
     u32 valueB;
@@ -289,8 +281,8 @@ extern "C" void fn_80208CA0(Unk80208744_Entry* pOut, u32 count, u16 defaultIdx,
                             Unk80208744_Entry* pTable, s32 flag) {
     Unk80208744_Entry* pEntry;
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-            .mpSportsPlayerData;
+        RPSysPlayerMgr::instance()->getPlayer(0)
+            .getSportsPlayerData();
     void* pObj = lbl_804BF708;
     u16 idx = 0;
     s32 result = 0;
@@ -352,7 +344,7 @@ extern "C" void fn_80208CA0(Unk80208744_Entry* pOut, u32 count, u16 defaultIdx,
 extern "C" void fn_80208BF0(void* pVecA, void* pVecB, s32 arg2) {
     RPSysPlayerMgr* pMgr = RPSysPlayerMgr::instance();
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)pMgr->getPlayer(0)).mpSportsPlayerData;
+        pMgr->getPlayer(0).getSportsPlayerData();
     void* pObj = lbl_804BF708;
 
     fn_801E740C(pObj, pVecA, pVecB);
@@ -502,8 +494,8 @@ extern "C" void fn_80208E64(u32 year, u32 month, u32 day, wchar_t* pBuffer,
  */
 extern "C" bool fn_80209094() {
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-            .mpSportsPlayerData;
+        RPSysPlayerMgr::instance()->getPlayer(0)
+            .getSportsPlayerData();
     if (pData->getPhysicalEndCount() == 0 &&
         pData->getPhysicalBeginLastDate() == 0) {
         return true;
@@ -516,8 +508,8 @@ extern "C" bool fn_80209094() {
  */
 extern "C" u16 fn_802090F4(s32 arg) {
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-            .mpSportsPlayerData;
+        RPSysPlayerMgr::instance()->getPlayer(0)
+            .getSportsPlayerData();
     if (pData->getPhysicalEndLastDate() != 0) {
         for (s32 i = 0; i < 3; i++) {
             u8 event = pData->getPhysicalEvent(i);
@@ -534,6 +526,9 @@ extern "C" u16 fn_802090F4(s32 arg) {
  *
  * @param arg Physical event index
  */
+// TODO(fork): 92.19% registers: arg and the loop counter swap the two
+// callee-saved registers (retail keeps arg in r30, the counter in r29); every
+// source shape tried keeps the same allocation.
 extern "C" s32 fn_802091B0(s32 arg) {
     u32 valueA;
     u32 valueB;
@@ -542,12 +537,12 @@ extern "C" s32 fn_802091B0(s32 arg) {
     for (s32 i = 0; i < 3; i++) {
         fn_801E73BC(pObj, &valueA, &valueB, i);
         if (arg == fn_80208744(valueA, valueB)) {
-            u32 a = valueA;
             u32 b = valueB;
+            u32 a = valueA;
             u16 stat = fn_801E73D8(pObj, i);
             s32 value = (s32)((f32)stat * lbl_8038A490[a][b]);
             if ((u16)value > 1000) {
-                return 1000;
+                value = 1000;
             }
             return value;
         }
@@ -584,6 +579,9 @@ extern "C" u8 fn_80209294(s32 year, s32 month) {
  *
  * @param arg Raw value
  */
+// TODO(fork): 89.37% scheduling: the unrolled sum and every later instruction
+// match; only the prologue's independent loads (the conversion constant, the
+// divisor) are ordered differently, and loop, add and cast spellings keep it.
 extern "C" s32 fn_8020943C(u32 arg) {
     f32 sum = lbl_804C2228;
     for (s32 i = 0; i < 5; i++) {
@@ -616,8 +614,8 @@ extern "C" s32 fn_8020943C(u32 arg) {
  */
 extern "C" bool fn_80209388(u32 date) {
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-            .mpSportsPlayerData;
+        RPSysPlayerMgr::instance()->getPlayer(0)
+            .getSportsPlayerData();
     u16 last = pData->getPhysicalBeginLastDate();
     if (last == date) {
         return false;
@@ -639,16 +637,16 @@ extern "C" bool fn_80209388(u32 date) {
  * @brief Gets the last physical begin date of the first player
  */
 extern "C" u16 fn_80209320() {
-    return ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-        .mpSportsPlayerData->getPhysicalBeginLastDate();
+    return RPSysPlayerMgr::instance()->getPlayer(0)
+        .getSportsPlayerData()->getPhysicalBeginLastDate();
 }
 
 /**
  * @brief Gets the last physical end date of the first player
  */
 extern "C" u16 fn_80209350() {
-    return ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-        .mpSportsPlayerData->getPhysicalEndLastDate();
+    return RPSysPlayerMgr::instance()->getPlayer(0)
+        .getSportsPlayerData()->getPhysicalEndLastDate();
 }
 
 /**
@@ -716,8 +714,8 @@ extern "C" void fn_802096D4(u16 date, s32 monthOffset, u16* pOut) {
     pOut[0] = 0;
 
     RPSportsPlayerData* pData =
-        ((const Unk80209320_Player&)RPSysPlayerMgr::instance()->getPlayer(0))
-            .mpSportsPlayerData;
+        RPSysPlayerMgr::instance()->getPlayer(0)
+            .getSportsPlayerData();
 
     OSCalendarTime time = fn_802095E0(date);
     s32 year = time.year;
@@ -764,28 +762,11 @@ extern "C" void fn_802096D4(u16 date, s32 monthOffset, u16* pOut) {
 }
 
 /**
- * @brief Inner layout object for fn_80209A58
- */
-struct Unk80209A58_Inner;
-
-typedef f32 (*Unk80209A58_Fn)(Unk80209A58_Inner*, s32, s32);
-
-struct Unk80209A58_Table {
-    u8 pad_00[0x58];       // at 0x0
-    Unk80209A58_Fn pFn;    // at 0x58
-};
-
-struct Unk80209A58_Inner {
-    u8 pad_00[0x68];              // at 0x0
-    Unk80209A58_Table* pTable;    // at 0x68
-};
-
-/**
  * @brief Middle object for fn_80209A58
  */
 struct Unk80209A58_Mid {
     u8 pad_00[0x2C];              // at 0x0
-    Unk80209A58_Inner* pInner;    // at 0x2C
+    RPGrpModelAnm* pInner;        // at 0x2C
 };
 
 /**
@@ -806,8 +787,7 @@ extern "C" bool fn_80209A58(Unk80209A58_Outer* pObj) {
         return true;
     }
 
-    Unk80209A58_Inner* pInner = pObj->pMid->pInner;
-    return pInner->pTable->pFn(pInner, 0, 0) >= 49.0f;
+    return pObj->pMid->pInner->GetFrame(RPGrpModelAnm::Anm_Chr, 0) >= 49.0f;
 }
 
 /**
@@ -958,11 +938,6 @@ struct Unk80209F00_Obj {
  *
  * @param pObj Title background object
  */
-// TODO(fork): 93.58% layout/types: retail calls the 0x10 virtual with a fifth,
-// defaulted-zero argument, so each of the eight sites opens with a `li r8, 0`.
-// Widening RPGrpModelAnm::RegistFromResFile in its two headers reaches 100.00%
-// but the two definitions in RPGrpModelAnmImplement.cpp must take the
-// parameter too, and that unit is outside this one's file set.
 extern "C" void fn_80209F00(Unk80209F00_Obj* pObj) {
     void* pFile = RPUtlGameResourceMgr::instance()->getFile(lbl_8038A5A8, 1);
     RPGrpHandle handle = RPGrpModelResManager::GetCurrent()->CreateData(
@@ -1027,6 +1002,9 @@ static inline Unk80208744_Entry PickEntry(u32 count, u16 defaultIdx,
     return tmp;
 }
 
+// TODO(fork): 99.81% frame-only: every instruction matches; the frame is 0x80
+// against retail's 0x70 because the first picked entry is copied to its own
+// 12-byte slot, so only r1 offsets differ.
 extern "C" void fn_802098D4(u32* pOut0, u32* pOut1, s32 flag) {
     Unk80208744_Entry entry;
     u16 index = RPUtlRandom::getU32(6);
@@ -1034,18 +1012,21 @@ extern "C" void fn_802098D4(u32* pOut0, u32* pOut1, s32 flag) {
     entry = PickEntry(lbl_804C2210[0], lbl_804C2218[0],
                       lbl_803C34E8.pEntries0, flag);
     Unk802098D4_Index* pIndex = &lbl_8038A584[index];
-    pOut0[pIndex->field_0x0] = entry.field_0x0;
-    pOut1[pIndex->field_0x0] = entry.field_0x4;
+    u16 idx = pIndex->field_0x0;
+    pOut0[idx] = entry.field_0x0;
+    pOut1[idx] = entry.field_0x4;
 
     entry = PickEntry(lbl_804C2210[1], lbl_804C2218[1],
                       lbl_803C34E8.pEntries1, flag);
-    pOut0[pIndex->field_0x2] = entry.field_0x0;
-    pOut1[pIndex->field_0x2] = entry.field_0x4;
+    idx = pIndex->field_0x2;
+    pOut0[idx] = entry.field_0x0;
+    pOut1[idx] = entry.field_0x4;
 
     entry = PickEntry(lbl_804C2210[2], lbl_804C2218[2],
                       lbl_803C34E8.pEntries2, flag);
-    pOut0[pIndex->field_0x4] = entry.field_0x0;
-    pOut1[pIndex->field_0x4] = entry.field_0x4;
+    idx = pIndex->field_0x4;
+    pOut0[idx] = entry.field_0x0;
+    pOut1[idx] = entry.field_0x4;
 }
 
 /**

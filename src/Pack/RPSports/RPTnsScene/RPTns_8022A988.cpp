@@ -1,4 +1,9 @@
+#include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPGraphics/RPGrpModelAnm.h>
 #include <Pack/RPSports/RPTnsScene.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8022B7D4.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8022C4A4.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8023A7D4.h>
 
 // Declarations of functions defined in other units
 extern "C" void fn_801BE340(void* pObj);
@@ -295,4 +300,208 @@ extern "C" void fn_8022A988(Unk8022A988* pObj) {
     while ((pNode = cursorNext(pObj->pHolder->pList)) != NULL) {
         pNode->field_0x1C |= 1;
     }
+}
+
+// Extern Data (fn_8022AD90)
+extern "C" f32 lbl_804A4770[3];
+extern "C" f32 lbl_804A4788[3];
+
+// TODO(fork): 82.26% registers: the structure, frame and instruction sequence
+// match; the callee-saved register homes and the schedules of the placement
+// loops still differ.
+/**
+ * @brief Resets the pool's lists and randomly places its entries
+ *
+ * @param pOuter Object owning the pool
+ */
+extern "C" void fn_8022AD90(Unk8022B438Outer* pOuter) {
+    TListNodeList* pList;
+    Unk803C4358* pEntry;
+    TListNode* pFreeNode;
+    s32 offset;
+    s32 i;
+    s32 order[0x30];
+    s32* pOrder;
+    nw4r::math::VEC3 pos;
+    nw4r::math::MTX33 mtx;
+    f32 z;
+
+    {
+        Unk803C4308* pPool = pOuter->mpPool;
+
+        pPool->mpNodeList[0]->Reset();
+        pPool->mpNodeList[1]->Reset();
+
+        i = pPool->mNumObject - 1;
+        offset = i * 4;
+        do {
+            pList = pPool->mpNodeList[1];
+            pFreeNode = pList->mpFreeNode;
+            pEntry = *(Unk803C4358**)((u8*)pPool->mpObject + offset);
+
+            if (pFreeNode != NULL) {
+                pList->mpFreeNode = pFreeNode->mpNext;
+            }
+
+            if (pFreeNode != NULL) {
+                *pFreeNode->mpValue = (u32)pEntry;
+                pFreeNode->mpNext = pList->mHead.mpNext;
+                pFreeNode->mpPrev = &pList->mHead;
+
+                if (pList->mHead.mpNext != NULL) {
+                    pList->mHead.mpNext->mpPrev = pFreeNode;
+                }
+
+                pList->mHead.mpNext = pFreeNode;
+            }
+
+            i--;
+            offset -= 4;
+        } while (i >= 0);
+    }
+
+    for (i = 0x2f; i >= 0; i--) {
+        pEntry = pOuter->mpPool->mpObject[i];
+        pEntry->mUnk10 = 0.0f;
+        pEntry->mUnk14 = 0.0f;
+        pEntry->mUnk18 = 0;
+        pEntry->mUnk1C = 0;
+        pEntry->mUnk20.x = lbl_804A4770[0];
+        pEntry->mUnk20.y = lbl_804A4770[1];
+        pEntry->mUnk20.z = lbl_804A4770[2];
+
+        RPGrpModelAnm* pAnm = pEntry->mpUnk0C->mpModel->GetModelAnm();
+        s32 numFrame = pAnm->GetNumFrame(RPGrpModelAnm::Anm_Chr, 0);
+
+        u32 seed = lbl_804BF678;
+        u32 x = lbl_804BF67C;
+        seed = seed * 0x41C64E6D + 0x3039;
+        lbl_804BF678 = seed;
+        if ((x & 1) != 0) {
+            x ^= 0x11020;
+        }
+        u32 y = x >> 1;
+        lbl_804BF67C = y;
+        s32 v = (s32)((seed ^ y) >> 1) & 0x7FFF;
+
+        pAnm->Start(RPGrpModelAnm::Anm_Chr, 0,
+                    (f32)numFrame * ((f32)v / 32767.0f));
+    }
+
+    pOrder = order;
+    i = 0x2f;
+    do {
+        *pOrder++ = i;
+    } while (--i >= 0);
+
+    {
+        u32 seed = lbl_804BF678;
+        u32 x = lbl_804BF67C;
+
+        i = 0x2f;
+        do {
+            seed = seed * 0x41C64E6D + 0x3039;
+            if ((x & 1) != 0) {
+                x ^= 0x11020;
+            }
+            x >>= 1;
+            s32 j = (s32)((seed ^ x) >> 1) % i;
+            s32 tmp = order[i];
+            order[i] = order[j];
+            order[j] = tmp;
+        } while (--i >= 1);
+
+        lbl_804BF678 = seed;
+        lbl_804BF67C = x;
+    }
+
+    z = -160.0f;
+    i = 0x2f;
+    do {
+        pEntry = pOuter->mpPool->mpObject[order[i]];
+
+        pos.x = 102.0f;
+        pos.y = 0.0f;
+        pos.z = z;
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        u32 r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randX =
+            (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pos.x += 2.0f * randX;
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randZ =
+            (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pos.z += 3.0f * randZ;
+
+        pEntry->mpUnk0C->mVec08 = pos;
+
+        mtx._00 = 0.0f;
+        mtx._01 = 0.0f;
+        mtx._02 = 1.0f;
+        mtx._10 = lbl_804A4788[0];
+        mtx._11 = lbl_804A4788[1];
+        mtx._12 = lbl_804A4788[2];
+        mtx._20 = -1.0f;
+        mtx._21 = 0.0f;
+        mtx._22 = 0.0f;
+        pEntry->mpUnk0C->mMtx14 = mtx;
+
+        z += (320.0f / 23.0f);
+    } while (--i >= 0x18);
+
+    z = -160.0f;
+    i = 0x17;
+    do {
+        pEntry = pOuter->mpPool->mpObject[order[i]];
+
+        pos.x = -102.0f;
+        pos.y = 0.0f;
+        pos.z = z;
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        u32 r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randX =
+            (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pos.x += 2.0f * randX;
+
+        lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
+        if ((lbl_804BF67C & 1) != 0) {
+            lbl_804BF67C ^= 0x11020;
+        }
+        lbl_804BF67C >>= 1;
+        r = lbl_804BF678 ^ lbl_804BF67C;
+        f32 randZ =
+            (f32)((s32)((r >> 1) & 0x7FFF) - 0x4000) / 16383.0f;
+        pos.z += 3.0f * randZ;
+
+        pEntry->mpUnk0C->mVec08 = pos;
+
+        mtx._00 = 0.0f;
+        mtx._01 = 0.0f;
+        mtx._02 = -1.0f;
+        mtx._10 = lbl_804A4788[0];
+        mtx._11 = lbl_804A4788[1];
+        mtx._12 = lbl_804A4788[2];
+        mtx._20 = 1.0f;
+        mtx._21 = 0.0f;
+        mtx._22 = 0.0f;
+        pEntry->mpUnk0C->mMtx14 = mtx;
+
+        z += (320.0f / 23.0f);
+    } while (--i >= 0);
 }

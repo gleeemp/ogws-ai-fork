@@ -3,6 +3,7 @@
 #include <egg/types_egg.h>
 
 #include <egg/gfxe/eggDrawPathBase.h>
+#include <egg/prim/eggAssert.h>
 
 namespace EGG {
 
@@ -22,6 +23,21 @@ public:
     virtual u16 getNumStep() const; // at 0x1C
     virtual void internalCalc();    // at 0x24
     virtual void internalDraw(u16); // at 0x28
+
+    // Assumed names: the asserts give the parameter names and the lines
+    void SetFocusDepth(f32 depth) {
+        mFocusDepth = depth;
+    }
+    void SetFocusRange(f32 range) {
+#line 119
+        EGG_ASSERT(range > 0.f);
+        mFocusRange = range;
+    }
+    void SetBlurRadius(f32 radius) {
+#line 143
+        EGG_ASSERT(radius > 0.f);
+        unk90 = radius;
+    }
 
 private:
     enum Step {

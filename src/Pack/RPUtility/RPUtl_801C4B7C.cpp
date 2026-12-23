@@ -492,15 +492,11 @@ extern "C" void fn_801C4C38(Unk801C4FE0* pSelf, EGG::Vector3f* pOutA, EGG::Vecto
         pSelf->unk80(1, 3) = EGG::Vector3f::zero.y;
         pSelf->unk80(2, 3) = EGG::Vector3f::zero.z;
 
-        pSelf->unkB0(0, 0) = pSelf->unk34[2].x;
-        pSelf->unkB0(0, 1) = pSelf->unk34[2].y;
-        pSelf->unkB0(0, 2) = pSelf->unk34[2].z;
-        pSelf->unkB0(1, 0) = pSelf->unk34[1].x;
-        pSelf->unkB0(1, 1) = pSelf->unk34[1].y;
-        pSelf->unkB0(1, 2) = pSelf->unk34[1].z;
-        pSelf->unkB0(2, 0) = pSelf->unk34[0].x;
-        pSelf->unkB0(2, 1) = pSelf->unk34[0].y;
-        pSelf->unkB0(2, 2) = pSelf->unk34[0].z;
+        for (int i = 0; i < 3; i++) {
+            pSelf->unkB0(i, 0) = pSelf->unk34[2 - i].x;
+            pSelf->unkB0(i, 1) = pSelf->unk34[2 - i].y;
+            pSelf->unkB0(i, 2) = pSelf->unk34[2 - i].z;
+        }
         pSelf->unkB0(0, 3) = EGG::Vector3f::zero.x;
         pSelf->unkB0(1, 3) = EGG::Vector3f::zero.y;
         pSelf->unkB0(2, 3) = EGG::Vector3f::zero.z;

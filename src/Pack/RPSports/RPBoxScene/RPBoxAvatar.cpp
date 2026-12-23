@@ -209,9 +209,6 @@ static inline void BlendPoint(nw4r::math::VEC3& rOut,
 extern RPBoxCurve lbl_804A992C;
 extern "C" void fn_802E8CD4(void* pObj, u8 player, u32 type,
                             nw4r::math::VEC3* pOut);
-extern "C" char lbl_803C4B9C[];
-extern "C" char lbl_803C4BA8[];
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
 
 /**
  * @brief Places the camera around the boxer for the shaking sandbag shots
@@ -398,16 +395,12 @@ extern "C" void fn_802F262C(Unk803C9794Cam* pObj, int arg, f32 time) {
                                       ->GetDrawPathDOF();
     nw4r::math::VEC3 dir;
     VEC3Sub(&dir, &pObj->mTarget, &pObj->mPosition);
-    f32 focusDepth = nw4r::math::VEC3Len(&dir);
+    pDrawPath->mpDOF->SetFocusDepth(nw4r::math::VEC3Len(&dir));
     f32 focusRange = depthDiff * 1.4f;
     if (focusRange < 30.0f) {
         focusRange = 30.0f;
     }
-    pDrawPath->mpDOF->mFocusDepth = focusDepth;
-    if (!(focusRange > 0.0f)) {
-        system_halt(lbl_803C4BA8, 0x77, lbl_803C4B9C);
-    }
-    pDrawPath->mpDOF->mFocusRange = focusRange;
+    pDrawPath->mpDOF->SetFocusRange(focusRange);
 }
 
 extern "C" void fn_802F57A0(Unk802F57A0Obj* pObj, f32 f1, u16 a, u16 b, u16 c) {
@@ -711,8 +704,6 @@ extern "C" void fn_802E9420(Unk802E9604Cam* pObj);
 /**
  * @brief Rebuilds the camera pose from the boxer's position and angle
  */
-// TODO(fork): 99.5% registers: the pose block is passed as a fabricated float
-// struct, and the last register assignment differs.
 extern "C" void fn_802F2440(Unk802F25F4Cam* pObj, int arg, f32 f1) {
     switch (arg) {
     case 1:
@@ -739,7 +730,7 @@ extern "C" void fn_802F2440(Unk802F25F4Cam* pObj, int arg, f32 f1) {
             tmp.y = block.unk10;
             tmp.z = block.unk14;
             pObj->mRotation = tmp;
-            pObj->mDistance = block.unk18;
+            pObj->SetDistance(block.unk18);
             pObj->mCameraType = RPGrpCamera::ECameraType_Orbit;
 
             pObj->CalcMatrix();

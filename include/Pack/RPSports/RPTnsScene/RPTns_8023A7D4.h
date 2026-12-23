@@ -29,7 +29,8 @@ public:
     char unk00[0x4 - 0x0]; // at 0x0
     RPGrpModel* mpModel;  // at 0x4 (fabricated)
     nw4r::math::VEC3 mVec08; // at 0x8
-    char unk14[0x44 - 0x14]; // at 0x14
+    nw4r::math::MTX33 mMtx14; // at 0x14
+    char unk38[0x44 - 0x38]; // at 0x38
 };
 
 // The pool's node lists, declared in RPTns_8023A484.h.

@@ -69,8 +69,8 @@ struct UnkF7378 {
 extern const RPBoxBallThrowTable lbl_80390E14;
 
 // Extern Data
-extern "C" f32 lbl_80390DFC[];
-extern "C" f32 lbl_80390E08[];
+extern "C" const f32 lbl_80390DFC[];
+extern "C" const f32 lbl_80390E08[];
 extern f32 lbl_804BDC2C;
 extern f32 lbl_804BDC30;
 extern f32 lbl_804BE8D0;

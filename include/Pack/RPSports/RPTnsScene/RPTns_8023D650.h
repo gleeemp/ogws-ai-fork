@@ -22,7 +22,8 @@ public:
     Unk803C4A4C* mpScene;    // at 0x0 (the object that owns the manager)
     char unk04[0x8 - 0x4];   // at 0x4
     s32 mState;             // at 0x8 (2 = its animation is updated)
-    char unk0C[0x1C - 0xC];  // at 0xC
+    nw4r::math::_VEC3 mPos; // at 0xC
+    u32 mUnk18;             // at 0x18
     Unk803C4A90* mpAnimArray; // at 0x1C (the three animation objects)
     Unk803C4A90* mpAnim;    // at 0x20 (the first of the three animations)
 };

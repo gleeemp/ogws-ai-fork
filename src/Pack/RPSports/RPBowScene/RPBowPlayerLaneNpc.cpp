@@ -1,13 +1,121 @@
+#include <cmath>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPKernel.h>
 
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 extern u8 lbl_804BF9E0;
+extern "C" nw4r::math::VEC3 lbl_804BD270[4];
 
 namespace Bowling {
 
 void fn_8034CFC4(NpcIdleState* pState, int arg1, int arg2);
+NpcIdleStateSub* fn_8034C95C(NpcIdleState* pState);
+
+/**
+ * @brief Updates the models of the player lane NPC
+ *
+ * @param pNpc Player lane NPC
+ */
+extern "C" void fn_80346E60(RPBowPlayerLaneNpc* pNpc) {
+    NpcIdleStateSub* pSub = fn_8034C95C(&pNpc->npcIdleState);
+
+    pNpc->pos = lbl_804BD270[pNpc->index] + pSub->pos;
+
+    f32 angle = pSub->targetRotation;
+    f32 rate = pSub->rotationSpeed;
+
+    if (std::fabs(angle - pNpc->rot.y) >
+        std::fabs(angle + 360.0f - pNpc->rot.y)) {
+        angle += 360.0f;
+    }
+    if (std::fabs(angle - pNpc->rot.y) >
+        std::fabs(angle - 360.0f - pNpc->rot.y)) {
+        angle -= 360.0f;
+    }
+
+    pNpc->rot.y = pNpc->rot.y + rate * (angle - pNpc->rot.y);
+
+    nw4r::math::MTX34 mtx;
+    nw4r::math::MTX34 rotMtx;
+
+    nw4r::math::MTX34Identity(&mtx);
+    nw4r::math::MTX34Trans(&mtx, &pNpc->pos, &mtx);
+    nw4r::math::MTX34RotXYZDeg(&rotMtx, pNpc->rot.x, pNpc->rot.y,
+                               pNpc->rot.z);
+    nw4r::math::MTX34Mult(&mtx, &mtx, &rotMtx);
+
+    nw4r::math::VEC3 scale(0.7f, 0.7f, 0.7f);
+
+    nw4r::math::MTX34 flipMtx = mtx;
+    flipMtx._10 *= -1.0f;
+    flipMtx._11 *= -1.0f;
+    flipMtx._12 *= -1.0f;
+    flipMtx._13 *= -1.0f;
+
+    for (int i = 0; i < 2; i++) {
+        if (pNpc->mKokeshis[i]->GetBodyModel()->GetScnObj() != NULL) {
+            pNpc->mKokeshis[i]->GetBodyModel()->GetScnObj()->SetMtx(
+                nw4r::g3d::ScnObj::MTX_LOCAL, i == 0 ? &mtx : &flipMtx);
+        }
+        pNpc->mKokeshis[i]->GetBodyModel()->SetBaseScale(scale);
+        pNpc->mKokeshis[i]->GetBodyModel()->UpdateFrame();
+
+        if (pNpc->isVisible) {
+            pNpc->mKokeshis[i]->GetBodyModel()->Calc();
+
+            nw4r::math::MTX34 leftMtx;
+            nw4r::math::MTX34 rightMtx;
+            nw4r::math::MTX34 headMtx;
+
+            pNpc->mKokeshis[i]->GetHeadJointMtx((EGG::Matrix34f*)&headMtx);
+            pNpc->mKokeshis[i]->GetLeftHandJointMtx((EGG::Matrix34f*)&leftMtx);
+            pNpc->mKokeshis[i]->GetRightHandJointMtx(
+                (EGG::Matrix34f*)&rightMtx);
+
+            if (i != 0) {
+                nw4r::math::MTX34 mirrorMtx(
+                    -1.0f, 0.0f, 0.0f, 0.0f,
+                    0.0f, 1.0f, 0.0f, 0.0f,
+                    0.0f, 0.0f, 1.0f, 0.0f);
+                nw4r::math::MTX34Mult(&headMtx, &headMtx, &mirrorMtx);
+            }
+
+            if (pNpc->mKokeshis[i]->GetNigaoeModel()->GetScnObj() != NULL) {
+                pNpc->mKokeshis[i]->GetNigaoeModel()->GetScnObj()->SetMtx(
+                    nw4r::g3d::ScnObj::MTX_LOCAL, &headMtx);
+            }
+            pNpc->mKokeshis[i]->GetNigaoeModel()->SetBaseScale(scale);
+            pNpc->mKokeshis[i]->GetNigaoeModel()->UpdateFrame();
+            pNpc->mKokeshis[i]->GetNigaoeModel()->Calc();
+
+            if (pNpc->mKokeshis[i]->GetLeftHandModel()->GetScnObj() !=
+                NULL) {
+                pNpc->mKokeshis[i]->GetLeftHandModel()->GetScnObj()->SetMtx(
+                    nw4r::g3d::ScnObj::MTX_LOCAL, &leftMtx);
+            }
+            pNpc->mKokeshis[i]->GetLeftHandModel()->SetBaseScale(scale);
+            pNpc->mKokeshis[i]->GetLeftHandModel()->UpdateFrame();
+            pNpc->mKokeshis[i]->GetLeftHandModel()->Calc();
+
+            if (pNpc->mKokeshis[i]->GetRightHandModel()->GetScnObj() !=
+                NULL) {
+                pNpc->mKokeshis[i]->GetRightHandModel()->GetScnObj()->SetMtx(
+                    nw4r::g3d::ScnObj::MTX_LOCAL, &rightMtx);
+            }
+            pNpc->mKokeshis[i]->GetRightHandModel()->SetBaseScale(scale);
+            pNpc->mKokeshis[i]->GetRightHandModel()->UpdateFrame();
+            pNpc->mKokeshis[i]->GetRightHandModel()->Calc();
+
+            if (i != 1 || lbl_804BF9E0 != 0) {
+                pNpc->mKokeshis[i]->GetBodyModel()->Entry();
+                pNpc->mKokeshis[i]->GetNigaoeModel()->Entry();
+                pNpc->mKokeshis[i]->GetLeftHandModel()->Entry();
+                pNpc->mKokeshis[i]->GetRightHandModel()->Entry();
+            }
+        }
+    }
+}
 
 /**
  * @brief Hides the active bowler and blends its model animations randomly

@@ -10,8 +10,8 @@ struct BowEntry {
     // total size: 0x74
     u8 unk_00[0x20];             // at 0x0
     s32 field_0x20;              // at 0x20
-    nw4r::math::VEC3 field_0x24;  // at 0x24
-    nw4r::math::VEC3 field_0x30;  // at 0x30
+    nw4r::math::_VEC3 field_0x24;  // at 0x24
+    nw4r::math::_VEC3 field_0x30;  // at 0x30
     nw4r::math::VEC3 field_0x3C;  // at 0x3C
     f32 field_0x48;              // at 0x48
     f32 field_0x4C;              // at 0x4C
@@ -113,37 +113,34 @@ extern "C" void fn_803486B0(Unk80348158* pObj) {
  * @param pEntry Active track entry
  * @param t Blend factor
  */
-// TODO(fork): 49.92% other: the body follows the retail instruction data flow
-// (lerp of two VEC3, two interpolated angles, a spherical direction) but the
-// frame is 32 bytes larger, so the saved FPR set and every stack slot differ.
+// TODO(fork): 94.94% registers: what is left is the FPR allocation of the
+// angle block and the up-vector temporary's stack slot.
 extern "C" void fn_80348278(Unk80348158*, UnkBowMtx* pMtx,
-                            BowEntry* pEntry, f32 t) {
+                            const BowEntry* pEntry, f32 t) {
     nw4r::math::VEC3 v0 = pEntry->field_0x24;
     nw4r::math::VEC3 v1 = pEntry->field_0x30;
-    nw4r::math::VEC3 pos = v0 + (v1 - v0) * t;
 
     f32 yaw0 = pEntry->field_0x3C.y / 180.0f * 3.14159f;
+    f32 pitch0 = pEntry->field_0x3C.x / 180.0f * 3.14159f;
     f32 yaw1 = pEntry->field_0x48 / 180.0f * 3.14159f;
+    f32 pitch1 = pEntry->field_0x3C.z / 180.0f * 3.14159f;
     f32 yaw = yaw0 + t * (yaw1 - yaw0);
 
-    f32 pitch0 = pEntry->field_0x3C.x / 180.0f * 3.14159f;
-    f32 pitch1 = pEntry->field_0x3C.z / 180.0f * 3.14159f;
     f32 pitch = pitch0 + t * (pitch1 - pitch0);
 
-    nw4r::math::VEC3 v = pEntry->field_0x5C;
-    nw4r::math::VEC3 dir(
-        std::sin(pitch - 1.570795f) * std::sin(yaw),
-        std::cos(pitch - 1.570795f),
-        std::sin(pitch - 1.570795f) * std::cos(yaw));
+    pMtx->field_0x00 = v0 + (v1 - v0) * t;
 
-    pMtx->field_0x00 = pos;
-    pMtx->field_0x0C = pos + dir;
+    nw4r::math::VEC3 dir(
+        std::sinf(pitch - 1.570795f) * std::sinf(yaw),
+        std::cosf(pitch - 1.570795f),
+        std::sinf(pitch - 1.570795f) * std::cosf(yaw));
+
     pMtx->field_0x18 = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
     pMtx->field_0x24 = pEntry->field_0x58;
     pMtx->field_0x28 = 2;
-
-    pMtx->field_0x00 += v;
-    pMtx->field_0x0C += v;
+    pMtx->field_0x0C = pMtx->field_0x00 + dir;
+    pMtx->field_0x00 += pEntry->field_0x5C;
+    pMtx->field_0x0C += pEntry->field_0x5C;
 }
 
 /**

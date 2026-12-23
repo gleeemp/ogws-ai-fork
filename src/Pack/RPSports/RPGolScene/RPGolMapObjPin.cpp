@@ -44,11 +44,23 @@ extern "C" f32 fn_8029BD90(RPGolCamera* pThis, const nw4r::math::VEC3* pPos);
 extern "C" const f32 lbl_804C4534;
 extern "C" const f32 lbl_804C4538;
 
+extern "C" const f32 lbl_804C44D4;
+extern "C" const f32 lbl_804C44E0;
+extern "C" const f32 lbl_804C44E4;
+extern "C" const f32 lbl_804C44E8;
+extern "C" const f32 lbl_804C44EC;
+extern "C" const f32 lbl_804C44F0;
+extern "C" const f32 lbl_804C44F4;
+extern "C" const f32 lbl_804C44F8;
+extern "C" const f32 lbl_804C452C;
+extern "C" const f32 lbl_804C4530;
+
 // Model and joint resources of the pin
 extern "C" const char* lbl_804BE860;
 extern "C" const char* lbl_804BE864;
 extern "C" const char* lbl_804BE868;
 extern "C" const char* lbl_803C7F50[];
+extern "C" char lbl_8038EA80[];
 
 /**
  * @brief Rebuilds a world matrix from the pin object and notifies its model
@@ -210,23 +222,27 @@ extern "C" void fn_802AE33C(RPGolMapObjPin* pObj) {
     pObj->mUnkB8 = 0.0f;
 }
 
-// TODO(fork): 93.6% registers: the frame is 0x40 where retail has 0x30, and the
-// basis block's fmadds puts 3.6 first where retail puts the product first.
+// TODO(fork): 97.2% registers: the basis block's FPR map differs; retail keeps
+// the computed values in f0-f5 and the six matrix copies in f6-f11.
 /**
  * @brief Updates the pin's animation blend, bounding basis and screen scale
  *
  * @param pObj Pin object
  */
 extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
-    pObj->mUnkB8 *= 0.94f;
+    pObj->mUnkB8 *= lbl_804C44E4;
 
-    f32 weight = 1.0f - 0.7f * pObj->mUnkB8;
+    f32 weight = lbl_804C44D4 - lbl_804C44E8 * pObj->mUnkB8;
+    u8 i = 0;
     RPGrpModelAnm* pAnm = pObj->mpModel->GetModelAnm();
-    for (u8 i = 0; i < 3; i++) {
-        pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, i, weight);
+    for (; i < 3; i++) {
+        pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, i, weight);
     }
 
-    f32 scale = pObj->mUnkB4 * 0.5f + 0.5f;
+    f32 scale = pObj->mUnkB4 * lbl_804C44F0 + lbl_804C44F0;
+    f32 x = pObj->mMtx[6] * scale;
+    f32 y = pObj->mMtx[7] - lbl_804C44EC;
+    f32 z = pObj->mMtx[8] * scale;
 
     pObj->mUnkBC[0][0] = pObj->mMtx[0];
     pObj->mUnkBC[0][1] = pObj->mMtx[1];
@@ -234,12 +250,12 @@ extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
     pObj->mUnkBC[1][0] = pObj->mMtx[3];
     pObj->mUnkBC[1][1] = pObj->mMtx[4];
     pObj->mUnkBC[1][2] = pObj->mMtx[5];
-    pObj->mUnkBC[2][0] = pObj->mMtx[6] * scale;
-    pObj->mUnkBC[2][1] = pObj->mMtx[7] - 0.55f;
-    pObj->mUnkBC[2][2] = pObj->mMtx[8] * scale;
-    pObj->mUnkBC[3][0] = pObj->mUnkBC[2][0] * 3.6f + pObj->mMtx[9];
-    pObj->mUnkBC[3][1] = pObj->mMtx[10] + 26.0f + pObj->mUnkBC[2][1] * 3.6f;
-    pObj->mUnkBC[3][2] = pObj->mUnkBC[2][2] * 3.6f + pObj->mScale.x;
+    pObj->mUnkBC[2][1] = y;
+    pObj->mUnkBC[2][0] = x;
+    pObj->mUnkBC[2][2] = z;
+    pObj->mUnkBC[3][0] = x * lbl_804C44F8 + pObj->mMtx[9];
+    pObj->mUnkBC[3][1] = y * lbl_804C44F8 + (pObj->mMtx[10] + lbl_804C44F4);
+    pObj->mUnkBC[3][2] = z * lbl_804C44F8 + pObj->mMtx[11];
 
     BOOL flag = lbl_804BF8D0->mpUnk334->mUnk6C == 6 ||
                 lbl_804BF8D0->mpUnk334->mUnk6C == 10 ||
@@ -250,7 +266,7 @@ extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
             ((RPGolSimulateManager*)lbl_804BF890)->pCurrent->mpUnk4C;
         f32 dZ = pA->z - pB->z;
         f32 dX = pA->x - pB->x;
-        nw4r::math::VEC3 dist;
+        nw4r::math::VEC2 dist;
         dist.x = dX;
         dist.y = dZ;
         f32 dist2 = dist.x * dist.x + dist.y * dist.y;
@@ -264,32 +280,29 @@ extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
     }
 
     if (pObj->mUnk5C == 0) {
-        f32 alpha = pObj->mUnk54 - 0.02f;
-        pObj->mUnk54 = alpha < 0.0f ? 0.0f : alpha;
+        f32 alpha = pObj->mUnk54 - lbl_804C4530;
+        pObj->mUnk54 = alpha < lbl_804C44E0 ? lbl_804C44E0 : alpha;
     }
 
     fn_80290580(pObj);
 
     RPGolCamera* pCamera = (RPGolCamera*)((RPGolCameraManager*)lbl_804BF860)->mp0C;
-    f32 dist = fn_8029BD90(pCamera, pObj->mpUnk4C);
-    f32 value = fn_8029683C(dist, lbl_804C4534, lbl_804C4538);
-
+    f32 value = fn_8029683C(fn_8029BD90(pCamera, pObj->mpUnk4C),
+                           lbl_804C4534, lbl_804C4538);
     f32 range = lbl_804C4538 - lbl_804C4534;
-    f32 screenScale;
-    if (0.0f == range) {
-        screenScale = 1.0f;
-    } else {
-        screenScale = 1.0f + (value - lbl_804C4534) * 1.0f / range;
-    }
+    f32 screenScale = lbl_804C44E0 == range
+                          ? lbl_804C44D4
+                          : lbl_804C44D4 * (value - lbl_804C4534) / range +
+                                lbl_804C44D4;
 
     pObj->mScale.x = pObj->mScale.y = pObj->mScale.z = screenScale;
     pObj->mNode.mScale.x = pObj->mNode.mScale.y = pObj->mNode.mScale.z =
         screenScale;
 }
 
-// TODO(fork): 97.1% other: my string literals pool at 0/0xa where retail's sit
-// at 0x47/0x51 of one pool, the fifth zero argument of the 0x10 registration
-// slot is missing, and the flag-joint swap stores a masked register.
+// TODO(fork): 99.97% registers: one sth stores the compare's masked joint
+// index where retail stores the raw call result; the joint names come from the
+// unit's string blob until its data is decompiled.
 /**
  * @brief Sets up the pin's models, callback joints and animations
  *
@@ -311,12 +324,13 @@ extern "C" void fn_802AE6C0(RPGolMapObjPin* pObj, void* pArg1, void* pArg2) {
     pModel->CreateBoundingInfo(1);
     pModel->SetCallback(pObj);
 
-    pObj->mUnk5E = pModel->GetJointIndex("glf_flag1");
-    pObj->mUnk60 = pModel->GetJointIndex("glf_flag2");
-    if (pObj->mUnk60 < pObj->mUnk5E) {
-        u16 temp = pObj->mUnk5E;
-        pObj->mUnk5E = pObj->mUnk60;
-        pObj->mUnk60 = temp;
+    pObj->mUnk5E = pModel->GetJointIndex(lbl_8038EA80 + 0x47);
+    u32 joint = pModel->GetJointIndex(lbl_8038EA80 + 0x51);
+    pObj->mUnk60 = joint;
+    if (joint < pObj->mUnk5E) {
+        u16 oldJoint = pObj->mUnk5E;
+        pObj->mUnk5E = joint;
+        pObj->mUnk60 = oldJoint;
     }
 
     RPGrpModelAnm* pAnm = pObj->mpModel->GetModelAnm();

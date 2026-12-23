@@ -131,11 +131,13 @@ extern "C" RPGolCameraObject* fn_8028ED90() {
  */
 extern "C" s32 fn_8028ED9C() {
     s32 state = sInstance->mp0C->mState;
+    s32 valid = 1;
+    bool playing = state == 1 || state == 2;
 
-    if (state == 1 || state == 2 || state == 5) {
-        return 1;
+    if (!playing && state != 5) {
+        valid = 0;
     }
-    return 0;
+    return valid;
 }
 
 /**
@@ -235,16 +237,17 @@ extern f32 lbl_804C3EC8;
  *
  * @param pMgr Camera manager
  */
-// TODO(fork): 86.23% registers: the state-test shape, the second Vec2 temp and the callee-saved allocation differ.
+// TODO(fork): 92.18% registers: retail materializes each float compare as a bool value, and the
+// callee-saved allocation and the 0x10-larger frame differ.
 extern "C" void fn_8028F0E8(RPGolCameraManager* pMgr) {
     u8* pCtx = *(u8**)((u8*)lbl_804BF890 + 0x6B4);
     u8* pSelf = *(u8**)(pCtx + 0x4C);
     u8* pTarget = (u8*)fn_80292294(lbl_804BF868);
     u8* pAudio = *(u8**)((u8*)lbl_804BF8D0 + 0x334);
 
-    bool enabled = sInstance->mp0C->mState == 1 ||
-                    sInstance->mp0C->mState == 2 ||
-                    sInstance->mp0C->mState == 5;
+    s32 state = sInstance->mp0C->mState;
+    bool playing = state == 1 || state == 2;
+    bool enabled = playing || state == 5;
 
     if (enabled) {
         f32 radius = fn_802B7448();
@@ -288,10 +291,11 @@ extern "C" void fn_8028F0E8(RPGolCameraManager* pMgr) {
                 v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pTarget + 0x0);
                 f32 distSq = v.x * v.x + v.z * v.z;
 
-                if (distSq < radius * radius) {
-                    enabled = sInstance->mp0C->mState == 1 ||
-                              sInstance->mp0C->mState == 2 ||
-                              sInstance->mp0C->mState == 5;
+                bool close = distSq < radius * radius;
+                if (close) {
+                    s32 state2 = sInstance->mp0C->mState;
+                    bool playing2 = state2 == 1 || state2 == 2;
+                    enabled = playing2 || state2 == 5;
 
                     if (enabled) {
                         fn_8029BCC4(lbl_804C3EBC, lbl_804C3EC0, lbl_804C3EC4, lbl_804C3EC8);
@@ -318,7 +322,7 @@ extern "C" void fn_8028F0E8(RPGolCameraManager* pMgr) {
         }
     } else {
         pMgr->m14--;
-        if ((s32)pMgr->m14 < 0) {
+        if (pMgr->m14 < 0) {
             pMgr->m14 = 0;
         }
     }

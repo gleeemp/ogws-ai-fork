@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
+#include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
 #include <Pack/RPSports/RPBowScene/RPBowSound.h>
 #include <Pack/RPKernel.h>
 #include <string.h>
@@ -62,7 +63,7 @@ extern "C" void fn_8031FCB4(nw4r::math::VEC3* pOut, void* pObj);
 extern "C" void fn_8031B3F4(void* pObj);
 extern "C" f32 fn_8031B388(void* pObj);
 extern "C" void fn_8031663C(void* pObj, void* pArg);
-extern "C" void fn_8032F6F8(void* pObj);
+extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj);
 extern u8 lbl_804BF9E0;
 extern u8 lbl_804BF9D9;
 extern u8 lbl_804BF9F8;
@@ -74,6 +75,9 @@ extern void* lbl_804BF740;
  * @param pObj Unknown object
  * @return Whether the scene is in state 8
  */
+// TODO(fork): 94.88% registers: the real virtual calls are in; what is left is
+// the constant register assignment at the top, the stack slots of the two VEC3
+// locals and the branch layout of the two bool chains.
 extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
     bool isReady;
     s32 i;
@@ -93,11 +97,8 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
     lbl_804BF9D9 = 1;
     lbl_804BF9F8 = 0;
 
-    isReady = false;
-    if (fn_801F54FC(*(void**)((u8*)pObj->view_0x00.pUnk_0x2C + 0x6C)) != 0 ||
-        fn_801F54B8(*(void**)((u8*)pObj->view_0x00.pUnk_0x2C + 0x6C)) != 0) {
-        isReady = true;
-    }
+    isReady = fn_801F54FC(*(void**)((u8*)pObj->view_0x00.pUnk_0x2C + 0x6C)) != 0 ||
+              fn_801F54B8(*(void**)((u8*)pObj->view_0x00.pUnk_0x2C + 0x6C)) != 0;
 
     if (isReady) {
         switch (pObj->view_0x34.field_0x3C) {
@@ -145,10 +146,7 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
         case 7:
             if (pObj->view_0x34.field_0x40 == 0) {
                 void* pLayout = lbl_804BF740;
-                for (i = 0;
-                     i < (*(s32(**)(void*))(*(u8**)pObj->view_0x00.pUnk_0x14 + 0x8))(
-                             pObj->view_0x00.pUnk_0x14);
-                     i++) {
+                for (i = 0; i < (s32)pObj->view_0x00.pLaneState->VF_0x08(); i++) {
                     fn_801F813C(fn_801F9390(pLayout, i), 1);
                 }
                 u8* pAudio = (u8*)pObj->view_0x00.pUnk_0x04;
@@ -173,11 +171,9 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
 
     if (pObj->view_0x34.field_0x3C < 4) {
         if (pObj->bytes_0x70.field_0x72 != 0 || pObj->view_0x34.field_0x3C == 0) {
-            (*(void (**)(void*, int))(*(u8**)pObj->view_0x00.field_0x30 + 0x4C))(
-                (void*)pObj->view_0x00.field_0x30, 0x39);
+            pObj->view_0x00.pSoundActor->holdSound(0x39);
         } else {
-            (*(void (**)(void*, int))(*(u8**)pObj->view_0x00.field_0x30 + 0x4C))(
-                (void*)pObj->view_0x00.field_0x30, 0x3D);
+            pObj->view_0x00.pSoundActor->holdSound(0x3D);
         }
         pObj->view_0x00.pContext->SetNpcStateFlags(0);
     } else {
@@ -195,6 +191,7 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
     pObj->view_0x00.pLaneManager->UpdateBallsMdl(
         (Bowling::SceneObjectManager*)pObj->view_0x00.pUnk_0x08);
 
+    nw4r::math::VEC3 laneVec;
     nw4r::math::VEC3 vec;
     fn_8031FCB4(&vec, pObj->view_0x00.pUnk_0x0C);
     u8* pModel = (u8*)pObj->view_0x00.pUnk_0x10;
@@ -204,13 +201,16 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
 
     u8* pLane = *(u8**)((u8*)pObj->view_0x00.pLaneManager + 0x4);
     u8* pModel2 = (u8*)pObj->view_0x00.pUnk_0x10;
-    *(f32*)(pModel2 + 0x188) = *(f32*)(pLane + 0x1F08);
-    *(f32*)(pModel2 + 0x18C) = *(f32*)(pLane + 0x1F18);
-    *(f32*)(pModel2 + 0x190) = *(f32*)(pLane + 0x1F28);
+    laneVec.x = *(f32*)(pLane + 0x1F08);
+    laneVec.y = *(f32*)(pLane + 0x1F18);
+    laneVec.z = *(f32*)(pLane + 0x1F28);
+    *(f32*)(pModel2 + 0x188) = laneVec.x;
+    *(f32*)(pModel2 + 0x18C) = laneVec.y;
+    *(f32*)(pModel2 + 0x190) = laneVec.z;
     fn_8031B3F4((u8*)pObj->view_0x00.pUnk_0x10);
 
     s32 state = *(s32*)((u8*)pObj->view_0x00.pUnk_0x10 + 0x328);
-    bool isPlayerTurn = (state >= 3 && state <= 6) || (state >= 10 && state <= 17);
+    int isPlayerTurn = (state >= 3 && state <= 6) || (state >= 10 && state <= 17);
     *(s32*)(*(u8**)((u8*)pObj->view_0x00.pUnk_0x08 + 0x4) + 0x48) =
         isPlayerTurn ? 0 : -1;
 
@@ -235,7 +235,7 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
         (Bowling::SomeUnkManager0*)pObj->view_0x00.pUnk_0x08, isPlayerTurn);
 
     fn_8031663C(pObj->view_0x00.pUnk_0x08, *(void**)((u8*)pObj->view_0x00.pUnk_0x10 + 0x178));
-    fn_8032F6F8(pObj->view_0x00.pUnk_0x04);
+    fn_8032F6F8(pObj->view_0x00.pSceneState);
 
     return pObj->view_0x34.field_0x3C == 8;
 }
@@ -572,34 +572,89 @@ extern "C" void fn_8032F6DC(Bowling::Unk8032EA58* pObj, u32 value, u32 next) {
     pObj->field_0x78 = value;
 }
 
+// Declarations for fn_8032F6F8
+extern "C" void fn_8034F6A0(void* pObj, u32 idx, u8 state);
+extern "C" int fn_8034F53C(void* pObj);
+extern "C" int fn_8034F570(void* pObj, s32 lane);
+extern "C" void fn_80206B30(void* pObj);
+extern "C" void fn_80206B24(void* pObj);
+extern "C" void fn_801F5014(void* pObj, u32 a, u32 b, f32 c, f32 d, u32 e);
+extern "C" void fn_801F4FF8(void* pObj, u32 value);
+extern "C" int fn_801F4FA8(void* pObj, u32 value);
+extern "C" void fn_801F4FDC(void* pObj, u32 value);
+extern "C" void fn_801F8890(void* pObj, u32 value);
+extern "C" int fn_801F8748(void* pObj);
+extern "C" void fn_801F8750(void* pObj);
+extern "C" void fn_801FBEB4(void* pObj);
+extern "C" int fn_801FBE84(void* pObj);
+extern "C" void fn_801EE840(void* pObj);
+
+extern u8 lbl_804BC218[];
+extern u8 lbl_804BF9D0;
+extern u8* lbl_804BF730;
+extern u8* lbl_804BFA00;
+
 /**
- * @brief Updates the bowling scene from its state object and feeds the render state
+ * @brief Tests whether the sound id names a BGM track
+ *
+ * @param pSnd Audio manager
+ * @param id Sound id
+ */
+static inline void PlaySoundEffect(RPSndAudioMgr* pSnd, u32 id) {
+    if (*(u8*)((u8*)pSnd + 0x970) != 0) {
+        const char* pName =
+            ((nw4r::snd::SoundArchive*)*(void**)((u8*)pSnd + 0x100))
+                ->GetSoundLabelString(id);
+        if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+            return;
+        }
+    }
+
+    ((RPSndAudioMgrVt*)pSnd)->V44((u8*)pSnd + 0x928, id);
+}
+
+/**
+ * @brief Starts a sound effect and the fanfare that follows it
+ *
+ * @param pSnd Audio manager
+ * @param id Sound id
+ * @param fanfareId Fanfare id
+ */
+static inline void PlaySoundEffectAndFanfare(RPSndAudioMgr* pSnd, u32 id,
+                                             u32 fanfareId) {
+    PlaySoundEffect(pSnd, id);
+    RPSndAudioMgr::instance()->startFanfare(fanfareId);
+}
+
+/**
+ * @brief Updates the bowling scene from its state object and feeds the render
+ * state
  *
  * @param pObj Unknown object
  */
-// TODO(fork): 0% big: only the setup and the first two state blocks are ported; the rest of the update (sound cues, the per-object flags and the state copies) is not written yet.
-extern "C" void fn_8032F6F8(void* pObj) {
-    extern u8 lbl_804BC218[];
-    extern u8 lbl_804BF9D0;
+// TODO(fork): 94.63% registers: the members and virtual calls are typed; what is
+// left is the frame (0xA0 against retail's 0xB0, from the saved-state copy's
+// staging slots) and the callee-saved register allocation of the copy loops.
+extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj) {
     u8* p = (u8*)pObj;
 
     if ((s8)lbl_804BF9D0 == 0) {
-        u8* pEntry = lbl_804BC218 + 0x3C;
-        while (pEntry < lbl_804BC218 + 0xC1C) {
-            *(s32*)(pEntry + 0xC) = -1;
-            *(s32*)(pEntry + 0x8) = -1;
-            *(s32*)(pEntry + 0x4) = -1;
-            *(s32*)(pEntry + 0x0) = -1;
+        for (u8* pEntry = lbl_804BC218 + 0x3C; pEntry < lbl_804BC218 + 0xC1C; pEntry += 0x4C) {
+            *(s32*)(pEntry + 0x0C) = -1;
+            *(s32*)(pEntry + 0x08) = -1;
+            *(s32*)(pEntry + 0x04) = -1;
+            *(s32*)(pEntry + 0x00) = -1;
             *(s32*)(pEntry + 0x10) = 10;
+
             for (u8* pSub = pEntry + 0x14; pSub < pEntry + 0x3C; pSub += 0x14) {
-                *(s32*)(pSub + 0xC) = -1;
-                *(s32*)(pSub + 0x8) = -1;
-                *(s32*)(pSub + 0x4) = -1;
-                *(s32*)(pSub + 0x0) = -1;
+                *(s32*)(pSub + 0x0C) = -1;
+                *(s32*)(pSub + 0x08) = -1;
+                *(s32*)(pSub + 0x04) = -1;
+                *(s32*)(pSub + 0x00) = -1;
                 *(s32*)(pSub + 0x10) = 10;
             }
-            pEntry += 0x4C;
         }
+
         *(s32*)(lbl_804BC218 + 0xC2C) = -1;
         *(s32*)(lbl_804BC218 + 0xC28) = -1;
         *(s32*)(lbl_804BC218 + 0xC24) = -1;
@@ -612,63 +667,286 @@ extern "C" void fn_8032F6F8(void* pObj) {
     *(s32*)(p + 0x30) = counter + 1;
     *(s32*)(lbl_804BC218 + 0x30) = counter + 1;
 
-    u8* p74 = *(u8**)(p + 0x74);
-    *(s32*)(lbl_804BC218 + 0x4) =
-        (*(s32(**)(void*, s32))(*(u8**)p74 + 0x8))(p74, counter);
-    *(u8*)(lbl_804BC218 + 0x34) = (*(u8*)(p + 0x1) != 0) ? 1 : 0;
-    *(s32*)(lbl_804BC218 + 0x0) = (*(s32(**)(void*))(*(u8**)p74 + 0xC))(p74);
+    *(s32*)(lbl_804BC218 + 0x04) = pObj->pLaneTable_0x74->VF_0x08();
+    if (*(u8*)(p + 0x01) != 0) {
+        *(u8*)(lbl_804BC218 + 0x34) = 1;
+    } else {
+        *(u8*)(lbl_804BC218 + 0x34) = 0;
+    }
+    *(s32*)(lbl_804BC218 + 0x00) = pObj->pLaneTable_0x74->VF_0x0C();
 
     s32 value;
     if (*(u8*)(p + 0x1A) != 0) {
         value = -1;
     } else {
-        value = (*(s32(**)(void*))(*(u8**)p74 + 0x18))(p74);
+        value = pObj->pLaneTable_0x74->VF_0x18();
     }
     *(s32*)(lbl_804BC218 + 0xC3C) = value;
-    *(u8*)(lbl_804BC218 + 0xC54) = (*(u8*)(p + 0x25) == 0);
+    *(u8*)(lbl_804BC218 + 0xC54) = !*(u8*)(p + 0x25);
     *(u8*)(lbl_804BC218 + 0xC64) = *(u8*)(p + 0x2F);
 
-    u8* p68 = *(u8**)(p + 0x68);
-    if (p68 != NULL) {
+    if (pObj->pLaneTable_0x68 != NULL) {
         u8* pBase = lbl_804BC218;
         u8* pEntry = lbl_804BC218 + 0x3C;
         s32 index = 0;
         s32 offset = 0;
 
-        *(s32*)(pBase + 0x38) = *(s32*)(p68 + 0x8);
+        *(s32*)(pBase + 0x38) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x08);
         do {
             u8* pDst = pEntry;
             s32 i = 0;
             s32 src = 0;
+
             do {
-                memcpy(pDst, p68 + offset + src + 0x74, 0x4C);
+                memcpy(pDst, (u8*)pObj->pLaneTable_0x68 + offset + src + 0x74, 0x4C);
                 i++;
                 pDst += 0x4C;
                 src += 0x4C;
             } while (i < 0xA);
 
-            u8* pData = *(u8**)(p + 0x68);
+            u8* pData = (u8*)pObj->pLaneTable_0x68;
             pEntry += 0x2F8;
             s32 row = offset;
             offset += 0x344;
-            *(s32*)(pBase + 0x8) =
+            *(s32*)(pBase + 0x08) =
                 *(s32*)(pData + *(s32*)(pData + 0x18) * 0x4C + row + 0xBC);
             pBase += 4;
             *(u8*)(lbl_804BC218 + index + 0x18) = *(u8*)(pData + index + 0x2C);
             index++;
         } while (index < 4);
 
-        p68 = *(u8**)(p + 0x68);
-        s32 laneIdx = (*(s32(**)(void*))(*(u8**)p68 + 0xC))(p68);
-        *(u8*)(lbl_804BC218 + 0xC1C) = *(u8*)(*(u8**)(p68 + 0x28) + laneIdx);
-        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)(p68 + 0x38);
-        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)(p68 + 0x3C);
-        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)(p68 + 0x40);
-        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)(p68 + 0x44);
-        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)(p68 + 0x48);
+        s32 laneIdx = pObj->pLaneTable_0x68->VF_0x0C();
+        *(u8*)(lbl_804BC218 + 0xC1C) = *(u8*)(*(u8**)((u8*)pObj->pLaneTable_0x68 + 0x28) + laneIdx);
+        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x38);
+        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x3C);
+        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x40);
+        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x44);
+        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x48);
         *(u8*)(lbl_804BC218 + 0xC55) = 0;
-        *(s32*)(lbl_804BC218 + 0xC58) = *(s32*)(p68 + 0x30);
+        *(s32*)(lbl_804BC218 + 0xC58) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x30);
     }
+
+    if (pObj->pUnk_0x70 != NULL) {
+        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)(pObj->pUnk_0x70 + 0xBC);
+        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)(pObj->pUnk_0x70 + 0xC0);
+        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)(pObj->pUnk_0x70 + 0xC4);
+        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)(pObj->pUnk_0x70 + 0xC8);
+        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)(pObj->pUnk_0x70 + 0xCC);
+
+        s32 v70 = *(s32*)(pObj->pUnk_0x70 + 0xB4);
+        if (v70 < 0) {
+            v70 = *(s32*)(pObj->pUnk_0x70 + *(s32*)(pObj->pUnk_0x70 + 0x08) * 0x28 + 0x30);
+        }
+        *(s32*)(lbl_804BC218 + 0xC38) = v70;
+        *(s32*)(lbl_804BC218 + 0xC40) =
+            *(s32*)(pObj->pUnk_0x70 + *(s32*)(pObj->pUnk_0x70 + 0x08) * 0x28 + 0x0C);
+        *(u8*)(lbl_804BC218 + 0xC44) = 1;
+        *(u8*)(lbl_804BC218 + 0xC55) = 0;
+        *(s32*)(lbl_804BC218 + 0xC60) = *(s32*)(pObj->pUnk_0x70 + 0xE0);
+    } else {
+        *(u8*)(lbl_804BC218 + 0xC44) = 0;
+    }
+
+    if (pObj->pPinTable_0x6C != NULL) {
+        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x38C);
+        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x390);
+        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x394);
+        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x398);
+        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x39C);
+
+        s32 v6C = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x3CC);
+        if (v6C < 0) {
+            v6C = *(s32*)((u8*)pObj->pPinTable_0x6C + *(s32*)((u8*)pObj->pPinTable_0x6C + 0x08) * 0xE0 + 0xDC);
+        }
+        *(s32*)(lbl_804BC218 + 0xC38) = v6C;
+        *(s32*)(lbl_804BC218 + 0xC40) =
+            *(s32*)((u8*)pObj->pPinTable_0x6C + *(s32*)((u8*)pObj->pPinTable_0x6C + 0x08) * 0xE0 + 0x0C);
+
+        for (s32 i = 0;
+             i < *(s32*)((u8*)pObj->pPinTable_0x6C + *(s32*)((u8*)pObj->pPinTable_0x6C + 0x08) * 0xE0 + 0x0C); i++) {
+            u8 sound = *(u8*)((u8*)pObj->pPinTable_0x6C + *(s32*)((u8*)pObj->pPinTable_0x6C + 0x08) * 0xE0 + i + 0xE0);
+            if (i < 0xA) {
+                *(u8*)(lbl_804BC218 + 0xC45 + i) = sound;
+            }
+        }
+
+        *(s32*)(lbl_804BC218 + 0xC50) =
+            *(s32*)((u8*)pObj->pPinTable_0x6C + *(s32*)((u8*)pObj->pPinTable_0x6C + 0x08) * 0xE0 + 0xD8);
+        *(u8*)(lbl_804BC218 + 0xC55) = pObj->pPinTable_0x6C->VF_0x10();
+        *(s32*)(lbl_804BC218 + 0xC60) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x3DC);
+    }
+
+    *(u8*)(lbl_804BC218 + 0xC34) = *(u8*)(p + 0x23);
+    *(u8*)(lbl_804BC218 + 0xC5D) = *(u8*)(p + 0x2C);
+
+    *(u32*)(lbl_804BFA00 + 0xF0) = (u32)lbl_804BC218;
+
+    if (*(u8*)(p + 0x01) != 0) {
+        *(u8*)(lbl_804BC218 + 0x34) = 1;
+        fn_8034F6A0(lbl_804BFA00, 0, 1);
+    } else if (*(u8*)(p + 0x02) != 0) {
+        *(u8*)(lbl_804BC218 + 0x34) = 0;
+        fn_8034F6A0(lbl_804BFA00, 0, 1);
+    } else {
+        fn_8034F6A0(lbl_804BFA00, 0, 0);
+    }
+    fn_8034F6A0(lbl_804BFA00, 1, *(u8*)(p + 0x03));
+    fn_8034F6A0(lbl_804BFA00, 2, *(u8*)(p + 0x04));
+    fn_8034F6A0(lbl_804BFA00, 3, *(u8*)(p + 0x00));
+    fn_8034F6A0(lbl_804BFA00, 4, *(u8*)(p + 0x0D));
+    fn_8034F6A0(lbl_804BFA00, 5, *(u8*)(p + 0x06));
+    fn_8034F6A0(lbl_804BFA00, 6,
+               *(u8*)(p + 0x20) != 0 || *(u8*)(p + 0x1A) != 0);
+    fn_8034F6A0(lbl_804BFA00, 7, *(u8*)(p + 0x13));
+    fn_8034F6A0(lbl_804BFA00, 8, *(u8*)(p + 0x0D));
+    fn_8034F6A0(lbl_804BFA00, 9, *(u8*)(p + 0x21));
+    fn_8034F6A0(lbl_804BFA00, 0xA, *(u8*)(p + 0x14));
+    fn_8034F6A0(lbl_804BFA00, 0xB, *(u8*)(p + 0x11));
+    fn_8034F6A0(lbl_804BFA00, 0xC, *(u8*)(p + 0x1B));
+    fn_8034F6A0(lbl_804BFA00, 0xD, *(u8*)(p + 0x09));
+    fn_8034F6A0(lbl_804BFA00, 0xE, *(u8*)(p + 0x0B));
+    fn_8034F6A0(lbl_804BFA00, 0xF, *(u8*)(p + 0x26));
+    fn_8034F6A0(lbl_804BFA00, 0x10, *(u8*)(p + 0x19));
+    fn_8034F6A0(lbl_804BFA00, 0x11, *(u8*)(p + 0x08));
+
+    *(u8*)(lbl_804BC218 + 0xC5C) = *(u8*)(p + 0x09);
+
+    if (*(u8*)(p + 0x27) != 0) {
+        fn_80206B30(*(void**)((u8*)pObj->field_0x78 + 0x88));
+    } else {
+        fn_80206B24(*(void**)((u8*)pObj->field_0x78 + 0x88));
+    }
+
+    *(u8*)(p + 0x24) = (u8)fn_8034F53C(lbl_804BFA00);
+    *(u8*)(p + 0x22) = 0;
+    if (fn_8034F570(lbl_804BFA00, -1) != 0) {
+        *(u8*)(p + 0x22) = 1;
+    }
+    if (*(u8*)(p + 0x26) != 0 && *(u8*)(p + 0x22) != 0) {
+        *(u8*)(p + 0x26) = 0;
+    }
+
+    if (*(u8*)(p + 0x1E) != 0 && *(u8*)(p + 0x52) == 0) {
+        PlaySoundEffectAndFanfare(RPSndAudioMgr::instance(), 0x4B, 0x44);
+    }
+
+    if (*(u8*)(p + 0x1F) != 0 && *(u8*)(p + 0x53) == 0) {
+        if (*(u8*)(p + 0x2D) != 0) {
+            PlaySoundEffect(RPSndAudioMgr::instance(), 0x4D);
+        } else {
+            PlaySoundEffect(RPSndAudioMgr::instance(), 0x4C);
+        }
+        RPSndAudioMgr::instance()->startFanfare(0x45);
+    }
+
+    if (*(u8*)(p + 0x17) != 0 && *(u8*)(p + 0x4B) == 0) {
+        PlaySoundEffect(RPSndAudioMgr::instance(), 0x4B);
+    }
+
+    if (*(u8*)(p + 0x19) != 0 && *(u8*)(p + 0x4D) == 0) {
+        PlaySoundEffect(RPSndAudioMgr::instance(), 0x4E);
+    }
+
+    if (*(u8*)(p + 0x1B) != 0 && *(u8*)(p + 0x4F) == 0) {
+        PlaySoundEffect(RPSndAudioMgr::instance(), 0x4F);
+    }
+
+    if (*(u8*)(p + 0x1A) != 0 && *(u8*)(p + 0x4E) == 0) {
+        PlaySoundEffect(RPSndAudioMgr::instance(), 0x2B);
+    }
+
+    if (*(u8*)(p + 0x20) != 0 && *(u8*)(p + 0x54) == 0) {
+        PlaySoundEffect(RPSndAudioMgr::instance(), 0x2E);
+    }
+
+    if (*(u8*)(p + 0x0A) != 0 && *(u8*)(p + 0x3E) == 0) {
+        fn_801EE840(*(void**)(p + 0x78));
+    }
+
+    if (*(u8*)(p + 0x1C) != 0) {
+        if (*(u8*)(p + 0x50) == 0) {
+            *(s32*)(p + 0x28) = 0;
+        }
+
+        s32 timer = *(s32*)(p + 0x28);
+        *(u8*)(p + 0x22) = 0;
+        timer++;
+        *(s32*)(p + 0x28) = timer;
+
+        if (timer == 0x3C) {
+            if (*(u8**)(p + 0x70) != NULL) {
+                if (*(u8*)(*(u8**)(p + 0x70) + 0xD4) != 0) {
+                    fn_801F8890(*(void**)((u8*)pObj->field_0x78 + 0x70), 0x41);
+                } else {
+                    fn_801F8890(*(void**)((u8*)pObj->field_0x78 + 0x70), 0x43);
+                }
+            } else {
+                fn_801F8890(*(void**)((u8*)pObj->field_0x78 + 0x70), 0x42);
+            }
+        }
+
+        if (*(s32*)(p + 0x28) > 0x3C) {
+            if (fn_801F8748(*(void**)((u8*)pObj->field_0x78 + 0x70)) == 0) {
+                *(u8*)(p + 0x22) = 1;
+            }
+        }
+    } else {
+        *(s32*)(p + 0x28) = 0;
+    }
+
+    if (*(u8*)(p + 0x1D) != 0) {
+        if (*(u8*)(p + 0x51) == 0) {
+            fn_801F8750(*(void**)((u8*)pObj->field_0x78 + 0x70));
+        }
+
+        *(u8*)(p + 0x22) =
+            fn_801F8748(*(void**)((u8*)pObj->field_0x78 + 0x70)) == 0;
+    }
+
+    if (*(u8*)(p + 0x0C) != 0) {
+        if (*(u8*)(p + 0x40) == 0) {
+            fn_801FBEB4(*(void**)((u8*)pObj->field_0x78 + 0x74));
+        }
+
+        *(u8*)(p + 0x22) =
+            fn_801FBE84(*(void**)((u8*)pObj->field_0x78 + 0x74));
+    }
+
+    if (*(u8*)(p + 0x12) != 0) {
+        if (*(u8*)(p + 0x46) == 0) {
+            fn_801FBEB4(*(void**)((u8*)pObj->field_0x78 + 0x74));
+        }
+
+        *(u8*)(p + 0x22) =
+            fn_801FBE84(*(void**)((u8*)pObj->field_0x78 + 0x74));
+    }
+
+    s32 laneArg = 0x0F;
+    if (*(u8*)(p + 0x2D) != 0) {
+        laneArg = 0x10;
+    }
+    u8* pLanes = *(u8**)((u8*)lbl_804BF730 + 0x6C);
+
+    if (*(u8*)(p + 0x1F) != 0 && *(u8*)(p + 0x53) == 0) {
+        fn_801F5014(pLanes, 1, laneArg, 0.0f, 150.0f, 0);
+    }
+    if (*(u8*)(p + 0x1F) != 0) {
+        fn_801F4FF8(pLanes, laneArg);
+    } else if (fn_801F4FA8(pLanes, laneArg) == 0) {
+        fn_801F4FDC(pLanes, laneArg);
+    }
+
+    if (*(u8*)(p + 0x17) != 0 && *(u8*)(p + 0x4B) == 0) {
+        fn_801F5014(pLanes, 1, 0x11, 0.0f, 150.0f, 0);
+    }
+    if (*(u8*)(p + 0x17) != 0) {
+        fn_801F4FF8(pLanes, 0x11);
+    } else if (fn_801F4FA8(pLanes, 0x11) == 0) {
+        fn_801F4FDC(pLanes, 0x11);
+    }
+
+    ((Bowling::Unk8032EA58*)p)->field_0x34 =
+        ((Bowling::Unk8032EA58*)p)->field_0x00;
 }
 
 /**

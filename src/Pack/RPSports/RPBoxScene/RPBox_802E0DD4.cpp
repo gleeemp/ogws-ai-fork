@@ -30,6 +30,7 @@ extern const f32 lbl_804C4F74;
 extern const f32 lbl_804C4F78;
 extern const f32 lbl_804C4F84;
 
+#include <nw4r/math.h>
 #include <nw4r/snd/snd_SeqSound.h>
 
 // Extern Data
@@ -159,6 +160,167 @@ Unk802E1C08FindById(Unk802E0DD4Obj16* pObj, u32 id) {
         }
     }
     return NULL;
+}
+
+/**
+ * @brief Reads one column of a matrix
+ *
+ * @param rMtx Matrix
+ * @param pColumn Output column
+ * @param column Column index
+ */
+static inline void GetColumn(const nw4r::math::MTX34& rMtx,
+                             nw4r::math::VEC3* pColumn, int column) {
+    if (pColumn != NULL) {
+        pColumn->x = rMtx.m[0][column];
+        pColumn->y = rMtx.m[1][column];
+        pColumn->z = rMtx.m[2][column];
+    }
+}
+
+/**
+ * @brief Writes one column of a matrix
+ *
+ * @param pMtx Matrix
+ * @param pColumn Input column
+ * @param column Column index
+ */
+static inline void SetColumn(nw4r::math::MTX34* pMtx,
+                             const nw4r::math::VEC3* pColumn, int column) {
+    if (pColumn != NULL) {
+        pMtx->m[0][column] = pColumn->x;
+        pMtx->m[1][column] = pColumn->y;
+        pMtx->m[2][column] = pColumn->z;
+    }
+}
+
+/**
+ * @brief Negates a vector
+ *
+ * @param pVec Vector
+ */
+static inline void NegateVector(nw4r::math::VEC3* pVec) {
+    pVec->x *= -1.0f;
+    pVec->y *= -1.0f;
+    pVec->z *= -1.0f;
+}
+
+/**
+ * @brief Builds a boxing matrix with a canonical axis orientation
+ *
+ * @param kind Orientation case
+ * @param pMtx Output matrix
+ * @param pSrc Source matrix
+ * @param flip Whether to mirror the orientation
+ */
+extern "C" void fn_802E2A84(u32 kind, nw4r::math::MTX34* pMtx,
+                            const nw4r::math::MTX34* pSrc, u32 flip) {
+    nw4r::math::VEC3 axisX;
+    nw4r::math::VEC3 axisY;
+    nw4r::math::VEC3 axisZ;
+
+    GetColumn(*pSrc, &axisX, 0);
+    GetColumn(*pSrc, &axisY, 1);
+    GetColumn(*pSrc, &axisZ, 2);
+
+    switch (kind) {
+    case 0:
+        if (flip != 0) {
+            NegateVector(&axisX);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        } else {
+            NegateVector(&axisZ);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        }
+        break;
+    case 1:
+        if (flip != 0) {
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisX, 1);
+            SetColumn(pMtx, &axisY, 2);
+        } else {
+            SetColumn(pMtx, &axisY, 0);
+            SetColumn(pMtx, &axisZ, 1);
+            SetColumn(pMtx, &axisX, 2);
+        }
+        break;
+    case 2:
+    case 3:
+        if (flip != 0) {
+            NegateVector(&axisZ);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        } else {
+            NegateVector(&axisX);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        }
+        break;
+    case 4:
+        if (flip != 0) {
+            NegateVector(&axisZ);
+            NegateVector(&axisX);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisX, 1);
+            SetColumn(pMtx, &axisY, 2);
+        } else {
+            NegateVector(&axisX);
+            NegateVector(&axisY);
+            SetColumn(pMtx, &axisY, 0);
+            SetColumn(pMtx, &axisZ, 1);
+            SetColumn(pMtx, &axisX, 2);
+        }
+        break;
+    case 5:
+        if (flip != 0) {
+            NegateVector(&axisZ);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        } else {
+            NegateVector(&axisX);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        }
+        break;
+    case 6:
+        if (flip != 0) {
+            NegateVector(&axisX);
+            SetColumn(pMtx, &axisX, 0);
+            SetColumn(pMtx, &axisZ, 1);
+            SetColumn(pMtx, &axisY, 2);
+        } else {
+            NegateVector(&axisZ);
+            SetColumn(pMtx, &axisX, 0);
+            SetColumn(pMtx, &axisZ, 1);
+            SetColumn(pMtx, &axisY, 2);
+        }
+        break;
+    case 7:
+        if (flip != 0) {
+            NegateVector(&axisZ);
+            SetColumn(pMtx, &axisZ, 0);
+            SetColumn(pMtx, &axisY, 1);
+            SetColumn(pMtx, &axisX, 2);
+        } else {
+            NegateVector(&axisX);
+            SetColumn(pMtx, &axisX, 0);
+            SetColumn(pMtx, &axisZ, 1);
+            SetColumn(pMtx, &axisY, 2);
+        }
+        break;
+    }
+
+    pMtx->m[0][3] = pSrc->m[0][3];
+    pMtx->m[1][3] = pSrc->m[1][3];
+    pMtx->m[2][3] = pSrc->m[2][3];
 }
 
 /**

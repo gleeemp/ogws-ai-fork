@@ -96,7 +96,7 @@ public:
     RPGolCameraObject* mp08; // at 0x8 (object given to the next update)
     RPGolCameraObject* mp0C; // at 0xC (object in use)
     char unk10[0x14 - 0x10];  // at 0x10
-    u32 m14;                 // at 0x14 (frames since the last change)
+    s32 m14;                 // at 0x14 (frames since the last change)
     RPGolCameraStatic* mp18; // at 0x18
     RPGolCameraObject* mp1C; // at 0x1C
     RPGolCameraObject* mp20; // at 0x20

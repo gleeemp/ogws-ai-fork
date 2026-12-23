@@ -48,17 +48,15 @@ struct Vec3 {
 
 //! @brief Object constructed by fn_80275384
 struct Unk80275384 {
-    void* mpVtbl;  // at 0x0
+    void* mpVtbl;    // at 0x0
     u8 pad_04[0x10]; // at 0x4
-    u32 m14;       // at 0x14
-    u32 m18;       // at 0x18
-    f32 m1C;       // at 0x1C
-    f32 m20;       // at 0x20
-    u32 m24;       // at 0x24
-    void* mp28;    // at 0x28
-    f32 m2C;       // at 0x2C
-    f32 m30;       // at 0x30
-    f32 m34;       // at 0x34
+    void* mp14;      // at 0x14
+    u32 m18;         // at 0x18
+    f32 m1C;         // at 0x1C
+    f32 m20;         // at 0x20
+    u32 m24;         // at 0x24
+    RPBsbTimerGroupMgr* mp28; // at 0x28
+    Vec3 m2C;        // at 0x2C
 };
 
 //! @brief Object with a word at 0x24
@@ -139,7 +137,7 @@ extern "C" void fn_80275424(void* pObj) {
     fn_801BFD20(pObj);
 }
 
-extern "C" Unk80275384* fn_80275384(Unk80275384* pObj, void* arg1, f32* pVec, f32 value) {
+extern "C" Unk80275384* fn_80275384(Unk80275384* pObj, RPBsbTimerGroupMgr* arg1, f32* pVec, f32 value) {
     fn_801BFE4C(pObj);
 
     f32 x = pVec[0];
@@ -147,15 +145,15 @@ extern "C" Unk80275384* fn_80275384(Unk80275384* pObj, void* arg1, f32* pVec, f3
     f32 z = pVec[2];
 
     pObj->mpVtbl = lbl_803C66A8;
-    pObj->m14 = 0;
+    pObj->mp14 = NULL;
     pObj->m18 = 0;
     pObj->m1C = 0.0f;
     pObj->m20 = value;
     pObj->m24 = 0;
     pObj->mp28 = arg1;
-    pObj->m2C = x;
-    pObj->m30 = y;
-    pObj->m34 = z;
+    pObj->m2C.x = x;
+    pObj->m2C.y = y;
+    pObj->m2C.z = z;
 
     return pObj;
 }
@@ -360,8 +358,8 @@ extern "C" void fn_80274CF0(RPBsbTimerGroup* pObj) {
     fn_8027CA88(pObj->mpUnk2C, pObj->mpMgr->mUnk60);
 }
 
-extern f32 lbl_804C38E8;
-extern f32 lbl_804C38EC;
+extern const f32 lbl_804C38E8;
+extern const f32 lbl_804C38EC;
 extern f32 lbl_804BE390;
 extern "C" void fn_80254AD0(Vec3* pOut, void* pArg);
 extern "C" void fn_801BF1CC(Vec3* pOut, const Vec3* pA, const Vec3* pB);
@@ -369,54 +367,54 @@ extern "C" f32 fn_8020634C(f32 value);
 extern "C" void fn_8027BB94(void* pObj, u32 arg);
 
 /**
- * @brief Updates the timer group and returns 0
+ * @brief Advances the object's timer and returns 0
  *
- * @param pObj Timer group
+ * @param pObj Object
  * @return Always 0
  */
-// TODO(fork): 91.96% other: the count and scale are stored as integer bits through the float slot; the remaining diff is the register choice around the time update
-extern "C" s32 fn_80275110(RPBsbTimerGroup* pObj) {
+// TODO(fork): 99.68% registers: the int conversion temp and limit take each other's FPRs (f0/f3); declaration reorders do not move it
+extern "C" s32 fn_80275110(Unk80275384* pObj) {
     Vec3 pos;
     f32 time;
-    fn_80254AD0(&pos, (void*)pObj->mpMgr->mUnk08);
+    fn_80254AD0(&pos, (void*)pObj->mp28->mUnk08);
 
-    switch (pObj->mUnk18) {
+    switch (pObj->m18) {
     case 0: {
         pos.y = lbl_804C38E8;
         Vec3 vec;
         Vec3 dir;
-        fn_801BF1CC(&dir, &pos, (Vec3*)pObj->mpUnk2C);
+        fn_801BF1CC(&dir, &pos, &pObj->m2C);
         vec.x = dir.x;
         vec.y = dir.y;
         vec.z = dir.z;
 
         f32 mag = PSVECMag((Vec*)&vec);
-        f32 value = *(f32*)&pObj->mUnk20 * mag;
+        f32 value = pObj->m20 * mag;
         s32 count = (s32)value;
-        *(s32*)&pObj->mUnk24 = count;
+        pObj->m24 = count;
 
         f32 scaled = fn_8020634C((f32)count);
-        time = *(f32*)&pObj->mUnk1C + lbl_804BE390;
+        time = pObj->m1C + lbl_804BE390;
         f32 limit = lbl_804C38EC;
-        *(f32*)&pObj->mUnk1C = time;
-        *(s32*)&pObj->mUnk24 = (s32)scaled;
+        pObj->m1C = time;
+        pObj->m24 = (s32)scaled;
 
         if (time > limit) {
-            *(f32*)&pObj->mUnk1C = limit;
+            pObj->m1C = limit;
         }
         break;
     }
     case 2: {
-        time = *(f32*)&pObj->mUnk1C - lbl_804BE390;
-        *(f32*)&pObj->mUnk1C = time;
+        time = pObj->m1C - lbl_804BE390;
+        pObj->m1C = time;
         if (time < lbl_804C38E8) {
-            *(f32*)&pObj->mUnk1C = lbl_804C38E8;
+            pObj->m1C = lbl_804C38E8;
             fn_801BFD20(pObj);
         }
         break;
     }
     }
 
-    fn_8027BB94((void*)pObj->mUnk14, *(u32*)&pObj->mUnk24);
+    fn_8027BB94(pObj->mp14, pObj->m24);
     return 0;
 }

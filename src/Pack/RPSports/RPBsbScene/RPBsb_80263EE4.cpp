@@ -3,12 +3,6 @@
 //! Number of models the table below holds
 static const int MODEL_COUNT = 9;
 
-//! Number of values the first set below holds
-static const int VALUE_COUNT_A = 4;
-
-//! Number of values the second set below holds
-static const int VALUE_COUNT_B = 3;
-
 /**
  * @brief Model registered in the table below
  */
@@ -23,12 +17,11 @@ struct Unk80263EE4Model {
  * @brief Object holding the models looked up by the values below
  */
 struct Unk80263EE4 {
-    u8 pad_00[0x20];                      // at 0x0
+    u8 pad_00[0x20];                         // at 0x0
     Unk80263EE4Model* mpModels[MODEL_COUNT]; // at 0x20
-    u8 pad_44[0x34];                      // at 0x44
-    s32 mValuesA[VALUE_COUNT_A];          // at 0x78
-    u8 pad_88[0x24];                      // at 0x88
-    s32 mValuesB[VALUE_COUNT_B];          // at 0xAC
+    u8 pad_44[0x2C];                         // at 0x44
+    s32 m70[MODEL_COUNT];                    // at 0x70, model slots 2..5
+    s32 m94[MODEL_COUNT];                    // at 0x94, model slots 6..8
 };
 
 // Extern Functions
@@ -38,7 +31,6 @@ extern "C" void fn_80263878(void* pObj);
 // (lwz 0x20..0x38(r3) after `addi r3, r3, 8`); no plain spelling of the chain makes MWCC do that.
 /**
  * @brief Finds the model that carries the specified value
- * @note Written out because MWCC does not unroll the nine-step search itself.
  */
 extern "C" Unk80263EE4Model* fn_802640B0(Unk80263EE4* pObj, s32 value) {
     if (value == pObj->mpModels[0]->mUnk114) {
@@ -73,33 +65,57 @@ extern "C" Unk80263EE4Model* fn_802640B0(Unk80263EE4* pObj, s32 value) {
 }
 
 /**
- * @brief Stores the index of every value into the model that carries it
+ * @brief Finds the model that carries the specified value
+ */
+static inline Unk80263EE4Model* FindModel(s32 value, Unk80263EE4* pObj) {
+    if (value == pObj->mpModels[0]->mUnk114) {
+        return pObj->mpModels[0];
+    }
+    if (value == pObj->mpModels[1]->mUnk114) {
+        return pObj->mpModels[1];
+    }
+    if (value == pObj->mpModels[2]->mUnk114) {
+        return pObj->mpModels[2];
+    }
+    if (value == pObj->mpModels[3]->mUnk114) {
+        return pObj->mpModels[3];
+    }
+    if (value == pObj->mpModels[4]->mUnk114) {
+        return pObj->mpModels[4];
+    }
+    if (value == pObj->mpModels[5]->mUnk114) {
+        return pObj->mpModels[5];
+    }
+    if (value == pObj->mpModels[6]->mUnk114) {
+        return pObj->mpModels[6];
+    }
+    if (value == pObj->mpModels[7]->mUnk114) {
+        return pObj->mpModels[7];
+    }
+    if (value == pObj->mpModels[8]->mUnk114) {
+        return pObj->mpModels[8];
+    }
+    return NULL;
+}
+
+// TODO(fork): 94.94% registers: the nine-way search keeps its base in pObj and the
+// value in r4 against retail's pObj+0x8 base and r8 value; no plain spelling makes
+// MWCC peel the chain that way.
+/**
+ * @brief Stores the position of every model in its slot table into the model
  */
 extern "C" void fn_80263EEC(Unk80263EE4* pObj) {
-    for (s32 i = 0; i < VALUE_COUNT_A; i++) {
-        Unk80263EE4Model* pModel = NULL;
+    s32 n = 0;
 
-        for (s32 j = 0; j < MODEL_COUNT; j++) {
-            if (pObj->mpModels[j]->mUnk114 == pObj->mValuesA[i]) {
-                pModel = pObj->mpModels[j];
-                break;
-            }
-        }
-
-        pModel->mUnk404 = i;
+    for (s32 i = 2; i <= 5; i++) {
+        FindModel(pObj->m70[i], pObj)->mUnk404 = n;
+        n++;
     }
 
-    for (s32 i = 0; i < VALUE_COUNT_B; i++) {
-        Unk80263EE4Model* pModel = NULL;
-
-        for (s32 j = 0; j < MODEL_COUNT; j++) {
-            if (pObj->mpModels[j]->mUnk114 == pObj->mValuesB[i]) {
-                pModel = pObj->mpModels[j];
-                break;
-            }
-        }
-
-        pModel->mUnk404 = i;
+    n = 0;
+    for (s32 i = 6; i <= 8; i++) {
+        FindModel(pObj->m94[i], pObj)->mUnk404 = n;
+        n++;
     }
 }
 

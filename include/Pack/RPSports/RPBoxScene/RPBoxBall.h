@@ -609,7 +609,10 @@ public:
     u16 mUnk334;                     // at 0x334
     u16 mSoundTimer;                 // at 0x336
     f32 mUnk338;                     // at 0x338
-    s32 mUnk33C;                     // at 0x33C
+    union {
+        s32 mUnk33C;                 // at 0x33C
+        s32 mKind;                   // at 0x33C
+    };
     u8 mUnk340;                      // at 0x340
 };
 

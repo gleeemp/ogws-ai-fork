@@ -1,5 +1,6 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_801F9150.h>
 #include <Pack/RPSports/RPSportsCommon/Unk801F6EBC.h>
 #include <Pack/RPSports/RPSportsCommon/Unk80206A70.h>
@@ -52,6 +53,7 @@ extern "C" void fn_801F7FD4(Unk801F6EBC_Entry* pEntry, u8 value);
 
 // Extern Data
 extern "C" u32 lbl_803C34D8[];
+extern "C" char lbl_80388624[];
 
 /**
  * @brief Tests whether this object is in state 2
@@ -85,6 +87,33 @@ extern "C" u32 fn_801F96BC(Unk801F9150Obj* pObj) {
  */
 extern "C" void fn_801F96B4(Unk801F9150Obj* pObj, RPGrpScreen* pScreen) {
     pObj->mpUnk5A0 = pScreen;
+}
+
+/**
+ * @brief Plays the cursor sound of the selected index
+ *
+ * @param pObj Object
+ * @param index Selected index
+ * @param pos Cursor position; retail copies it into its frame and never reads
+ * it
+ */
+// TODO(fork): 79.20% frame-only: retail keeps a 0x10 frame holding a dead copy of the by-value
+// VEC2 parameter, which also stops the tail call; MWCC drops the copy and tail-calls here
+extern "C" void fn_801F95A0(Unk801F9150Obj* pObj, s32 index,
+                            nw4r::math::VEC2 pos) {
+    (void)pos;
+
+    if (pObj->mUnkD6 == 1) {
+        if (index >= 5 || pObj->mUnkD0 >= 5 || pObj->mUnkC4 >= 5) {
+            const char* pName = lbl_80388624 + 0x284;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+        } else {
+            const char* pName = lbl_80388624 + 0x29f;
+            RPSndAudioMgr::instance()->startSystemSe(pName);
+        }
+    } else {
+        pObj->mUnkD6 = 1;
+    }
 }
 
 /**
@@ -256,16 +285,17 @@ extern "C" void fn_801F935C(Unk801F94C8* pObj) {
  * @param pEntry Entry key to compare against
  * @param index Player index, or a negative value for the current player
  */
-// TODO(fork): 87.41% registers: the entry constructor is inlined in retail (vtable store, no call);
-// the key copy and the first index clamp are scheduled differently
+// TODO(fork): 90.76% registers: the 0x20-byte key copy interleaves loads and stores where retail
+// loads all eight words first; the first index clamp updates the call argument where retail
+// updates the variable
 extern "C" void fn_801F9150(Unk801F94C8* pObj, Unk80206A70* pEntry,
                             s32 index) {
     Unk801F6EBC_Entry* pEntry1;
     Unk801F6EBC_Entry* pEntry2;
     Unk80206A70 tmp74;
     Unk80206A70 tmp50;
-    Unk80206A70 tmp08;
     Unk80206A70 tmp2C;
+    Unk80206A70 tmp08;
 
     if (index < 0) {
         pEntry1 = fn_801F6F1C(pObj->mpTable04, pObj->mUnk08);
@@ -285,8 +315,8 @@ extern "C" void fn_801F9150(Unk801F94C8* pObj, Unk80206A70* pEntry,
         pEntry2 = fn_801F6F2C(pObj->mpTable04, index);
     }
 
-    fn_80206AE8(&tmp74);
     tmp74.mKey = pEntry->mKey;
+    tmp74.mpVtbl = lbl_803C34D8;
     fn_801F7B80(pEntry1, &tmp74);
 
     fn_80206AE8(&tmp50);

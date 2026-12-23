@@ -1365,9 +1365,9 @@ extern "C" void fn_8025749C(nw4r::math::VEC3* pOut, void* pIn);
 extern "C" Unk8026F108* fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec,
                                     s32 index);
 extern "C" void fn_801BFE4C(void* pObj);
-extern "C" void* lbl_803C6548;
-extern "C" void* lbl_803C6520;
-extern "C" void* lbl_803C64F8;
+extern "C" u8 lbl_803C6548[];
+extern "C" u8 lbl_803C6520[];
+extern "C" u8 lbl_803C64F8[];
 
 //! Sound actor fn_80272A5C creates at 0x134
 class RPBsb80272A5CSnd : public TRPSndAudioActorBaseWithHandles<4, 4> {
@@ -1462,8 +1462,9 @@ public:
 /**
  * @brief Builds the baseball scene's sound and action objects
  */
-// TODO(fork): 84.86% registers: the two virtual calls through the object at
-// 0x28 are untyped, and the pConfig loads schedule differently.
+// TODO(fork): 98.92% registers: the outer allocation pointer lands in r29 where retail
+// keeps it in r30 (and the nested object in the other), so the three constructor blocks
+// differ by register name only.
 extern "C" void fn_80272A5C(Unk80272A5CObj* pObj, void** pConfig) {
     nw4r::math::VEC3 arg;
     RPBsb80272A5CSnd* pSnd;
@@ -1472,13 +1473,12 @@ extern "C" void fn_80272A5C(Unk80272A5CObj* pObj, void** pConfig) {
     Unk80272A5CEC* pEC;
     Unk80272A5C138* p138;
     Unk80272A5C13C* p13C;
-    void* p0 = pConfig[0];
-    void* p1 = pConfig[1];
-    void* p2 = pConfig[2];
-    void* p3 = pConfig[3];
-
     pObj->mUnk104 = (u32)lbl_804BF818;
     pObj->mp100 = pConfig;
+    void* p1 = pConfig[1];
+    void* p0 = pConfig[0];
+    void* p2 = pConfig[2];
+    void* p3 = pConfig[3];
     pObj->mp110 = p1;
     pObj->mp114 = (u8*)p1 + 0x10;
 
@@ -1492,12 +1492,14 @@ extern "C" void fn_80272A5C(Unk80272A5CObj* pObj, void** pConfig) {
         p108 = fn_80278D34((u8*)p108, p2, &arg, 0);
     }
     pObj->mp108 = p108;
+    p108->Unk40();
 
     p10C = (Unk8026F108*)::operator new(0x3B4);
     if (p10C != NULL) {
         p10C = fn_80278D34((u8*)p10C, p3, &arg, 1);
     }
     pObj->mp10C = p10C;
+    p10C->Unk40();
 
     pEC = (Unk80272A5CEC*)::operator new(0x38);
     if (pEC != NULL) {
@@ -1541,4 +1543,214 @@ extern "C" void fn_80272A5C(Unk80272A5CObj* pObj, void** pConfig) {
     }
     pObj->mp13C = p13C;
     p13C->unk0C();
+}
+
+// ---- fn_80272D70 ----
+
+extern "C" void fn_801C4994(void* pObj);
+extern "C" u8 lbl_803C6464[];
+extern "C" u8 lbl_803C6570[];
+extern "C" f32 lbl_804C3850;
+
+class Unk80272D70Obj;
+
+typedef void (Unk80272D70Obj::*Unk80272D70Pmf)();
+
+//! One callback block of the object constructed by fn_80272D70
+struct Unk80272D70Action {
+    void* mpVTable;             // at 0x0
+    Unk80272D70Obj* mpOwner;    // at 0x4
+    Unk80272D70Pmf mpCallback;  // at 0x8
+    Unk80272D70Pmf mpUpdate;    // at 0x14
+};
+
+//! Object constructed by fn_80272D70 (vtable lbl_803C6464)
+class Unk80272D70Obj {
+public:
+    char unk00[0x28]; // at 0x0
+
+    virtual void unk08(); // at 0x08
+    virtual void unk0C(); // at 0x0C
+    virtual void unk10(); // at 0x10
+    virtual void unk14(); // at 0x14
+    virtual void unk18(); // at 0x18
+    virtual void unk1C(); // at 0x1C
+    virtual void unk20(); // at 0x20
+    virtual void unk24(); // at 0x24
+    virtual void unk28(); // at 0x28
+    virtual void unk2C(); // at 0x2C
+    virtual void unk30(); // at 0x30
+    virtual void unk34(); // at 0x34
+    virtual void unk38(); // at 0x38
+    virtual void unk3C(); // at 0x3C
+    virtual void unk40(); // at 0x40
+    virtual void unk44(); // at 0x44
+    virtual void unk48(); // at 0x48
+    virtual void unk4C(); // at 0x4C
+    virtual void unk50(); // at 0x50
+    virtual void unk54(); // at 0x54
+    virtual void unk58(); // at 0x58
+    virtual void unk5C(); // at 0x5C
+    virtual void unk60(); // at 0x60
+    virtual void unk64(); // at 0x64
+    virtual void unk68(); // at 0x68
+    virtual void unk6C(); // at 0x6C
+    virtual void unk70(); // at 0x70
+    virtual void unk74(); // at 0x74
+    virtual void unk78(); // at 0x78
+    virtual void unk7C(); // at 0x7C
+    virtual void unk80(); // at 0x80
+    virtual void unk84(); // at 0x84
+    virtual void unk88(); // at 0x88
+    virtual void unk8C(); // at 0x8C
+    virtual void unk90(); // at 0x90
+
+    Unk80272D70Action mActions[6]; // at 0x2C
+    s32 mUnkEC;                    // at 0xEC
+    f32 mUnkF0;                    // at 0xF0
+    f32 mUnkF4;                    // at 0xF4
+    f32 mUnkF8;                    // at 0xF8
+    s32 mUnkFC;                    // at 0xFC
+    void* mpUnk100;                // at 0x100
+    void* mpUnk104;                // at 0x104
+    void* mpUnk108;                // at 0x108
+    void* mpUnk10C;                // at 0x10C
+    void* mpUnk110;                // at 0x110
+    void* mpUnk114;                // at 0x114
+    void* mpUnk118;                // at 0x118
+    void* mpUnk11C;                // at 0x11C
+    void* mpUnk120;                // at 0x120
+    void* mpUnk124;                // at 0x124
+    void* mpUnk128;                // at 0x128
+    void* mpUnk12C[2];             // at 0x12C
+    void* mpUnk134;                // at 0x134
+    void* mpUnk138;                // at 0x138
+    void* mpUnk13C;                // at 0x13C
+    void* mpUnk140;                // at 0x140
+};
+
+//! Pair of member function pointers one callback block receives
+struct Unk80272D70Pair {
+    Unk80272D70Pmf mpUpdate;
+    Unk80272D70Pmf mpCallback;
+};
+
+//! Shared member-pointer table; the twelve pointers follow the two jump tables
+//! at the start of the data section.
+extern "C" u8 jumptable_803C6238[];
+extern "C" Unk80272D70Pmf __ptmf_null;
+
+/**
+ * @brief Constructs the game object base with its six action blocks
+ */
+// TODO(fork): 75.99% registers: retail materializes each member-pointer address
+// with addi and keeps its locals in r21-r29; ours loads the table words with
+// displacements from the base register and saves one extra callee-saved word.
+extern "C" void fn_80272D70(Unk80272D70Obj* pObj) {
+    Unk80272D70Pmf* pPmfs = (Unk80272D70Pmf*)(jumptable_803C6238 + 0x38);
+    fn_801C4994(pObj);
+    // RULE-EXCEPTION: R4, the vtable pointer is the compiler's implicit member
+    *(void**)((u8*)pObj + 0x28) = lbl_803C6464;
+
+    pObj->mActions[0].mpVTable = lbl_803C6570;
+    pObj->mActions[0].mpOwner = NULL;
+    pObj->mActions[0].mpCallback = __ptmf_null;
+    pObj->mActions[0].mpUpdate = __ptmf_null;
+
+    pObj->mActions[1].mpVTable = lbl_803C6570;
+    pObj->mActions[1].mpOwner = NULL;
+    pObj->mActions[1].mpCallback = __ptmf_null;
+    pObj->mActions[1].mpUpdate = __ptmf_null;
+
+    pObj->mActions[2].mpVTable = lbl_803C6570;
+    pObj->mActions[2].mpOwner = NULL;
+    pObj->mActions[2].mpCallback = __ptmf_null;
+    pObj->mActions[2].mpUpdate = __ptmf_null;
+
+    pObj->mActions[3].mpVTable = lbl_803C6570;
+    pObj->mActions[3].mpOwner = NULL;
+    pObj->mActions[3].mpCallback = __ptmf_null;
+    pObj->mActions[3].mpUpdate = __ptmf_null;
+
+    pObj->mActions[4].mpVTable = lbl_803C6570;
+    pObj->mActions[4].mpOwner = NULL;
+    pObj->mActions[4].mpCallback = __ptmf_null;
+    pObj->mActions[4].mpUpdate = __ptmf_null;
+
+    pObj->mActions[5].mpVTable = lbl_803C6570;
+    pObj->mActions[5].mpOwner = NULL;
+    pObj->mActions[5].mpCallback = __ptmf_null;
+    pObj->mActions[5].mpUpdate = __ptmf_null;
+
+    pObj->mUnkEC = 0;
+    pObj->mUnkF0 = lbl_804C3850;
+    pObj->mUnkF4 = lbl_804C3838;
+    pObj->mUnkF8 = lbl_804C3838;
+    pObj->mUnkFC = 0;
+    pObj->mpUnk100 = NULL;
+    pObj->mpUnk104 = NULL;
+    pObj->mpUnk118 = NULL;
+    pObj->mpUnk11C = NULL;
+    pObj->mpUnk120 = NULL;
+    pObj->mpUnk124 = NULL;
+    pObj->mpUnk128 = NULL;
+    pObj->mpUnk134 = NULL;
+    pObj->mpUnk138 = NULL;
+    pObj->mpUnk13C = NULL;
+    pObj->mpUnk140 = NULL;
+    pObj->mpUnk12C[0] = NULL;
+    pObj->mpUnk110 = NULL;
+    pObj->mpUnk12C[1] = NULL;
+    pObj->mpUnk114 = NULL;
+    pObj->mpUnk108 = NULL;
+    pObj->mpUnk10C = NULL;
+
+    {
+        Unk80272D70Pair pair;
+        pair.mpUpdate = pPmfs[0];
+        pair.mpCallback = pPmfs[1];
+        pObj->mActions[0].mpOwner = pObj;
+        pObj->mActions[0].mpCallback = pair.mpCallback;
+        pObj->mActions[0].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80272D70Pair pair;
+        pair.mpUpdate = pPmfs[2];
+        pair.mpCallback = pPmfs[3];
+        pObj->mActions[1].mpOwner = pObj;
+        pObj->mActions[1].mpCallback = pair.mpCallback;
+        pObj->mActions[1].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80272D70Pair pair;
+        pair.mpUpdate = pPmfs[4];
+        pair.mpCallback = pPmfs[5];
+        pObj->mActions[2].mpOwner = pObj;
+        pObj->mActions[2].mpCallback = pair.mpCallback;
+        pObj->mActions[2].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80272D70Pair pair;
+        pair.mpUpdate = pPmfs[6];
+        pair.mpCallback = pPmfs[7];
+        pObj->mActions[3].mpOwner = pObj;
+        pObj->mActions[3].mpCallback = pair.mpCallback;
+        pObj->mActions[3].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80272D70Pair pair;
+        pair.mpUpdate = pPmfs[8];
+        pair.mpCallback = pPmfs[9];
+        pObj->mActions[4].mpOwner = pObj;
+        pObj->mActions[4].mpCallback = pair.mpCallback;
+        pObj->mActions[4].mpUpdate = pair.mpUpdate;
+    }
+    {
+        Unk80272D70Pair pair;
+        pair.mpUpdate = pPmfs[10];
+        pair.mpCallback = pPmfs[11];
+        pObj->mActions[5].mpOwner = pObj;
+        pObj->mActions[5].mpCallback = pair.mpCallback;
+        pObj->mActions[5].mpUpdate = pair.mpUpdate;
+    }
 }

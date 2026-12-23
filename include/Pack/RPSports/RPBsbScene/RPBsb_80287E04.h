@@ -31,7 +31,9 @@ struct RPBsbBattingStep {
  * (fn_80288470).
  */
 struct RPBsbBattingLeafObj {
-    char unk0[0xA8];        // at 0x0
+    char unk0[0x6C];        // at 0x0
+    nw4r::math::VEC3 mUnk6C; // at 0x6C
+    char unk78[0xA8 - 0x78]; // at 0x78
     u8 mUnkA8;              // at 0xA8
     u8 mUnkA9;              // at 0xA9
     char unkAA[0xAB - 0xAA]; // at 0xAA
@@ -56,6 +58,31 @@ struct RPBsbBattingSub54Obj {
 };
 
 /**
+ * @brief Data before the vtable of the batting sub-object
+ */
+class RPBsbBattingSubObjVtBase {
+public:
+    char unk0[0x28]; // at 0x0
+};
+
+/**
+ * @brief Virtual interface of RPBsbBattingSubObj (vtable at 0x28)
+ */
+class RPBsbBattingSubObjVt : public RPBsbBattingSubObjVtBase {
+public:
+    virtual void unk08(); // at 0x8
+    virtual void unk0C(); // at 0xC
+    virtual void unk10(); // at 0x10
+    virtual void unk14(); // at 0x14
+    virtual void unk18(); // at 0x18
+    virtual void unk1C(); // at 0x1C
+    virtual void unk20(); // at 0x20
+    virtual void unk24(); // at 0x24
+    virtual void unk28(); // at 0x28
+    virtual void unk2C(); // at 0x2C
+};
+
+/**
  * @brief Batting sub-object referenced by the batting object at 0x24C
  *
  * TODO(fork): placeholder name; RPBsbBatting.cpp models the same object as
@@ -75,7 +102,8 @@ struct RPBsbBattingSubObj {
     f32 mUnk7C[12];                     // at 0x7C
     char unkAC[0xDC - 0xAC];            // at 0xAC
     nw4r::math::VEC3 mUnkDC;            // at 0xDC
-    char unkE8[0xF5 - 0xE8];            // at 0xE8
+    nw4r::math::VEC3 mUnkE8;            // at 0xE8
+    u8 mUnkF4;                          // at 0xF4
     u8 mUnkF5;                          // at 0xF5
     char unkF6[0x10C - 0xF6];           // at 0xF6
     s32 mUnk10C;                        // at 0x10C
@@ -93,7 +121,9 @@ struct RPBsbBattingSubObj {
     nw4r::math::VEC3 mUnk1B8;           // at 0x1B8
     char unk1C4[0x1D0 - 0x1C4];         // at 0x1C4
     nw4r::math::VEC3 mUnk1D0;           // at 0x1D0
-    char unk1DC[0x224 - 0x1DC];         // at 0x1DC
+    char unk1DC[0x20C - 0x1DC];         // at 0x1DC
+    nw4r::math::VEC3 mUnk20C;           // at 0x20C
+    char unk218[0x224 - 0x218];         // at 0x218
     f32 mUnk224;                        // at 0x224
     char unk228[0x234 - 0x228];         // at 0x228
     Unk80264194* mpUnk234;              // at 0x234

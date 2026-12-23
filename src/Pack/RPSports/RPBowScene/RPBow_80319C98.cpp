@@ -1,19 +1,9 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPGraphics/RPGrpCamera.h>
+#include <Pack/RPGraphics/RPGrpScreen.h>
 #include <nw4r/math.h>
 #include <string.h>
-
-/**
- * @brief Object pointed to by 0x178 of the object this unit operates on
- */
-struct Unk80319C98Layout {
-    // total size: 0x1C
-    u8 pad_00[0x10];  // offset 0x0, size 0x10
-    f32 field_0x10;   // offset 0x10, size 0x4
-    f32 field_0x14;   // offset 0x14, size 0x4
-    f32 field_0x18;   // offset 0x18, size 0x4
-};
 
 /**
  * @brief Block of the object that fn_8031C078 clears
@@ -62,7 +52,7 @@ struct Unk803330Track {
  */
 struct Unk80319C98 : public RPGrpCamera {
     // total size: 0x348
-    Unk80319C98Layout* pLayout; // offset 0x178, size 0x4
+    RPGrpScreen* pScreen; // offset 0x178, size 0x4
     Unk80319C98State state;     // offset 0x17C, size 0xDC
     f32 field_0x258;            // offset 0x258, size 0x4
     f32 field_0x25C;            // offset 0x25C, size 0x4
@@ -151,70 +141,45 @@ struct Unk804BF9A8 {
 
 extern "C" Unk804BF9A8* lbl_804BF9A8;
 
-/**
- * @brief Initialization parameters of the object operated on by this unit
- */
-struct Unk80319C98Init {
-    // total size: 0x1A8
-    u8 pad_00[0xC0];              // offset 0x0, size 0xC0
-    nw4r::math::VEC3 field_0xC0;  // offset 0xC0, size 0xC
-    nw4r::math::VEC3 field_0xCC;  // offset 0xCC, size 0xC
-    u8 pad_D8[0x1C];             // offset 0xD8, size 0x1C
-    nw4r::math::VEC3 field_0xF4;  // offset 0xF4, size 0xC
-    u8 pad_100[0x78];            // offset 0x100, size 0x78
-    Unk80319C98Layout* pLayout;  // offset 0x178, size 0x4
-    u8 pad_17C[0x28];            // offset 0x17C, size 0x28
-    f32 field_0x1A4;             // offset 0x1A4, size 0x4
-};
-
+// TODO(fork): 99.97% registers: the operands of one paired load and add are
+// swapped in the mTarget sum; operand and statement orders do not fix it.
 /**
  * @brief Sets the initial vectors and the field of view of the object
  *
  * @param pObj Object operated on
  * @param mode Which pair of vectors is used
  */
-extern "C" void fn_80319C98(Unk80319C98Init* pObj, s32 mode) {
-    nw4r::math::VEC3 v[2];
+extern "C" void fn_80319C98(Unk80319C98* pObj, s32 mode) {
+    nw4r::math::VEC3 target;
+    nw4r::math::VEC3 position;
 
     if (mode == 0) {
-        v[0] = nw4r::math::VEC3(-2.2778399f, 4.42f, -183.574f);
-        v[1] = nw4r::math::VEC3(-6.03312f, 7.19999f, -179.143f);
+        position = nw4r::math::VEC3(-2.2778399f, 4.42f, -183.574f);
+        target = nw4r::math::VEC3(-6.03312f, 7.19999f, -179.143f);
     }
 
     if (mode == 1) {
-        v[0] = nw4r::math::VEC3(0.0f, 4.42f, -191.9f);
-        v[1] = nw4r::math::VEC3(0.0f, 8.08f, -197.2f);
+        position = nw4r::math::VEC3(0.0f, 4.42f, -191.9f);
+        target = nw4r::math::VEC3(0.0f, 8.08f, -197.2f);
     }
 
     if (mode == 2) {
-        v[0] = nw4r::math::VEC3(0.0f, 1.47f, -178.1f);
-        v[1] = nw4r::math::VEC3(0.0f, 1.69f, -174.7f);
+        position = nw4r::math::VEC3(0.0f, 1.47f, -178.1f);
+        target = nw4r::math::VEC3(0.0f, 1.69f, -174.7f);
     }
 
-    nw4r::math::VEC3 offset1(pObj->field_0x1A4, 0.0f, 0.0f);
-    pObj->field_0xCC = v[1] + offset1;
+    pObj->mPosition =
+        position + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
+    pObj->mTarget =
+        target + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
+    pObj->mUp = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
 
-    nw4r::math::VEC3 offset2(pObj->field_0x1A4, 0.0f, 0.0f);
-    pObj->field_0xC0 = v[0] + offset2;
-
-    {
-        nw4r::math::VEC3 up(0.0f, 1.0f, 0.0f);
-        pObj->field_0xF4 = up;
-    }
-
-    Unk80319C98Layout* pLayout = pObj->pLayout;
-
-    if (pLayout->field_0x10 != 45.0f) {
-        pLayout->field_0x10 = 45.0f;
-
-        f32 sin;
-        f32 cos;
-        nw4r::math::SinCosFIdx(&sin, &cos, 45.0f * 0.5f * 0.7111111f);
-
-        pLayout->field_0x14 = sin / cos;
-    }
+    pObj->pScreen->SetFovy(45.0f);
 }
 
+// TODO(fork): 96.09% registers: the FPR free list rotates f0-f5 differently
+// around the vector temporaries and the table entry pair, the int-to-float
+// magic double sits in f2 instead of f1, and pTable/idx swap r5/r6.
 /**
  * @brief Updates the vectors and the field of view of the object
  *
@@ -222,15 +187,15 @@ extern "C" void fn_80319C98(Unk80319C98Init* pObj, s32 mode) {
  */
 extern "C" void fn_80319E94(Unk80319C98* pObj) {
     if (pObj->field_0x32C == 0) {
-        f32 height = pObj->state.field_0x14;
         pObj->state.field_0xD4 = 10.0f;
-        pObj->state.field_0xC0 = height + 10.0f;
+        pObj->state.field_0xC0 = pObj->state.field_0x14 + pObj->state.field_0xD4;
     }
 
     nw4r::math::VEC3 v0(0.0f, pObj->field_0x2F8, pObj->field_0x304);
     nw4r::math::VEC3 v1(0.0f, pObj->field_0x2EC, pObj->state.field_0x14);
 
-    f32 t = -pObj->state.field_0x14 / 182.6f;
+    f32 ratio = 182.6f;
+    f32 t = -pObj->state.field_0x14 / ratio;
 
     if (t < 0.0f) {
         t = 0.0f;
@@ -245,36 +210,25 @@ extern "C" void fn_80319E94(Unk80319C98* pObj) {
     f32 frac = scaled - (f32)idx;
 
     f32* pTable = lbl_804BF9A8->pTable;
+    s32 next = idx + 1;
     f32 lo = pTable[idx + 0x525];
-    f32 hi = pTable[idx + 0x526];
+    f32 hi = pTable[next + 0x525];
     f32 value = frac * (hi - lo) + lo;
 
-    nw4r::math::VEC3 offset1(pObj->state.field_0x28, 0.0f, 0.0f);
-    pObj->mPosition = v0 + offset1;
+    pObj->mPosition =
+        v0 + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
 
     f32 angle =
         value * (pObj->field_0x300 - pObj->field_0x2D4) + pObj->field_0x2D4;
 
-    nw4r::math::VEC3 offset2(pObj->state.field_0x28, 0.0f, 0.0f);
-    pObj->mTarget = v1 + offset2;
+    pObj->mTarget =
+        v1 + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
 
-    pObj->mUp = nw4r::math::VEC3(0.0f, pObj->field_0x2F8, 0.0f);
+    pObj->mUp = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
 
-    Unk80319C98Layout* pLayout = pObj->pLayout;
+    RPGrpScreen* pScreen = pObj->pScreen;
 
-    if (pLayout->field_0x10 != angle) {
-        if (!(0.0f < angle && angle < 180.0f)) {
-            system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-        }
-
-        pLayout->field_0x10 = angle;
-
-        f32 sin;
-        f32 cos;
-        nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-        pLayout->field_0x14 = sin / cos;
-    }
+    pScreen->SetFovy(angle);
 }
 
 extern "C" void fn_8031A0E0(Unk80319C98*, s32) {}
@@ -331,7 +285,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
 
         fn_803484C0(pObj->pTrack);
         pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        Unk80319C98Layout* pLayout = pObj->pLayout;
+        RPGrpScreen* pScreen = pObj->pScreen;
 
         nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
         pObj->mPosition = pObj->pTrack->position + posOffset;
@@ -342,19 +296,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = pObj->pTrack->up;
 
         f32 angle = pObj->pTrack->angle;
-        if (pLayout->field_0x10 != angle) {
-            if (!(0.0f < angle && angle < 180.0f)) {
-                system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-            }
-
-            pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pLayout->field_0x14 = sin / cos;
-        }
+        pScreen->SetFovy(angle);
 
         pObj->field_0x334 = fn_80348694(pObj->pTrack);
         pObj->state.field_0xD8 =
@@ -369,7 +311,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
 
         fn_803484C0(pObj->pTrack);
         pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        Unk80319C98Layout* pLayout = pObj->pLayout;
+        RPGrpScreen* pScreen = pObj->pScreen;
 
         nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
         pObj->mPosition = pObj->pTrack->position + posOffset;
@@ -380,19 +322,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = pObj->pTrack->up;
 
         f32 angle = pObj->pTrack->angle;
-        if (pLayout->field_0x10 != angle) {
-            if (!(0.0f < angle && angle < 180.0f)) {
-                system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-            }
-
-            pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pLayout->field_0x14 = sin / cos;
-        }
+        pScreen->SetFovy(angle);
 
         pObj->field_0x334 = fn_80348694(pObj->pTrack);
         pObj->state.field_0xD8 =
@@ -406,15 +336,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
 
         f32 angle = 39.0f;
-        if (pObj->pLayout->field_0x10 != angle) {
-            pObj->pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pObj->pLayout->field_0x14 = sin / cos;
-        }
+        pObj->pScreen->SetFovy(angle);
         break;
     }
 
@@ -445,7 +367,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
 
         fn_803484C0(pObj->pTrack);
         pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        Unk80319C98Layout* pLayout = pObj->pLayout;
+        RPGrpScreen* pScreen = pObj->pScreen;
 
         nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
         pObj->mPosition = pObj->pTrack->position + posOffset;
@@ -456,19 +378,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = pObj->pTrack->up;
 
         f32 angle = pObj->pTrack->angle;
-        if (pLayout->field_0x10 != angle) {
-            if (!(0.0f < angle && angle < 180.0f)) {
-                system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-            }
-
-            pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pLayout->field_0x14 = sin / cos;
-        }
+        pScreen->SetFovy(angle);
 
         pObj->field_0x334 = fn_80348694(pObj->pTrack);
         pObj->state.field_0xD8 =
@@ -483,7 +393,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
 
         fn_803484C0(pObj->pTrack);
         pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        Unk80319C98Layout* pLayout = pObj->pLayout;
+        RPGrpScreen* pScreen = pObj->pScreen;
 
         nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
         pObj->mPosition = pObj->pTrack->position + posOffset;
@@ -494,19 +404,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = pObj->pTrack->up;
 
         f32 angle = pObj->pTrack->angle;
-        if (pLayout->field_0x10 != angle) {
-            if (!(0.0f < angle && angle < 180.0f)) {
-                system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-            }
-
-            pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pLayout->field_0x14 = sin / cos;
-        }
+        pScreen->SetFovy(angle);
 
         pObj->field_0x334 = fn_80348694(pObj->pTrack);
         pObj->state.field_0xD8 =
@@ -521,7 +419,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
 
         fn_803484C0(pObj->pTrack);
         pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        Unk80319C98Layout* pLayout = pObj->pLayout;
+        RPGrpScreen* pScreen = pObj->pScreen;
 
         nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
         pObj->mPosition = pObj->pTrack->position + posOffset;
@@ -532,19 +430,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = pObj->pTrack->up;
 
         f32 angle = pObj->pTrack->angle;
-        if (pLayout->field_0x10 != angle) {
-            if (!(0.0f < angle && angle < 180.0f)) {
-                system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-            }
-
-            pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pLayout->field_0x14 = sin / cos;
-        }
+        pScreen->SetFovy(angle);
 
         pObj->field_0x334 = fn_80348694(pObj->pTrack);
         pObj->state.field_0xD8 =
@@ -555,7 +441,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
     case 10:
     case 11:
     case 12:
-        fn_80319C98((Unk80319C98Init*)pObj, pObj->field_0x328 - 10);
+        fn_80319C98((Unk80319C98*)pObj, pObj->field_0x328 - 10);
         break;
 
     case 13:
@@ -575,7 +461,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
 
         fn_803484C0(pObj->pTrack);
         pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        Unk80319C98Layout* pLayout = pObj->pLayout;
+        RPGrpScreen* pScreen = pObj->pScreen;
 
         nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
         pObj->mPosition = pObj->pTrack->position + posOffset;
@@ -586,19 +472,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         pObj->mUp = pObj->pTrack->up;
 
         f32 angle = pObj->pTrack->angle;
-        if (pLayout->field_0x10 != angle) {
-            if (!(0.0f < angle && angle < 180.0f)) {
-                system_halt(lbl_803980A8, 0x187, lbl_8039808C);
-            }
-
-            pLayout->field_0x10 = angle;
-
-            f32 sin;
-            f32 cos;
-            nw4r::math::SinCosFIdx(&sin, &cos, angle * 0.5f * 0.7111111f);
-
-            pLayout->field_0x14 = sin / cos;
-        }
+        pScreen->SetFovy(angle);
 
         pObj->field_0x334 = fn_80348694(pObj->pTrack);
         pObj->state.field_0xD8 =
@@ -662,16 +536,16 @@ extern "C" f32 fn_8031B3C0(Unk80319C98* pObj) {
  * @param pObj Unknown object
  */
 extern "C" void fn_8031C078(Unk80319C98* pObj) {
-    pObj->pLayout->field_0x18 = 1.0f;
+    pObj->pScreen->SetNearZ(1.0f);
     fn_80348810(pObj->pTrack);
     memset(&pObj->state, 0, 0xDC);
     pObj->field_0x328 = -1;
     pObj->field_0x334 = 0;
 }
 
-extern "C" void fn_8031C0D4(Unk80319C98* pObj, Unk80319C98Layout* pLayout,
+extern "C" void fn_8031C0D4(Unk80319C98* pObj, RPGrpScreen* pScreen,
                             void* pUnk) {
-    pObj->pLayout = pLayout;
+    pObj->pScreen = pScreen;
     pObj->pTrack = (Unk803330Track*)pUnk;
     pObj->field_0x300 = 4.0f;
     pObj->field_0x308 = 0.96;

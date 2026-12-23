@@ -54,7 +54,7 @@ public:
     u32 mUnk40; // at 0x40
     nw4r::math::VEC3 mVecs[4]; // at 0x44
     nw4r::math::_VEC3 mVec74; // at 0x74
-    u32 mUnk80; // at 0x80
+    s32 mUnk80; // at 0x80
     f32 mUnk84; // at 0x84
     f32 mUnk88; // at 0x88 (value RPTns_8023A7D4 scales its trail value by)
     f32 mUnk8C; // at 0x8C
@@ -90,6 +90,8 @@ struct RPTnsSndPosSource {
     char unk0[0x4];      // at 0x0
     void* mpOwner;       // at 0x4
     nw4r::math::VEC3 mVecs[5]; // at 0x8
+    f32 mUnk44;          // at 0x44
+    f32 mUnk48;          // at 0x48
 };
 
 /**
@@ -174,6 +176,8 @@ public:
     RPTnsSndObject* mpSound; // at 0x1DC (the sound object the entry belongs to)
     void* mpUnk1E0;           // at 0x1E0
     void* mpUnk1E4;           // at 0x1E4
+    char unk1E8[0x1F8 - 0x1E8]; // at 0x1E8
+    nw4r::math::VEC3 mVec1F8; // at 0x1F8
 };
 
 /**
@@ -197,7 +201,8 @@ struct RPTnsSndSub {
         f32 mUnk14f;     // at 0x14 (the same word as a weight, fn_80219DE8)
     };
     f32 mUnk18;          // at 0x18 (position weight RPTns_80235CD0 compares)
-    char unk1C[0x28 - 0x1C]; // at 0x1C
+    char unk1C[0x24 - 0x1C]; // at 0x1C
+    f32 mUnk24;          // at 0x24 (weight RPTns_80235CD0 squares)
     s32 mUnk28;          // at 0x28 (flag RPTns_80235CD0 tests)
     char unk2C[0x54 - 0x2C]; // at 0x2C
     f32 mUnk54;          // at 0x54 (aim angle fn_8021A3BC writes)
@@ -214,6 +219,11 @@ struct RPTnsSndInfoArray {
     u32 mUnk10;            // at 0x10
     u32 mUnk14;            // at 0x14
     u32 mFlags[1];         // at 0x18
+    char unk1C[0x28 - 0x1C]; // at 0x1C
+    s32 mUnk28;            // at 0x28
+    s32 mUnk2C;            // at 0x2C
+    s32 mUnk30;            // at 0x30
+    s32 mUnk34;            // at 0x34
 };
 
 /**

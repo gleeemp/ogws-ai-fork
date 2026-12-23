@@ -53,8 +53,9 @@ public:
 
     void draw(int);
     void beginDraw(const GXColor& rColor);
-    void capture(bool);
-    void addLight(const LightObject&);
+    void addLight(const LightObject& rLight);
+    void endDraw();
+    void capture(bool clear);
 
     u32 getLightMask() const {
         return mLightMaskLo | mLightMaskHi << 16;

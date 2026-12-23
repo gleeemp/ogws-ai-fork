@@ -2,11 +2,12 @@
 
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolRemap.h>
 
 // Extern Functions
-extern "C" f32 fn_802A3BF4(f32 base, f32 value);
-extern "C" f32 fn_802A3CF4(f32 base, f32 value);
 extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
+extern "C" const f32 lbl_804C4390;
+extern "C" const f32 lbl_804C4644;
 extern "C" void fn_802A7A64(void* p1, void* p2, void* p3, void* p4, f32 f1,
                             f32 f2, f32 f3, f32 f4, f32 f5);
 extern "C" u8* fn_802A7B80(u8* pObj, u32 arg);
@@ -191,31 +192,23 @@ extern "C" f32 fn_802B5EF0(f32 a, f32 b) {
  */
 extern "C" f32 fn_802B5DCC(f32 value, u32, u16 index) {
     f32 scaled = value * lbl_804A9278[index];
-
-    f32 t = fn_802A3CF4(0.6f, (0.2f - 0.08f) /
-                                           (1.0f - 0.08f));
-    f32 threshold = (1.0f - 0.08f) * t + 0.08f;
+    f32 threshold = Curve(0.2f, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.6f);
     f32 result;
 
     if (scaled > 0.2f) {
-        result = fn_802A3CF4(0.6f, (scaled - 0.08f) /
-                                                (1.0f - 0.08f));
-        result = (1.0f - 0.08f) * result + 0.08f;
+        result = Curve(scaled, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.6f);
     } else {
-        result = fn_802A3CF4(0.2f, (scaled - 0.08f) /
-                                                (0.2f - 0.08f));
-        result = (threshold - 0.08f) * result + 0.08f;
+        result = Curve(scaled, lbl_804C4644, 0.2f, lbl_804C4644, threshold, lbl_804C4390);
     }
 
     if (index == 2) {
-        return fn_8029683C(result, 0.08f, 0.75f);
+        return fn_8029683C(result, lbl_804C4644, 0.75f);
     }
-
     if (index == 3) {
-        return fn_8029683C(result, 0.08f, 0.25f);
+        return fn_8029683C(result, lbl_804C4644, 0.25f);
     }
 
-    return result < 0.08f ? 0.08f : result;
+    return LimitLow(result, lbl_804C4644);
 }
 
 /**
@@ -225,19 +218,13 @@ extern "C" f32 fn_802B5DCC(f32 value, u32, u16 index) {
  * @param index Table index
  */
 extern "C" f32 fn_802B5CFC(f32 value, u32, u16 index) {
-    f32 t = fn_802A3CF4(0.6f, (0.2f - 0.08f) /
-                                           (1.0f - 0.08f));
-    f32 threshold = (1.0f - 0.08f) * t + 0.08f;
+    f32 threshold = Curve(0.2f, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.6f);
     f32 result;
 
     if (value > threshold) {
-        result = fn_802A3BF4(0.6f, (value - 0.08f) /
-                                                 (1.0f - 0.08f));
-        result = (1.0f - 0.08f) * result + 0.08f;
+        result = InverseCurve(value, lbl_804C4644, 1.0f, lbl_804C4644, 1.0f, 0.6f);
     } else {
-        result = fn_802A3BF4(0.2f, (value - 0.08f) /
-                                                 (threshold - 0.08f));
-        result = (0.2f - 0.08f) * result + 0.08f;
+        result = InverseCurve(value, lbl_804C4644, threshold, lbl_804C4644, 0.2f, lbl_804C4390);
     }
 
     return result / lbl_804A9278[index];

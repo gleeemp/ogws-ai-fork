@@ -1,4 +1,5 @@
 #include <Pack/RPGraphics.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80214F44.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/types_pack.h>
 
@@ -12,11 +13,8 @@ extern "C" void fn_80228B30(Unk803C42D0* pObj);
 // Globals of the scene's draw/audio state (defined in RPGolMain.cpp)
 extern "C" u8 lbl_804BF615;
 extern "C" s32 lbl_804BDC0C;
-extern "C" u8* lbl_804BF768;
-extern "C" u8 lbl_804C2AB8;
-extern "C" u8 lbl_804C2AB9;
-extern "C" u8 lbl_804C2ABA;
-extern "C" u8 lbl_804C2ABB;
+extern "C" GXColor lbl_804C2AB8;
+extern "C" f32 lbl_804C2ACC;
 extern "C" f32 lbl_804C2AD8;
 
 // Declarations of functions defined in other units
@@ -124,50 +122,58 @@ extern "C" void fn_80231E30(Unk803C4658* pObj, s32 arg) {
  *
  * @param pObj Scene node
  */
-// TODO(fork): 79.94%: first body from the assembly, not yet measured
+// TODO(fork): 89.56% registers: the quad arguments' FPR order (the 1.0 and
+// 2^52+2^31 constants swap and one is reloaded) and case 7's switch tree,
+// where retail tests case 4 apart from the default.
 extern "C" void fn_80231C54(Unk803C4658* pObj) {
-    u8* pMgr = lbl_804BF768;
+    Unk803C3870* pMgr = lbl_804BF768;
 
     switch (lbl_804BF615) {
     case 0:
     case 1:
         switch (lbl_804BDC0C) {
         case 6:
-            fn_8022CAF0(*(void**)(pMgr + 0x1C));
-            fn_80220D88(*(void**)(pMgr + 0x18));
-            fn_80232BDC(*(void**)(pMgr + 0x28));
-            fn_8022CA70(*(void**)(pMgr + 0x1C));
-            fn_80232CE4(*(void**)(pMgr + 0x28));
+            fn_8022CAF0(pMgr->mpUnk1C);
+            fn_80220D88(pMgr->mppSndObject);
+            fn_80232BDC(pMgr->mpUnk28);
+            fn_8022CA70(pMgr->mpUnk1C);
+            fn_80232CE4(pMgr->mpUnk28);
             break;
         case 7:
             break;
         }
         break;
     case 6:
-        if (lbl_804BDC0C == 3 && pObj->mUnk20 != 0) {
-            f32 width = *(f32*)((u8*)pObj->mpScreens[3] + 0x8);
-            f32 height = *(f32*)((u8*)pObj->mpScreens[3] + 0xC);
-            s32 half = (s32)((f32)(u16)width * 0.5f);
-            s32 h = (s32)height;
+        switch (lbl_804BDC0C) {
+        case 3:
+            if (pObj->mUnk20 != 0) {
+                f32 height = pObj->mpScreens[3]->GetSize().y;
+                f32 width = pObj->mpScreens[3]->GetSize().x;
+                s32 h;
+                s32 half;
+                half = (s32)(0.5f * (u16)width);
+                h = (s32)height;
 
-            pObj->mpScreens[3]->BeginDrawQuad();
+                pObj->mpScreens[3]->BeginDrawQuad();
 
-            GXColor color;
-            color.r = lbl_804C2AB8;
-            color.g = lbl_804C2AB9;
-            color.b = lbl_804C2ABA;
-            color.a = lbl_804C2ABB;
-
-            pObj->mpScreens[3]->DrawQuad((f32)half - lbl_804C2AD8, 0.0f,
-                                         lbl_804C2AD8 + (f32)(u16)h, (f32)(u16)h, color);
-            EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR,
-                                      EGG::DrawGX::ZMODE_ALWAYS);
+                pObj->mpScreens[3]->DrawQuad((f32)half - lbl_804C2AD8,
+                                            lbl_804C2ACC,
+                                            lbl_804C2AD8 + (f32)half,
+                                            (f32)(u16)h, lbl_804C2AB8);
+                EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR,
+                                          EGG::DrawGX::ZMODE_XLU);
+            }
+            break;
         }
         break;
     case 7:
-        if (lbl_804BDC0C >= 4 && lbl_804BDC0C < 6) {
-            fn_8023F6FC(*(void**)(pMgr + 0x30));
-            fn_80232C60(*(void**)(pMgr + 0x28));
+        switch (lbl_804BDC0C) {
+        case 4:
+            break;
+        case 5:
+            fn_8023F6FC(pMgr->mpUnk30);
+            fn_80232C60(pMgr->mpUnk28);
+            break;
         }
         break;
     case 8:

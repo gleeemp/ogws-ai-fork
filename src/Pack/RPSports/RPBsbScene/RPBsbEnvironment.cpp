@@ -2,6 +2,7 @@
 #include <egg/gfxe/eggScreen.h>
 #include <Pack/RPGraphics/RPGrpDrawPathBloom.h>
 #include <Pack/RPGraphics/RPGrpDrawPathLightMap.h>
+#include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpDrawPathManager.h>
 #include <Pack/RPGraphics/RPGrpDrawPathSV.h>
 #include <Pack/RPGraphics/RPGrpDrawPathShadowTexture.h>
@@ -9,8 +10,10 @@
 #include <Pack/RPGraphics/RPGrpLightManager.h>
 #include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPGraphics/RPGrpModelMisc.h>
+#include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPGraphics/RPGrpModelResManager.h>
 #include <Pack/RPGraphics/RPGrpRenderer.h>
+#include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPKernel/RPSysKokeshiManager.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbAreaHit.h>
@@ -57,14 +60,21 @@ extern "C" s32 fn_80284BC4(RPBsbEnvironment* pObj);
 extern "C" s32 fn_80284D38(RPBsbEnvironment* pObj);
 extern "C" void fn_80284D88(RPBsbEnvironment* pObj);
 extern "C" void fn_80284F4C(RPBsbEnvironment* pObj);
+extern "C" void fn_801AE1B4(void* pMgr, int a, int b, int c, int d, int e);
+extern "C" void fn_801AF454(RPGrpRenderer* pRenderer);
+extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, u8 viewNo,
+                           RPGrpScreen* pScreen);
+extern "C" void fn_801AF628(RPGrpRenderer* pRenderer, u8 viewNo,
+                           RPGrpCamera* pCamera, RPGrpScreen* pScreen);
 
 // Extern Data
+extern GXColor lbl_804BE648;
 extern f32 lbl_804C3D60;
 extern f32 lbl_804C3D70;
 extern f32 lbl_804C3D74;
 extern f32 lbl_804BE644;
 extern f32 lbl_804C3D7C;
-extern u32 lbl_804BE664;
+extern f32 lbl_804BE664;
 extern f32 lbl_804C3D78;
 u32 lbl_804BE640 = 10;
 extern u32 lbl_803C7100[];
@@ -522,7 +532,160 @@ extern "C" void fn_80284D88(RPBsbEnvironment* pObj) {
     ((RPGrpModelMisc*)pName2)->SetBinary(fn_801C15D4(pNameMgr, lbl_804BE658, 0));
 }
 
+// TODO(fork): 98.33% registers: pObj and pModelMgr hold r29/r30 here, r30/r29 in retail.
+extern "C" void fn_80284F4C(RPBsbEnvironment* pObj) {
+    RPGrpModelManager* pModelMgr = RPGrpModelManager::GetCurrent();
+    fn_801AE1B4(pModelMgr, 0, 0x6b, 2, 0, 0);
+
+    RPGrpDrawPathManager* pPath = pModelMgr->GetDrawPathManager(0);
+    pPath->GetDrawPathSV()->GetDrawPathShadowVolume()->SetColor(lbl_804BE648);
+
+    pObj->mpCamera0 = new RPGrpCamera();
+    pObj->mpCamera1 = new RPGrpCamera();
+    pObj->mpCamera0->SetCameraType(RPGrpCamera::ECameraType_LookAt);
+    pObj->mpCamera1->SetCameraType(RPGrpCamera::ECameraType_LookAt);
+
+    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
+
+    RPGrpScreen* pScreen0 = new RPGrpScreen();
+    pObj->mpScreens[0] = pScreen0;
+    pScreen0->SetNearZ(1.0f);
+
+    RPGrpScreen* pScreen1 = new RPGrpScreen();
+    pObj->mpScreens[1] = pScreen1;
+    pScreen1->SetNearZ(1.0f);
+    pObj->mpScreens[1]->SetFarZ(10000.0f);
+
+    RPGrpScreen* pScreen2 = new RPGrpScreen();
+    pObj->mpScreens[2] = pScreen2;
+    pScreen2->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+
+    fn_801AF628(pRenderer, 2, pObj->mpCamera0, pObj->mpScreens[0]);
+    fn_801AF628(pRenderer, 0, pObj->mpCamera1, pObj->mpScreens[1]);
+    fn_801AF628(pRenderer, 4, NULL, NULL);
+    fn_801AF58C(pRenderer, 3, NULL);
+    fn_801AF58C(pRenderer, 1, NULL);
+    fn_801AF58C(pRenderer, 5, pObj->mpScreens[2]);
+    fn_801AF454(pRenderer);
+
+    pRenderer->GetView(2)->SetFlags(RPGrpView::EFlag_FillBufferColor);
+    GXColor clearColor = {0, 255, 0, 255};
+    pRenderer->GetView(2)->SetClearColor(clearColor);
+    pRenderer->GetView(4)->DisableFlags(RPGrpView::EFlag_SysCalc);
+
+    pRenderer = RPGrpRenderer::GetCurrent();
+    pRenderer->GetView(2)->SetSysCalc(true);
+    pRenderer->GetView(3)->SetSysCalc(true);
+    pRenderer->GetView(0)->SetSysCalc(false);
+    pRenderer->GetView(1)->SetSysCalc(false);
+
+    EGG::Screen* pScreen = pObj->mpScreens[0];
+    u32 width;
+    u32 height;
+    height = EGG::Screen::GetSizeYMax();
+    width = EGG::Screen::GetSizeXMax();
+
+    pScreen->SetPositionX((f32)(s16)((s16)(width / 2) - width / 2));
+    pScreen->SetPositionY((f32)(s16)((s16)(height / 2) - height / 2));
+    pScreen->SetSizeX((f32)width);
+    pScreen->SetSizeY((f32)height);
+}
+
 // ---- retry functions ----
+
+extern f32 lbl_804BE660;
+
+/**
+ * @brief Interpolates the stored screen rectangle toward its previous one
+ *
+ * @param pCurrent Current screen rectangle
+ * @param pPrevious Previous screen rectangle
+ * @param ratio Interpolation ratio
+ * @return Interpolated screen rectangle
+ *
+ * TODO(fork): fabricated helper name and form; the call sites inline it.
+ */
+static inline RPBsbScreenRect LerpScreenRect(const RPBsbScreenRect& rCurrent,
+                                             const RPBsbScreenRect& rPrevious,
+                                             f32 ratio) {
+    RPBsbScreenRect rect = {};
+    rect.centerX =
+        rCurrent.centerX + (rPrevious.centerX - rCurrent.centerX) * ratio;
+    rect.centerY =
+        rCurrent.centerY + (rPrevious.centerY - rCurrent.centerY) * ratio;
+    rect.width = rCurrent.width + (rPrevious.width - rCurrent.width) * ratio;
+    rect.height =
+        rCurrent.height + (rPrevious.height - rCurrent.height) * ratio;
+    return rect;
+}
+
+// TODO(fork): 85.77% scheduling: the rect zero init and the position/size
+// conversion order differ from retail.
+extern "C" void fn_80284080(RPBsbEnvironment* pObj) {
+    f32 ratio = pObj->mParts.mUnkA4 / lbl_804BE664;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
+    } else if (ratio < 0.0f) {
+        ratio = 0.0f;
+    }
+
+    RPBsbScreenRect rect =
+        LerpScreenRect(pObj->mRects.mCurrent, pObj->mRects.mPrevious, ratio);
+    EGG::Screen* pScreen = pObj->mpScreens[pObj->mParts.mUnkA8];
+
+    u16 width = rect.width;
+    u16 height = rect.height;
+    f32 posX = (f32)(s16)(rect.centerX - width / 2);
+    f32 posY = (f32)(s16)(rect.centerY - height / 2);
+    pScreen->SetPositionX(posX);
+    pScreen->SetPositionY(posY);
+    pScreen->SetSizeX((f32)width);
+    pScreen->SetSizeY((f32)height);
+
+    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
+    pRenderer->GetView(2)->SetSysCalc(true);
+    pRenderer->GetView(3)->SetSysCalc(true);
+    pRenderer->GetView(0)->SetSysCalc(true);
+    pRenderer->GetView(1)->SetSysCalc(false);
+
+    pObj->mParts.mUnkA4 = pObj->mParts.mUnkA4 + 1.0f;
+    if (pObj->mParts.mUnkA4 > lbl_804BE664) {
+        fn_801C48F4(pObj, &pObj->mParts.mCallbacks[0]);
+    }
+}
+
+// TODO(fork): 85.63% scheduling: the rect zero init and the position/size
+// conversion order differ from retail.
+extern "C" void fn_80284450(RPBsbEnvironment* pObj) {
+    f32 ratio = pObj->mParts.mUnkA4 / lbl_804BE660;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
+    } else if (ratio < 0.0f) {
+        ratio = 0.0f;
+    }
+
+    RPBsbScreenRect rect =
+        LerpScreenRect(pObj->mRects.mCurrent, pObj->mRects.mPrevious, ratio);
+    EGG::Screen* pScreen = pObj->mpScreens[pObj->mParts.mUnkA8];
+
+    u16 width = rect.width;
+    u16 height = rect.height;
+    f32 posX = (f32)(s16)(rect.centerX - width / 2);
+    f32 posY = (f32)(s16)(rect.centerY - height / 2);
+    pScreen->SetPositionX(posX);
+    pScreen->SetPositionY(posY);
+    pScreen->SetSizeX((f32)width);
+    pScreen->SetSizeY((f32)height);
+    pObj->mParts.mUnkA4 = pObj->mParts.mUnkA4 + 1.0f;
+    if (pObj->mParts.mUnkA4 > lbl_804BE660) {
+        pObj->mParts.mUnkA4 = lbl_804BE660;
+        RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
+        pRenderer->GetView(2)->SetSysCalc(true);
+        pRenderer->GetView(3)->SetSysCalc(true);
+        pRenderer->GetView(0)->SetSysCalc(false);
+        pRenderer->GetView(1)->SetSysCalc(false);
+    }
+}
 
 extern "C" void* spCurrent__13RPGrpRenderer;
 
@@ -600,7 +763,7 @@ extern "C" void fn_802848E0(RPBsbEnvironment* pObj) {
     pRenderer->GetView(0)->SetSysCalc(true);
     pRenderer->GetView(1)->SetSysCalc(false);
 
-    EGG::Screen* pScreen = pObj->mpScreen0;
+    EGG::Screen* pScreen = pObj->mpScreens[0];
     u32 width;
     u32 height;
     height = EGG::Screen::GetSizeYMax();
@@ -611,7 +774,7 @@ extern "C" void fn_802848E0(RPBsbEnvironment* pObj) {
     pScreen->SetSizeX((f32)width);
     pScreen->SetSizeY((f32)height);
 
-    pScreen = pObj->mpScreen1;
+    pScreen = pObj->mpScreens[1];
     u16 smallWidth = 128;
     u16 smallHeight = 64;
     pScreen->SetPositionX(0.0f);
@@ -671,9 +834,9 @@ extern "C" u8* fn_80285398(u8* pObjRaw) {
     pObj->mUnkC4[7] = 0;
     pObj->mpCamera1 = NULL;
     pObj->mpCamera0 = NULL;
-    pObj->mUnkC0 = 0;
-    pObj->mpScreen1 = NULL;
-    pObj->mpScreen0 = NULL;
+    pObj->mpScreens[2] = NULL;
+    pObj->mpScreens[1] = NULL;
+    pObj->mpScreens[0] = NULL;
 
     {
         RPBsbCallbackPair pair;

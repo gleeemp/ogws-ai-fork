@@ -19,6 +19,11 @@ public:
             pRenderer->getDrawPathBase(EGG::ScnRenderer::cDrawPath_SV));
     }
 
+    // fabricated: accessor for the shadow volume color set by the caller
+    EGG::DrawPathShadowVolume* GetDrawPathShadowVolume() const {
+        return mpSV;
+    }
+
 private:
     EGG::DrawPathShadowVolume* mpSV; // at 0xC
 };

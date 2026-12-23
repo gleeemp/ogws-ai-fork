@@ -710,39 +710,43 @@ extern "C" void fn_802A2CB4(u8* pObj) {
 
 extern "C" void fn_8029F484(void* pObj);
 extern "C" f32 fn_802A98D8();
-extern "C" void fn_802A39E0(nw4r::math::VEC2* pOut, const Vec* pIn);
+extern "C" void fn_802A39E0(nw4r::math::VEC2* pOut,
+                           const nw4r::math::VEC3* pIn);
 extern "C" int fn_802A3DE4(void* pObj, nw4r::math::VEC2* pA,
                            nw4r::math::VEC2* pB, int arg3, int arg4, int arg5);
 
+// TODO(fork): 92.81% registers: the ofs products' FPR order and the
+// mUnk54 stores' interleaving differ from retail, lbl_804BF908 is reloaded
+// per loop turn instead of hoisted, and the frame is 0x50 against 0x60.
 /**
  * @brief Updates the player's trail points
  *
  * @param pObj Object
  */
-extern "C" void fn_802A2F14(u8* pObj) {
-    fn_8029F484(*(void**)(pObj + 0x334));
+extern "C" void fn_802A2F14(RPGolPlayerManager* pObj) {
+    fn_8029F484(pObj->mpCurrentPlayer);
 
-    if (*(u8*)(pObj + 0x33C) == 0) {
+    if (pObj->mUnk33C == 0) {
         return;
     }
 
     bool draw = false;
     bool near = false;
     bool active = false;
-    u8* p = *(u8**)(pObj + 0x334);
-    u32 mode = *(u16*)(p + 0x6C) + 0xFFFA;
+    RPGolPlayer* p = pObj->mpCurrentPlayer;
+    u32 mode = p->mUnk6C + 0xFFFA;
 
     if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
         active = true;
     }
     if (active) {
-        bool ne = 0.0f != *(f32*)(p + 0x74);
+        bool ne = 0.0f != p->mUnk74;
         if (!ne) {
             near = true;
         }
     }
     if (near) {
-        if (*(u8*)(pObj + 0x33D) != 0) {
+        if (pObj->mUnk33D != 0) {
             draw = true;
         }
     }
@@ -751,33 +755,28 @@ extern "C" void fn_802A2F14(u8* pObj) {
         return;
     }
 
-    f32 a = *(f32*)(p + 0x40);
-    f32 b = *(f32*)(p + 0x44);
-    f32 scale = fn_802A98D8() * 0.25f;
-    scale *= 0.125f;
-    f32 ofsX = a * scale;
-    f32 ofsZ = b * scale;
+    nw4r::math::VEC2 ofs(p->mUnk40[0], p->mUnk40[1]);
+    f32 scale = fn_802A98D8() * (0.25f * 0.125f);
+    ofs.x = ofs.x * scale;
+    ofs.y = ofs.y * scale;
 
-    *(f32*)(pObj + 0x35C) = *(f32*)(p + 0x54);
-    *(f32*)(pObj + 0x360) = *(f32*)(p + 0x58);
-    *(f32*)(pObj + 0x364) = *(f32*)(p + 0x5C);
+    pObj->mTrail[0].mPos.x = pObj->mpCurrentPlayer->mUnk54.x;
+    pObj->mTrail[0].mPos.y = pObj->mpCurrentPlayer->mUnk54.y;
+    pObj->mTrail[0].mPos.z = pObj->mpCurrentPlayer->mUnk54.z;
 
     for (s32 i = 1; i < 0x21; i++) {
-        u8* q = pObj + 0x35C + (i - 1) * 0xC;
-
-        *(f32*)(q + 0x0) += ofsX;
-        *(f32*)(q + 0x8) += ofsZ;
+        pObj->mTrail[i].mPos.x = pObj->mTrail[i - 1].mPos.x + ofs.x;
+        pObj->mTrail[i].mPos.z = pObj->mTrail[i - 1].mPos.z + ofs.y;
 
         nw4r::math::VEC2 v3;
         nw4r::math::VEC2 v2;
-        fn_802A39E0(&v2, (Vec*)(q + 0xC));
+        fn_802A39E0(&v2, &pObj->mTrail[i].mPos);
 
         if (fn_802A3DE4(lbl_804BF908, &v2, &v3, 0, 0, 0) != 0) {
-            *(f32*)(q + 0x10) = v3.y + fn_8029792C();
+            pObj->mTrail[i].mPos.y = v3.y + fn_8029792C();
         } else {
-            *(f32*)(q + 0x10) = *(f32*)(q + 0x4);
+            pObj->mTrail[i].mPos.y = pObj->mTrail[i - 1].mPos.y;
         }
-
     }
 }
 

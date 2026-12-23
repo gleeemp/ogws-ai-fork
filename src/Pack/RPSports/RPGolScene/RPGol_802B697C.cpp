@@ -1,5 +1,7 @@
 #include <Pack/types_pack.h>
 
+#include <egg/math/eggVector.h>
+
 #include <Pack/RPGraphics.h>
 #include <Pack/RPSports/RPGolScene/RPGolCamera.h>
 
@@ -17,44 +19,13 @@ u32 lbl_803C81B8[];
 }
 
 /**
- * @brief Camera the matrices are taken from
- */
-struct Unk802B697CCtx {
-    // total size: 0x60
-    u8 pad_0x00[0x30];
-    f32 field_0x30;  // at 0x30
-    f32 field_0x34;  // at 0x34
-    f32 field_0x38;  // at 0x38
-    f32 field_0x3C;  // at 0x3C
-    f32 field_0x40;  // at 0x40
-    f32 field_0x44;  // at 0x44
-    f32 field_0x48;  // at 0x48
-    f32 field_0x4C;  // at 0x4C
-    f32 field_0x50;  // at 0x50
-    f32 field_0x54;  // at 0x54
-    f32 field_0x58;  // at 0x58
-    f32 field_0x5C;  // at 0x5C
-};
-
-/**
  * @brief Object operated on by this unit
  */
 struct Unk802B697C {
     // total size: 0x54
     u32 field_0x00;             // at 0x0
     u32 field_0x04;             // at 0x4
-    f32 field_0x08;             // at 0x8
-    f32 field_0x0C;             // at 0xC
-    f32 field_0x10;             // at 0x10
-    f32 field_0x14;             // at 0x14
-    f32 field_0x18;             // at 0x18
-    f32 field_0x1C;             // at 0x1C
-    f32 field_0x20;             // at 0x20
-    f32 field_0x24;             // at 0x24
-    f32 field_0x28;             // at 0x28
-    f32 field_0x2C;             // at 0x2C
-    f32 field_0x30;             // at 0x30
-    f32 field_0x34;             // at 0x34
+    EGG::Vector3f mMtx[4];     // at 0x8
     u8 pad_0x38[0xC];           // at 0x38
     RPGrpCamera* pCamera;       // at 0x44
     nw4r::g3d::ResAnmScn mAnmScn;  // at 0x48
@@ -174,22 +145,12 @@ extern "C" void fn_802B6A58(Unk802B6A58* pObj) {
 extern "C" void fn_802B697C(Unk802B697C* pObj) {
     if (pObj->field_0x4C < pObj->field_0x50) {
         pObj->pCamera->LoadScnCameraMatrix(pObj->mAnmScn, 0,
-                                           (f32)pObj->field_0x4C);
-        pObj->field_0x4C++;
+                                           (f32)pObj->field_0x4C++);
 
-        Unk802B697CCtx* pCam = (Unk802B697CCtx*)pObj->pCamera;
-
-        pObj->field_0x08 = pCam->field_0x30;
-        pObj->field_0x0C = pCam->field_0x40;
-        pObj->field_0x10 = pCam->field_0x50;
-        pObj->field_0x14 = pCam->field_0x34;
-        pObj->field_0x18 = pCam->field_0x44;
-        pObj->field_0x1C = pCam->field_0x54;
-        pObj->field_0x20 = pCam->field_0x38;
-        pObj->field_0x24 = pCam->field_0x48;
-        pObj->field_0x28 = pCam->field_0x58;
-        pObj->field_0x2C = pCam->field_0x3C;
-        pObj->field_0x30 = pCam->field_0x4C;
-        pObj->field_0x34 = pCam->field_0x5C;
+        nw4r::math::MTX34& rMtx = pObj->pCamera->mWorldMtx;
+        pObj->mMtx[0].set(rMtx._00, rMtx._10, rMtx._20);
+        pObj->mMtx[1].set(rMtx._01, rMtx._11, rMtx._21);
+        pObj->mMtx[2].set(rMtx._02, rMtx._12, rMtx._22);
+        pObj->mMtx[3].set(rMtx._03, rMtx._13, rMtx._23);
     }
 }

@@ -1,4 +1,6 @@
 #include <Pack/RPGraphics.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPKernel/RPSysSystemWinMgr.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsMenuBgModel.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPhysicalPreviewScene/RPSportsPhysicalPreviewScene.h>
 #include <Pack/RPSports/RPSportsCommon/Unk803C34B8.h>
@@ -18,7 +20,10 @@ extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, u8 viewNo,
                            RPGrpScreen* pScreen);
 extern "C" void fn_801AF454(RPGrpRenderer* pRenderer);
 extern "C" void fn_801D57E4(RPSportsMenuBgModel* pObj);
+extern "C" void fn_801D5888(RPSportsMenuBgModel* pObj);
 extern "C" void fn_801D59B8(RPSportsMenuBgModel* pObj, EGG::Archive* pArchive);
+extern "C" void fn_80206030(Unk803C34B8* pObj, u32 index);
+extern "C" void fn_80205E98(Unk803C34B8* pObj, s32 index);
 extern "C" bool fn_80205E84(Unk803C34B8* pObj);
 extern "C" void fn_80205D10(Unk803C34B8* pObj);
 
@@ -133,7 +138,7 @@ extern "C" void fn_801EE0C8(RPSportsPhysicalPreviewScene* pObj) {
  * @brief Gets the preview slot index from the current selection
  * @return Slot index, or 0 when out of range
  */
-extern "C" int fn_801ED930() {
+extern "C" int fn_801ED930(void*) {
     Unk801ED7D8Sys* p = lbl_804BF708;
     int row = 0;
     int col = 0;
@@ -165,6 +170,51 @@ extern "C" int fn_801ED930() {
         return idx;
     }
     return 0;
+}
+
+/**
+ * @brief Sets up the preview menu and starts its stream sound
+ *
+ * @param pObj Scene
+ */
+extern "C" void fn_801ED9DC(RPSportsPhysicalPreviewScene* pObj) {
+    pObj->mpMenu->init();
+    fn_801D5888(pObj->mpMenuBgModel);
+
+    int index = fn_801ED930(pObj);
+    fn_80206030(pObj->mpMenu, pObj->mUnk44 - 1);
+    fn_80205E98(pObj->mpMenu, index);
+
+    pObj->mState = 1;
+    pObj->mpWinMgr = RPSysSystemWinMgr::instance();
+
+    if (lbl_804BF708->mUnkB0 != 1) {
+        switch (index / 3) {
+        case 0:
+            RPSndAudioMgr::instance()->startStream(
+                lbl_803878D8 + 0x00 /* "STRM_Measurement_Tns" */);
+            break;
+        case 1:
+            RPSndAudioMgr::instance()->startStream(
+                lbl_803878D8 + 0x15 /* "STRM_Measurement_Bsb" */);
+            break;
+        case 2:
+            RPSndAudioMgr::instance()->startStream(
+                lbl_803878D8 + 0x2A /* "STRM_Measurement_Bow" */);
+            break;
+        case 3:
+            RPSndAudioMgr::instance()->startStream(
+                lbl_803878D8 + 0x3F /* "STRM_Measurement_Gol" */);
+            break;
+        case 4:
+            RPSndAudioMgr::instance()->startStream(
+                lbl_803878D8 + 0x54 /* "STRM_Measurement_Box" */);
+            break;
+        }
+    } else {
+        RPSndAudioMgr::instance()->startStream(
+            lbl_803878D8 + 0x69 /* "STRM_Measurement_Start" */);
+    }
 }
 
 /**

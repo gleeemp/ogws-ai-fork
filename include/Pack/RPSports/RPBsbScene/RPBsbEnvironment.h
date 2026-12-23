@@ -4,6 +4,7 @@
 
 // Forward declarations
 class RPGrpCamera;
+class RPGrpScreen;
 class RPBsbEnvironment;
 namespace EGG {
 class Screen;
@@ -38,6 +39,19 @@ struct RPBsbEnvironmentParts {
     u32 mUnkA0;                       // at 0xA0
     f32 mUnkA4;                       // at 0xA4
     u32 mUnkA8;                       // at 0xA8
+};
+
+/**
+ * @brief Screen rectangle keyframe of the environment (8 bytes)
+ *
+ * TODO(fork): placeholder name; the fields hold the screen centre and size
+ * that the environment interpolates between two keyframes.
+ */
+struct RPBsbScreenRect {
+    s16 centerX; // at 0x0
+    s16 centerY; // at 0x2
+    u16 width;   // at 0x4
+    u16 height;  // at 0x6
 };
 
 //! @addtogroup rp_bsb
@@ -89,10 +103,14 @@ public:
     u8 mUnkAC;               // at 0xAC
     RPGrpCamera* mpCamera0;  // at 0xB0
     RPGrpCamera* mpCamera1;  // at 0xB4
-    EGG::Screen* mpScreen0;  // at 0xB8
-    EGG::Screen* mpScreen1;  // at 0xBC
-    u32 mUnkC0;              // at 0xC0
-    u16 mUnkC4[8];           // at 0xC4
+    RPGrpScreen* mpScreens[3]; // at 0xB8
+    union {
+        u16 mUnkC4[8]; // at 0xC4
+        struct {
+            RPBsbScreenRect mCurrent;  // at 0xC4
+            RPBsbScreenRect mPrevious; // at 0xCC
+        } mRects;
+    };
 };
 
 //! @}

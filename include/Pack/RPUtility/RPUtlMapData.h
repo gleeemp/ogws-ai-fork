@@ -2,6 +2,8 @@
 #define RP_UTILITY_MAP_DATA_H
 #include <Pack/types_pack.h>
 
+#include <nw4r/math.h>
+
 //! @addtogroup rp_utility
 //! @{
 
@@ -9,10 +11,13 @@
  * @brief Single entry of a map data chunk
  */
 struct RPUtlMapDataEntry {
-    u32 unk0;             // at 0x0
-    u8 mField4;           // at 0x4
-    u8 unk5[0x3F];        // at 0x5
-    u32 unk44;            // at 0x44
+    u32 unk0;                // at 0x0
+    u8 mField4;              // at 0x4
+    u8 unk5[0x8 - 0x5];      // at 0x5
+    nw4r::math::VEC3 mPos;   // at 0x8
+    nw4r::math::VEC3 mScale; // at 0x14
+    u8 unk20[0x44 - 0x20];   // at 0x20
+    u32 unk44;               // at 0x44
     s16 unk48;            // at 0x48
     s16 unk4A;            // at 0x4A
     u8 unk4C[0xC];        // at 0x4C

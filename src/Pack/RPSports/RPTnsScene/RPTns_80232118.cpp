@@ -73,6 +73,15 @@ extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, void* p1,
                             void* p2, void* p3, void* p4);
 extern "C" void fn_801BE514(u32 drawGroup);
 extern "C" Unk803C42D0* fn_80228BA8(Unk803C42D0* pObj, s32 mode);
+extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
+                                       u32 elemSize, u32 count);
+extern "C" void* fn_802253F4(void* pObj);
+extern "C" void* fn_8022B438(void* pObj);
+extern "C" void* fn_8023069C(void* pObj);
+extern "C" void* fn_8023A484(void* pObj);
+extern "C" void* fn_8023C65C(void* pObj, int type);
+extern "C" void* fn_8023D650(void* pObj);
+extern "C" void* fn_8024B334(void* pObj);
 
 // Data of other units, as this unit reads it
 extern "C" u32 lbl_803C4668[];
@@ -101,9 +110,11 @@ extern "C" void fn_802328F4(EGG::IBinary<EGG::DrawPathBloom>* pBinary,
  */
 class Unk804BF770 {
 public:
-    u8 unk_00[0x1C];  // at 0x0
-    s32 mUnk1C;       // at 0x1C
-    s32 mBloomName;   // at 0x20
+    u8 unk_00[0x8];      // at 0x0
+    s32 mMode;           // at 0x8
+    u8 unk_0C[0x1C - 0xC]; // at 0xC
+    s32 mUnk1C;          // at 0x1C
+    s32 mBloomName;      // at 0x20
 };
 
 extern Unk804BF770* lbl_804BF770;
@@ -143,6 +154,61 @@ public:
 };
 
 /**
+ * @brief Player entry of the running tennis game
+ */
+struct TnsPlayer {
+    u8 pad00[0x4];
+    s32 mType;       // at 0x04
+    u8 pad08[0x30];
+    void* mpField38; // at 0x38
+    u8 pad3C[0x8];
+    void* mpField44; // at 0x44
+    u8 pad48[0x8];
+    f32 mField50;    // at 0x50
+};
+
+/**
+ * @brief Rule object that holds the current player entry
+ */
+struct TnsRule {
+    u8 pad000[0x180];
+    TnsPlayer* mpPlayer; // at 0x180
+};
+
+/**
+ * @brief Layouts of the running tennis game
+ */
+struct TnsLayouts {
+    u8 pad00[0x1C];
+    void* mpField1C; // at 0x1C
+    void* mpField20; // at 0x20
+};
+
+/**
+ * @brief Avatar and its model, as reached from the game manager
+ */
+struct TnsAvatarInfo {
+    u8 pad00[0x4];
+    void* mpField04; // at 0x04
+};
+struct TnsAvatar {
+    u8 pad00[0x38];
+    TnsAvatarInfo* mpInfo; // at 0x38
+};
+struct TnsAvatarHolder {
+    u8 pad00[0x4];
+    TnsAvatar* mpAvatar; // at 0x04
+};
+
+/**
+ * @brief Scene state of the running tennis game
+ */
+struct TnsSceneState {
+    u8 pad00[0x1C];
+    s32 mField1C; // at 0x1C
+};
+
+/**
  * @brief Game manager as seen by this unit
  */
 struct TnsGameMgr {
@@ -167,6 +233,8 @@ struct TListNode {
     TListNode* mpNext; // at 0x4
     TListNode* mpPrev; // at 0x8
 };
+
+extern "C" TListNode* fn_80233604(TListNode* pNode);
 
 /**
  * @brief List of nodes, as seen by this unit
@@ -629,6 +697,177 @@ extern "C" void fn_80233218(u8* pObj) {
 }
 
 /**
+ * @brief Constructs the scene's sub-objects and node list
+ */
+Unk803C46B0::Unk803C46B0() {
+    u8* pEntry = (u8*)this + 0x24;
+    s32 i = 9;
+    do {
+        *(u32*)(pEntry + 4) = 0;
+        pEntry -= 4;
+    } while (--i >= 0);
+
+    mpSlots[3] = NULL;
+    mpSlots[4] = NULL;
+    mpSlots[5] = NULL;
+    mpSlots[6] = NULL;
+    mpSlots[0] = NULL;
+    mpSlots[2] = NULL;
+    mpSlots[7] = NULL;
+    mpSlots[1] = NULL;
+    mpSlots[8] = NULL;
+
+    TListNodeList* pList = (TListNodeList*)::operator new(0x28);
+    if (pList != NULL) {
+        pList->mHead.mpValue = new u32;
+        pList->mHead.mpNext = NULL;
+        pList->mHead.mpPrev = NULL;
+        pList->mpValue = new u32;
+        pList->mpFreeNode = NULL;
+        pList->field_0x1C = 0;
+
+        TListNode* pNodes = (TListNode*)__construct_new_array(
+            ::operator new[](0x7C), (void*)fn_80233604, NULL, 0xC, 9);
+        pList->mpNodeArray = pNodes;
+        pList->mpLastNode = &pNodes[8];
+
+        pList->mHead.mpNext = NULL;
+        pList->mHead.mpPrev = NULL;
+        pList->field_0x1C = 0;
+        pList->mpFreeNode = pNodes;
+
+        TListNode* pNode = pNodes;
+        do {
+            pNode->mpNext = pNode + 1;
+            pNode++;
+        } while (pNode < pList->mpLastNode);
+
+        pNode->mpNext = NULL;
+        pList->field_0x20 = NULL;
+        pList->field_0x24 = NULL;
+    }
+    mpList = pList;
+
+    void* pSub = ::operator new(0x14);
+    if (pSub != NULL) {
+        pSub = fn_802253F4(pSub);
+    }
+    mpSlots[3] = pSub;
+    mpEntries[3] = pSub;
+
+    switch (lbl_804BF770->mMode) {
+    case 0: {
+        void* p0 = ::operator new(0x10);
+        if (p0 != NULL) {
+            p0 = fn_8022B438(p0);
+        }
+        mpSlots[1] = p0;
+        mpEntries[1] = p0;
+
+        void* p1 = ::operator new(0x2C);
+        if (p1 != NULL) {
+            p1 = fn_8024B334(p1);
+        }
+        mpSlots[8] = p1;
+        mpEntries[8] = p1;
+
+        void* p2 = ::operator new(0x14);
+        if (p2 != NULL) {
+            p2 = fn_8023C65C(p2, 0);
+        }
+        mpSlots[4] = p2;
+        mpEntries[4] = p2;
+
+        if (lbl_804BF770->mBloomName == 1) {
+            void* p3 = ::operator new(0x14);
+            if (p3 != NULL) {
+                p3 = fn_8023C65C(p3, 1);
+            }
+            mpSlots[5] = p3;
+            mpEntries[5] = p3;
+
+            void* p4 = ::operator new(0x14);
+            if (p4 != NULL) {
+                p4 = fn_8023C65C(p4, 2);
+            }
+            mpSlots[6] = p4;
+            mpEntries[6] = p4;
+        }
+        break;
+    }
+    case 1: {
+        void* p0 = ::operator new(0x14);
+        if (p0 != NULL) {
+            p0 = fn_8023C65C(p0, 0);
+        }
+        mpSlots[4] = p0;
+        mpEntries[4] = p0;
+
+        void* p1 = ::operator new(0x14);
+        if (p1 != NULL) {
+            p1 = fn_8023C65C(p1, 1);
+        }
+        mpSlots[5] = p1;
+        mpEntries[5] = p1;
+
+        void* p2 = ::operator new(0x14);
+        if (p2 != NULL) {
+            p2 = fn_8023C65C(p2, 2);
+        }
+        mpSlots[6] = p2;
+        mpEntries[6] = p2;
+        break;
+    }
+    case 2: {
+        void* p0 = ::operator new(0x3C);
+        if (p0 != NULL) {
+            p0 = fn_8023069C(p0);
+        }
+        mpSlots[0] = p0;
+        mpEntries[0] = p0;
+
+        void* p1 = ::operator new(0x14);
+        if (p1 != NULL) {
+            p1 = fn_8023C65C(p1, 0);
+        }
+        mpSlots[4] = p1;
+        mpEntries[4] = p1;
+
+        void* p2 = ::operator new(0x14);
+        if (p2 != NULL) {
+            p2 = fn_8023C65C(p2, 1);
+        }
+        mpSlots[5] = p2;
+        mpEntries[5] = p2;
+
+        void* p3 = ::operator new(0x14);
+        if (p3 != NULL) {
+            p3 = fn_8023C65C(p3, 2);
+        }
+        mpSlots[6] = p3;
+        mpEntries[6] = p3;
+        break;
+    }
+    case 3: {
+        void* p0 = ::operator new(0x1C);
+        if (p0 != NULL) {
+            p0 = fn_8023A484(p0);
+        }
+        mpSlots[2] = p0;
+        mpEntries[2] = p0;
+
+        void* p1 = ::operator new(0x1C);
+        if (p1 != NULL) {
+            p1 = fn_8023D650(p1);
+        }
+        mpSlots[7] = p1;
+        mpEntries[7] = p1;
+        break;
+    }
+    }
+}
+
+/**
  * @brief Constructs one node of a node array
  */
 extern "C" TListNode* fn_80233604(TListNode* pNode) {
@@ -756,32 +995,39 @@ extern "C" void fn_802338A4() {
 }
 
 /**
+ * @brief Gets the player entry of the current game
+ */
+static inline TnsPlayer* GetPlayer(TnsGameMgr* pMgr) {
+    return ((TnsRule*)pMgr->mpField24)->mpPlayer;
+}
+
+/**
  * @brief Updates the scene's objects and their parameters
  */
 extern "C" void fn_802339B4() {
     TnsGameMgr* pMgr = (TnsGameMgr*)lbl_804BF768;
-    void* pObj = *(void**)(pMgr->mpField30 + 0x1C);
-    u8* pEntry = *(u8**)(pMgr->mpField24 + 0x180);
+    void* pObj = ((TnsLayouts*)pMgr->mpField30)->mpField1C;
+    TnsPlayer* pEntry = GetPlayer(pMgr);
 
     if (pObj != NULL) {
-        fn_80246EEC(pObj, *(void**)(pEntry + 0x38));
+        fn_80246EEC(pObj, pEntry->mpField38);
     }
 
-    pObj = *(void**)(pMgr->mpField30 + 0x20);
+    pObj = ((TnsLayouts*)pMgr->mpField30)->mpField20;
     if (pObj != NULL) {
-        fn_80247450(pObj, *(void**)(pEntry + 0x44));
+        fn_80247450(pObj, pEntry->mpField44);
     }
 
-    if (*(s32*)(pEntry + 0x4) == 3) {
-        if (*(s32*)((u8*)lbl_804BF770 + 0x1C) != 0) {
+    if (pEntry->mType == 3) {
+        if (((TnsSceneState*)lbl_804BF770)->mField1C != 0) {
             fn_80234128(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x12);
         } else {
             u8 local[0x30];
-            u8* pSub = *(u8**)(pMgr->mpField18 + 0x4);
-            void* pArg = *(void**)(pSub + 0x38);
-            void* pArg2 = *(void**)((u8*)pArg + 0x4);
+            TnsAvatar* pSub = ((TnsAvatarHolder*)pMgr->mpField18)->mpAvatar;
+            TnsAvatarInfo* pArg = pSub->mpInfo;
+            void* pArg2 = pArg->mpField04;
             fn_80206AE8(local);
-            fn_80206A10(local, 0, *(void**)(pEntry + 0x38));
+            fn_80206A10(local, 0, pEntry->mpField38);
             fn_801F9150(lbl_804BF740, local, pArg2);
             fn_80234128(((TnsGameMgr*)lbl_804BF768)->mpField24, 0x11);
             fn_80206A30(local, -1);

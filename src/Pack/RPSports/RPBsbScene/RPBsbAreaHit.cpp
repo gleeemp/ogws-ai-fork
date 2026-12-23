@@ -494,10 +494,12 @@ extern "C" void fn_8025749C(nw4r::math::VEC3* pOut, void* pBound);
 extern "C" void fn_801BF1CC(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pA,
                             nw4r::math::VEC3* pB);
 
-// TODO(fork): 93.46% scheduling: the locals' stack slots are ordered
-// differently from retail, which shifts the index load and every later store.
+// TODO(fork): 97.61% registers: the spread copy's base register, the absolute
+// value's destination and the 45-degree index load are allocated differently.
 //! @brief Picks the hit reaction from the angle between the target and the object
 extern "C" void fn_80281DA0(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos, u32 index) {
+    nw4r::math::VEC3 bound;
+    nw4r::math::VEC3 dir;
     nw4r::math::VEC3 spread = lbl_8038D6F0;
     f32 halfRange = lbl_804BE624;
     f32 center = 45.0f;
@@ -507,22 +509,22 @@ extern "C" void fn_80281DA0(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos, u32 inde
 
     RPBsbFieldData* pData = pObj->mpField->mpData;
 
-    nw4r::math::VEC3 bound;
-    nw4r::math::VEC3 dir;
     fn_8025749C(&bound, pObj->mpUnk100->mpBound);
     fn_801BF1CC(&dir, pPos, &bound);
 
     dir.y = 0.0f;
-    f32 lenSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-    if (lenSq <= 1.1920929e-07f) {
+    bool shortDir = dir.LenSq() <= 1.1920929e-07f;
+    if (shortDir) {
         dir.y = 0.0f;
         dir.x = 1.0f;
         dir.z = 1.0f;
     }
     nw4r::math::VEC3Normalize(&dir, &dir);
 
-    f32 diff =
-        __fabs(1.40625f * nw4r::math::Atan2FIdx(dir.z, dir.x) - offset);
+    f32 x = dir.x;
+    f32 z = dir.z;
+    f32 angle = 1.40625f * nw4r::math::Atan2FIdx(z, x);
+    f32 diff = nw4r::math::FAbs(angle - offset);
 
     f32 weight = 0.0f;
     if (pData->mUnkAD != 0) {
@@ -606,9 +608,8 @@ extern "C" void fn_801BF3E8(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pA,
 extern "C" void fn_801BF32C(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pIn,
                             f32 scale);
 
-// TODO(fork): 80.36% scheduling: the frame is 0x100 where retail has 0x110
-// (retail copies the projection into a temporary before fn_801BF1CC), and the
-// matrix stores are ordered differently.
+// TODO(fork): 95.43% registers: the position loads are not batched before
+// their stores and the second matrix is filled from the vectors, not the first.
 //! @brief Builds the two hit matrices from the target positions
 extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
                             nw4r::math::VEC3* pUnk) {
@@ -617,6 +618,7 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     nw4r::math::VEC3 bound;
     nw4r::math::VEC3 pos;
     nw4r::math::VEC3 unk;
+    nw4r::math::VEC3 tmp;
     nw4r::math::VEC3 v;
     nw4r::math::VEC3 up;
     nw4r::math::VEC3 cross;
@@ -627,20 +629,21 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     bound.y = center;
 
     pos.x = pPos->x;
-    pos.y = 0.0f;
     pos.z = pPos->z;
+    pos.y = 0.0f;
     unk.x = pUnk->x;
-    unk.y = 0.0f;
     unk.z = pUnk->z;
+    unk.y = 0.0f;
 
     fn_801BF3E8(&proj, &pos, &unk);
 
-    fn_801BF1CC(&v, &proj, &bound);
+    tmp = proj;
+    fn_801BF1CC(&v, &tmp, &bound);
     v.y = 0.0f;
 
     f32 mag = nw4r::math::VEC3Len(&v);
-    f32 lenSq = v.x * v.x + v.y * v.y + v.z * v.z;
-    if (lenSq <= 1.1920929e-07f) {
+    bool shortDir = v.LenSq() <= 1.1920929e-07f;
+    if (shortDir) {
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 1.0f;
@@ -654,8 +657,8 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     nw4r::math::VEC3Cross(&cross, &up, &v);
 
     f32 scale = mag / 1000.0f;
-    fn_801BF32C(&dir, &v, scale);
 
+    nw4r::math::MTX34 mtx2;
     nw4r::math::MTX34 mtx;
     mtx._00 = cross.x;
     mtx._10 = cross.y;
@@ -663,6 +666,7 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     mtx._01 = up.x;
     mtx._11 = up.y;
     mtx._21 = up.z;
+    fn_801BF32C(&dir, &v, scale);
     mtx._02 = dir.x;
     mtx._12 = dir.y;
     mtx._22 = dir.z;
@@ -675,7 +679,6 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     pObj->mUnk248.z = scale;
     CopyRegionMatrix(pObj->mpUnk27C[1], (f32*)&mtx);
 
-    nw4r::math::MTX34 mtx2;
     mtx2._00 = cross.x;
     mtx2._10 = cross.y;
     mtx2._20 = cross.z;
@@ -696,13 +699,13 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
 extern "C" void fn_80272D70(void* pObj);
 
 // Extern Data
-extern void* lbl_803C6E80;
-extern void* lbl_803C6F34;
+extern u8 lbl_803C6E80[];
+extern u8 lbl_803C6F34[];
 extern f32 lbl_804C3D10;
 
 typedef void (RPBsbAreaHit::*RPBsbAreaHitCallbackFn)();
 
-extern RPBsbAreaHitCallbackFn lbl_803C6E20[8];
+extern u8 lbl_803C6E20[];
 extern RPBsbAreaHitCallbackFn __ptmf_null;
 
 // fabricated: callback block of the area hit
@@ -720,10 +723,12 @@ struct RPBsbCallbackPair {
 };
 
 //! @brief Constructs the area hit object
-// TODO(fork): 71.11% registers: the scoped callback pairs reproduce retail's
-// spills, but our frame is 0x90 where retail's is 0xA0 (12 saved registers
-// against our 9).
+// TODO(fork): 81.33% registers: the callback-table base and the object are in
+// retail's registers, but the scratch registers that hold the two vtable
+// addresses differ and the pmf pair stores are scheduled later than retail's.
 extern "C" void fn_80281424(RPBsbAreaHit* pObj) {
+    RPBsbAreaHitCallbackFn* pPmfs =
+        (RPBsbAreaHitCallbackFn*)lbl_803C6E20;
     fn_80272D70(pObj);
     *(void**)((u8*)pObj + 0x28) = lbl_803C6E80;
 
@@ -765,32 +770,32 @@ extern "C" void fn_80281424(RPBsbAreaHit* pObj) {
 
     {
         RPBsbCallbackPair pair;
-        pair.mpUpdate = lbl_803C6E20[0];
-        pair.mpCallback = lbl_803C6E20[1];
+        pair.mpUpdate = pPmfs[0];
+        pair.mpCallback = pPmfs[1];
         pCallback0->mpTarget = pObj;
         pCallback0->mpCallback = pair.mpCallback;
         pCallback0->mpUpdate = pair.mpUpdate;
     }
     {
         RPBsbCallbackPair pair;
-        pair.mpUpdate = lbl_803C6E20[2];
-        pair.mpCallback = lbl_803C6E20[3];
+        pair.mpUpdate = pPmfs[2];
+        pair.mpCallback = pPmfs[3];
         pCallback1->mpTarget = pObj;
         pCallback1->mpCallback = pair.mpCallback;
         pCallback1->mpUpdate = pair.mpUpdate;
     }
     {
         RPBsbCallbackPair pair;
-        pair.mpUpdate = lbl_803C6E20[4];
-        pair.mpCallback = lbl_803C6E20[5];
+        pair.mpUpdate = pPmfs[4];
+        pair.mpCallback = pPmfs[5];
         pCallback2->mpTarget = pObj;
         pCallback2->mpCallback = pair.mpCallback;
         pCallback2->mpUpdate = pair.mpUpdate;
     }
     {
         RPBsbCallbackPair pair;
-        pair.mpUpdate = lbl_803C6E20[6];
-        pair.mpCallback = lbl_803C6E20[7];
+        pair.mpUpdate = pPmfs[6];
+        pair.mpCallback = pPmfs[7];
         pCallback3->mpTarget = pObj;
         pCallback3->mpCallback = pair.mpCallback;
         pCallback3->mpUpdate = pair.mpUpdate;

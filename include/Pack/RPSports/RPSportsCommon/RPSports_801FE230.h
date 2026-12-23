@@ -119,9 +119,13 @@ public:
 
 /**
  * @brief Eight parameter words of a training game icon
+ * @details The last two words are read back as the menu index and the game
+ * id (fn_801FFFBC, fn_801FFEE0).
  */
 struct Unk801FE230IconData {
-    u32 mWords[8]; // at 0x0
+    u32 mWords[6]; // at 0x0
+    s32 mIdx;      // at 0x18
+    u32 mId;       // at 0x1C
 };
 
 /**
@@ -165,9 +169,6 @@ public:
     u8 mUnk3C[0x40 - 0x3C];         // at 0x3C
     u8 mBlob40[0x44 - 0x40];        // at 0x40 (address passed to fn_802068A4)
     Unk801FE230IconData mData;      // at 0x44
-    char unk4C[0x5C - 0x4C];        // at 0x4C
-    s32 mIdx5C;                     // at 0x5C
-    u32 mId;                        // at 0x60
     u8 mBlob64[0x164 - 0x64];       // at 0x64 (address passed to fn_802068A4)
     u8 mBlob164[0x100];             // at 0x164 (second address passed to fn_802068A4)
 };
