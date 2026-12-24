@@ -397,8 +397,6 @@ struct Unk801F125CObj {
     s32 mUnk38;               // at 0x38
 };
 
-// TODO(fork): 96.25% scheduling: the cursor position copy loads both floats
-// before storing instead of loading and storing each in turn.
 /**
  * @brief Tests whether the cursor position selects this skill graph object
  *
@@ -407,8 +405,8 @@ struct Unk801F125CObj {
  * @param active Whether the cursor is active
  * @return Whether the position is inside this object's bounds
  */
-extern "C" s32 fn_801F125C(Unk801F125CObj* pObj,
-                           const nw4r::math::_VEC2* pPos, s32 active) {
+extern "C" s32 fn_801F125C(Unk801F125CObj* pObj, nw4r::math::_VEC2* pPos,
+                           s32 active) {
     if (active != 0) {
         EGG::Vector2f pos;
         pos.x = pPos->x;
@@ -574,8 +572,6 @@ static inline void RPSportsDrawSegment(const nw4r::math::VEC2& rPrev,
     EGG::DrawGX::DrawLine(pts, 2, color, 12);
 }
 
-// TODO(fork): 99.02% registers: the two loop counters' initial 0 lands in a scratch
-// register (r0/r3) where retail puts it in the counter's home register (r25/r26)
 /**
  * @brief Draws the skill graph polyline for one entry
  *
@@ -601,9 +597,9 @@ extern "C" void fn_801EF4B8(RPSportsSkillEntry* pEntry, GXColor color, s32 count
     nw4r::math::VEC2 prev;
     prev.x = x0 + dx * (f32)i / (f32)(count - 1);
     prev.y = y0 + dy * fn_801F8360(pObj, count - 1) / 1000.0f;
+    i++;
     nw4r::math::VEC2 cur;
 
-    i = 1;
     do {
         cur.x = x0 + dx * (f32)i / (f32)(count - 1);
         cur.y = y0 + dy * fn_801F8360(pObj, count - 1 - i) / 1000.0f;
@@ -620,7 +616,7 @@ extern "C" void fn_801EF4B8(RPSportsSkillEntry* pEntry, GXColor color, s32 count
     j = 0;
     prev.x = x0 + dx * (f32)j / (f32)(count - 1);
     prev.y = y0 + dy * fn_801F8360(pObj, count - 1) / 1000.0f;
-    j = 1;
+    j++;
     do {
         cur.x = x0 + dx * (f32)j / (f32)(count - 1);
         cur.y = y0 + dy * fn_801F8360(pObj, count - 1 - j) / 1000.0f;
@@ -635,7 +631,8 @@ extern "C" void fn_801EF4B8(RPSportsSkillEntry* pEntry, GXColor color, s32 count
 static inline bool SetDelay(RPSportsSkillEntry* pEntry, s32 delay) {
     fn_801F9390(lbl_804BF740, pEntry->mObj);
     s32 current = (s32)fn_801F8360(fn_801F9390(lbl_804BF740, pEntry->mObj), 0);
-    s32 diff = (s32)fn_801F8360(fn_801F9390(lbl_804BF740, pEntry->mObj), 0) - pEntry->field_0x30;
+    f32 next = fn_801F8360(fn_801F9390(lbl_804BF740, pEntry->mObj), 0);
+    s32 diff = (s32)next - pEntry->field_0x30;
 
     if ((current >= 1000 && diff < 1000) ||
         (current < 1000 && diff >= 1000)) {
@@ -655,8 +652,8 @@ static inline bool SetDelay(RPSportsSkillEntry* pEntry, s32 delay) {
  *
  * @param pThis Skill graph layout object
  */
-// TODO(fork): 98.60% registers: i, j, the mEntries pointer and current are coloured
-// differently from retail's; delay and entry match
+// TODO(fork): 98.87% registers: i, j, the entry cursor and current are coloured
+// differently from retail's; everything else matches
 extern "C" void fn_801EFA3C(RPSportsLytSkillGraph* pThis) {
     pThis->field_0x18 = 0;
     pThis->field_0x84 |= 1;
@@ -775,8 +772,6 @@ extern "C" void fn_801EFB68(RPSportsLytSkillGraph* pThis) {
     fn_801F18E8(pThis);
 }
 
-// TODO(fork): 99.95% registers: the converted current and field_0x30 subtract
-// operands land in r0/r4 swapped from retail
 /**
  * @brief Updates the skill entry's text, countdown and effect
  *
@@ -819,12 +814,12 @@ extern "C" void fn_801F0020(RPSportsSkillEntry* pEntry, u8 alpha,
     pEntry->pTb20->setMessage(pMessage, 0x7347, 0, 1, pEntry->mBuffer134);
 
     void* pObj = fn_801F9390(lbl_804BF740, pEntry->mObj);
-    s32 current = (s32)fn_801F8360(
+    f32 current = fn_801F8360(
         fn_801F9390(lbl_804BF740, pEntry->mObj), 0);
     const wchar_t* pLevelText;
     const wchar_t* pDelta;
     pDelta =
-        fn_801F938C(lbl_804BF740, (f32)(current - pEntry->field_0x30));
+        fn_801F938C(lbl_804BF740, (f32)((s32)current - pEntry->field_0x30));
     pLevelText = fn_801F84C0(pObj);
     f32 scale = 0.6f;
 

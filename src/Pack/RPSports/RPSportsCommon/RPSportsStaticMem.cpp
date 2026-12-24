@@ -11,17 +11,12 @@
 #include <Pack/RPSports/RPSportsCommon/RPSportsStaticMem.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_801E7EB4.h>
 
-// Declarations of data defined in other units
-extern "C" char lbl_803C25E8[];
-
 //! @brief The static memory manager
 void* lbl_804BF708;
 
 /**
  * @brief 3-word vector
  */
-extern "C" void fn_801E72D0(Unk801E7290* pObj);
-
 /**
  * @brief 3-word vector
  */
@@ -35,14 +30,7 @@ struct Vec3i {
  * @brief Creates the static memory manager
  */
 extern "C" void fn_801E74B0() {
-    Unk801E7290* pObj = new Unk801E7290;
-
-    if (pObj != NULL) {
-        pObj->vtable = lbl_803C25E8;
-        fn_801E72D0(pObj);
-    }
-
-    lbl_804BF708 = pObj;
+    lbl_804BF708 = new Unk801E7290();
 }
 
 /**
@@ -190,15 +178,6 @@ extern "C" void fn_801E72D0(Unk801E7290* pObj) {
 }
 
 /**
- * @brief Deleting destructor
- *
- * @param pObj Object
- * @param freeFlag Whether to free the object
+ * @brief Destructor
  */
-extern "C" Unk801E7290* fn_801E7290(Unk801E7290* pObj, int freeFlag) {
-    if (pObj != NULL && freeFlag > 0) {
-        delete pObj;
-    }
-
-    return pObj;
-}
+Unk801E7290::~Unk801E7290() {}

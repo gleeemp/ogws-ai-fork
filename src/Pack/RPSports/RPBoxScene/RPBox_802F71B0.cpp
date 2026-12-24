@@ -3,6 +3,7 @@
 #include <Pack/RPUtility/RPUtlDohMath.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBody.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxBallUtl.h>
 
 // Extern Functions
 
@@ -66,7 +67,7 @@ struct UnkF7378 {
 };
 
 // Extern Data
-extern const RPBoxBallThrowTable lbl_80390E14;
+extern const f32 lbl_80390E14[];
 
 // Extern Data
 extern "C" const f32 lbl_80390DFC[];
@@ -88,7 +89,7 @@ extern "C" void fn_801C116C(RPBoxRope* pRope,
 extern "C" void fn_801C1084(RPBoxRope* pRope);
 
 // Extern Data
-extern const RPBoxBallThrowPattern lbl_80390E60;
+extern const f32 lbl_80390E60[];
 extern RPBoxBallScene* lbl_804BF958;
 
 // Extern Functions
@@ -113,9 +114,9 @@ extern "C" void fn_802F71B0(RPBoxBallThrowerHit* pObj, RPBoxBallHitBase* pOther,
     if (pData->mKind != 0 && pData->mKind >= 0 && pData->mKind < 3 &&
         pObj->mIndex != 0) {
         fn_801B9EC0(pObj->mpOwner->mpBody, force, pos,
-                    lbl_80390E60.mUnk0[0], lbl_80390E60.mUnk0[1],
-                    lbl_80390E60.mUnk0[2], lbl_80390E60.mUnk0[3],
-                    lbl_80390E60.mUnk0[4]);
+                    lbl_80390E60[0], lbl_80390E60[1],
+                    lbl_80390E60[2], lbl_80390E60[3],
+                    lbl_80390E60[4]);
 
         RPBoxBallBody* pBody = pObj->mpOwner->mpBody;
         nw4r::math::VEC3 diff(pos.x - pBody->mPos.x, pos.y - pBody->mPos.y,
@@ -181,14 +182,10 @@ extern "C" void fn_802F7320(UnkF71B0* pObj) {
     pObj->mUnk40 = p;
 }
 
-// TODO(fork): 95.70% registers: the timer block's a/t values now land in
-// retail's f6/f5, but the scratch FPRs of its constants and products differ
-// (retail 0.0/1.0/12.0/16.0/6.0 in f1/f3/f2/f1/f3), and the vector/position
-// blocks inherit that permutation; the vec copy's load/store order also differs.
 /**
  * @brief Updates a thrower from a punch
  */
-extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, RPBoxBallPunch* pArg, f32 f1, f32 f2) {
+extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, const RPBoxBallPunch* pArg, f32 f1, f32 f2) {
     if (pObj->mpOwner->unkGame14() != 0) {
         return false;
     }
@@ -210,13 +207,13 @@ extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, RPBoxBallPunch* pArg, f32 f1
                 } else {
                     t = (pObj->mState.mTimer - 60.0f) / 240.0f;
                 }
+                f32 a = 1.0f - t;
                 pObj->mState.mNextState = ERPBoxState_4;
                 pObj->mUnk9C = 0.0f;
-                f32 a = 1.0f - t;
                 pObj->mpOwner->mServeCount++;
                 pObj->mpOwner->mUnk7C++;
-                forceScale = angularScale * (6.0f * (1.0f - a) + 12.0f * a);
-                angularScale = angularScale * (6.0f * (1.0f - a) + 16.0f * a);
+                forceScale = angularScale * Lerp(6.0f, 12.0f, a);
+                angularScale = angularScale * Lerp(6.0f, 16.0f, a);
                 Unk803C98D0* pOwner = pObj->mpOwner;
                 u16 count = pOwner->mServeCount;
                 pOwner->mMissCount = count;
@@ -236,14 +233,12 @@ extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, RPBoxBallPunch* pArg, f32 f1
 
     nw4r::math::VEC3 vec = pArg->mUnk124;
     if (pObj->mUnk9C > 0.0f) {
-        f32 one = 1.0f;
+        const f32 one = 1.0f;
         f32 t = pArg->mUnkF0;
-        f32 t2 = t * t;
-        f32 t3 = t * t2;
-        f32 t4 = t * t3;
+        f32 t4 = t * (t * (t * t));
         f32 a = one - t4;
-        vec.x = vec.x * a * lbl_80390E14.mUnk0[pObj->mKind];
-        vec.z = vec.z * (0.5f * (one - a) + one * a);
+        vec.x = vec.x * a * lbl_80390E14[pObj->mKind];
+        vec.z = vec.z * Lerp(0.5f, one, a);
     }
 
     RPBoxBallBody* pBody = pObj->mpBody;

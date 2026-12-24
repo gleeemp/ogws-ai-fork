@@ -41,7 +41,6 @@ void fn_801BE348(void* pArg);
 
 // Extern Data
 extern u8 lbl_803C4990[];      // Virtual function table
-f32 lbl_804A60F0[4];
 extern Unk8023A7D4Context* lbl_804BF768;
 
 // Extern Functions
@@ -116,17 +115,17 @@ extern Unk802356E4At770* lbl_804BF770;
 /**
  * @brief Creates the resources of this unit's animated object
  */
-extern "C" void fn_8023C4C8(Unk803C49F8* pSelf) {
+void Unk803C49F8::unk10() {
     const char* pName;
 
     switch (lbl_804BF770->mUnk20) {
     case 1:
-        pSelf->mType = 1;
+        mType = 1;
         pName = "G3D/tns_Field_b.brres";
         break;
     case 0:
         pName = "G3D/tns_Field_a.brres";
-        pSelf->mType = 0;
+        mType = 0;
         break;
     }
 
@@ -139,11 +138,11 @@ extern "C" void fn_8023C4C8(Unk803C49F8* pSelf) {
         pMgr->CreateData(RPGrpModelResManager::Type_ResFile,
                          pRes->getFile("G3D/tns_net_a.brres", 2));
 
-    pSelf->mpModel = (Unk801BE444*)new Unk803C17E8;
-    fn_801BE3CC(pSelf->mpModel, handle, "tns_net_a", 2, -1, 0, 0);
-    pSelf->mpModel->mVec08.x = pSelf->mUnk0C;
+    mpModel = (Unk801BE444*)new Unk803C17E8;
+    fn_801BE3CC(mpModel, handle, "tns_net_a", 2, -1, 0, 0);
+    mpModel->mVec08.x = mUnk0C;
 
-    RPGrpModelAnm* pAnm = pSelf->mpModel->mpModel->GetModelAnm();
+    RPGrpModelAnm* pAnm = mpModel->mpModel->GetModelAnm();
     pAnm->CreateBuffer(RPGrpModelAnm::Anm_Chr, 2);
     pAnm->RegistFromResFile(RPGrpModelAnm::Anm_Chr, 0, handle,
                             "tns_net_a_back", 0);
@@ -154,15 +153,15 @@ extern "C" void fn_8023C4C8(Unk803C49F8* pSelf) {
 /**
  * @brief Frees the model of the object
  */
-extern "C" void fn_8023C4C0(Unk803C49F8* pObj) {
-    fn_801BE348(pObj->mpModel);
+void Unk803C49F8::unk1C() {
+    fn_801BE348(mpModel);
 }
 
 /**
  * @brief Drops the model of the object
  */
-extern "C" void fn_8023C4B8(Unk803C49F8* pObj) {
-    fn_801BE340(pObj->mpModel);
+void Unk803C49F8::unk24() {
+    fn_801BE340(mpModel);
 }
 
 extern "C" bool fn_8023BD9C(void* pUnused, const nw4r::math::VEC3* pA, const nw4r::math::_VEC3* pB, f32 range, nw4r::math::VEC3* pOut, f32* pDist);
@@ -172,8 +171,7 @@ extern "C" int fn_8023BEF4(void* pUnused, const nw4r::math::_VEC3* pA, nw4r::mat
 /**
  * @brief Tests the animated object against a target and updates its flags
  */
-extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
-                            Unk8023C1C8Target* pTarget, int flag) {
+void Unk803C49F8::unk34(Unk8023C1C8Target* pTarget, s32 flag) {
     if (pTarget->unk1C4 == 2) {
         return;
     }
@@ -187,17 +185,17 @@ extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
     int hit;
     RPGrpModelAnm* pAnm;
 
-    pos.x -= pSelf->mUnk0C;
+    pos.x -= mUnk0C;
 
     range = lbl_804BF768->mpUnk1C->mUnkC;
 
-    if (pSelf->mType != 0) {
+    if (mType != 0) {
         vecA.y = 5.4f;
         vecA.z = 0.0f;
         vecA.x = 63.95f;
-        hit = fn_8023BD9C(pSelf, &vecA, &pos, range, &vecOut, &dist);
+        hit = fn_8023BD9C(this, &vecA, &pos, range, &vecOut, &dist);
         vecA.x = -63.95f;
-        hit |= fn_8023BD9C(pSelf, &vecA, &pos, range, &vecOut, &dist);
+        hit |= fn_8023BD9C(this, &vecA, &pos, range, &vecOut, &dist);
 
         if (hit != 0 && fn_80223F7C(pTarget, (f32*)&vecOut, dist, 0.2f, 0.5f) != 0) {
             pTarget->unk1E4 |= 0x40;
@@ -209,7 +207,7 @@ extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
         }
     }
 
-    hit = fn_8023BEF4(pSelf, &pos, &vecOut, &dist, range);
+    hit = fn_8023BEF4(this, &pos, &vecOut, &dist, range);
     if (hit != 0) {
         f32 f2;
         f32 f3;
@@ -230,7 +228,7 @@ extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
                 int b = (fn_8021CAF8(pTarget->p1DC) == 0);
                 int nb = !b;
                 fn_80223114(pTarget, 0x1B, nb);
-                pAnm = pSelf->mpModel->mpModel->GetModelAnm();
+                pAnm = mpModel->mpModel->GetModelAnm();
 
                 if (nb == 0) {
                     pAnm->Start(RPGrpModelAnm::Anm_Chr, 1, 0.0f);
@@ -246,7 +244,7 @@ extern "C" void fn_8023C1C8(Unk803C49F8* pSelf,
                 } else {
                     mtx[11] = -1.0f;
                 }
-                fn_801C7E80(lbl_804BF768->mpUnk2C, 5, mtx, pSelf);
+                fn_801C7E80(lbl_804BF768->mpUnk2C, 5, mtx, this);
             }
         }
     }

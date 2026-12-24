@@ -49,9 +49,9 @@ extern "C" void fn_80353560(Unk803CADC8* pObj,
     pObj->mpRootPane = pObj->mpLayout->findPane("RootPane");
 
     char name[64];
-    Unk803CADC8::Lane* pLane = pObj->mLanes;
 
-    for (int i = 0; i < 5; i++, pLane++) {
+    for (int i = 0; i < 5; i++) {
+        Unk803CADC8::Lane* pLane = &pObj->mLanes[i];
         pLane->mpAnmObjs[0] = pObj->mpLayout->createAnmObj(
             nullptr, pAccessor, "bwgCount_00_bigBall_00.brlan");
         pLane->mpAnmObjs[1] = pObj->mpLayout->createAnmObj(

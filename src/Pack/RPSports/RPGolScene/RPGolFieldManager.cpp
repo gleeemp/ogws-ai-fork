@@ -38,7 +38,7 @@ extern "C" void fn_802B8D98(void* pObj);
 extern "C" void fn_802B6BD0(void* pObj, void* p5, void* p6);
 extern "C" void* fn_802B6F24(void* pObj);
 extern "C" void fn_802C6E28(void* pObj);
-extern "C" f32 fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn);
+extern "C" void fn_802A37C8(nw4r::math::VEC2* pOut, const Vec* pIn);
 extern "C" void fn_802A3758(const nw4r::math::VEC2* pIn, Vec* pOut, f32 rad);
 extern "C" s32 fn_8029D0E0();
 extern "C" s32 fn_8029CB14();
@@ -159,14 +159,19 @@ extern "C" f32 fn_802A38E0(nw4r::math::VEC2* pVec);
 /**
  * @brief Sets up the light matrix of the two shadow materials
  */
-// TODO(fork): 99.30% registers: the material-index call goes through the
-// model's sub-object at 0x44 in retail; the rest of the body matches.
+// TODO(fork): 99.49% layout/types: splitting GetMaterial into explicit
+// GetMaterialIndex + mppMaterials[idx] lifted the match from 99.30% to 99.49%.
+// What remains: the 0.0f constant loads into f3 where retail uses f2 (float
+// register allocation); the two Mtx locals still pack to r1+0x68/r1+0x38 in
+// every declaration order (twelve tried), where retail has lightMtx at r1+0x10.
 extern "C" void fn_802914E4(RPGolFieldManager* pObj) {
     if (fn_8029D970()) {
         RPGrpModel* pModelA = pObj->mpUnk70->mpModel;
-        RPGrpModelMaterial* pMatA = pModelA->GetMaterial((const char*)lbl_804BE818);
+        u16 idxA = pModelA->GetMaterialIndex((const char*)lbl_804BE818);
+        RPGrpModelMaterial* pMatA = pModelA->mppMaterials[idxA];
         RPGrpModel* pModelB = pObj->mpUnk74->mpModel;
-        RPGrpModelMaterial* pMatB = pModelB->GetMaterial((const char*)lbl_804BE818);
+        u16 idxB = pModelB->GetMaterialIndex((const char*)lbl_804BE818);
+        RPGrpModelMaterial* pMatB = pModelB->mppMaterials[idxB];
 
         Mtx mtx;
         f32 t = lbl_804BF86C;
@@ -895,10 +900,27 @@ extern u8 lbl_804C3EDC;
 extern const f32 lbl_804C3F24;
 
 /**
+ * @brief Writes the three colour bytes into the material's texture
+ */
+static inline void SetEntryColor(u8* pMat, const s32* c) {
+    Unk802937C8* pSub = *(Unk802937C8**)(pMat + 4);
+    u16 index = pSub->v23(lbl_804BE818);
+    u8** ppTable = *(u8***)((u8*)pSub + 0x30);
+    u8* pTex = ppTable[index];
+    pTex[0x28] = c[0];
+    pTex[0x29] = c[1];
+    pTex[0x2A] = c[2];
+    pTex[0x2B] = 0xFF;
+    *(u32*)pTex |= 0x10;
+}
+
+/**
  * @brief Updates the field entry colors and the field state
  *
  * @param pObj Object
  */
+// TODO(fork): 98.95% registers: the two material blocks are one inline helper;
+// what is left is the counter, offset and material registers of the three loops.
 extern "C" void fn_80292C7C(void* pObj) {
     u8* p = (u8*)pObj;
 
@@ -915,32 +937,15 @@ extern "C" void fn_80292C7C(void* pObj) {
             *(f32*)(p + 0x80) = (v < 0.0f) ? 0.0f : v;
         }
 
-        f32 k = 255.0f;
+        const f32 k = 255.0f;
         f32 scale = *(f32*)(p + 0x80);
         s32 c[3];
         for (s32 i = 0; i < 3; i++) {
             c[i] = (s32)(((f32)*((u8*)&lbl_804C3EDC + i) - k) * scale + k);
         }
 
-        Unk802937C8* pSub = *(Unk802937C8**)(*(u8**)(p + 0x70) + 4);
-        u16 index = pSub->v23(lbl_804BE818);
-        u8** ppTable = *(u8***)((u8*)pSub + 0x30);
-        u8* pTex = ppTable[index];
-        pTex[0x28] = c[0];
-        pTex[0x29] = c[1];
-        pTex[0x2A] = c[2];
-        pTex[0x2B] = 0xFF;
-        *(u32*)pTex |= 0x10;
-
-        Unk802937C8* pSub2 = *(Unk802937C8**)(*(u8**)(p + 0x74) + 4);
-        u16 index2 = pSub2->v23(lbl_804BE818);
-        u8** ppTable2 = *(u8***)((u8*)pSub2 + 0x30);
-        u8* pTex2 = ppTable2[index2];
-        pTex2[0x28] = c[0];
-        pTex2[0x29] = c[1];
-        pTex2[0x2A] = c[2];
-        pTex2[0x2B] = 0xFF;
-        *(u32*)pTex2 |= 0x10;
+        SetEntryColor(*(u8**)(p + 0x70), c);
+        SetEntryColor(*(u8**)(p + 0x74), c);
     }
 
     u8* pOther = *(u8**)((u8*)lbl_804BF860 + 0xC);
@@ -1326,80 +1331,42 @@ extern "C" void fn_80292068(RPGolFieldManager* pObj) {
 }
 
 /**
- * @brief Builds a world matrix from a translation and a rotation basis
- *
- * @param pDst Destination of the transposed matrix
- * @param pos Translation of the basis
- * @param rot Rotation basis
+ * @brief Rotation basis and translation of the field, copied together
  */
-// fabricated: both structures are copied onto the caller's frame before the
-// body reads them, so the arguments are taken by value and the result is
-// written in place
-static inline void SetFieldMtx(nw4r::math::MTX34* pDst,
-                               nw4r::math::_VEC3 pos, nw4r::math::MTX33 rot) {
-    pDst->_00 = rot._00;
-    pDst->_01 = rot._10;
-    pDst->_02 = rot._20;
-    pDst->_03 = pos.x;
-    pDst->_10 = rot._01;
-    pDst->_11 = rot._11;
-    pDst->_12 = rot._21;
-    pDst->_13 = pos.y;
-    pDst->_20 = rot._02;
-    pDst->_21 = rot._12;
-    pDst->_22 = rot._22;
-    pDst->_23 = pos.z;
-}
+// fabricated: name and grouping; retail copies both onto the frame as one
+// 0x30 block before the draw helper reads them back
+struct FieldXform {
+    nw4r::math::MTX33 rot;
+    nw4r::math::_VEC3 pos;
+
+    FieldXform(const nw4r::math::MTX33& r, const nw4r::math::_VEC3& p) : rot(r), pos(p) {}
+};
 
 /**
- * @brief Draws and updates the field's render objects and effects
+ * @brief Builds the field matrix and draws and updates the field's effects
  *
- * @param pObj Object
+ * @param p Field manager
+ * @param vec2 Particle scale of the outer effects
+ * @param vec2b Particle scale of the shadow effect
+ * @param x Rotation basis and translation of the field
  */
-// TODO(fork): 99.39% registers: the instruction sequence and the 0xe0 frame
-// agree; retail keeps the matrix at 0x28 with its copy of the basis and the
-// translation above it at 0x58, ours has the two the other way round, and
-// retail holds the scene pointer in r27 across the tail where we reload it.
-extern "C" void fn_802926EC(void* pObj) {
-    RPGolFieldManager* p = (RPGolFieldManager*)pObj;
-
-    fn_80294390(lbl_804BF870);
-    RPGolCameraB4F2C* pCam = fn_8028ED90();
-    f32 fovScale;
-    if (pCam->mUnk48 == 0) {
-        fovScale = 1.0f;
-    } else {
-        f32 v54, v58, v50;
-        v58 = pCam->mUnk58;
-        v54 = pCam->mUnk54;
-        v50 = pCam->mUnk50;
-        fovScale = ((((2.0f * v50) - 3.0f) * (v50 * (v50 * (v54 - v58)))) +
-                    v54) /
-                   v58;
-    }
-
-    fn_80290580(p->mpUnk74);
-    if (fn_8029256C(p)) {
-        p->mpEffects[1]->forceKill();
-        p->mpEffects[3]->forceKill();
-        p->mpEffects[4]->forceKill();
-        p->mpEffects[5]->forceKill();
-        p->mpEffects[2]->forceKill();
-        p->mpEffects[0]->forceKill();
-        return;
-    }
-
-    RPGolDrawManager* pMgr = lbl_804BF870;
-    f32 screenScale = pMgr->mpUnk0C->GetScale().x;
-    f32 f1 = (0.04f * screenScale) / fovScale;
-    f32 f0 = (0.05f * screenScale) / fovScale;
-    nw4r::math::VEC2 vec2(f1, f1);
-    nw4r::math::VEC2 vec2b(f0, f0);
-
-    nw4r::math::MTX33 rot;
-    fn_80295994(rot.a, lbl_804BF8D0->mpUnk334->mUnk40);
+// fabricated: name; retail keeps the matrix in this helper's own frame below
+// the copied basis, so the helper owns the matrix and the whole draw tail
+static inline void DrawFieldEffects(RPGolFieldManager* p, nw4r::math::VEC2& vec2,
+                                    nw4r::math::VEC2& vec2b, const FieldXform& x) {
     nw4r::math::MTX34 mtxT;
-    SetFieldMtx(&mtxT, lbl_804BF8D0->mpUnk334->mPos, rot);
+    mtxT._00 = x.rot._00;
+    mtxT._01 = x.rot._10;
+    mtxT._02 = x.rot._20;
+    mtxT._03 = x.pos.x;
+    mtxT._10 = x.rot._01;
+    mtxT._11 = x.rot._11;
+    mtxT._12 = x.rot._21;
+    mtxT._13 = x.pos.y;
+    mtxT._20 = x.rot._02;
+    mtxT._21 = x.rot._12;
+    mtxT._22 = x.rot._22;
+    mtxT._23 = x.pos.z;
 
     if (!IsPausedMode() && IsRemoteSoundState()) {
         nw4r::math::VEC2 vec21(2.1f, 2.1f);
@@ -1443,6 +1410,58 @@ extern "C" void fn_802926EC(void* pObj) {
     p->mpEffects[4]->update();
     p->mpEffects[5]->update();
     p->mpEffects[2]->update();
+}
+
+/**
+ * @brief Draws and updates the field's render objects and effects
+ *
+ * @param pObj Object
+ */
+// TODO(fork): 99.76% registers: the frame and the copy block now agree (the
+// basis and translation are copied as one 0x30 block above the matrix, which
+// sits in the draw helper's own frame; was 99.39% with the matrix in this
+// function's frame). Left: retail colours the scene pointer r27 and the pause
+// flag r3 across the copy block (ours r28/r27) and slots the helper's two
+// scale VEC2s vec2s@0x08 below vec21@0x10 (ours the other way round).
+extern "C" void fn_802926EC(void* pObj) {
+    RPGolFieldManager* p = (RPGolFieldManager*)pObj;
+
+    fn_80294390(lbl_804BF870);
+    RPGolCameraB4F2C* pCam = fn_8028ED90();
+    f32 fovScale;
+    if (pCam->mUnk48 == 0) {
+        fovScale = 1.0f;
+    } else {
+        f32 v54, v58, v50;
+        v58 = pCam->mUnk58;
+        v54 = pCam->mUnk54;
+        v50 = pCam->mUnk50;
+        fovScale = ((((2.0f * v50) - 3.0f) * (v50 * (v50 * (v54 - v58)))) +
+                    v54) /
+                   v58;
+    }
+
+    fn_80290580(p->mpUnk74);
+    if (fn_8029256C(p)) {
+        p->mpEffects[1]->forceKill();
+        p->mpEffects[3]->forceKill();
+        p->mpEffects[4]->forceKill();
+        p->mpEffects[5]->forceKill();
+        p->mpEffects[2]->forceKill();
+        p->mpEffects[0]->forceKill();
+        return;
+    }
+
+    RPGolDrawManager* pMgr = lbl_804BF870;
+    f32 screenScale = pMgr->mpUnk0C->GetScale().x;
+    f32 f1 = (0.04f * screenScale) / fovScale;
+    f32 f0 = (0.05f * screenScale) / fovScale;
+    nw4r::math::VEC2 vec2(f1, f1);
+    nw4r::math::VEC2 vec2b(f0, f0);
+
+    nw4r::math::MTX33 rot;
+    fn_80295994(rot.a, lbl_804BF8D0->mpUnk334->mUnk40);
+    DrawFieldEffects(p, vec2, vec2b, FieldXform(rot, lbl_804BF8D0->mpUnk334->mPos));
 }
 
 /**
@@ -1654,8 +1673,10 @@ RPGolFieldManager::RPGolFieldManager() {
  *
  * @param pObj Object
  */
-// TODO(fork): 99.74% registers: the entry loop's counter and the second string block's own
-// base load are a register rotation only (i in r30 where retail has r31)
+// TODO(fork): 99.74% registers: everything but the entry loop's counter matches;
+// retail keeps it in r31 with the byte offset in r29, this compiler gives the
+// counter r30 in every spelling tried (declaration order, comma increment, the
+// multiply form, the loop in an inline helper).
 extern "C" void fn_80293B90(void* pObj) {
     u8* p = (u8*)pObj;
     char* pArg = lbl_8038E2BC + 0xCA;

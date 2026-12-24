@@ -2,6 +2,12 @@
 #include <types.h>
 
 #include <Pack/RPKernel/RPSysController.h>
+#include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
+#include <Pack/RPKernel/RPSysLytResAccessor.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_801E7EB4.h>
+
+#include <egg/core.h>
 
 /**
  * @brief Sound advice state
@@ -225,43 +231,29 @@ extern "C" s32 fn_801EB7A0(Unk801EB7A0* pObj) {
 /**
  * @brief Creates the layout and animation objects of the advice screen
  *
- * @param pObj Advice layout object
- * @param arg Owning object
+ * @param pThis Advice layout object
+ * @param pArchive Archive that holds the advice screen's layout files
  */
-extern "C" u8 lbl_80387510[];
-extern "C" u32 lbl_80387500[4];
-extern "C" void fn_801C4034(void* arg, const char* pName, void* pValue);
-extern "C" void* create__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
-    void* pHeap, void* pAccessor, const char* pName);
-extern "C" void* createAnmObj__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
-    void* pLayout, void* pHeap, void* pAccessor, const char* pName);
+extern "C" const char lbl_80387510[];
+extern "C" void fn_801C4034(EGG::Archive* pArchive, const char* pName,
+                            RPSysLytResAccessor* pAccessor);
 
-struct Unk801EB2C0 {
-    u8 pad_00[0x4];    // at 0x0
-    void* mpAccessor;  // at 0x4
-    u8 pad_08[0x8];    // at 0x8
-    void* mpLayout;    // at 0x10
-    void* mpAnmObj[4]; // at 0x14
-};
+extern "C" void fn_801EB2C0(Unk801E7EB4Advice* pThis, EGG::Archive* pArchive) {
+    fn_801C4034(pArchive, lbl_80387510 + 0xD2, pThis->mpUnk04);
 
-extern "C" void fn_801EB2C0(Unk801EB2C0* pObj, void* arg) {
-    fn_801C4034(arg, (const char*)(lbl_80387510 + 0xD2), pObj->mpAccessor);
+    pThis->mpLayout =
+        RPSysLayout::create(NULL, pThis->mpUnk04, lbl_80387510 + 0xE1);
 
-    pObj->mpLayout = create__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
-        NULL, pObj->mpAccessor, (const char*)(lbl_80387510 + 0xE1));
+    const char* names[] = {
+        "playAdvice_00_in_00.brlan",
+        "playAdvice_00_inAButton_00.brlan",
+        "playAdvice_00_blinkAButton_00.brlan",
+        "playAdvice_00_out_00.brlan",
+    };
 
-    u32 names[4];
-    u32* pName = lbl_80387500;
-    for (int i = 0; i < 4; i++) {
-        names[i] = *pName++;
-    }
-
-    pName = names;
-    for (int i = 0; i < 4; i++) {
-        pObj->mpAnmObj[i] =
-            createAnmObj__11RPSysLayoutFPQ23EGG4HeapP19RPSysLytResAccessorPCc(
-                pObj->mpLayout, NULL, pObj->mpAccessor, (const char*)*pName);
-        pName++;
+    for (s32 i = 0; i < 4; i++) {
+        pThis->mpAnmObj[i] =
+            pThis->mpLayout->createAnmObj(NULL, pThis->mpUnk04, names[i]);
     }
 }
 

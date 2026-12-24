@@ -216,11 +216,9 @@ extern "C" void fn_80352D48(LytObjE* pObj) {
     pObj->mCounter = 0;
 }
 
-// TODO(fork): 98.79% registers: five instructions left in the anm1 restart block
-// (retail keeps unkC55 in r0 and the start-frame in r3, ours swaps them and moves
-// cmpwi one slot); the visible/hidden textbox pair is indexed by a flag whose two
-// assignments are both 1, so its original source is unknown.
-extern "C" void fn_80352A70(LytObjG* pObj, RPBowSceneState* pArg) {
+// TODO(fork): the visible/hidden textbox pair is indexed by a flag that both
+// branches set to 1, so its original form is unknown.
+extern "C" void fn_80352A70(LytObjG* pObj, const RPBowSceneState* pArg) {
     wchar_t buf[0x20];
     s32 id;
     s32 flag;
@@ -229,12 +227,9 @@ extern "C" void fn_80352A70(LytObjG* pObj, RPBowSceneState* pArg) {
         pObj->mpLayout->unbindAllAnmObj();
         RPSysLayout::bindAnmObjToPane(pObj->mpAnm1, pObj->mpPane1, true);
         RPSysLayout::bindAnmObjToPane(pObj->mpAnm2, pObj->mpPane2, true);
-        u8 third = pArg->unkC55;
-        RPSysLytAnmObj* pAnm = pObj->mpAnm1;
-        pAnm->restart();
-        pAnm = pObj->mpAnm2;
-        pAnm->restart();
-        if (third) {
+        pObj->mpAnm1->restart();
+        pObj->mpAnm2->restart();
+        if (pArg->unkC55) {
             RPSysLayout::bindAnmObjToPane(pObj->mpAnm3, pObj->mpPane3, true);
             pObj->mpAnm3->restart();
             pObj->mpPane3->SetVisible(true);

@@ -65,7 +65,7 @@ public:
     void* unkPtr_0x100;                          // offset 0x100
     void* unkPtr_0x104;                          // offset 0x104, 0xE4-byte object
     void* unkPtr_0x108;                          // offset 0x108, 0xE4-byte object
-    u8 unk_0x10C[4];                             // offset 0x10C
+    bool unk_0x10C[4];                           // offset 0x10C
     bool unk_0x110;                                // offset 0x110
     bool unk_0x111;                                // offset 0x111
     bool unk_0x112;                                // offset 0x112

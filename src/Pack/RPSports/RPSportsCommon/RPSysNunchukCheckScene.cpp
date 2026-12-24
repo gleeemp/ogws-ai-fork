@@ -116,6 +116,22 @@ extern "C" void* fn_801E2C0C(RPSportsObj* pObj, UnkLytMenuFrame* pMenuFrame,
  * @param pLayout Scene layout
  * @param pMessage Message shown in the text box
  */
+// TODO(fork): 89.67% registers: the name-table base and its loop pointers take
+// different callee-saved registers than retail (base r27 against r26, the
+// offset r26 against r25); the loop bodies, call set and frame already agree.
+// Tried porting the reference's Init literally (u32 player, u32 loop counters
+// with (u16) casts, direct name-table access): 77.97%, worse. The reference
+// uses separate static arrays; retail uses one struct lbl_803C2150 with
+// sub-arrays, and the struct access hits a register-allocation wall.
+/**
+ * @brief Creates the layout objects of one player's nunchuk check display
+ *
+ * @param pLyt Per-player layout
+ * @param index Player index
+ * @param pAccessor Layout resource accessor
+ * @param pLayout Scene layout
+ * @param pMessage Message shown in the text box
+ */
 extern "C" void fn_801E2C8C(RPSysNunchukCheckLyt* pLyt, u16 index,
                             RPSysLytResAccessor* pAccessor,
                             RPSysLayout* pLayout, RPSysMessage* pMessage) {
@@ -828,19 +844,16 @@ extern "C" void fn_801E46B4(RPSysNunchukCheckScene* pObj) {
     }
 }
 
-// TODO(fork): 98.98% registers: reordering the channel flags matches the
-// loop's callee-saved registers, but the sound blocks' temporaries reuse
-// different dead flag registers than retail.
 /**
  * @brief Collects the connected remote channels and starts the nunchuk check
  *
  * @param pObj Scene object
  */
 extern "C" void fn_801E3578(RPSysNunchukCheckScene* pObj) {
+    u32 remote = 0;
+    bool ch0 = true;
     bool ch1 = true;
     bool ch2 = true;
-    bool ch0 = true;
-    u32 remote = 0;
     bool ch3 = true;
 
     pObj->mIconIndex = 0;
@@ -875,29 +888,15 @@ extern "C" void fn_801E3578(RPSysNunchukCheckScene* pObj) {
         pObj->mIconIndex++;
     }
 
-    {
-        const char* pName = lbl_80386558 + 0x334;
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-            pMgr->setRemote(remote);
-        }
-    }
-    {
-        const char* pName = lbl_80386558 + 0x351;
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-            pMgr->setRemote(remote);
-        }
-    }
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        lbl_80386558 + 0x334, remote);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        lbl_80386558 + 0x351, remote);
 
     pObj->mState = 2;
     pObj->mUnk5C = 0x30;
 }
 
-// TODO(fork): 99.63% registers: the two sound starts swap the pName and id
-// registers, and one count update swaps two scratch registers with retail.
 /**
  * @brief Re-checks each player's controller and assigns the remote of new ones
  *
@@ -976,8 +975,8 @@ extern "C" void fn_801E3760(RPSysNunchukCheckScene* pObj) {
         }
 
         pLyt = pObj->mpLyts[pObj->mIconIndex];
-        count += ready;
         pLyt->mUnk08 = ready;
+        count += ready;
         pObj->mIconIndex++;
     }
 
@@ -989,37 +988,92 @@ extern "C" void fn_801E3760(RPSysNunchukCheckScene* pObj) {
         return;
     }
 
-    {
-        const char* pName = lbl_80386558 + 0x36E;
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-            pMgr->setRemote(remote);
-        }
-    }
-    {
-        const char* pName = lbl_80386558 + 0x38B;
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-            pMgr->setRemote(remote);
-        }
-    }
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        lbl_80386558 + 0x36E, remote);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        lbl_80386558 + 0x38B, remote);
 }
 
+/**
+ * @brief Plays the "in" animation on one pane of this player's panel
+ */
+inline void RPSysNunchukCheckLyt::SkipIn(u32 anm, u32 pane) {
+    RPSysLytAnmObj* pAnmObj = mpAnmObjs[anm];
+    nw4r::lyt::Pane* pPane = mpPanes[pane];
+    mpLayout->unbindAnmObj(pAnmObj);
+    pAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
+    RPSysLayout::forceBindAnmObjToPane(pAnmObj, pPane, true);
+}
+
+/**
+ * @brief Plays the "out" animation on one pane and returns its length
+ */
+inline s32 RPSysNunchukCheckLyt::PlayIn(u32 anm, u32 pane) {
+    RPSysLytAnmObj* pAnmObj = mpAnmObjs[anm];
+    nw4r::lyt::Pane* pPane = mpPanes[pane];
+    mpLayout->unbindAnmObj(pAnmObj);
+    pAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pAnmObj->restart();
+    RPSysLayout::forceBindAnmObjToPane(pAnmObj, pPane, true);
+    return pAnmObj->getFrameCtrl().getEndFrame() -
+           pAnmObj->getFrameCtrl().getStartFrame();
+}
+
+/**
+ * @brief Shows the LED for one player on this panel
+ */
+inline void RPSysNunchukCheckLyt::SetLED(u32 anm, u32 pane) {
+    s16 frame = mUnk01;
+    RPSysLytAnmObj* pAnmObj = mpAnmObjs[anm];
+    nw4r::lyt::Pane* pPane = mpPanes[pane];
+    mpLayout->unbindAnmObj(pAnmObj);
+    pAnmObj->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
+    pAnmObj->stop();
+    RPSysLayout::forceBindAnmObjToPane(pAnmObj, pPane, true);
+}
+
+/**
+ * @brief Shows this player's panel and starts its animations
+ *
+ * @param channel Controller channel the player's remote reports
+ * @param ready Whether the player holds the remote the right way
+ * @param pName Player name shown in the panel
+ */
+inline void RPSysNunchukCheckLyt::Start(u8 channel, bool ready,
+                                        const wchar_t* pName) {
+    mUnk00 = 1;
+    mUnk08 = ready;
+    mUnk09 = ready;
+    mUnk01 = channel;
+
+    if (ready) {
+        SkipIn(0, 1);
+        mUnk04 = 0;
+        SkipIn(1, 2);
+    } else {
+        mUnk04 = PlayIn(2, 1);
+        PlayIn(3, 2);
+    }
+
+    SetLED(4, 3);
+    SetLED(5, 4);
+    SetLED(6, 5);
+    SetLED(7, 6);
+
+    mpTextBox->setMessage(mpMessage, 0x366, 0, pName);
+    mpPanes[0]->SetVisible(true);
+}
+
+// TODO(fork): 99.42% registers: instructions, operands, immediates, calls, branches and the
+// 0x70 frame agree; the panel Start's second local sits in r21 where retail keeps r23 (retail's
+// ready flag holds r21). Declaration order, a named panel pointer, the ready value from the
+// loop or from a local, and bool against u8 for the flags were measured; it is the allocator.
 /**
  * @brief Checks the controllers and initializes each player's layout
  *
  * @param pObj Scene object
  */
-// TODO(fork): 98.17% registers: every instruction, operand, immediate, call and branch matches
-// and the frame is retail's 0x70; only the callee-saved colouring differs, and it is a
-// permutation - pObj in r24 for r25 and pLyt in r25 for r24, the cached icon index in r27 for
-// r22, the controller manager in r25/r27 for r21. Declaration order (count, index, ready, the
-// pLyt block, pName's place), pLyt/index/ready moved to function scope, a named controller
-// manager local per branch and per loop body, BOOL ready, s32 or u16 count, s32 index, the
-// loop-1 form and moving the ready block into an inline helper all leave the same 129
-// register-only differences; it is the allocator wall.
 extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
     pObj->mState = 1;
     u8 count = 0;
@@ -1092,104 +1146,15 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
 
         pObj->mpLyts[pObj->mIconIndex]->mUnk08 = ready;
 
-        u8 channel =
-            RPSysPlayerMgr::instance()->getPlayer(pObj->mIconIndex).getChannel();
-        u8 connected = pObj->mpLyts[pObj->mIconIndex]->mUnk08;
-        RPSysKokeshiIcon* pIcon = pObj->mpIcons[pObj->mIconIndex];
-        const wchar_t* pName = pIcon->GetAdditionalInfo()->name;
-        EGG::CoreController* pController =
-            EGG::CoreControllerMgr::instance()->getNthController(channel);
+        const RPSysPlayer& rPlayer =
+            RPSysPlayerMgr::instance()->getPlayer(pObj->mIconIndex);
+        EGG::CoreControllerMgr* pMgr = EGG::CoreControllerMgr::instance();
 
-        u8 channelID = (u8)pController->getChannelID();
-        RPSysNunchukCheckLyt* pLyt = pObj->mpLyts[pObj->mIconIndex];
-        pLyt->mUnk00 = 1;
-        pLyt->mUnk08 = connected;
-        pLyt->mUnk09 = connected;
-        pLyt->mUnk01 = channelID;
-
-        if (connected != 0) {
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[0];
-            nw4r::lyt::Pane* pPane = pLyt->mpPanes[1];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-            pLyt->mUnk04 = 0;
-
-            pAnm = pLyt->mpAnmObjs[1];
-            pPane = pLyt->mpPanes[2];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-        } else {
-            nw4r::lyt::Pane* pPane = pLyt->mpPanes[1];
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[2];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->restart();
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-            pLyt->mUnk04 = pAnm->getFrameCtrl().mEndFrame -
-                           pAnm->getFrameCtrl().mStartFrame;
-
-            pAnm = pLyt->mpAnmObjs[3];
-            pPane = pLyt->mpPanes[2];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->restart();
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-        }
-
-        {
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[4];
-            s16 frame = pLyt->mUnk01;
-            nw4r::lyt::Pane* pPane = pLyt->mpPanes[3];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->stop();
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-        }
-
-        {
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[5];
-            s16 frame = pLyt->mUnk01;
-            nw4r::lyt::Pane* pPane = pLyt->mpPanes[4];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->stop();
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-        }
-
-        {
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[6];
-            s16 frame = pLyt->mUnk01;
-            nw4r::lyt::Pane* pPane = pLyt->mpPanes[5];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->stop();
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-        }
-
-        {
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[7];
-            s16 frame = pLyt->mUnk01;
-            nw4r::lyt::Pane* pPane = pLyt->mpPanes[6];
-
-            pLyt->mpLayout->unbindAnmObj(pAnm);
-            pAnm->init(frame, frame, RPSysFrameCtrl::EPlayMode_OneTime);
-            pAnm->stop();
-            RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
-        }
-
-        pLyt->mpTextBox->setMessage(pLyt->mpMessage, 0x366, 0, pName);
-        pLyt->mpPanes[0]->SetVisible(true);
+        bool connected = pObj->mpLyts[pObj->mIconIndex]->mUnk08;
+        pObj->mpLyts[pObj->mIconIndex]->Start(
+            (u8)pMgr->getNthController(rPlayer.getChannel())->getChannelID(),
+            connected,
+            pObj->mpIcons[pObj->mIconIndex]->GetAdditionalInfo()->name);
 
         count += pObj->mpLyts[pObj->mIconIndex]->mUnk08;
         pObj->mIconIndex++;

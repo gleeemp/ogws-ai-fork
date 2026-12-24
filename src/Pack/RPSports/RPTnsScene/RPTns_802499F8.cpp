@@ -4,6 +4,7 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_8024846C.h>
 #include <Pack/RPSports/RPTnsScene/RPTnsScene.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80214F44.h>
 #include <types.h>
 
 #include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
@@ -155,8 +156,13 @@ static inline UnkChild8024846C* createChild() {
 /**
  * @brief Constructor: four children of 0x60 bytes, stored back to front
  */
-// TODO(fork): 6 instructions differ: retail steps the child offset in r28 and stores
-// through r3, and names the constructor __ct__11Unk8023F968Fv.
+// TODO(fork): 93.72% unpairable name: retail's bytes are a member constructor's
+// (base-ctor call, vptr store, child loop) and that spelling is byte-identical
+// (36/36 instructions), but a constructor emits its own mangled symbol
+// and cannot pair under this placeholder name; the rename also needs the caller
+// in RPTns_8023F968.cpp updated, which is outside this batch's Files. Every
+// free-function spelling tried folds the child store into a walking pointer
+// where retail recomputes base + offset in r3 (batches 367, 462).
 void* fn_80249D6C(Unk8024846C* pObj) {
     fn_802400A4(pObj);
     pObj->field_0x00 = (u32)lbl_803C4E58;
@@ -221,7 +227,6 @@ void* fn_8024A570(Unk803C4E7C* pObj, int freeFlag) {
     return pObj;
 }
 
-extern void* lbl_804BF768;
 extern s32 sTVMode__Q23EGG6Screen;
 
 extern "C" s32 fn_8023198C(void* pMgr, s32 index, const EGG::Vector3f* pSrc,
@@ -229,18 +234,6 @@ extern "C" s32 fn_8023198C(void* pMgr, s32 index, const EGG::Vector3f* pSrc,
 extern "C" void fn_8023191C(void* pMgr, const EGG::Vector3f* pSrc,
                             EGG::Vector3f* pDst);
 
-/**
- * @brief Manager at lbl_804BF768, as fn_80249EC4 sees it
- *
- * fabricated: name and body; the fields are the ones the function reads.
- */
-struct Unk804BF768Mgr {
-    u8 pad00[0x14];        // at 0x0
-    Unk803C4658* mpUnk14; // at 0x14
-    Unk803C40A8* mpUnk18; // at 0x18
-    u8 pad1C[0x34 - 0x1C]; // at 0x1C
-    void* mpUnk34;        // at 0x34
-};
 
 extern "C" u32 fn_8021CB1C(RPTnsSndObject* pObj);
 
@@ -282,7 +275,7 @@ extern "C" void fn_80249DFC(Unk803C4E7C* pObj) {
 
         nw4r::lyt::Pane* pPane = pObj->mpPane[10];
         RPSysKokeshiIcon* pIcon = (RPSysKokeshiIcon*)fn_80220994(
-            ((Unk804BF768Mgr*)lbl_804BF768)->mpUnk18, pObj->mUnk54->mUnk40);
+            lbl_804BF768->GetPlayerObjects(), pObj->mUnk54->mUnk40);
         RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
                                      pPane, pIcon, color);
     }
@@ -300,11 +293,10 @@ extern "C" void fn_80249A28(Unk803C4E58* pObj) {
         return;
     }
 
-    Unk804BF768Mgr* pMgr = (Unk804BF768Mgr*)lbl_804BF768;
-    Unk803C40A8* pSounds = pMgr->mpUnk18;
+    Unk803C40A8* pSounds = lbl_804BF768->GetPlayerObjects();
     RPTnsSndObject* pSound;
 
-    if (pMgr->mpUnk14->mUnk20 != 0) {
+    if (lbl_804BF768->mpUnk14->mUnk20 != 0) {
         RPTnsSndObject** ppSound = &pSounds->mpSndObjects[2];
         Unk803C4E7C** ppChild = &pObj->mppChildren[1];
         s32 i = 3;
@@ -322,10 +314,10 @@ extern "C" void fn_80249A28(Unk803C4E58* pObj) {
     }
 }
 
-// TODO(fork): 99.93% registers: walking ppPane gives the player index and the
-// loop pointer retail's r30/r29, but MWCC folds &mpPane[5] into the base
-// register (0x30) where retail keeps the member offset as a displacement
-// (0xc(r31) + 0x24), and the message pointer lands in r28 instead of r30.
+// TODO(fork): 99.99% registers: only the pane walk's address differs. Retail
+// anchors it at 0xc of the object (the animation array) and reads the pane at
+// displacement 0x24, this body anchors it at the pane array itself and reads it
+// at 0.0; the pointer, index, entry walk, message pointer and the frame match.
 /**
  * @brief Binds the player animation to its pane and syncs the player UI
  */
@@ -364,9 +356,10 @@ void fn_80249EC4(Unk803C4E7C* pObj) {
 
     EGG::Vector3f out;
     s32 player;
-    s32 result = fn_8023198C(((Unk804BF768Mgr*)lbl_804BF768)->mpUnk14,
+    RPSysMessage* pMsg;
+    s32 result = fn_8023198C(lbl_804BF768->mpUnk14,
                              pObj->mUnk50, &vec, &out);
-    fn_8023191C(((Unk804BF768Mgr*)lbl_804BF768)->mpUnk14, &out, &out);
+    fn_8023191C(lbl_804BF768->mpUnk14, &out, &out);
 
     out.y += -35.0f;
 
@@ -379,7 +372,7 @@ void fn_80249EC4(Unk803C4E7C* pObj) {
             out.x = -limit;
         }
 
-        if (((Unk804BF768Mgr*)lbl_804BF768)->mpUnk14->mUnk20 != 0) {
+        if (lbl_804BF768->mpUnk14->mUnk20 != 0) {
             f32 limit2 = (sTVMode__Q23EGG6Screen == 1) ? 64.0f
                                                        : 87.0f;
             if (pObj->mUnk50 == 0) {
@@ -424,7 +417,7 @@ void fn_80249EC4(Unk803C4E7C* pObj) {
         RPSysLayout::castToPicture(pObj->mpPane[9])->applyCpuColor();
     }
 
-    RPSysMessage* pMsg = (RPSysMessage*)((Unk804BF768Mgr*)lbl_804BF768)->mpUnk34;
+    pMsg = lbl_804BF768->mpMessage;
     pObj->mpText[0]->setMessage(pMsg, 0x529E, 0, 1,
                                pObj->mUnk54->mpEntry38->mMessageArg);
     pObj->mpText[1]->setMessage(pMsg, 0x529E, 0, 1,
@@ -450,7 +443,7 @@ void fn_8024A304(Unk803C4E7C* pObj) {
 } // extern "C"
 
 // Declarations of data used by fn_80249B08
-extern "C" void fn_80240008(void* pObj);
+extern "C" void fn_80240008(Unk803C4E7C* pChild);
 
 /**
  * @brief One entry of fn_80249B08's distance table
@@ -463,68 +456,37 @@ struct Unk80249B08Entry {
 };
 
 /**
- * @brief Object with the four actors fn_80249B08 sorts
+ * @brief Sorts the four children by distance and updates them
  *
- * fabricated: name and body; the object is unnamed in the binary.
- */
-struct Unk80249B08 {
-    u8 pad00[0x8];   // at 0x0
-    void* mpObjs[4]; // at 0x8
-};
-
-/**
- * @brief Actor fn_80249B08 measures
+ * The distance is measured along the third row of the current scene actor's
+ * rotation to the player's position in the player-select state.
  *
- * fabricated: name and body; the fields are the ones the function reads.
+ * @param pObj Training player record
  */
-struct Unk80249B08Actor {
-    u8 pad00[0x44];          // at 0x0
-    nw4r::math::VEC3 mVec44;  // at 0x44
-    u8 pad50[0x54 - 0x50];    // at 0x50
-    s32 mUnk54;              // at 0x54
-};
-
-/**
- * @brief Target fn_80249B08 measures the actors against
- *
- * fabricated: name and body; the fields are the ones the function reads.
- */
-struct Unk80249B08Target {
-    u8 pad00[0x8];           // at 0x0
-    nw4r::math::VEC3 mVec08;  // at 0x8
-    u8 pad14[0x2C - 0x14];    // at 0x14
-    nw4r::math::VEC3 mVec2C;  // at 0x2C
-};
-
-/**
- * @brief Sorts the four actors by distance and updates them
- *
- * @param pObj Object
- */
-// TODO(fork): 99.09% registers: the no-distance constant is hoisted into the loop preheader's
-// last slot where retail opens the block with it, and the counter's init lands two slots earlier;
-// declaring that constant first, reading it in the branch instead, and moving the actor read
-// behind the id store each fail to move both.
-extern "C" void fn_80249B08(Unk80249B08* pObj) {
+// TODO(fork): 99.43% registers: retail keeps the child walk in r7 and the
+// player-select state in r5, this body has them swapped, and retail steps the
+// child walk before the table walk in the loop tail. Declaring the state, the
+// child walk or the table walk as a named local scores lower, as do the pointer
+// and index loop forms, both branch directions and a named distance.
+extern "C" void fn_80249B08(Unk803C4E58* pObj) {
     Unk80249B08Entry entries[4];
     f32 noDist = 0.0f;
 
     s32 i = 3;
     do {
-        Unk80249B08Actor* pActor = (Unk80249B08Actor*)pObj->mpObjs[i];
+        Unk803C4E7C* pChild = pObj->mppChildren[i];
         entries[i].mId = i;
-        if (pActor->mUnk54 == 0) {
+        if (pChild->mUnk54 == NULL) {
             entries[i].mDist = noDist;
         } else {
-            u8* pA = *(u8**)((u8*)lbl_804BF768 + 0x14);
-            u8* pB = *(u8**)(pA + 0x18);
-            Unk80249B08Target* pTarget = *(Unk80249B08Target**)(pB + 0x2C);
+            Unk803C42A8* pActor = lbl_804BF768->mpUnk14->mpUnk18->mpCurrent;
 
             nw4r::math::VEC3 diff;
-            nw4r::math::VEC3Sub(&diff, &pTarget->mVec08, &pActor->mVec44);
-            entries[i].mDist = pTarget->mVec2C.x * diff.x
-                               + pTarget->mVec2C.y * diff.y
-                               + pTarget->mVec2C.z * diff.z;
+            nw4r::math::VEC3Sub(&diff, &pActor->mPos,
+                                &pChild->mUnk54->mVec44);
+            entries[i].mDist = pActor->mRot.m[2][0] * diff.x +
+                               pActor->mRot.m[2][1] * diff.y +
+                               pActor->mRot.m[2][2] * diff.z;
         }
     } while (--i >= 0);
 
@@ -542,6 +504,6 @@ extern "C" void fn_80249B08(Unk80249B08* pObj) {
 
     i = 3;
     do {
-        fn_80240008(pObj->mpObjs[entries[i].mId]);
+        fn_80240008(pObj->mppChildren[entries[i].mId]);
     } while (--i >= 0);
 }

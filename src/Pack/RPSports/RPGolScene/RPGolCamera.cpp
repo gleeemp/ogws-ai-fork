@@ -294,8 +294,6 @@ extern "C" void fn_8029BCC4(f32 f1, f32 f2, f32 f3, f32 f4) {
 /**
  * @brief Steps the camera tilt angle towards its target
  */
-// TODO(fork): 95.37% registers: same 54 instructions; mwcc keeps lbl_804BF898 in f3 where
-// retail uses f2 and hoists retail's first lfs above the LR store.
 extern "C" void fn_8029BBEC() {
     if (0.0f != lbl_804BF898) {
         if (lbl_804BF8A8 < lbl_804BF8AC) {
@@ -308,11 +306,11 @@ extern "C" void fn_8029BBEC() {
             }
 
             f32 cos = nw4r::math::CosRad(lbl_804BF8A8);
-            lbl_804BF8A4 = lbl_804BF898 * -(1.0f - cos) * 0.5f;
+            lbl_804BF8A4 = lbl_804BF898 * -(1.0f - cos) / 2.0f;
         } else {
-            lbl_804BF8A4 = lbl_804BF8A4 +
-                           (0.25f + lbl_804BF898 - lbl_804BF8A4) *
-                               0.03f;
+            f32 angle = lbl_804BF8A4;
+            f32 target = 0.25f + lbl_804BF898;
+            lbl_804BF8A4 = angle + (target - angle) * 0.03f;
         }
     }
 }

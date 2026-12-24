@@ -5,7 +5,7 @@
 
 // Data left in the retail binary, not yet reproduced from source
 extern const char lbl_803841D0[];   // Resource names
-extern const char* const lbl_803C1D78[][2][2]; // Clothes texture names
+extern const char* lbl_803C1D78[][2][2]; // Clothes texture names
 extern const char* const lbl_803C1EF8[][2];     // Body file names
 extern const char* lbl_804BDC58;    // Clothes file name
 extern u16 lbl_804C1D60;            // Number of clothes types

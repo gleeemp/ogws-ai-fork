@@ -1,4 +1,3 @@
-#include <Pack/RPUtility.h>
 #include <Pack/RPUtility/RPUtlObject.h>
 
 class RPUtlObject;
@@ -20,6 +19,18 @@ struct RPUtlObjectDefault {
     u8 mByte12;    // at 0x12
     u8 mByte13;    // at 0x13
     u8 mByte14;    // at 0x14
+
+    RPUtlObjectDefault() {
+        mWords[0] = 0;
+        mByte14 = 0;
+        mWords[2] = 0;
+        mByte10 = 0;
+        mByte12 = 0;
+        mWords[1] = 0;
+        mWords[3] = 0;
+        mByte11 = 0;
+        mByte13 = 0;
+    }
 };
 
 //! Virtual interface of the object node
@@ -39,17 +50,6 @@ RPUtlObjectData* lbl_804BF690;
 RPUtlObjectData* lbl_804BF694;
 RPUtlObjectDefault lbl_804A4830;
 
-extern "C" void fn_801BFE74() {
-    lbl_804A4830.mWords[0] = 0;
-    lbl_804A4830.mByte14 = 0;
-    lbl_804A4830.mWords[2] = 0;
-    lbl_804A4830.mByte10 = 0;
-    lbl_804A4830.mByte12 = 0;
-    lbl_804A4830.mWords[1] = 0;
-    lbl_804A4830.mWords[3] = 0;
-    lbl_804A4830.mByte11 = 0;
-    lbl_804A4830.mByte13 = 0;
-}
 
 Unk803C17F8::Unk803C17F8() : mpPrev(NULL), mpNext(NULL), mKey(-1), mState(0) {}
 

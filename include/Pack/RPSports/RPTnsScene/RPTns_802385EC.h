@@ -15,15 +15,17 @@
  * fn_80238980, which runs the Unk803C38D8 constructor (fn_80216EA8) and then
  * installs lbl_803C48D0.
  *
- * TODO(fork): those five slots are still free functions here, so the class
- * declares its destructor only; naming them as members renames their symbols,
- * which the split vtable and the sibling units reference by number.
  */
 class Unk803C48D0 : public Unk803C38D8 {
 public:
     Unk803C48D0();
 
     virtual ~Unk803C48D0(); // at 0x8
+    virtual void unk0C(); // at 0xC
+    virtual void unk10(); // at 0x10
+    virtual void unk14(); // at 0x14
+    virtual void unk18(void* pArg, s32 mode); // at 0x18
+    virtual void unk1C(void* pArg, s32 event); // at 0x1C
 
 public:
     //! Match state: fn_80238944 sets 1, fn_80238920 sets 2 and fn_802385EC
@@ -38,7 +40,7 @@ public:
     s32 mUnk10; // at 0x10
 
 private:
-    char unk14[0x38 - 0x14]; // at 0x14
+    char mUnk14[0x38 - 0x14]; // at 0x14
 
 public:
     //! Words fn_8023895C resets; the third starts at ten

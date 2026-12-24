@@ -86,6 +86,7 @@ public:
  */
 class Unk803C3998 : public RP_DEBUG_STUB_2 {
 public:
+    Unk803C3998(); // defined as fn_80218F9C in RPTns_802178E0.cpp
     virtual ~Unk803C3998() {} // at 0x8
     virtual void unk0C();   // at 0xC
     virtual void unk10();   // at 0x10

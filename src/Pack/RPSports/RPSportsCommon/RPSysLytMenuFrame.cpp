@@ -19,18 +19,10 @@ extern "C" int fn_801D8C9C(RPSysLytMenuFrameCallback* pCb, int value) DECOMP_DON
 extern "C" void fn_801D8CD0(RPSysLytMenuFrameCallback* pCb) DECOMP_DONT_INLINE;
 extern "C" void fn_801D8D30(RPSysLytMenuFrameCallback* pCb) DECOMP_DONT_INLINE;
 extern "C" void fn_801D8D90(RPSysLytMenuFrameCallback* pCb) DECOMP_DONT_INLINE;
-extern "C" RPSysLytMenuFrameCallback* fn_801D8A80(
-    RPSysLytMenuFrameCallback* pCb, RPSysLytMenuFrame* pTarget,
-    u32 count) DECOMP_DONT_INLINE;
-extern "C" void fn_801D8B60(RPSysLytMenuFrameCallback* pObj,
-                            const RPSysLytMenuFrameFn& rA,
-                            const RPSysLytMenuFrameFn& rB,
-                            u32 index) DECOMP_DONT_INLINE;
 
 extern "C" f32 fn_801C32BC(int type, f32 value);
 extern "C" void fn_801D0D10(f32* pDst, u8* pSrc);
 extern "C" void fn_801C4034(void* pArg, const char* pName, void* pAccessor);
-extern "C" void fn_801C4074(void* pObj);
 
 // Extern Data
 const char* lbl_804BDC68[2] = {
@@ -44,26 +36,6 @@ const char* lbl_804BDC7C = "N_caption_00";
 const char* lbl_804BDC80 = "N_name_00";
 const char* lbl_804BDC84 = "N_training_00";
 const char* lbl_804BDC88 = "N_ptGame_00";
-const char* const lbl_80384AF8[18] = {
-    "menuFrame_00_inFrame_00.brlan",
-    "menuFrame_00_outFrame_00.brlan",
-    "menuFrame_00_inBackButton_00.brlan",
-    "menuFrame_00_outBackButton_00.brlan",
-    "menuFrame_00_activeBack_00.brlan",
-    "menuFrame_00_pushBack_00.brlan",
-    "menuFrame_00_changeBack_00.brlan",
-    "menuFrame_00_changeText_00.brlan",
-    "menuFrame_00_inName_00.brlan",
-    "menuFrame_00_outName_00.brlan",
-    "menuFrame_00_inTraining_00.brlan",
-    "menuFrame_00_outTraining_00.brlan",
-    "menuFrame_00_changeTraining_00.brlan",
-    "menuFrame_00_inPtGame_00.brlan",
-    "menuFrame_00_outPtGame_00.brlan",
-    "menuFrame_00_changePtGame_00.brlan",
-    "menuFrame_00_tpaSports_00.brlan",
-    "menuFrame_00_tpaHajimete_00.brlan",
-};
 // Unused: only its strings are left in the pool
 const char* const sBackButtonBoundNames[2] = {
     "B_backButton_00",
@@ -152,58 +124,41 @@ extern "C" void fn_801D8BA4(RPSysLytMenuFrameCallback* pCb, u32 value) {
     pCb->mUnk0C = 0;
 }
 
-extern "C" void fn_801D8B60(RPSysLytMenuFrameCallback* pObj,
-                            const RPSysLytMenuFrameFn& rA,
-                            const RPSysLytMenuFrameFn& rB, u32 index) {
-    pObj->mpUnk18[index] = rA;
-    pObj->mpUnk1C[index] = rB;
+void RPSysLytMenuFrameCallback::SetStateFuncs(const RPSysLytMenuFrameFn& rEnter,
+                                              const RPSysLytMenuFrameFn& rCalc,
+                                              s32 state) {
+    mpUnk18[state] = rEnter;
+    mpUnk1C[state] = rCalc;
 }
 
-extern "C" RPSysLytMenuFrameCallback* fn_801D8A80(
-    RPSysLytMenuFrameCallback* pCb, RPSysLytMenuFrame* pTarget, u32 count) {
-    pCb->mUnk24 = count;
-    pCb->mpTarget = pTarget;
-    pCb->mpUnk18 = new RPSysLytMenuFrameFn[pCb->mUnk24];
-    pCb->mpUnk1C = new RPSysLytMenuFrameFn[pCb->mUnk24];
-    pCb->mpUnk20 = new RPSysLytMenuFrameFn[pCb->mUnk24];
+RPSysLytMenuFrameCallback::RPSysLytMenuFrameCallback(RPSysLytMenuFrame* pTarget,
+                                                     s32 stateNum) {
+    mUnk24 = stateNum;
+    mpTarget = pTarget;
+    mpUnk18 = new RPSysLytMenuFrameFn[mUnk24];
+    mpUnk1C = new RPSysLytMenuFrameFn[mUnk24];
+    mpUnk20 = new RPSysLytMenuFrameFn[mUnk24];
 
-    for (s32 i = 0; i < pCb->mUnk24; i++) {
-        pCb->mpUnk18[i] = NULL;
-        pCb->mpUnk1C[i] = NULL;
-        pCb->mpUnk20[i] = NULL;
+    for (s32 i = 0; i < mUnk24; i++) {
+        mpUnk18[i] = NULL;
+        mpUnk1C[i] = NULL;
+        mpUnk20[i] = NULL;
     }
-
-    return pCb;
 }
+
+namespace {
 
 /**
- * @brief Enter/leave handler tables for the menu frame callbacks
+ * @brief Enter/calc handler pair of one callback state
  */
-struct HandlerTable4 {
-    RPSysLytMenuFrameFn entries[4];
+struct MenuFrameStateFuncs {
+    RPSysLytMenuFrameFn mEnter; // at 0x0
+    RPSysLytMenuFrameFn mCalc;  // at 0xC
 };
 
-struct HandlerTable8 {
-    RPSysLytMenuFrameFn entries[8];
-};
+} // namespace
 
-struct HandlerTable10 {
-    RPSysLytMenuFrameFn entries[10];
-};
-
-struct HandlerTable14 {
-    RPSysLytMenuFrameFn entries[14];
-};
-
-struct MenuFrameHandlerTables {
-    HandlerTable8 entries0C;   // at 0x000
-    HandlerTable14 entries2C;  // at 0x060
-    HandlerTable14 entries40;  // at 0x108
-    HandlerTable4 entriesA4;   // at 0x1B0
-    HandlerTable8 entries104;  // at 0x1E0
-    HandlerTable10 entries174; // at 0x240
-    HandlerTable10 entries1D4; // at 0x2B8
-};
+extern RPSysLytMenuFrameFn __ptmf_null;
 
 // fabricated: prefix view that emits the member-array construction of mVecs
 struct MenuFrameVecsInit {
@@ -215,92 +170,134 @@ struct MenuFrameVecsInit {
 };
 
 extern "C" u8 lbl_803C2080[];
-extern MenuFrameHandlerTables lbl_803847C8;
-extern RPSysLytMenuFrameFn __ptmf_null;
+extern "C" void fn_801C4074(void* pObj);
 
-// TODO(fork): 90.73% registers: free-function spelling leaves the mVecs array
-// construction (placement-new null check) and the table copy addressing, plus
-// the callee-saved register assignment, different from the class constructor
-extern "C" RPSysLytMenuFrame* fn_801D8654(RPSysLytMenuFrame* pObj, u32 arg) {
-    MenuFrameHandlerTables* pTables = &lbl_803847C8;
+// TODO(fork): 97.27% unpairable name: the class-constructor spelling needs the
+// fn_801D8654 symbols.txt rename, but the Matching RPSportsMainScene calls
+// fn_801D8654 and is outside this ticket's Files; the free-function spelling
+// keeps the placement-new null check on the mVecs construction
+extern "C" RPSysLytMenuFrame* fn_801D8654(RPSysLytMenuFrame* pObj, s32 mode) {
     fn_801C4074(pObj);
     pObj->mpVTable = lbl_803C2080;
     new (pObj) MenuFrameVecsInit;
-    pObj->mUnk08 = arg;
+    pObj->mUnk08 = mode;
 
-#define NEW_CALLBACK_LIST(field, count)                                     \
-    {                                                                      \
-        void* p = ::operator new(0x28);                                     \
-        if (p != NULL) {                                                   \
-            p = fn_801D8A80((RPSysLytMenuFrameCallback*)p, pObj, count);   \
-        }                                                                  \
-        pObj->field = (RPSysLytMenuFrameCallback*)p;                       \
-    }
-    NEW_CALLBACK_LIST(mpCb0C, 4);
-    NEW_CALLBACK_LIST(mpCb2C, 7);
-    NEW_CALLBACK_LIST(mpCb40, 2);
-    NEW_CALLBACK_LIST(mpCbA4, 2);
-    NEW_CALLBACK_LIST(mpCb104, 4);
-    NEW_CALLBACK_LIST(mpCb174, 5);
-    NEW_CALLBACK_LIST(mpCb1D4, 5);
-#undef NEW_CALLBACK_LIST
-
-    HandlerTable8 handlers0C = pTables->entries0C;
-    handlers0C.entries[1] = __ptmf_null;
-    RPSysLytMenuFrameFn* pEntry0C = handlers0C.entries;
-    for (s32 i0C = 0; i0C < 4; i0C++) {
-        fn_801D8B60(pObj->mpCb0C, pEntry0C[0], pEntry0C[1], i0C);
-        pEntry0C += 2;
+    pObj->mpCb0C = new RPSysLytMenuFrameCallback(pObj, 4);
+    pObj->mpCb2C = new RPSysLytMenuFrameCallback(pObj, 7);
+    pObj->mpCb40 = new RPSysLytMenuFrameCallback(pObj, 2);
+    pObj->mpCbA4 = new RPSysLytMenuFrameCallback(pObj, 2);
+    pObj->mpCb104 = new RPSysLytMenuFrameCallback(pObj, 4);
+    pObj->mpCb174 = new RPSysLytMenuFrameCallback(pObj, 5);
+    pObj->mpCb1D4 = new RPSysLytMenuFrameCallback(pObj, 5);
+    {
+        MenuFrameStateFuncs funcs[4] = {
+            {&RPSysLytMenuFrame::EnterFrameHidden, NULL},
+            {&RPSysLytMenuFrame::EnterFrameIn, &RPSysLytMenuFrame::CalcFrameIn},
+            {&RPSysLytMenuFrame::EnterFrameShown, &RPSysLytMenuFrame::CalcFrameShown},
+            {&RPSysLytMenuFrame::EnterFrameOut, &RPSysLytMenuFrame::CalcFrameOut},
+        };
+        for (s32 i = 0; i < 4; i++) {
+            pObj->mpCb0C->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
-    HandlerTable14 handlers2C = pTables->entries2C;
-    RPSysLytMenuFrameFn null = __ptmf_null;
-    handlers2C.entries[0] = null;
-    handlers2C.entries[1] = null;
-    RPSysLytMenuFrameFn* pEntry2C = handlers2C.entries;
-    for (s32 i2C = 0; i2C < 7; i2C++) {
-        fn_801D8B60(pObj->mpCb2C, pEntry2C[0], pEntry2C[1], i2C);
-        pEntry2C += 2;
+    {
+        MenuFrameStateFuncs funcs[7] = {
+            {NULL, NULL},
+            {&RPSysLytMenuFrame::EnterBackIn, &RPSysLytMenuFrame::CalcBackIn},
+            {&RPSysLytMenuFrame::EnterBackIdle, &RPSysLytMenuFrame::CalcBackIdle},
+            {&RPSysLytMenuFrame::EnterBackActivate, &RPSysLytMenuFrame::CalcBackActivate},
+            {&RPSysLytMenuFrame::EnterBackDeactivate, &RPSysLytMenuFrame::CalcBackDeactivate},
+            {&RPSysLytMenuFrame::EnterBackPush, &RPSysLytMenuFrame::CalcBackPush},
+            {&RPSysLytMenuFrame::EnterBackOut, &RPSysLytMenuFrame::CalcBackOut},
+        };
+        for (s32 i = 0; i < 7; i++) {
+            pObj->mpCb2C->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
-    HandlerTable14 handlers40 = pTables->entries40;
-    RPSysLytMenuFrameFn* pEntry40 = handlers40.entries;
-    for (s32 i40 = 0; i40 < 2; i40++) {
-        fn_801D8B60(pObj->mpCb40, pEntry40[0], pEntry40[1], i40);
-        pEntry40 += 2;
+    {
+        MenuFrameStateFuncs funcs[7] = {
+            {&RPSysLytMenuFrame::EnterBackTextIdle, &RPSysLytMenuFrame::CalcBackTextIdle},
+            {&RPSysLytMenuFrame::EnterBackTextChange, &RPSysLytMenuFrame::CalcBackTextChange},
+        };
+        for (s32 i = 0; i < 2; i++) {
+            pObj->mpCb40->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
-    HandlerTable4 handlersA4 = pTables->entriesA4;
-    RPSysLytMenuFrameFn* pEntryA4 = handlersA4.entries;
-    for (s32 iA4 = 0; iA4 < 2; iA4++) {
-        fn_801D8B60(pObj->mpCbA4, pEntryA4[0], pEntryA4[1], iA4);
-        pEntryA4 += 2;
+    {
+        MenuFrameStateFuncs funcs[2] = {
+            {&RPSysLytMenuFrame::EnterCaptionIdle, &RPSysLytMenuFrame::CalcCaptionIdle},
+            {&RPSysLytMenuFrame::EnterCaptionChange, &RPSysLytMenuFrame::CalcCaptionChange},
+        };
+        for (s32 i = 0; i < 2; i++) {
+            pObj->mpCbA4->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
-    HandlerTable8 handlers104 = pTables->entries104;
-    RPSysLytMenuFrameFn* pEntry104 = handlers104.entries;
-    for (s32 i104 = 0; i104 < 4; i104++) {
-        fn_801D8B60(pObj->mpCb104, pEntry104[0], pEntry104[1], i104);
-        pEntry104 += 2;
+    {
+        MenuFrameStateFuncs funcs[4] = {
+            {&RPSysLytMenuFrame::EnterNameHidden, &RPSysLytMenuFrame::CalcNameHidden},
+            {&RPSysLytMenuFrame::EnterNameIn, &RPSysLytMenuFrame::CalcNameIn},
+            {&RPSysLytMenuFrame::EnterNameShown, &RPSysLytMenuFrame::CalcNameShown},
+            {&RPSysLytMenuFrame::EnterNameOut, &RPSysLytMenuFrame::CalcNameOut},
+        };
+        for (s32 i = 0; i < 4; i++) {
+            pObj->mpCb104->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
-    HandlerTable10 handlers174 = pTables->entries174;
-    RPSysLytMenuFrameFn* pEntry174 = handlers174.entries;
-    for (s32 i174 = 0; i174 < 5; i174++) {
-        fn_801D8B60(pObj->mpCb174, pEntry174[0], pEntry174[1], i174);
-        pEntry174 += 2;
+    {
+        MenuFrameStateFuncs funcs[5] = {
+            {&RPSysLytMenuFrame::EnterTrainingHidden, &RPSysLytMenuFrame::CalcTrainingHidden},
+            {&RPSysLytMenuFrame::EnterTrainingIn, &RPSysLytMenuFrame::CalcTrainingIn},
+            {&RPSysLytMenuFrame::EnterTrainingShown, &RPSysLytMenuFrame::CalcTrainingShown},
+            {&RPSysLytMenuFrame::EnterTrainingChange, &RPSysLytMenuFrame::CalcTrainingChange},
+            {&RPSysLytMenuFrame::EnterTrainingOut, &RPSysLytMenuFrame::CalcTrainingOut},
+        };
+        for (s32 i = 0; i < 5; i++) {
+            pObj->mpCb174->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
-    HandlerTable10 handlers1D4 = pTables->entries1D4;
-    RPSysLytMenuFrameFn* pEntry1D4 = handlers1D4.entries;
-    for (s32 i1D4 = 0; i1D4 < 5; i1D4++) {
-        fn_801D8B60(pObj->mpCb1D4, pEntry1D4[0], pEntry1D4[1], i1D4);
-        pEntry1D4 += 2;
+    {
+        MenuFrameStateFuncs funcs[5] = {
+            {&RPSysLytMenuFrame::EnterPtGameHidden, &RPSysLytMenuFrame::CalcPtGameHidden},
+            {&RPSysLytMenuFrame::EnterPtGameIn, &RPSysLytMenuFrame::CalcPtGameIn},
+            {&RPSysLytMenuFrame::EnterPtGameShown, &RPSysLytMenuFrame::CalcPtGameShown},
+            {&RPSysLytMenuFrame::EnterPtGameChange, &RPSysLytMenuFrame::CalcPtGameChange},
+            {&RPSysLytMenuFrame::EnterPtGameOut, &RPSysLytMenuFrame::CalcPtGameOut},
+        };
+        for (s32 i = 0; i < 5; i++) {
+            pObj->mpCb1D4->SetStateFuncs(funcs[i].mEnter, funcs[i].mCalc, i);
+        }
     }
 
     pObj->mpTagProcessor = RPSysTagProcessor::instance();
     return pObj;
 }
+
+const char* const lbl_80384AF8[18] = {
+    "menuFrame_00_inFrame_00.brlan",
+    "menuFrame_00_outFrame_00.brlan",
+    "menuFrame_00_inBackButton_00.brlan",
+    "menuFrame_00_outBackButton_00.brlan",
+    "menuFrame_00_activeBack_00.brlan",
+    "menuFrame_00_pushBack_00.brlan",
+    "menuFrame_00_changeBack_00.brlan",
+    "menuFrame_00_changeText_00.brlan",
+    "menuFrame_00_inName_00.brlan",
+    "menuFrame_00_outName_00.brlan",
+    "menuFrame_00_inTraining_00.brlan",
+    "menuFrame_00_outTraining_00.brlan",
+    "menuFrame_00_changeTraining_00.brlan",
+    "menuFrame_00_inPtGame_00.brlan",
+    "menuFrame_00_outPtGame_00.brlan",
+    "menuFrame_00_changePtGame_00.brlan",
+    "menuFrame_00_tpaSports_00.brlan",
+    "menuFrame_00_tpaHajimete_00.brlan",
+};
 
 extern "C" void fn_801D84CC(RPSysLytMenuFrame* pObj, void* pArg) {
     fn_801C4034(pArg, "menuCommon.arc", pObj->mpResAccessor);

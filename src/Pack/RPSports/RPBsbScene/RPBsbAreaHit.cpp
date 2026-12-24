@@ -561,8 +561,9 @@ extern "C" void fn_801BF3E8(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pA,
 extern "C" void fn_801BF32C(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pIn,
                             f32 scale);
 
-// TODO(fork): 95.43% registers: the position loads are not batched before
-// their stores and the second matrix is filled from the vectors, not the first.
+// TODO(fork): 97.59% registers: the position loads use f0..f4 where retail
+// uses f2/f4/f3/f1/f0, and the mtx2 block carries an extra float convert
+// where retail loads the first matrix's stack slots directly.
 //! @brief Builds the two hit matrices from the target positions
 extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
                             nw4r::math::VEC3* pUnk) {
@@ -579,14 +580,19 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     nw4r::math::VEC3 dir;
 
     fn_8025749C(&bound, pObj->mpUnk100->mpBound);
-    bound.y = center;
 
-    pos.x = pPos->x;
-    pos.z = pPos->z;
-    pos.y = 0.0f;
-    unk.x = pUnk->x;
-    unk.z = pUnk->z;
-    unk.y = 0.0f;
+    f32 zero = 0.0f;
+    f32 px = pPos->x;
+    f32 pz = pPos->z;
+    f32 ux = pUnk->x;
+    f32 uz = pUnk->z;
+    bound.y = center;
+    pos.x = px;
+    pos.z = pz;
+    pos.y = zero;
+    unk.x = ux;
+    unk.z = uz;
+    unk.y = zero;
 
     fn_801BF3E8(&proj, &pos, &unk);
 
@@ -632,12 +638,12 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
     pObj->mUnk248.z = scale;
     CopyRegionMatrix(pObj->mpUnk27C[1], (f32*)&mtx);
 
-    mtx2._00 = cross.x;
-    mtx2._10 = cross.y;
-    mtx2._20 = cross.z;
-    mtx2._01 = up.x;
-    mtx2._11 = up.y;
-    mtx2._21 = up.z;
+    mtx2._00 = mtx._00;
+    mtx2._01 = mtx._01;
+    mtx2._10 = mtx._10;
+    mtx2._11 = mtx._11;
+    mtx2._20 = mtx._20;
+    mtx2._21 = mtx._21;
     mtx2._02 = v.x;
     mtx2._12 = v.y;
     mtx2._22 = v.z;

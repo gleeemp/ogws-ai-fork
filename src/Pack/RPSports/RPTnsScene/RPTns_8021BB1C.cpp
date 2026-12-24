@@ -473,9 +473,10 @@ extern "C" void fn_8021D194(u8* p) {
     pObj->mpUnk08->unk14();
 }
 
-// TODO(fork): 98.88% registers: the effect column pointer keeps 0xD0 in its base where retail leaves
-// it in the load, the view pointer is loaded once more for the row copies, and the -1.0f/0.0f pair
-// sits in the other two FPRs.
+// TODO(fork): 99.09% registers: the effect column keeps 0xD0 in its base where retail leaves it in
+// each load (`addi r27, pObj, 0x4`, then `lwz r3, 0xd0(r29)`), and the -1.0f/0.0f pair sits in the
+// other two FPRs (retail's 0.0f in f28, ours in f27). The local view pointer took the two extra
+// loads of 0x8(pObj) off the column stores.
 /**
  * @brief Updates the tennis sound object and its effects
  */
@@ -500,10 +501,10 @@ extern "C" void fn_8021CC18(RPTnsSndObject* pObj) {
         (pObj->mVecs[0].y + 5.0f) - 5.0f * pObj->mVecs[2].y;
     pObj->mVec74.z = pObj->mVecs[0].z - 5.0f * pObj->mVecs[2].z;
 
-    pObj->mpUnk08->mVec0C.x = pObj->mVec74.x;
-    pObj->mpUnk08->mVec0C.y = pObj->mVec74.y;
-    pObj->mpUnk08->mVec0C.z = pObj->mVec74.z;
     Unk803C3998* pView = pObj->mpUnk08;
+    pView->mVec0C.x = pObj->mVec74.x;
+    pView->mVec0C.y = pObj->mVec74.y;
+    pView->mVec0C.z = pObj->mVec74.z;
     *(RPTnsSndVec3Words*)&pView->mRow18 =
         *(const RPTnsSndVec3Words*)&pObj->mVecs[1];
     *(RPTnsSndVec3Words*)&pView->mRow24 =
@@ -964,7 +965,8 @@ extern "C" void fn_8021BCC0(RPTnsSndObject* pObj, Unk803C3998* pNode) {
  * @param pObj Object
  * @param pNode Node
  */
-extern "C" void fn_8021BCB4(RPTnsSndObject* pObj, Unk803C3C78* pNode) {
+extern "C" void fn_8021BCB4(RPTnsSndObject* pObj, Unk803C3C78* pNode, s32, s32,
+                            s32) {
     pObj->mpUnk10 = pNode;
     pNode->mpUnk04 = pObj;
 }
@@ -986,7 +988,8 @@ extern "C" void fn_8021BCA8(RPTnsSndObject* pObj, RPTnsSndSub* pNode) {
  * @param pObj Object
  * @param pNode Node
  */
-extern "C" void fn_8021BC9C(RPTnsSndObject* pObj, Unk803C3950* pNode) {
+extern "C" void fn_8021BC9C(RPTnsSndObject* pObj, Unk803C3950* pNode, s32, s32,
+                            s32) {
     pObj->mpUnk0C = pNode;
     pNode->mpSound = pObj;
 }

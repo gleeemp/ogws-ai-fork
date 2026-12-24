@@ -295,7 +295,7 @@ extern "C" void fn_80313E68(RPBowScene* pScene) {
 
 class IUnk0xB4 {
 public:
-    virtual void Unk(int arg1, u8 arg2, u8* pArg3, u8 arg4, int arg5, int arg6, u8 arg7);
+    virtual void Unk(int arg1, u8 arg2, bool* pArg3, u8 arg4, int arg5, int arg6, u8 arg7);
 };
 
 class IUnk0x120 {
@@ -374,6 +374,10 @@ extern "C" int fn_801F9410(void* pObj);
 extern "C" void* fn_801F9390(void* pLayout, int index);
 extern "C" int fn_801F8494(void* pMgr);
 
+// TODO(fork): 99.71% registers: retail keeps the literal 1 in r0 across the
+// member re-read and takes the re-read value in r3; ours colours them r4 and
+// r0. The negated && guard is the only spelling that keeps retail's two
+// compares, a switch or || on the adjacent values folds to a range test.
 //! @brief Prepares the scene object selected by the pad and mode
 extern "C" void fn_80313F60(RPBowScene* pScene) {
     fn_80313E68(pScene);
@@ -393,14 +397,12 @@ extern "C" void fn_80313F60(RPBowScene* pScene) {
         void* pPad = fn_801F9390(lbl_804BF740, i);
 
         if (pPad != NULL) {
-            pScene->unk_0x10C[i] = (fn_801F8494(pPad) == 0) ? 1 : 0;
+            pScene->unk_0x10C[i] = fn_801F8494(pPad) == 0;
         }
     }
 
     if (lbl_804BF708 != NULL) {
-        switch (lbl_804BF708->unk08) {
-        case 0:
-        case 1:
+        if (!(lbl_804BF708->unk08 != 0 && lbl_804BF708->unk08 != 1)) {
             pScene->unk_0x124 = 1;
 
             if (lbl_804BF708->unk08 == 0) {
@@ -420,10 +422,8 @@ extern "C" void fn_80313F60(RPBowScene* pScene) {
                 fn_80313CCC(pScene, 2);
                 break;
             }
-            break;
-        default:
+        } else {
             fn_80313CCC(pScene, 0);
-            break;
         }
     }
 }
@@ -480,7 +480,7 @@ void RPBowSndFxSetup::setFx(s32 type) {
 // ---- fn_80313028 / fn_803136E8 / fn_80314104 / fn_803144E0 (partial drafts) ----
 
 extern "C" int fn_801CEA94();
-extern "C" u32 fn_801CEA8C();
+extern "C" u8 fn_801CEA8C();
 extern "C" void fn_8034F710(void* pTex, u8 a, int value);
 extern void* lbl_804BFA00;
 extern "C" void fn_80347B58(void* pPad);
@@ -509,15 +509,21 @@ public:
     virtual void V2(u8 a, int b);
 };
 
+// TODO(fork): 99.72% scheduling: in the name-table else branch retail loads the
+// 100.0f constant before the y-conversion store and the row name after it; ours
+// swaps the two loads. Every argument spelling tried schedules the same way.
 // Debug menu drawing: retail walks a 17-entry name table and prints one row per lane/player.
 extern "C" void fn_80313028(RPBowScene* pScene) {
     char bufA[0x20];
     char bufB[0x20];
     MenuEntryTable names;
+    int mode;
+    u8 pad;
 
     void* pTexMgr = lbl_804BFA00;
-    int value = fn_801CEA94();
-    fn_8034F710(pTexMgr, (u8)fn_801CEA8C(), value);
+    mode = fn_801CEA94();
+    pad = fn_801CEA8C();
+    fn_8034F710(pTexMgr, pad, mode);
     if (fn_801CEA94() == 2) {
         fn_801CEA8C();
     }
@@ -525,7 +531,7 @@ extern "C" void fn_80313028(RPBowScene* pScene) {
     if (pScene->unk_0x118 == -1) {
         names = *(MenuEntryTable*)lbl_80392190;
 
-        if ((fn_801CEA8C() & 0xFF) == 4 && fn_801CEA94() == 3) {
+        if (fn_801CEA8C() == 4u && fn_801CEA94() == 3) {
             int y = 100;
 
             for (int i = 0; i < 17; i++) {
@@ -632,13 +638,15 @@ extern "C" void fn_80313028(RPBowScene* pScene) {
     }
 
     if (pScene->unkPtr_0x120 != NULL) {
-        ((IUnk0x120Menu*)pScene->unkPtr_0x120)->V2((u8)fn_801CEA8C(), fn_801CEA94());
+        int mode = fn_801CEA94();
+        u8 pad = fn_801CEA8C();
+        ((IUnk0x120Menu*)pScene->unkPtr_0x120)->V2(pad, mode);
     }
 
     if (fn_801CEA94() == 3) {
         fn_801CEA8C();
     }
-    if ((fn_801CEA8C() & 0xFF) == 4 && fn_801CEA94() == 3) {
+    if (fn_801CEA8C() == 4u && fn_801CEA94() == 3) {
         if (pScene->unk_0xD9 != 0) {
             fn_801C482C(lbl_804BF6C0, 0x78, 0x1E);
         }
@@ -648,20 +656,6 @@ extern "C" void fn_80313028(RPBowScene* pScene) {
 
 extern "C" void fn_8034F984(void* pObj);
 
-struct Unk30Bytes {
-    u32 unk_00[12];
-};
-
-static inline void SetAudioListenerMatrix(RPSndAudioMgr* pMgr, Unk30Bytes* pSrc) {
-    if (*(s32*)((u8*)pMgr + 0x850) > 0) {
-        EGG_ASSERT_LINE(107, *(s32*)((u8*)pMgr + 0x850) > 0);
-        *(Unk30Bytes*)((u8*)pMgr + 0x758) = *pSrc;
-    }
-}
-
-// TODO(fork): 99.23% registers: the 0x100+unk_0x11C flag byte is a u8 destination, so its `(x == 0)` store
-// keeps a truncating `rlwinm` where retail has a bare `srwi` (the bool fields at 0x110/0x128 now agree); retail
-// also carries two extra dead instructions before the 0x758 copy (an unreachable `system_halt` assert block).
 // Menu input: retail reads the controller buttons per frame and steps the menu index.
 extern "C" void fn_803136E8(RPBowScene* pScene) {
     fn_80347B58(pScene->unkPtr_0x114);
@@ -688,8 +682,8 @@ extern "C" void fn_803136E8(RPBowScene* pScene) {
             if ((*(u32*)((u8*)getNthController__Q23EGG17CoreControllerMgrFi(sInstance__Q23EGG17CoreControllerMgr, 0) + 0x18) & 0x800) ||
                 (*(u32*)((u8*)getNthController__Q23EGG17CoreControllerMgrFi(sInstance__Q23EGG17CoreControllerMgr, 0) + 0x18) & 0x1) ||
                 (*(u32*)((u8*)getNthController__Q23EGG17CoreControllerMgrFi(sInstance__Q23EGG17CoreControllerMgr, 0) + 0x18) & 0x2)) {
-                bool v = (((u8*)pScene)[0x100 + pScene->unk_0x11C] == 0);
-                ((u8*)pScene)[0x100 + pScene->unk_0x11C] = v;
+                pScene->unk_0x10C[pScene->unk_0x11C - 0xC] =
+                    pScene->unk_0x10C[pScene->unk_0x11C - 0xC] == 0;
             }
         }
         if (pScene->unk_0x11C == 8) {
@@ -786,7 +780,11 @@ extern "C" void fn_803136E8(RPBowScene* pScene) {
 
     getNthController__Q23EGG17CoreControllerMgrFi(sInstance__Q23EGG17CoreControllerMgr, 3);
 
-    SetAudioListenerMatrix(RPSndAudioMgr::instance(), (Unk30Bytes*)pScene->unkPtr_0xEC);
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+    const nw4r::math::MTX34* pMtx = (const nw4r::math::MTX34*)pScene->unkPtr_0xEC;
+    if (pMgr->mCameraCount > 0) {
+        pMgr->setListenerMatrix(0, *pMtx);
+    }
 
     fn_8034F984(lbl_804BFA00);
 }
@@ -917,8 +915,12 @@ extern "C" void fn_80347CF8(void* pObj);
  * Builds the screens, the renderer objects, the lane managers and the scene
  * sub-objects, then initializes the menu fields.
  */
-// TODO(fork): 98.27% scheduling: the isWide test matches; only the
-// Unk803CA770 triangle-array construction loop and the stores it shifts differ.
+// TODO(fork): 96.56% layout/types: the isWide test matches. Each lane construction emits an
+// extra __construct_array for unkDB8[15]: ThrowContext's ctor and dtor are both non-trivial
+// (nw4r members; BallHook's EGG::Vector3f), and MWCC emits the call only when both are.
+// Retyping BallHook to drop the dtor reaches 98.27% here but regresses Matching
+// RPBow_803547A4 (fn_80354810 copies the hook member as floats). Retail's dead construction
+// loop over the 0x20F8 triangle blocks (stride 0x420) has no source shape in our model.
 extern "C" void fn_803144E0(RPBowScene* pScene) {
     bool isWide = false;
     if (lbl_804BF708 != NULL &&

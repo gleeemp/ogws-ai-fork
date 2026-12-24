@@ -95,10 +95,18 @@ RPBsbEnvironment::RPBsbEnvironment()
 RPBsbEnvironment::~RPBsbEnvironment() {}
 
 /**
+ * @brief Covers the screen with the whole framebuffer
+ */
+static inline void SetScreenSize(EGG::Screen* pScreen, u32 width, u32 height) {
+    pScreen->SetPositionX((f32)(s16)((s16)(width / 2) - width / 2));
+    pScreen->SetPositionY((f32)(s16)((s16)(height / 2) - height / 2));
+    pScreen->SetSizeX((f32)width);
+    pScreen->SetSizeY((f32)height);
+}
+
+/**
  * @brief Creates the cameras and the screens and gives them to the renderer
  */
-// TODO(fork): 98.33% registers: this and pModelMgr hold r29/r30 here, r30/r29
-// in retail; five local forms measured, none moves them.
 void RPBsbEnvironment::create() {
     RPGrpModelManager* pModelMgr = RPGrpModelManager::GetCurrent();
     fn_801AE1B4(pModelMgr, 0, 0x6b, 2, 0, 0);
@@ -145,16 +153,8 @@ void RPBsbEnvironment::create() {
     pRenderer->GetView(0)->SetSysCalc(false);
     pRenderer->GetView(1)->SetSysCalc(false);
 
-    EGG::Screen* pScreen = mpScreens[0];
-    u32 width;
-    u32 height;
-    height = EGG::Screen::GetSizeYMax();
-    width = EGG::Screen::GetSizeXMax();
-
-    pScreen->SetPositionX((f32)(s16)((s16)(width / 2) - width / 2));
-    pScreen->SetPositionY((f32)(s16)((s16)(height / 2) - height / 2));
-    pScreen->SetSizeX((f32)width);
-    pScreen->SetSizeY((f32)height);
+    SetScreenSize(mpScreens[0], EGG::Screen::GetSizeXMax(),
+                  EGG::Screen::GetSizeYMax());
 }
 
 /**

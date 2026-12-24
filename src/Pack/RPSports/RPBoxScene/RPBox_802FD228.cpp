@@ -40,11 +40,6 @@
 
 #include <Pack/RPSports/RPBoxScene/RPBoxBallUtl.h>
 
-// TODO(fork): placeholder names for the tables; fn_802F77C8 of another unit
-// reads the first three
-extern const f32 lbl_80390DF0[3] = {-10.0f, 0.0f, 10.0f};
-extern const f32 lbl_80390DFC[3] = {2.0f, 3.0f, 2.0f};
-
 // TODO(fork): placeholder names; the functions below still read the curves
 // through their address names
 static RPBoxCurve sCurve0(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 0.0f);
@@ -212,8 +207,8 @@ extern "C" void fn_802FE090(RPBoxBallPunch* pObj) {
 /**
  * @brief Starts a punch
  */
-// TODO(fork): 85.49% registers: the pStart/pEnd copies and the Lerp store come out in another
-// order, so the six vector values take f0-f5 where retail has f3-f8 and the tail follows
+// TODO(fork): 85.67% registers: the pStart/pEnd copies and the Lerp store come out in another
+// order, so the six vector values take other float registers and the tail follows
 extern "C" void fn_802FDBCC(RPBoxBallPunch* pObj, s32 kind,
                             const nw4r::math::VEC3* pTarget,
                             const nw4r::math::VEC3* pStart,
@@ -247,8 +242,9 @@ extern "C" void fn_802FDBCC(RPBoxBallPunch* pObj, s32 kind,
     }
 
     RPBoxBallPunchParam* pParam = &lbl_80391348[pObj->mKind];
-    pObj->mUnk70 = Lerp(0.02f, pParam->mUnk18, weight);
     pObj->mUnk28 = power;
+    f32 blend = Lerp(0.02f, pParam->mUnk18, weight);
+    pObj->mUnk70 = blend;
     pObj->mUnk44 = *pStart;
     pObj->mUnk50 = *pEnd;
     pObj->mUnk78 = type;
@@ -454,8 +450,6 @@ extern "C" void fn_802FD4C8(void* p) {
  *
  * @return 1 when the puncher accepted the punch, 0 otherwise
  */
-// TODO(fork): 97.50% registers: the 1.0f constant and the two vector arguments take
-// other float registers, and retail reloads mFlags before the & 4 test
 extern "C" int fn_802FD318(RPBoxBallPunch* pObj,
                            RPBoxBallPunchTarget* pTarget, u32 mode, f32 f,
                            const nw4r::math::VEC3* pA,
@@ -464,9 +458,7 @@ extern "C" int fn_802FD318(RPBoxBallPunch* pObj,
         return 0;
     }
 
-    f32 one = 1.0f;
-    f32 rate = 0.1f * (one - f) + one * f;
-    f32 power = pObj->mUnkD0 * (pObj->mUnk28 * rate) + pObj->mUnkE0;
+    f32 rate = Lerp(0.1f, 1.0f, f);
 
     pObj->mMode = mode;
     pObj->mState.mNextState = ERPBoxState_3;
@@ -479,6 +471,8 @@ extern "C" int fn_802FD318(RPBoxBallPunch* pObj,
     pObj->mUnk118.y = pA->y;
     pObj->mUnk118.z = pA->z;
     nw4r::math::VEC3Scale(&pObj->mUnk124, &pObj->mAxis, pObj->mUnkD8);
+    f32 scaled = pObj->mUnk28 * rate;
+    f32 power = pObj->mUnkD0 * scaled + pObj->mUnkE0;
     pObj->mUnk10E = 1.5f * power;
 
     switch (mode) {
@@ -494,10 +488,11 @@ extern "C" int fn_802FD318(RPBoxBallPunch* pObj,
     case 4:
     case 9:
     case 10:
-        pObj->mUnkEC = one;
+        pObj->mUnkEC = 1.0f;
+        const RPBoxBallPunch* cObj = pObj;
         if ((pObj->mFlags & 8) || (pObj->mFlags & 0x80)) {
             pObj->mStrength = 4;
-        } else if ((pObj->mFlags & 4) || power <= 3.0f) {
+        } else if ((cObj->mFlags & 4) || power <= 3.0f) {
             pObj->mStrength = 1;
         } else if (power <= 7.0f) {
             pObj->mStrength = 2;

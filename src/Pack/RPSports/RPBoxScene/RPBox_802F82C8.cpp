@@ -76,13 +76,37 @@ struct Unk802F82C8 {
 };
 
 /**
+ * @brief Sets one local axis of a matrix from a base vector
+ */
+static void MTX34SetBaseInline(nw4r::math::MTX34* pMtx, int axis,
+                               const nw4r::math::VEC3* pBase) {
+    if (pBase != NULL) {
+        pMtx->m[0][axis] = pBase->x;
+        pMtx->m[1][axis] = pBase->y;
+        pMtx->m[2][axis] = pBase->z;
+    }
+}
+
+/**
  * @brief Sets up the transforms of the object's draw entries
  *
  * @param pObj Callback object
  * @param pModel Model whose world matrices are edited
  */
-// TODO(fork): 99.43% registers: 18 instructions keep different callee-saved
-// registers (a GPR rotation in the two later loops)
+// TODO(fork): 99.43% registers: 18 instructions of the second and third loops
+// disagree on callee-saved GPRs only; every instruction is in its retail
+// position. Retail colours the second loop's joint-id base first (r31), the
+// strength-reduced index pointer second (r30) and the address of v0 last
+// (r25); here the index pointer takes r31, the address of v0 r30 and the base
+// r25, and the third loop rotates the same three registers. Naming the index
+// pointer, a named joint index, a named or nested PSMTXCopy result, a pointer
+// or const pointer base, and s32/u16/u32 counters all keep or worsen it
+// (attempts in the archive). Holding the table base in
+// a local before the loop does buy v0's address its r25, but it leaves the
+// base lowest of the live set (23 differ); binding that local to a reference
+// lifts it only to third (18); a lookup inline, an inline returning the table
+// and re-assigning the first loop's pointer leave the rotation unchanged, and
+// the last also loses 0.4.
 extern "C" void fn_802F82C8(Unk802F82C8* pObj, RPGrpModel* pModel) {
     if (((pObj->unk98 == 0) && (pModel == pObj->unk10[pObj->unk94].unk0)) ||
         (pObj->unk98 == 1)) {
@@ -121,16 +145,8 @@ extern "C" void fn_802F82C8(Unk802F82C8* pObj, RPGrpModel* pModel) {
 
             PSVECNormalize((Vec*)&vDiff, (Vec*)&vDiff);
 
-            if (&v0 != NULL) {
-                pOut->m[0][0] = v0.x;
-                pOut->m[1][0] = v0.y;
-                pOut->m[2][0] = v0.z;
-            }
-            if (&vDiff != NULL) {
-                pOut->m[0][1] = vDiff.x;
-                pOut->m[1][1] = vDiff.y;
-                pOut->m[2][1] = vDiff.z;
-            }
+            MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_X, &v0);
+            MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_Y, &vDiff);
 
             RPUtlDohMath::MTX34Normalize((nw4r::math::MTX34*)pOut,
                                          (const nw4r::math::MTX34*)pOut,
@@ -157,16 +173,8 @@ extern "C" void fn_802F82C8(Unk802F82C8* pObj, RPGrpModel* pModel) {
 
             PSVECNormalize((Vec*)&vDiff, (Vec*)&vDiff);
 
-            if (&v0 != NULL) {
-                pOut->m[0][0] = v0.x;
-                pOut->m[1][0] = v0.y;
-                pOut->m[2][0] = v0.z;
-            }
-            if (&vDiff != NULL) {
-                pOut->m[0][1] = vDiff.x;
-                pOut->m[1][1] = vDiff.y;
-                pOut->m[2][1] = vDiff.z;
-            }
+            MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_X, &v0);
+            MTX34SetBaseInline(pOut, RPUtlDohMath::AxisType_Y, &vDiff);
 
             RPUtlDohMath::MTX34Normalize((nw4r::math::MTX34*)pOut,
                                          (const nw4r::math::MTX34*)pOut,

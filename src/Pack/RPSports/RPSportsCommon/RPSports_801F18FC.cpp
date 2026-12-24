@@ -1,13 +1,11 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPUtility/RPUtlLytFrameCursor.h>
 #include <Pack/RPKernel/RPSysController.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
 
 // Extern Functions
-
-/** @todo Unknown class constructed at fn_801C9C8C */
-extern "C" void* fn_801C9C8C(void* pMem);
 
 // Declarations of functions defined in other units
 extern "C" void fn_801F1770(void* pNode);
@@ -17,9 +15,6 @@ extern "C" void fn_801C8A08(void* pCursor, void* pBounding);
 
 // Declarations of data defined in other units
 extern "C" RPSysCursorDrawMgr* spInstance__18RPSysCursorDrawMgr;
-
-// Declarations of data defined in this unit
-extern char lbl_803C29A0[]; // Virtual function table
 
 /**
  * @brief Object operated on by this unit
@@ -59,6 +54,7 @@ struct Unk801F18FCNode {
  */
 class Unk801F18FC {
 public:
+    Unk801F18FC();
     virtual void unk08(Unk801F18FCNode* pNode); // at 0x8
 
     Unk801F18FCNode* pHead;     // offset 0x4, size 0x4
@@ -80,21 +76,10 @@ extern "C" s32 fn_801F14F0(void* pNode, s32 select, u32 arg);
  *
  * @param pList Object
  */
-extern "C" Unk801F18FC* fn_801F1CF0(Unk801F18FC* pList) {
-    void* pMem;
-
-    pList->pHead = NULL;
-    *(void**)pList = (void*)lbl_803C29A0;
-    pList->pNode_0x8 = NULL;
-
-    pMem = ::operator new(0x258);
-    if (pMem != NULL) {
-        pMem = fn_801C9C8C(pMem);
-    }
-
-    pList->pIface = (Unk801F18FCIface*)pMem;
-
-    return pList;
+Unk801F18FC::Unk801F18FC() {
+    pHead = NULL;
+    pNode_0x8 = NULL;
+    pIface = (Unk801F18FCIface*)new RPUtlLytFrameCursor();
 }
 
 /**
@@ -148,7 +133,7 @@ extern "C" void fn_801F1C2C(Unk801F18FC* pList) {
 /**
  * @brief Unused stub
  */
-extern "C" void fn_801F1C28() {}
+void Unk801F18FC::unk08(Unk801F18FCNode*) {}
 
 /**
  * @brief Updates the node list from the active cursor and the held buttons

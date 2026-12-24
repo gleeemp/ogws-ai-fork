@@ -383,6 +383,9 @@ extern "C" const char* lbl_80383C58[];
 // All 233 mnemonics and their operands agree; 67 lines differ only in register
 // numbers. Hoisting i and the two text boxes to the top of the function, and
 // one inline holding the two setMessage calls, leave it at 67.
+// Refuted since, each still 67: an inline taking the sprintf-then-find pair,
+// the two text boxes as `T* const`, the name table read through a getter or
+// declared at the loop head, and a named entry walker instead of the index.
 extern "C" void fn_801CF808(RPSportsKokeshiLyt* pObj, RPSysLytResAccessor* pAccessor,
                            RPSysMessage* pMessage) {
     char name[0x40];

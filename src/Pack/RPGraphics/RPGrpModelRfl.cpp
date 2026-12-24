@@ -178,8 +178,12 @@ void RPGrpModelRfl::GetCharModelDrawProc(nw4r::g3d::ScnRfl* pScnRfl,
     p->mpCharModel = pModel;
 }
 
-// TODO(fork): 99.65% scheduling: the spDrawModel store is issued after the TEV
-// stage table load, where the original has it before
+// TODO(fork): 99.65% scheduling, one moved store: `spDrawModel = this;` has to be
+// issued between the sDrawCoreSetting address load and the stage-count table's
+// index load, and MWCC issues it after the stage-count store instead. Tried both
+// statement orders, the index through a local, a setting pointer, a setting
+// reference, register locals and a four-entry table: every shape puts the store in
+// the same slot, so the position is the compiler's choice and not a source order.
 void RPGrpModelRfl::DrawGX(const RFLCharModel* pModel, u32 diffMask,
                            u32 specMask, GXColor ambColor, bool opa,
                            bool arg5) {

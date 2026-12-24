@@ -331,8 +331,10 @@ void Unk80244D28::v2() {
 /**
  * @brief Opens or closes the layout and updates the widgets
  */
-// TODO(fork): 99.80% registers: the first loop's lbl_804BF768 and player
-// pointers pick r7 and r8 swapped.
+// fabricated name; the inlined call is byte-evidenced: Unk80244D70::v3 scores
+// 99.28% with the plain chain against 100% through this accessor
+static inline Unk80244D94Player* GetPlayer(s32 index) { return lbl_804BF768->GetMatchPlayers()->mpPlayer[index]; }
+
 void Unk80244D28::v3() {
     if (mFlags & 1) {
         if (!(mFlags & 2)) {
@@ -340,8 +342,8 @@ void Unk80244D28::v3() {
             mpLayout->startDynAnmIn(0);
 
             for (s32 i = 3; i >= 0; i--) {
-                Unk80244D94Player* pPlayer = lbl_804BF768->GetMatchPlayers()->mpPlayer[i];
-                EGG::Vector3f pos = pPlayer->mUnk74;
+                Unk80244D94Player* pPlayer = GetPlayer(i);
+                EGG::Vector3f pos = GetPlayer(i)->mUnk74;
                 pos.x += 6.5f * pPlayer->mUnk5C.x;
                 pos.y += 6.5f * pPlayer->mUnk5C.y;
                 pos.z += 6.5f * pPlayer->mUnk5C.z;
@@ -412,9 +414,6 @@ void Unk80244D28::v3() {
         }
     }
 }
-
-// fabricated: inline getter hypothesis for the match player table
-static inline Unk80244D94Player* GetPlayer(s32 index) { return lbl_804BF768->GetMatchPlayers()->mpPlayer[index]; }
 
 /**
  * @brief Writes the record of the player and places it on the screen

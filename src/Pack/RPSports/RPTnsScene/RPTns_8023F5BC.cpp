@@ -5,29 +5,6 @@
 
 #include <nw4r/math.h>
 
-// Extern Data
-//! 0.5f and 0.0f are literals of RPTns_8023EF24, the file before this one,
-//! which reads them too; this unit only reads them back.
-extern const f32 lbl_804C2D50; // 0.5f
-extern const f32 lbl_804C2D34; // 0.0f
-
-//! Court origin
-nw4r::math::VEC3 lbl_804A6118(lbl_804C2D50, lbl_804C2D34, 1.0f);
-//! Player pair positions
-nw4r::math::VEC2 lbl_804A6128[4] = {
-    nw4r::math::VEC2(-170.0f, -45.0f),
-    nw4r::math::VEC2(170.0f, 75.0f),
-    nw4r::math::VEC2(-85.0f, 75.0f),
-    nw4r::math::VEC2(85.0f, -45.0f),
-};
-//! Player vectors
-nw4r::math::VEC3 lbl_804A6148[4] = {
-    nw4r::math::VEC3(25.0f, lbl_804C2D34, 125.0f),
-    nw4r::math::VEC3(25.0f, lbl_804C2D34, 125.0f),
-    nw4r::math::VEC3(-25.0f, lbl_804C2D34, 25.0f),
-    nw4r::math::VEC3(-25.0f, lbl_804C2D34, 25.0f),
-};
-
 // Extern Functions
 extern "C" void fn_80240008(Unk8023F968* pItem);
 extern "C" void fn_8024002C(Unk8023F968* pItem);

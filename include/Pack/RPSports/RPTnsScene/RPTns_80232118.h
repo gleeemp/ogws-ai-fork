@@ -9,6 +9,7 @@
 // Forward declarations
 class RPGrpScreen;
 class Unk803C42D0;
+struct Unk8023C1C8Target;
 
 /**
  * @brief Scene node with an owner word, vtable lbl_803C4668
@@ -41,7 +42,7 @@ public:
     virtual void unk28();     // at 0x28
     virtual void unk2C();     // at 0x2C
     virtual void unk30();     // at 0x30
-    virtual void unk34();     // at 0x34
+    virtual void unk34(Unk8023C1C8Target* pTarget, s32 flag); // at 0x34
     virtual void unk38();     // at 0x38
     virtual void unk3C();     // at 0x3C
     virtual void unk40();     // at 0x40

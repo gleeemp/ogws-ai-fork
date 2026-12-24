@@ -18,37 +18,36 @@ void* fn_802AA714(void* pObj);
 RPGolClubSide* fn_802A7A40(RPGolClubItem* pItem);
 
 // Extern Data
-RPGolClub* lbl_804BF900;
-RPGolClub7E88* lbl_804BF908;
-RPGolClub7E98* lbl_804BF910;
+extern RPGolClub* lbl_804BF900;
+extern RPGolClub7E88* lbl_804BF908;
+extern RPGolClub7E98* lbl_804BF910;
 RPGolClub7EA8* lbl_804BF918;
-RPGolWind8D0* lbl_804BF8D0;
-RPGolWind948* lbl_804BF948;
-u32 lbl_803C7E88[];
-u32 lbl_803C7E98[];
-u32 lbl_803C7EA8[];
+extern RPGolWind8D0* lbl_804BF8D0;
+extern RPGolWind948* lbl_804BF948;
+extern u32 lbl_803C7E88[];
+extern u32 lbl_803C7E98[];
 }
 
 extern "C" {
 // Extern Functions (continued)
 int vsnprintf(char* pDst, u32 size, const char* pFmt, std::va_list args);
-
-// Extern Data (continued)
-u8 lbl_8038E9A8[];
 }
+
+//! Written when the object has no free message buffer left.
+extern "C" const char lbl_8038E9A8[0x18] = "バッファが足りません";
 
 // ---- retry: fn_802AA044 ----
 
 extern "C" {
-const char* lbl_804BE858;
-const char* lbl_804BE85C;
-const char* lbl_803C7E50[];
-const char* lbl_803C7E60[];
+extern const char* lbl_804BE858;
+extern const char* lbl_804BE85C;
+extern const char* lbl_803C7E50[];
+extern const char* lbl_803C7E60[];
 void fn_802908E8(void* pObj, u16 model, const char* pName, int mode, u8 drawScene,
                  u32 viewNo, u32 arg7, u32 arg8, u32 unused);
 void fn_802C7678(RPGolClub795C* pObj, const char* pSrc, s32 value,
                  RPGolClub7E70* pObj2, const char* pSrc2, s32 value2);
-char lbl_8038E698[];
+extern char lbl_8038E698[];
 }
 
 // ---- retry: fn_802AA380 ----
@@ -58,19 +57,14 @@ void* fn_802B5B64(void* pObj);
 void* fn_802AFCE8(void* pObj);
 void* fn_802B0120(void* pObj);
 void fn_802A8170(RPGolClub* pClub);
-char lbl_8038E698[];
+extern char lbl_8038E698[];
 }
 
 /**
  * @brief Creates the singleton
  */
 extern "C" void fn_802AAF44() {
-    RPGolClub7EA8* pObj = (RPGolClub7EA8*)::operator new(0x668);
-    if (pObj != NULL) {
-        *(u32**)pObj = lbl_803C7EA8;
-        pObj->m604 = 0;
-    }
-    lbl_804BF918 = pObj;
+    lbl_804BF918 = new RPGolClub7EA8();
 }
 
 /**
@@ -82,19 +76,9 @@ extern "C" void fn_802AAF00() {
 }
 
 /**
- * @brief Frees the object if requested
- *
- * @param pObj Object
- * @param freeFlag Whether the object should be freed
- * @return Object
+ * @brief Destroys the object and optionally frees it
  */
-extern "C" void* fn_802AAEC0(void* pObj, int freeFlag) {
-    if (pObj != NULL && freeFlag > 0) {
-        ::operator delete(pObj);
-    }
-
-    return pObj;
-}
+RPGolClub7EA8::~RPGolClub7EA8() {}
 
 /**
  * @brief Formats and appends a string to the object's message queue

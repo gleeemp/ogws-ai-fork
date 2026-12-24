@@ -137,12 +137,10 @@ extern "C" void fn_80242E4C(Unk80242CC4* pUnk, int index, u32 value) {
     pUnk->sub.pObj[index]->field_0x48 = value;
 }
 
-// TODO(fork): 99.18% registers: the instructions match one for one; only the
-// outer-loop counter, the context pointer and the child pointer are coloured
-// differently (r26/r27/r28 rotate).
-// TODO(fork): 99.98% other: every instruction matches one for one; only the
-// first address of the walk pointer is split differently (retail keeps
-// &pUnk->sub in the register and loads at +0x8, we fold it into the init).
+// TODO(fork): 99.98% other: every instruction matches and the counter, the
+// walk pointer and the child are coloured as retail has them; only the walk
+// pointer's first address splits differently (retail keeps &pUnk->sub in the
+// register and loads at +0x8, we fold both halves into one add of 0xC).
 /**
  * @brief Advances the element tables of both child objects
  *

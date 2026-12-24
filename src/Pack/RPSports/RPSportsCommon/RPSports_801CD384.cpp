@@ -89,11 +89,13 @@ extern "C" s32 fn_801F8534(void* pObj);
  * @param pObj Layout object
  * @param pArg Player data
  */
-// TODO(fork): 99.47% registers: every instruction matches retail's sequence and
-// only the numbering differs. Ours keeps the sort mode in r6 and the rank of
-// the lower entry in r8, where retail has r8 and r6; the entry pointer and the
-// walk over the rank table keep r31/r30 where retail has r30/r31. Declaring the
-// pair earlier only moved the rest of the region, so the residue is colouring.
+// TODO(fork): 99.47% registers: all 453 instructions agree and the 47 that
+// differ are the same opcode and operands, only renumbered. Two pairs are
+// swapped: the sort mode sits in r6 where retail has r8, and the rank of the
+// lower entry in r8 where retail has r6; the walk over the rank table and the
+// entry pointer keep r30/r31 where retail has r31/r30. The mode is a load
+// temporary (coloured before the named locals), so naming it, moving the pair
+// into the inner scope and the entry helper each measured worse or equal.
 extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
     if ((pObj->field_0xF4 == 0 || pObj->field_0xF4 == 3) &&
         pObj->field_0x4 != 0) {

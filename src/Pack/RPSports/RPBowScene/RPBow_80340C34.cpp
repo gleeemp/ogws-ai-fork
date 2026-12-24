@@ -18,7 +18,6 @@ extern "C" void fn_80327858(void* pObj, int arg1, int arg2, void* pArg,
 extern "C" void fn_80340304(void* pUnk);
 extern "C" void fn_80340C48(void* pObj) __attribute__((never_inline));
 extern "C" void fn_80340FEC(void* pObj) __attribute__((never_inline));
-extern "C" void fn_80341504(void* pEntry);
 extern "C" s32 fn_80347AC4(void* pObj);
 extern "C" u32 fn_80347B0C(void* pObj);
 extern "C" void fn_8032A7E4(u8* pPin, nw4r::math::VEC3* pPos, f32 a, f32 b, f32 c,
@@ -48,8 +47,6 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
                             const nw4r::math::VEC3& rPos,
                             const nw4r::math::VEC3& rImpulse, int arg1, int arg2,
                             f32 arg3);
-extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
-                                       u32 elemSize, u32 count);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                               u32 count);
 // TODO(fork): R13 kept for the lane's socket destructor. Retail passes freeFlag 0, and
@@ -79,21 +76,15 @@ struct Unk80341390Res {
     u32 entryCount;    // at 0x30, number of 0x150-byte entries
 };
 
-/**
- * @brief Entry of the two arrays built by fn_80341390
- */
-struct Unk80341504 {
-    // total size: 0x524
-    u8 pad_00[0x524];  // offset 0x0, size 0x524
-};
+struct ObstacleRecordInit;
 
 /**
  * @brief Object built by fn_80341390
  */
 struct Unk80341390 {
     // total size: 0x18
-    Unk80341504* pArr_0x0;  // offset 0x0, size 0x4
-    Unk80341504* pArr_0x4;  // offset 0x4, size 0x4
+    ObstacleRecordInit* pArr_0x0;  // offset 0x0, size 0x4
+    ObstacleRecordInit* pArr_0x4;  // offset 0x4, size 0x4
     Unk80341390Res* pRes;   // offset 0x8, size 0x4
     u8* pUnk_0xC;           // offset 0xC, size 0x4
     u8* pUnk_0x10;          // offset 0x10, size 0x4
@@ -172,6 +163,34 @@ extern "C" void fn_80340FEC(void* pObj) __attribute__((never_inline)) {
 }
 
 /**
+ * @brief Construction view of one obstacle record's triangle state
+ *
+ * The seven vectors of a triangle state are one array here; mwcc's array
+ * construction of ObstacleRecordInit::triangles is what leaves the unroll
+ * guard in the constructor's bytes. Bowling::CollisionTriangleState is not
+ * that array: its element type is trivially constructible, and the guard
+ * disappears (measured: 10%).
+ */
+// fabricated: a layout mirror of Bowling::CollisionTriangleState
+struct TriangleStateInit {
+    nw4r::math::VEC3 vectors[7]; // at 0x0, vec0..2 then cross0..3
+    f32 edgeBias;               // at 0x54
+};
+
+/**
+ * @brief Construction view of one 0x524-byte obstacle record
+ */
+// fabricated: a layout mirror of Bowling::ObstacleInstance
+struct ObstacleRecordInit {
+    u8 active;                        // at 0x0
+    u8 unk01[3];                      // at 0x1
+    TriangleStateInit triangles[12]; // at 0x4
+    Bowling::PhysicsBody body;       // at 0x424
+    f32 baseScale;                  // at 0x520
+    ObstacleRecordInit();
+};
+
+/**
  * @brief Builds the two entry arrays of the manager
  *
  * @param pMgr Manager to build
@@ -183,16 +202,22 @@ extern "C" void fn_80341390(Unk80341390* pMgr, Unk80341390Res* pRes) {
     pMgr->pUnk_0x10 = (u8*)(pRes->unk2C + (u32)pRes);
     pMgr->flag_0x14 = false;
 
-    pMgr->pArr_0x0 = (Unk80341504*)__construct_new_array(
-        new u8[0xF6D0], (void*)fn_80341504, NULL, 0x524, 0x30);
+    pMgr->pArr_0x0 = new ObstacleRecordInit[0x30];
 
     for (int i = 0; i < 0x30; i++) {
-        pMgr->pArr_0x0[i].pad_00[0] = 0;
+        pMgr->pArr_0x0[i].active = 0;
     }
 
-    pMgr->pArr_0x4 = (Unk80341504*)__construct_new_array(
-        new u8[0xF6D0], (void*)fn_80341504, NULL, 0x524, 0x30);
+    pMgr->pArr_0x4 = new ObstacleRecordInit[0x30];
 }
+
+/**
+ * @brief Constructs one obstacle record
+ *
+ * The triangle states and the body are constructed by their own constructors,
+ * which is what the array guard and the vtable store are.
+ */
+ObstacleRecordInit::ObstacleRecordInit() {}
 
 /**
  * @brief Sets up the lane and its context
@@ -790,36 +815,3 @@ extern "C" LaneContext* fn_80342E0C(LaneContext* pLane, int freeFlag) {
 }
 
 } // namespace Bowling
-/**
- * @brief Construction view of one obstacle record's triangle state
- *
- * The seven vectors of a triangle state are one array here; mwcc's array
- * construction of ObstacleRecordInit::triangles is what leaves the unroll
- * guard in the constructor's bytes.
- */
-// fabricated: a layout mirror of Bowling::CollisionTriangleState
-struct TriangleStateInit {
-    nw4r::math::VEC3 vectors[7]; // at 0x0, vec0..2 then cross0..3
-    f32 edgeBias;               // at 0x54
-};
-
-/**
- * @brief Construction view of one 0x524-byte obstacle record
- */
-// fabricated: a layout mirror of Bowling::ObstacleInstance
-struct ObstacleRecordInit {
-    u8 active;                        // at 0x0
-    u8 pad_01[3];                    // at 0x1
-    TriangleStateInit triangles[12]; // at 0x4
-    Bowling::PhysicsBody body;       // at 0x424
-    f32 baseScale;                  // at 0x520
-    ObstacleRecordInit();
-};
-
-ObstacleRecordInit::ObstacleRecordInit() {}
-
-// TODO(fork): 95% registers: the array-construction guard matches; placement
-// new adds the two-instruction null check retail's constructor does not have.
-extern "C" void fn_80341504(void* pEntry) {
-    new (pEntry) ObstacleRecordInit();
-}

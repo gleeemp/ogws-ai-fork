@@ -29,6 +29,13 @@ extern "C" void* lbl_803C39D8[];
 extern u8* lbl_804BDDD0;
 
 /**
+ * @brief Gets the scene state
+ */
+static inline Unk802356E4At770* GetSystem() {
+    return lbl_804BF770;
+}
+
+/**
  * @brief Object holding the generated display list
  */
 struct Unk802390B0 {
@@ -92,12 +99,10 @@ extern "C" void fn_802390B0(Unk802390B0* pObj) {
 /**
  * @brief Sets up the tennis scene's player animations and camera mode
  */
-// TODO(fork): 99.21% registers: pContext/pPlayers sit in r30/r28 where retail has r28/r30, and the loop
-// counter follows pContext; the rest of the instruction stream is retail's.
 void Unk803C4930::unk0C() {
     Unk80244BF768* pContext = lbl_804BF768;
-    Unk802356E4At770* pSystem = lbl_804BF770;
     Unk80244D94Player** pPlayers = pContext->GetPlayers();
+    Unk802356E4At770* pSystem = GetSystem();
     int count = fn_801F93FC(lbl_804BF740);
 
     if (fn_802341BC(lbl_804BF768->mpMgr, 0x6A)) {

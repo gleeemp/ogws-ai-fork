@@ -6,6 +6,8 @@
 #include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBody.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxState.h>
+#include <Pack/RPUtility/RPUtlDebugStub1Obj.h>
 
 #include <nw4r/math.h>
 #include <Pack/RPUtility/RPUtlState.h>
@@ -19,16 +21,12 @@ struct Unk80311040Owner;
 struct UnkBoxTrail;
 
 /**
- * @brief Seven-word block that the glove camera saves its poses in
+ * @brief Camera pose (position, rotation and distance) the glove camera saves
  */
 struct UnkBlock1C {
-    u32 unk00; // at 0x0
-    u32 unk04; // at 0x4
-    u32 unk08; // at 0x8
-    u32 unk0C; // at 0xC
-    u32 unk10; // at 0x10
-    u32 unk14; // at 0x14
-    f32 unk18; // at 0x18
+    nw4r::math::_VEC3 mPosition; // at 0x0
+    nw4r::math::_VEC3 mRotation; // at 0xC
+    f32 mDistance;               // at 0x18
 };
 
 /**
@@ -305,8 +303,41 @@ struct UnkBoxPose {
     f32 mAngle[9];            // at 0x30
 };
 
-struct UnkBoxer {
-    u8 unk00[0x14];              // at 0x0
+struct UnkBoxAttack;
+
+/**
+ * @brief Interface at 0x10 of a boxer
+ *
+ * TODO(fork): placeholder names; no symbol names the interface or its virtuals.
+ */
+class UnkBoxHitTarget {
+public:
+    virtual ~UnkBoxHitTarget() {}                               // at 0x8
+    virtual bool OnAttack(UnkBoxAttack* pAttack, f32 a, f32 b) = 0; // at 0xC
+    virtual void CalcHitVec(nw4r::math::VEC3* pOut,
+                            const nw4r::math::VEC3& rPos,
+                            const nw4r::math::VEC3& rDir) = 0; // at 0x10
+};
+
+/**
+ * @brief One boxer (0x43C bytes)
+ */
+struct UnkBoxer : public Unk803C18A0, public UnkBoxHitTarget {
+    UnkBoxer(s32 no);
+    virtual ~UnkBoxer(); // at 0x8
+
+    virtual void unk0C(); // at 0xC
+    virtual void unk10(); // at 0x10
+    virtual void unk14(); // at 0x14
+    virtual void unk18(); // at 0x18
+    virtual void unk1C(); // at 0x1C
+    virtual void unk20(); // at 0x20
+    virtual void unk24(); // at 0x24
+    virtual bool OnAttack(UnkBoxAttack* pAttack, f32 a, f32 b);
+    virtual void CalcHitVec(nw4r::math::VEC3* pOut,
+                            const nw4r::math::VEC3& rPos,
+                            const nw4r::math::VEC3& rDir);
+
     s32 mUnk14;                  // at 0x14
     u8 mNo;                      // at 0x18
     u8 unk19[0x1A - 0x19];       // at 0x19
@@ -321,31 +352,10 @@ struct UnkBoxer {
     f32 mUnk40;                  // at 0x40
     u32 mUnk44;                  // at 0x44
     u8 unk48[0x50 - 0x48];       // at 0x48
-    s32 mUnk50;                  // at 0x50
-    u32 mUnk54;                  // at 0x54
-    u32 mUnk58;                  // at 0x58
-    u32 mUnk5C;                  // at 0x5C
-    f32 mUnk60;                  // at 0x60
-    f32 mUnk64;                  // at 0x64
-    u32 mUnk68;                  // at 0x68
-    u8 unk6C[0x70 - 0x6C];       // at 0x6C
+    RPBoxState<0> mState50;      // at 0x50
     s32 mUnk70;                  // at 0x70
-    s32 mUnk74;                  // at 0x74
-    s32 mUnk78;                  // at 0x78
-    u32 mUnk7C;                  // at 0x7C
-    u32 mUnk80;                  // at 0x80
-    f32 mUnk84;                  // at 0x84
-    f32 mUnk88;                  // at 0x88
-    u32 mUnk8C;                  // at 0x8C
-    u8 unk90[0x94 - 0x90];       // at 0x90
-    u32 mUnk94;                  // at 0x94
-    s32 mUnk98;                  // at 0x98
-    u32 mUnk9C;                  // at 0x9C
-    u32 mUnkA0;                  // at 0xA0
-    f32 mUnkA4;                  // at 0xA4
-    f32 mUnkA8;                  // at 0xA8
-    u32 mUnkAC;                  // at 0xAC
-    u8 unkB0[0xB4 - 0xB0];       // at 0xB0
+    RPBoxState<1> mState74;      // at 0x74
+    RPBoxState<2> mState94;      // at 0x94
     Unk80311040Owner* mpUnkB4;   // at 0xB4
     RPBoxGlove* mpGlove;         // at 0xB8
     UnkBoxTrail* mpUnkBC;        // at 0xBC

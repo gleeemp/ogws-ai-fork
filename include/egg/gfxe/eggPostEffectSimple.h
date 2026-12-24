@@ -12,6 +12,13 @@ public:
     virtual void reset();               // at 0x14
     virtual void setMaterialInternal(); // at 0x18
 
+    void setColor(const GXColor& rColor) {
+        mColor = rColor;
+    }
+    void setSimpleBlendMode(int mode) {
+        mBlendMode = static_cast<EBlendMode>(mode);
+    }
+
 public:
     enum EBlendMode {
         //! Color blends with framebuffer

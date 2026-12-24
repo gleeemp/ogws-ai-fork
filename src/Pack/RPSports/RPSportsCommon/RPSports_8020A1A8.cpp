@@ -1,5 +1,4 @@
 #include <types.h>
-
 #include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
@@ -14,9 +13,16 @@
 #include <Pack/RPUtility/RPUtlRandom.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsPackTitleScene/RPSportsPackTitleScene.h>
 #include <Pack/RPSports/RPSportsCommon/Unk8020A110.h>
+#include <Pack/RPSports/RPSportsCommon.h>
+#include <Pack/RPKernel/RPSysLayout.h>
+#include <Pack/RPKernel/RPSysLytAnmObj.h>
+#include <Pack/RPKernel/RPSysLytResAccessor.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_8020AF18.h>
+#include <Pack/RPSystem/RPSysProjectLocal.h>
 
 // Declarations of data defined in other units
 extern "C" u8 lbl_804BF615;
+
 extern "C" s32 lbl_804BDC0C;
 extern "C" RPSportsPackTitleScene* lbl_804BF718;
 extern "C" f32 lbl_804A4770[];
@@ -26,31 +32,19 @@ extern "C" f32 lbl_804A47AC[];
 extern "C" void fn_801BE098(nw4r::math::MTX34* pMtx,
                             const nw4r::math::VEC3* pPos,
                             const nw4r::math::MTX33* pRot);
+
 extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, void* p1,
                             void* p2, void* p3, void* p4);
+
 extern "C" void fn_801AF454(RPGrpRenderer* pRenderer);
+
 extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, u8 viewNo,
                             RPGrpScreen* pScreen);
+
 extern "C" void fn_801AF628(RPGrpRenderer* pRenderer, u8 viewNo,
                             RPGrpCamera* pCamera, RPGrpScreen* pScreen);
-extern "C" void fn_801BE514(u32 drawGroup);
-extern "C" void fn_8020B120(void* pArg);
 
-/**
- * @brief Checks the title screen state
- */
-extern "C" void fn_8020A1A8() {
-    switch (lbl_804BF615) {
-    case 1:
-        if (lbl_804BDC0C == 5) {
-            fn_8020B120(lbl_804BF718->mpUnk94);
-        }
-        return;
-    case 0:
-    default:
-        return;
-    }
-}
+extern "C" void fn_801BE514(u32 drawGroup);
 
 /**
  * @brief Part of the title background seen by fn_8020A1D8
@@ -72,31 +66,6 @@ struct Unk8020A1D8_Obj {
 };
 
 /**
- * @brief Sets up the title background's camera and screen scale
- *
- * @param pObj Title background object
- */
-extern "C" void fn_8020A1D8(Unk8020A1D8_Obj* pObj) {
-    nw4r::math::VEC3 trans = *(nw4r::math::VEC3*)lbl_804A4770;
-    nw4r::math::MTX33 rot = *(nw4r::math::MTX33*)lbl_804A47AC;
-    nw4r::math::MTX34 mtx;
-    trans.z = 100.0f;
-
-    fn_801BE098(&mtx, &trans, &rot);
-
-    PSMTXCopy((const f32 (*)[4])mtx, (f32 (*)[4])pObj->pCamera->mDirectWorldMtx);
-    pObj->pCamera->CalcMatrix();
-
-    f32 scale = 45.6f / (f32)(u16)(s32)pObj->pScreen->field_0xC;
-    pObj->pScreen->mScale = nw4r::math::VEC3(scale, scale, scale);
-}
-
-/**
- * @brief Empty function
- */
-extern "C" void fn_8020A2F4() {}
-
-/**
  * @brief Title background object
  */
 class Unk803C3508 : public RP_DEBUG_STUB_2 {
@@ -108,77 +77,6 @@ public:
     RPGrpScreen* pScreen;  // at 0x8
 };
 
-Unk803C3508::Unk803C3508() {
-    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
-    RPGrpModelManager* pModelMgr = RPGrpModelManager::GetCurrent();
-
-    fn_801BE514(0);
-
-    u16 width = EGG::Screen::GetSizeXMax();
-    u16 height = EGG::Screen::GetSizeYMax();
-    s32 halfW = width >> 1;
-    s32 halfH = height >> 1;
-
-    RPGrpScreen* pScreen1 = new RPGrpScreen(0.0f, 0.0f,
-                                            (f32)width, (f32)height);
-    pScreen1->SetCanvasMode(EGG::Frustum::CANVAS_CC);
-
-    RPGrpScreen* pScreen2 =
-        new RPGrpScreen((f32)(s16)-halfW, (f32)halfH, (f32)width, (f32)height,
-                        pScreen1);
-    pScreen2->SetCanvasMode(EGG::Frustum::CANVAS_CC);
-
-    RPGrpScreen* pScreen3 =
-        new RPGrpScreen((f32)(s16)-halfW, (f32)halfH, (f32)width, (f32)height,
-                        pScreen1);
-    pScreen = pScreen3;
-    pScreen3->SetCanvasMode(EGG::Frustum::CANVAS_CC);
-
-    fn_801AE1B4(pModelMgr, 0, NULL, (void*)1, NULL, NULL);
-
-    RPGrpCamera* pCamera = new RPGrpCamera();
-    this->pCamera = pCamera;
-    pCamera->SetCameraType(RPGrpCamera::ECameraType_Direct);
-
-    fn_801AF628(pRenderer, 0, this->pCamera, pScreen);
-    pRenderer->GetView(0)->SetProjType(RPGrpView::EProjType_Ortho);
-    fn_801AF58C(pRenderer, 1, pScreen2);
-    fn_801AF454(pRenderer);
-
-    RPGrpModelResManager::GetCurrent()->CreateResourceList(0x80);
-}
-
-/**
- * @brief Destructor
- */
-Unk803C3508::~Unk803C3508() {}
-
-/**
- * @brief Object passed to fn_8020A5F0 (fabricated)
- */
-struct Unk8020A5F0 {
-    RPSysLayout* mpLayout;          // at 0x0
-    RPSysLytAnmObj* mpAnmObj04;     // at 0x4
-    RPSysLytAnmObj* mpAnmObj08;     // at 0x8
-    RPSysLytAnmObj* mpAnmObj0C;     // at 0xC
-    RPSysLytAnmObj* mpAnmObj10;     // at 0x10
-    RPSysLytAnmObj* mpAnmObj14;     // at 0x14
-    RPSysLytAnmObj* mpAnmObj18;     // at 0x18
-    RPSysLytAnmObj* mpAnmObj1C;     // at 0x1C
-    nw4r::lyt::Pane* mpPane20;      // at 0x20
-    nw4r::lyt::Pane* mpPane24;      // at 0x24
-    nw4r::lyt::Pane* mpPane28;      // at 0x28
-    nw4r::lyt::Pane* mpPane2C;      // at 0x2C
-    nw4r::lyt::Pane* mpPane30;      // at 0x30
-    nw4r::lyt::Pane* mpPane34;      // at 0x34
-    char unk38[0x3C - 0x38];        // at 0x38
-    s32 mState;                     // at 0x3C
-    void* field_0x40;               // at 0x40
-    void* field_0x44;               // at 0x44
-    void* field_0x48;               // at 0x48
-    void* field_0x4C;               // at 0x4C
-};
-
 // Declarations of data used by fn_8020A5F0
 extern "C" const char lbl_8038A624[];
 
@@ -188,7 +86,9 @@ extern "C" const char lbl_8038A624[];
 // keeps the object in r28 against retail's r29 and the fourth flag in r29 against
 // retail's r26 (retail reuses r26 for the sound name after the flag dies), so the
 // tail's layout load is hoisted over the 0x44 store. Declaration order, scope and
-// type of the four flags do not move it.
+// type of the four flags do not move it. After the join mwcc_locals shows the flags
+// taking r31/r30/r29 ahead of the object (r28); retail's object at r29 has one value
+// coloured ahead of it.
 
 /**
  * @brief Sound manager view used by fn_8020A5F0 (fabricated)
@@ -202,32 +102,240 @@ struct Unk8020A5F0Snd {
     bool mIsDisableFanfare;              // at 0x970
 };
 
+// Declarations of data used by fn_8020ADBC
+extern "C" const char* lbl_8038A5F0[];
+
+extern "C" const char* lbl_8038A608[];
+extern "C" const char* lbl_804C2294;
+
+/**
+ * @brief Six-name table
+ */
+struct Unk8020ADBCPtrs6 {
+    const char* p[6];
+};
+
+/**
+ * @brief Seven-name table
+ */
+struct Unk8020ADBCPtrs7 {
+    const char* p[7];
+};
+
+// Declarations of functions defined below
+extern "C" void fn_8020A5F0(Unk8020A5F0* pObj);
+
+extern "C" void fn_8020AF18(Unk8020B120* pObj, RPSysLytResAccessor* pAccessor);
+extern "C" void fn_8020ADBC(Unk8020A5F0* pObj, RPSysLytResAccessor* pAccessor);
+
+// Declarations of data defined in other units
+extern "C" const char* lbl_8038A5E0[];
+extern "C" const char* lbl_804C2290;
+
+/**
+ * @brief Destructor
+ */
+Unk8020B294::~Unk8020B294() {}
+
+/**
+ * @brief Constructor
+ */
+Unk8020B294::Unk8020B294() {
+    mpUnk04 = new Unk8020B120;
+    mpUnk08 = new Unk8020A5F0;
+}
+
+/**
+ * @brief Loads the layout resources
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020B218(Unk8020B294* pObj) {
+    RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
+    void* pFile =
+        RPUtlGameResourceMgr::instance()->getFile(lbl_8038A624 + 0x178, 1);
+    pAccessor->mountArchive(pFile, NULL);
+    fn_8020AF18(pObj->mpUnk04, pAccessor);
+    fn_8020ADBC(pObj->mpUnk08, pAccessor);
+}
+
+/**
+ * @brief Unbinds and resets the animation object
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020B19C(Unk8020B294* pObj) {
+    Unk8020B120* pHolder = pObj->mpUnk04;
+    pHolder->mpLayout->unbindAllAnmObj();
+    RPSysLayout::bindAnmObjToPane(pHolder->mpAnmObj[0], pHolder->mpPanes[0], true);
+    pHolder->mpAnmObj[0]->mFrameCtrl.mFrame = 0.0f;
+    pHolder->mpAnmObj[0]->mFrameCtrl.mUpdateRate = 0.0f;
+    Unk8020A5F0* pHolder2 = pObj->mpUnk08;
+    pHolder2->mState = 0;
+    pHolder2->field_0x40 = NULL;
+    pHolder2->field_0x44 = NULL;
+    pHolder2->field_0x48 = NULL;
+    pHolder2->field_0x4C = NULL;
+}
+
+/**
+ * @brief Calculates both layouts
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020B160(Unk8020B294* pObj) {
+    pObj->mpUnk04->mpLayout->calc();
+    fn_8020A5F0(pObj->mpUnk08);
+}
+
+/**
+ * @brief Draws both layouts
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020B120(Unk8020B294* pObj) DECOMP_DONT_INLINE;
+extern "C" void fn_8020B120(Unk8020B294* pObj) {
+    pObj->mpUnk04->mpLayout->draw();
+    pObj->mpUnk08->mpLayout->draw();
+}
+
+/**
+ * @brief Resets and binds the animation object
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020B09C(Unk8020B294* pObj) {
+    Unk8020B120* pHolder = pObj->mpUnk04;
+    RPSysLytAnmObj* pAnmObj = pHolder->mpAnmObj[0];
+    pAnmObj->mFrameCtrl.mFrame = (f32)pAnmObj->mFrameCtrl.mStartFrame;
+    pAnmObj->mFrameCtrl.mFlags = 0;
+    pAnmObj->mFrameCtrl.mIsEnabled = 1;
+    pHolder->mpAnmObj[0]->mFrameCtrl.mUpdateRate = 1.0f;
+    pHolder->mpLayout->unbindAllAnmObj();
+    RPSysLayout::bindAnmObjToPane(pHolder->mpAnmObj[0], pHolder->mpPanes[0], true);
+}
+
+/**
+ * @brief Resets the animation object
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020B044(Unk8020B294* pObj) {
+    Unk8020A5F0* pHolder = pObj->mpUnk08;
+    RPSysLytAnmObj* pAnmObj = pHolder->mpAnmObj[0];
+    pAnmObj->mFrameCtrl.mFrame = (f32)pAnmObj->mFrameCtrl.mStartFrame;
+    pAnmObj->mFrameCtrl.mFlags = 0;
+    pAnmObj->mFrameCtrl.mIsEnabled = 1;
+    pHolder->mpAnmObj[0]->mFrameCtrl.mUpdateRate = 1.0f;
+    pHolder->mState = 1;
+}
+
+// TODO(fork): 99.31% registers: the pane loop's two walkers take each other's
+// colour (retail keeps the name array in r29 and the pane walker in r30), and
+// the animation loop's name and walker follow it in r30/r29. Naming the pane
+// walker gained the first 0.24; an initialiser list instead of the name copy,
+// a named name pointer, a named animation walker, one counter for both loops
+// and every declaration order tried here are byte-flat or worse. The join left
+// the frame and the colouring unchanged; writing the name walk out
+// (`*ppNameIt--` instead of `names[i]`) measures 96.31.
+/**
+ * @brief Creates the layout, its animation object and the three panes it holds
+ *
+ * @param pObj Layout group
+ * @param pAccessor Layout resource accessor to create them from
+ */
+extern "C" void fn_8020AF18(Unk8020B120* pObj,
+                            RPSysLytResAccessor* pAccessor) {
+    pObj->mpLayout =
+        RPSysLayout::create(NULL, pAccessor, lbl_8038A624 + 0x167);
+
+    const char** ppName = lbl_8038A5E0;
+    const char* names[3];
+    names[0] = *ppName++;
+    names[1] = *ppName++;
+    names[2] = *ppName;
+    nw4r::lyt::Pane** ppPane = &pObj->mpPanes[2];
+    for (s32 i = 2; i >= 0; i--) {
+        *ppPane-- = pObj->mpLayout->findPane(names[i]);
+    }
+
+    s32 i = 0;
+    const char* name = lbl_804C2290;
+    do {
+        pObj->mpAnmObj[i] = pObj->mpLayout->createAnmObj(NULL, pAccessor, name);
+    } while (--i >= 0);
+
+    pObj->mpPanes[0]->SetVisible(true);
+    if (RPSysProjectLocal::instance()->getRegion() ==
+        RPSysProjectLocal::ERegion_NTSC_J) {
+        pObj->mpPanes[2]->SetVisible(true);
+        pObj->mpPanes[1]->SetVisible(false);
+    } else {
+        pObj->mpPanes[2]->SetVisible(false);
+        pObj->mpPanes[1]->SetVisible(true);
+    }
+}
+
+/**
+ * @brief Creates the title background layout and its panes
+ *
+ * @param pObj Object
+ * @param pAccessor Resource accessor
+ */
+// TODO(fork): 99.66% registers: in the text-box block the name pointer takes r27 where retail
+// takes r31 (the accessor's register) and the walk cursor takes r31 where retail takes r29; the
+// two loops above it match. Declaring the name first, last, at the top, in its own block, or
+// inline in the call moves the pair by one register band at most, never onto retail's pair.
+// After the join mwcc_locals shows pObj r30, pAccessor r31, i r27, pName r27 (i's register reused).
+extern "C" void fn_8020ADBC(Unk8020A5F0* pObj, RPSysLytResAccessor* pAccessor) {
+    pObj->mpLayout = RPSysLayout::create(NULL, pAccessor, lbl_8038A624 + 0x156);
+
+    Unk8020ADBCPtrs6 names6 = *(Unk8020ADBCPtrs6*)lbl_8038A5F0;
+    for (s32 i = 5; i >= 0; i--) {
+        pObj->mpPane[i] = pObj->mpLayout->findPane(names6.p[i]);
+    }
+
+    Unk8020ADBCPtrs7 names7 = *(Unk8020ADBCPtrs7*)lbl_8038A608;
+    for (s32 i = 6; i >= 0; i--) {
+        pObj->mpAnmObj[i] =
+            pObj->mpLayout->createAnmObj(NULL, pAccessor, names7.p[i]);
+    }
+
+    const char* pName = lbl_804C2294;
+    s32 i = 0;
+    do {
+        pObj->mpTextBox[i] = pObj->mpLayout->findTextBox(pName);
+    } while (--i >= 0);
+
+    pObj->mpTextBox[0]->setMessage(lbl_804BF718->mpMessage88, 0x74EA, 0, 0);
+}
+
 extern "C" void fn_8020A5F0(Unk8020A5F0* pObj) {
     switch (pObj->mState) {
     case 0: {
         pObj->mpLayout->unbindAllAnmObj();
-        RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj04, pObj->mpPane20, true);
-        pObj->mpAnmObj04->mFrameCtrl.mFrame = 0.0f;
-        pObj->mpAnmObj04->mFrameCtrl.mUpdateRate = 0.0f;
+        RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[0], pObj->mpPane[0], true);
+        pObj->mpAnmObj[0]->mFrameCtrl.mFrame = 0.0f;
+        pObj->mpAnmObj[0]->mFrameCtrl.mUpdateRate = 0.0f;
         break;
     }
     case 1: {
-        if ((pObj->mpAnmObj04->mFrameCtrl.mFlags & 1) != 0) {
+        if ((pObj->mpAnmObj[0]->mFrameCtrl.mFlags & 1) != 0) {
             pObj->mState = 2;
             pObj->mpLayout->unbindAllAnmObj();
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj08, pObj->mpPane24,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[1], pObj->mpPane[1],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane28,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[2],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane30,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[4],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane2C,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[3],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane34,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[5],
                                           true);
-            pObj->mpAnmObj08->mFrameCtrl.restart();
-            pObj->mpAnmObj0C->mFrameCtrl.restart();
-            pObj->mpAnmObj10->mFrameCtrl.restart();
+            pObj->mpAnmObj[1]->mFrameCtrl.restart();
+            pObj->mpAnmObj[2]->mFrameCtrl.restart();
+            pObj->mpAnmObj[3]->mFrameCtrl.restart();
             pObj->field_0x40 = pObj->field_0x48;
             pObj->field_0x44 = pObj->field_0x4C;
         }
@@ -257,91 +365,91 @@ extern "C" void fn_8020A5F0(Unk8020A5F0* pObj) {
         }
 
         if (flagA != 0) {
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane28,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[2],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane30,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[4],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj18, pObj->mpPane28,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[5], pObj->mpPane[2],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj18, pObj->mpPane30,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[5], pObj->mpPane[4],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj18, pObj->mpPane28,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[5], pObj->mpPane[2],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj18, pObj->mpPane30,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[5], pObj->mpPane[4],
                                           true);
-            pObj->mpAnmObj18->mFrameCtrl.restart();
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPane24,
+            pObj->mpAnmObj[5]->mFrameCtrl.restart();
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[4], pObj->mpPane[1],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj08, pObj->mpPane24,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[1], pObj->mpPane[1],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPane24,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[4], pObj->mpPane[1],
                                           true);
-            pObj->mpAnmObj14->mFrameCtrl.restart();
-            pObj->mpAnmObj14->mFrameCtrl.setRate(1.0f);
+            pObj->mpAnmObj[4]->mFrameCtrl.restart();
+            pObj->mpAnmObj[4]->mFrameCtrl.setRate(1.0f);
         } else if (flagB != 0) {
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane28,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[2],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane30,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[4],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj18, pObj->mpPane28,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[5], pObj->mpPane[2],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj18, pObj->mpPane30,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[5], pObj->mpPane[4],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane28,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[2],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPane30,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[2], pObj->mpPane[4],
                                           true);
-            pObj->mpAnmObj0C->mFrameCtrl.restart();
+            pObj->mpAnmObj[2]->mFrameCtrl.restart();
         }
 
         if (flagC != 0) {
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane2C,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[3],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane34,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[5],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj1C, pObj->mpPane2C,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[6], pObj->mpPane[3],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj1C, pObj->mpPane34,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[6], pObj->mpPane[5],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj1C, pObj->mpPane2C,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[6], pObj->mpPane[3],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj1C, pObj->mpPane34,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[6], pObj->mpPane[5],
                                           true);
-            pObj->mpAnmObj1C->mFrameCtrl.restart();
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPane24,
+            pObj->mpAnmObj[6]->mFrameCtrl.restart();
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[4], pObj->mpPane[1],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj08, pObj->mpPane24,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[1], pObj->mpPane[1],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPane24,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[4], pObj->mpPane[1],
                                           true);
-            pObj->mpAnmObj14->mFrameCtrl.restart();
-            pObj->mpAnmObj14->mFrameCtrl.setRate(1.0f);
+            pObj->mpAnmObj[4]->mFrameCtrl.restart();
+            pObj->mpAnmObj[4]->mFrameCtrl.setRate(1.0f);
         } else if (flagD != 0) {
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane2C,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[3],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane34,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[5],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj1C, pObj->mpPane2C,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[6], pObj->mpPane[3],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj1C, pObj->mpPane34,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[6], pObj->mpPane[5],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane2C,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[3],
                                           true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPane34,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[3], pObj->mpPane[5],
                                           true);
-            pObj->mpAnmObj10->mFrameCtrl.restart();
+            pObj->mpAnmObj[3]->mFrameCtrl.restart();
         }
 
-        if ((pObj->mpAnmObj14->mFrameCtrl.mFlags & 1) != 0) {
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj14, pObj->mpPane24,
+        if ((pObj->mpAnmObj[4]->mFrameCtrl.mFlags & 1) != 0) {
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[4], pObj->mpPane[1],
                                             true);
-            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj08, pObj->mpPane24,
+            RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj[1], pObj->mpPane[1],
                                             true);
-            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj08, pObj->mpPane24,
+            RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj[1], pObj->mpPane[1],
                                           true);
-            pObj->mpAnmObj08->mFrameCtrl.restart();
-            pObj->mpAnmObj14->mFrameCtrl.mFrame = 0.0f;
-            pObj->mpAnmObj14->mFrameCtrl.mUpdateRate = 0.0f;
+            pObj->mpAnmObj[1]->mFrameCtrl.restart();
+            pObj->mpAnmObj[4]->mFrameCtrl.mFrame = 0.0f;
+            pObj->mpAnmObj[4]->mFrameCtrl.mUpdateRate = 0.0f;
         }
 
         if ((pObj->field_0x48 != NULL && flagC != 0)
@@ -387,66 +495,88 @@ extern "C" void fn_8020A5F0(Unk8020A5F0* pObj) {
     pObj->mpLayout->calc();
 }
 
-// Declarations of data used by fn_8020ADBC
-extern "C" const char* lbl_8038A5F0[];
-extern "C" const char* lbl_8038A608[];
-extern "C" const u32 lbl_804C2294;
+/**
+ * @brief Destructor
+ */
+Unk803C3508::~Unk803C3508() {}
+
+Unk803C3508::Unk803C3508() {
+    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
+    RPGrpModelManager* pModelMgr = RPGrpModelManager::GetCurrent();
+
+    fn_801BE514(0);
+
+    u16 width = EGG::Screen::GetSizeXMax();
+    u16 height = EGG::Screen::GetSizeYMax();
+    s32 halfW = width >> 1;
+    s32 halfH = height >> 1;
+
+    RPGrpScreen* pScreen1 = new RPGrpScreen(0.0f, 0.0f,
+                                            (f32)width, (f32)height);
+    pScreen1->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+
+    RPGrpScreen* pScreen2 =
+        new RPGrpScreen((f32)(s16)-halfW, (f32)halfH, (f32)width, (f32)height,
+                        pScreen1);
+    pScreen2->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+
+    RPGrpScreen* pScreen3 =
+        new RPGrpScreen((f32)(s16)-halfW, (f32)halfH, (f32)width, (f32)height,
+                        pScreen1);
+    pScreen = pScreen3;
+    pScreen3->SetCanvasMode(EGG::Frustum::CANVAS_CC);
+
+    fn_801AE1B4(pModelMgr, 0, NULL, (void*)1, NULL, NULL);
+
+    RPGrpCamera* pCamera = new RPGrpCamera();
+    this->pCamera = pCamera;
+    pCamera->SetCameraType(RPGrpCamera::ECameraType_Direct);
+
+    fn_801AF628(pRenderer, 0, this->pCamera, pScreen);
+    pRenderer->GetView(0)->SetProjType(RPGrpView::EProjType_Ortho);
+    fn_801AF58C(pRenderer, 1, pScreen2);
+    fn_801AF454(pRenderer);
+
+    RPGrpModelResManager::GetCurrent()->CreateResourceList(0x80);
+}
 
 /**
- * @brief Members initialized by fn_8020ADBC
+ * @brief Empty function
+ */
+extern "C" void fn_8020A2F4() {}
+
+/**
+ * @brief Sets up the title background's camera and screen scale
  *
- * fabricated: name and body; the object is unnamed in the binary.
+ * @param pObj Title background object
  */
-struct Unk8020ADBC {
-    RPSysLayout* mpLayout;         // at 0x0
-    RPSysLytAnmObj* mpAnmObj[7];   // at 0x4
-    nw4r::lyt::Pane* mpPane[6];     // at 0x20
-    RPSysLytTextBox* mpTextBox[1];  // at 0x38
-};
+extern "C" void fn_8020A1D8(Unk8020A1D8_Obj* pObj) {
+    nw4r::math::VEC3 trans = *(nw4r::math::VEC3*)lbl_804A4770;
+    nw4r::math::MTX33 rot = *(nw4r::math::MTX33*)lbl_804A47AC;
+    nw4r::math::MTX34 mtx;
+    trans.z = 100.0f;
+
+    fn_801BE098(&mtx, &trans, &rot);
+
+    PSMTXCopy((const f32 (*)[4])mtx, (f32 (*)[4])pObj->pCamera->mDirectWorldMtx);
+    pObj->pCamera->CalcMatrix();
+
+    f32 scale = 45.6f / (f32)(u16)(s32)pObj->pScreen->field_0xC;
+    pObj->pScreen->mScale = nw4r::math::VEC3(scale, scale, scale);
+}
 
 /**
- * @brief Six-name table
+ * @brief Checks the title screen state
  */
-struct Unk8020ADBCPtrs6 {
-    const char* p[6];
-};
-
-/**
- * @brief Seven-name table
- */
-struct Unk8020ADBCPtrs7 {
-    const char* p[7];
-};
-
-/**
- * @brief Creates the title background layout and its panes
- *
- * @param pObj Object
- * @param pAccessor Resource accessor
- */
-// TODO(fork): 99.66% registers: in the text-box block the name pointer takes r27 where retail
-// takes r31 (the accessor's register) and the walk cursor takes r31 where retail takes r29; the
-// two loops above it match. Declaring the name first, last, at the top, in its own block, or
-// inline in the call moves the pair by one register band at most, never onto retail's pair.
-extern "C" void fn_8020ADBC(Unk8020ADBC* pObj, RPSysLytResAccessor* pAccessor) {
-    pObj->mpLayout = RPSysLayout::create(NULL, pAccessor, lbl_8038A624 + 0x156);
-
-    Unk8020ADBCPtrs6 names6 = *(Unk8020ADBCPtrs6*)lbl_8038A5F0;
-    for (s32 i = 5; i >= 0; i--) {
-        pObj->mpPane[i] = pObj->mpLayout->findPane(names6.p[i]);
+extern "C" void fn_8020A1A8() {
+    switch (lbl_804BF615) {
+    case 1:
+        if (lbl_804BDC0C == 5) {
+            fn_8020B120(lbl_804BF718->mpUnk94);
+        }
+        return;
+    case 0:
+    default:
+        return;
     }
-
-    Unk8020ADBCPtrs7 names7 = *(Unk8020ADBCPtrs7*)lbl_8038A608;
-    for (s32 i = 6; i >= 0; i--) {
-        pObj->mpAnmObj[i] =
-            pObj->mpLayout->createAnmObj(NULL, pAccessor, names7.p[i]);
-    }
-
-    const char* pName = (const char*)lbl_804C2294;
-    s32 i = 0;
-    do {
-        pObj->mpTextBox[i] = pObj->mpLayout->findTextBox(pName);
-    } while (--i >= 0);
-
-    pObj->mpTextBox[0]->setMessage(lbl_804BF718->mpMessage88, 0x74EA, 0, 0);
 }

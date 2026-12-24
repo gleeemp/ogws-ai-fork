@@ -151,62 +151,6 @@ f32 lbl_804BE1B4 = 2.0f;
 
 u32 lbl_804BF7C8;
 
-struct UnkMtxObj {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-
-    u32 mPad04;              // at 0x4
-    nw4r::math::MTX34 mMtx;   // at 0x8
-};
-
-struct UnkCharacterModel {
-    u8 pad_00[0x40];               // at 0x0
-    RPSysKokeshi* mpKokeshi;       // at 0x40
-    u8 pad_44[0xBC];           // at 0x44
-    u32 mUnk100;               // at 0x100
-    u8 pad_104[0xD8];          // at 0x104
-    nw4r::math::MTX34 mMtx;     // at 0x1DC
-    u8 pad_20C[0x80];          // at 0x20C
-    UnkMtxObj* mpUnk28C;       // at 0x28C
-    UnkMtxObj* mpUnk290;       // at 0x290
-};
-
-/**
- * @brief Object with five virtual functions (slot 0x18)
- */
-class UnkVirt18 {
-public:
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4();
-};
-
-/**
- * @brief Non-polymorphic base of the object at 0x230
- */
-struct UnkVirt28Base {
-    u8 pad_00[0x28]; // at 0x0
-};
-
-/**
- * @brief Object whose vptr sits at 0x28 (slot 0x1C)
- */
-class UnkVirt28 : public UnkVirt28Base {
-public:
-    virtual void V0();
-    virtual void V1();
-    virtual void V2();
-    virtual void V3();
-    virtual void V4(void* pObj);
-    virtual void V5();
-};
-
 // File-scope vector constants
 static RPUtlVec3 sVec70D4(2.6f, 0.0f, 0.0f);
 
@@ -501,8 +445,6 @@ extern "C" void fn_8026340C(Unk80260314Obj* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 97.70% (stores in retail order); the tail still uses the
-// UnkVirt18/UnkVirt28 stand-in casts for slots 0x238, 0x23C and 0x230.
 extern "C" void fn_802631E4(Unk80260314Obj* pObj) {
     fn_80259688(pObj);
 
@@ -584,14 +526,14 @@ extern "C" void fn_802631E4(Unk80260314Obj* pObj) {
     if (pObj->mpMtx290 != NULL) {
         pObj->mpMtx290->unk14();
     }
-    if (*(void**)(pObj + 0x238) != NULL) {
-        ((UnkVirt18*)*(void**)(pObj + 0x238))->V4();
+    if (pObj->mpUnk238 != NULL) {
+        pObj->mpUnk238->forceKill();
     }
-    if (*(void**)(pObj + 0x23C) != NULL) {
-        ((UnkVirt18*)*(void**)(pObj + 0x23C))->V4();
+    if (pObj->mpUnk23C != NULL) {
+        pObj->mpUnk23C->forceKill();
     }
-    if (*(void**)(pObj + 0x230) != NULL) {
-        ((UnkVirt28*)*(void**)(pObj + 0x230))->V5();
+    if (pObj->mpUnk230 != NULL) {
+        pObj->mpUnk230->unk1C();
     }
 }
 
@@ -1112,7 +1054,7 @@ extern "C" void fn_8026256C(Unk80260314Obj* pObj, int arg) {
 /**
  * @brief Rebuilds the model matrix and forwards it to the attached objects
  */
-extern "C" void fn_80262384(UnkCharacterModel* pObj) {
+extern "C" void fn_80262384(Unk80260314Obj* pObj) {
     nw4r::math::MTX34 mtx;
     nw4r::math::MTX34 mtx2;
 
@@ -1127,20 +1069,20 @@ extern "C" void fn_80262384(UnkCharacterModel* pObj) {
 
     pModel->Calc();
 
-    pObj->mMtx._00 = mtx._00;
-    pObj->mMtx._01 = mtx._01;
-    pObj->mMtx._02 = mtx._02;
-    pObj->mMtx._03 = mtx._03;
-    pObj->mMtx._10 = mtx._10;
-    pObj->mMtx._11 = mtx._11;
-    pObj->mMtx._12 = mtx._12;
-    pObj->mMtx._13 = mtx._13;
-    pObj->mMtx._20 = mtx._20;
-    pObj->mMtx._21 = mtx._21;
-    pObj->mMtx._22 = mtx._22;
-    pObj->mMtx._23 = mtx._23;
+    pObj->mMtx1DC._00 = mtx._00;
+    pObj->mMtx1DC._01 = mtx._01;
+    pObj->mMtx1DC._02 = mtx._02;
+    pObj->mMtx1DC._03 = mtx._03;
+    pObj->mMtx1DC._10 = mtx._10;
+    pObj->mMtx1DC._11 = mtx._11;
+    pObj->mMtx1DC._12 = mtx._12;
+    pObj->mMtx1DC._13 = mtx._13;
+    pObj->mMtx1DC._20 = mtx._20;
+    pObj->mMtx1DC._21 = mtx._21;
+    pObj->mMtx1DC._22 = mtx._22;
+    pObj->mMtx1DC._23 = mtx._23;
 
-    UnkMtxObj* pMtxObj = pObj->mpUnk28C;
+    Unk80263878Obj* pMtxObj = pObj->mpMtx28C;
     if (pMtxObj != NULL) {
         pMtxObj->mMtx._00 = mtx._00;
         pMtxObj->mMtx._01 = mtx._01;
@@ -1154,12 +1096,12 @@ extern "C" void fn_80262384(UnkCharacterModel* pObj) {
         pMtxObj->mMtx._21 = mtx._21;
         pMtxObj->mMtx._22 = mtx._22;
         pMtxObj->mMtx._23 = mtx._23;
-        pObj->mpUnk28C->v4();
+        pObj->mpMtx28C->unk18();
     }
 
     pObj->mpKokeshi->GetBodyModel()->GetWorldMtx((u16)pObj->mUnk100, &mtx2);
 
-    pMtxObj = pObj->mpUnk290;
+    pMtxObj = pObj->mpMtx290;
     if (pMtxObj != NULL) {
         pMtxObj->mMtx._00 = mtx2._00;
         pMtxObj->mMtx._01 = mtx2._01;
@@ -1173,7 +1115,7 @@ extern "C" void fn_80262384(UnkCharacterModel* pObj) {
         pMtxObj->mMtx._21 = mtx2._21;
         pMtxObj->mMtx._22 = mtx2._22;
         pMtxObj->mMtx._23 = mtx2._23;
-        pObj->mpUnk290->v4();
+        pObj->mpMtx290->unk18();
     }
 }
 
@@ -1433,14 +1375,17 @@ extern "C" void fn_80261CF0(Unk80260314Obj* pObj) {
     }
 }
 
-// TODO(fork): 94.57% layout/types: retail's frame is 0xD0 (ours 0xB0) from one
+// TODO(fork): 94.57% fake-only: retail's frame is 0xD0 (ours 0xB0) from one
 // more 12-byte slot, and its six extra instructions copy `f` into a Vec that
 // nothing reads. Only an assignment to that Vec survives: MWCC drops
 // `Vec x = f;` but keeps `x = f;`, scalarizing x into the slots 0x5C/0x0C/0x1C
 // (a 12-line toy reproduces it), so the original had a dead assignment, most
 // likely a by-value parameter of an inline whose body does not use it here.
 // The only shape at 100% declares that Vec and a declaration order no person
-// writes, so it is not source.
+// writes, so it is not source. An earlier batch re-confirmed the 100% (relocs and
+// literals clean) and swept declaration orders and copy forms: only that order
+// reaches 0 differing instructions (use order, alphabetical and x-last miss by
+// 12-39), so the release stands; best attempt in the attempts archive.
 extern "C" void fn_80261AF4(Unk80260314Obj* pObj, f32 value) {
     Unk80260314Model* pModel = pObj->mpUnk54;
 
@@ -1775,9 +1720,8 @@ extern "C" void fn_802610CC(Unk80260314Obj* pObj) {
         v38.z = v68.z;
         v38.y = lbl_804BE16C;
         f31 = lbl_804BE164;
-        f32 cur = pObj->mUnk3F8 + 1.0f;
-        pObj->mUnk3F8 = cur;
-        if (cur > lbl_804BE170) {
+        pObj->mUnk3F8 += 1.0f;
+        if (pObj->mUnk3F8 > lbl_804BE170) {
             fn_8025882C(pObj);
             pObj->mUnk3F0 = pObj->mUnk3F0 + 1;
             pObj->mUnk3F8 = 0.0f;
@@ -1788,8 +1732,8 @@ extern "C" void fn_802610CC(Unk80260314Obj* pObj) {
         fn_801BF32C(&v5C, &vA4, 20.0f);
         fn_801BF308(&v50, &vB0, &v5C);
         v98b.x = v50.x;
-        v98b.y = lbl_804BE16C;
         v98b.z = v50.z;
+        v98b.y = lbl_804BE16C;
         fn_801BF308(&v44, &vA4, &lbl_804A71F4);
         fn_801BF32C(&v38b, &v44, 20.0f);
         fn_801BF308(&v2C, &vB0, &v38b);
@@ -1800,9 +1744,8 @@ extern "C" void fn_802610CC(Unk80260314Obj* pObj) {
         v38.x = v20.x;
         v38.y = v20.y;
         v38.z = v20.z;
-        f32 cur = pObj->mUnk3F8 + 1.0f;
-        pObj->mUnk3F8 = cur;
-        if (cur > lbl_804BE174) {
+        pObj->mUnk3F8 += 1.0f;
+        if (pObj->mUnk3F8 > lbl_804BE174) {
             pObj->mUnk3F8 = lbl_804BE174;
         }
         f31 = 1.0f;
@@ -1824,8 +1767,8 @@ extern "C" void fn_802610CC(Unk80260314Obj* pObj) {
     v38.y = tail.y;
     v38.z = tail.z;
     pObj->mUnk148 = tail.x;
-    pObj->mUnk14C = tail.y;
-    pObj->mUnk150 = tail.z;
+    pObj->mUnk14C = v38.y;
+    pObj->mUnk150 = v38.z;
 }
 
 /**
@@ -1961,14 +1904,15 @@ extern "C" void fn_80260A48(Unk80260314Obj* pObj, f32 value) {
     d = g;
     PSMTXConcat(b.mtx, d.mtx, b.mtx);
 
+    EGG::Matrix34f& pos = pObj->mMtx324[2];
+    offset.x = pObj->mUnk3DC;
     offset.y = 0.0f;
     offset.z = 0.0f;
-    offset.x = pObj->mUnk3DC;
-    pObj->mMtx324[2]._03 = offset.x;
-    pObj->mMtx324[2]._13 = offset.y;
-    pObj->mMtx324[2]._23 = offset.z;
+    pos._03 = offset.x;
+    pos._13 = offset.y;
+    pos._23 = offset.z;
 
-    fn_801BEFC4(&h, &pObj->mMtx294[2], &pObj->mMtx324[2], pObj->mUnk3E4);
+    fn_801BEFC4(&h, &pObj->mMtx294[2], &pos, pObj->mUnk3E4);
     e = h;
     PSMTXConcat(b.mtx, e.mtx, pObj->mMtx25C.mtx);
 

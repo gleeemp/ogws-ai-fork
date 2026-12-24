@@ -187,8 +187,6 @@ static inline void BlendVec(nw4r::math::VEC3* pOut, const nw4r::math::VEC3& rA,
  *
  * @param pQuat[out] Rotation step
  */
-// TODO(fork): 99.35% registers: the instruction stream matches retail; only the
-// first t0 product and the mx load swap f5/f6.
 void RPUtlRigid::GetRotStep(Quaternion* pQuat) {
     // @bug The last two rows read mAngMom.y and mAngMom.z where mAngMom.x belongs
     f32 half = 0.5f;
@@ -197,7 +195,8 @@ void RPUtlRigid::GetRotStep(Quaternion* pQuat) {
     my = mAngMom.y;
     mz = mAngMom.z;
     f32 t0, t1, t2;
-    t0 = mx * mInvInertia.m[0][0] + my * mInvInertia.m[0][1] +
+    f32 xy = my * mInvInertia.m[0][1];
+    t0 = mx * mInvInertia.m[0][0] + xy +
          mz * mInvInertia.m[0][2];
     t1 = my * mInvInertia.m[1][0] + my * mInvInertia.m[1][1] +
          mz * mInvInertia.m[1][2];
@@ -486,8 +485,9 @@ extern "C" void fn_801B9EC0(RPUtlRigid* pObj, const nw4r::math::VEC3* pA,
  * @param friction Friction factor
  * @param scale Scale applied to the position delta
  */
-// TODO(fork): 93.33% registers: retail's dot - 0.0f keeps an fsubs that the
-// compiler folds from a literal; the rest of the sequence matches.
+// TODO(fork): 95.29% registers: the instruction sequence now matches retail's,
+// dot - zero included; the paired-single dot chains still colour their
+// temporaries one register off retail's allocation.
 extern "C" void fn_801BA284(RPUtlRigid* pObj, const nw4r::math::VEC3* pDelta,
                             f32 restitution, f32 friction, f32 scale) {
     pObj->mPos.x += pDelta->x * scale;
@@ -496,20 +496,21 @@ extern "C" void fn_801BA284(RPUtlRigid* pObj, const nw4r::math::VEC3* pDelta,
 
     f32 mag = PSVECMag((const Vec*)pDelta);
     if (mag > 0.0f) {
+        f32 zero = 0.0f;
         f32 t = friction - 1.0f;
         nw4r::math::VEC3 n;
-        nw4r::math::VEC3Scale(&n, pDelta, 1.0f / mag);
-        f32 dot = nw4r::math::VEC3Dot(&pObj->mVel, &n);
+        nw4r::math::VEC3ScaleReg(&n, pDelta, 1.0f / mag);
+        f32 dot = nw4r::math::VEC3Dot(&n, &pObj->mVel);
         nw4r::math::VEC3 impulse;
-        impulse.x = pObj->mVel.x - dot * n.x;
-        impulse.y = pObj->mVel.y - dot * n.y;
-        impulse.z = pObj->mVel.z - dot * n.z;
-
         nw4r::math::VEC3 fric;
+        impulse.x = pObj->mVel.x - (dot - zero) * n.x;
+        impulse.y = pObj->mVel.y - (dot - zero) * n.y;
+        impulse.z = pObj->mVel.z - (dot - zero) * n.z;
+
         nw4r::math::VEC3Scale(&fric, &impulse, t);
 
-        f32 dot2 = nw4r::math::VEC3Dot(&pObj->mVel, &n);
-        if (dot2 < 0.0f) {
+        f32 dot2 = nw4r::math::VEC3Dot(&n, &pObj->mVel);
+        if (dot2 < zero) {
             f32 k = -dot2 * (1.0f + restitution);
             fric.x += n.x * k;
             fric.y += n.y * k;

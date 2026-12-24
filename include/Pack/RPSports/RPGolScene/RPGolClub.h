@@ -214,10 +214,15 @@ public:
 //! creates it, fn_802AAF00 deletes it. The word at +0x604 it clears is the
 //! message count fn_802AADEC fills the buffers behind it with.
 //! fabricated: named for its vtable.
-class RPGolClub7EA8 : public RP_DEBUG_STUB_1 {
+//! The destructor is the class's only virtual and is defined out of line in
+//! RPGol_802AAD34.cpp: the generated deleting destructor is retail's
+//! fn_802AAEC0, which returns the pointer and never calls a base destructor,
+//! so the class has no base of its own.
+class RPGolClub7EA8 {
 public:
-    virtual ~RPGolClub7EA8() {} // at 0x8
-    virtual void V0();          // at 0xC
+    RPGolClub7EA8() : m604(0) {}
+
+    virtual ~RPGolClub7EA8(); // at 0x8, defined in RPGol_802AAD34.cpp
 
     char mBuffer[0x20][0x30]; // at 0x4 (one formatted message each)
     s32 m604;                // at 0x604 (number of buffers in use)

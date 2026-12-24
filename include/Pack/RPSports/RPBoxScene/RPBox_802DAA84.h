@@ -14,7 +14,7 @@ class Unk802DAA84Obj;
  * @brief Object the boxing effects are drawn by
  *
  * The object the scene's per-player objects keep at 0x270, and the one
- * fn_802D7A94 (RPBox_802D558C.cpp) virtual-calls at 0x5C. Its vtable pointer
+ * fn_802D7A94 (RPBox_802CF94C.cpp) virtual-calls at 0x5C. Its vtable pointer
  * sits at 0x5C: MWCC places it after the members the two units read, so the
  * float triple at 0x14 comes before it and the mode at 0x60 after.
  *
@@ -47,7 +47,7 @@ public:
  * @brief Object the effect keeps at 0x40
  *
  * TODO(fork): placeholder name; only the flag word at 0x8 is reached, by the
- * functions of RPBox_802DAA84.cpp.
+ * functions of RPBox_802CF94C.cpp.
  */
 class Unk802DAA84EffectParts {
 public:
@@ -75,12 +75,12 @@ struct Unk802DAA84Mtx {
  * members declared before the first virtual.
  *
  * The 0x148 scale, the 0x154 and 0x17C draw objects and the effect at 0x270
- * are the fields RPBox_802DAA84.cpp and RPBox_802D558C.cpp read; the state
+ * are the fields RPBox_802CF94C.cpp and RPBox_802CF94C.cpp read; the state
  * machine those two units drive at 0x28, 0x44, 0x48 and 0x5C is not declared
  * here yet.
  *
  * TODO(fork): placeholder name; the class has no symbol of its own, and
- * RPBox_802D558C.cpp and RPBox_803001EC.cpp still carry their own views of
+ * RPBox_802CF94C.cpp and RPBox_803001EC.cpp still carry their own views of
  * it (Unk802DA574State, Unk803002A4) instead of this one.
  */
 class Unk802DAA84Obj {

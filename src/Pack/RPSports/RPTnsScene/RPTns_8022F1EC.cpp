@@ -42,8 +42,8 @@ extern "C" u32 lbl_804A60C0[];
 extern nw4r::math::MTX33 lbl_804A47AC;
 extern "C" nw4r::math::VEC3 lbl_804A4794;
 extern "C" f32 s_cameraMtx__Q23EGG6DrawGX[3][4];
-extern "C" u8 lbl_804C2A08;
-extern "C" u8 lbl_804C2A0C;
+extern "C" const GXColor lbl_804C2A08;
+extern "C" const GXColor lbl_804C2A0C;
 extern "C" int fn_801BE1A8(void* pDst, void* pSrc);
 extern "C" void fn_801BE004(nw4r::math::MTX34* pMtx, const nw4r::math::VEC3& rPos,
                            const nw4r::math::MTX33& rRot, const nw4r::math::VEC3& rScale);
@@ -385,16 +385,6 @@ extern "C" void fn_8022F1EC(void) {
 }
 
 /**
- * @brief Color of four bytes
- */
-struct Color4 {
-    u8 r; // at 0x0
-    u8 g; // at 0x1
-    u8 b; // at 0x2
-    u8 a; // at 0x3
-};
-
-/**
  * @brief Tests a position against the object bounds
  */
 extern "C" int fn_8022F7C8(Unk8022F1EC* pObj, const Vec* pValue, f32 arg) {
@@ -433,9 +423,9 @@ extern "C" void fn_80230F74(Unk8022F1EC* pObj);
  * @param pArg Ball object
  * @param count Hit test count; the function does nothing when zero
  */
-// TODO(fork): 97.55% registers: the inlined list pop and push use different
-// scratch registers than retail and keep one redundant null test; every
-// operation and referent matches.
+// TODO(fork): 99.73% registers: the acquired entry sits in r29 where retail
+// keeps it in r27 (the colouring picks a fresh register instead of the one
+// pBallPos frees); every instruction and referent matches.
 extern "C" void fn_8022F318(Unk8022F1EC* pObj, Unk80230904Arg* pArg,
                             s32 count) {
     if (count == 0) {
@@ -498,7 +488,7 @@ check:
         effectPos.x -= pObj->field_10;
 
         Unk803C4564Entry* pEntry =
-            ((Unk803C4564*)pObj->field_30)->Acquire();
+            pObj->field_30->Acquire();
         if (pEntry != NULL) {
             pEntry->mpEffect->create();
             pEntry->mPos.x = effectPos.x;
@@ -514,8 +504,6 @@ check:
 /**
  * @brief Updates the marker geometry, its sound position and the active marks
  */
-// TODO(fork): scheduling: the colour lerp computes and stores green before red
-// in retail; the rest matches.
 extern "C" void fn_8022FC00(Unk8022F1EC* pObj) {
     pObj->field_28 -= 0.05f;
     if (pObj->field_28 < 0.0f) {
@@ -524,11 +512,10 @@ extern "C" void fn_8022FC00(Unk8022F1EC* pObj) {
 
     f32 inv = 1.0f - pObj->field_28;
     f32 t = pObj->field_28;
-    *(Color4*)((u8*)pObj + 0x1C) =
-        (Color4){(u8)(inv * ((const Color4*)&lbl_804C2A08)->r + t * ((const Color4*)&lbl_804C2A0C)->r),
-                 (u8)(inv * ((const Color4*)&lbl_804C2A08)->g + t * ((const Color4*)&lbl_804C2A0C)->g),
-                 (u8)(inv * ((const Color4*)&lbl_804C2A08)->b + t * ((const Color4*)&lbl_804C2A0C)->b),
-                 (u8)(inv * ((const Color4*)&lbl_804C2A08)->a + t * ((const Color4*)&lbl_804C2A0C)->a)};
+    pObj->mColor.r = (u8)(inv * lbl_804C2A08.r + t * lbl_804C2A0C.r);
+    pObj->mColor.g = (u8)(inv * lbl_804C2A08.g + t * lbl_804C2A0C.g);
+    pObj->mColor.b = (u8)(inv * lbl_804C2A08.b + t * lbl_804C2A0C.b);
+    pObj->mColor.a = (u8)(inv * lbl_804C2A08.a + t * lbl_804C2A0C.a);
 
     Unk803C4570* pThis = (Unk803C4570*)pObj;
     (pThis->*lbl_803C4528[pObj->field_0C])();
@@ -566,9 +553,9 @@ extern "C" void fn_8022FC00(Unk8022F1EC* pObj) {
     soundPos.z = -117.0f;
     pObj->field_2C->set3DPosition(soundPos);
 
-    ((Unk803C4564*)pObj->field_30)->mpActiveList->Rewind();
+    pObj->field_30->mpActiveList->Rewind();
     Unk803C4564Entry* pEntry;
-    while ((pEntry = ((Unk803C4564*)pObj->field_30)->mpActiveList->Next()) != NULL) {
+    while ((pEntry = pObj->field_30->mpActiveList->Next()) != NULL) {
 
         nw4r::math::VEC3 pos = pEntry->mPos;
 
@@ -580,7 +567,7 @@ extern "C" void fn_8022FC00(Unk8022F1EC* pObj) {
             pEntry->mLife = 0.0f;
             pEntry->mpEffect->forceKill();
 
-            ((Unk803C4564*)pObj->field_30)->ReleaseCurrent();
+            pObj->field_30->ReleaseCurrent();
         } else {
             pos.x += pObj->field_10;
             pEntry->mpEffect->setPos(pos);
@@ -622,24 +609,19 @@ extern "C" void fn_8022F890(Unk8022F1EC* pObj) {
     EGG::DrawGX::DrawDL(EGG::DrawGX::DL_CUBE, mtx0, color);
 }
 
-// TODO(fork): 96.31% scheduling: f0 is loaded before the colour bytes and the call zero before them (retail after)
 /**
  * @brief Initializes the object and refills its queue
  */
 extern "C" void fn_80230108(Unk8022F1EC* pObj) {
-    u8 r = ((u8*)&lbl_804C2A08)[0];
-    u8 g = ((u8*)&lbl_804C2A08)[1];
-    u8 b = ((u8*)&lbl_804C2A08)[2];
-    u8 a = ((u8*)&lbl_804C2A08)[3];
     pObj->field_10 = 0.0f;
     pObj->field_14 = 100.0f;
-    *(Color4*)((u8*)pObj + 0x1C) = (Color4){r, g, b, a};
+    pObj->mColor = lbl_804C2A08;
     pObj->field_20 = 0.2f;
     pObj->field_24 = 0;
     pObj->field_28 = 0.0f;
     fn_8022FAE8(pObj, 0);
 
-    ((Unk803C4564*)pObj->field_30)->Reset();
+    pObj->field_30->Reset();
 }
 
 /**

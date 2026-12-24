@@ -76,6 +76,11 @@ extern "C" BOOL fn_802B687C(const void* a, const void* b, VEC3* pOutPoint,
  * @param pOutDist Remaining distance output (optional)
  * @return Whether the points are within the cylinder
  */
+// TODO(fork): this function and fn_802B687C read 0.0f at lbl_804C48F0 while the five
+// functions before them read it at lbl_804C48D0: a file holds a constant once, so this
+// is two files and the border is 0x802B66C4 (docs/linking.md rule 5). Splitting there
+// links and hashes, but gate.py books the two moved functions as regressed (papercut
+// p482), so the unit stays NonMatching until that is fixed.
 extern "C" BOOL fn_802B66C4(const void* a, const void* b, f32 f1, f32 f2, f32 f3,
                             VEC3* pOutPoint, f32* pOutDist) {
     f32 radius = f1 + f2;
@@ -201,8 +206,8 @@ extern "C" void fn_802B6398(UnkViewClipper* pObj, f32 fov, f32 aspect, f32 angle
     pObj->m00 = halfW;
     pObj->m04 = halfH;
 
-    f32 tanFov =
-        tan(0.5f * angle * 0.7111111f * 0.024543693f);
+    f32 halfAngle = 0.5f * angle;
+    f32 tanFov = tan(halfAngle * 0.7111111f * 0.024543693f);
     f32 t = pObj->m00 * tanFov;
 
     f32 tx = t * fov / aspect;

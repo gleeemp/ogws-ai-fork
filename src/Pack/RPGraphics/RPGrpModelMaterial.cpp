@@ -1,29 +1,9 @@
 #include <Pack/RPGraphics.h>
 
-extern "C" void* fn_801B3DB0(void* pObj, int freeFlag) {
-    if (pObj != NULL && freeFlag > 0) {
-        ::operator delete(pObj);
-    }
-    return pObj;
-}
-
-extern "C" void fn_801B284C(RPGrpModelMaterial* pMat, u32 mapMode) {
-    nw4r::g3d::ResTexSrt srt;
-
-    if (!pMat->mCopiedMatAccess.IsValid()) {
-        srt = pMat->mResMat.GetResTexSrt();
-    } else {
-        nw4r::g3d::ResTexSrt copied = pMat->mCopiedMatAccess.GetResTexSrt(false);
-
-        if (copied.IsValid()) {
-            srt = copied;
-        } else {
-            srt = pMat->mResMat.GetResTexSrt();
-        }
-    }
-
-    EGG::G3DUtility::setManualMapMode(srt, mapMode);
-}
+extern "C" bool fn_801B29A8(RPGrpModelMaterial* pMat, u8 index,
+                            RPGrpModelMaterial::ChanColor* pColor);
+extern "C" void fn_801B2B4C(RPGrpModelMaterial* pMat,
+                            RPGrpModelMaterial::PixMode* pMode);
 
 static inline nw4r::g3d::ResGenMode GetGenMode(RPGrpModelMaterial& rMat) {
     if (!rMat.mCopiedMatAccess.IsValid()) {
@@ -37,43 +17,7 @@ static inline nw4r::g3d::ResGenMode GetGenMode(RPGrpModelMaterial& rMat) {
     return rMat.mResMat.GetResGenMode();
 }
 
-extern "C" void fn_801B28C8(RPGrpModelMaterial* pMat, const u8* pGenMode) {
-    nw4r::g3d::ResGenMode genMode = GetGenMode(*pMat);
-
-    genMode.GXSetNumChans(pGenMode[0]);
-    genMode.GXSetNumTexGens(pGenMode[1]);
-    genMode.GXSetNumTevStages(pGenMode[2]);
-    genMode.GXSetNumIndStages(pGenMode[3]);
-    genMode.GXSetCullMode((pMat->unk6 & 1) ? (GXCullMode)pGenMode[4]
-                                           : GX_CULL_ALL);
-
-    if (pMat->unk6 & 1) {
-        pMat->unk6 |= 2;
-    } else {
-        pMat->unk6 &= ~2;
-    }
-}
-
-/**
- * @brief GenMode values read from a material
- */
-struct GenModeInfo {
-    u8 numChans;     // at 0x0
-    u8 numTexGens;   // at 0x1
-    u8 numTevStages; // at 0x2
-    u8 numIndStages; // at 0x3
-    u8 cullMode;     // at 0x4
-};
-
-extern "C" void fn_801B2CF0(RPGrpModelMaterial* pMat, GenModeInfo& rInfo) {
-    rInfo.numChans = GetGenMode(*pMat).GXGetNumChans();
-    rInfo.numTevStages = GetGenMode(*pMat).GXGetNumTevStages();
-    rInfo.numTexGens = GetGenMode(*pMat).GXGetNumTexGens();
-    rInfo.numIndStages = GetGenMode(*pMat).GXGetNumIndStages();
-    rInfo.cullMode = GetGenMode(*pMat).GXGetCullMode();
-}
-
-static nw4r::g3d::ResMatChan GetMatChan(RPGrpModelMaterial* pMat) {
+static inline nw4r::g3d::ResMatChan GetMatChan(RPGrpModelMaterial* pMat) {
     if (!pMat->mCopiedMatAccess.IsValid()) {
         return pMat->mResMat.GetResMatChan();
     }
@@ -85,7 +29,7 @@ static nw4r::g3d::ResMatChan GetMatChan(RPGrpModelMaterial* pMat) {
     return pMat->mResMat.GetResMatChan();
 }
 
-static nw4r::g3d::ResMatPix GetMatPix(RPGrpModelMaterial* pMat) {
+static inline nw4r::g3d::ResMatPix GetMatPix(RPGrpModelMaterial* pMat) {
     if (!pMat->mCopiedMatAccess.IsValid()) {
         return pMat->mResMat.GetResMatPix();
     }
@@ -97,7 +41,7 @@ static nw4r::g3d::ResMatPix GetMatPix(RPGrpModelMaterial* pMat) {
     return pMat->mResMat.GetResMatPix();
 }
 
-static nw4r::g3d::ResMatTevColor GetMatTevColor(RPGrpModelMaterial* pMat) {
+static inline nw4r::g3d::ResMatTevColor GetMatTevColor(RPGrpModelMaterial* pMat) {
     if (!pMat->mCopiedMatAccess.IsValid()) {
         return pMat->mResMat.GetResMatTevColor();
     }
@@ -110,7 +54,7 @@ static nw4r::g3d::ResMatTevColor GetMatTevColor(RPGrpModelMaterial* pMat) {
     return pMat->mResMat.GetResMatTevColor();
 }
 
-static nw4r::g3d::ResTev GetTev(RPGrpModelMaterial* pMat) {
+static inline nw4r::g3d::ResTev GetTev(RPGrpModelMaterial* pMat) {
     if (!pMat->mCopiedMatAccess.IsValid()) {
         return static_cast<const nw4r::g3d::ResMat&>(pMat->mResMat).GetResTev();
     }
@@ -122,7 +66,7 @@ static nw4r::g3d::ResTev GetTev(RPGrpModelMaterial* pMat) {
     return static_cast<const nw4r::g3d::ResMat&>(pMat->mResMat).GetResTev();
 }
 
-static nw4r::g3d::ResTexSrt GetTexSrt(RPGrpModelMaterial* pMat) {
+static inline nw4r::g3d::ResTexSrt GetTexSrt(RPGrpModelMaterial* pMat) {
     if (!pMat->mCopiedMatAccess.IsValid()) {
         return pMat->mResMat.GetResTexSrt();
     }
@@ -134,110 +78,18 @@ static nw4r::g3d::ResTexSrt GetTexSrt(RPGrpModelMaterial* pMat) {
     return pMat->mResMat.GetResTexSrt();
 }
 
-static void EndEditMatChan(RPGrpModelMaterial* pMat) {
+static inline void EndEditMatChan(RPGrpModelMaterial* pMat) {
     if (pMat->mCopiedMatAccess.IsValid()) {
         pMat->mCopiedMatAccess.GetResMatChan(false);
     }
 }
 
-DECL_SECTION(".sdata2") extern u8 lbl_804C18D0[];
-DECL_SECTION(".sdata2") extern u8 lbl_804C18D4[];
-
-extern "C" bool fn_801B29A8(RPGrpModelMaterial* pMat, u8 index,
-                            RPGrpModelMaterial::ChanColor* pColor) {
-    const u8* pChan = lbl_804C18D0 + index * 2;
-    bool result = false;
-    GXColor matColor;
-    GXColor ambColor;
-
-    for (int i = 0; i < 2; i++, pChan++) {
-        bool matOk = GetMatChan(pMat).GXGetChanMatColor((GXChannelID)*pChan,
-                                                        &matColor);
-        bool ambOk = GetMatChan(pMat).GXGetChanAmbColor((GXChannelID)*pChan,
-                                                        &ambColor);
-
-        if (matOk || ambOk) {
-            result = true;
-
-            if (i == 0) {
-                if (matOk) {
-                    pColor->mat.r = matColor.r;
-                    pColor->mat.g = matColor.g;
-                    pColor->mat.b = matColor.b;
-                } else {
-                    pColor->mat.r = pColor->mat.g = pColor->mat.b = 0xFF;
-                }
-
-                if (ambOk) {
-                    pColor->amb.r = ambColor.r;
-                    pColor->amb.g = ambColor.g;
-                    pColor->amb.b = ambColor.b;
-                } else {
-                    pColor->amb.r = pColor->amb.g = pColor->amb.b = 0xFF;
-                }
-            } else {
-                if (matOk) {
-                    pColor->mat.a = matColor.a;
-                } else {
-                    pColor->mat.a = 0xFF;
-                }
-
-                if (ambOk) {
-                    pColor->amb.a = ambColor.a;
-                } else {
-                    pColor->amb.a = 0xFF;
-                }
-            }
-        }
-    }
-
-    return result;
-}
-
-extern "C" void fn_801B2B4C(RPGrpModelMaterial* pMat,
-                            RPGrpModelMaterial::PixMode* pMode) {
-    nw4r::g3d::ResMatPix pix = GetMatPix(pMat);
-    GXCompare comp0;
-    GXCompare comp1;
-    GXAlphaOp alphaOp;
-    GXCompare zFunc;
-    GXBlendMode blendMode;
-    GXBlendFactor blendSrc;
-    GXBlendFactor blendDst;
-    GXLogicOp logicOp;
-    u8 ref0;
-    u8 ref1;
-    GXBool zEnable;
-    GXBool zWrite;
-    GXBool dstAlphaEnable;
-    u8 dstAlpha;
-
-    if (pix.GXGetAlphaCompare(&comp0, &ref0, &alphaOp, &comp1, &ref1)) {
-        pMode->comp0 = comp0;
-        pMode->comp1 = comp1;
-        pMode->ref0 = ref0;
-        pMode->ref1 = ref1;
-        pMode->alphaOp = alphaOp;
-    }
-
-    if (pix.GXGetZMode(&zEnable, &zFunc, &zWrite)) {
-        pMode->zTest = zEnable;
-        pMode->zUpdate = zWrite != GX_FALSE;
-        pMode->zComp = zFunc;
-    }
-
-    if (pix.GXGetBlendMode(&blendMode, &blendSrc, &blendDst, &logicOp)) {
-        pMode->blendMode = blendMode;
-        pMode->srcFactor = blendSrc;
-        pMode->dstFactor = blendDst;
-        pMode->logicOp = logicOp;
-    }
-
-    if (pix.GXGetDstAlpha(&dstAlphaEnable, &dstAlpha)) {
-        pMode->dstAlphaTest = dstAlphaEnable;
-        pMode->dstAlpha = dstAlpha;
-    }
-}
+// One colour index drives two channels: the colour, then its alpha. Each read
+// site keeps its own copy of the table.
+static const u8 sChanColorIds[GX_ALPHA1 - GX_COLOR0 + 1] = {GX_COLOR0, GX_ALPHA0,
+                                                         GX_COLOR1, GX_ALPHA1};
+static const u8 sChanAlphaIds[GX_ALPHA1 - GX_COLOR0 + 1] = {GX_COLOR0, GX_ALPHA0,
+                                                         GX_COLOR1, GX_ALPHA1};
 
 // Pixel engine defaults: alpha test always passes, z test/update on (LEQUAL),
 // blending off with the usual source-alpha factors
@@ -248,117 +100,115 @@ static const RPGrpModelMaterial::PixMode sDefaultPixMode = {
     GX_BL_SRCALPHA,   GX_BL_INVSRCALPHA, GX_LO_CLEAR,
     false,            0,                 {0, 0}};
 
-// TODO(fork): 99.10% registers: the shape is right, the remaining differences are the
-// compiler's stack slots and register order for the ResMatChan/GXColor temporaries.
-void RPGrpModelMaterial::Calc() {
-    bool cullSynced = (unk6 & 1) == ((unk6 >> 1) & 1);
-    if ((mSyncFlags & ESyncFlag_ResGenMode) || !cullSynced) {
-        nw4r::g3d::ResGenMode genMode = GetGenMode(*this);
-        genMode.GXSetNumChans(mNumChans);
-        genMode.GXSetNumTexGens(mNumTexGens);
-        genMode.GXSetNumTevStages(mNumTevStages);
-        genMode.GXSetNumIndStages(mNumIndStages);
-        genMode.GXSetCullMode((unk6 & 1) ? static_cast<GXCullMode>(mCullMode)
-                                        : GX_CULL_ALL);
+static inline void SyncGenMode(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResGenMode genMode = GetGenMode(*pMat);
+    genMode.GXSetNumChans(pMat->mNumChans);
+    genMode.GXSetNumTexGens(pMat->mNumTexGens);
+    genMode.GXSetNumTevStages(pMat->mNumTevStages);
+    genMode.GXSetNumIndStages(pMat->mNumIndStages);
+    genMode.GXSetCullMode((pMat->unk6 & 1)
+                              ? static_cast<GXCullMode>(pMat->mCullMode)
+                              : GX_CULL_ALL);
 
-        if (unk6 & 1) {
-            unk6 |= 2;
-        } else {
-            unk6 &= ~2;
+    if (pMat->unk6 & 1) {
+        pMat->unk6 |= 2;
+    } else {
+        pMat->unk6 &= ~2;
+    }
+}
+
+// One channel's state; Calc runs the loop, so its index and pointer stay Calc's
+// own locals
+static inline void SyncChanCtrl(RPGrpModelMaterial* pMat, u8 chan,
+                         const RPGrpModelMaterial::ChanCtrl& rCtrl) {
+    GetMatChan(pMat).GXSetChanCtrl(
+        static_cast<GXChannelID>(chan), rCtrl.enable,
+        static_cast<GXColorSrc>(rCtrl.ambSrc),
+        static_cast<GXColorSrc>(rCtrl.matSrc),
+        static_cast<GXLightID>(rCtrl.lightMask),
+        static_cast<GXDiffuseFn>(rCtrl.diffuseFn),
+        static_cast<GXAttnFn>(rCtrl.attnFn));
+    EndEditMatChan(pMat);
+}
+
+static inline void SyncChanColor(RPGrpModelMaterial* pMat) {
+    int i;
+    u8 id1;
+    u8 id0;
+    RPGrpModelMaterial::ChanColor* pColor;
+    RPGrpModelMaterial* pObj = pMat;
+
+    for (i = 0; i < 2; i++) {
+        pColor = pObj->mpChanColors[0];
+        if (pColor != NULL) {
+            GetMatChan(pMat).GXSetChanMatColor(
+                static_cast<GXChannelID>(id0 = sChanAlphaIds[(u8)i * 2 + 0]),
+                pColor->mat);
+            GetMatChan(pMat).GXSetChanMatColor(
+                static_cast<GXChannelID>(id1 = sChanAlphaIds[(u8)i * 2 + 1]),
+                pColor->mat);
+            GetMatChan(pMat).GXSetChanAmbColor(static_cast<GXChannelID>(id0),
+                                               pColor->amb);
+            GetMatChan(pMat).GXSetChanAmbColor(static_cast<GXChannelID>(id1),
+                                               pColor->amb);
+            EndEditMatChan(pMat);
+        }
+        pObj = reinterpret_cast<RPGrpModelMaterial*>(
+            reinterpret_cast<char*>(pObj) + 4);
+    }
+}
+
+static inline void SyncPixMode(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResMatPix pix = GetMatPix(pMat);
+    pix.GXSetAlphaCompare(
+        static_cast<GXCompare>(pMat->mPixMode.comp0), pMat->mPixMode.ref0,
+        static_cast<GXAlphaOp>(pMat->mPixMode.alphaOp),
+        static_cast<GXCompare>(pMat->mPixMode.comp1), pMat->mPixMode.ref1);
+    pix.GXSetZMode(pMat->mPixMode.zTest,
+                   static_cast<GXCompare>(pMat->mPixMode.zComp),
+                   pMat->mPixMode.zUpdate);
+    pix.GXSetBlendMode(
+        static_cast<GXBlendMode>(pMat->mPixMode.blendMode),
+        static_cast<GXBlendFactor>(pMat->mPixMode.srcFactor),
+        static_cast<GXBlendFactor>(pMat->mPixMode.dstFactor),
+        static_cast<GXLogicOp>(pMat->mPixMode.logicOp));
+    pix.GXSetDstAlpha(pMat->mPixMode.dstAlphaTest,
+                      pMat->mPixMode.dstAlpha);
+    pix.DCStore(false);
+}
+
+static inline void SyncTevColor(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResMatTevColor tevColor = GetMatTevColor(pMat);
+    for (int i = 0; i < 4; i++) {
+        tevColor.GXSetTevKColor(static_cast<GXTevKColorID>(i),
+                                pMat->mTevKColors[i]);
+    }
+    for (int i = 0; i < 3; i++) {
+        tevColor.GXSetTevColorS10(static_cast<GXTevRegID>(i + 1),
+                                  pMat->mTevColors[i]);
+    }
+    tevColor.DCStore(false);
+}
+
+static inline void SyncTevSwap(RPGrpModelMaterial* pMat) {
+    for (int i = 0; i < 4; i++) {
+        GetTev(pMat).GXSetTevSwapModeTable(
+            static_cast<GXTevSwapSel>(i),
+            static_cast<GXTevColorChan>(pMat->mSwapTable[i][0]),
+            static_cast<GXTevColorChan>(pMat->mSwapTable[i][1]),
+            static_cast<GXTevColorChan>(pMat->mSwapTable[i][2]),
+            static_cast<GXTevColorChan>(pMat->mSwapTable[i][3]));
+    }
+    GetTev(pMat).DCStore(false);
+}
+
+static inline void SyncEffectMtx(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResTexSrt texSrt = GetTexSrt(pMat);
+    for (int i = 0; i < 8; i++) {
+        if (pMat->mpEffectMtx[i] != NULL) {
+            texSrt.SetEffectMtx(static_cast<u8>(i), pMat->mpEffectMtx[i]);
         }
     }
-
-    if (mSyncFlags & ESyncFlag_ChanCtrl) {
-        ChanCtrl* pCtrl;
-        for (int i = 0; i < 4; i++) {
-            pCtrl = mpChanCtrls[i];
-            if (pCtrl != NULL) {
-                GetMatChan(this).GXSetChanCtrl(
-                    static_cast<GXChannelID>((u8)i), pCtrl->enable,
-                    static_cast<GXColorSrc>(pCtrl->ambSrc),
-                    static_cast<GXColorSrc>(pCtrl->matSrc),
-                    static_cast<GXLightID>(pCtrl->lightMask),
-                    static_cast<GXDiffuseFn>(pCtrl->diffuseFn),
-                    static_cast<GXAttnFn>(pCtrl->attnFn));
-                EndEditMatChan(this);
-            }
-        }
-    }
-
-    if (mSyncFlags & ESyncFlag_ChanColor) {
-        for (int i = 0; i < 2; i++) {
-            ChanColor* pColor = mpChanColors[i];
-            if (pColor != NULL) {
-                u8 id1;
-                u8 id0;
-                GetMatChan(this).GXSetChanMatColor(
-                    static_cast<GXChannelID>(id0 = lbl_804C18D4[(u8)i * 2 + 0]),
-                    pColor->mat);
-                GetMatChan(this).GXSetChanMatColor(
-                    static_cast<GXChannelID>(id1 = lbl_804C18D4[(u8)i * 2 + 1]),
-                    pColor->mat);
-                GetMatChan(this).GXSetChanAmbColor(
-                    static_cast<GXChannelID>(id0), pColor->amb);
-                GetMatChan(this).GXSetChanAmbColor(
-                    static_cast<GXChannelID>(id1), pColor->amb);
-                EndEditMatChan(this);
-            }
-        }
-    }
-
-    if (mSyncFlags & ESyncFlag_ResMatPix) {
-        nw4r::g3d::ResMatPix pix = GetMatPix(this);
-        pix.GXSetAlphaCompare(
-            static_cast<GXCompare>(mPixMode.comp0), mPixMode.ref0,
-            static_cast<GXAlphaOp>(mPixMode.alphaOp),
-            static_cast<GXCompare>(mPixMode.comp1), mPixMode.ref1);
-        pix.GXSetZMode(mPixMode.zTest,
-                       static_cast<GXCompare>(mPixMode.zComp),
-                       mPixMode.zUpdate);
-        pix.GXSetBlendMode(static_cast<GXBlendMode>(mPixMode.blendMode),
-                           static_cast<GXBlendFactor>(mPixMode.srcFactor),
-                           static_cast<GXBlendFactor>(mPixMode.dstFactor),
-                           static_cast<GXLogicOp>(mPixMode.logicOp));
-        pix.GXSetDstAlpha(mPixMode.dstAlphaTest, mPixMode.dstAlpha);
-        pix.DCStore(false);
-    }
-
-    if (mSyncFlags & ESyncFlag_ResMatTev) {
-        nw4r::g3d::ResMatTevColor tevColor = GetMatTevColor(this);
-        for (int i = 0; i < 4; i++) {
-            tevColor.GXSetTevKColor(static_cast<GXTevKColorID>(i),
-                                    mTevKColors[i]);
-        }
-        for (int i = 0; i < 3; i++) {
-            tevColor.GXSetTevColorS10(static_cast<GXTevRegID>(i + 1),
-                                     mTevColors[i]);
-        }
-        tevColor.DCStore(false);
-    }
-
-    if (mSyncFlags & ESyncFlag_TevSwap) {
-        for (int i = 0; i < 4; i++) {
-            GetTev(this).GXSetTevSwapModeTable(
-                static_cast<GXTevSwapSel>(i),
-                static_cast<GXTevColorChan>(mSwapTable[i][0]),
-                static_cast<GXTevColorChan>(mSwapTable[i][1]),
-                static_cast<GXTevColorChan>(mSwapTable[i][2]),
-                static_cast<GXTevColorChan>(mSwapTable[i][3]));
-        }
-        GetTev(this).DCStore(false);
-    }
-
-    if (mSyncFlags & ESyncFlag_EffectMtx) {
-        nw4r::g3d::ResTexSrt texSrt = GetTexSrt(this);
-        for (int i = 0; i < 8; i++) {
-            if (mpEffectMtx[i] != NULL) {
-                texSrt.SetEffectMtx(static_cast<u8>(i), mpEffectMtx[i]);
-            }
-        }
-    }
-
-    mSyncFlags = 0;
-    unk4 = 0;
 }
 
 static inline bool GetChanCtrl(RPGrpModelMaterial* pMat, u8 chan,
@@ -384,8 +234,48 @@ static inline bool GetChanCtrl(RPGrpModelMaterial* pMat, u8 chan,
     return false;
 }
 
-// TODO(fork): 99.83% registers: every instruction is there, only stack slots of the
-// inlined helpers' temporaries and one loop register pair differ.
+static inline void ReadTevColors(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResMatTevColor tevColor = GetMatTevColor(pMat);
+    for (int i = 0; i < 4; i++) {
+        tevColor.GXGetTevKColor(static_cast<GXTevKColorID>(i),
+                                &pMat->mTevKColors[i]);
+    }
+    for (int i = 0; i < 3; i++) {
+        tevColor.GXGetTevColorS10(static_cast<GXTevRegID>(i + 1),
+                                  &pMat->mTevColors[i]);
+    }
+}
+
+static inline void ReadTevSwap(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResTev tev = GetTev(pMat);
+    for (int i = 0; i < 4; i++) {
+        GXTevColorChan red;
+        GXTevColorChan green;
+        GXTevColorChan blue;
+        GXTevColorChan alpha;
+        if (tev.GXGetTevSwapModeTable(static_cast<GXTevSwapSel>(i), &red,
+                                      &green, &blue, &alpha)) {
+            pMat->mSwapTable[i][0] = red;
+            pMat->mSwapTable[i][1] = green;
+            pMat->mSwapTable[i][2] = blue;
+            pMat->mSwapTable[i][3] = alpha;
+        }
+    }
+}
+
+static inline void ReadEffectMtx(RPGrpModelMaterial* pMat) {
+    nw4r::g3d::ResTexSrt texSrt = GetTexSrt(pMat);
+    for (u32 i = 0; i < 8; i++) {
+        nw4r::math::MTX34 mtx;
+        if (texSrt.GetEffectMtx(i, &mtx)) {
+            pMat->mpEffectMtx[i] =
+                static_cast<nw4r::math::MTX34*>(&texSrt.ref().effect[i].effectMtx);
+        }
+    }
+}
+
+RPGrpModelMaterial::~RPGrpModelMaterial() {}
+
 RPGrpModelMaterial::RPGrpModelMaterial(RPGrpModel* pModel, u16 idx)
     : mSyncFlags(0),
       unk4(0),
@@ -442,38 +332,9 @@ RPGrpModelMaterial::RPGrpModelMaterial(RPGrpModel* pModel, u16 idx)
     fn_801B2B4C(this, &mPixMode);
     mpTevStageBuf = new u8[mNumTevStages];
 
-    nw4r::g3d::ResMatTevColor tevColor = GetMatTevColor(this);
-    for (int i = 0; i < 4; i++) {
-        tevColor.GXGetTevKColor(static_cast<GXTevKColorID>(i), &mTevKColors[i]);
-    }
-    for (int i = 0; i < 3; i++) {
-        tevColor.GXGetTevColorS10(static_cast<GXTevRegID>(i + 1),
-                                 &mTevColors[i]);
-    }
-
-    nw4r::g3d::ResTev tev = GetTev(this);
-    for (int i = 0; i < 4; i++) {
-        GXTevColorChan red;
-        GXTevColorChan green;
-        GXTevColorChan blue;
-        GXTevColorChan alpha;
-        if (tev.GXGetTevSwapModeTable(static_cast<GXTevSwapSel>(i), &red,
-                                      &green, &blue, &alpha)) {
-            mSwapTable[i][0] = red;
-            mSwapTable[i][1] = green;
-            mSwapTable[i][2] = blue;
-            mSwapTable[i][3] = alpha;
-        }
-    }
-
-    nw4r::g3d::ResTexSrt texSrt = GetTexSrt(this);
-    for (u32 i = 0; i < 8; i++) {
-        nw4r::math::MTX34 mtx;
-        if (texSrt.GetEffectMtx(i, &mtx)) {
-            mpEffectMtx[i] =
-                static_cast<nw4r::math::MTX34*>(&texSrt.ref().effect[i].effectMtx);
-        }
-    }
+    ReadTevColors(this);
+    ReadTevSwap(this);
+    ReadEffectMtx(this);
 
     for (int i = 0; i < 8; i++) {
         nw4r::g3d::ResTexSrt srt = GetTexSrt(this);
@@ -486,4 +347,194 @@ RPGrpModelMaterial::RPGrpModelMaterial(RPGrpModel* pModel, u16 idx)
             srt.SetMapMode(static_cast<u8>(i), mode, camRef, lightRef);
         }
     }
+}
+
+void RPGrpModelMaterial::Calc() {
+    bool cullSynced = (unk6 & 1) == ((unk6 >> 1) & 1);
+    if ((mSyncFlags & ESyncFlag_ResGenMode) || !cullSynced) {
+        SyncGenMode(this);
+    }
+
+    if (mSyncFlags & ESyncFlag_ChanCtrl) {
+        ChanCtrl* pCtrl;
+        for (int i = 0; i < 4; i++) {
+            pCtrl = mpChanCtrls[i];
+            if (pCtrl != NULL) {
+                SyncChanCtrl(this, static_cast<u8>(i), *pCtrl);
+            }
+        }
+    }
+
+    if (mSyncFlags & ESyncFlag_ChanColor) {
+        SyncChanColor(this);
+    }
+
+    if (mSyncFlags & ESyncFlag_ResMatPix) {
+        SyncPixMode(this);
+    }
+
+    if (mSyncFlags & ESyncFlag_ResMatTev) {
+        SyncTevColor(this);
+    }
+
+    if (mSyncFlags & ESyncFlag_TevSwap) {
+        SyncTevSwap(this);
+    }
+
+    if (mSyncFlags & ESyncFlag_EffectMtx) {
+        SyncEffectMtx(this);
+    }
+
+    mSyncFlags = 0;
+    unk4 = 0;
+}
+
+/**
+ * @brief GenMode values read from a material
+ */
+struct GenModeInfo {
+    u8 numChans;     // at 0x0
+    u8 numTexGens;   // at 0x1
+    u8 numTevStages; // at 0x2
+    u8 numIndStages; // at 0x3
+    u8 cullMode;     // at 0x4
+};
+
+extern "C" void fn_801B2CF0(RPGrpModelMaterial* pMat, GenModeInfo& rInfo) {
+    rInfo.numChans = GetGenMode(*pMat).GXGetNumChans();
+    rInfo.numTevStages = GetGenMode(*pMat).GXGetNumTevStages();
+    rInfo.numTexGens = GetGenMode(*pMat).GXGetNumTexGens();
+    rInfo.numIndStages = GetGenMode(*pMat).GXGetNumIndStages();
+    rInfo.cullMode = GetGenMode(*pMat).GXGetCullMode();
+}
+
+extern "C" void fn_801B2B4C(RPGrpModelMaterial* pMat,
+                            RPGrpModelMaterial::PixMode* pMode) {
+    nw4r::g3d::ResMatPix pix = GetMatPix(pMat);
+    GXCompare comp0;
+    GXCompare comp1;
+    GXAlphaOp alphaOp;
+    GXCompare zFunc;
+    GXBlendMode blendMode;
+    GXBlendFactor blendSrc;
+    GXBlendFactor blendDst;
+    GXLogicOp logicOp;
+    u8 ref0;
+    u8 ref1;
+    GXBool zEnable;
+    GXBool zWrite;
+    GXBool dstAlphaEnable;
+    u8 dstAlpha;
+
+    if (pix.GXGetAlphaCompare(&comp0, &ref0, &alphaOp, &comp1, &ref1)) {
+        pMode->comp0 = comp0;
+        pMode->comp1 = comp1;
+        pMode->ref0 = ref0;
+        pMode->ref1 = ref1;
+        pMode->alphaOp = alphaOp;
+    }
+
+    if (pix.GXGetZMode(&zEnable, &zFunc, &zWrite)) {
+        pMode->zTest = zEnable;
+        pMode->zUpdate = zWrite != GX_FALSE;
+        pMode->zComp = zFunc;
+    }
+
+    if (pix.GXGetBlendMode(&blendMode, &blendSrc, &blendDst, &logicOp)) {
+        pMode->blendMode = blendMode;
+        pMode->srcFactor = blendSrc;
+        pMode->dstFactor = blendDst;
+        pMode->logicOp = logicOp;
+    }
+
+    if (pix.GXGetDstAlpha(&dstAlphaEnable, &dstAlpha)) {
+        pMode->dstAlphaTest = dstAlphaEnable;
+        pMode->dstAlpha = dstAlpha;
+    }
+}
+
+extern "C" bool fn_801B29A8(RPGrpModelMaterial* pMat, u8 index,
+                            RPGrpModelMaterial::ChanColor* pColor) {
+    const u8* pChan = sChanColorIds + index * 2;
+    bool result = false;
+    GXColor matColor;
+    GXColor ambColor;
+
+    for (int i = 0; i < 2; i++, pChan++) {
+        bool matOk = GetMatChan(pMat).GXGetChanMatColor((GXChannelID)*pChan,
+                                                        &matColor);
+        bool ambOk = GetMatChan(pMat).GXGetChanAmbColor((GXChannelID)*pChan,
+                                                        &ambColor);
+
+        if (matOk || ambOk) {
+            result = true;
+
+            if (i == 0) {
+                if (matOk) {
+                    pColor->mat.r = matColor.r;
+                    pColor->mat.g = matColor.g;
+                    pColor->mat.b = matColor.b;
+                } else {
+                    pColor->mat.r = pColor->mat.g = pColor->mat.b = 0xFF;
+                }
+
+                if (ambOk) {
+                    pColor->amb.r = ambColor.r;
+                    pColor->amb.g = ambColor.g;
+                    pColor->amb.b = ambColor.b;
+                } else {
+                    pColor->amb.r = pColor->amb.g = pColor->amb.b = 0xFF;
+                }
+            } else {
+                if (matOk) {
+                    pColor->mat.a = matColor.a;
+                } else {
+                    pColor->mat.a = 0xFF;
+                }
+
+                if (ambOk) {
+                    pColor->amb.a = ambColor.a;
+                } else {
+                    pColor->amb.a = 0xFF;
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
+extern "C" void fn_801B28C8(RPGrpModelMaterial* pMat, const u8* pGenMode) {
+    nw4r::g3d::ResGenMode genMode = GetGenMode(*pMat);
+
+    genMode.GXSetNumChans(pGenMode[0]);
+    genMode.GXSetNumTexGens(pGenMode[1]);
+    genMode.GXSetNumTevStages(pGenMode[2]);
+    genMode.GXSetNumIndStages(pGenMode[3]);
+    genMode.GXSetCullMode((pMat->unk6 & 1) ? (GXCullMode)pGenMode[4]
+                                           : GX_CULL_ALL);
+
+    if (pMat->unk6 & 1) {
+        pMat->unk6 |= 2;
+    } else {
+        pMat->unk6 &= ~2;
+    }
+}
+
+extern "C" void fn_801B284C(RPGrpModelMaterial* pMat, u32 mapMode) {
+    nw4r::g3d::ResTexSrt srt;
+
+    if (!pMat->mCopiedMatAccess.IsValid()) {
+        srt = pMat->mResMat.GetResTexSrt();
+    } else {
+        nw4r::g3d::ResTexSrt copied = pMat->mCopiedMatAccess.GetResTexSrt(false);
+
+        if (copied.IsValid()) {
+            srt = copied;
+        } else {
+            srt = pMat->mResMat.GetResTexSrt();
+        }
+    }
+
+    EGG::G3DUtility::setManualMapMode(srt, mapMode);
 }

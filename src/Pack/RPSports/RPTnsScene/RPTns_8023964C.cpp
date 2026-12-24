@@ -323,6 +323,16 @@ static inline Unk803C4990* nextNode(Unk80239B24List* pList) {
 }
 
 /**
+ * @brief Gets the pool node of the set at an index
+ *
+ * @param pSet Node pool
+ * @param index Index of the node
+ */
+static inline Unk803C4990* poolNode(Unk80239BB0Set* pSet, s32 index) { // fabricated
+    return pSet->nodes[index];
+}
+
+/**
  * @brief Advances the marker timer of the list nodes that are waiting
  *
  * @param pObj Object
@@ -361,13 +371,8 @@ extern "C" void fn_8023A444(Unk803C494C* pObj) {
  *
  * @param pObj Object to update
  */
-// TODO(fork): 99.58% registers: the frame, the box at 0x68, the edge table, the three list
-// walks and the x-loop increments at the body head match. What is left is the callee-saved
-// permutation of the grid scan (retail pSelf r25, pOther r24, x r21, pEdge r22, x * 4 r23; ours
-// r23, r24, r22, r21, r25) and one `fmuls` operand order.
 extern "C" void fn_80239BB0(Unk80239BB0Obj* pObj) {
     Unk803C4990* pNode;
-    Unk803C4990* pOther;
     Unk80239BB0Box box;
     nw4r::math::VEC3 vec58;
     Unk80239BB0Hit hit;
@@ -391,7 +396,7 @@ extern "C" void fn_80239BB0(Unk80239BB0Obj* pObj) {
 
     s32 i = pObj->mpSet->count - 1;
     do {
-        Unk803C4990* pSelf = pObj->mpSet->nodes[i];
+        Unk803C4990* pSelf = poolNode(pObj->mpSet, i);
 
         if (pSelf->mState != 1) {
             continue;
@@ -412,9 +417,10 @@ extern "C" void fn_80239BB0(Unk80239BB0Obj* pObj) {
                     &cellX2, &cellY2);
 
         for (s32 y = cellY2; y <= cellY1; y++) {
+            const u8* pEdge;
+
             for (s32 x = cellX1; x <= cellX2; ) {
-                const u8* pEdge;
-                pOther = pObj->mpSet->nodes[y * 0x50 + x];
+                Unk803C4990* pOther = poolNode(pObj->mpSet, y * 0x50 + x);
                 x++;
                 s32 k;
                 s32 m;
@@ -432,7 +438,7 @@ extern "C" void fn_80239BB0(Unk80239BB0Obj* pObj) {
                     const nw4r::math::VEC3* pFace = &box.mFaces[pEdge[1]];
 
                     for (m = 3; m >= 0; m--) {
-                        f32 t = (f32)m * 0.25f;
+                        f32 t = (f32)m * lbl_804C2BAC;
                         nw4r::math::VEC3 point = *pCorner;
 
                         point.x += pFace->x * t;

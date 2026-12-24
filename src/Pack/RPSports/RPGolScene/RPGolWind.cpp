@@ -261,9 +261,9 @@ extern "C" void fn_802BBACC(RPGolWind10* pThis) {
  * @param arg Whether to scale the result
  * @return Wind strength
  */
-// TODO(fork): 96.84% registers: the entry value takes f2 and pushes the
-// constants to f3-f6 (retail: entry f6, constants f2-f5); the do-while
-// compare also keeps its operands swapped.
+// TODO(fork): 98.11% registers: const constants and swapped do-while compare
+// helped (96.84 → 98.11); the fmuls result still takes f6 where retail uses
+// f7 because our fadds schedules before the next entry load.
 extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
     f32 value = 0.0f;
 
@@ -275,11 +275,11 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
             s32 n = (s32)(100.0f * value) + 1;
             do {
                 n--;
-            } while (pThis->mD4 ==
-                     (s32)(100.0f *
+            } while ((s32)(100.0f *
                                (3.2808f * ((f32)n / 100.0f)) +
                            5.0f) /
-                         10);
+                         10 ==
+                     pThis->mD4);
             n++;
             if (n < 0) {
                 n = 0;
@@ -287,10 +287,10 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
             value = (f32)n;
         }
     } else {
-        f32 invalid = -99999.0f;
-        f32 minus9999 = -9999.0f;
-        f32 plus9999 = 9999.0f;
-        f32 minValue = 1.0f;
+        const f32 invalid = -99999.0f;
+        const f32 minus9999 = -9999.0f;
+        const f32 plus9999 = 9999.0f;
+        const f32 minValue = 1.0f;
         for (u32 i = 0; i < 5; i++) {
             f32 scale = pThis->mEntries[i * 2];
             if (invalid == scale) {
@@ -305,7 +305,7 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
             } else if (scale < minValue) {
                 scale = minValue;
             }
-            f32 scaled = 0.1f * scale;
+            f32 scaled = scale * 0.1f;
             value += scaled;
 
             scale = pThis->mEntries[i * 2 + 1];
@@ -321,7 +321,7 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
             } else if (scale < minValue) {
                 scale = minValue;
             }
-            f32 scaled2 = 0.1f * scale;
+            f32 scaled2 = scale * 0.1f;
             value += scaled2;
         }
 
@@ -1025,9 +1025,20 @@ extern "C" void fn_802BA33C(u8* pThis) {
     fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState4);
 }
 
-// TODO(fork): 99.68% other: the instruction stream matches retail (235 vs 235);
-// the residue is the s32-to-f32 magic double, which retail's object names
-// lbl_804C49F0 and ours pools as an anonymous .sdata2 literal.
+// TODO(fork): 99.74% registers: the instruction stream matches retail (235 vs 235);
+// what is left is the classify loop's strength-reduced entry walker and the mStates
+// index, which land in r4/r6 swapped against retail (r6/r4). The flag below matches
+// through the inline; the old residue note blamed the s32-to-f32 magic double
+// (lbl_804C49F0), but objdiff does not charge that relocation here.
+// fabricated: invented inline, no symbol evidence; it moves the flag onto retail's r30.
+static inline s32 WindFlag(RPGolWindCtx* pCtx) {
+    s32 flag = 0;
+    if (pCtx->m5C == 0 || fn_802ABD38() != 0) {
+        flag = 1;
+    }
+    return flag;
+}
+
 /**
  * @brief Initializes the wind state and updates the shot
  *
@@ -1111,12 +1122,7 @@ extern "C" void fn_802B9F90(u8* pThis) {
     }
 
     RPGolWindCtx* pCtx = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
-    s32 flag = 0;
-    if (pCtx->m5C == 0 || fn_802ABD38() != 0) {
-        flag = 1;
-    }
-
-    if (fn_802AB198(pThis, flag, 0) != 0) {
+    if (fn_802AB198(pThis, WindFlag(pCtx), 0) != 0) {
         return;
     }
 
@@ -1265,9 +1271,6 @@ extern "C" void fn_802B9BBC(u8* pThis) {
  *
  * @param pThis Object
  */
-// TODO(fork): 98.54% registers: the second inlined GetWindSum accumulates in
-// r3 where retail uses r0, which moves the field pointer to r4 and swaps the
-// compare operands.
 extern "C" void fn_802B98E8(u8* pThis) {
     fn_802AB30C(pThis);
 
@@ -1294,9 +1297,14 @@ extern "C" void fn_802B98E8(u8* pThis) {
     if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
         RPGolWindField* pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
         s32 sumArg = GetWindSum(pField);
-        s32 value = (s32)(0.9f * (f32)GetWindSum(pField));
+        s32 sum2 = 0;
+        for (int j = 0; j < 10; j++) {
+            s32 v = pField->mEntries[j];
+            if (v != -0x270F) sum2 += v;
+        }
+        s32 converted = (s32)(0.9f * (f32)sum2);
         s32 range = 100 - (((RPGolWind8D0*)lbl_804BF8D0)->m348 << 2);
-        value += range < 0 ? 0 : range;
+        s32 value = converted + (range < 0 ? 0 : range);
 
         if (value < 0) {
             value = 0;

@@ -439,15 +439,7 @@ extern "C" nw4r::math::MTX33 lbl_804A47AC;
  * @param pSelf Entry
  * @param pPos Position of the entry
  */
-// TODO(fork): 97.25% registers: the table switch and row copies match; in the setup block
-// retail holds the three position values in f2/f1/f0 and copies the shared vector with f0/f4,
-// ours holds them in f2/f3/f4 and copies it with f0/f1.
-extern "C" void fn_8023AE4C(Unk803C4990* pSelf, f32* pPos) {
-    f32 one = 1.0f;
-    f32 x = pPos[0];
-    f32 y = pPos[1];
-    f32 z = pPos[2];
-
+extern "C" void fn_8023AE4C(Unk803C4990* pSelf, const f32* pPos) {
     pSelf->mPos.x = lbl_804A4770.x;
     pSelf->mPos.y = lbl_804A4770.y;
     pSelf->mPos.z = lbl_804A4770.z;
@@ -463,12 +455,12 @@ extern "C" void fn_8023AE4C(Unk803C4990* pSelf, f32* pPos) {
     pSelf->mUnk50.x = lbl_804A4770.x;
     pSelf->mUnk50.y = lbl_804A4770.y;
     pSelf->mUnk50.z = lbl_804A4770.z;
-    pSelf->mUnk0C = one;
-    pSelf->mUnk10 = one;
+    pSelf->mUnk0C = 1.0f;
+    pSelf->mUnk10 = 1.0f;
     pSelf->mState = 0;
-    pSelf->mPos.x = x;
-    pSelf->mPos.y = y;
-    pSelf->mPos.z = z;
+    pSelf->mPos.x = pPos[0];
+    pSelf->mPos.y = pPos[1];
+    pSelf->mPos.z = pPos[2];
 
     switch (RPTnsRandom::getS32(6)) {
     case 0:

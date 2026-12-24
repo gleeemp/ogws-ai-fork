@@ -2,10 +2,9 @@
 #include <Pack/RPSystem.h>
 
 #include <Pack/RPUtility/RPUtlLytBase.h>
+#include <Pack/RPUtility/RPUtlLytFrameCursor.h>
 
 #include <egg/core.h>
-
-RP_SINGLETON_IMPL_EX(RPSysSystemWinMgr);
 
 static const char* sUnusedWindowAnimNames[] = {
     "systemWindow_00_Offon_00.brlan",
@@ -13,391 +12,36 @@ static const char* sUnusedWindowAnimNames[] = {
 };
 
 extern "C" bool fn_801A20F4(RPSysSystemWinMgr* pWinMgr,
-                            RPSysCursorDrawMgr::EPlayer player) {
-    pWinMgr->mUnkB1 = 1;
-    pWinMgr->mUnkB2 = 0;
-    pWinMgr->mCursor[0].mPlayer = player;
-    pWinMgr->mCursor[0].mChannel =
-        RPSysCursorDrawMgr::instance()->getPlayerCursorChannel(player);
-    pWinMgr->mNumCursors = 1;
-    return true;
-}
-
-bool RPSysSystemWinMgr::setCursors() {
-    mUnkB1 = 1;
-    mUnkB2 = 1;
-    mCursor[0].mPlayer = RPSysCursorDrawMgr::EPlayer_Max;
-    mCursor[0].mChannel =
-        RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
-    mNumCursors = 1;
-    return true;
-}
-
-extern "C" void fn_801A3D64(RPSysSystemWinMgr* pWinMgr);
-
-extern "C" void fn_801A3AAC(RPSysSystemWinMgr* pWinMgr) {
-    pWinMgr->mState = 0;
-    pWinMgr->mFrameNum = 0;
-    pWinMgr->mUnk96 = 0;
-    pWinMgr->mResult = RPSysSystemWinMgr::RESULT_NONE;
-    pWinMgr->mUnkA0 = 0;
-    pWinMgr->mNumCursors = 0;
-    pWinMgr->mUnkA8 = 0;
-    pWinMgr->mUnkA9 = 0;
-    pWinMgr->mUnkAA = 0;
-    fn_801A3D64(pWinMgr);
-}
-
-extern "C" void fn_801A2EA0(RPSysSystemWinMgr* pWinMgr) {
-    if (pWinMgr->mState != 0 && pWinMgr->mpResAccessor != NULL) {
-        pWinMgr->mpLayout->draw();
-        pWinMgr->mpUtlCursor->draw();
-    }
-}
-
-extern "C" void fn_801A3D64(RPSysSystemWinMgr* pWinMgr) {
-    pWinMgr->mWindow[0].mUnk18 = 0;
-    pWinMgr->mWindow[0].mUnk19 = 0;
-    pWinMgr->mWindow[1].mUnk18 = 0;
-    pWinMgr->mWindow[1].mUnk19 = 0;
-    pWinMgr->mTimer = 0;
-    pWinMgr->mUnk84 = 0;
-    pWinMgr->mUnkB2 = 1;
-    pWinMgr->mUnkB1 = 0;
-    pWinMgr->mNumCursors = 0;
-    pWinMgr->mpUtlCursor->reset();
-    if (pWinMgr->mUnk96 != 0 && pWinMgr->mUnk96 != 0x378) {
-        pWinMgr->mUnkAA = 1;
-    } else {
-        pWinMgr->mUnkAA = 0;
-    }
-    pWinMgr->mUnkD4[2] = 0;
-    pWinMgr->mUnkD8 = 0.0f;
-    pWinMgr->mUnkDC = 0.0f;
-}
-
-extern "C" void fn_801A2738(RPSysSystemWinMgr* pWinMgr);
-
-extern "C" void fn_801A3F08(RPSysSystemWinMgr* pWinMgr) {
-    if (pWinMgr->mState == 0) {
-        return;
-    }
-
-    pWinMgr->mState = 5;
-
-    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
-        if (pWinMgr->mUnkB2 != 0) {
-            RPSysCursorDrawMgr::instance()->fadeActiveCursor();
-        } else {
-            RPSysCursorDrawMgr::instance()->setPlayerCursorOutOfScreen(
-                pWinMgr->mCursor[i].mPlayer);
-        }
-    }
-
-    RPSysCursorDrawMgr::instance()->finishDpdCheck();
-
-    pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mpAnmObj);
-    pWinMgr->mpAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-    pWinMgr->mpAnmObj->restart();
-    RPSysLayout::bindAnmObjToPane(pWinMgr->mpAnmObj, pWinMgr->mpPane, true);
-
-    pWinMgr->mFrameNum = pWinMgr->mpAnmObj->getFrameCtrl().mEndFrame -
-                         pWinMgr->mpAnmObj->getFrameCtrl().mStartFrame;
-
-    fn_801A2738(pWinMgr);
-}
-
-extern "C" bool fn_801A28A8(RPSysSystemWinMgr* pWinMgr, u16 player) {
-    s32 controller = pWinMgr->mCursor[player].mChannel;
-    if (controller < 0) {
-        return false;
-    }
-    EGG::CoreController* pCtrl;
-    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
-    if (pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_LEFT |
-        pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_LEFT) {
-        if (pWinMgr->mUnkB0 != 0) {
-            pWinMgr->mUnkAF = pWinMgr->mUnkB0 - 1;
-        }
-        return true;
-    }
-    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
-    if (pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_RIGHT |
-        pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_RIGHT) {
-        if (pWinMgr->mUnkB0 < 1) {
-            pWinMgr->mUnkAF = pWinMgr->mUnkB0 + 1;
-        }
-        return true;
-    }
-    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
-    if (pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_UP |
-        pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_UP) {
-        return true;
-    }
-    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
-    return pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_DOWN |
-           pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_DOWN;
-}
-
-RPSysSystemWinMgr::~RPSysSystemWinMgr() {}
-
-extern "C" void* fn_801C9C8C(void* pObj);
-
-RPSysSystemWinMgr::RPSysSystemWinMgr(EGG::Heap* pHeap)
-    : mpParentHeap(pHeap) {
-    mpResAccessor = NULL;
-    mpMessage = NULL;
-    mpLayout = NULL;
-    mpUnk78 = NULL;
-    mpAnmObj = NULL;
-    mpPane = NULL;
-    for (u8 i = 0; i < 2; i++) {
-        Window& rWindow = mWindow[i];
-        rWindow.mpPane = NULL;
-        rWindow.mpBounding = NULL;
-        rWindow.mpTextBox = NULL;
-        for (u8 j = 0; j < 3; j++) {
-            rWindow.mAnmObj[j] = NULL;
-        }
-        rWindow.mUnk19 = 0;
-    }
-    mpUnk48 = NULL;
-    mUnk4C = 0;
-    mUnk50 = 0;
-    mUnkAnmObj[0] = NULL;
-    mUnkAnmObj[1] = NULL;
-    mUnk5C = 0;
-
-    void* pCursor = ::operator new(0x258);
-    if (pCursor != NULL) {
-        pCursor = fn_801C9C8C(pCursor);
-    }
-    mpUtlCursor = (RPUtlLytBase*)pCursor;
-}
-extern "C" void fn_801A3E0C(RPSysSystemWinMgr* pWinMgr) {
-    RPSysCursorDrawMgr::instance()->startDpdCheck();
-    if (pWinMgr->mUnkB1 == 0) {
-        pWinMgr->mUnkB1 = 1;
-        pWinMgr->mUnkB2 = 1;
-        pWinMgr->mCursor[0].mPlayer = RPSysCursorDrawMgr::EPlayer_Max;
-        pWinMgr->mCursor[0].mChannel =
-            RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
-        pWinMgr->mNumCursors = 1;
-    }
-
-    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
-        if (pWinMgr->mUnkB2 != 0) {
-            RPSysCursorDrawMgr::instance()->createActiveCursor();
-            if (pWinMgr->mCursor[i].mChannel < 0) {
-                pWinMgr->mUnkB1 = 1;
-                pWinMgr->mUnkB2 = 1;
-                pWinMgr->mCursor[0].mPlayer = RPSysCursorDrawMgr::EPlayer_Max;
-                pWinMgr->mCursor[0].mChannel =
-                    RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
-                pWinMgr->mNumCursors = 1;
-            }
-        } else {
-            RPSysCursorDrawMgr::instance()->createPlayerCursor(
-                pWinMgr->mCursor[i].mPlayer);
-            if (pWinMgr->mCursor[i].mChannel < 0) {
-                pWinMgr->mCursor[i].mChannel =
-                    RPSysCursorDrawMgr::instance()->getPlayerCursorChannel(
-                        pWinMgr->mCursor[i].mPlayer);
-            }
-        }
-    }
-}
-
+                            RPSysCursorDrawMgr::EPlayer player);
 extern "C" void fn_801A21A4(RPSysSystemWinMgr* pWinMgr, s32 channel);
+extern "C" void fn_801A2738(RPSysSystemWinMgr* pWinMgr);
+extern "C" bool fn_801A28A8(RPSysSystemWinMgr* pWinMgr, u16 player);
+extern "C" bool fn_801A29AC(RPSysSystemWinMgr* pWinMgr, u16 index);
+extern "C" void fn_801A2AE0(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A2BB4(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A2D6C(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A2EA0(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A2EFC(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A3AAC(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A3AD8(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A3D64(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A3E0C(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A3F08(RPSysSystemWinMgr* pWinMgr);
+extern "C" void fn_801A4014(RPSysSystemWinMgr* pWinMgr, s32 value);
 
-extern "C" void fn_801A2D6C(RPSysSystemWinMgr* pWinMgr) {
-    if (pWinMgr->mTimer == 0) {
-        pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mUnkAnmObj[1]);
-        RPSysLytAnmObj* anm = pWinMgr->mUnkAnmObj[1];
-        anm->mFrameCtrl.mFrame = (f32)anm->getFrameCtrl().mStartFrame;
-        anm->mFrameCtrl.mFlags = 0;
-        anm = pWinMgr->mUnkAnmObj[1];
-        anm->mFrameCtrl.mPlayMode = RPSysFrameCtrl::EPlayMode_OneTime;
-        anm = pWinMgr->mUnkAnmObj[1];
-        anm->mFrameCtrl.mFrame = (f32)anm->getFrameCtrl().mStartFrame;
-        anm->mFrameCtrl.mFlags = 0;
-        anm->mFrameCtrl.mIsEnabled = 1;
-        RPSysLayout::bindAnmObjToPane(pWinMgr->mUnkAnmObj[1], pWinMgr->mpUnk48,
-                                      true);
-        anm = pWinMgr->mUnkAnmObj[1];
-        pWinMgr->mTimer =
-            anm->getFrameCtrl().mEndFrame - anm->getFrameCtrl().mStartFrame;
-    } else {
-        pWinMgr->mTimer -= 1;
-    }
-
-    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
-        s32 channel = pWinMgr->mCursor[i].mChannel;
-        if (channel >= 0) {
-            if (EGG::CoreControllerMgr::instance()
-                    ->getNthController(channel)
-                    ->getCoreStatus()
-                    ->getTrigger() &
-                EGG::cCORE_BUTTON_A) {
-                fn_801A21A4(pWinMgr, pWinMgr->mCursor[i].mChannel);
-            }
-        }
-    }
-}
-
+/**
+ * @brief Restarts the button-in animation bound to mpUnk48
+ */
+extern "C" void fn_801C9B40(void* pCursor, EGG::Archive* pArchive, EGG::Heap* pHeap);
+extern "C" void fn_801C8A08(void* pCursor, RPSysLytBounding* pBounding);
+extern "C" void fn_801C8330(nw4r::math::VEC2* pPos, void* pCursor);
 extern "C" void fn_801C9778(void* pCursor, u8 flag);
 
-extern "C" void fn_801A2AE0(RPSysSystemWinMgr* pWinMgr) {
-    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
-        if (pWinMgr->mCursor[i].mChannel < 0) {
-            break;
-        }
-        if (!EGG::CoreControllerMgr::instance()
-                 ->getNthController(pWinMgr->mCursor[i].mChannel)
-                 ->downTrigger(EGG::cCORE_BUTTON_A)) {
-            continue;
-        }
-        u8 state = pWinMgr->mUnkAB[i];
-        if (state != 2) {
-            pWinMgr->mUnkB0 = state;
-            fn_801A21A4(pWinMgr, pWinMgr->mCursor[i].mChannel);
-            break;
-        }
-        if (pWinMgr->mUnkAA != 0) {
-            fn_801A21A4(pWinMgr, pWinMgr->mCursor[i].mChannel);
-            fn_801C9778(pWinMgr->mpUtlCursor, 0);
-            pWinMgr->mUnkAA = 0;
-            break;
-        }
-    }
-}
+static inline void initChoiceWindow(RPSysSystemWinMgr* pWinMgr, u8 i);
 
-extern "C" void fn_801A4014(RPSysSystemWinMgr* pWinMgr, s32 value) {
-    pWinMgr->mUnk98 = value;
-    for (int i = 0; i < 2; i++) {
-        switch (pWinMgr->mUnk96) {
-        case 0x378:
-            pWinMgr->mpTextBoxes[i]->SetVisible(pWinMgr->mUnk98 == i);
-            break;
-        default:
-            pWinMgr->mpTextBoxes[i + 2]->SetVisible(pWinMgr->mUnk98 == i);
-            break;
-        }
-    }
-}
-
-extern "C" bool fn_801A29AC(RPSysSystemWinMgr* pWinMgr, u16 index) {
-    EGG::Vector2f pos;
-    s32 player;
-    if (pWinMgr->mUnkB2 != 0) {
-        pos = RPSysCursorDrawMgr::instance()->getActiveCursorPos();
-        player = RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
-    } else {
-        pos = RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
-            pWinMgr->mCursor[index].mPlayer);
-        player = RPSysCursorDrawMgr::instance()->getPlayerCursorChannel(
-            pWinMgr->mCursor[index].mPlayer);
-    }
-    if (player < 0) {
-        return false;
-    }
-    for (u8 i = 0; i < 2; i++) {
-        if (pWinMgr->mpLayout->isInsideBounding(pWinMgr->mWindow[i].mpBounding,
-                                                pos)) {
-            if (pWinMgr->mUnkAB[index] != i) {
-                ((RPSysCoreController*)EGG::CoreControllerMgr::instance()
-                     ->getNthController(player))
-                    ->rumble(RPSysCoreController::ERumblePattern_Cursor);
-                pWinMgr->mUnkD8 = pos.x;
-                pWinMgr->mUnkDC = pos.y;
-            }
-            pWinMgr->mUnkAB[index] = i;
-            return true;
-        }
-    }
-    pWinMgr->mUnkAB[index] = 2;
-    return false;
-}
-
-// TODO(fork): 96.20% registers: the zero/one/magic-constant registers are
-// coloured differently and mFrame/mFlags reload the anm pointer; reset() reads
-// better and shares it but scores 95.49%.
-extern "C" void fn_801A2738(RPSysSystemWinMgr* pWinMgr) {
-    for (u8 i = 0; i < 2; i++) {
-        u8 isSelected;
-        if (i == pWinMgr->mUnkB0) {
-            isSelected = 1;
-            pWinMgr->mWindow[i].mUnk19 = 1;
-        } else {
-            isSelected = 0;
-            pWinMgr->mWindow[i].mUnk19 = 0;
-        }
-        pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mWindow[i].mAnmObj[isSelected]);
-        pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mFrame =
-            (f32)pWinMgr->mWindow[i].mAnmObj[isSelected]->getFrameCtrl().mStartFrame;
-        pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mFlags = 0;
-        if (isSelected == 1) {
-            pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mPlayMode =
-                RPSysFrameCtrl::EPlayMode_OneTime;
-            RPSysLytAnmObj* pAnmObj = pWinMgr->mWindow[i].mAnmObj[isSelected];
-            pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
-            pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mIsEnabled = 0;
-        } else {
-            pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mPlayMode =
-                RPSysFrameCtrl::EPlayMode_Reset;
-            pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mFrame = 0.0f;
-            pWinMgr->mWindow[i].mAnmObj[isSelected]->mFrameCtrl.mIsEnabled = 0;
-        }
-        pWinMgr->mpLayout->bindAnmObjToPane(pWinMgr->mWindow[i].mAnmObj[isSelected],
-                                           pWinMgr->mWindow[i].mpPane, true);
-        pWinMgr->mWindow[i].mUnk18 = isSelected != 0;
-    }
-}
-
-extern "C" void fn_801A2BB4(RPSysSystemWinMgr* pWinMgr) {
-    if (pWinMgr->mTimer == 0) {
-        pWinMgr->mUnkA8 = 0;
-    }
-    pWinMgr->mUnkA9 = 0;
-    pWinMgr->mWindow[0].mUnk19 = 0;
-    pWinMgr->mWindow[1].mUnk19 = 0;
-
-    u8 i = 0;
-    if (pWinMgr->mNumCursors != 0) {
-        while (i < pWinMgr->mNumCursors) {
-            if (pWinMgr->mTimer == 0) {
-                pWinMgr->mUnkA8 =
-                    (pWinMgr->mUnkA8 + fn_801A29AC(pWinMgr, i)) != 0;
-            }
-            pWinMgr->mUnkA9 =
-                (pWinMgr->mUnkA9 + fn_801A28A8(pWinMgr, i)) != 0;
-            i++;
-        }
-    }
-
-    if (pWinMgr->mUnkA8 != 0) {
-        pWinMgr->mUnkAA = 0;
-        bool isFirst = true;
-        for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
-            if (pWinMgr->mUnkAB[i] != 2) {
-                if (isFirst) {
-                    isFirst = false;
-                    pWinMgr->mUnkB0 = pWinMgr->mUnkAB[i];
-                }
-                pWinMgr->mWindow[pWinMgr->mUnkAB[i]].mUnk19 = 1;
-            }
-        }
-    } else if (pWinMgr->mUnkA9 != 0) {
-        if (pWinMgr->mUnkAA != 0) {
-            pWinMgr->mWindow[pWinMgr->mUnkAF].mUnk19 = 1;
-            pWinMgr->mUnkB0 = pWinMgr->mUnkAF;
-        } else {
-            pWinMgr->mWindow[pWinMgr->mUnkB0].mUnk19 = 1;
-        }
-        pWinMgr->mUnkAA = 1;
-    } else if (pWinMgr->mUnkAA != 0) {
-        pWinMgr->mWindow[pWinMgr->mUnkB0].mUnk19 = 1;
-    }
+// Holds one button's highlight animation on its last frame.
+static inline void Lyt_playLastFrame(RPSysLytAnmObj* pAnmObj) {
+    pAnmObj->play(pAnmObj->getFrameMax() - 1.0f);
 }
 
 static inline void playLastFrame(RPSysLytAnmObj* pAnmObj) {
@@ -421,6 +65,70 @@ static inline void resetWindowAnims(RPSysSystemWinMgr* pWinMgr) {
             pWinMgr->mWindow[i].mUnk18 = 0;
         }
     }
+}
+
+static inline void restartInButtonAnm(RPSysSystemWinMgr* pWinMgr) {
+    pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mUnkAnmObj[0]);
+    pWinMgr->mUnkAnmObj[0]->mFrameCtrl.reset();
+    pWinMgr->mUnkAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pWinMgr->mUnkAnmObj[0]->restart();
+    RPSysLayout::bindAnmObjToPane(pWinMgr->mUnkAnmObj[0], pWinMgr->mpUnk48,
+                                  true);
+}
+
+/**
+ * @brief Applies the pending button animation change of one window
+ */
+static inline void updateWindowAnm(RPSysSystemWinMgr* pWinMgr,
+                                   RPSysSystemWinMgr::Window& rWindow) {
+    if (rWindow.mUnk18 == rWindow.mUnk19) {
+        return;
+    }
+
+    pWinMgr->mUnkD4[2] = 1;
+
+    if (rWindow.mUnk19 != 0) {
+        if (rWindow.mUnk18 == 1) {
+            return;
+        }
+
+        pWinMgr->mpLayout->unbindAnmObj(rWindow.mAnmObj[1]);
+        rWindow.mAnmObj[1]->mFrameCtrl.reset();
+        rWindow.mAnmObj[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+        rWindow.mAnmObj[1]->restart();
+        RPSysLayout::bindAnmObjToPane(rWindow.mAnmObj[1], rWindow.mpPane,
+                                      true);
+        pWinMgr->mTimer = rWindow.mAnmObj[1]->getFrameCtrl().mEndFrame -
+                          rWindow.mAnmObj[1]->getFrameCtrl().mStartFrame;
+        rWindow.mUnk18 = 1;
+    } else if (rWindow.mUnk18 != 0) {
+        pWinMgr->mpLayout->unbindAnmObj(rWindow.mAnmObj[0]);
+        rWindow.mAnmObj[0]->mFrameCtrl.reset();
+        rWindow.mAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
+        RPSysLytAnmObj* pAnmObj = rWindow.mAnmObj[0];
+        pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
+        RPSysLayout::bindAnmObjToPane(rWindow.mAnmObj[0], rWindow.mpPane,
+                                      true);
+        pWinMgr->mTimer = rWindow.mAnmObj[0]->getFrameCtrl().mEndFrame -
+                          rWindow.mAnmObj[0]->getFrameCtrl().mStartFrame;
+        rWindow.mUnk18 = 0;
+    }
+}
+
+static inline void updateWindowAnms(RPSysSystemWinMgr* pWinMgr) {
+    for (u8 i = 0; i < 2; i++) {
+        updateWindowAnm(pWinMgr, pWinMgr->mWindow[i]);
+    }
+}
+
+RPSysSystemWinMgr* RPSysSystemWinMgr::spInstance = NULL;
+
+RPSysSystemWinMgr* RPSysSystemWinMgr::CreateInstance(EGG::Heap* pHeap) {
+    if (spInstance == NULL) {
+        spInstance = new (pHeap) RPSysSystemWinMgr(pHeap);
+        return spInstance;
+    }
+    return NULL;
 }
 
 void RPSysSystemWinMgr::setSystemWindow(E_WINDOW_TYPE type, u32 group,
@@ -554,19 +262,102 @@ void RPSysSystemWinMgr::setSystemWindow(E_WINDOW_TYPE type, u32 group,
     resetWindowAnims(this);
 }
 
-/**
- * @brief Restarts the button-in animation bound to mpUnk48
- */
-extern "C" void fn_801C9B40(void* pCursor, EGG::Archive* pArchive, EGG::Heap* pHeap);
+extern "C" void fn_801A4014(RPSysSystemWinMgr* pWinMgr, s32 value) {
+    pWinMgr->mUnk98 = value;
+    for (int i = 0; i < 2; i++) {
+        switch (pWinMgr->mUnk96) {
+        case 0x378:
+            pWinMgr->mpTextBoxes[i]->SetVisible(pWinMgr->mUnk98 == i);
+            break;
+        default:
+            pWinMgr->mpTextBoxes[i + 2]->SetVisible(pWinMgr->mUnk98 == i);
+            break;
+        }
+    }
+}
 
-static const char* sChoicePaneNames[2] = {"N_choicesL_00", "N_choicesR_00"};
-static const char* sChoiceBoundingNames[2] = {"B_choicesL_00", "B_choicesR_00"};
-static const char* sChoiceTextNames[2] = {"T_choicesL_00", "T_choicesR_00"};
+extern "C" void fn_801A3F08(RPSysSystemWinMgr* pWinMgr) {
+    if (pWinMgr->mState == 0) {
+        return;
+    }
 
-static inline void initChoiceWindow(RPSysSystemWinMgr* pWinMgr, u8 i) {
-    pWinMgr->mWindow[i].mpPane = pWinMgr->mpLayout->findPane(sChoicePaneNames[i]);
-    pWinMgr->mWindow[i].mpBounding = pWinMgr->mpLayout->findBounding(sChoiceBoundingNames[i]);
-    pWinMgr->mWindow[i].mpTextBox = pWinMgr->mpLayout->findTextBox(sChoiceTextNames[i]);
+    pWinMgr->mState = 5;
+
+    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
+        if (pWinMgr->mUnkB2 != 0) {
+            RPSysCursorDrawMgr::instance()->fadeActiveCursor();
+        } else {
+            RPSysCursorDrawMgr::instance()->setPlayerCursorOutOfScreen(
+                pWinMgr->mCursor[i].mPlayer);
+        }
+    }
+
+    RPSysCursorDrawMgr::instance()->finishDpdCheck();
+
+    pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mpAnmObj);
+    pWinMgr->mpAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pWinMgr->mpAnmObj->restart();
+    RPSysLayout::bindAnmObjToPane(pWinMgr->mpAnmObj, pWinMgr->mpPane, true);
+
+    pWinMgr->mFrameNum = pWinMgr->mpAnmObj->getFrameCtrl().mEndFrame -
+                         pWinMgr->mpAnmObj->getFrameCtrl().mStartFrame;
+
+    fn_801A2738(pWinMgr);
+}
+
+extern "C" void fn_801A3E0C(RPSysSystemWinMgr* pWinMgr) {
+    RPSysCursorDrawMgr::instance()->startDpdCheck();
+    if (pWinMgr->mUnkB1 == 0) {
+        pWinMgr->mUnkB1 = 1;
+        pWinMgr->mUnkB2 = 1;
+        pWinMgr->mCursor[0].mPlayer = RPSysCursorDrawMgr::EPlayer_Max;
+        pWinMgr->mCursor[0].mChannel =
+            RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
+        pWinMgr->mNumCursors = 1;
+    }
+
+    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
+        if (pWinMgr->mUnkB2 != 0) {
+            RPSysCursorDrawMgr::instance()->createActiveCursor();
+            if (pWinMgr->mCursor[i].mChannel < 0) {
+                pWinMgr->mUnkB1 = 1;
+                pWinMgr->mUnkB2 = 1;
+                pWinMgr->mCursor[0].mPlayer = RPSysCursorDrawMgr::EPlayer_Max;
+                pWinMgr->mCursor[0].mChannel =
+                    RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
+                pWinMgr->mNumCursors = 1;
+            }
+        } else {
+            RPSysCursorDrawMgr::instance()->createPlayerCursor(
+                pWinMgr->mCursor[i].mPlayer);
+            if (pWinMgr->mCursor[i].mChannel < 0) {
+                pWinMgr->mCursor[i].mChannel =
+                    RPSysCursorDrawMgr::instance()->getPlayerCursorChannel(
+                        pWinMgr->mCursor[i].mPlayer);
+            }
+        }
+    }
+}
+
+extern "C" void fn_801A3D64(RPSysSystemWinMgr* pWinMgr) {
+    pWinMgr->mWindow[0].mUnk18 = 0;
+    pWinMgr->mWindow[0].mUnk19 = 0;
+    pWinMgr->mWindow[1].mUnk18 = 0;
+    pWinMgr->mWindow[1].mUnk19 = 0;
+    pWinMgr->mTimer = 0;
+    pWinMgr->mUnk84 = 0;
+    pWinMgr->mUnkB2 = 1;
+    pWinMgr->mUnkB1 = 0;
+    pWinMgr->mNumCursors = 0;
+    pWinMgr->mpUtlCursor->reset();
+    if (pWinMgr->mUnk96 != 0 && pWinMgr->mUnk96 != 0x378) {
+        pWinMgr->mUnkAA = 1;
+    } else {
+        pWinMgr->mUnkAA = 0;
+    }
+    pWinMgr->mUnkD4[2] = 0;
+    pWinMgr->mUnkD8 = 0.0f;
+    pWinMgr->mUnkDC = 0.0f;
 }
 
 extern "C" void fn_801A3AD8(RPSysSystemWinMgr* pWinMgr) {
@@ -634,62 +425,18 @@ extern "C" void fn_801A3AD8(RPSysSystemWinMgr* pWinMgr) {
     fn_801C9B40(pWinMgr->mpUtlCursor, pArchive, pHeap);
 }
 
-static inline void restartInButtonAnm(RPSysSystemWinMgr* pWinMgr) {
-    pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mUnkAnmObj[0]);
-    pWinMgr->mUnkAnmObj[0]->mFrameCtrl.reset();
-    pWinMgr->mUnkAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-    pWinMgr->mUnkAnmObj[0]->restart();
-    RPSysLayout::bindAnmObjToPane(pWinMgr->mUnkAnmObj[0], pWinMgr->mpUnk48,
-                                  true);
+extern "C" void fn_801A3AAC(RPSysSystemWinMgr* pWinMgr) {
+    pWinMgr->mState = 0;
+    pWinMgr->mFrameNum = 0;
+    pWinMgr->mUnk96 = 0;
+    pWinMgr->mResult = RPSysSystemWinMgr::RESULT_NONE;
+    pWinMgr->mUnkA0 = 0;
+    pWinMgr->mNumCursors = 0;
+    pWinMgr->mUnkA8 = 0;
+    pWinMgr->mUnkA9 = 0;
+    pWinMgr->mUnkAA = 0;
+    fn_801A3D64(pWinMgr);
 }
-
-/**
- * @brief Applies the pending button animation change of one window
- */
-static inline void updateWindowAnm(RPSysSystemWinMgr* pWinMgr,
-                                   RPSysSystemWinMgr::Window& rWindow) {
-    if (rWindow.mUnk18 == rWindow.mUnk19) {
-        return;
-    }
-
-    pWinMgr->mUnkD4[2] = 1;
-
-    if (rWindow.mUnk19 != 0) {
-        if (rWindow.mUnk18 == 1) {
-            return;
-        }
-
-        pWinMgr->mpLayout->unbindAnmObj(rWindow.mAnmObj[1]);
-        rWindow.mAnmObj[1]->mFrameCtrl.reset();
-        rWindow.mAnmObj[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-        rWindow.mAnmObj[1]->restart();
-        RPSysLayout::bindAnmObjToPane(rWindow.mAnmObj[1], rWindow.mpPane,
-                                      true);
-        pWinMgr->mTimer = rWindow.mAnmObj[1]->getFrameCtrl().mEndFrame -
-                          rWindow.mAnmObj[1]->getFrameCtrl().mStartFrame;
-        rWindow.mUnk18 = 1;
-    } else if (rWindow.mUnk18 != 0) {
-        pWinMgr->mpLayout->unbindAnmObj(rWindow.mAnmObj[0]);
-        rWindow.mAnmObj[0]->mFrameCtrl.reset();
-        rWindow.mAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
-        RPSysLytAnmObj* pAnmObj = rWindow.mAnmObj[0];
-        pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
-        RPSysLayout::bindAnmObjToPane(rWindow.mAnmObj[0], rWindow.mpPane,
-                                      true);
-        pWinMgr->mTimer = rWindow.mAnmObj[0]->getFrameCtrl().mEndFrame -
-                          rWindow.mAnmObj[0]->getFrameCtrl().mStartFrame;
-        rWindow.mUnk18 = 0;
-    }
-}
-
-static inline void updateWindowAnms(RPSysSystemWinMgr* pWinMgr) {
-    for (u8 i = 0; i < 2; i++) {
-        updateWindowAnm(pWinMgr, pWinMgr->mWindow[i]);
-    }
-}
-
-extern "C" void fn_801C8A08(void* pCursor, RPSysLytBounding* pBounding);
-extern "C" void fn_801C8330(nw4r::math::VEC2* pPos, void* pCursor);
 
 extern "C" void fn_801A2EFC(RPSysSystemWinMgr* pWinMgr) {
     if (pWinMgr->mState == 0 || pWinMgr->mpResAccessor == NULL) {
@@ -874,79 +621,351 @@ extern "C" void fn_801A2EFC(RPSysSystemWinMgr* pWinMgr) {
             0.5f, 0);
     }
 }
-// Plays one menu sound and, when it starts, sets the remote for the players in playerFlag.
-static void playWindowSound(const char* pLabel, u32 playerFlag) {
-    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-    u32 id = pMgr->changeNameToIdRP(pLabel);
-    if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-        pMgr->setRemote(playerFlag);
+
+extern "C" void fn_801A2EA0(RPSysSystemWinMgr* pWinMgr) {
+    if (pWinMgr->mState != 0 && pWinMgr->mpResAccessor != NULL) {
+        pWinMgr->mpLayout->draw();
+        pWinMgr->mpUtlCursor->draw();
     }
 }
 
-// TODO(fork): 99.38% layout/types: the file's string pool is 8 bytes off, so the
-// four sound-label addends differ (unported neighbours decide the pool order);
-// one rematerialized mWindow address is also missing.
-extern "C" void fn_801A21A4(RPSysSystemWinMgr* pWinMgr, s32 mode) {
-    pWinMgr->mState = 4;
+extern "C" void fn_801A2D6C(RPSysSystemWinMgr* pWinMgr) {
+    if (pWinMgr->mTimer == 0) {
+        pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mUnkAnmObj[1]);
+        RPSysLytAnmObj* anm = pWinMgr->mUnkAnmObj[1];
+        anm->mFrameCtrl.mFrame = (f32)anm->getFrameCtrl().mStartFrame;
+        anm->mFrameCtrl.mFlags = 0;
+        anm = pWinMgr->mUnkAnmObj[1];
+        anm->mFrameCtrl.mPlayMode = RPSysFrameCtrl::EPlayMode_OneTime;
+        anm = pWinMgr->mUnkAnmObj[1];
+        anm->mFrameCtrl.mFrame = (f32)anm->getFrameCtrl().mStartFrame;
+        anm->mFrameCtrl.mFlags = 0;
+        anm->mFrameCtrl.mIsEnabled = 1;
+        RPSysLayout::bindAnmObjToPane(pWinMgr->mUnkAnmObj[1], pWinMgr->mpUnk48,
+                                      true);
+        anm = pWinMgr->mUnkAnmObj[1];
+        pWinMgr->mTimer =
+            anm->getFrameCtrl().mEndFrame - anm->getFrameCtrl().mStartFrame;
+    } else {
+        pWinMgr->mTimer -= 1;
+    }
 
-    u32 playerFlag;
-    switch (mode) {
+    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
+        s32 channel = pWinMgr->mCursor[i].mChannel;
+        if (channel >= 0) {
+            if (EGG::CoreControllerMgr::instance()
+                    ->getNthController(channel)
+                    ->getCoreStatus()
+                    ->getTrigger() &
+                EGG::cCORE_BUTTON_A) {
+                fn_801A21A4(pWinMgr, pWinMgr->mCursor[i].mChannel);
+            }
+        }
+    }
+}
+
+extern "C" void fn_801A2BB4(RPSysSystemWinMgr* pWinMgr) {
+    if (pWinMgr->mTimer == 0) {
+        pWinMgr->mUnkA8 = 0;
+    }
+    pWinMgr->mUnkA9 = 0;
+    pWinMgr->mWindow[0].mUnk19 = 0;
+    pWinMgr->mWindow[1].mUnk19 = 0;
+
+    u8 i = 0;
+    if (pWinMgr->mNumCursors != 0) {
+        while (i < pWinMgr->mNumCursors) {
+            if (pWinMgr->mTimer == 0) {
+                pWinMgr->mUnkA8 =
+                    (pWinMgr->mUnkA8 + fn_801A29AC(pWinMgr, i)) != 0;
+            }
+            pWinMgr->mUnkA9 =
+                (pWinMgr->mUnkA9 + fn_801A28A8(pWinMgr, i)) != 0;
+            i++;
+        }
+    }
+
+    if (pWinMgr->mUnkA8 != 0) {
+        pWinMgr->mUnkAA = 0;
+        bool isFirst = true;
+        for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
+            if (pWinMgr->mUnkAB[i] != 2) {
+                if (isFirst) {
+                    isFirst = false;
+                    pWinMgr->mUnkB0 = pWinMgr->mUnkAB[i];
+                }
+                pWinMgr->mWindow[pWinMgr->mUnkAB[i]].mUnk19 = 1;
+            }
+        }
+    } else if (pWinMgr->mUnkA9 != 0) {
+        if (pWinMgr->mUnkAA != 0) {
+            pWinMgr->mWindow[pWinMgr->mUnkAF].mUnk19 = 1;
+            pWinMgr->mUnkB0 = pWinMgr->mUnkAF;
+        } else {
+            pWinMgr->mWindow[pWinMgr->mUnkB0].mUnk19 = 1;
+        }
+        pWinMgr->mUnkAA = 1;
+    } else if (pWinMgr->mUnkAA != 0) {
+        pWinMgr->mWindow[pWinMgr->mUnkB0].mUnk19 = 1;
+    }
+}
+
+static const char* sChoicePaneNames[2] = {"N_choicesL_00", "N_choicesR_00"};
+
+static const char* sChoiceBoundingNames[2] = {"B_choicesL_00", "B_choicesR_00"};
+
+static const char* sChoiceTextNames[2] = {"T_choicesL_00", "T_choicesR_00"};
+
+static inline void initChoiceWindow(RPSysSystemWinMgr* pWinMgr, u8 i) {
+    pWinMgr->mWindow[i].mpPane = pWinMgr->mpLayout->findPane(sChoicePaneNames[i]);
+    pWinMgr->mWindow[i].mpBounding = pWinMgr->mpLayout->findBounding(sChoiceBoundingNames[i]);
+    pWinMgr->mWindow[i].mpTextBox = pWinMgr->mpLayout->findTextBox(sChoiceTextNames[i]);
+}
+
+extern "C" void fn_801A2AE0(RPSysSystemWinMgr* pWinMgr) {
+    for (u8 i = 0; i < pWinMgr->mNumCursors; i++) {
+        if (pWinMgr->mCursor[i].mChannel < 0) {
+            break;
+        }
+        if (!EGG::CoreControllerMgr::instance()
+                 ->getNthController(pWinMgr->mCursor[i].mChannel)
+                 ->downTrigger(EGG::cCORE_BUTTON_A)) {
+            continue;
+        }
+        u8 state = pWinMgr->mUnkAB[i];
+        if (state != 2) {
+            pWinMgr->mUnkB0 = state;
+            fn_801A21A4(pWinMgr, pWinMgr->mCursor[i].mChannel);
+            break;
+        }
+        if (pWinMgr->mUnkAA != 0) {
+            fn_801A21A4(pWinMgr, pWinMgr->mCursor[i].mChannel);
+            fn_801C9778(pWinMgr->mpUtlCursor, 0);
+            pWinMgr->mUnkAA = 0;
+            break;
+        }
+    }
+}
+
+extern "C" bool fn_801A29AC(RPSysSystemWinMgr* pWinMgr, u16 index) {
+    EGG::Vector2f pos;
+    s32 player;
+    if (pWinMgr->mUnkB2 != 0) {
+        pos = RPSysCursorDrawMgr::instance()->getActiveCursorPos();
+        player = RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
+    } else {
+        pos = RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
+            pWinMgr->mCursor[index].mPlayer);
+        player = RPSysCursorDrawMgr::instance()->getPlayerCursorChannel(
+            pWinMgr->mCursor[index].mPlayer);
+    }
+    if (player < 0) {
+        return false;
+    }
+    for (u8 i = 0; i < 2; i++) {
+        if (pWinMgr->mpLayout->isInsideBounding(pWinMgr->mWindow[i].mpBounding,
+                                                pos)) {
+            if (pWinMgr->mUnkAB[index] != i) {
+                ((RPSysCoreController*)EGG::CoreControllerMgr::instance()
+                     ->getNthController(player))
+                    ->rumble(RPSysCoreController::ERumblePattern_Cursor);
+                pWinMgr->mUnkD8 = pos.x;
+                pWinMgr->mUnkDC = pos.y;
+            }
+            pWinMgr->mUnkAB[index] = i;
+            return true;
+        }
+    }
+    pWinMgr->mUnkAB[index] = 2;
+    return false;
+}
+
+extern "C" bool fn_801A28A8(RPSysSystemWinMgr* pWinMgr, u16 player) {
+    s32 controller = pWinMgr->mCursor[player].mChannel;
+    if (controller < 0) {
+        return false;
+    }
+    EGG::CoreController* pCtrl;
+    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
+    if (pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_LEFT |
+        pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_LEFT) {
+        if (pWinMgr->mUnkB0 != 0) {
+            pWinMgr->mUnkAF = pWinMgr->mUnkB0 - 1;
+        }
+        return true;
+    }
+    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
+    if (pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_RIGHT |
+        pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_RIGHT) {
+        if (pWinMgr->mUnkB0 < 1) {
+            pWinMgr->mUnkAF = pWinMgr->mUnkB0 + 1;
+        }
+        return true;
+    }
+    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
+    if (pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_UP |
+        pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_UP) {
+        return true;
+    }
+    pCtrl = EGG::CoreControllerMgr::instance()->getNthController(controller);
+    return pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_FSSTICK_DOWN |
+           pCtrl->getCoreStatus()->getTrigger() & EGG::cCORE_BUTTON_DOWN;
+}
+
+extern "C" void fn_801A2738(RPSysSystemWinMgr* pWinMgr) {
+    for (u8 i = 0; i < 2; i++) {
+        u8 sel;
+        if (i == pWinMgr->mUnkB0) {
+            pWinMgr->mWindow[i].mUnk19 = true;
+            sel = 1;
+        } else {
+            pWinMgr->mWindow[i].mUnk19 = false;
+            sel = 0;
+        }
+
+        pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mWindow[i].mAnmObj[sel]);
+        pWinMgr->mWindow[i].mAnmObj[sel]->resetFrame();
+        if (sel == 1) {
+            pWinMgr->mWindow[i].mAnmObj[sel]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_OneTime);
+            Lyt_playLastFrame(pWinMgr->mWindow[i].mAnmObj[sel]);
+            pWinMgr->mWindow[i].mAnmObj[sel]->stop();
+        } else {
+            pWinMgr->mWindow[i].mAnmObj[sel]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_Reset);
+            pWinMgr->mWindow[i].mAnmObj[sel]->setFrame(0.0f);
+            pWinMgr->mWindow[i].mAnmObj[sel]->stop();
+        }
+        RPSysLayout::bindAnmObjToPane(pWinMgr->mWindow[i].mAnmObj[sel],
+                                      pWinMgr->mWindow[i].mpPane, true);
+        pWinMgr->mWindow[i].mUnk18 = sel != 0;
+    }
+}
+
+extern "C" void fn_801A21A4(RPSysSystemWinMgr* pWinMgr, s32 channel) {
+    u32 remote;
+
+    pWinMgr->mState = 4;
+    switch (channel) {
     case 0:
-        playerFlag = 1;
+        remote = 1;
         break;
     case 1:
-        playerFlag = 2;
+        remote = 2;
         break;
     case 2:
-        playerFlag = 4;
+        remote = 4;
         break;
     case 3:
-        playerFlag = 8;
+        remote = 8;
         break;
     }
 
     if (pWinMgr->mUnk96 == 0) {
-        pWinMgr->mUnkAnmObj[1]->mFrameCtrl.mPlayMode = RPSysFrameCtrl::EPlayMode_OneTime;
+        pWinMgr->mUnkAnmObj[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
         switch (pWinMgr->mUnkD4[0]) {
         case 1:
-            playWindowSound("RP_COMMON_SE_KEY_BACK_01_CTSP", playerFlag);
-            playWindowSound("RP_COMMON_SE_KEY_BACK_01_TVSP", playerFlag);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_BACK_01_CTSP", remote);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_BACK_01_TVSP", remote);
             break;
         case 0:
-            playWindowSound("RP_COMMON_SE_KEY_A_04_CTSP", playerFlag);
-            playWindowSound("RP_COMMON_SE_KEY_A_04_TVSP", playerFlag);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_A_04_CTSP", remote);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_A_04_TVSP", remote);
             break;
         }
     } else {
-        RPSysSystemWinMgr::Window& rWindow = pWinMgr->mWindow[pWinMgr->mUnkB0];
-        if (rWindow.mUnk18 != 2) {
-            pWinMgr->mpLayout->unbindAnmObj(rWindow.mAnmObj[2]);
-            rWindow.mAnmObj[2]->mFrameCtrl.reset();
-            rWindow.mAnmObj[2]->mFrameCtrl.mPlayMode =
-                RPSysFrameCtrl::EPlayMode_OneTime;
-            rWindow.mAnmObj[2]->mFrameCtrl.restart();
-            pWinMgr->mpLayout->bindAnmObjToPane(rWindow.mAnmObj[2],
-                                              rWindow.mpPane, true);
-            pWinMgr->mTimer = rWindow.mAnmObj[2]->mFrameCtrl.mEndFrame -
-                              rWindow.mAnmObj[2]->mFrameCtrl.mStartFrame;
-            rWindow.mUnk18 = 1;
+        u8 sel = pWinMgr->mUnkB0;
+        if (pWinMgr->mWindow[sel].mUnk18 != 2) {
+            pWinMgr->mpLayout->unbindAnmObj(pWinMgr->mWindow[sel].mAnmObj[2]);
+            pWinMgr->mWindow[sel].mAnmObj[2]->resetFrame();
+            pWinMgr->mWindow[sel].mAnmObj[2]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_OneTime);
+            pWinMgr->mWindow[sel].mAnmObj[2]->restart();
+            RPSysLayout::bindAnmObjToPane(pWinMgr->mWindow[sel].mAnmObj[2],
+                                          pWinMgr->mWindow[sel].mpPane, true);
+            pWinMgr->mTimer =
+                pWinMgr->mWindow[sel].mAnmObj[2]->getFrameCtrl().getEndFrame() -
+                pWinMgr->mWindow[sel].mAnmObj[2]->getFrameCtrl().getStartFrame();
+            pWinMgr->mWindow[sel].mUnk18 = 1;
         }
         switch (pWinMgr->mUnkD4[pWinMgr->mUnkB0]) {
         case 1:
-            playWindowSound("RP_COMMON_SE_KEY_BACK_01_CTSP", playerFlag);
-            playWindowSound("RP_COMMON_SE_KEY_BACK_01_TVSP", playerFlag);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_BACK_01_CTSP", remote);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_BACK_01_TVSP", remote);
             break;
         case 0:
-            playWindowSound("RP_COMMON_SE_KEY_A_04_CTSP", playerFlag);
-            playWindowSound("RP_COMMON_SE_KEY_A_04_TVSP", playerFlag);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_A_04_CTSP", remote);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                "RP_COMMON_SE_KEY_A_04_TVSP", remote);
             break;
         }
     }
 
-    pWinMgr->mFrameNum = pWinMgr->mWindow[pWinMgr->mUnkB0]
-                             .mAnmObj[2]
-                             ->mFrameCtrl.mEndFrame -
-                         pWinMgr->mWindow[pWinMgr->mUnkB0]
-                             .mAnmObj[2]
-                             ->mFrameCtrl.mStartFrame;
+    pWinMgr->mFrameNum =
+        pWinMgr->mWindow[pWinMgr->mUnkB0]
+            .mAnmObj[2]
+            ->getFrameCtrl()
+            .getEndFrame() -
+        pWinMgr->mWindow[pWinMgr->mUnkB0]
+            .mAnmObj[2]
+            ->getFrameCtrl()
+            .getStartFrame();
 }
+
+bool RPSysSystemWinMgr::setCursors() {
+    mUnkB1 = 1;
+    mUnkB2 = 1;
+    mCursor[0].mPlayer = RPSysCursorDrawMgr::EPlayer_Max;
+    mCursor[0].mChannel =
+        RPSysCursorDrawMgr::instance()->getActiveCursorPlayer();
+    mNumCursors = 1;
+    return true;
+}
+
+extern "C" bool fn_801A20F4(RPSysSystemWinMgr* pWinMgr,
+                            RPSysCursorDrawMgr::EPlayer player) {
+    pWinMgr->mUnkB1 = 1;
+    pWinMgr->mUnkB2 = 0;
+    pWinMgr->mCursor[0].mPlayer = player;
+    pWinMgr->mCursor[0].mChannel =
+        RPSysCursorDrawMgr::instance()->getPlayerCursorChannel(player);
+    pWinMgr->mNumCursors = 1;
+    return true;
+}
+
+RPSysSystemWinMgr::RPSysSystemWinMgr(EGG::Heap* pHeap)
+    : mpParentHeap(pHeap) {
+    mpResAccessor = NULL;
+    mpMessage = NULL;
+    mpLayout = NULL;
+    mpUnk78 = NULL;
+    mpAnmObj = NULL;
+    mpPane = NULL;
+    for (u8 i = 0; i < 2; i++) {
+        Window& rWindow = mWindow[i];
+        rWindow.mpPane = NULL;
+        rWindow.mpBounding = NULL;
+        rWindow.mpTextBox = NULL;
+        for (u8 j = 0; j < 3; j++) {
+            rWindow.mAnmObj[j] = NULL;
+        }
+        rWindow.mUnk19 = 0;
+    }
+    mpUnk48 = NULL;
+    mUnk4C = 0;
+    mUnk50 = 0;
+    mUnkAnmObj[0] = NULL;
+    mUnkAnmObj[1] = NULL;
+    mUnk5C = 0;
+
+    mpUtlCursor = new RPUtlLytFrameCursor();
+}
+
+RPSysSystemWinMgr::~RPSysSystemWinMgr() {}

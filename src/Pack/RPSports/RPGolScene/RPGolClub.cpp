@@ -21,12 +21,11 @@ RPGolClubSide* fn_802A7A40(RPGolClubItem* pItem);
 RPGolClub* lbl_804BF900;
 RPGolClub7E88* lbl_804BF908;
 RPGolClub7E98* lbl_804BF910;
-RPGolClub7EA8* lbl_804BF918;
+extern RPGolClub7EA8* lbl_804BF918;
 RPGolWind8D0* lbl_804BF8D0;
 RPGolWind948* lbl_804BF948;
 u32 lbl_803C7E88[];
 u32 lbl_803C7E98[];
-u32 lbl_803C7EA8[];
 }
 
 extern "C" {
@@ -609,8 +608,14 @@ extern "C" void fn_802A9BC8(RPGolClub* pClub, s32 arg) {
     }
 }
 
-// TODO(fork): 99.8% registers: the club-mode block keeps its global pointer in r4 where
-// retail loads it into r5.
+// TODO(fork): 99.85% registers: in the club-mode block the global pointer load takes r4 and the
+// mode flag r5, retail the other way round. The pointer is known to be propagated into its load
+// temporary, and every temporary is coloured before every named local, so no spelling of the flag
+// reaches r4: declaration and statement order (also with the pointer first), a direct read through
+// the cast, a typed global, a `const` pointer and a `const&` binding, a named copy of the member,
+// s32/u32/bool/BOOL, the flag assigned in both branches, the flag as the value of the `||`
+// expression, an inline getter for the pointer or for the member, a helper that writes the flag
+// through a reference, and an out-parameter or returning inline all leave the pair as it is.
 extern "C" void fn_802A993C(RPGolClub* pClub) {
     s32 isPutt = 1;
     s32 isEnv = 0;
@@ -814,12 +819,10 @@ void fn_802C7660(RPGolClub795C* pObj, EGG::CoreController* pController);
  * @param arg2 Whether the update is paused
  * @param arg3 Whether the update is silent
  */
-static inline f32 Linear(f32 x, f32 scale, f32 offset) {
-    return x * scale + offset;
+static inline f32 Linear(f32 x, f32 from, f32 to) {
+    return x * (to - from) + from;
 }
 
-// TODO(fork): 99.8% registers: the load order and FPR allocation of the turn * normal + hit
-// position sum differ; the body is complete.
 extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
     RPGolClubItem* pItem = pClub->mItems[pClub->mIndex];
     s32 type = pItem->m4;
@@ -887,7 +890,7 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
         u8 effect[0x80];
         fn_802B81A0((RPSysEffect*)effect, lbl_8038E698 + 0xA4, &pos, &dir);
 
-        f32 power = Linear(frame, 0.35f, 0.35f);
+        f32 power = Linear(frame, 0.35f, 0.7f);
         if (power < 0.35f) {
             power = 0.35f;
         } else if (power > 0.7f) {
@@ -895,7 +898,7 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
         }
         ((RPSysEffect*)effect)->setPowerSpecDir(power);
 
-        f32 life = Linear(frame, 27.0f, 20.0f);
+        f32 life = Linear(frame, 20.0f, 47.0f);
         if (life < 20.0f) {
             life = 20.0f;
         } else if (life > 47.0f) {
@@ -924,9 +927,13 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
         f32 mtx[12];
         fn_802955D0((nw4r::math::VEC3*)mtx, &normal, &dir);
         f32 negTurn = -turn;
-        mtx[9] = normal.x * negTurn + hitPos.x;
-        mtx[10] = normal.y * negTurn + hitPos.y;
-        mtx[11] = normal.z * negTurn + hitPos.z;
+        f32 hx, hz, hy;
+        hx = hitPos.x;
+        hy = hitPos.y;
+        hz = hitPos.z;
+        mtx[9] = normal.x * negTurn + hx;
+        mtx[10] = normal.y * negTurn + hy;
+        mtx[11] = normal.z * negTurn + hz;
 
         switch (arg1) {
         case 1:
@@ -934,10 +941,10 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
                 u8 effect[0x80];
                 fn_802B7F10((RPSysEffect*)effect, lbl_8038E698 + 0xB1, mtx);
                 ((RPSysEffect*)effect)->setLife(
-                    (u16)(Linear(frame, 15.0f, 30.0f)));
-                ((RPSysEffect*)effect)->setEmitRatio(Linear(frame, 15.0f, 5.0f));
-                ((RPSysEffect*)effect)->setPowerSpecDir(Linear(frame, 0.2f, 0.3f));
-                ((RPSysEffect*)effect)->setPowerRadiationDir(Linear(frame, 0.3f, 0.3f));
+                    (u16)(Linear(frame, 30.0f, 45.0f)));
+                ((RPSysEffect*)effect)->setEmitRatio(Linear(frame, 5.0f, 20.0f));
+                ((RPSysEffect*)effect)->setPowerSpecDir(Linear(frame, 0.3f, 0.5f));
+                ((RPSysEffect*)effect)->setPowerRadiationDir(Linear(frame, 0.3f, 0.6f));
                 fn_802B7E9C((RPSysEffect*)effect, -1);
                 return;
             }
@@ -977,18 +984,18 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
                 u8 effectA[0x80];
                 fn_802B7F10((RPSysEffect*)effectA, lbl_8038E698 + 0x100, mtx);
                 ((RPSysEffect*)effectA)->setLife(
-                    (u16)(Linear(frame, 15.0f, 30.0f)));
-                ((RPSysEffect*)effectA)->setEmitRatio(Linear(frame, 12.0f, 1.0f));
-                ((RPSysEffect*)effectA)->setPowerSpecDir(Linear(frame, 0.9f, 0.4f));
-                ((RPSysEffect*)effectA)->setPowerRadiationDir(Linear(frame, 0.5f, 0.0f));
+                    (u16)(Linear(frame, 30.0f, 45.0f)));
+                ((RPSysEffect*)effectA)->setEmitRatio(Linear(frame, 1.0f, 13.0f));
+                ((RPSysEffect*)effectA)->setPowerSpecDir(Linear(frame, 0.4f, 1.3f));
+                ((RPSysEffect*)effectA)->setPowerRadiationDir(Linear(frame, 0.0f, 0.5f));
 
                 u8 effectB[0x80];
                 fn_802B7F10((RPSysEffect*)effectB, lbl_8038E698 + 0x112, mtx);
                 ((RPSysEffect*)effectB)->setLife(
-                    (u16)(Linear(frame, 15.0f, 30.0f)));
-                ((RPSysEffect*)effectB)->setEmitRatio(Linear(frame, 50.0f, 30.0f));
-                ((RPSysEffect*)effectB)->setPowerSpecDir(Linear(frame, 0.8f, 0.5f));
-                ((RPSysEffect*)effectB)->setPowerRadiationDir(Linear(frame, 0.2f, 0.3f));
+                    (u16)(Linear(frame, 30.0f, 45.0f)));
+                ((RPSysEffect*)effectB)->setEmitRatio(Linear(frame, 30.0f, 80.0f));
+                ((RPSysEffect*)effectB)->setPowerSpecDir(Linear(frame, 0.5f, 1.3f));
+                ((RPSysEffect*)effectB)->setPowerRadiationDir(Linear(frame, 0.3f, 0.5f));
                 fn_802B7E9C((RPSysEffect*)effectB, -1);
                 fn_802B7E9C((RPSysEffect*)effectA, -1);
             }
@@ -1124,34 +1131,16 @@ block7:
     return sampled;
 }
 
-extern "C" void fn_802B00A4(void* pObj, void* p, u16 h, f32* pVec,
-                            f32* pSpeed, f32 value);
-extern "C" void fn_802B5AD8(void* pObj, void* p, u16 h, f32* pVec,
-                            f32* pSpeed, f32 value);
-extern "C" void fn_802AFC5C(void* pObj, void* p, u16 h, f32* pVec,
-                            f32* pSpeed, f32 value);
-extern "C" void fn_802B5FCC(void* pObj, void* p, u16 h, f32* pVec,
-                            f32* pSpeed, f32 value);
-
-// fabricated: RPGolClubItem::V1 has no float parameter in its declaration, so
-// the four club types' slot-0xC implementations are selected here.
-static inline void CallClubItemV1(RPGolClubItem* pItem, void* p, u16 h,
-                                  f32* pVec, f32* pSpeed, f32 value) {
-    switch (pItem->m4) {
-    case 0:
-        fn_802B5FCC(pItem, p, h, pVec, pSpeed, value);
-        break;
-    case 1:
-        fn_802B5AD8(pItem, p, h, pVec, pSpeed, value);
-        break;
-    case 2:
-        fn_802AFC5C(pItem, p, h, pVec, pSpeed, value);
-        break;
-    default:
-        fn_802B00A4(pItem, p, h, pVec, pSpeed, value);
-        break;
-    }
-}
+// fabricated: RPGolClubItem::V1 really takes a fifth f32 argument (retail
+// passes f1 = the club value into slot 0xC), but the shared header declares
+// four because RPGolMapObjBall.cpp calls it with four. This local view adds
+// the fifth parameter so the call compiles to retail's direct virtual call;
+// the vtable layout is unchanged (same slots, same order).
+class RPGolClubItemVt {
+public:
+    virtual void V0();
+    virtual void V1(void* p, u16 h, f32* pA, f32* pB, f32 value);
+};
 
 // fabricated: the end-of-gap index calculation is inlined at both its call sites
 static inline s32 CalcZeroCenter(s32 start, s32 end) {
@@ -1184,35 +1173,11 @@ static inline s32 CalcZeroCenter(s32 start, s32 end) {
  *
  * @param pClub Club object
  */
-// TODO(fork): 76.20% layout/types: RPGolClubItem::V1 really takes a fifth f32
-// argument (retail passes f1 = the club value straight into slot 0xC), but our
-// declaration has four, so a type switch stands in for the virtual call. The
-// header fix needs RPGolMapObjBall.cpp:489 to pass fn_802B2A40's result too:
-// with it this function reaches 91.40%. That site can move in the same commit:
-// retail leaves f1 as fn_802B2A40's return and never writes it before the call,
-// so the fifth argument costs it nothing there. Measured again: the fifth parameter gives
-// 91.4005% here and makes RPGolMapObjBall.cpp:490 fail to compile (10248), so the header
-// cannot move before that call site does - one change, two files. Re-measured in
-// Nothing inside RPGolClub.cpp closes the gap. Retail's first call site is
-// cmpwi-free - it loads the item's table word, then the vptr, then branches once - while
-// the switch spells two four-way trees of four calls each, which is most of the
-// instructions we carry over retail and the whole of the missing pair of indirect calls.
-// One vec/speed pair for the whole body (retail's frame 0x110) and the two zero
-// counters declared in retail's order, 76.06 -> 76.20.
-// A later pass measured the three-file move on the merged tree instead of trusting the earlier
-// figures: with V1 taking the fifth f32 and both calls here written direct (no stand-in)
-// this function scores 91.5332; fn_80299ACC in RPGolMapObjBall.cpp stays at 100.0000
-// once its slot-0xC call passes fn_802B2A40's return as that fifth argument (retail
-// already leaves the return in f1 across the branch), and fn_80297868 in the same file
-// keeps its own four-argument view class and is untouched. Both files were reverted, so
-// the landing needs RPGolMapObjBall.cpp in the same batch's Files; nothing inside this
-// unit closes the gap.
-// A later pass ruled out the half move: giving the fifth parameter a default value keeps
-// RPGolMapObjBall.cpp compiling but costs fn_80299ACC its match (100.0000 -> 98.5714 - one
-// constant load of 0.0 into f1 ahead of the virtual call, where retail leaves fn_802B2A40's
-// return there), so the header cannot move on its own. On this merged tree the fifth
-// parameter plus both calls written direct still measures 91.5332, so the move is worth one
-// ticket that owns both files.
+// TODO(fork): 91.53% layout/types: the local RPGolClubItemVt view adds the fifth
+// f32 argument retail passes into slot 0xC, which the shared header cannot declare
+// without also moving RPGolMapObjBall.cpp (out of this batch's scope). The remaining
+// 8.47% is in the smoothing loop and the CalcZeroCenter inline; the direct virtual
+// call now matches retail.
 extern "C" void fn_802A8850(RPGolClub* pClub) {
     nw4r::math::VEC3 vec;
     f32 speed;
@@ -1222,7 +1187,7 @@ extern "C" void fn_802A8850(RPGolClub* pClub) {
 
         RPGolWind334* pSub = lbl_804BF8D0->mp334;
         f32 value = (f32)pClub->mC5C[pClub->mIndex] * 0.00390625f;
-        CallClubItemV1(pClub->mItems[pClub->mIndex], &pSub->m40, pSub->m6C,
+        ((RPGolClubItemVt*)pClub->mItems[pClub->mIndex])->V1(&pSub->m40, pSub->m6C,
                        &vec.x, &speed, value);
         fn_8029A5EC((RPGolSimulateManagerObj*)pClub->mp1874,
                     lbl_804BF890->pCurrent, NULL);
@@ -1240,7 +1205,7 @@ extern "C" void fn_802A8850(RPGolClub* pClub) {
 
                 RPGolWind334* pSub = lbl_804BF8D0->mp334;
                 f32 value = (f32)pClub->mC5C[pClub->m1868] * 0.00390625f;
-                CallClubItemV1(pClub->mItems[pClub->mIndex], &pSub->m40,
+                ((RPGolClubItemVt*)pClub->mItems[pClub->mIndex])->V1(&pSub->m40,
                                pSub->m6C, &vec.x, &speed, value);
                 fn_8029A5EC((RPGolSimulateManagerObj*)pClub->mp1874,
                             lbl_804BF890->pCurrent, NULL);

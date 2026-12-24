@@ -13,6 +13,8 @@
 
 #include <nw4r/math.h>
 
+#include <egg/core/eggController.h>
+
 extern "C" {
 // Extern Functions
 void fn_8021D2D0(void* pArg);
@@ -278,9 +280,6 @@ void Unk803C47F8::unk0C() {
     }
 }
 
-// TODO(fork): 99.89% registers: the loop, locals and entry pointer match retail; the
-// stream-start pointer inlined from RPSndAudioMgr::instance() sits in r30 where retail
-// keeps it in r28, and no declaration or inline form tried moves it.
 // fabricated: inline getter hypotheses for the state and 0x2C pointers
 static inline u8* GetState47E8(u8* p) { return (u8*)((Unk80235CD0Ctx*)p)->mpMgr->mpState; }
 static inline u8* Get2C47E8(u8* p) { return (u8*)((Unk80235CD0Ctx*)p)->mpUnk2C; }
@@ -291,68 +290,68 @@ void Unk803C47E8::unk0C() {
     u8* pState;
     pState = GetState47E8(pBase);
     p0x2C = Get2C47E8(pBase);
-    u8* pEntry;
+    RPTnsSndObject* pEntry;
 
-    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x126)) {
-        fn_8024B234(*(void**)(*(u8**)(pBase + 0x28) + 0x48), 0);
-        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x18) + 0x50) + 0x74) &= ~4;
-        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x1C) + 0x50) + 0x74) &= ~4;
-        fn_8022A988(*(void**)(*(u8**)(pBase + 0x28) + 0x2C));
-        fn_801C7E80(*(u8**)(pBase + 0x2C), 4, 0, 0);
+    if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x126)) {
+        fn_8024B234(((Unk80235CD0Ctx*)pBase)->mpWidget28->mpUnk48, 0);
+        ((Unk80235CD0Ctx*)pBase)->mpView->mpUnk18->mpPane->mUnk74 &= ~4;
+        ((Unk80235CD0Ctx*)pBase)->mpView->mpUnk1C->mpPane->mUnk74 &= ~4;
+        fn_8022A988(((Unk80235CD0Ctx*)pBase)->mpWidget28->mpUnk2C);
+        fn_801C7E80(((Unk80235CD0Ctx*)pBase)->mpUnk2C, 4, 0, 0);
     }
 
     {
-        u8* pArc = *(u8**)(*(u8**)(pBase + 0x18) + *(s32*)(pState + 0x98) * 4 + 4);
-        u8* pOther = (u8*)fn_8021CAB4(pArc);
+        u8* pArc = (u8*)((Unk80235CD0Ctx*)pBase)->mppSndObject[((Unk80235CD0State*)pState)->mUnk98 + 1];
+        u8* pOther = (u8*)fn_8021CAB4((u8*)((Unk80235CD0Ctx*)pBase)->mppSndObject[((Unk80235CD0State*)pState)->mUnk98 + 1]);
         nw4r::math::VEC3 pos;
 
         nw4r::math::VEC3Add(&pos, (nw4r::math::VEC3*)(pArc + 0x44),
                             (nw4r::math::VEC3*)(pOther + 0x44));
         nw4r::math::VEC3Scale(&pos, &pos, 0.5f);
 
-        fn_8022A750(*(void**)(*(u8**)(pBase + 0x28) + 0x2C), &pos);
+        fn_8022A750(((Unk80235CD0Ctx*)pBase)->mpWidget28->mpUnk2C, &pos);
     }
 
-    if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x134, 0x14) != 0) {
+    if (fn_80234204(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x134, 0x14) != 0) {
         return;
     }
 
-    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x143)) {
+    if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x143)) {
         fn_80235FA0(fn_801C7C94(p0x2C));
-        fn_80243980(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
-        fn_80242E88(*(void**)(*(u8**)(pBase + 0x30) + 0x10));
-        fn_802437EC(*(void**)(*(u8**)(pBase + 0x30) + 0x14));
+        fn_80243980(((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk14);
+        fn_80242E88(((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk10);
+        fn_802437EC(((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk14);
     }
 
-    if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x146)) {
-        u8* p14 = *(u8**)(*(u8**)(pBase + 0x30) + 0x14);
-        int ret = !(*(u32*)(p14 + 0x48) & 0x20);
+    if (fn_80234160(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x146)) {
+        Unk80235CD0Pair* p14 = ((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk14;
+        int ret = !(p14->mUnk48 & 0x20);
 
         if (ret != 0) {
             return;
         }
 
-        fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x146, ret);
+        fn_80234130(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x146, ret);
     }
 
-    if ((*(s32*)(pState + 0x88) == 1) | (*(s32*)(pState + 0x88) == 2) |
-        (*(s32*)(pState + 0x88) == 3)) {
-        if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x154)) {
-            fn_801F5524(*(void**)((u8*)lbl_804BF730 + 0x6C), 7, 0);
+    if ((((Unk80235CD0State*)pState)->mUnk88 == 1) | (((Unk80235CD0State*)pState)->mUnk88 == 2) |
+        (((Unk80235CD0State*)pState)->mUnk88 == 3)) {
+        if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x154)) {
+            fn_801F5524(((Unk80235CD0System*)lbl_804BF730)->mpUnk6C, 7, 0);
         }
 
-        if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x157)) {
-            int ret = fn_801F54B8(*(void**)((u8*)lbl_804BF730 + 0x6C)) == 0;
+        if (fn_80234160(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x157)) {
+            int ret = fn_801F54B8(((Unk80235CD0System*)lbl_804BF730)->mpUnk6C) == 0;
 
             if (ret != 0) {
                 return;
             }
 
-            fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x157, ret);
+            fn_80234130(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x157, ret);
         }
     } else {
-        if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x162)) {
-            void* pSys = *(void**)((u8*)lbl_804BF730 + 0x6C);
+        if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x162)) {
+            void* pSys = ((Unk80235CD0System*)lbl_804BF730)->mpUnk6C;
             u8 color[4];
 
             color[0] = lbl_804C2B48;
@@ -362,100 +361,95 @@ void Unk803C47E8::unk0C() {
             fn_801F5634(pSys, 7, 0, color);
         }
 
-        if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x165, 1) != 0) {
+        if (fn_80234204(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x165, 1) != 0) {
             return;
         }
     }
 
-    if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x18E)) {
-        fn_80240074(*(void**)(*(u8**)(pBase + 0x30) + 0x8));
-        fn_80240074(*(void**)(*(u8**)(pBase + 0x30) + 0xC));
+    if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x18E)) {
+        fn_80240074(((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk08);
+        fn_80240074(((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk0C);
 
         {
-            int offset;
-            int i;
-            i = 3;
-            offset = 0xC;
+            int i = 3;
 
             do {
-                fn_8021BA24(*(void**)(*(u8**)(pBase + 0x18) + offset + 4));
+                fn_8021BA24(((Unk80235CD0Ctx*)pBase)->mppSndObject[i + 1]);
                 i--;
-                offset -= 4;
             } while (i >= 0);
         }
 
         fn_80240138(p0x2C, 2);
-        fn_802287E4(*(void**)(*(u8**)(pBase + 0x14) + 0x18), 3, 1);
+        fn_802287E4(((Unk80235CD0Ctx*)pBase)->mpView->mpUnk18, 3, 1);
         {
-            u8* p18 = *(u8**)(*(u8**)(pBase + 0x14) + 0x18);
+            u8* p18 = (u8*)((Unk80235CD0Ctx*)pBase)->mpView->mpUnk18;
             p18 = (u8*)((Unk80235CD0PaneOwner*)p18)->mpUnk5C;
 
             ((Unk80235CD0PaneOwner*)p18)->mUnk60 = (s32)fn_8022C5C0(((Unk80235CD0Ctx*)lbl_804BF768)->mpUnk1C);
         }
-        fn_802318E0(*(void**)(pBase + 0x14));
-        fn_80231E30(*(void**)(pBase + 0x14), 0);
-        fn_8022A7C0(*(void**)(*(u8**)(pBase + 0x28) + 0x2C));
-        fn_80206B30(*(void**)((u8*)lbl_804BF730 + 0x88));
+        fn_802318E0(((Unk80235CD0Ctx*)pBase)->mpView);
+        fn_80231E30(((Unk80235CD0Ctx*)pBase)->mpView, 0);
+        fn_8022A7C0(((Unk80235CD0Ctx*)pBase)->mpWidget28->mpUnk2C);
+        fn_80206B30(((Unk80235CD0System*)lbl_804BF730)->mpUnk88);
 
-        if (*(s32*)(pState + 0x88) == 3) {
+        if (((Unk80235CD0State*)pState)->mUnk88 == 3) {
             RPSndAudioMgr::instance()->startStreamUnsigned(0x43);
         }
     }
 
-    fn_8022A740(*(void**)(pBase + 0x3C), 0x32);
+    fn_8022A740(((Unk80235CD0Ctx*)pBase)->mpUnk3C, 0x32);
 
-    if ((*(s32*)(pState + 0x88) == 1) | (*(s32*)(pState + 0x88) == 2) |
-        (*(s32*)(pState + 0x88) == 3)) {
-        if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x199, 0x2D) != 0) {
+    if ((((Unk80235CD0State*)pState)->mUnk88 == 1) | (((Unk80235CD0State*)pState)->mUnk88 == 2) |
+        (((Unk80235CD0State*)pState)->mUnk88 == 3)) {
+        if (fn_80234204(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x199, 0x2D) != 0) {
             return;
         }
 
-        if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x19E)) {
-            fn_80242CC4(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x10));
+        if (fn_802341BC(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x19E)) {
+            fn_80242CC4(((Unk80235CD0Ctx*)lbl_804BF768)->mpWidget->mpUnk10);
         }
 
-        if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x1A1)) {
-            int ret = fn_80242C90(*(void**)(*(u8**)(pBase + 0x30) + 0x10)) == 0;
+        if (fn_80234160(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x1A1)) {
+            int ret = fn_80242C90(((Unk80235CD0Ctx*)pBase)->mpWidget->mpUnk10) == 0;
 
             if (ret != 0) {
                 return;
             }
 
-            fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x1A1, ret);
+            fn_80234130(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x1A1, ret);
         }
     }
 
     {
-        pEntry = (u8*)((Unk80235CD0Ctx*)pBase)->mppSndObject[((Unk80235CD0State*)pState)->mUnk98 + 1];
+        pEntry = ((Unk80235CD0Ctx*)pBase)->mppSndObject[((Unk80235CD0State*)pState)->mUnk98 + 1];
 
-        if (*(s32*)(pEntry + 0x30) == 1) {
-            u8* pCtrl = (u8*)getNthController__Q23EGG17CoreControllerMgrFi(
-                sInstance__Q23EGG17CoreControllerMgr, *(s32*)(*(u8**)(pEntry + 0x38) + 0x8));
+        if (pEntry->mUnk30 == 1) {
+            EGG::CoreController* pCtrl = EGG::CoreControllerMgr::instance()->getNthController(pEntry->mpUnk38->mUnk8);
 
-            if ((*(u32*)(pCtrl + 0x18) & 0xC00) != 0) {
+            if ((pCtrl->getCoreStatus()->getTrigger() & (EGG::cCORE_BUTTON_A | EGG::cCORE_BUTTON_B)) != 0) {
                 RPSndAudioMgr::instance()->startSystemSeWithRemote(
-                    "SE_TR_Common_Sports_DemoSkipButton", 1 << *(s32*)(*(u8**)(pEntry + 0x38) + 0x8));
+                    "SE_TR_Common_Sports_DemoSkipButton", 1 << pEntry->mpUnk38->mUnk8);
                 RPSndAudioMgr::instance()->startSystemSeWithRemote("SE_TR_Common_Sports_DemoSkipButton_TVSP", 0xF);
 
-                fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
+                fn_80234128(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0xB);
             }
-        } else if (fn_80233F68(*(void**)(pBase + 0x24))) {
-            fn_80242CC4(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x10));
-            fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
+        } else if (fn_80233F68(((Unk80235CD0Ctx*)pBase)->mpMgr)) {
+            fn_80242CC4(((Unk80235CD0Ctx*)lbl_804BF768)->mpWidget->mpUnk10);
+            fn_80234128(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0xB);
         }
     }
 
-    if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x1C4)) {
-        int ret = fn_801C7C50(*(void**)(lbl_804BF768 + 0x2C)) == 0;
+    if (fn_80234160(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x1C4)) {
+        int ret = fn_801C7C50(((Unk80235CD0Ctx*)lbl_804BF768)->mpUnk2C) == 0;
 
         if (ret != 0) {
             return;
         }
 
-        fn_80234130(*(void**)(lbl_804BF768 + 0x24), 0x1C4, ret);
+        fn_80234130(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0x1C4, ret);
     }
 
-    fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
+    fn_80234128(((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr, 0xB);
 }
 
 void Unk803C47D8::unk0C() {
@@ -724,9 +718,10 @@ static inline RPTnsSndObject* GetSndAtOffsetB8(Unk80235CD0Ctx* pCtx, u32 offset)
     return *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
 }
 
-// TODO(fork): 99.07% registers: the instruction stream now matches retail's; only the callee-saved
-// colouring differs (ctx r27/r25, pSystem r26/r27, used r28/r26, offset r25/r28) and declaration
-// order of every hoisted local does not move it.
+// TODO(fork): 99.17% registers: the instruction stream matches retail's (the count * 4 lookup and
+// the snd id in place), but retail colours one more temporary than we do - its pSystem sits in r27
+// as a temp, pushing used to r26 and ctx to r25. Scope, declaration order, const pointers and a
+// file-local helper for the block all move it the wrong way.
 void Unk803C47B8::unk0C() {
     Unk80235CD0Ctx* pCtx = (Unk80235CD0Ctx*)lbl_804BF768;
     void* pSys = ((Unk80235CD0System*)lbl_804BF730)->mpUnk6C;
@@ -772,7 +767,7 @@ void Unk803C47B8::unk0C() {
             RPTnsSndObject* pThird;
             RPTnsSndObject* pOther;
             RPTnsSndObject* pSnd;
-            u32 offset;
+            s32 unk94;
             u32 value;
             int count;
 
@@ -780,10 +775,9 @@ void Unk803C47B8::unk0C() {
                 Unk80235CD0State* pState = pCtx->mpMgr->mpState;
                 value = pState->mUnk38 + pState->mUnk4C;
                 count = 3;
-                offset = 0xC;
 
                 do {
-                    pSnd = GetSndAtOffsetB8(pCtx, offset);
+                    pSnd = GetSndAtOffsetB8(pCtx, count * 4);
                     pOther = (RPTnsSndObject*)fn_8021CA94(pSnd);
 
                     if (pOther->mUnk30 == 0) {
@@ -808,9 +802,9 @@ void Unk803C47B8::unk0C() {
                                 void* p9390 = fn_801F9390(lbl_804BF740, index);
                                 fn_801F813C(p9390, value);
 
-                                s32 unk94 = pCtx->mpMgr->mpState->mUnk94;
+                                unk94 = pCtx->mpMgr->mpState->mUnk94;
 
-                                if (unk94 == fn_8021CB1C(pSnd)) {
+                                if (fn_8021CB1C(pSnd) == unk94) {
                                     u32 unkA = pOther->mpUnk38->mUnk28;
                                     u32 unkB = pThird->mpUnk38->mUnk28;
 
@@ -823,7 +817,6 @@ void Unk803C47B8::unk0C() {
                     }
 
                     count--;
-                    offset -= 4;
                 } while (count >= 0);
 
                 fn_801EE840(pSystem);

@@ -37,15 +37,6 @@ u8 LightManager::GetVersion() const {
     return 2;
 }
 
-static const struct {
-    char pad[0x158];
-    char type[5];
-} sLightManagerType = {{0}, "LGHT"};
-
-const char* LightManager::GetBinaryType() const {
-    return sLightManagerType.type;
-}
-
 u32 LightManager::GetBinarySize() const {
     return (m_numLightSet - 1) * 0x50 + m_numAmbientSet * 8 + 0x78;
 }
@@ -167,6 +158,10 @@ void LightManager::CopyToG3D_View(nw4r::g3d::ScnRoot* pScnRoot,
     }
 }
 
+const char* LightManager::GetBinaryType() const {
+    return "LGHT";
+}
+
 // TODO(fork): upstream names this LightManager::SetChanAmbColor; it stays a C
 // function because RPGrpModelScene calls it by that name.
 extern "C" void fn_8009047C(const LightManager* pLightMgr) {
@@ -268,60 +263,69 @@ void LightManager::SetBinaryInner(const Bin& rBin) {
             IBinary<LightObject>::Bin lights[1]; // at 0x48
         };
 
-        const BinData1* p = reinterpret_cast<const BinData1*>(&rBin.data);
+        u32 lightNumTmp;
+        u16 ambNum;
+        const BinData1* p;
+        const IBinary<LightObject>::Bin* pLights;
+        u16 lightNum;
 
-        u32 lightNumTmp = p->lightNum >= m_numLight ? m_numLight : p->lightNum;
-        u16 lightNum = lightNumTmp;
+        p = reinterpret_cast<const BinData1*>(&rBin.data);
+        lightNumTmp = p->lightNum >= m_numLight ? m_numLight : p->lightNum;
+        lightNum = lightNumTmp;
 
-        u16 ambNum = m_numLightObj > 8 ? 8 : m_numLightObj;
+        ambNum = m_numLightObj > 8 ? 8 : m_numLightObj;
         for (int j = 0; j < ambNum; j++) {
             m_pAmbientSet[j].color = p->ambient[j];
         }
 
         m_ambientColor = p->lightTexColor;
 
-        const IBinary<LightObject>::Bin* pLights = p->lights;
+        pLights = p->lights;
         for (u16 i = 0; i < lightNum; i++) {
             GetLightSet(i)->SetBinary(&pLights[i]);
         }
         break;
     }
     case 2: {
-        u32 lightNumTmp = rBin.data.numLightSet;
+        u32 lightNumTmp;
+        u32 ambNumTmp;
+        const IBinary<LightObject>::Bin* pLights;
+        u16 ambNum;
+        u16 lightNum;
+        const BinAmbient* pAmb;
+
+        lightNumTmp = rBin.data.numLightSet;
         if (lightNumTmp >= m_numLightSet) {
             lightNumTmp = m_numLightSet;
         }
-        u16 lightNum = lightNumTmp;
+        lightNum = lightNumTmp;
 
-        u32 ambNumTmp = rBin.data.numAmbientSet;
+        ambNumTmp = rBin.data.numAmbientSet;
         if (ambNumTmp >= m_numAmbientSet) {
             ambNumTmp = m_numAmbientSet;
         }
-        u16 ambNum = ambNumTmp;
+        ambNum = ambNumTmp;
 
         m_ambientColor = rBin.data.ambientColor;
 
-        const IBinary<LightObject>::Bin* pLights = rBin.data.lightSet;
+        pLights = rBin.data.lightSet;
         for (u16 i = 0; i < lightNum; i++) {
             GetLightSet(i)->SetBinary(&pLights[i]);
         }
 
-        const BinAmbient* pAmb =
-            reinterpret_cast<const BinAmbient*>(&pLights[rBin.data.numLightSet]);
+        pAmb = reinterpret_cast<const BinAmbient*>(&pLights[rBin.data.numLightSet]);
         for (u16 i = 0; i < ambNum; i++) {
-            m_pAmbientSet[i].color.r = pAmb[i].field_0x00;
-            m_pAmbientSet[i].color.g = pAmb[i].field_0x01;
-            m_pAmbientSet[i].color.b = pAmb[i].field_0x02;
-            m_pAmbientSet[i].color.a = pAmb[i].field_0x03;
+            GXColor& rDst = m_pAmbientSet[i].color;
+            rDst.r = pAmb[i].field_0x00;
+            rDst.g = pAmb[i].field_0x01;
+            rDst.b = pAmb[i].field_0x02;
+            rDst.a = pAmb[i].field_0x03;
         }
         break;
     }
     }
 }
 
-// TODO(fork): 98.15% registers: the CopyFromG3D call sets its two default
-// arguments where retail leaves them, and the light-id loops keep their index
-// in another register pair.
 void LightManager::LoadScnLightInner(nw4r::g3d::ResAnmScn scn, f32 frame,
                                      u32 refNumber) {
     if (!scn.IsValid()) {
@@ -332,12 +336,12 @@ void LightManager::LoadScnLightInner(nw4r::g3d::ResAnmScn scn, f32 frame,
     m_resIndex = refNumber;
     m_flags |= 0x10;
 
+    u32 ambNum;
     nw4r::g3d::ResLightSet lightSet(NULL);
-    if ((int)refNumber != -1) {
+    if (static_cast<int>(refNumber) != -1) {
         lightSet = scn.GetResLightSetByRefNumber(refNumber);
     }
 
-    u32 ambNum;
     int ambId = -1;
     if (lightSet.IsValid()) {
         ambId = lightSet.GetAmbLightID();
@@ -391,16 +395,22 @@ void LightManager::LoadScnLightInner(nw4r::g3d::ResAnmScn scn, f32 frame,
     }
 
     for (int i = 0; i < lightNum; i++) {
-        m_ppLightSet[lightSet.IsValid() ? lightSet.GetLightID(i) : i]->mFlags &=
-            ~LightObject::cFlag_0;
+        m_ppLightSet[lightSet.IsValid()
+                         ? *reinterpret_cast<const u16*>(
+                               reinterpret_cast<const u8*>(lightSet.ref().lightId) + i * 2)
+                         : i]
+            ->Disable();
     }
 
     for (int i = 0; i < lightNum; i++) {
         nw4r::g3d::ResAnmLight light = m_resAnmScn.GetResAnmLightByRefNumber(i);
         if (light.IsValid()) {
             LightObject* pLight = m_ppLightSet[
-                lightSet.IsValid() ? lightSet.GetLightID(i) : i];
-            if (!(pLight->mFlags & LightObject::cFlag_0)) {
+                lightSet.IsValid()
+                    ? *reinterpret_cast<const u16*>(
+                          reinterpret_cast<const u8*>(lightSet.ref().lightId) + i * 2)
+                    : i];
+            if (!pLight->IsEnable()) {
                 pLight->CopyFromG3D(light, frame);
             }
         }

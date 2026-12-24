@@ -289,7 +289,8 @@ private:
      * @param pPath File path
      * @param list Resource list
      */
-    RPSysFile* FindFile(const char* pPath, EList list) const;
+    RPSysFile* FindFile(const char* pPath,
+                        nw4r::ut::List& list) const;
 
     /**
      * @brief Creates a new entry in the specified resource list

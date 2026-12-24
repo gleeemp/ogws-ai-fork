@@ -9,6 +9,11 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <MSL/new>
 
+namespace Bowling {
+// The physics tuning block; this unit owns it (retail .bss starts here)
+BowlingPhysicsData gBowlingPhysicsData;
+}
+
 /**
  * @brief Triangle the ball is tested against, with its edge normals
  */
@@ -27,9 +32,6 @@ extern "C" void fn_801C3AB8(void);
 extern "C" void fn_801C3ABC(void);
 extern "C" EGG::Vector3f fn_801C3250(const nw4r::math::MTX34& rMtx, const nw4r::math::VEC3& rVec);
 extern "C" f32 fabsf(f32 x);
-
-// Data from other units
-extern "C" u8 gBowlingPhysicsData__7Bowling[];
 
 extern "C" void fn_80323D04(void) {
     fn_801C3AB8();
@@ -80,7 +82,7 @@ extern "C" void fn_80323EC4(Bowling::BallBody* pBall, Bowling::BallMotion* pMoti
 }
 
 extern "C" void fn_80323DD0(u8* p) {
-    u8* pPhys = gBowlingPhysicsData__7Bowling;
+    u8* pPhys = (u8*)&Bowling::gBowlingPhysicsData;
     *(f32*)(p + 0x1F7C) = *(f32*)(pPhys + 0x108);
     *(f32*)(p + 0x1F80) = *(f32*)(pPhys + 0x10C);
     *(f32*)(p + 0x1F84) = *(f32*)(pPhys + 0x110);
@@ -250,11 +252,11 @@ extern "C" f32 fn_80327E20(f32 x) {
     return fabsf(x);
 }
 
-extern u8* lbl_804BF9B8;
+u8* lbl_804BF9B8[2]; // retail's symbol map has one 8-byte object here; only word 0 is used
 
 extern "C" u8* fn_80327E24(s32 value) {
-    u8* p = lbl_804BF9B8;
-    lbl_804BF9B8 = p + ((value / 32 + 1) << 5) / 4 * 4;
+    u8* p = lbl_804BF9B8[0];
+    lbl_804BF9B8[0] = p + ((value / 32 + 1) << 5) / 4 * 4;
     return p;
 }
 
@@ -311,10 +313,10 @@ extern "C" void fn_80326970(Bowling::BallBody* pBall, Bowling::BallState* pState
     pBall->field_0x58 = pState->field_0xE4;
 }
 
-extern "C" u8 lbl_804AA218[0x12000];
+u8 lbl_804AA218[0x12000];
 
 extern "C" void fn_80327E50(void) {
-    lbl_804BF9B8 = lbl_804AA218;
+    lbl_804BF9B8[0] = lbl_804AA218;
 }
 
 extern "C" f32 fn_80327E60(void) {
@@ -567,10 +569,11 @@ extern "C" void fn_80323790(void) {
 
 extern "C" void fn_801C3AD0(u32 color, s32 a, s32 b);
 
-extern "C" f32 lbl_804BF9C0;
-extern "C" f32 lbl_804BF9C4;
-extern "C" f32 lbl_804BF9C8;
-extern "C" f32 lbl_804BF9CC;
+f32 lbl_804BF9C0;
+f32 lbl_804BF9C4;
+f32 lbl_804BF9C8;
+f32 lbl_804BF9CC;
+u8 lbl_804BF9D0[8];
 
 extern "C" void* memset(void* pDst, int value, u32 size);
 
@@ -946,7 +949,7 @@ extern "C" void fn_80327558(Bowling::LaneContext* pLane) {
 }
 
 extern "C" void fn_80327330__7BowlingFPQ27Bowling11LaneContextPQ27Bowling9PinStatus(u8* pLane, u8* pStatus) {
-    u8* g = gBowlingPhysicsData__7Bowling;
+    u8* g = (u8*)&Bowling::gBowlingPhysicsData;
     ((Bowling::LaneContext*)pLane)->VF_0x1C();
     for (s32 i = 0; i < *(s32*)(pLane + 0x14); i++) {
         if (fn_80327504((s32*)pStatus, i) != 0) {
@@ -1423,6 +1426,8 @@ extern "C" void fn_8032A81C(Bowling::PinPhysicsBody* pPin);
 extern "C" void fn_80347FDC(Bowling::PinSetter* pSetter, f32 x, f32 z);
 extern "C" void fn_80354B44(Unk803547A4* pRecorder, s32 count);
 
+extern "C" const char lbl_80392B10[12];
+
 /**
  * @brief Sets a lane up: its pins, effects, ball and ball sounds
  *
@@ -1461,7 +1466,7 @@ extern "C" void fn_80327858(Bowling::LaneContext* pLane, s32 kind, s32 pinCount,
         fn_80329088(pLane->pPinManager->pPinBodies[i], 10.0f, 0.5f, 1.0f, 0.0f);
     }
     for (s32 i = 0; i < 16; i++) {
-        pLane->pHitEffects[i] = new RPSysEffect("Bow_pin_hit", 0, 0);
+        pLane->pHitEffects[i] = new RPSysEffect(lbl_80392B10, 0, 0);
     }
 
     pLane->flag_0x2078 = !(fn_80327E20(laneX) < 0.01f);
@@ -1487,3 +1492,8 @@ extern "C" void fn_80327858(Bowling::LaneContext* pLane, s32 kind, s32 pinCount,
     pLane->field_0x2074 = -9999.0f;
     pLane->laneStateTarget = 0;
 }
+
+// .rodata: the effect name fn_80327858 passes to RPSysEffect, then the 4 zero
+// bytes retail keeps after it at the split boundary
+extern "C" const char lbl_80392B10[12] = "Bow_pin_hit";
+__declspec(section ".rodata") const u32 gap_07_80392B1C_rodata[1] = {0};

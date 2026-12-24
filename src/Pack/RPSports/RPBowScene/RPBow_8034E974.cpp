@@ -7,6 +7,8 @@
 extern const f32 lbl_804C68F8;
 extern const f32 lbl_804C68FC;
 
+extern "C" bool fn_801C3490(void* pCullingCtx, const nw4r::math::VEC3* pos, f32 radius);
+
 namespace Bowling {
 
 /**
@@ -17,15 +19,102 @@ namespace Bowling {
  */
 void fn_8034E974(void* pObj, int idx) {
     Unk803CA9D8* pLanes = (Unk803CA9D8*)pObj;
-    f32 f2 = idx == 0 ? lbl_804C68F8 : pLanes->mMtx[0][0].m[0][3];
-    f32 f1 = lbl_804C68F8;
-    f32 f0 = lbl_804C68FC;
+    f32 f0;
+    f32 f1;
+    f32 f2;
+    if (idx == 0) { f2 = lbl_804C68F8; } else { f2 = pLanes->mMtx[0][0].m[0][3]; }
+    f1 = lbl_804C68F8;
+    f0 = lbl_804C68FC;
 
     for (int i = idx; i < 10; i++) {
         pLanes->mMtx[i][0] =
             nw4r::math::MTX34(f1, f1, f1, f2, f1, f1, f1, f1, f1, f1, f1, f0);
         pLanes->mMtx[i][1] =
             nw4r::math::MTX34(f1, f1, f1, f2, f1, f1, f1, f1, f1, f1, f1, f0);
+    }
+}
+
+/**
+ * @brief Builds the two matrices of one lane from its reference matrix
+ *
+ * @param pObj Object holding the lane matrices
+ * @param idx Lane to build
+ * @param pResultMtx Matrix the built position is tested against
+ * @param pMtx Reference matrix of the lane
+ * @param flag Whether the pins are already placed
+ * @param height Height the reference matrix drops by
+ */
+void fn_8034EADC(void* pObj, int idx, nw4r::math::MTX34* pResultMtx,
+                 const nw4r::math::MTX34* pMtx, bool flag, f32 height) {
+    Unk803CA9D8* pLanes = (Unk803CA9D8*)pObj;
+    nw4r::math::VEC3 out;
+
+    nw4r::math::MTX34 dropMtx(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -height,
+                              0.0f, 0.0f, 1.0f, 0.0f);
+    nw4r::math::MTX34 worldMtx;
+    PSMTXConcat(pMtx->mtx, dropMtx.mtx, worldMtx.mtx);
+
+    nw4r::math::VEC3 pos(worldMtx.m[0][3], worldMtx.m[1][3], worldMtx.m[2][3]);
+
+    if (!fn_801C3490(pResultMtx, &pos, 4.0f)) {
+        pLanes->mMtx[idx][0] = nw4r::math::MTX34(
+            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+            -193.0f);
+    } else {
+        pLanes->mMtx[idx][0] = worldMtx;
+    }
+
+    if (pMtx->m[2][3] < -196.0f) {
+        pLanes->mMtx[idx][1] = nw4r::math::MTX34(
+            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+            -193.0f);
+        return;
+    }
+
+    nw4r::math::MTX34 turnMtx(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, -height,
+                              0.0f, 0.0f, 1.0f, 0.0f);
+    nw4r::math::MTX34 pinMtx;
+    nw4r::math::MTX34 flipped = *pMtx;
+    flipped.m[1][0] *= -1.0f;
+    flipped.m[1][1] *= -1.0f;
+    flipped.m[1][2] *= -1.0f;
+    flipped.m[1][3] *= -1.0f;
+    PSMTXConcat(flipped.mtx, turnMtx.mtx, pinMtx.mtx);
+
+    if (!flag) {
+        f32 rowStep = 0.6f;
+        nw4r::math::VEC3 rows[6] = {
+            nw4r::math::VEC3(0.0f, rowStep, 0.0f), nw4r::math::VEC3(0.0f, 1.2f, 0.0f),
+            nw4r::math::VEC3(0.0f, 1.8f, 0.0f),   nw4r::math::VEC3(0.0f, 2.4f, 0.0f),
+            nw4r::math::VEC3(0.0f, 2.9f, 0.0f),   nw4r::math::VEC3(0.0f, 3.3f, 0.0f),
+        };
+        f32 laneEnd = -192.0f;
+        f32 zBound = laneEnd + rowStep;
+        f32 minY = -rowStep;
+        f32 deepest = 0.0f;
+
+        for (u32 i = 0; i < 6; i++) {
+            PSMTXMultVec(pinMtx, rows[i], out);
+
+            if (out.y > minY && out.z > zBound) {
+                f32 d = minY - out.y;
+                if (deepest > d) {
+                    deepest = d;
+                }
+            }
+        }
+
+        pinMtx.m[1][3] += deepest;
+    }
+
+    nw4r::math::VEC3 pos2(pinMtx.m[0][3], pinMtx.m[1][3], pinMtx.m[2][3]);
+
+    if (!fn_801C3490(pResultMtx, &pos2, 4.0f)) {
+        pLanes->mMtx[idx][1] = nw4r::math::MTX34(
+            0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+            -193.0f);
+    } else {
+        pLanes->mMtx[idx][1] = pinMtx;
     }
 }
 
@@ -288,45 +377,23 @@ extern "C" RP_DEBUG_STUB_1* fn_8034F4D0(RP_DEBUG_STUB_1* pObj,
 
 
 /**
- * @brief Object with a virtual table reached at offset 0x44
- */
-class IRPBowUnkModel {
-public:
-    virtual void vf08();                               // at 0x8
-    virtual void vf0C();                               // at 0xC
-    virtual void vf10();                               // at 0x10
-    virtual void vf14();                               // at 0x14
-    virtual void vf18(RPGrpModel* pModel, void* pArg); // at 0x18
-};
-
-/**
- * @brief Object registering two models
- */
-struct RPBowModelPair {
-    u8 pad_00[0x8];            // at 0x0
-    RPGrpModel* mpModel8;      // at 0x8
-    RPGrpModel* mpModelC;      // at 0xC
-};
-
-/**
  * @brief Registers two models and builds the bounding info of the first
  *
- * @param pObj Object
+ * @param pObj Object holding the models
  * @param pModel First model
  * @param pModel2 Second model
  */
-extern "C" void fn_8034F444(RPBowModelPair* pObj, RPGrpModel* pModel,
+extern "C" void fn_8034F444(Unk803CA9D8* pObj, RPGrpModel* pModel,
                             RPGrpModel* pModel2) {
-    pObj->mpModel8 = pModel;
-    pObj->mpModelC = pModel2;
+    pObj->mpModels[0] = pModel;
+    pObj->mpModels[1] = pModel2;
 
-    void* pArg = pObj != NULL ? (void*)((u8*)pObj + 4) : (void*)pObj;
-    ((IRPBowUnkModel*)pModel)->vf18(pModel, pArg);
+    pObj->mpModels[0]->SetCallback(pObj);
 
-    if (pModel2 != NULL) {
-        ((IRPBowUnkModel*)pModel2)->vf18(pModel2, pArg);
+    if (pObj->mpModels[1] != NULL) {
+        pObj->mpModels[1]->SetCallback(pObj);
     }
 
-    pModel->CreateBoundingInfo(1);
+    pObj->mpModels[0]->CreateBoundingInfo(1);
 }
 

@@ -1,4 +1,5 @@
 #include <Pack/RPSports/RPBowScene/RPBowSound.h>
+#include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPUtility/RPUtlLytBase.h>
@@ -7,16 +8,13 @@
 #include <string.h>
 
 // Forward declarations
-struct BowPad;
-struct Unk80320EFC;
-struct Unk80320EFCState;
 
 // Declarations of functions defined in other units
-extern "C" void fn_8031EB18(Unk80320EFCState* pState);
+extern "C" void fn_8031EB18(Unk803CA2D0* pState);
 extern "C" void fn_80347A2C(BowPad* pPad);
 
 // Declarations of functions defined in this unit, used before their definition
-extern "C" f32 fn_80321F0C(Unk80320EFC* pObj, f32 angle);
+extern "C" f32 fn_80321F0C(Unk803CA260* pObj, f32 angle);
 extern "C" f32 fn_80321FB0(f32 a, f32 b);
 
 /**
@@ -107,120 +105,6 @@ extern "C" const s32 lbl_804C5DC8;
 extern "C" const s32 lbl_804C5DCC;
 
 /**
- * @brief State object the unit keeps at field_0x518 of Unk80320EFC
- *
- * fn_8031EB18 (RPBowSwing.cpp) clears the 0xDC-byte block at 0x10 of it and
- * fn_80322114 tests the word at 0x78. The fields from 0x10 to 0x60 are read by
- * fn_80320EFC and fn_8032212C. TODO(fork): placeholder name and field names;
- * the class is not modeled yet, the two functions are the evidence.
- */
-struct Unk80320EFCState {
-    char unk00[0x10];   // at 0x0
-    u8 mFlag10;         // at 0x10
-    u8 mFlag11;         // at 0x11
-    u8 mFlag12;         // at 0x12
-    u8 mFlag13;         // at 0x13
-    s32 mState14;       // at 0x14
-    u8 mFlag18;         // at 0x18
-    char unk19[0x3];    // at 0x19
-    s32 mState1C;       // at 0x1C
-    char unk20[0x4];    // at 0x20
-    f32 mAngle24;       // at 0x24
-    f32 mAngle28;       // at 0x28
-    f32 mAngle2C;       // at 0x2C
-    char unk30[0x1C];   // at 0x30
-    f32 mField4C;       // at 0x4C
-    char unk50[0x8];    // at 0x50
-    f32 mField58;       // at 0x58
-    f32 mField5C;       // at 0x5C
-    s32 mField60;       // at 0x60
-    char unk64[0x14];   // at 0x64
-    u32 mUnk78;         // at 0x78
-    char unk7C[0x24];   // at 0x7C
-    f32 mFieldA0;       // at 0xA0
-    f32 mFieldA4;       // at 0xA4
-    f32 mFieldA8;       // at 0xA8
-    f32 mFieldAC;       // at 0xAC
-};
-
-/**
- * @brief Block at 0x4E8 of Unk80320EFC, cleared as one piece by the reset
- *
- * TODO(fork): placeholder names; the members are the words fn_803231A4 writes,
- * and nothing in the unit names them yet (R7 open naming).
- */
-struct Unk80320EFCBlock {
-    // total size: 0x30
-    f32 mField4E8;                // at 0x4E8
-    f32 mField4EC;                // at 0x4EC
-    f32 mUnk4F0;                  // at 0x4F0
-    u32 mUnk4F4;                  // at 0x4F4
-    u8 mUnk4F8;                   // at 0x4F8
-    u8 mUnk4F9;                   // at 0x4F9
-    u8 mUnk4FA;                   // at 0x4FA
-    u8 mUnk4FB;                   // at 0x4FB
-    u8 mUnk4FC;                   // at 0x4FC
-    u8 mUnk4FD;                   // at 0x4FD
-    u8 mUnk4FE;                   // at 0x4FE
-    u8 unk4FF;                    // at 0x4FF
-    f32 mUnk500;                  // at 0x500
-    s32 mUnk504;                  // at 0x504
-    s32 mUnk508;                  // at 0x508
-    u8 mUnk50C;                   // at 0x50C
-    char unk50D[0x3];              // at 0x50D
-    s32 mUnk510;                  // at 0x510
-    u8 mUnk514;                   // at 0x514
-    u8 mUnk515;                   // at 0x515
-    char unk516[0x2];              // at 0x516
-};
-
-/**
- * @brief Object operated on by this unit
- */
-struct Unk80320EFC {
-    // total size: 0x538
-    u8 pad_00[0x4];               // at 0x0
-    f32 field_0x04;               // at 0x4
-    f32 field_0x08;               // at 0x8
-    f32 field_0x0C;               // at 0xC
-    u8 pad_10[0x460 - 0x10];       // at 0x10
-    f32 field_0x460;              // at 0x460
-    f32 field_0x464;              // at 0x464
-    f32 field_0x468;              // at 0x468
-    u8 pad_46C[0x478 - 0x46C];     // at 0x46C
-    f32 field_0x478;              // at 0x478
-    f32 field_0x47C;              // at 0x47C
-    nw4r::math::VEC3 field_0x480;  // at 0x480
-    nw4r::math::VEC3 field_0x48C;  // at 0x48C
-    u8 field_0x498;               // at 0x498
-    u8 pad_499[0x4AC - 0x499];     // at 0x499
-    u32 field_0x4AC;              // at 0x4AC
-    u8 pad_4B0[0x4B4 - 0x4B0];     // at 0x4B0
-    f32 field_0x4B4;              // at 0x4B4
-    f32 field_0x4B8;              // at 0x4B8
-    f32 field_0x4BC;              // at 0x4BC
-    f32 field_0x4C0;              // at 0x4C0
-    f32 field_0x4C4;              // at 0x4C4
-    f32 field_0x4C8;              // at 0x4C8
-    f32 field_0x4CC;              // at 0x4CC
-    f32 field_0x4D0;              // at 0x4D0
-    f32 field_0x4D4;              // at 0x4D4
-    s32 field_0x4D8;              // at 0x4D8
-    f32 field_0x4DC;              // at 0x4DC
-    f32 field_0x4E0;              // at 0x4E0
-    f32 field_0x4E4;              // at 0x4E4
-    Unk80320EFCBlock mBlock;       // at 0x4E8
-    Unk80320EFCState* mpUnk518;    // at 0x518
-    Bowling::LaneContext* mpLane; // at 0x51C
-    Bowling::NpcLaneDataHolder* mpNpcLaneData; // at 0x520
-    BowPad* mpPad;                 // at 0x524
-    u32 field_0x528;               // at 0x528
-    RPBowSoundActor* mpSoundActor; // at 0x52C
-    RPBowBallSndObject* mpBallSndObject; // at 0x530
-    f32 field_0x534;               // at 0x534
-};
-
-/**
  * @brief Object tested against the bounds handled by this unit
  */
 struct UnkBBox {
@@ -251,17 +135,17 @@ struct UnkBBoxBounds {
  * @param angle Angle in radians
  * @return Mapped angle
  */
-static inline f32 MapAngle(Unk80320EFC* pObj, f32 angle) {
+static inline f32 MapAngle(Unk803CA260* pObj, f32 angle) {
     if (angle > 1.570795f) {
         f32 temp = 1.570795f + angle;
-        return pObj->field_0x0C * (3.14159f - temp) + temp;
+        return pObj->mSettings.field_0x0C * (3.14159f - temp) + temp;
     }
 
     if (angle < -1.570795f) {
-        return pObj->field_0x08;
+        return pObj->mSettings.field_0x08;
     }
 
-    return -(1.570795f - angle) * pObj->field_0x04 + 3.14159f;
+    return -(1.570795f - angle) * pObj->mSettings.field_0x04 + 3.14159f;
 }
 
 extern "C" void fn_801C3B94(u32 color, u8 width, f32 x1, f32 y1, f32 x2,
@@ -276,24 +160,30 @@ extern "C" void fn_801C39E4();
 extern "C" char lbl_803929E0[];
 extern "C" f32 lbl_804BF9B0[2];
 
-// TODO(fork): 85.44% big: naming the trig results of the arm line and the five
+// TODO(fork): 88.46% big: naming the trig results of the arm line and the five
 // marks moved 78.30 to 81.99, the two table inlines clamping on a named `index`
 // added 0.55 more, and 85.44 came from writing the guide loops' and the two
 // flag-11/12 blocks' constants as the c570/c200/c350/c330 locals this function
 // already declares: a folded literal (`350.0f - 330.0f` -> 20.0f) and a named
 // local compile to different pool entries, which is what the 696 line difference
-// was mostly made of. What is left is one float register map over the whole
-// body: 413 differing instructions at the same count as retail's 1028 and the
-// same 0x520 frame, no differing call or immediate. The worst region is the
+// was mostly made of. 88.01 came from the flag-10 block: retail
+// normalises mAngle28 inline in two separate cos/sin statements (the wrap loops
+// run twice) and draws the aim line from the RAW mAngle2C with no
+// normalisation, where this body normalised both angles into locals first.
+// What is left is one float register map over the whole
+// body: 362 differing instructions at nearly the same count as retail's 1028
+// and the same 0x520 frame, no differing call or immediate. The worst region is the
 // 32-turn loop, where retail keeps the first sin result in f18 and this body
 // keeps the mapped angle there instead. Refuted here, each measured on its own:
 // x1 declared before x0 (486 differing), the first mark as a bare 0.0f literal
 // for sin and cos (484), 0.03125f * (f32)i in the loop's angle (481), MapAngle
 // called once for both the turn loop's cos and its sin (605), the locals in the
 // axis, flag-10 and label-call blocks as well (82.99, worse than 83.92), and a
-// hi-before-lo declaration order in the two table inlines (82.63).
-extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
-    if (pObj->field_0x498 == 0) {
+// hi-before-lo declaration order in the two table inlines (82.63). 88.46
+// An earlier batch fixed a wrong constant: the flag-10 block's second aim line is
+// 0xFFFF00FF in retail (lis 0xffff; addi 0xff), not 0xFFFFFF00.
+extern "C" void fn_80320EFC(Unk803CA260* pObj) {
+    if (pObj->mSettings.field_0x498 == 0) {
         return;
     }
 
@@ -359,7 +249,7 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
         f32 angle = 2.0f * (3.14159f * ((f32)i * 0.015625f)) - 3.14159f;
         f32 cx = 50.0f * (f32)cos(angle) + f24;
         f32 cy = 50.0f * (f32)sin(angle) + f23;
-        s32 value = (s32)(255.0f * ((f32 (*)(Unk80320EFC*, f32))fn_80321F0C)(pObj, angle));
+        s32 value = (s32)(255.0f * ((f32 (*)(Unk803CA260*, f32))fn_80321F0C)(pObj, angle));
         u32 color = 0xFF000000 | (((u32)value & 0xFF) << 16) |
                     (((u32)value & 0xFF) << 8) | ((u32)value & 0xFF);
 
@@ -367,14 +257,13 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
     }
 
     if (pObj->mpUnk518->mFlag10 != 0) {
-        f32 armAngle = NormalizeAngle(pObj->mpUnk518->mAngle28);
+        f32 armCos = (f32)cos(NormalizeAngle(pObj->mpUnk518->mAngle28));
+        f32 armSin = (f32)sin(NormalizeAngle(pObj->mpUnk518->mAngle28));
         fn_801C3B94(0xFFA00000, 0x10, f24, f23,
-                    80.0f * (f32)cos(armAngle) + f24,
-                    80.0f * (f32)sin(armAngle) + f23);
-        f32 aimAngle = NormalizeAngle(pObj->mpUnk518->mAngle2C);
-        fn_801C3B94(0xFFFFFF00, 0x10, f24, f23,
-                    80.0f * (f32)cos(aimAngle) + f24,
-                    80.0f * (f32)sin(aimAngle) + f23);
+                    80.0f * armCos + f24, 80.0f * armSin + f23);
+        fn_801C3B94(0xFFFF00FF, 0x10, f24, f23,
+                    80.0f * (f32)cos(pObj->mpUnk518->mAngle2C) + f24,
+                    80.0f * (f32)sin(pObj->mpUnk518->mAngle2C) + f23);
     }
 
     f32 c570 = 570.0f;
@@ -500,7 +389,7 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
     }
 
     if (pObj->mpUnk518->mFlag10 != 0) {
-        if (pObj->mpUnk518->mField60 < (s32)pObj->field_0x4AC) {
+        if (pObj->mpUnk518->mField60 < (s32)pObj->mSettings.field_0x4AC) {
             lbl_804BF9B0[0] = pObj->mpUnk518->mFieldA0;
             lbl_804BF9B0[1] = pObj->mpUnk518->mFieldA4;
         }
@@ -539,10 +428,12 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
  * @param b Position inside the row
  * @return Interpolated value
  */
-// TODO(fork): 98.54% registers: every instruction agrees; MWCC colours idx,
-// pLoBase, pHiBase and i1 differently (idx r8 vs r6, pLo r6 vs r8, pHi r4 vs r9,
-// i1 r9 vs r3), while n (r7) and the destination pointer (r5) already agree.
 extern "C" f32 fn_80321FB0(f32 a, f32 b) {
+    f32* pHiBase;
+    f32* pVal;
+    f32* pLoBase;
+    f32 values[32];
+    s32 n;
     f32 t = a - 1.0f;
     s32 idx = (s32)t;
 
@@ -557,12 +448,12 @@ extern "C" f32 fn_80321FB0(f32 a, f32 b) {
         frac = 0.0f;
     }
 
-    s32 n = lbl_804C5DC8;
-    f32 values[32];
+    n = lbl_804C5DC8;
 
     if (n > 0) {
-        f32* pLoBase = lbl_804BF9A8->pTable;
-        f32* pHiBase = lbl_804BF9A8->pTable;
+        pLoBase = lbl_804BF9A8->pTable;
+        pHiBase = lbl_804BF9A8->pTable;
+        pVal = values;
 
         for (s32 i = 0; i < n; i++) {
             s32 i0 = idx;
@@ -574,8 +465,8 @@ extern "C" f32 fn_80321FB0(f32 a, f32 b) {
                 i1 = 6;
             }
 
-            f32 hi = pHiBase[i1 + 0x5ED];
             f32 lo = pLoBase[i0 + 0x5ED];
+            f32 hi = pHiBase[i1 + 0x5ED];
 
             if (lo < 0.0f) {
                 lo = 0.0f;
@@ -585,7 +476,7 @@ extern "C" f32 fn_80321FB0(f32 a, f32 b) {
                 hi = 0.0f;
             }
 
-            values[i] = frac * (hi - lo) + lo;
+            *pVal++ = frac * (hi - lo) + lo;
             pLoBase += 16;
             pHiBase += 16;
         }
@@ -653,7 +544,7 @@ extern "C" u32 fn_80347B0C(BowPad* pPad);
  *
  * @param pObj Object to update
  *
- * TODO(fork): 94.47% registers: the position update copies
+ * TODO(fork): 95.08% layout/types: the position update copies
  * throwContext.field_0x40 into a stack temporary of its own (`base`), as retail
  * does twice, the throw block's angle is this file's MapAngle inline, the last
  * block hands the sum of its two vectors straight to the call so it gets the
@@ -661,7 +552,10 @@ extern "C" u32 fn_80347B0C(BowPad* pPad);
  * members into locals first the way retail loads them. 94.39 came from declaring
  * the npc-data pointer after the three members read off the state object, and
  * 94.47 from naming the `interp * mapped` product before the vec multiply,
- * which is the temporary retail keeps. What is left is the stack-slot map and
+ * which is the temporary retail keeps. 95.08 came from computing the
+ * offset ternary inline in the fn_80324584 call instead of as a statement,
+ * which makes this head materialise &pos/&dir early the way retail does. What
+ * is left is the stack-slot map and
  * the register colouring of the vector temporaries: 195 instructions against
  * retail's 655, the whole upper block of stack objects 8 bytes low, the first
  * block's two vectors and the flag-10 block's 12 bytes low, the loop's vector
@@ -675,7 +569,7 @@ extern "C" u32 fn_80347B0C(BowPad* pPad);
  * the limit of the slowdown product in its own local. Every call, referent and
  * instruction kind agrees.
  */
-extern "C" void fn_8032212C(Unk80320EFC* pObj) {
+extern "C" void fn_8032212C(Unk803CA260* pObj) {
     if (pObj->mBlock.mUnk4F8 == 0) {
         f32 cosVal = -(f32)cos(pObj->mBlock.mField4EC);
         f32 sinVal = (f32)sin(pObj->mBlock.mField4EC);
@@ -684,12 +578,11 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
         nw4r::math::VEC3 pos(pObj->mBlock.mUnk4F0, 0.0f, pObj->mBlock.mField4E8);
 
         Bowling::LaneContext* pLane = pObj->mpLane;
-        f32 offset =
-            pObj->mBlock.mUnk4FE != 0 ? -pObj->field_0x4E4 : pObj->field_0x4E4;
-        pObj->mBlock.mUnk508 = fn_80324584(pLane, &pos, &dir, offset);
+        pObj->mBlock.mUnk508 = fn_80324584(pLane, &pos, &dir,
+            pObj->mBlock.mUnk4FE != 0 ? -pObj->mSettings.field_0x4E4 : pObj->mSettings.field_0x4E4);
     }
 
-    fn_8034771C(pObj->mpPad, 0.0f, pObj->field_0x464);
+    fn_8034771C(pObj->mpPad, 0.0f, pObj->mSettings.field_0x464);
 
     s32 count = fn_803476EC(pObj->mpPad);
     if (count > 16) {
@@ -707,12 +600,12 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
 
     s32 flag = 0;
     if (fn_803479A8(pObj->mpPad) != 0 &&
-        pObj->mBlock.mUnk510 > pObj->field_0x4D8) {
+        pObj->mBlock.mUnk510 > pObj->mSettings.field_0x4D8) {
         flag = 1;
     }
 
     fn_8031C3F8(pObj->mpUnk518, vecs, count, flag, pObj->mBlock.mUnk4FE,
-                pObj->field_0x468);
+                pObj->mSettings.field_0x468);
 
     f32 fValue;
     u32 index;
@@ -732,7 +625,7 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
             (unsigned int)10, fn_80347B0C(pObj->mpPad));
     }
 
-    Unk80320EFCState* pState = pObj->mpUnk518;
+    Unk803CA2D0* pState = pObj->mpUnk518;
     s32 state = pState->mState1C;
     u8 flag10 = pState->mFlag10;
     f32 value4C = pState->mField4C;
@@ -755,7 +648,7 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
         pObj->mpLane->throwContext.ballMtx = mtx;
 
         if (pObj->mpUnk518->mFlag10 != 0) {
-            if (pObj->mpUnk518->mField58 > pObj->field_0x478) {
+            if (pObj->mpUnk518->mField58 > pObj->mSettings.field_0x478) {
                 f32 angle;
 
                 if (pObj->mBlock.mUnk515 != 0) {
@@ -780,7 +673,7 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
                                              lbl_804C5DCC, 0x6ED);
                 dir *= scale;
 
-                nw4r::math::VEC3 pos(dir.x, dir.y * pObj->field_0x4D4, dir.z);
+                nw4r::math::VEC3 pos(dir.x, dir.y * pObj->mSettings.field_0x4D4, dir.z);
 
                 nw4r::math::MTX34 rotMtx;
                 MTX34RotXYZFIdx(&rotMtx, 0.0f,
@@ -810,12 +703,12 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
             f32 angle = NormalizeAngle(pObj->mpUnk518->mAngle28);
 
             f32 mapped =
-                ((f32 (*)(Unk80320EFC*, f32))fn_80321F0C)(pObj, angle);
+                ((f32 (*)(Unk803CA260*, f32))fn_80321F0C)(pObj, angle);
             f32 interp = ((f32 (*)(f32, f32))fn_80321FB0)(value58, value5C);
 
             f32 scale = interp * mapped;
-            nw4r::math::VEC3 vec = pObj->field_0x48C * scale;
-            nw4r::math::VEC3 normal = pObj->field_0x480;
+            nw4r::math::VEC3 vec = pObj->mSettings.field_0x48C * scale;
+            nw4r::math::VEC3 normal = pObj->mSettings.field_0x480;
 
             if (pObj->mBlock.mUnk4FE == 0) {
                 normal.x *= -1.0f;
@@ -844,13 +737,13 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
             nw4r::math::VEC3 pos = pObj->mpLane->throwContext.field_0x40;
             f32 mag = PSVECMag((const Vec*)&pos);
 
-            if (mag / pObj->mpUnk518->mField58 > pObj->field_0x47C) {
+            if (mag / pObj->mpUnk518->mField58 > pObj->mSettings.field_0x47C) {
                 PSVECNormalize((const Vec*)&pos, (Vec*)&pos);
 
                 f32 magDiff = pObj->mpUnk518->mField58 *
-                                  pObj->field_0x47C -
+                                  pObj->mSettings.field_0x47C -
                               mag;
-                f32 scale = pObj->field_0x4DC * magDiff + mag;
+                f32 scale = pObj->mSettings.field_0x4DC * magDiff + mag;
                 pos *= scale;
 
                 f32 tableScale = InterpolateTablePair(
@@ -891,15 +784,17 @@ extern "C" s32 fn_80347960(BowPad* pPad);
  * @param f1 Sideways bound (a negative value takes the object's own)
  * @param f2 Depth bound (a negative value takes the object's own)
  *
- * TODO(fork): 97.57% registers: the bound tests and the sound blocks agree; what
- * is left is the arg != 0 block, where retail truncates cos and keeps the
- * negated value in a second register (fneg then a copy) and fuses the sideways
- * offset with a plain multiply-add, while we negate the raw result and contract
- * it into one instruction, and the u8 flip of mUnk50C where retail shifts the
- * bool result and we rotate it. The 0x4xx settings block has no named type yet,
- * so its fields are still read by offset (layout work for a later pass).
+ * TODO(fork): matched at 100%, but the untouched lines still read the 0x4xx
+ * settings block by offset (no named type yet), so the function stays
+ * MATCH-PENDING for the layout cleanup pass. Fixed in this pass: cosVal negates
+ * the truncated float (retail: frsp then fneg, not fneg then frsp), the sideways
+ * offset is `base + nq * twenty` with named locals (retail keeps the fneg and
+ * the fmadds separate instead of contracting to fnmsubs), the constant temps
+ * are created in retail's order (twenty before limit, limit after x - a
+ * constant load temp takes the FPR of its creation order), and mUnk50C is a
+ * bool (retail materialises the flip as cntlzw/srwi, not a masked rotate).
  */
-extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
+extern "C" void fn_80322B68(Unk803CA260* pObj, s32 arg, f32 f1, f32 f2) {
     u8* p = (u8*)pObj;
     f32 f30 = f1;
     f32 f31 = f2;
@@ -932,12 +827,14 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
     bool b30 = true;
 
     if (arg != 0) {
-        f32 cosVal = -cos(*(f32*)(p + 0x4ec));
+        f32 cosVal = -(f32)cos(pObj->mBlock.mField4EC);
         f32 sinVal = sin(*(f32*)(p + 0x4ec));
 
         nw4r::math::VEC3 dir(sinVal, 0.0f, cosVal);
-        f32 limit = f30 - *(f32*)(p + 0x4e0);
-        f32 x = *(f32*)(p + 0x4f0) - (dir.x / dir.z) * 20.0f;
+        f32 twenty = 20.0f;
+        f32 nq = -(dir.x / dir.z);
+        f32 x = pObj->mBlock.mUnk4F0 + nq * twenty;
+        f32 limit = f30 - pObj->mSettings.field_0x4E0;
 
         if (x < -limit) {
             b29 = false;
@@ -1051,7 +948,7 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
     }
 
     if (b27b) {
-        u8 s50c = pObj->mBlock.mUnk50C;
+        bool s50c = pObj->mBlock.mUnk50C;
         pObj->mBlock.mUnk510 = 0;
         pObj->mBlock.mUnk50C = (s50c == 0);
 
@@ -1079,59 +976,54 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
  * @brief Sets up the bowling object this unit operates on
  *
  * @param pObj Object to set up
- *
- * TODO(fork): 49% layout/types. The 0x4E4-byte settings block at 0x4 has no
- * named type yet, so its stores below are by offset, in retail order; the two
- * sound objects at 0x52C/0x530 are the header's RPBowSoundActor and
- * RPBowBallSndObject, and the rest of the layout is in Unk80320EFC.
  */
-extern "C" void fn_80323228(Unk80320EFC* pObj) {
-    u8* q = (u8*)pObj + 4;
+extern "C" void fn_80323228(Unk803CA260* pObj) {
+    Unk80323228Settings* pSettings = &pObj->mSettings;
 
-    memset(q, 0, 0x4E4);
+    memset(pSettings, 0, sizeof(*pSettings));
 
     pObj->mpSoundActor = new RPBowSoundActor();
     pObj->mpBallSndObject = new RPBowBallSndObject();
 
-    *(f32*)(q + 0x460) = 0.1f;
-    *(f32*)(q + 0x464) = 3.4f;
-    *(f32*)(q + 0x4) = 2.28f;
-    *(f32*)(q + 0x0) = 0.14f;
-    *(f32*)(q + 0x8) = 0.57f;
-    *(f32*)(q + 0x44c) = 2.0f;
-    *(f32*)(q + 0x450) = 0.1f;
-    *(f32*)(q + 0x454) = 0.0015f;
-    *(f32*)(q + 0x458) = 0.05f;
-    *(f32*)(q + 0x45c) = 0.0006f;
-    *(f32*)(q + 0x468) = 6.0f;
-    *(f32*)(q + 0x46c) = 0.14f;
-    *(f32*)(q + 0x470) = 0.3f;
-    *(f32*)(q + 0x474) = 1.2f;
-    *(u8*)(q + 0x494) = 0;
-    *(f32*)(q + 0x478) = 0.01f;
-    *(nw4r::math::VEC3*)(q + 0x488) = nw4r::math::VEC3(-0.22f, 0.0f, -0.22f);
-    *(nw4r::math::VEC3*)(q + 0x47c) = nw4r::math::VEC3(-1.0f, 1.0f, 0.0f);
-    *(f32*)(q + 0x498) = 0.22f;
-    *(f32*)(q + 0x49c) = 1.8f;
-    *(f32*)(q + 0x4a0) = 1.8f;
-    *(f32*)(q + 0x4a4) = 0.22f;
-    *(u32*)(q + 0x4a8) = 15;
-    *(f32*)(q + 0x4ac) = 85.0f;
-    *(f32*)(q + 0x460) = 1.0f;
-    *(f32*)(q + 0x464) = 3.4f;
-    *(f32*)(q + 0x4b0) = -90.0f;
-    *(f32*)(q + 0x4b4) = -20.0f;
-    *(f32*)(q + 0x4b8) = 0.2f;
-    *(f32*)(q + 0x4bc) = 1.0f;
-    *(f32*)(q + 0x4c0) = 100.0f;
-    *(f32*)(q + 0x4c4) = 180.0f;
-    *(f32*)(q + 0x4c8) = 1.0f;
-    *(f32*)(q + 0x4cc) = 0.1f;
-    *(f32*)(q + 0x4d0) = 0.7f;
-    *(u32*)(q + 0x4d4) = 50;
-    *(f32*)(q + 0x4d8) = 0.8f;
-    *(f32*)(q + 0x4dc) = 0.7f;
-    *(f32*)(q + 0x4e0) = 0.15f;
+    pSettings->field_0x08 = 2.28f;
+    pSettings->field_0x04 = 0.14f;
+    pSettings->field_0x0C = 0.57f;
+    pSettings->field_0x450 = 2.0f;
+    pSettings->field_0x454 = 0.1f;
+    pSettings->field_0x458 = 0.0015f;
+    pSettings->field_0x45C = 0.05f;
+    pSettings->field_0x460 = 0.0006f;
+    pSettings->field_0x464 = 0.1f;
+    pSettings->field_0x468 = 3.4f;
+    pSettings->field_0x46C = 6.0f;
+    pSettings->field_0x470 = 0.14f;
+    pSettings->field_0x474 = 0.3f;
+    pSettings->field_0x478 = 1.2f;
+    pSettings->field_0x498 = 0;
+    pSettings->field_0x47C = 0.01f;
+    pSettings->field_0x48C = nw4r::math::VEC3(-0.22f, 0.0f, -0.22f);
+    pSettings->field_0x480 = nw4r::math::VEC3(-1.0f, 1.0f, 0.0f);
+    pSettings->field_0x49C = 0.22f;
+    pSettings->field_0x4A0 = 1.8f;
+    pSettings->field_0x4A4 = 1.8f;
+    pSettings->field_0x4A8 = 0.22f;
+    pSettings->field_0x4AC = 15;
+    pSettings->field_0x4B0 = 85.0f;
+    pSettings->field_0x464 = 1.0f;
+    pSettings->field_0x468 = 3.4f;
+    pSettings->field_0x4B4 = -90.0f;
+    pSettings->field_0x4B8 = -20.0f;
+    pSettings->field_0x4BC = 0.2f;
+    pSettings->field_0x4C0 = 1.0f;
+    pSettings->field_0x4C4 = 100.0f;
+    pSettings->field_0x4C8 = 180.0f;
+    pSettings->field_0x4CC = 1.0f;
+    pSettings->field_0x4D0 = 0.1f;
+    pSettings->field_0x4D4 = 0.7f;
+    pSettings->field_0x4D8 = 50;
+    pSettings->field_0x4DC = 0.8f;
+    pSettings->field_0x4E0 = 0.7f;
+    pSettings->field_0x4E4 = 0.15f;
 
     pObj->field_0x534 = 0.0f;
 }
@@ -1143,13 +1035,13 @@ extern "C" void fn_80323228(Unk80320EFC* pObj) {
  * @param angle Angle in radians
  * @return Mapped value
  */
-extern "C" f32 fn_80321F0C(Unk80320EFC* pObj, f32 angle) {
+extern "C" f32 fn_80321F0C(Unk803CA260* pObj, f32 angle) {
     f32 deg = 180.0f * angle / 3.14159f;
 
     f32 t;
 
     if (deg < 0.0f) {
-        t = (deg - pObj->field_0x4B4) / (pObj->field_0x4B8 - pObj->field_0x4B4);
+        t = (deg - pObj->mSettings.field_0x4B4) / (pObj->mSettings.field_0x4B8 - pObj->mSettings.field_0x4B4);
 
         if (t < 0.0f) {
             t = 0.0f;
@@ -1159,10 +1051,10 @@ extern "C" f32 fn_80321F0C(Unk80320EFC* pObj, f32 angle) {
             t = 1.0f;
         }
 
-        return pObj->field_0x4BC + t * (pObj->field_0x4C0 - pObj->field_0x4BC);
+        return pObj->mSettings.field_0x4BC + t * (pObj->mSettings.field_0x4C0 - pObj->mSettings.field_0x4BC);
     }
 
-    t = (deg - pObj->field_0x4C4) / (pObj->field_0x4C8 - pObj->field_0x4C4);
+    t = (deg - pObj->mSettings.field_0x4C4) / (pObj->mSettings.field_0x4C8 - pObj->mSettings.field_0x4C4);
 
     if (t < 0.0f) {
         t = 0.0f;
@@ -1172,7 +1064,7 @@ extern "C" f32 fn_80321F0C(Unk80320EFC* pObj, f32 angle) {
         t = 1.0f;
     }
 
-    return pObj->field_0x4CC + t * (pObj->field_0x4D0 - pObj->field_0x4CC);
+    return pObj->mSettings.field_0x4CC + t * (pObj->mSettings.field_0x4D0 - pObj->mSettings.field_0x4CC);
 }
 
 /**
@@ -1181,7 +1073,7 @@ extern "C" f32 fn_80321F0C(Unk80320EFC* pObj, f32 angle) {
  * @param pObj Unknown object
  * @return Whether the state is the expected one
  */
-extern "C" u32 fn_80322114(Unk80320EFC* pObj) {
+extern "C" u32 fn_80322114(Unk803CA260* pObj) {
     return pObj->mpUnk518->mUnk78 == 2;
 }
 
@@ -1196,14 +1088,15 @@ extern "C" u32 fn_80322114(Unk80320EFC* pObj) {
  * @param e Flag written to the block's 0x4FE
  * @param value Value written to the block's 0x4F0 and 0x500
  */
-extern "C" void fn_803231A4(Unk80320EFC* pObj, BowPad* pPad,
-                            Unk80320EFCState* pState, u32 c, u32 d, u8 e,
+extern "C" void fn_803231A4(Unk803CA260* pObj, BowPad* pPad,
+                            Unk803CA2D0* pState, Bowling::LaneContext* pLane,
+                            Bowling::NpcLaneDataHolder* pNpcLaneData, u8 e,
                             f32 value) {
     pObj->mpPad = pPad;
     pObj->mpUnk518 = pState;
 
-    pObj->mpLane = (Bowling::LaneContext*)c;
-    pObj->mpNpcLaneData = (Bowling::NpcLaneDataHolder*)d;
+    pObj->mpLane = pLane;
+    pObj->mpNpcLaneData = pNpcLaneData;
 
     memset(&pObj->mBlock, 0, sizeof(pObj->mBlock));
 

@@ -95,6 +95,10 @@ void RPSysParticleManager::SetParticleLife(u16 life) {
 // Flagsweep over 310 compiler/optimisation/flag sets, -schedule off
 // included, never matched all eight functions of the unit: the flag fixes this
 // one and loses the other seven.
+// Upstream's body (mDefaultParticleSize.set(size.x, size.y) via
+// EGG::Vector2f::set) ported with a VEC2::set added — identical 50%, same
+// first mismatch at +0x4 (lfs hoisted above ori). The scheduling wall is
+// source-form-independent; reverted.
 void RPSysParticleManager::SetParticleSize(const nw4r::math::VEC2& rSize) {
     mModifyFlags |= EFlag_ModifySize;
     f32 y = rSize.y;

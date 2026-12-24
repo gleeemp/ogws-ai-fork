@@ -4,6 +4,8 @@
 
 #include <Pack/RPGraphics/IRPGrpModelCallback.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
+#include <Pack/RPGraphics/RPGrpModel.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxState.h>
 
 #include <nw4r/math.h>
@@ -36,14 +38,37 @@ public:
     nw4r::math::VEC3 mMax;   // at 0x24
 
     /**
+     * @brief Adds an acceleration to the velocity
+     *
+     * @param rAccel Acceleration
+     * @param dt Time step
+     */
+    void Accelerate(const nw4r::math::VEC3& rAccel, f32 dt) { // fabricated
+        mUnk0C.x += rAccel.x * dt;
+        mUnk0C.y += rAccel.y * dt;
+        mUnk0C.z += rAccel.z * dt;
+    }
+
+    /**
+     * @brief Moves the point by its velocity
+     *
+     * @param dt Time step
+     */
+    void Move(f32 dt) { // fabricated
+        mPos.x += mUnk0C.x * dt;
+        mPos.y += mUnk0C.y * dt;
+        mPos.z += mUnk0C.z * dt;
+    }
+
+    /**
      * @brief Grows the bounding box with the position
      *
      * @param rPos Position to include
      */
     void Add(const nw4r::math::VEC3& rPos) {
-        f32 x = rPos.x;
-        f32 y = rPos.y;
         f32 z = rPos.z;
+        f32 y = rPos.y;
+        f32 x = rPos.x;
 
         if (x < mMin.x) {
             mMin.x = x;
@@ -65,6 +90,9 @@ public:
     }
 };
 
+extern RPBoxBallModelList* lbl_804BF6B8;
+extern f32 lbl_804BDC30;
+
 /**
  * @brief Element of the four-entry array at 0x38 of RPBoxStage
  *
@@ -85,6 +113,49 @@ public:
     virtual ~RPBoxStagePair(); // at 0x8
 
     virtual void EditWorldMtx(RPGrpModel* pModel); // at 0x14
+
+    /**
+     * @brief Calculates the pair's models and appends them to the global list
+     */
+    void AppendModels() { // fabricated
+        for (int i = 0; i < 2; i++) {
+            mpModels[i]->Calc();
+            lbl_804BF6B8->Append(mpModels[i]);
+        }
+    }
+
+    /**
+     * @brief Pushes the inner control points along their box centers, with a
+     * small pull against the pair's normal
+     *
+     * @param pull Weight of the normal against gravity
+     * @param rate Weight of the result added to each point's velocity
+     */
+    void UpdateEntries(f32 pull, f32 rate) { // fabricated
+        nw4r::math::VEC3 cross;
+        PSVECCrossProduct(mAxisX, mAxisZ, cross);
+
+        for (int j = 1; j < 8; j++) {
+            nw4r::math::VEC3 sum;
+            sum.x = mEntries[j].mMin.x + mEntries[j].mMax.x;
+            sum.y = mEntries[j].mMin.y + mEntries[j].mMax.y;
+            sum.z = mEntries[j].mMin.z + mEntries[j].mMax.z;
+
+            if (PSVECMag(sum) > 0.0f) {
+                nw4r::math::VEC3Add(&mEntries[j].mPos, &mEntries[j].mPos, &sum);
+
+                f32 scale = pull * lbl_804BDC30;
+
+                sum.x += cross.x * scale;
+                sum.y += cross.y * scale;
+                sum.z += cross.z * scale;
+
+                mEntries[j].mUnk0C.x += sum.x * rate;
+                mEntries[j].mUnk0C.y += sum.y * rate;
+                mEntries[j].mUnk0C.z += sum.z * rate;
+            }
+        }
+    }
 
     u8 mIndex;                   // at 0x4
     RPGrpModel* mpModels[2];     // at 0x8
@@ -118,6 +189,11 @@ public:
     f32 unk4C;                // at 0x4C
     char unk50[0x5C - 0x50];  // at 0x50
 
+    //! Moves the object
+    void SetPos(const nw4r::math::VEC3& rPos) { // fabricated
+        mPos = rPos;
+    }
+
     virtual void VF_0x8();  // at 0x8
     virtual void VF_0xC();  // at 0xC
     virtual void VF_0x10(); // at 0x10
@@ -126,7 +202,8 @@ public:
 /**
  * @brief Boxing stage (vtable lbl_803C8DD0)
  *
- * The object fn_802DDF2C constructs; fn_802DD558 fills the four pairs at 0x38
+ * TODO(fork): lbl_803C8DD0 is UnkBoxer's table, so this class is a view of
+ * the boxer. The object UnkBoxer::UnkBoxer constructs; UnkBoxer::unk0C fills the four pairs at 0x38
  * and the parts at 0x1C..0x30, and fn_802DF8D8, fn_802DFA50 and fn_802DFB30
  * drive their flag words.
  *

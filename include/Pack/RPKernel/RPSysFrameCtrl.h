@@ -119,6 +119,15 @@ public:
     }
 
     /**
+     * @brief Sets the frame the animation loops back to
+     *
+     * @param frame New loop frame
+     */
+    void setLoopFrame(s16 frame) {
+        mLoopFrame = frame;
+    }
+
+    /**
      * @brief Gets the current animation position
      */
     f32 getFrame() const {
@@ -134,9 +143,16 @@ public:
     }
 
     /**
+     * @brief Gets the first frame of the animation
+     */
+    s16 getStartFrame() const {
+        return mStartFrame;
+    }
+
+    /**
      * @brief Gets the last frame of the animation
      */
-    s16 getEndFrame() const { // fabricated
+    s16 getEndFrame() const {
         return mEndFrame;
     }
 

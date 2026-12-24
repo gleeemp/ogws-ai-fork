@@ -149,11 +149,20 @@ public:
 class RPSysLytWindow;
 class RPSysLytPicture;
 
+/**
+ * @brief Object at 0x38 of a training game icon
+ * TODO(fork): placeholder name; only its message holder is read here.
+ */
+struct Unk801FE230IconOwner {
+    char unk00[0x20];        // at 0x0
+    RPSysMessage* mpMessage; // at 0x20
+};
+
 class Unk801FE230Icon {
 public:
     RPSysLayout* mpLayout;          // at 0x0
     RPSysLytAnmObj* mpAnm;          // at 0x4
-    void* mpUnk08;                  // at 0x8
+    nw4r::lyt::Pane* mpPane8;       // at 0x8
     nw4r::lyt::Pane* mpPaneC;       // at 0xC
     nw4r::lyt::Pane* mpPane;        // at 0x10
     RPSysLytPicture* mpPicture14;   // at 0x14
@@ -164,13 +173,12 @@ public:
     RPSysLytTextBox* mpText28;      // at 0x28
     RPSysLytTextBox* mpText2C;      // at 0x2C
     RPSysLytTextBox* mpText30;      // at 0x30
-    void* mpVtbl34;                 // at 0x34 (virtual object)
-    void* mpSub38;                  // at 0x38 (its word at 0x20 is a message)
+    RPSysEffect* mpEffect;          // at 0x34
+    Unk801FE230IconOwner* mpOwner;  // at 0x38
     u8 mUnk3C[0x40 - 0x3C];         // at 0x3C
-    u8 mBlob40[0x44 - 0x40];        // at 0x40 (address passed to fn_802068A4)
-    Unk801FE230IconData mData;      // at 0x44
-    u8 mBlob64[0x164 - 0x64];       // at 0x64 (address passed to fn_802068A4)
-    u8 mBlob164[0x100];             // at 0x164 (second address passed to fn_802068A4)
+    Unk801FE230IconParams mParams;  // at 0x40
+    wchar_t mValueText0[0x80];      // at 0x64
+    wchar_t mValueText1[0x80];      // at 0x164
 };
 
 /**

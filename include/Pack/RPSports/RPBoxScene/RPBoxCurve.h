@@ -31,6 +31,17 @@ public:
           mSlope1(slope1) {}
     virtual ~RPBoxCurve() {}
 
+    //! Height of the curve at x, the form the boxer's functions compile
+    f32 Calc(f32 x) const {
+        f32 offset = x - mX0;
+        f32 t = offset / (mX1 - mX0);
+        f32 square = t * t;
+        f32 diff = square - t;
+        return ((t + t) * diff - square) * (mY0 - mY1) + mY0 -
+               offset * (t * mSlope0 -
+                         (mSlope1 * diff + (mSlope0 * diff + mSlope0)));
+    }
+
     //! Height of the curve at x
     f32 Eval(f32 x) const {
         f32 p = x - mX0;

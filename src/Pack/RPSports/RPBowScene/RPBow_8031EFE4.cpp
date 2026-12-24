@@ -1,5 +1,6 @@
 #include <Pack/RPKernel.h>
 #include <Pack/RPAudio/RPSndUtility.h>
+#include <Pack/RPKernel/RPSysKokeshi.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
@@ -10,67 +11,55 @@
 // Declarations of functions defined in other units
 extern "C" void fn_801FFD00(Unk801FE230Expression* pExpression);
 extern "C" void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2,
-                            GXColor* pColor);
+                            GXColor color);
 
 // Declarations of functions defined in this unit
 extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj);
 
-/**
- * @brief Flags object pointed to by the entries of the scene below
- */
-struct Unk8031EFE4Flags {
-    u8 pad_00[0x8]; // at 0x0
-    u16 mFlags;     // at 0x8
-};
+extern "C" Unk803CA570* lbl_804BF9A8;
+
+//! Frame count of the shadow animation (value 30 in retail's .sdata2)
+extern "C" const int lbl_804C5D50;
 
 /**
- * @brief Entry of the scene below
+ * @brief Interpolates one column of a table of pairs
  */
-struct Unk8031EFE4Entry {
-    u8 pad_00[0xA4];           // at 0x0
-    Unk8031EFE4Flags* pFlagsA4; // at 0xA4
-    Unk8031EFE4Flags* pFlagsA8; // at 0xA8
-    Unk8031EFE4Flags* pFlagsAC; // at 0xAC
-    Unk8031EFE4Flags* pFlagsB0; // at 0xB0
-};
+static inline f32 LerpTableX(const nw4r::math::VEC2* pTable, f32 t) {
+    f32 frac = t - (int)t;
+    return frac * (pTable[(int)t + 1].x - pTable[(int)t].x) + pTable[(int)t].x;
+}
+
+static inline f32 LerpTableY(const nw4r::math::VEC2* pTable, f32 t) {
+    f32 frac = t - (int)t;
+    return frac * (pTable[(int)t + 1].y - pTable[(int)t].y) + pTable[(int)t].y;
+}
 
 /**
- * @brief Slot of the entry array of the scene below
+ * @brief Wraps an angle in degrees to [-180, 180]
  */
-struct Unk8031EFE4Slot {
-    Unk8031EFE4Entry* pEntry; // at 0x0
-    u32 unk4;                // at 0x4
-};
+static inline f32 WrapDegrees(f32 angle) {
+    while (angle > 180.0f) {
+        angle -= 360.0f;
+    }
+    while (angle < -180.0f) {
+        angle += 360.0f;
+    }
+    return angle;
+}
 
 /**
- * @brief Scene driven by this unit
+ * @brief Gets a full turn from a half turn
  */
-class Unk8031EFE4Scene {
-public:
-    u32 unk0;                // at 0x0
-    void* unk4;              // at 0x4
-    s32 index;               // at 0x8
-    u8 pad_0C[0x24];         // at 0x8
-    u32 unk30;               // at 0x30
-    s32 unk34;               // at 0x34
-    u8 pad_38[0x54];         // at 0x38
-    Unk8031EFE4Slot slots[9]; // at 0x8C
-    u16 unkD4;               // at 0xD4
-    u16 unkD6;               // at 0xD6
-    u16 unkD8;               // at 0xD8
-    u8 pad_DA[0x3E];         // at 0xDA
-    void* unk118;            // at 0x118
-    u32 unk11C;              // at 0x11C
-    void* ptrs120[4];        // at 0x120
-};
+static inline f32 FullTurn(f32 half) {
+    return half + half;
+}
 
 // TODO(fork): 92% scheduling: the matrix math matches, the register order of
 // the PSMTX calls does not.
 extern "C" void fn_8031EFE4(nw4r::math::MTX34* pOut,
                             const Bowling::NpcLaneDataHolder* pObj) {
     EGG::Matrix34f handMtx;
-    const Bowling::ModelGroupPair* pPair = &pObj->groups[pObj->field_0x08];
-    ((RPSysKokeshi*)pPair->groupA)->GetRightHandJointMtx(&handMtx);
+    pObj->mpKokeshi[pObj->field_0x08][0]->GetRightHandJointMtx(&handMtx);
 
     nw4r::math::MTX34 rotMtx;
     nw4r::math::VEC3 pos(0.6f, 0.0f, -1.2f);
@@ -95,30 +84,32 @@ extern "C" void fn_8031EFE4(nw4r::math::MTX34* pOut,
 
 extern "C" void fn_80315DB0(void* pSound, f32 volume);
 
-// TODO(fork): draft: the state machine, the model animation calls and the draw
-// matrix are in place; the hand position math is reconstructed from the
-// assembly.
-extern "C" void fn_8031F28C(Bowling::NpcLaneDataHolder* pObj, f32 scale) {
-    if (pObj->subData.field_0x0 == 1) {
+// TODO(fork): 91% the logic follows retail; stack slots and register order
+// still differ.
+extern "C" void fn_8031F28C(Bowling::NpcLaneDataHolder* pObj, f32 scale,
+                            s32 /* arg */) {
+    switch (pObj->subData.field_0x0) {
+    case 1:
         pObj->subData.field_0x10 += 1.0f / 180.0f;
         if (pObj->subData.field_0x10 > 1.0f) {
             pObj->subData.field_0x0 = 2;
             pObj->subData.counter_0x4 = -1;
         }
+        break;
     }
 
     pObj->subData.counter_0x4++;
 
     f32 angle = pObj->subData.field_0x18;
-    f32 cosA = cos(angle);
-    f32 sinA = sin(angle);
+    nw4r::math::VEC3 dir(sin(angle), 0.0f, -cos(angle));
 
-    pObj->vec_0x0C.x = sinA * pObj->subData.field_0x10 * pObj->subData.field_0x14 +
-                       pObj->subData.field_0x1C + pObj->vec_0xDC.x;
-    pObj->vec_0x0C.y = pObj->vec_0xDC.y;
-    pObj->vec_0x0C.z = pObj->subData.field_0x14 -
-                       cosA * pObj->subData.field_0x10 * pObj->subData.field_0x14 +
-                       pObj->vec_0xDC.z;
+    pObj->vec_0x0C =
+        nw4r::math::VEC3(0.0f, 0.0f, pObj->subData.field_0x14) +
+        dir * pObj->subData.field_0x10 * pObj->subData.field_0x14;
+    pObj->vec_0x0C += nw4r::math::VEC3(pObj->subData.field_0x1C, 0.0f, 0.0f);
+    pObj->vec_0x0C += pObj->vec_0xDC;
+
+    nw4r::math::VEC3 right(dir.z, 0.0f, -dir.x);
 
     MTX34RotXYZFIdx(&pObj->subData.mtx, 0.0f, NW4R_MATH_RAD_TO_FIDX(-angle),
                     0.0f);
@@ -133,12 +124,11 @@ extern "C" void fn_8031F28C(Bowling::NpcLaneDataHolder* pObj, f32 scale) {
         pObj->subData.field_0x58++;
     }
 
-    RPBowBallSndObject* pSnd = (RPBowBallSndObject*)pObj->unkPtr_0xF4;
-    pSnd->set3DPosition(pObj->vec_0x0C);
+    pObj->unkPtr_0xF4->set3DPosition(pObj->vec_0x0C);
 
     nw4r::math::MTX34 rotMtx;
     nw4r::math::MTX34 drawMtx;
-    MTX34RotXYZFIdx(&rotMtx, 0.0f, 127.99989f, 0.0f);
+    MTX34RotXYZFIdx(&rotMtx, 0.0f, NW4R_MATH_RAD_TO_FIDX(3.14159f), 0.0f);
     PSMTXIdentity(drawMtx);
     PSMTXConcat(rotMtx, drawMtx, drawMtx);
     PSMTXConcat(pObj->subData.mtx, drawMtx, drawMtx);
@@ -149,44 +139,66 @@ extern "C" void fn_8031F28C(Bowling::NpcLaneDataHolder* pObj, f32 scale) {
         hand = 0.0f;
     }
 
-    PSMTXTransApply(drawMtx, drawMtx,
-                    pObj->subData.field_0x1C + pObj->vec_0xDC.z * sinA + cosA * hand,
-                    pObj->vec_0xDC.y,
-                    pObj->subData.field_0x14 + pObj->vec_0xDC.x * sinA -
-                        pObj->vec_0xDC.z * cosA - sinA * hand);
+    nw4r::math::VEC3 trans =
+        nw4r::math::VEC3(
+            pObj->subData.field_0x1C -
+                nw4r::math::VEC3Dot(&pObj->vec_0xDC, &right),
+            pObj->vec_0xDC.y,
+            pObj->subData.field_0x14 +
+                nw4r::math::VEC3Dot(&pObj->vec_0xDC, &dir)) +
+        right * hand;
+    PSMTXTransApply(drawMtx, drawMtx, trans.x, trans.y, trans.z);
+
+    nw4r::math::MTX34 reflectMtx = drawMtx;
+    reflectMtx.m[1][0] *= -1.0f;
+    reflectMtx.m[1][1] *= -1.0f;
+    reflectMtx.m[1][2] *= -1.0f;
+    reflectMtx.m[1][3] *= -1.0f;
+
+    nw4r::math::VEC3 baseScale(pObj->field_0x18, pObj->field_0x18,
+                               pObj->field_0x18);
 
     for (int i = 0; i < 2; i++) {
-        RPSysKokeshi* pKokeshi =
-            ((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i];
-        RPGrpModel* pBody = pKokeshi->GetBodyModel();
-
-        if (pBody->GetScnObj() != NULL) {
-            pBody->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &drawMtx);
+        if (pObj->mpKokeshi[pObj->field_0x08][i]->GetBodyModel()->GetScnObj() !=
+            NULL) {
+            pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetBodyModel()
+                ->GetScnObj()
+                ->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL,
+                         i == 0 ? &drawMtx : &reflectMtx);
         }
 
-        pBody->SetBaseScale(pObj->field_0x18);
-        pBody->UpdateFrame();
-        pBody->Calc();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetBodyModel()->SetBaseScale(
+            pObj->field_0x18);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetBodyModel()->UpdateFrame();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetBodyModel()->Calc();
 
         EGG::Matrix34f headMtx;
         EGG::Matrix34f leftMtx;
         EGG::Matrix34f rightMtx;
-        pKokeshi->GetHeadJointMtx(&headMtx);
-        pKokeshi->GetLeftHandJointMtx(&leftMtx);
-        pKokeshi->GetRightHandJointMtx(&rightMtx);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetHeadJointMtx(&headMtx);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetLeftHandJointMtx(&leftMtx);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetRightHandJointMtx(&rightMtx);
 
         if (i == 0) {
-            RPGrpModel* pModel = pObj->unkModel_0x118;
+            int frameMax = lbl_804C5D50 - 2;
+            f32 frame = (int)(pObj->vec_0xDC.z / pObj->subData.field_0x14 *
+                              (f32)frameMax);
 
-            if (pModel->GetScnObj() != NULL) {
-                pModel->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL,
-                                           &drawMtx);
+            nw4r::math::MTX34 shadowMtx = drawMtx;
+            shadowMtx.m[0][3] = headMtx.m[0][3];
+            shadowMtx.m[1][3] = pObj->field_0x11C;
+            shadowMtx.m[2][3] = headMtx.m[2][3];
+
+            if (pObj->unkModel_0x118->GetScnObj() != NULL) {
+                pObj->unkModel_0x118->GetScnObj()->SetMtx(
+                    nw4r::g3d::ScnObj::MTX_LOCAL, &shadowMtx);
             }
 
-            pModel->SetBaseScale(pObj->field_0x18);
-            pModel->UpdateFrame();
-            pModel->Calc();
-            pModel->Entry();
+            pObj->unkModel_0x118->SetBaseScale(baseScale * 1.0f);
+            pObj->unkModel_0x118->UpdateFrame();
+            pObj->unkModel_0x118->Calc();
+            pObj->unkModel_0x118->Entry();
 
             GXColor color;
             color.r = 0;
@@ -196,117 +208,101 @@ extern "C" void fn_8031F28C(Bowling::NpcLaneDataHolder* pObj, f32 scale) {
             if (alpha > 1.0f) {
                 alpha = 1.0f;
             }
-            color.a = (u8)(s32)(alpha * 60.0f);
-            fn_801C37EC(pModel, 0, 0, &color);
+            color.a = 60.0f * alpha;
+            fn_801C37EC(pObj->unkModel_0x118, 0, 0, color);
         }
 
+        nw4r::math::VEC3 rightRot(90.0f, 0.0f, 0.0f);
         nw4r::math::MTX34 rotRight;
-        MTX34RotXYZFIdx(&rotRight, NW4R_MATH_DEG_TO_FIDX(5.4f), 0.0f, 0.0f);
+        MTX34RotXYZFIdx(&rotRight, NW4R_MATH_DEG_TO_FIDX(rightRot.x),
+                        NW4R_MATH_DEG_TO_FIDX(rightRot.y),
+                        NW4R_MATH_DEG_TO_FIDX(rightRot.z));
         PSMTXConcat(rightMtx, rotRight, rightMtx);
 
+        nw4r::math::VEC3 leftRot(-90.0f, 0.0f, 0.0f);
         nw4r::math::MTX34 rotLeft;
-        MTX34RotXYZFIdx(&rotLeft, NW4R_MATH_DEG_TO_FIDX(-90.0f), 0.0f, 0.0f);
+        MTX34RotXYZFIdx(&rotLeft, NW4R_MATH_DEG_TO_FIDX(leftRot.x),
+                        NW4R_MATH_DEG_TO_FIDX(leftRot.y),
+                        NW4R_MATH_DEG_TO_FIDX(leftRot.z));
         PSMTXConcat(leftMtx, rotLeft, leftMtx);
 
-        if (i == 0) {
+        if (!pObj->flags[pObj->field_0x08]) {
             nw4r::math::MTX34 mirrorMtx(1.0f, 0.0f, 0.0f, 0.0f,
                                        0.0f, 1.0f, 0.0f, 0.0f,
                                        0.0f, 0.0f, -1.0f, 0.0f);
             PSMTXConcat(headMtx, mirrorMtx, headMtx);
             PSMTXConcat(leftMtx, mirrorMtx, leftMtx);
             PSMTXConcat(rightMtx, mirrorMtx, rightMtx);
-        } else {
+        }
+
+        if (i != 0) {
             nw4r::math::MTX34 flipMtx(-1.0f, 0.0f, 0.0f, 0.0f,
                                      0.0f, 1.0f, 0.0f, 0.0f,
                                      0.0f, 0.0f, 1.0f, 0.0f);
             PSMTXConcat(headMtx, flipMtx, headMtx);
         }
 
-        RPGrpModel* pFace = pKokeshi->GetNigaoeModel();
-        if (pFace->GetScnObj() != NULL) {
-            pFace->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &headMtx);
+        if (pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetNigaoeModel()
+                ->GetScnObj() != NULL) {
+            pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetNigaoeModel()
+                ->GetScnObj()
+                ->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &headMtx);
         }
-        pFace->SetBaseScale(pObj->field_0x18);
-        pFace->UpdateFrame();
-        pFace->Calc();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetNigaoeModel()->SetBaseScale(
+            pObj->field_0x18);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetNigaoeModel()->UpdateFrame();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetNigaoeModel()->Calc();
 
-        RPGrpModel* pLeft = pKokeshi->GetLeftHandModel();
-        if (pLeft->GetScnObj() != NULL) {
-            pLeft->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &leftMtx);
+        if (pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetLeftHandModel()
+                ->GetScnObj() != NULL) {
+            pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetLeftHandModel()
+                ->GetScnObj()
+                ->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &leftMtx);
         }
-        pLeft->SetBaseScale(pObj->field_0x18);
-        pLeft->UpdateFrame();
-        pLeft->Calc();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetLeftHandModel()->SetBaseScale(
+            pObj->field_0x18);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetLeftHandModel()->UpdateFrame();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetLeftHandModel()->Calc();
 
-        RPGrpModel* pRight = pKokeshi->GetRightHandModel();
-        if (pRight->GetScnObj() != NULL) {
-            pRight->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL,
-                                       &rightMtx);
+        if (pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetRightHandModel()
+                ->GetScnObj() != NULL) {
+            pObj->mpKokeshi[pObj->field_0x08][i]
+                ->GetRightHandModel()
+                ->GetScnObj()
+                ->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &rightMtx);
         }
-        pRight->SetBaseScale(pObj->field_0x18);
-        pRight->UpdateFrame();
-        pRight->Calc();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetRightHandModel()->SetBaseScale(
+            pObj->field_0x18);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetRightHandModel()->UpdateFrame();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetRightHandModel()->Calc();
 
-        pBody->Entry();
-        pFace->Entry();
-        pLeft->Entry();
-        pRight->Entry();
-
-        RPGrpModelAnm* pAnm = pBody->GetModelAnm();
-
-        pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 0, pObj->blendTimer[0], 0);
-        pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 1, pObj->blendTimer[1], 0);
-        pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 2,
-                             1.0f - pObj->blendTimer[0], 0);
-        pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, 3,
-                             1.0f - pObj->blendTimer[1], 0);
-
-        pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 0, pObj->anmPairs[0].anmIdx[0]);
-        pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 1, pObj->anmPairs[0].anmIdx[1]);
-        pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 2, pObj->anmPairs[1].anmIdx[0]);
-        pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, 3, pObj->anmPairs[1].anmIdx[1]);
-
-        pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[0].anmIdx[0],
-                       pObj->anmPairs[0].frame[0]);
-        pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[0].anmIdx[1],
-                       pObj->anmPairs[0].frame[1]);
-        pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[1].anmIdx[0],
-                       pObj->anmPairs[1].frame[0]);
-        pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[1].anmIdx[1],
-                       pObj->anmPairs[1].frame[1]);
-
-        pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[0].anmIdx[0],
-                            0.0f);
-        pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[1].anmIdx[1],
-                            0.0f);
-        pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[0].anmIdx[0],
-                            0.0f);
-        pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, pObj->anmPairs[1].anmIdx[1],
-                            0.0f);
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetBodyModel()->Entry();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetNigaoeModel()->Entry();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetLeftHandModel()->Entry();
+        pObj->mpKokeshi[pObj->field_0x08][i]->GetRightHandModel()->Entry();
     }
-
-    fn_801FFD00((Unk801FE230Expression*)pObj->field_0x120[pObj->field_0x08]);
 }
 
-// TODO(fork): 39% registers: the paired-single form of the rotation is not
-// reproduced; the math reads the same but MWCC schedules it differently.
-extern "C" void fn_8031FCB4(nw4r::math::VEC3* pOut,
-                            Bowling::NpcLaneDataHolder* pObj) {
-    f32 angle = pObj->subData.field_0x18;
-    f32 s = sin(angle);
-    f32 c = -cos(angle);
-    f32 a = pObj->subData.field_0x10;
-    f32 b = pObj->subData.field_0x14;
-    f32 d = pObj->subData.field_0x1C;
+// TODO(fork): 96% the temporaries of the vector sum sit in other stack slots.
+extern "C" nw4r::math::VEC3
+fn_8031FCB4(Bowling::NpcLaneDataHolder* pObj) {
+    nw4r::math::VEC3 dir(sin(pObj->subData.field_0x18), 0.0f,
+                         -static_cast<f32>(cos(pObj->subData.field_0x18)));
 
-    pOut->x = d + s * a * b;
-    pOut->y = 0.0f;
-    pOut->z = b + c * a * b;
+    nw4r::math::VEC3 base(0.0f, 0.0f, pObj->subData.field_0x14);
+    nw4r::math::VEC3 ofs(pObj->subData.field_0x1C, 0.0f, 0.0f);
+
+    nw4r::math::VEC3 pos =
+        base + dir * pObj->subData.field_0x10 * pObj->subData.field_0x14;
+    pos += ofs;
+    return pos;
 }
 
-// TODO(fork): 86.72% registers: the field copies and both Start calls match;
-// the loop's index computation uses r0 where retail uses r3 and adds the pair
-// offset before the index.
 extern "C" void fn_80320830(Bowling::NpcLaneDataHolder* pObj, u16 arg1, u16 arg2) {
     pObj->anmPairs[1].anmIdx[0] = pObj->anmPairs[0].anmIdx[0];
     pObj->anmPairs[1].anmIdx[1] = pObj->anmPairs[0].anmIdx[1];
@@ -318,11 +314,13 @@ extern "C" void fn_80320830(Bowling::NpcLaneDataHolder* pObj, u16 arg1, u16 arg2
     pObj->anmPairs[0].frame[1] = 0.0f;
 
     for (int i = 0; i < 2; i++) {
-        ((Bowling::NpcModelGroup**) &pObj->groups[pObj->field_0x08])[i]
-            ->mModelA8->GetModelAnm()
+        pObj->mpKokeshi[pObj->field_0x08][i]
+            ->GetBodyModel()
+            ->GetModelAnm()
             ->Start(RPGrpModelAnm::Anm_Chr, arg1, 0.0f);
-        ((Bowling::NpcModelGroup**) &pObj->groups[pObj->field_0x08])[i]
-            ->mModelA8->GetModelAnm()
+        pObj->mpKokeshi[pObj->field_0x08][i]
+            ->GetBodyModel()
+            ->GetModelAnm()
             ->Start(RPGrpModelAnm::Anm_Chr, arg2, 0.0f);
     }
 
@@ -330,6 +328,8 @@ extern "C" void fn_80320830(Bowling::NpcLaneDataHolder* pObj, u16 arg1, u16 arg2
     pObj->blendTimer[1] = 0.0f;
 }
 
+// TODO(fork): 93% retail keeps the zero in r6 and loads the call arguments
+// earlier.
 extern "C" void fn_8031FDC4(Bowling::NpcLaneDataHolder* pObj, int arg0, int arg1) {
     memset(&pObj->subData, 0, sizeof(Bowling::SubNpcLaneData));
     pObj->vec_0x0C = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
@@ -358,19 +358,21 @@ extern "C" void fn_8031FDC4(Bowling::NpcLaneDataHolder* pObj, int arg0, int arg1
     pObj->subData.flag_0x55 = arg1;
 }
 
-extern "C" Unk803CA570* lbl_804BF9A8;
-
+// TODO(fork): 96% stack slots of the two position vectors and register order.
 extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
-    EGG::Vector3f vec[2];
-    vec[0].set(0.0f, 0.0f, 0.0f);
-    vec[1].set(0.0f, 0.0f, 0.0f);
+    nw4r::math::VEC3 vec[2];
+    for (int k = 0; k < 2; k++) {
+        vec[k].x = 0.0f;
+        vec[k].y = 0.0f;
+        vec[k].z = 0.0f;
+    }
 
     if (pObj->anmPairs[0].anmIdx[1] == 1 && pObj->subData.flag_0xC == 0) {
         pObj->anmPairs[0].anmIdx[1] = 2;
         pObj->anmPairs[1].anmIdx[1] = 1;
 
         for (int i = 0; i < 2; i++) {
-            ((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i]
+            pObj->mpKokeshi[pObj->field_0x08][i]
                 ->GetBodyModel()
                 ->GetModelAnm()
                 ->Start(RPGrpModelAnm::Anm_Chr, 2, 0.0f);
@@ -381,32 +383,30 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
 
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++) {
-            u16 anmIdx = pObj->anmPairs[i].anmIdx[j];
-
-            if (anmIdx == 5) {
+            if (pObj->anmPairs[i].anmIdx[j] == 5) {
                 pObj->anmPairs[i].frame[j] += 1.0f;
                 if (pObj->anmPairs[i].frame[j] >=
-                    (f32)((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i]
+                    (f32)pObj->mpKokeshi[pObj->field_0x08][0]
                         ->GetBodyModel()
                         ->GetModelAnm()
                         ->GetNumFrame(RPGrpModelAnm::Anm_Chr, 5)) {
                     pObj->anmPairs[i].frame[j] -=
-                        (f32)((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i]
+                        (f32)pObj->mpKokeshi[pObj->field_0x08][0]
                             ->GetBodyModel()
                             ->GetModelAnm()
                             ->GetNumFrame(RPGrpModelAnm::Anm_Chr, 5);
                 }
             }
 
-            if (anmIdx == 3) {
+            if (pObj->anmPairs[i].anmIdx[j] == 3) {
                 pObj->anmPairs[i].frame[j] += 1.0f;
                 if (pObj->anmPairs[i].frame[j] >=
-                    (f32)((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i]
+                    (f32)pObj->mpKokeshi[pObj->field_0x08][0]
                         ->GetBodyModel()
                         ->GetModelAnm()
                         ->GetNumFrame(RPGrpModelAnm::Anm_Chr, 3)) {
                     pObj->anmPairs[i].frame[j] -=
-                        (f32)((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i]
+                        (f32)pObj->mpKokeshi[pObj->field_0x08][0]
                             ->GetBodyModel()
                             ->GetModelAnm()
                             ->GetNumFrame(RPGrpModelAnm::Anm_Chr, 3);
@@ -414,32 +414,28 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
 
                 RPGrpModelResManager::GetCurrent()->GetResultTransform(
                     pObj->field_0xD6, pObj->field_0xD8,
-                    pObj->anmPairs[i].frame[j], NULL, &vec[i], NULL, NULL);
+                    pObj->anmPairs[i].frame[j], NULL,
+                    reinterpret_cast<EGG::Vector3f*>(&vec[i]), NULL, NULL);
                 vec[i].y -= 5.4f;
                 vec[i] *= 0.7f;
             }
 
-            if (anmIdx == 0) {
+            if (pObj->anmPairs[i].anmIdx[j] == 0) {
                 pObj->anmPairs[i].frame[j] += pObj->field_0xEC;
 
                 RPGrpModelResManager::GetCurrent()->GetResultTransform(
                     pObj->field_0xD4, pObj->field_0xD8,
-                    pObj->anmPairs[i].frame[j], NULL, &vec[i], NULL, NULL);
+                    pObj->anmPairs[i].frame[j], NULL,
+                    reinterpret_cast<EGG::Vector3f*>(&vec[i]), NULL, NULL);
                 vec[i].y -= 5.4f;
                 vec[i] *= 0.7f;
             }
 
-            if (anmIdx == 1 || anmIdx == 4) {
-                f32 angle = pObj->subData.field_0x8 * 180.0f / 3.14159f;
+            if (pObj->anmPairs[i].anmIdx[j] == 1 || pObj->anmPairs[i].anmIdx[j] == 4) {
+                f32 angle = WrapDegrees(pObj->subData.field_0x8 * 180.0f /
+                                        3.14159f);
 
-                while (angle > 180.0f) {
-                    angle -= 360.0f;
-                }
-                while (angle < -180.0f) {
-                    angle += 360.0f;
-                }
-
-                if (anmIdx == 4) {
+                if (pObj->anmPairs[i].anmIdx[j] == 4) {
                     if (angle < -90.0f) {
                         angle = -90.0f + (-angle - 90.0f);
                     } else if (angle > 90.0f) {
@@ -452,54 +448,37 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
 
                     if (angle < -90.0f) {
                         if (pObj->subData.flag_0x54) {
-                            angle += 360.0f;
+                            angle += FullTurn(180.0f);
                         } else {
                             angle = -90.0f + (-angle - 90.0f);
                         }
                     }
                 }
 
-                // Table of 8-byte pairs after a 0xD4-byte header
-                nw4r::math::VEC2* pEntries =
-                    (nw4r::math::VEC2*)((u8*)lbl_804BF9A8->mpTable + 0xD4);
-                f32 t = (90.0f + angle) / 6.0f;
-                int idx = (int)t;
-                f32 frac = t - (f32)idx;
-                f32 value =
-                    frac * (pEntries[idx + 1].x - pEntries[idx].x) +
-                    pEntries[idx].x;
-
+                const nw4r::math::VEC2* pTable =
+                    reinterpret_cast<const nw4r::math::VEC2*>(
+                        &lbl_804BF9A8->mpTable[0x35]);
                 pObj->anmPairs[i].frame[j] +=
                     pObj->field_0x28 *
-                    (value - pObj->anmPairs[i].frame[j]);
+                    (LerpTableX(pTable, (90.0f + angle) / 6.0f) -
+                     pObj->anmPairs[i].frame[j]);
             }
 
-            if (anmIdx == 2) {
-                f32 angle = pObj->subData.field_0x8 * 180.0f / 3.14159f;
-
-                while (angle > 180.0f) {
-                    angle -= 360.0f;
-                }
-                while (angle < -180.0f) {
-                    angle += 360.0f;
-                }
+            if (pObj->anmPairs[i].anmIdx[j] == 2) {
+                f32 angle = WrapDegrees(pObj->subData.field_0x8 * 180.0f /
+                                        3.14159f);
 
                 if (angle < -90.0f) {
-                    angle += 360.0f;
+                    angle += FullTurn(180.0f);
                 }
 
-                nw4r::math::VEC2* pEntries =
-                    (nw4r::math::VEC2*)((u8*)lbl_804BF9A8->mpTable + 0xD4);
-                f32 t = (90.0f + angle) / 6.0f;
-                int idx = (int)t;
-                f32 frac = t - (f32)idx;
-                f32 value =
-                    frac * (pEntries[idx + 1].x - pEntries[idx].x) +
-                    pEntries[idx].x;
-
+                const nw4r::math::VEC2* pTable =
+                    reinterpret_cast<const nw4r::math::VEC2*>(
+                        &lbl_804BF9A8->mpTable[0x35]);
                 pObj->anmPairs[i].frame[j] +=
                     pObj->field_0x28 *
-                    (value - pObj->anmPairs[i].frame[j]);
+                    (LerpTableY(pTable, (90.0f + angle) / 6.0f) -
+                     pObj->anmPairs[i].frame[j]);
             }
         }
     }
@@ -509,7 +488,7 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
 
         if (pObj->blendTimer[i] > 1.0f) {
             for (int j = 0; j < 2; j++) {
-                ((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[j]
+                pObj->mpKokeshi[pObj->field_0x08][j]
                     ->GetBodyModel()
                     ->GetModelAnm()
                     ->Cancel(RPGrpModelAnm::Anm_Chr,
@@ -525,7 +504,7 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
         vec[0] * weight + vec[1] * (1.0f - weight);
 
     for (int i = 0; i < 2; i++) {
-        RPGrpModelAnm* pAnm = ((RPSysKokeshi**)&pObj->groups[pObj->field_0x08])[i]
+        RPGrpModelAnm* pAnm = pObj->mpKokeshi[pObj->field_0x08][i]
                                   ->GetBodyModel()
                                   ->GetModelAnm();
 
@@ -560,7 +539,7 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
                             0.0f);
     }
 
-    fn_801FFD00((Unk801FE230Expression*)pObj->field_0x120[pObj->field_0x08]);
+    fn_801FFD00(pObj->mpExpressions[pObj->field_0x08]);
 }
 
 // Declarations of data defined in this unit
@@ -570,7 +549,8 @@ extern "C" Unk803CA570* lbl_804BF9A8;
 
 // Declarations of functions defined in other units
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
-extern "C" void* fn_801FFE90(void* pObj, void* pArg);
+extern "C" void* fn_801FFE90(Unk801FE230Expression* pObj,
+                             RPGrpModel* pModel);
 extern "C" Unk801FE230Expression* fn_801FFE98(Unk801FE230Expression* pObj);
 
 extern "C" void* fn_80320C0C(Bowling::NpcLaneDataHolder* pObj, int freeFlag);
@@ -621,12 +601,12 @@ extern "C" void fn_80320D8C(void* pObj, int freeFlag) {
  * @param c Value stored at 0xD8
  * @param d Value stored at 0x118
  */
-extern "C" void fn_80320930(Unk8031EFE4Scene* pObj, u16 a, u16 b, u16 c,
-                            void* d) {
-    pObj->unkD4 = a;
-    pObj->unkD8 = c;
-    pObj->unkD6 = b;
-    pObj->unk118 = d;
+extern "C" void fn_80320930(Bowling::NpcLaneDataHolder* pObj, u16 a, u16 b, u16 c,
+                            RPGrpModel* d) {
+    pObj->field_0xD4 = a;
+    pObj->field_0xD8 = c;
+    pObj->field_0xD6 = b;
+    pObj->unkModel_0x118 = d;
 }
 
 /**
@@ -634,27 +614,27 @@ extern "C" void fn_80320930(Unk8031EFE4Scene* pObj, u16 a, u16 b, u16 c,
  *
  * @param pObj Scene to operate on
  */
-extern "C" void fn_8031FDA8(Unk8031EFE4Scene* pObj) {
-    pObj->unk30 = 1;
-    pObj->unk34 = -1;
+extern "C" void fn_8031FDA8(Bowling::NpcLaneDataHolder* pObj) {
+    pObj->subData.field_0x0 = 1;
+    pObj->subData.counter_0x4 = -1;
 
-    fn_80320830((Bowling::NpcLaneDataHolder*)pObj, 0, 1);
+    fn_80320830(pObj, 0, 1);
 }
 
 /**
- * @brief Stores two values in the entry and calls the entry callback
+ * @brief Stores the two avatars of a lane and attaches its expression
  *
- * @param pObj Scene to operate on
- * @param index Entry index
- * @param pEntry Entry to store
- * @param value Value stored in the entry
+ * @param pObj Lane data
+ * @param index Lane index
+ * @param pKokeshi First avatar
+ * @param pMirror Second avatar
  */
-extern "C" void fn_80320944(Unk8031EFE4Scene* pObj, int index,
-                            Unk8031EFE4Entry* pEntry, u32 value) {
-    pObj->slots[index].pEntry = pEntry;
-    pObj->slots[index].unk4 = value;
+extern "C" void fn_80320944(Bowling::NpcLaneDataHolder* pObj, int index,
+                            RPSysKokeshi* pKokeshi, RPSysKokeshi* pMirror) {
+    pObj->mpKokeshi[index][0] = pKokeshi;
+    pObj->mpKokeshi[index][1] = pMirror;
 
-    fn_801FFE90(pObj->ptrs120[index], pEntry->pFlagsA4);
+    fn_801FFE90(pObj->mpExpressions[index], pKokeshi->GetNigaoeModel());
 }
 
 /**
@@ -663,52 +643,50 @@ extern "C" void fn_80320944(Unk8031EFE4Scene* pObj, int index,
 Unk803CA570::~Unk803CA570() {}
 
 /**
- * @brief Gets the entry of the slot the scene currently selects
+ * @brief Gets the first avatar of the current lane
  *
- * Retail adds the scaled index to the scene pointer and folds the offset of
- * `slots` into the load of the entry, so the sum is written out here.
- *
- * @param pObj Scene to operate on
+ * @param pObj Lane data
  */
-static inline Unk8031EFE4Entry* GetCurrentEntry(Unk8031EFE4Scene* pObj) {
-    return *(Unk8031EFE4Entry**)(pObj->index * 8 + 0x8C + (u32)pObj);
+static inline RPSysKokeshi*
+GetCurrentKokeshi(Bowling::NpcLaneDataHolder* pObj) {
+    // TODO(fork): raw offset kept (98.5% and 99.4% without it): retail adds the scaled lane index to the object and
+    // puts the offset of mpKokeshi in the load; indexing the array adds the
+    // operands in the other order.
+    return *reinterpret_cast<RPSysKokeshi**>(static_cast<int>(pObj->field_0x08) * 8 + 0x8C +
+                                             reinterpret_cast<u32>(pObj));
 }
 
 /**
- * @brief Sets the flag of the four panes of the current entry
+ * @brief Sets the draw group of the current lane's models
  *
- * @param pObj Scene to operate on
- * @param value Value stored in the pane flags
+ * @param pObj Lane data
+ * @param value Draw group
  */
-extern "C" void fn_8031F114(Unk8031EFE4Scene* pObj, u8 value) {
-    GetCurrentEntry(pObj)->pFlagsA8->pad_00[2] = value;
-    GetCurrentEntry(pObj)->pFlagsA4->pad_00[2] = value;
-    GetCurrentEntry(pObj)->pFlagsAC->pad_00[2] = value;
-    GetCurrentEntry(pObj)->pFlagsB0->pad_00[2] = value;
+extern "C" void fn_8031F114(Bowling::NpcLaneDataHolder* pObj, u8 value) {
+    GetCurrentKokeshi(pObj)->GetBodyModel()->mDrawGroup = value;
+    GetCurrentKokeshi(pObj)->GetNigaoeModel()->mDrawGroup = value;
+    GetCurrentKokeshi(pObj)->GetLeftHandModel()->mDrawGroup =
+        value;
+    GetCurrentKokeshi(pObj)->GetRightHandModel()->mDrawGroup =
+        value;
 
-    ((Unk8031EFE4Flags*)pObj->unk118)->pad_00[2] = value;
+    pObj->unkModel_0x118->mDrawGroup = value;
 }
 
 /**
- * @brief Sets or clears the flag bits of the four panes of the current entry
+ * @brief Shows or hides the current lane's models
  *
- * @param pObj Scene to operate on
- * @param enable Whether to set or clear the flags
+ * @param pObj Lane data
+ * @param enable Whether the models are visible
  */
-static inline void SetFlag(Unk8031EFE4Flags* pFlags, int enable) {
-    if (enable) {
-        pFlags->mFlags |= 1;
-    } else {
-        pFlags->mFlags &= ~1;
-    }
-}
-
-extern "C" void fn_8031F180(Unk8031EFE4Scene* pObj, int enable) {
-    SetFlag(GetCurrentEntry(pObj)->pFlagsA8, enable);
-    SetFlag(GetCurrentEntry(pObj)->pFlagsA4, enable);
-    SetFlag(GetCurrentEntry(pObj)->pFlagsAC, enable);
-    SetFlag(GetCurrentEntry(pObj)->pFlagsB0, enable);
-    SetFlag((Unk8031EFE4Flags*)pObj->unk118, enable);
+extern "C" void fn_8031F180(Bowling::NpcLaneDataHolder* pObj, int enable) {
+    GetCurrentKokeshi(pObj)->GetBodyModel()->SetVisible(enable);
+    GetCurrentKokeshi(pObj)->GetNigaoeModel()->SetVisible(enable);
+    GetCurrentKokeshi(pObj)->GetLeftHandModel()->SetVisible(
+        enable);
+    GetCurrentKokeshi(pObj)->GetRightHandModel()->SetVisible(
+        enable);
+    pObj->unkModel_0x118->SetVisible(enable);
 }
 
 /**
@@ -782,7 +760,7 @@ extern "C" void fn_80320968(Bowling::NpcLaneDataHolder* pObj) {
         if (pExpr != NULL) {
             pExpr = fn_801FFE98(pExpr);
         }
-        pObj->field_0x120[i] = pExpr;
+        pObj->mpExpressions[i] = pExpr;
     }
 }
 

@@ -23,7 +23,8 @@
 #include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
 #include <nw4r/lyt/lyt_pane.h>
 
-extern "C" void fn_8024B8DC(Unk8024C010* pObj, nw4r::math::_VEC3* pAccel);
+extern "C" void fn_8024B8DC(Unk8024C010* pObj,
+                            const nw4r::math::_VEC3* pAccel);
 extern "C" void fn_8021A110(void* pObj, s32 index);
 extern "C" void fn_8024BD18(Unk8024C010* pObj);
 extern "C" void fn_80219F5C(void* pObj);
@@ -108,9 +109,8 @@ extern "C" void fn_8024B734(Unk8024C010* pObj, nw4r::math::_VEC3* pAccel) {
  * @param pObj Object to update
  * @param pAccel Acceleration sample
  */
-// TODO(fork): 97.79% scheduling: the prologue stores of the callee-saved registers
-// and the load of the first sample are ordered differently; the rest matches.
-extern "C" void fn_8024B8DC(Unk8024C010* pObj, nw4r::math::_VEC3* pAccel) {
+extern "C" void fn_8024B8DC(Unk8024C010* pObj,
+                            const nw4r::math::_VEC3* pAccel) {
     f32 z;
     f32 y;
     f32 x;

@@ -1,32 +1,24 @@
 #include <Pack/RPSports/RPTnsScene/RPTnsRandom.h>
-
 #include <Pack/RPSports/RPTnsScene.h>
-
 #include <Pack/RPGraphics/RPGrpModel.h>
-
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
-
 #include <Pack/RPGraphics/RPGrpModelMaterial.h>
-
 #include <Pack/RPKernel/RPSysEffectBase.h>
-
 #include <Pack/RPSports/RPTnsScene/RPTns_8023A7D4.h>
-
 #include <Pack/RPSports/RPTnsScene/RPTns_8023D650_inline.h>
-
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
-
 #include <cstring>
-
 #include <Pack/RPGraphics/RPGrpModelResManager.h>
-
 #include <Pack/RPUtility/RPUtlGameResourceMgr.h>
-
 #include <Pack/RPUtility/RPUtlModel.h>
-
 #include <Pack/RPSports/RPTnsScene/RPTns_802356E4.h>
-
 #include <Pack/RPSports/RPTnsScene/RPTns_8023BD9C.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8023D650.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8023D998.h>
+#include <nw4r/g3d/g3d_scnobj.h>
+#include <nw4r/math.h>
+#include <revolution/MTX.h>
 
 extern "C" {
 // Extern Functions
@@ -39,7 +31,7 @@ void fn_801BE348(void* pArg);
 
 // Extern Data
 extern u8 lbl_803C4990[];      // Virtual function table
-f32 lbl_804A60F0[4];
+extern f32 lbl_804A60F0[4];
 extern Unk8023A7D4Context* lbl_804BF768;
 
 // Extern Functions
@@ -49,9 +41,7 @@ int fn_8023A7D4(Unk803C4990* pSelf, f32 a, f32 b, f32 c,
                 const nw4r::math::VEC3* pPos, const nw4r::math::VEC3* pDir);
 }
 
-
 // Released functions: stubs kept so the unit builds; see the attempts directory.
-
 struct Unk8023A7D4Node;
 
 /**
@@ -124,7 +114,6 @@ static inline Unk8023A7D4Node* cursorNext(Unk8023A7D4List* pList) {
 }
 
 extern "C" void fn_8023DE04(void* pNode, void* p4, void* p5);
-
 extern "C" nw4r::math::VEC3 lbl_804A4770;
 
 /**
@@ -156,6 +145,99 @@ static inline void calcItem(Unk8023D650Item* pItem) {
 
     RPGrpModelAnm* pAnm = pItem->mpAnim->mpModel->GetModelAnm();
     pAnm->SetFrame(RPGrpModelAnm::Anm_Clr, 0, 1.0f - pItem->mUnk04);
+}
+
+// Declarations of functions defined in other units
+extern "C" void fn_8023DFD4(Unk8023D650Item* pObj);
+
+extern "C" void fn_8023E738(Unk8023D998Entry* pEntry);
+
+/**
+ * @brief Restarts the ten animations of the object, last one first
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8023D5F4(Unk803C4A4C* pObj) {
+    for (s32 i = 9; i >= 0; i--) {
+        fn_8023DFD4(pObj->mpManager->mpObject[i]);
+    }
+}
+
+/**
+ * @brief Resets the ten items and places the first one
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8023D020(Unk803C4A4C* pObj) {
+    pObj->mpManager->Reset();
+
+    s32 i = 9;
+    do {
+        pObj->mpManager->GetObject(i)->Reset();
+    } while (--i >= 0);
+
+    Unk8023D650Item* pItem = pObj->mpManager->Acquire();
+
+    if (pItem == NULL) {
+        return;
+    }
+
+    nw4r::math::VEC3 pos(0.0f, 17.0f, 1.0f);
+
+    pItem->Reset();
+    pItem->mPos = pos;
+
+    Unk803C4A90* pAnim = pItem->mpAnim;
+
+    pAnim->mPos = pItem->mPos;
+    *(UnkRow*)&pAnim->mRot.m[0][0] = lbl_804A47AC[0];
+    *(UnkRow*)&pAnim->mRot.m[1][0] = lbl_804A47AC[1];
+    *(UnkRow*)&pAnim->mRot.m[2][0] = lbl_804A47AC[2];
+    pAnim->mUnk50 = 0;
+
+    nw4r::math::MTX34 mtx;
+    fn_801BE098(&mtx, &pAnim->mPos, &pAnim->mRot);
+
+    nw4r::g3d::ScnObj* pScnObj = pAnim->mpModel->GetScnObj();
+    if (pScnObj != NULL) {
+        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+    }
+
+    pAnim->mpModel->Calc();
+    pAnim->mUnk50 = 1;
+    pAnim->SetLightMtx();
+
+    if (pAnim->mCount == 1) {
+        pAnim->mpModel->GetModelAnm()->Start(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
+    }
+
+    pAnim->mpModel->unk4 = 8;
+
+    pObj->mPos = pos;
+    pObj->mUnk18 = 0.0f;
+}
+
+/**
+ * @brief Updates the animations of every active entry of the list
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8023CF58(Unk803C4A4C* pObj) {
+    Unk8023D650Item* pItem;
+
+    pObj->mpManager->mpActiveList->Rewind();
+
+    while ((pItem = pObj->mpManager->mpActiveList->Next()) != NULL) {
+        if (pItem->mState == 2) {
+            Unk803C4A90* pAnim = pItem->mpAnim;
+            Unk8023D998Entry* pEntry = pAnim->mpEntries + (pAnim->mCount - 1);
+
+            do {
+                fn_8023E738(pEntry);
+                pEntry--;
+            } while (pEntry >= pAnim->mpEntries);
+        }
+    }
 }
 
 extern "C" void fn_8023CD60(Unk803C4A4C* pObj) {

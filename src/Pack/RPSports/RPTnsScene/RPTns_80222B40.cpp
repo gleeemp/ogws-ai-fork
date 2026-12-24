@@ -448,9 +448,10 @@ extern "C" void fn_80223F88(Unk80222B40* pObj, const Vec* pVec, void* pArg) {
  * @param f1 Velocity scale
  * @return Whether the ring was reset
  */
-// TODO(fork): 99.91% registers (98.00% with the ring indexed instead of walked):
-// the ring fill reaches ring[29] from a pointer to it, so the base is 0x1a0 and
-// the member offset is 0; retail strength-reduces ring[i] into 0x15c + 0x44.
+// TODO(fork): 99.91% registers (99.00% with the ring indexed instead of walked):
+// retail strength-reduces ring[i] into 0x15c + 0x44, which the indexed form
+// reproduces exactly, but it then keeps the count in r6 and the walk in r5,
+// the reverse of retail.
 extern "C" int fn_802240C0(Unk80222B40* pObj, const Vec* pVec, f32 f1) {
     s32 i;
 
@@ -938,8 +939,9 @@ extern "C" void fn_80224CE8(void* pUnused, void* pDst) {
     memset(pDst, 0, 1);
 }
 
-// TODO(fork): 97.56% registers: the center and projection blocks rotate the
-// three float registers and the label load is reused across the branch
+// TODO(fork): 98.58% registers: writing the dot sum as two statements put the
+// label load where retail has it; left are 16 bytes of frame (retail 0x90, ours
+// 0xa0) and the case value and dot flag swapped between r0 and r3
 /**
  * @brief Tracks the collision contacts against the velocity of the object
  */
@@ -1002,7 +1004,8 @@ extern "C" void fn_80224E7C(Unk803C4108* pThis, Unk80222B40* pObj, void* pArg2) 
     center.x += minPos.x + maxPos.x;
     center.y += minPos.y + maxPos.y;
     center.z += minPos.z + maxPos.z;
-    dotSum = lbl_804C26C8 + (dotRange[0] + dotRange[1]);
+    dotSum = lbl_804C26C8;
+    dotSum += dotRange[0] + dotRange[1];
 
     Vec proj;
     if (pArg2 != NULL) {
@@ -1177,8 +1180,6 @@ void Unk803C4668::unk3C() {}
 
 void Unk803C4668::unk40() {}
 
-// TODO(fork): 97.20% registers: float register assignment diverges from the dot/temp
-// block on, and the projection block reloads pArg->y/pArg->z where retail keeps them
 extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b, f32 c) {
     Vec scaled;
     scaled.x = pArg->x * a;
@@ -1214,7 +1215,11 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
 
     f32 dot = (pArg->x * norm.x) + (pArg->y * norm.y) + (pArg->z * norm.z);
     f32 temp = pObj->p208->mUnk10 - (dot * dot);
-    f32 magSqrt = mag * ((temp <= 0.0f) ? 0.0f : (temp * nw4r::math::FrSqrt(temp)));
+    f32 root = 0.0f;
+    if (temp > 0.0f) {
+        root = nw4r::math::FSqrt(temp);
+    }
+    f32 magSqrt = mag * root;
 
     Vec cross = lbl_804A4770;
     PSVECCrossProduct(pArg, &norm, &cross);
@@ -1239,9 +1244,12 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
     }
 
     Vec proj;
-    proj.x = sum.x + (pArg->x * negDot);
-    proj.y = sum.y + (pArg->y * negDot);
-    proj.z = sum.z + (pArg->z * negDot);
+    f32 ax = pArg->x;
+    f32 ay = pArg->y;
+    f32 az = pArg->z;
+    proj.x = sum.x + (ax * negDot);
+    proj.y = sum.y + (ay * negDot);
+    proj.z = sum.z + (az * negDot);
 
     if (pObj->flags & 1) {
         b = b * ((0.075f * nw4r::math::FAbs(mag)) + 1.0f);
@@ -1266,10 +1274,10 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
         proj.z += cross2.z * amt;
     }
 
-    f32 t = negDot * (1.0f + c);
-    scaled.x = (pArg->x * t) - proj.x;
-    scaled.y = (pArg->y * t) - proj.y;
-    scaled.z = (pArg->z * t) - proj.z;
+    negDot *= 1.0f + c;
+    scaled.x = (pArg->x * negDot) - proj.x;
+    scaled.y = (pArg->y * negDot) - proj.y;
+    scaled.z = (pArg->z * negDot) - proj.z;
 
     if (scaled.x < pObj->f234) {
         pObj->f234 = scaled.x;

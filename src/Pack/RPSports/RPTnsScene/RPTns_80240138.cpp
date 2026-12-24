@@ -339,10 +339,7 @@ struct Unk80242600_Holder {
 };
 
 extern "C" void* lbl_803C4BEC[];
-extern "C" void* lbl_803C4BE0[];
 extern "C" void fn_802415A0(Unk80242600_Holder* pObject);
-
-struct Unk80241478_Holder;
 
 /**
  * @brief Entry object created by fn_80241C34
@@ -359,13 +356,6 @@ struct Unk80241478 {
     void* mpVtable;               // offset 0x0, size 0x4
     u8 pad_04[0x4];
     Unk80241478_Holder* mpHolder; // offset 0x8, size 0x4
-};
-
-struct Unk80241478_Holder {
-    void* mpVtable;                // offset 0x0, size 0x4
-    void** mpObjects;              // offset 0x4, size 0x4
-    s32 mNumObject;                // offset 0x8, size 0x4
-    Unk8024169C_List* mpList[2];   // offset 0xC, size 0x8
 };
 
 /**
@@ -1012,9 +1002,6 @@ extern "C" void fn_802415A0(Unk80242600_Holder* pObject) {
     } while (i >= 0);
 }
 
-// TODO(fork): 76.09% registers: the only byte-identical spelling calls the base constructor by its
-// mangled name (R13: `__ct__15RP_DEBUG_STUB_2Fv`); `new RP_DEBUG_STUB_2` moves that call before the
-// null check and costs a wider frame, so the class spelling stays and the rest of the shape matches.
 /**
  * @brief Constructs this object and its holder
  */
@@ -1022,41 +1009,7 @@ extern "C" Unk80241478* fn_80241478(Unk80241478* pObj) {
     fn_802400A4(pObj);
     pObj->mpVtable = lbl_803C4BEC;
 
-    Unk80241478_Holder* pHolder =
-        (Unk80241478_Holder*)::operator new(0x14);
-    if (pHolder != NULL) {
-        new (pHolder) RP_DEBUG_STUB_2();
-        pHolder->mpVtable = lbl_803C4BE0;
-        pHolder->mNumObject = 4;
-        pHolder->mpObjects = (void**)::operator new[](0x10);
-
-        s32 offset;
-        s32 i = pHolder->mNumObject - 1;
-        offset = i * 4;
-        do {
-            Unk80241C34* pEntry = (Unk80241C34*)::operator new(0x3C);
-            if (pEntry != NULL) {
-                pEntry = fn_80241C34(pEntry);
-            }
-            *(Unk80241C34**)((u8*)pHolder->mpObjects + offset) = pEntry;
-            i--;
-            offset -= 4;
-        } while (i >= 0);
-
-        Unk8024169C_List* pList0 = (Unk8024169C_List*)::operator new(0x28);
-        if (pList0 != NULL) {
-            pList0 = fn_8024169C(pList0, pHolder->mNumObject);
-        }
-        pHolder->mpList[0] = pList0;
-
-        Unk8024169C_List* pList1 = (Unk8024169C_List*)::operator new(0x28);
-        if (pList1 != NULL) {
-            pList1 = fn_8024169C(pList1, pHolder->mNumObject);
-        }
-        pHolder->mpList[1] = pList1;
-
-        fn_802415A0((Unk80242600_Holder*)pHolder);
-    }
+    Unk80241478_Holder* pHolder = new Unk80241478_Holder();
     pObj->mpHolder = pHolder;
 
     s32 offset;

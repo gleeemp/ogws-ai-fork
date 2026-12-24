@@ -433,6 +433,17 @@ extern "C" void fn_8029EACC(void* pObj);
 // the flag in r4 where retail has them r4/r3, and the "playing" block numbers
 // mode r4, active r6, sum r7 against retail's r5, r4, r6; declaring the flags
 // before the mode, as s32 or BOOL, and the expression form were all measured.
+// Twelve declaration orders of the "playing" block, a named pointer
+// local for lbl_804BF8C4, a single-init flag, dropping the gameMode local and
+// an inlined helper (s32, BOOL, and its return value) all stay at 22 or get
+// worse; mwcc_locals shows the flag coloured after the @sda21 load of
+// lbl_804BF8C4, which is the whole residue.
+// Five declaration orders of the "playing" block, the same block without
+// the pEntry local (the member read at each site), the flags as s32, and the
+// flag declared once for both checks (in the enclosing block and in the if
+// above it) all stop at 22; a named lbl_804BF8C4 pointer local declared after
+// the flag is 22 as well, the load temporary still takes r3. The flag cannot be
+// made the value numbered below that load in this function.
 /**
  * @brief Updates the current player entry
  *

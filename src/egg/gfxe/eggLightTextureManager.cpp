@@ -12,18 +12,13 @@ namespace EGG {
 
 template <> const char* IBinary<LightTextureManager>::spExtension = "blmap";
 
-static const struct {
-    char pad[0xAB];
-    char type[5];
-} sLightTextureManagerType = {{0}, "LMAP"};
-
 LightTextureManager::LightTextureManager(const LightManager* pManager)
     : mFlags(cFlag_ClearWorkSpace | cFlag_4 | cFlag_5 | cFlag_6),
       mTexNum(0),
       mppLightTextures(NULL),
       mpLightManager(pManager),
       mDrawFlags(0),
-      mLightObjNum(LIGHT_OBJ_MAX),
+      mLightObjectMax(LIGHT_OBJ_MAX),
       mppLightObjs(NULL) {
 
     EGG_ASSERT_LINE(36, pManager);
@@ -33,8 +28,8 @@ LightTextureManager::LightTextureManager(const LightManager* pManager)
         mppLightTextures[i] = NULL;
     }
 
-    mppLightObjs = new LightObject*[mLightObjNum];
-    for (int i = 0; i < mLightObjNum; i++) {
+    mppLightObjs = new LightObject*[mLightObjectMax];
+    for (int i = 0; i < mLightObjectMax; i++) {
         mppLightObjs[i] = NULL;
     }
 }
@@ -127,12 +122,12 @@ void LightTextureManager::correctLightObject() {
 
         if (p_obj->getFlags() & 0x1 && p_obj->getFlags() & 0x20) {
             mppLightObjs[numLight] = p_obj;
-            if (++numLight >= mLightObjNum)
+            if (++numLight >= mLightObjectMax)
                 break;
         }
     }
 
-    for (int i = numLight; i < mLightObjNum; i++) {
+    for (int i = numLight; i < mLightObjectMax; i++) {
         mppLightObjs[i] = NULL;
     }
 }
@@ -235,10 +230,6 @@ void LightTextureManager::correctLightObject() {
 //     }
 //     GXInvalidateTexAll();
 // }
-
-const char* LightTextureManager::GetBinaryType() const {
-    return sLightTextureManagerType.type;
-}
 
 // TODO(fork): 98.44% registers: the body is retail's instruction for
 // instruction; the inner loop's four callee-saved values (j, its byte offset,
@@ -383,6 +374,10 @@ void LightTextureManager::drawAndCaptureTexture(LightManager*,
     }
 
     GXInvalidateTexAll();
+}
+
+const char* LightTextureManager::GetBinaryType() const {
+    return "LMAP";
 }
 
 } // namespace EGG

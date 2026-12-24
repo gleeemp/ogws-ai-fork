@@ -33,12 +33,27 @@ class Pane;
  */
 class RPSysNunchukCheckLyt { // fabricated
 public:
-    u8 mUnk00;                       // at 0x0
+    /**
+     * @brief Shows this player's panel and starts its animations
+     *
+     * @param channel Controller channel the player's remote reports
+     * @param ready Whether the player holds the remote the right way
+     * @param pName Player name shown in the panel
+     */
+    void Start(u8 channel, bool ready, const wchar_t* pName);
+
+private:
+    void SkipIn(u32 anm, u32 pane);
+    s32 PlayIn(u32 anm, u32 pane);
+    void SetLED(u32 anm, u32 pane);
+
+public:
+    bool mUnk00;                     // at 0x0
     u8 mUnk01;                       // at 0x1
     char unk02[0x4 - 0x2];           // at 0x2
     s32 mUnk04;                      // at 0x4
-    u8 mUnk08;                       // at 0x8
-    u8 mUnk09;                       // at 0x9
+    bool mUnk08;                     // at 0x8
+    bool mUnk09;                     // at 0x9
     char unk0A[0xC - 0xA];           // at 0xA
     nw4r::lyt::Pane* mpPanes[7];     // at 0xC
     RPSysLytPicture* mpPictures[2];  // at 0x28
@@ -86,7 +101,7 @@ public:
     //! Whether the active player owns the Nunchuk
     bool mUnk60; // at 0x60
     //! Whether the check is already done
-    u8 mUnk61; // at 0x61
+    bool mUnk61; // at 0x61
     char unk62[0x64 - 0x62]; // at 0x62
     //! Nunchuk button layout object
     RPUtlLytBase* mpButton; // at 0x64

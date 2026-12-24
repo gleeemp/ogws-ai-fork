@@ -5,7 +5,13 @@
 
 #include <Pack/RPSports/RPSportsCommon/RPSysLytPlayerSelect.h>
 
+#include <Pack/RPParty/RPPartyCommon/RPMenuFrame.h>
+#include <Pack/RPParty/RPPartyCommon/RPCPadCursor.h>
+#include <Pack/RPParty/RPPartyCommon/RPRimoconEntryLyt.h>
+
 #include <Pack/RPAudio/RPSndAudioMgr.h>
+
+#include <egg/gfxe/eggScreen.h>
 
 // Data defined in this unit
 
@@ -16,7 +22,7 @@ extern "C" void fn_801DDF9C(RPSysLytPlayerSelect* pThis, s32 idx, s32 a,
 extern "C" void fn_801DE31C(RPSysLytPlayerSelect* pThis, s32 idx, s32 a);
 extern "C" void fn_801DE958(RPSysLytPlayerSelect* pThis, s32 idx, s32 a,
                             s32 b);
-extern "C" void fn_801DC4F0(RPSysLytPlayerSelect* pThis, s32 arg);
+extern "C" void fn_801DC4F0(RPSysLytPlayerSelect* pThis, bool onButton);
 
 // Functions defined in other units
 extern "C" void fn_801D7220(void* pObj, s32 a, s32 b);
@@ -24,7 +30,6 @@ extern "C" s32 fn_801D7374(void* pObj);
 extern "C" void fn_801D7210(void* pObj, u32 value);
 extern "C" void fn_801DBC94(void* pObj, s32 value);
 extern "C" void fn_801DC37C(RPSysLytPlayerSelect* pThis, s32 value);
-extern "C" void* fn_801DC224(void* pObj, u8 field);
 
 // Functions defined in other units, called by fn_801DD798
 extern "C" void fn_801C8A08(void* pObj, s32 value);
@@ -44,14 +49,15 @@ extern "C" void fn_801DBBD4(void* pObj);
 extern "C" void fn_801DBC84(void* pObj, s32 idx, s32 value);
 
 // Functions defined in this unit, called by fn_801DD798
-extern "C" void fn_801DC784(RPSysLytPlayerSelect* pThis, u8 a, u8 b);
-extern "C" void fn_801DD0D0(RPSysLytPlayerSelect* pThis, u8* pA, u8* pB);
+extern "C" void fn_801DC784(RPSysLytPlayerSelect* pThis, bool cursorFree,
+                            bool onBack);
+extern "C" void fn_801DD0D0(RPSysLytPlayerSelect* pThis, bool* pCursorFree,
+                            bool* pOnBack);
 extern "C" void fn_801DD40C(RPSysLytPlayerSelect* pThis);
 extern "C" void fn_801DD56C(RPSysLytPlayerSelect* pThis);
 
 extern "C" const char lbl_803857F8[];
 extern "C" s32 lbl_80385718[2][6][4];
-extern "C" RPSysSystemWinMgr* lbl_804BF5A0;
 
 extern "C" s32 fn_801C9764(void* pObj);
 extern "C" s32 fn_801D72EC(void* pObj, const void* pPos);
@@ -76,24 +82,6 @@ extern "C" const char* lbl_804C1E60;
 extern "C" const char* lbl_804C1E64;
 
 extern "C" char* lbl_80385AE0[];
-
-// Data defined in this unit, used by fn_801DC4F0
-
-// Functions defined in other units, called by fn_801DC4F0
-extern "C" void* spActiveController__19RPSysCoreController;
-extern "C" void disableConnection__19RPSysCoreController();
-
-/**
- * @brief Pane the player-select cursor drives, as fn_801DC4F0 sees it
- *
- * fabricated: name and body; the fields are the ones the function reads.
- */
-struct Unk801DC4F0Pane {
-    u8 pad00[0x90]; // at 0x0
-    f32 mUnk90;     // at 0x90
-    u8 pad94[0xA0 - 0x94]; // at 0x94
-    f32 mUnkA0;     // at 0xA0
-};
 
 extern "C" void* fn_801DF848(RPSysLytPlayerSelect* pThis) {
     fn_801C4074(pThis);
@@ -650,39 +638,191 @@ extern "C" void fn_801DDEE0(RPSysLytPlayerSelect* pThis, s32 flag) {
     }
 }
 
-// TODO(fork): 99.29% registers: the two constant stores swap r0/r6; retail
-// materializes -1 into r6 and 0 into r0.
-extern "C" RPSysLytPlayerSelect* fn_801DDE3C(RPSysLytPlayerSelect* pThis,
-                                              void* p1C,
-                                              Unk801E7EB4Node* p20) {
-    bool visible;
-    s32 sceneID;
+// Inline helpers of the player-count selection, ported from the reference unit
+// (its members mapped to this class by offset).
 
-    pThis->mUnk18 = 0;
-    pThis->mState = -1;
-    pThis->mpUnk1C = p1C;
-    pThis->mpUnk20 = p20;
-
+static inline bool IsPlayerNumBelowMin(const RPSysLytPlayerSelect* pSelect) {
     if (RPSysProjectLocal::instance()->getPack() == 0) {
-        sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-        visible = sceneID != 3 && sceneID != 7;
+        if (RPSysQueuedScene::instance()->getNextSceneID() == 3 ||
+            RPSysQueuedScene::instance()->getNextSceneID() == 7) {
+            return pSelect->mUnk0C < 2;
+        } else {
+            return pSelect->mUnk0C < 4;
+        }
     } else {
-        visible = false;
+        return pSelect->mUnk0C < 2;
     }
-    pThis->mVisible = visible;
+}
 
-    void* pObj = ::operator new(0x10C);
-    if (pObj != NULL) {
-        pObj = fn_801DC224(pObj, pThis->mVisible != 0);
+static inline bool IsButtonEnabled(const RPSysLytPlayerSelect* pSelect,
+                                   s32 button) {
+    if (button == 4) {
+        return IsPlayerNumBelowMin(pSelect);
     }
-    pThis->mpUnk24 = (Unk801E7EB4Node*)pObj;
+    return true;
+}
+
+enum {
+    SE_DECIDE,
+    SE_NG,
+    SE_WIN_CLOSE,
+    SE_SEARCH,
+    SE_WIN_OPEN,
+};
+
+// The speaker flag goes through an inline: a direct getSpeakerFlag argument
+// swaps the flag and sound-id registers of the inlined startSystemSeWithRemote
+static inline u32 SpeakerFlag() {
+    return RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
+}
+
+// fabricated: local form of the name overload of startSystemSeWithRemote. The
+// header's const-qualified by-value parameters swap the flag and sound-id
+// registers of the inlined blocks; this form colours like retail's.
+static inline bool StartSystemSeWithRemote(RPSndAudioMgr* pMgr, const char* pName,
+                                           u32 playerFlag) {
+    u32 flag = playerFlag;
+    const char* pSeName = pName;
+    bool success = pMgr->startSound(pMgr->getSystemSeHandle(),
+                                    pMgr->changeNameToIdRP(pSeName));
+    if (success) {
+        pMgr->setRemote(flag);
+    }
+    return success;
+}
+
+static inline void PlaySe(s32 se) {
+    switch (se) {
+    case SE_DECIDE:
+        StartSystemSeWithRemote(RPSndAudioMgr::instance(),
+                                lbl_803857F8 + 0x36, SpeakerFlag());
+        StartSystemSeWithRemote(RPSndAudioMgr::instance(),
+                                lbl_803857F8 + 0x51, SpeakerFlag());
+        break;
+    case SE_NG:
+        StartSystemSeWithRemote(RPSndAudioMgr::instance(),
+                                lbl_803857F8 + 0x6C, SpeakerFlag());
+        StartSystemSeWithRemote(RPSndAudioMgr::instance(),
+                                lbl_803857F8 + 0x88, SpeakerFlag());
+        break;
+    case SE_WIN_CLOSE: {
+        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+        const char* pName = lbl_803857F8 + 0xA4;
+        if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' && pName[8] == 'G' &&
+              pName[9] == 'M')) {
+            pMgr->startSound(pMgr->getSystemSeHandle(), pName);
+        }
+        break;
+    }
+    case SE_SEARCH: {
+        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+        const char* pName = lbl_803857F8 + 0xBE;
+        if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' && pName[8] == 'G' &&
+              pName[9] == 'M')) {
+            pMgr->startSound(pMgr->getSystemSeHandle(), pName);
+        }
+        break;
+    }
+    case SE_WIN_OPEN: {
+        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+        const char* pName = lbl_803857F8 + 0xD5;
+        if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' && pName[8] == 'G' &&
+              pName[9] == 'M')) {
+            pMgr->startSound(pMgr->getSystemSeHandle(), pName);
+        }
+        break;
+    }
+    }
+}
+
+static inline void PlayButtonSe(const nw4r::lyt::Pane* pPane, bool second) {
+    nw4r::math::VEC2 pos(
+        pPane->GetGlobalMtx()._03 / (f32)(u16)(EGG::Screen::GetSizeXMax() / 2),
+        pPane->GetGlobalMtx()._13 / (f32)(u16)(EGG::Screen::GetSizeYMax() / 2));
+    if (second) {
+        RPSndAudioMgr::instance()->startPointCursorSe(lbl_803857F8, pos, 0.5f,
+                                                      0);
+    } else {
+        RPSndAudioMgr::instance()->startPointCursorSe(lbl_803857F8 + 0x1B, pos,
+                                                      0.5f, 0);
+    }
+}
+
+// Counts the connected remotes and passes their states to the layout
+static inline s32 NumSelect_CountRemotes(RPRimoconEntryLyt*& rpLayout) {
+    s32 num = 0;
+    for (s32 i = 0; i < 4; i++) {
+        if (RP_GET_CORE_CTRL(i)->isCoreBaseDevice()) {
+            rpLayout->SetRemoteState(i, 1);
+            num++;
+        } else {
+            rpLayout->SetRemoteState(i, 0);
+        }
+    }
+    return num;
+}
+
+static inline void UpdatePlayerNum(RPSysLytPlayerSelect* pSelect) {
+    pSelect->mUnk08 = pSelect->mUnk0C;
+    s32 num = NumSelect_CountRemotes(pSelect->mpUnk24);
+    pSelect->mUnk0C = num;
+}
+
+// Switches from the player count buttons to the remote entry
+static inline void StartEntry(RPSysLytPlayerSelect* pSelect) {
+    if (pSelect->mpUnk24->IsSceneAnimPlaying()) {
+        return;
+    }
+
+    EGG::Vector2f pos = RPSysCursorDrawMgr::instance()->getActiveCursorPos();
+    for (s32 i = 0; i < 5; i++) {
+        pSelect->mpUnk24->SetButtonState(i, 0);
+    }
+    pSelect->mUnk10 = 5;
+    pSelect->mpUnk24->SetButtonState(5, 1);
+    pSelect->mpUnk20->SetActive(
+        !pSelect->mpUnk24->IsPointOnButton(pSelect->mUnk10, pos));
+    RPSysCoreController::enableConnection();
+    pSelect->mState = 4;
+}
+
+// Waits for the "fewer remotes than players" window to close, then decides
+static inline void CalcFewerConfirm(RPSysLytPlayerSelect* pSelect) {
+    if (RPSysSystemWinMgr::instance()->getResult() ==
+        RPSysSystemWinMgr::RESULT_CONTINUE) {
+        pSelect->mpUnk20->SetActive(0);
+        pSelect->mpUnk24->SetButtonState(pSelect->mUnk10, 2);
+        PlaySe(SE_DECIDE);
+        pSelect->mState = 9;
+    }
+}
+
+extern "C" RPSysLytPlayerSelect* fn_801DDE3C(RPSysLytPlayerSelect* pThis,
+                                              RPMenuFrame* pFrame,
+                                              RPCPadCursor* pCursor) {
+    pThis->mState = -1;
+    pThis->mUnk18 = NULL;
+    pThis->mpUnk1C = pFrame;
+    pThis->mpUnk20 = pCursor;
+
+    u8 entryMode;
+    if (RPSysProjectLocal::instance()->getPack() == 0 &&
+        RPSysQueuedScene::instance()->getNextSceneID() != 3 &&
+        RPSysQueuedScene::instance()->getNextSceneID() != 7) {
+        entryMode = true;
+    } else {
+        entryMode = false;
+    }
+    pThis->mVisible = entryMode;
+
+    pThis->mpUnk24 = new RPRimoconEntryLyt(pThis->mVisible);
     return pThis;
 }
 
 extern "C" void fn_801DDE24(RPSysLytPlayerSelect* pThis, void* pArg,
                              s32 value) {
     pThis->mUnk18 = value;
-    pThis->mpUnk24->unk08(pArg);
+    pThis->mpUnk24->Load((EGG::Archive*)pArg);
 }
 
 extern "C" void fn_801DDD8C(RPSysLytPlayerSelect* pThis) {
@@ -693,157 +833,89 @@ extern "C" void fn_801DDD8C(RPSysLytPlayerSelect* pThis) {
     pThis->mUnk14 = 6;
     fn_801D7220(pThis->mpUnk1C, 0, -1);
     fn_801DC37C(pThis, 0x191);
-    pThis->mpUnk20->unk0C();
-    pThis->mpUnk24->unk0C();
+    pThis->mpUnk20->Reset();
+    pThis->mpUnk24->Reset();
     fn_801DBC94(pThis->mpUnk24, pThis->mUnk18);
 }
 
-// TODO(fork): 98.52% registers: the two sound-name checks read their bytes
-// off lbl_803857F8 directly (0xdc(r4)); retail keeps the name pointer in a
-// register (addi r5, r4, 0xd5) and reads 0x7(r5).
-extern "C" void fn_801DD798(RPSysLytPlayerSelect* pThis, s32 arg) {
-    if (pThis->mState != 8 && pThis->mState != 9 && pThis->mState != 10 &&
-        pThis->mState != 11) {
-        s32 count = 0;
-        pThis->mUnk08 = pThis->mUnk0C;
-        for (s32 i = 0; i < 4; i++) {
-            if (((RPSysCoreController*)EGG::CoreControllerMgr::instance()
-                     ->getNthController(i))
-                    ->isCoreBaseDevice()) {
-                fn_801DBC84(pThis->mpUnk24, i, 1);
-                count++;
-            } else {
-                fn_801DBC84(pThis->mpUnk24, i, 0);
-            }
-        }
-        pThis->mUnk0C = count;
+extern "C" void fn_801DD798(RPSysLytPlayerSelect* pThis, bool active) {
+    s32 phase = pThis->mState;
+    if (phase != 8 && phase != 9 && phase != 10 && phase != 11) {
+        UpdatePlayerNum(pThis);
     }
 
     if (pThis->mState == 0) {
-        if (fn_801DBBA4(pThis->mpUnk24) == 0 && arg != 0) {
-            u8 b;
-            u8 a = 1;
-            b = 0;
-            fn_801DD0D0(pThis, &a, &b);
-            if (a != 0 && b == 0) {
-                fn_801C9778(pThis->mpUnk20, 1);
+        if (!pThis->mpUnk24->IsEntryAnimPlaying() && active) {
+            bool onBack;
+            bool cursorFree;
+            cursorFree = true;
+            onBack = false;
+            fn_801DD0D0(pThis, &cursorFree, &onBack);
+            if (cursorFree && !onBack) {
+                pThis->mpUnk20->SetActive(1);
             }
             pThis->mState = 1;
         }
-    } else if (arg != 0) {
+    } else if (active) {
         if (pThis->mState == 1) {
-            u8 b;
-            u8 a = 1;
-            b = 0;
-            fn_801DD0D0(pThis, &a, &b);
-            fn_801DC784(pThis, a, b);
+            bool onBack;
+            bool cursorFree;
+            cursorFree = true;
+            onBack = false;
+            fn_801DD0D0(pThis, &cursorFree, &onBack);
+            fn_801DC784(pThis, cursorFree, onBack);
         } else if (pThis->mState == 2) {
-            if (fn_801DB6CC(pThis->mpUnk24) != 0) {
-                fn_801D70D8(pThis->mpUnk1C);
-                fn_801DB4BC(pThis->mpUnk24, 1);
-                RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-                const char* pName = lbl_803857F8 + 0xD5;
-                if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' &&
-                      pName[8] == 'G' && pName[9] == 'M')) {
-                    pMgr->startSound(pMgr->getSystemSeHandle(), pName);
-                }
+            if (pThis->mpUnk24->AreButtonAnimsDone()) {
+                pThis->mpUnk1C->HideBackButton();
+                pThis->mpUnk24->PlaySceneAnim(1);
+                PlaySe(SE_WIN_OPEN);
                 pThis->mState = 3;
             }
         } else if (pThis->mState == 3) {
-            if (fn_801DB49C(pThis->mpUnk24) == 0) {
-                EGG::Vector2f pos =
-                    RPSysCursorDrawMgr::instance()->getActiveCursorPos();
-                for (s32 i = 0; i < 5; i++) {
-                    fn_801DB97C(pThis->mpUnk24, i, 0);
-                }
-                pThis->mUnk10 = 5;
-                fn_801DB97C(pThis->mpUnk24, 5, 1);
-                fn_801C9778(pThis->mpUnk20,
-                            fn_801DB854(pThis->mpUnk24, pThis->mUnk10, &pos) == 0);
-                RPSysCoreController::enableConnection();
-                pThis->mState = 4;
-            }
+            StartEntry(pThis);
         } else if (pThis->mState == 4) {
             fn_801DD56C(pThis);
         } else if (pThis->mState == 5) {
-            if (fn_801DB6CC(pThis->mpUnk24) != 0) {
-                fn_801D715C(pThis->mpUnk1C);
-                fn_801DB4BC(pThis->mpUnk24, 0);
-                RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-                const char* pName = lbl_803857F8 + 0xA4;
-                if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' &&
-                      pName[8] == 'G' && pName[9] == 'M')) {
-                    pMgr->startSound(pMgr->getSystemSeHandle(), pName);
-                }
+            if (pThis->mpUnk24->AreButtonAnimsDone()) {
+                pThis->mpUnk1C->ShowBackButton();
+                pThis->mpUnk24->PlaySceneAnim(0);
+                PlaySe(SE_WIN_CLOSE);
                 pThis->mState = 6;
             }
         } else if (pThis->mState == 6) {
             fn_801DD40C(pThis);
         } else if (pThis->mState == 7) {
-            if (lbl_804BF5A0->getResult() == RPSysSystemWinMgr::RESULT_CONTINUE) {
+            if (RPSysSystemWinMgr::instance()->getResult() ==
+                RPSysSystemWinMgr::RESULT_CONTINUE) {
                 pThis->mState = 1;
             }
         } else if (pThis->mState == 8) {
-            if (lbl_804BF5A0->getResult() == RPSysSystemWinMgr::RESULT_CONTINUE) {
-                fn_801C9778(pThis->mpUnk20, 0);
-                fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 2);
-                {
-                    s32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-                    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-                    const char* pName = lbl_803857F8 + 0x36;
-                    u32 id = pMgr->changeNameToIdRP(pName);
-                    if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-                        pMgr->setRemote(speaker);
-                    }
-                }
-                {
-                    s32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-                    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-                    const char* pName = lbl_803857F8 + 0x51;
-                    u32 id = pMgr->changeNameToIdRP(pName);
-                    if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-                        pMgr->setRemote(speaker);
-                    }
-                }
-                pThis->mState = 9;
-            }
+            CalcFewerConfirm(pThis);
         } else if (pThis->mState == 9) {
-            if (fn_801DB6CC(pThis->mpUnk24) != 0) {
-                fn_801DBBD4(pThis->mpUnk24);
-                fn_801DC37C(pThis, 0x190);
+            if (pThis->mpUnk24->AreButtonAnimsDone()) {
+                pThis->mpUnk24->PlayEntryOutAnim();
+                fn_801DC37C(pThis, 400);
                 pThis->mState = 10;
             }
         } else if (pThis->mState == 10) {
-            if (fn_801DBBA4(pThis->mpUnk24) == 0) {
+            if (!pThis->mpUnk24->IsEntryAnimPlaying()) {
                 pThis->mState = 11;
             }
         } else if (pThis->mState == 11) {
         } else if (pThis->mState == 12) {
-            if (fn_801D71E0(pThis->mpUnk1C) != 0) {
+            if (pThis->mpUnk1C->IsBackPushDone()) {
                 pThis->mState = 13;
             }
         }
     }
 
-    {
-        // True while too few controllers are connected for this scene
-        bool tooFewPlayers;
-        if (RPSysProjectLocal::instance()->getPack() == 0) {
-            s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-            if (sceneID == 3 || sceneID == 7) {
-                tooFewPlayers = pThis->mUnk0C < 2;
-            } else {
-                tooFewPlayers = pThis->mUnk0C < 4;
-            }
-        } else {
-            tooFewPlayers = pThis->mUnk0C < 2;
-        }
-        if (!tooFewPlayers) {
-            fn_801DB5E4(pThis->mpUnk24);
-        }
+    if (!IsButtonEnabled(pThis, 4)) {
+        pThis->mpUnk24->ResetButton6Anim();
     }
-    pThis->mpUnk24->calc();
-    fn_801C8A08(pThis->mpUnk20, fn_801DB768(pThis->mpUnk24, pThis->mUnk10));
+
+    pThis->mpUnk24->Calculate();
+    pThis->mpUnk20->SetTarget(
+        pThis->mpUnk24->GetButtonPane(pThis->mUnk10));
 }
 
 extern "C" void fn_801DD76C(RPSysLytPlayerSelect* pThis) {
@@ -853,7 +925,7 @@ extern "C" void fn_801DD76C(RPSysLytPlayerSelect* pThis) {
     if (pThis->mState == 11) {
         return;
     }
-    pThis->mpUnk24->draw();
+    pThis->mpUnk24->Draw();
 }
 
 extern "C" void fn_801DD740(RPSysLytPlayerSelect* pThis) {
@@ -863,7 +935,7 @@ extern "C" void fn_801DD740(RPSysLytPlayerSelect* pThis) {
     if (pThis->mState == 11) {
         return;
     }
-    pThis->mpUnk20->draw();
+    pThis->mpUnk20->Draw();
 }
 
 extern "C" void fn_801DD56C(RPSysLytPlayerSelect* pThis) {
@@ -947,7 +1019,7 @@ extern "C" void fn_801DD40C(RPSysLytPlayerSelect* pThis) {
     pThis->mState = 1;
 }
 
-extern "C" void fn_801DD0D0(RPSysLytPlayerSelect* pThis, u8* pA, u8* pB) {
+extern "C" void fn_801DD0D0(RPSysLytPlayerSelect* pThis, bool* pA, bool* pB) {
     EGG::Vector2f pos = RPSysCursorDrawMgr::instance()->getActiveCursorPos();
     s32 selected = -1;
 
@@ -1028,310 +1100,144 @@ extern "C" void fn_801DD0D0(RPSysLytPlayerSelect* pThis, u8* pA, u8* pB) {
     pThis->mUnk14 = selected;
 }
 
-// fabricated: split out so the two window paths share one condition
-static inline bool IsTooFewPlayers(RPSysLytPlayerSelect* pThis) {
-    if (RPSysProjectLocal::instance()->getPack() == 0) {
-        s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-        if (sceneID == 0xE || sceneID == 4 || sceneID == 0xA) {
-            return pThis->mUnk0C == 0;
-        }
-    }
-    return pThis->mUnk10 + 1 > pThis->mUnk0C;
-}
-
-// TODO(fork): 99.14% registers: the instruction stream is the same but the
-// FPR colouring of the cursor panes and some callee-saved GPRs differ.
 /**
  * @brief Handles the player-select input and its sounds
  */
-extern "C" void fn_801DC784(RPSysLytPlayerSelect* pThis, u8 a, u8 b) {
-    u32 masks[4] = {0x00010008, 0x00080002, 0x00020004, 0x00040001};
+extern "C" void fn_801DC784(RPSysLytPlayerSelect* pThis, bool cursorFree,
+                            bool onBack) {
+    const u32 buttons[4] = {0x10008, 0x80002, 0x20004, 0x40001};
 
-    RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
-    s32 next;
-    u32 speaker;
-    RPSndAudioMgr* pMgr;
-    const char* pName;
-    u32 id;
+    RPSysCoreController* pController = RPSysCoreController::getActiveController();
 
     for (s32 i = 0; i < 4; i++) {
-        if ((pCtrl->mCursorHold & masks[i]) == 0) {
-            continue;
-        }
-        if (fn_801C9764(pThis->mpUnk20) != 0) {
-            next = lbl_80385718[pThis->mVisible][pThis->mUnk10][i];
-            if (pThis->mUnk10 != next) {
-                nw4r::lyt::Pane* pPane = (nw4r::lyt::Pane*)(u32)fn_801DB768(
-                    pThis->mpUnk24, pThis->mUnk10);
-                f32 paneY = pPane->GetGlobalMtx()._13;
-                f32 paneX = pPane->GetGlobalMtx()._03;
-                nw4r::math::VEC2 vec;
-                vec.y = paneY /
-                        (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)
-                                    [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
-                vec.x = paneX /
-                        (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)
-                                    [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
-                if (next == 4) {
-                    RPSndAudioMgr::instance()->startPointCursorSe(
-                        lbl_803857F8, vec, 0.5f, 0);
-                } else {
-                    RPSndAudioMgr::instance()->startPointCursorSe(
-                        lbl_803857F8 + 0x1B, vec, 0.5f, 0);
+        u32 hold = pController->getCursorHold();
+        if (hold & buttons[i]) {
+            if (pThis->mpUnk20->IsActive()) {
+                s32 next = lbl_80385718[pThis->mVisible][pThis->mUnk10][i];
+                if (pThis->mUnk10 != next) {
+                    PlayButtonSe(pThis->mpUnk24->GetButtonPane(pThis->mUnk10),
+                                 next == 4);
                 }
+                pThis->mUnk10 = next;
+            } else if (cursorFree) {
+                pThis->mpUnk20->SetActive(1);
+                if (IsButtonEnabled(pThis, pThis->mUnk10)) {
+                    pThis->mpUnk24->SetButtonState(pThis->mUnk10, 1);
+                }
+                PlayButtonSe(pThis->mpUnk24->GetButtonPane(pThis->mUnk10),
+                             pThis->mUnk10 == 4 ? true : false);
             }
-            pThis->mUnk10 = next;
             return;
         }
-        if (a == 0) {
-            return;
-        }
-        fn_801C9778(pThis->mpUnk20, 1);
-        bool enabled;
-        if (pThis->mUnk10 == 4) {
-            if (RPSysProjectLocal::instance()->getPack() == 0) {
-                s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-                if (sceneID == 3 || sceneID == 7) {
-                    enabled = pThis->mUnk0C < 2;
-                } else {
-                    enabled = pThis->mUnk0C < 4;
-                }
-            } else {
-                enabled = pThis->mUnk0C < 2;
-            }
-        } else {
-            enabled = true;
-        }
-        if (enabled) {
-            fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 1);
-        }
-        {
-            bool isCancel = (pThis->mUnk10 == 4) ? true : false;
-            nw4r::lyt::Pane* pPane = (nw4r::lyt::Pane*)(u32)fn_801DB768(
-                pThis->mpUnk24, pThis->mUnk10);
-            f32 paneY = pPane->GetGlobalMtx()._13;
-            f32 paneX = pPane->GetGlobalMtx()._03;
-            nw4r::math::VEC2 vec;
-            vec.y = paneY /
-                    (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)
-                                [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
-            vec.x = paneX /
-                    (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)
-                                [sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
-            if (isCancel) {
-                RPSndAudioMgr::instance()->startPointCursorSe(lbl_803857F8,
-                                                              vec, 0.5f, 0);
-            } else {
-                RPSndAudioMgr::instance()->startPointCursorSe(
-                    lbl_803857F8 + 0x1B, vec, 0.5f, 0);
-            }
-        }
-        return;
     }
 
-    u32 trigger = pCtrl->getCoreStatus()->getTrigger();
-    if ((trigger & (EGG::cCORE_BUTTON_B | EGG::cCORE_BUTTON_MINUS)) != 0) {
-        if (fn_801D7374(pThis->mpUnk1C) != 0) {
-            for (s32 j = 0; j < 6; j++) {
-                fn_801DB97C(pThis->mpUnk24, j, 0);
+    if (pController->downTrigger(0x1400)) {
+        if (pThis->mpUnk1C->IsBackButtonIdle()) {
+            for (s32 i = 0; i < 6; i++) {
+                pThis->mpUnk24->SetButtonState(i, 0);
             }
-            u32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-            fn_801D7210(pThis->mpUnk1C, speaker);
-            fn_801C9778(pThis->mpUnk20, 0);
-            pThis->mState = 0xC;
+            pThis->mpUnk1C->PushBackButton(SpeakerFlag());
+            pThis->mpUnk20->SetActive(0);
+            pThis->mState = 12;
         }
-        return;
-    }
-    if ((trigger & EGG::cCORE_BUTTON_A) == 0) {
-        return;
-    }
-    if (fn_801C9764(pThis->mpUnk20) == 0) {
-        if (a != 0) {
+    } else if (pController->downTrigger(0x800)) {
+        if (!pThis->mpUnk20->IsActive() && cursorFree) {
             return;
         }
-    }
-    if (b != 0) {
-        if (fn_801D7374(pThis->mpUnk1C) == 0) {
-            return;
-        }
-        u32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        fn_801D7210(pThis->mpUnk1C, speaker);
-        pThis->mState = 0xC;
-        return;
-    }
-    if (pThis->mUnk10 == 4) {
-        bool enabled;
-        if (pThis->mUnk10 == 4) {
-            if (RPSysProjectLocal::instance()->getPack() == 0) {
-                s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-                if (sceneID == 3 || sceneID == 7) {
-                    enabled = pThis->mUnk0C < 2;
-                } else {
-                    enabled = pThis->mUnk0C < 4;
-                }
+
+        if (onBack) {
+            if (pThis->mpUnk1C->IsBackButtonIdle()) {
+                pThis->mpUnk1C->PushBackButton(SpeakerFlag());
+                pThis->mState = 12;
+            }
+        } else if (pThis->mUnk10 == 4) {
+            if (IsButtonEnabled(pThis, pThis->mUnk10)) {
+                pThis->mpUnk20->SetActive(0);
+                pThis->mpUnk24->SetButtonState(pThis->mUnk10, 2);
+                PlaySe(SE_DECIDE);
+                pThis->mState = 2;
             } else {
-                enabled = pThis->mUnk0C < 2;
+                PlaySe(SE_NG);
             }
-        } else {
-            enabled = true;
-        }
-        if (enabled) {
-            fn_801C9778(pThis->mpUnk20, 0);
-            fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 2);
-            speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-            pMgr = RPSndAudioMgr::instance();
-            pName = lbl_803857F8 + 0x36;
-            id = pMgr->changeNameToIdRP(pName);
-            if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-                pMgr->setRemote(speaker);
+        } else if (pThis->mUnk10 < 4) {
+            bool lacking;
+            if (RPSysProjectLocal::instance()->getPack() == 0 &&
+                (RPSysQueuedScene::instance()->getNextSceneID() == 14 ||
+                 RPSysQueuedScene::instance()->getNextSceneID() == 4 ||
+                 RPSysQueuedScene::instance()->getNextSceneID() == 10)) {
+                lacking = pThis->mUnk0C == 0;
+            } else {
+                lacking = pThis->mUnk0C < pThis->mUnk10 + 1;
             }
-            speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-            pMgr = RPSndAudioMgr::instance();
-            pName = lbl_803857F8 + 0x51;
-            id = pMgr->changeNameToIdRP(pName);
-            if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-                pMgr->setRemote(speaker);
+
+            if (lacking) {
+                RPSysSystemWinMgr* pWinMgr = RPSysSystemWinMgr::instance();
+                wchar_t num[8];
+                RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk10 + 1,
+                                                            num, 8, false);
+                pWinMgr->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
+                                         200, NULL, 1, num);
+                pWinMgr->setCursors();
+                pThis->mState = 7;
+            } else {
+                bool fewer;
+                if (RPSysProjectLocal::instance()->getPack() == 0) {
+                    fewer = pThis->mUnk0C < pThis->mUnk10 + 1;
+                } else {
+                    fewer = false;
+                }
+
+                if (fewer) {
+                    RPSysSystemWinMgr* pWinMgr =
+                        RPSysSystemWinMgr::instance();
+                    wchar_t selected[8];
+                    wchar_t connected[8];
+                    RPSysStringUtility::GetStringHalfSizeNumber(
+                        pThis->mUnk10 + 1, selected, 8, false);
+                    RPSysStringUtility::GetStringHalfSizeNumber(
+                        pThis->mUnk0C, connected, 8, false);
+                    pWinMgr->setSystemWindow(
+                        RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
+                        (u16)(210 + (pThis->mUnk0C > 1)), NULL, 2, connected,
+                        selected);
+                    pWinMgr->setCursors();
+                    pThis->mState = 8;
+                } else {
+                    pThis->mpUnk20->SetActive(0);
+                    pThis->mpUnk24->SetButtonState(pThis->mUnk10, 2);
+                    PlaySe(SE_DECIDE);
+                    pThis->mState = 9;
+                }
             }
-            pThis->mState = 2;
-            return;
         }
-        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        pMgr = RPSndAudioMgr::instance();
-        pName = lbl_803857F8 + 0x6C;
-        id = pMgr->changeNameToIdRP(pName);
-        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-            pMgr->setRemote(speaker);
-        }
-        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        pMgr = RPSndAudioMgr::instance();
-        pName = lbl_803857F8 + 0x88;
-        id = pMgr->changeNameToIdRP(pName);
-        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-            pMgr->setRemote(speaker);
-        }
-        return;
-    } else if (pThis->mUnk10 < 4) {
-        bool tooFew = IsTooFewPlayers(pThis);
-        if (tooFew) {
-            RPSysSystemWinMgr* pWinMgr = RPSysSystemWinMgr::instance();
-            wchar_t buffer[8];
-            RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk10 + 1,
-                                                        buffer, 8, false);
-            pWinMgr->setSystemWindow(RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
-                                     0xC8, NULL, 1, buffer);
-            pWinMgr->setCursors();
-            pThis->mState = 7;
-            return;
-        }
-        if (RPSysProjectLocal::instance()->getPack() == 0) {
-            tooFew = pThis->mUnk10 + 1 > pThis->mUnk0C;
-        } else {
-            tooFew = false;
-        }
-        if (tooFew) {
-            RPSysSystemWinMgr* pWinMgr = RPSysSystemWinMgr::instance();
-            wchar_t bufA[8];
-            wchar_t bufB[8];
-            RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk10 + 1,
-                                                        bufA, 8, false);
-            RPSysStringUtility::GetStringHalfSizeNumber(pThis->mUnk0C, bufB, 8,
-                                                        false);
-            pWinMgr->setSystemWindow(
-                RPSysSystemWinMgr::E_WINDOW_TYPE_TEXT,
-                (u16)(0xD2 + (pThis->mUnk0C > 1)), NULL, 2, bufB, bufA);
-            pWinMgr->setCursors();
-            pThis->mState = 8;
-            return;
-        }
-        fn_801C9778(pThis->mpUnk20, 0);
-        fn_801DB97C(pThis->mpUnk24, pThis->mUnk10, 2);
-        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        pMgr = RPSndAudioMgr::instance();
-        pName = lbl_803857F8 + 0x36;
-        id = pMgr->changeNameToIdRP(pName);
-        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-            pMgr->setRemote(speaker);
-        }
-        speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        pMgr = RPSndAudioMgr::instance();
-        pName = lbl_803857F8 + 0x51;
-        id = pMgr->changeNameToIdRP(pName);
-        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-            pMgr->setRemote(speaker);
-        }
-        pThis->mState = 9;
-        return;
     }
 }
 
-// TODO(fork): 97.64% registers: the integers the two scales convert are
-// right, but retail keeps the 2^52 constant in f4 and this body in f3 (and
-// shifts A0/h/w by one), so the FPR colouring of the block still differs.
-extern "C" void fn_801DC4F0(RPSysLytPlayerSelect* pThis, s32 arg) {
-    u32 masks[4] = {0x00010008, 0x00080002, 0x00020004, 0x00040001};
+extern "C" void fn_801DC4F0(RPSysLytPlayerSelect* pThis, bool onButton) {
+    const u32 buttons[4] = {0x10008, 0x80002, 0x20004, 0x40001};
 
-    RPSysCoreController* pCtrl = RPSysCoreController::getActiveController();
+    RPSysCoreController* pController = RPSysCoreController::getActiveController();
+
     for (s32 i = 0; i < 4; i++) {
-        if ((*(u32*)((u8*)spActiveController__19RPSysCoreController + 0x90C) &
-             masks[i]) == 0) {
-            continue;
-        }
-        if (arg != 0) {
-            return;
-        }
-        if (fn_801C9764(pThis->mpUnk20) != 0) {
-            return;
-        }
-        fn_801C9778(pThis->mpUnk20, 1);
-        Unk801DC4F0Pane* pPane =
-            (Unk801DC4F0Pane*)(u32)fn_801DB768(pThis->mpUnk24, pThis->mUnk10);
-
-        // The pane's own coordinate, scaled into the cursor's 0..1 space
-        f32 paneY = pPane->mUnkA0;
-        f32 paneX = pPane->mUnk90;
-        nw4r::math::VEC2 vec;
-        vec.y = paneY /
-                (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
-        vec.x = paneX /
-                (f32)(u32)(((&sTVModeWidths__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
-        RPSndAudioMgr::instance()->startPointCursorSe(lbl_803857F8 + 0x1B, vec,
-                                                      0.5f, 0);
-        return;
-    }
-
-    if ((*(u32*)((u8*)spActiveController__19RPSysCoreController + 0x18) &
-         0x800) == 0) {
-        return;
-    }
-    if (arg == 0) {
-        if (fn_801C9764(pThis->mpUnk20) == 0) {
+        u32 hold = pController->getCursorHold();
+        if (hold & buttons[i]) {
+            if (!onButton && !pThis->mpUnk20->IsActive()) {
+                pThis->mpUnk20->SetActive(1);
+                PlayButtonSe(pThis->mpUnk24->GetButtonPane(pThis->mUnk10),
+                             false);
+            }
             return;
         }
     }
-    fn_801C9778(pThis->mpUnk20, 0);
-    fn_801DB97C(pThis->mpUnk24, 5, 2);
-    disableConnection__19RPSysCoreController();
 
-    {
-        s32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        const char* pName = lbl_803857F8 + 0x36;
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-            pMgr->setRemote(speaker);
-        }
+    if (pController->downTrigger(0x800) &&
+        (onButton || pThis->mpUnk20->IsActive())) {
+        pThis->mpUnk20->SetActive(0);
+        pThis->mpUnk24->SetButtonState(5, 2);
+        RPSysCoreController::disableConnection();
+        PlaySe(SE_DECIDE);
+        pThis->mState = 5;
     }
-    {
-        s32 speaker = RPSysPlayerMgr::instance()->getSpeakerFlag(-1);
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        const char* pName = lbl_803857F8 + 0x51;
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (((RPSndAudioMgrVt*)pMgr)->V43((u8*)pMgr + 0x928, id)) {
-            pMgr->setRemote(speaker);
-        }
-    }
-
-    pThis->mState = 5;
 }
 
 extern "C" void fn_801DC37C(RPSysLytPlayerSelect* pThis, s32 arg) {
@@ -1357,3 +1263,19 @@ extern "C" void fn_801DC37C(RPSysLytPlayerSelect* pThis, s32 arg) {
         fn_801D6BA8(pThis->mpUnk1C, arg, 0, pThis->mUnk18, arg, 0, 0);
     }
 }
+
+// Data definitions for this unit. Only symbols not referenced by any code
+// function are defined here; referenced data stays extern and resolves from
+// the retail object (the unit is NonMatching in configure.py).
+
+// .rodata: button hold masks (same values as the inline `buttons[4]` tables)
+const u32 lbl_803857D8[4] = {0x00010008, 0x00080002, 0x00020004, 0x00040001};
+const u32 lbl_803857E8[4] = {0x00010008, 0x00080002, 0x00020004, 0x00040001};
+
+// .sdata2: float/double pool constants
+const f32 lbl_804C1E50[2] = {0.5f, 0.0f};
+const f64 lbl_804C1E58[1] = {4503599627370496.0};
+const f64 lbl_804C1E70[1] = {4503601774854144.0};
+const f32 lbl_804C1E78[1] = {-1.0f};
+const f32 lbl_804C1E7C[1] = {1.0f};
+const f32 lbl_804C1E80[2] = {2.0f, 0.0f};

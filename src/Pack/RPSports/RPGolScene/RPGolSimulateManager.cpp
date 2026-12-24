@@ -239,9 +239,6 @@ static inline BOOL UpdateBest(f32 distance, f32& rBest) { // fabricated
  *
  * @param pThis Manager
  */
-// TODO(fork): 98.73% registers: the body is retail's instruction for
-// instruction, but the allocator gives the player count and the dists walker
-// each other's callee-saved register, and every later register follows from it.
 extern "C" void fn_8029B57C(RPGolSimulateManager* pThis) {
     s32 order[4];
     f32 dists[4];
@@ -286,15 +283,10 @@ extern "C" void fn_8029B57C(RPGolSimulateManager* pThis) {
         }
 
         if (flag) {
-            bool waiting = false;
-
-            if (i != lbl_804BF8D0->mpCurrentPlayer -
-                          lbl_804BF8D0->mPlayers &&
-                fn_80297088(&pThis->objects[i]) != 0) {
-                waiting = true;
-            }
-
-            fn_8029A2D0(&pThis->objects[i], waiting);
+            fn_8029A2D0(&pThis->objects[i],
+                        i != lbl_804BF8D0->mpCurrentPlayer -
+                                 lbl_804BF8D0->mPlayers &&
+                            fn_80297088(&pThis->objects[i]) != 0);
 
             if (i != lbl_804BF8D0->mpCurrentPlayer -
                           lbl_804BF8D0->mPlayers) {

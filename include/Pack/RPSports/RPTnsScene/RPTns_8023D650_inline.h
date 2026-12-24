@@ -15,7 +15,6 @@
 
 extern "C" nw4r::math::VEC3 lbl_804A4770; // Zero vector
 extern "C" UnkRow lbl_804A47AC[3];        // Identity matrix
-extern "C" char lbl_8038BA80[];           // Material name
 extern "C" char lbl_804A610C[];           // Effect light position
 
 extern "C" void fn_801BE098(nw4r::math::MTX34* pMtx,
@@ -45,8 +44,8 @@ inline void Unk803C4A90::ResetEntries() {
  * @brief Points the light of the model's material at the animation
  */
 // fabricated
-inline void Unk803C4A90::SetLightMtx() {
-    RPGrpModelMaterial* pMat = mpModel->GetMaterial(lbl_8038BA80);
+inline void Unk803C4A90::SetLightMtx(const char* pName) {
+    RPGrpModelMaterial* pMat = mpModel->GetMaterial(pName);
     nw4r::math::MTX34* pEffectMtx = pMat->mpEffectMtx[1];
 
     nw4r::math::MTX34 lightMtx;

@@ -80,8 +80,9 @@ extern "C" Unk804BF730Mgr* lbl_804BF730;
  *
  * @param pObj Unknown object
  */
-// TODO(fork): 99.5% registers: one value (the 1.0 bound) and the first sin result
-// hold each other's FPR (retail one=f31, sin=f29; ours one=f29, sin=f31).
+// TODO(fork): 99.64% registers: the 1.0 bound and the first sin result hold each
+// other's FPR (retail one=f31, sin=f29; ours one=f29, sin=f31). Naming the bound
+// as a literal 1.0f fixes those two but moves pi and step instead.
 extern "C" void fn_803486B0(Unk80348158* pObj) {
     f32 pi = 3.14159f;
     f32 one = 1.0f;
@@ -92,8 +93,7 @@ extern "C" void fn_803486B0(Unk80348158* pObj) {
         f32 t = 0.0f;
         while (t <= one) {
             f32 v = t * (pEntry->field_0x50 - pEntry->field_0x4C) + pEntry->field_0x4C;
-            f32 term = (f32)std::sin(pi * v) * (f32)std::sin(pi * v);
-            term *= step;
+            f32 term = (f32)std::sin(pi * v) * (f32)std::sin(pi * v) * step;
             sum += term;
             t += step;
         }
@@ -145,13 +145,17 @@ extern "C" void fn_80348278(Unk80348158*, UnkBowMtx* pMtx,
  *
  * @param pObj Unknown object
  */
-// TODO(fork): 96.79% registers: the instruction sequence agrees to +0x98; the
-// remaining difference is the FPR assignment of the entry angles and sin results.
+// TODO(fork): 99.91% registers: angle computed before delta fixes the FPR
+// rotation of the angle block; left is the id temporary (retail keeps it in
+// r31, ours r30) — a register-allocation wall that no source spelling tested
+// moves.
 extern "C" void fn_803484C0(Unk80348158* pObj) {
+    u32 next;
     BowEntry* pEntry = &pObj->entries[pObj->field_0x30];
     UnkBowMtx* pMtx = &pObj->field_0x04;
     f32 rate = 1.0f / pEntry->field_0x54;
     f32 prev = pObj->field_0x17C4;
+    f32 s, s2, angle, delta;
 
     if (pEntry->field_0x68 == 0 && pObj->field_0x17CC == 0) {
         pObj->field_0x17C4 += rate;
@@ -161,10 +165,10 @@ extern "C" void fn_803484C0(Unk80348158* pObj) {
         pObj->field_0x17C4 = 1.0f;
     }
 
-    f32 delta = pObj->field_0x17C4 - prev;
-    f32 angle = pObj->field_0x17C4 * (pEntry->field_0x50 - pEntry->field_0x4C) + pEntry->field_0x4C;
-    f32 s = (f32)std::sin(3.14159f * angle);
-    f32 s2 = (f32)std::sin(3.14159f * angle);
+    angle = pObj->field_0x17C4 * (pEntry->field_0x50 - pEntry->field_0x4C) + pEntry->field_0x4C;
+    delta = pObj->field_0x17C4 - prev;
+    s = (f32)std::sin(3.14159f * angle);
+    s2 = (f32)std::sin(3.14159f * angle);
     s2 *= s;
 
     pObj->field_0x17C8 += delta * s2;
@@ -172,9 +176,11 @@ extern "C" void fn_803484C0(Unk80348158* pObj) {
         pObj->field_0x17C8 = 1.0f;
     }
 
-    if (pEntry->field_0x20 == 0) {
+    switch (pEntry->field_0x20) {
+    case 0:
         fn_80348278(pObj, pMtx, pEntry,
                     pObj->field_0x17C8 * pEntry->field_0x6C);
+        break;
     }
 
     if (pEntry->field_0x70 != 0) {
@@ -189,8 +195,9 @@ extern "C" void fn_803484C0(Unk80348158* pObj) {
                 fn_801F5634(lbl_804BF730->field_0x6C, 1, 0, color);
             }
 
-            pObj->field_0x30 = pEntry->field_0x70;
+            next = pEntry->field_0x70;
             memset(&pObj->field_0x17C4, 0, 0xC);
+            pObj->field_0x30 = next;
         }
     }
 }

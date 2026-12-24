@@ -23,26 +23,6 @@ extern "C" void fn_801F1C2C(void* pObj);
 extern "C" void* lbl_804BF740;
 
 /**
- * @brief Pane view used by fn_80200600 (fabricated)
- * @details The pane objects this function touches are nw4r::lyt::Pane, but it
- * reads their translation (at 0x2C), the global matrix elements at
- * 0x90/0xA0/0xB0 and the alpha bytes at 0xB4/0xB5 directly, so they are
- * modelled here by offset.
- */
-struct Unk80200600Pane {
-    u8 pad00[0x2C];                 // at 0x0
-    nw4r::math::VEC3 mTranslate;    // at 0x2C
-    u8 pad38[0x90 - 0x38];          // at 0x38
-    f32 mUnk90;                     // at 0x90
-    u8 pad94[0xA0 - 0x94];          // at 0x94
-    f32 mUnkA0;                     // at 0xA0
-    u8 padA4[0xB0 - 0xA4];          // at 0xA4
-    f32 mUnkB0;                     // at 0xB0
-    u8 mAlpha;                      // at 0xB4
-    u8 mGlbAlpha;                   // at 0xB5
-};
-
-/**
  * @brief Object at 0x38 of an entry (fabricated)
  */
 struct Unk80200600State {
@@ -56,7 +36,7 @@ struct Unk80200600State {
 struct Unk80200600Entry {
     RPSysLayout* mpLayout;      // at 0x0
     u8 pad04[4];                // at 0x4
-    Unk80200600Pane* mpPane;    // at 0x8
+    nw4r::lyt::Pane* mpPane;    // at 0x8
     u8 pad0C[0x18 - 0x0C];      // at 0xC
     nw4r::lyt::Pane* mpPane18;  // at 0x18
     u8 pad1C[0x34 - 0x1C];      // at 0x1C
@@ -81,7 +61,7 @@ struct Unk80200600 {
     RPSysLayout* mpLayout;                   // at 0x24
     RPSysLytAnmObj* mpAnmObjs[5];            // at 0x28
     nw4r::lyt::Pane* mpPanes[5];             // at 0x3C
-    Unk80200600Pane* mpPanes50[7];           // at 0x50
+    nw4r::lyt::Pane* mpPanes50[7];           // at 0x50
     u32 mFlags;                              // at 0x6C
     Unk80200600Entry* mpEntries[4];          // at 0x70
     s32 mCount;                              // at 0x80
@@ -132,14 +112,18 @@ extern "C" void fn_80200A88(Unk80200600* pObj) {
     pObj->mIndex = 0x3C;
 }
 
-// TODO(fork): 99.62% registers: the callee-saved rotation of the first loop
-// and middle block and the stack slots of the two loop vectors remain.
+// TODO(fork): 99.72% registers: the first loop's entry pointer and its element
+// address keep each other's register (retail r29/r30, ours r30/r29), the
+// middle block's animation object sits one register low (r28 for r29), and the
+// two loop vectors hold each other's stack slots (0x28/0x1C).
 /**
  * @brief Advances the cursor object one frame
  *
  * @param pObj Object
  */
 extern "C" void fn_80200600(Unk80200600* pObj) {
+    s32 i;
+
     if ((pObj->mFlags & 1) != 0) {
         if ((pObj->mFlags & 2) == 0) {
             pObj->mFlags = (pObj->mFlags | 2) & ~0xC;
@@ -149,13 +133,12 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
             pObj->mpAnmObjs[0]->mFrameCtrl.mUpdateRate = 1.0f;
         } else if (pObj->mpAnmObjs[0]->isFinished()) {
             if ((pObj->mFlags & 4) == 0) {
-                f32 zero = 0.0f;
-                f32 fifty = 50.0f;
-                s32 i = pObj->mCount - 1;
+                i = pObj->mCount - 1;
                 do {
                     Unk80200600Entry* pEntry = pObj->mpEntries[i];
                     if (pEntry->mUnk5C == 0) {
-                        nw4r::math::VEC3 pos(zero, fifty + pEntry->mpPane->mUnkA0, zero);
+                        nw4r::math::VEC3 pos(
+                            0.0f, 50.0f + pEntry->mpPane->mGlbMtx[1][3], 0.0f);
                         pEntry->mpEffect->create();
                         pEntry->mpEffect->setPos(pos);
                         pEntry->mpEffect->update();
@@ -193,7 +176,7 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
             pObj->mpAnmObjs[0]->mFrameCtrl.mUpdateRate = -1.0f;
         } else if (pObj->mpAnmObjs[0]->isFinished()) {
             if ((pObj->mFlags & 4) == 0) {
-                s32 i = pObj->mCount - 1;
+                i = pObj->mCount - 1;
                 do {
                     pObj->mpEntries[i]->mpEffect->forceKill();
                 } while (--i >= 0);
@@ -214,12 +197,13 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
     fn_801F18FC(pObj, &cursorPos, 1);
     pObj->mpLayout->calc();
 
-    s32 i = pObj->mCount - 1;
-    u8 alpha = ((Unk80200600Pane*)pObj->mpPanes[0])->mGlbAlpha;
+    i = pObj->mCount - 1;
+    u8 alpha = pObj->mpPanes[0]->GetGlbAlpha();
     do {
-        Unk80200600Pane* pPane50 = pObj->mpPanes50[i];
+        nw4r::lyt::Pane* pPane50 = pObj->mpPanes50[i];
         Unk80200600Entry* pEntry = pObj->mpEntries[i];
-        nw4r::math::VEC3 pos(pPane50->mUnk90, pPane50->mUnkA0, pPane50->mUnkB0);
+        nw4r::math::VEC3 pos(pPane50->mGlbMtx[0][3], pPane50->mGlbMtx[1][3],
+                             pPane50->mGlbMtx[2][3]);
         nw4r::math::VEC3 pos2 = pos;
 
         if (sTVMode__Q23EGG6Screen == 1) {
@@ -227,11 +211,8 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
                       (f32)sTVModeWidths__Q23EGG6Screen[1];
         }
 
-        Unk80200600Pane* pPane = pEntry->mpPane;
-        pPane->mTranslate.x = pos2.x;
-        pPane->mTranslate.y = pos2.y;
-        pPane->mTranslate.z = pos2.z;
-        pEntry->mpPane->mAlpha = alpha;
+        pEntry->mpPane->SetTranslate(pos2);
+        pEntry->mpPane->SetAlpha(alpha);
         pEntry->mpLayout->calc();
     } while (--i >= 0);
 }

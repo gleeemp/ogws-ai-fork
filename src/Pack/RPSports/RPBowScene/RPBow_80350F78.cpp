@@ -279,8 +279,11 @@ extern "C" void fn_8035143C(Unk8035170C* pObj) {
  * @param pObj Object
  * @param pArg Settings object
  */
-// TODO(fork): 99.45% registers: the mask loop keeps the mask base in r4 and
-// pObj in r3 where retail uses r3 and r4 (everything else matches).
+// TODO(fork): 99.69% registers: the mask loop hands the mask base r4 and pObj
+// r3 where retail hands them r3 and r4; nothing else differs. An inline bit
+// test, a pointer to the pane array, a `const` mask, an inverted `if`, a named
+// bound and a local loop counter all leave the pair alone, so the cause is the
+// allocator, not the spelling (fn_80351830 shows the same swap).
 extern "C" void fn_80351444(Unk8035170C* pObj,
                             const Unk80351444Arg* pArg) {
 
@@ -323,8 +326,11 @@ extern "C" void fn_80351444(Unk8035170C* pObj,
     f32* pTable = lbl_803CAB88 + (sTVMode__Q23EGG6Screen != 0) * 4;
     nw4r::lyt::Pane* pPane = pObj->mpPane;
 
-    f32 x = pTable[r31 * 2];
-    f32 y = pTable[r31 * 2 + 1];
+    f32 y;
+    f32 x;
+
+    x = pTable[r31 * 2];
+    y = pTable[r31 * 2 + 1];
     pPane->SetTranslate(nw4r::math::VEC2(x, y));
 
     pObj->mpLayout->calc();
@@ -414,9 +420,10 @@ extern "C" void fn_80351828(Unk8035170C* pObj) {
  * @param pObj Object
  * @param pArg Settings object
  */
-// TODO(fork): 99.71% registers: the 0x5B mask loop keeps the mask base in r4
-// and pObj in r3 where retail uses r3 and r4, and the dead VEC2 temporaries at
-// the end load and store f1/f0 in the opposite order.
+// TODO(fork): 99.82% registers: the 0x5B mask loop hands the mask base r4 and
+// pObj r3 where retail hands them r3 and r4; the dead VEC2 at the end now
+// loads and stores in retail's f1/f0 order. Same swap as fn_80351444, and the
+// same six spellings leave it alone.
 extern "C" void fn_80351830(Unk80351B70* pObj, Unk80351444Arg* pArg) {
 
     if ((pObj->mState == 0 || pObj->mState == 3) && pObj->mUnk4 != 0) {
@@ -458,10 +465,13 @@ extern "C" void fn_80351830(Unk80351B70* pObj, Unk80351444Arg* pArg) {
     }
 
     f32* pTable = lbl_803CABF0 + (sTVMode__Q23EGG6Screen != 0) * 4;
-    f32 f1 = pTable[pArg->mUnkC1C * 2];
-    f32 f0 = pTable[pArg->mUnkC1C * 2 + 1];
+    f32 y;
+    f32 x;
 
-    nw4r::math::VEC2 v(f1, f0);
+    x = pTable[pArg->mUnkC1C * 2];
+    y = pTable[pArg->mUnkC1C * 2 + 1];
+
+    nw4r::math::VEC2 v(x, y);
     pObj->mpLayout->calc();
 }
 
@@ -585,10 +595,13 @@ extern "C" void fn_80350F78(Unk80350F78* pObj) {
  * @param pAccessor Layout resource accessor
  * @param arg3 Value stored in the object state
  */
-// TODO(fork): 98.81% registers: the nested-loop pointers are one callee-saved
-// register apart from retail (pGroup r24 against r28, the entry walker r25
-// against r26, the text box walker r26 against r25, the m-loop walker r27
-// against r24); the code and the offsets agree.
+// TODO(fork): 98.81% registers and layout: the nested-loop pointers sit one
+// callee-saved register apart from retail (pGroup r24 against r28, the entry
+// walker r25 against r26, the text box walker r26 against r25, the m-loop
+// walker r27 against r24). Walking `pObj->mGroups[j].mRows[k]` instead removes
+// the named locals and gives retail's five registers, but MWCC then folds the
+// group's 0x14 offset into the base register where retail keeps it in every
+// access, and the function drops to 98.53%.
 extern "C" void fn_80350FF4(Unk80350F78* pObj, RPSysLytResAccessor* pAccessor,
                             s32 arg3) {
     char buf[0x40];

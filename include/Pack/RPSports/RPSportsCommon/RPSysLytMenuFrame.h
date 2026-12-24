@@ -27,6 +27,69 @@ class Pane;
  */
 class RPSysLytMenuFrame {
 public:
+    // State handlers, called through the callback tables; this unit still
+    // defines them as fn_ placeholders pending conversion to members.
+    void EnterFrameHidden();
+    void EnterFrameIn();
+    void CalcFrameIn();
+    void EnterFrameShown();
+    void CalcFrameShown();
+    void EnterFrameOut();
+    void CalcFrameOut();
+
+    void EnterBackIn();
+    void CalcBackIn();
+    void EnterBackIdle();
+    void CalcBackIdle();
+    void EnterBackActivate();
+    void CalcBackActivate();
+    void EnterBackDeactivate();
+    void CalcBackDeactivate();
+    void EnterBackPush();
+    void CalcBackPush();
+    void EnterBackOut();
+    void CalcBackOut();
+
+    void EnterBackTextIdle();
+    void CalcBackTextIdle();
+    void EnterBackTextChange();
+    void CalcBackTextChange();
+
+    void EnterCaptionIdle();
+    void CalcCaptionIdle();
+    void EnterCaptionChange();
+    void CalcCaptionChange();
+
+    void EnterNameHidden();
+    void CalcNameHidden();
+    void EnterNameIn();
+    void CalcNameIn();
+    void EnterNameShown();
+    void CalcNameShown();
+    void EnterNameOut();
+    void CalcNameOut();
+
+    void EnterTrainingHidden();
+    void CalcTrainingHidden();
+    void EnterTrainingIn();
+    void CalcTrainingIn();
+    void EnterTrainingShown();
+    void CalcTrainingShown();
+    void EnterTrainingChange();
+    void CalcTrainingChange();
+    void EnterTrainingOut();
+    void CalcTrainingOut();
+
+    void EnterPtGameHidden();
+    void CalcPtGameHidden();
+    void EnterPtGameIn();
+    void CalcPtGameIn();
+    void EnterPtGameShown();
+    void CalcPtGameShown();
+    void EnterPtGameChange();
+    void CalcPtGameChange();
+    void EnterPtGameOut();
+    void CalcPtGameOut();
     void* mpVTable;                              // at 0x0
     RPSysLytResAccessor* mpResAccessor;          // at 0x4
     s32 mUnk08;                                  // at 0x8
@@ -113,6 +176,7 @@ public:
         AnmGroup mAnmGroups[3];                  // at 0x240
         RPSysLytAnmObj* mAnmObjs[18];
     };
+
 };
 
 /**
@@ -127,6 +191,13 @@ typedef void (RPSysLytMenuFrame::*RPSysLytMenuFrameFn)(void);
  */
 class RPSysLytMenuFrameCallback {
 public:
+    RPSysLytMenuFrameCallback(RPSysLytMenuFrame* pTarget, s32 stateNum)
+        DECOMP_DONT_INLINE;
+
+    void SetStateFuncs(const RPSysLytMenuFrameFn& rEnter,
+                       const RPSysLytMenuFrameFn& rCalc, s32 state)
+        DECOMP_DONT_INLINE;
+
     s32 mUnk00;                                  // at 0x0
     s32 mUnk04;                                  // at 0x4
     s32 mUnk08;                                  // at 0x8

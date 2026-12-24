@@ -155,11 +155,12 @@ extern "C" void fn_803540EC(Unk80353C8C* pObj) {
     pObj->field_0x40 = 0;
 }
 
-// TODO(fork): 99.85% registers: the rebinding loop is its own inline, which puts its two
-// walkers in retail's r30 and r29; what is left is `frame` and that helper's counter, which
-// this build swaps (r28 for r31), and the fused multiply-add of the pane offset, whose
-// product operands it takes the other way round. Sweeps over the helper's boundary, the
-// counter's form and the frame's type and use move none of them.
+// TODO(fork): 99.85% registers: six instructions differ, all of them the registers of `frame`
+// and of this loop's counter (they hold each other's) plus the multiply-add of the pane
+// offset, whose product it takes the other way round. The compiler's colouring trace explains
+// the loop: the counter's zero is a value the inlining creates, so it carries the function's
+// highest virtual register and takes r31, where retail's counter is the lowest of its group.
+// The loop written in the body swaps the two back and loses the walkers' r30/r29 instead.
 static inline void StartAnmObjects(Unk80353C8C* pObj) {  // fabricated
     for (int i = 0; i < 2; i++) {
         RPSysLayout::bindAnmObjToPane(pObj->pAnmObjs[pObj->field_0x70][i],

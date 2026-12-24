@@ -74,10 +74,6 @@ extern "C" void fn_8022EE08(Unk803C4478* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 95.70% registers: retail copies the direction vector into the
-// second vector member instead of re-reading the table (that removed all six of
-// this body's extra loads); what is left is where mwcc places the index mask
-// and the sound-object load around the second call.
 extern "C" void fn_8022ED08(Unk803C4478* pObj) {
     fn_80218AE4(pObj);
 
@@ -92,8 +88,10 @@ extern "C" void fn_8022ED08(Unk803C4478* pObj) {
 
     sel += valC;
 
+    s32 parity = fn_8021CAD4(pObj->mpSound);
+
     u32 idx = sel & 1;
-    if (fn_8021CAD4(pObj->mpSound) != 0) {
+    if (parity != 0) {
         idx = 3 - idx;
     }
 

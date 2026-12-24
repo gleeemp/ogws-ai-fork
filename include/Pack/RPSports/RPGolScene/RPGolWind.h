@@ -11,6 +11,7 @@
 #include <Pack/RPSports/RPGolScene/RPGolWindStubObj.h>
 
 class RPGolPlayerSoundActor;
+class RPGolPowerBar;
 
 //! Interface of the objects owned by the wind entries (allocated in
 //! fn_802BB044, one instance per entry, each of a different concrete type;
@@ -78,7 +79,8 @@ public:
     char unk4B;           // at 0x4B
     f32 m4C;              // at 0x4C (RPGolPlayerManager.cpp stores a count here)
     f32 m50;              // at 0x50
-    char unk54[0x5C - 0x54];
+    char unk54[0x58 - 0x54];
+    s32 m58;              // at 0x58 (sound id fn_802C2750 stores)
     s32 m5C;              // at 0x5C
     s32 m60;              // at 0x60
     s32 m64;              // at 0x64
@@ -134,6 +136,7 @@ public:
 //! them), so the groups below are written as arrays of this base.
 class RPGolWindState : public RP_DEBUG_STUB_1 {
 public:
+    virtual ~RPGolWindState(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 
     char unk04[0x14 - 0x4]; // at 0x4
@@ -145,41 +148,49 @@ public:
 //! fabricated: names only; the classes are unnamed in the binary.
 class RPGolWindFieldState0 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState0(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState1 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState1(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState2 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState2(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState3 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState3(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState4 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState4(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState5 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState5(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState6 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState6(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindFieldState7 : public RPGolWindState {
 public:
+    virtual ~RPGolWindFieldState7(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
@@ -214,41 +225,49 @@ public:
 //! fabricated: names only; the classes are unnamed in the binary.
 class RPGolWind10State0 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State0(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State1 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State1(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State2 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State2(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State3 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State3(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State4 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State4(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State5 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State5(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State6 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State6(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWind10State7 : public RPGolWindState {
 public:
+    virtual ~RPGolWind10State7(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
@@ -332,26 +351,31 @@ public:
 //! fabricated: names only; the classes are unnamed in the binary.
 class RPGolWindGroup04State0 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup04State0(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup04State1 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup04State1(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup04State2 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup04State2(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup04State3 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup04State3(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup04State4 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup04State4(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
@@ -371,56 +395,67 @@ public:
 //! fabricated: names only; the classes are unnamed in the binary.
 class RPGolWindGroup08State0 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State0(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State1 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State1(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State2 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State2(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State3 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State3(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State4 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State4(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State5 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State5(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State6 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State6(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State7 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State7(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State8 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State8(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State9 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State9(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup08State10 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup08State10(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
@@ -440,7 +475,9 @@ public:
     RPGolWindGroup08State9 mState9; // at 0xB8
     RPGolWindGroup08State10 mState10; // at 0xCC
     s32 mE0;                   // at 0xE0
-    char unkE4[0xF0 - 0xE4];
+    s32 mE4;                   // at 0xE4 (frames the second stage has run)
+    s32 mE8;                   // at 0xE8 (frames the current stage has run)
+    s32 mEC;                   // at 0xEC (frames the last stage has left)
     u8 mF0;                    // at 0xF0
     u8 mF1;                    // at 0xF1
     u8 mF2;                    // at 0xF2
@@ -454,56 +491,67 @@ public:
 //! fabricated: names only; the classes are unnamed in the binary.
 class RPGolWindGroup0CState0 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState0(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState1 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState1(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState2 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState2(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState3 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState3(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState4 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState4(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState5 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState5(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState6 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState6(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState7 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState7(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState8 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState8(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState9 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState9(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
 class RPGolWindGroup0CState10 : public RPGolWindState {
 public:
+    virtual ~RPGolWindGroup0CState10(); // at 0x8
     virtual void VF_0x0C(); // at 0xC
 };
 
@@ -544,10 +592,7 @@ public:
 class RPGolWindManager : public RP_DEBUG_STUB_1 {
 public:
     RPGolWindManager();
-    // TODO(fork): the class's own virtual is its deleting destructor (vtable
-    // slot 0x8, lbl_803C7F44), which is fn_802AC3D0 in RPGol_802AB388.cpp.
-    // Declaring it there makes MWCC drop the null test retail emits for the
-    // base destructor call, so the destructor stays a free function for now.
+    virtual ~RPGolWindManager(); // at 0x8
 
     RPGolWindGroup04* mpGroup04; // at 0x4
     RPGolWindGroup08* mpGroup08; // at 0x8
@@ -572,9 +617,17 @@ public:
     RPGolWindVec3* mpUnk4C;    // at 0x4C (fn_802AB63C measures from it)
     char unk50[0x5C - 0x50];
     u8 m5C;                    // at 0x5C
-    char unk5D[0x98 - 0x5D];
+    char unk5D[0x90 - 0x5D];
+    u16 m90;                   // at 0x90 (state fn_802C1FC0 switches on)
+    char unk92[0x98 - 0x92];
     s32 m98;                   // at 0x98
     s32 m9C;                   // at 0x9C
+    char unkA0[0xD8 - 0xA0];
+    //! The point fn_802C1FC0 measures a stroke position against: its x and
+    //! its z, in that order, with the unused word between.
+    f32 mD8; // at 0xD8
+    f32 mDC; // at 0xDC
+    f32 mE0; // at 0xE0
 };
 
 //! Holder of the shot context pointer (lbl_804BF890)
@@ -619,6 +672,8 @@ struct RPGolWind334 {
     u8 m80;            // at 0x80
     char unk81[0x84 - 0x81];
     s32 m84;           // at 0x84
+    char unk88[0x8C - 0x88];
+    RPGolPowerBar* mp8C; // at 0x8C (the golfer's power bar)
 };
 
 //! Manager reached through lbl_804BF8D0

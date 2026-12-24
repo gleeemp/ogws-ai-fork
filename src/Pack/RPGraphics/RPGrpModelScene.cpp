@@ -34,6 +34,21 @@ extern "C" void* fn_801B23E4(void* pObj, int freeFlag) {
 
 extern "C" void fn_801B23E0() {}
 
+namespace {
+
+/**
+ * @brief Empties the draw lists a scene has just allocated
+ */
+inline void ClearModelLists(const u8& count,
+                            RPGrpModelScene::ModelList*& rpLists) {
+    for (int i = 0; i < count; i++) {
+        RPGrpModelScene::ModelList& rList = rpLists[i];
+        rList.mpHead = rList.mpTail = NULL;
+    }
+}
+
+} // namespace
+
 RPGrpModelScene::~RPGrpModelScene() {
     delete mpScnRenderer;
 }
@@ -214,8 +229,6 @@ extern "C" void fn_801B19F0(RPGrpModelScene* pScene, RPGrpModel* pModel) {
     pList->mpTail = pModel;
 }
 
-// TODO(fork): 99.88% registers: five instructions of the list loop differ only in
-// their register order; no source spelling ranked better
 /**
  * @brief Constructs a model scene
  */
@@ -306,11 +319,7 @@ RPGrpModelScene::RPGrpModelScene(u32 createFlags, u8 viewNum,
     mpDrawPathManager = RPGrpDrawPathManager::Construct(createFlags, this);
     mNumLists = 1;
     mpLists = new ModelList[mNumLists];
-    for (int i = 0; i < mNumLists; i++) {
-        ModelList* pList = &mpLists[i];
-        pList->mpTail = NULL;
-        pList->mpHead = NULL;
-    }
+    ClearModelLists(mNumLists, mpLists);
 
     for (int i = 0; i < MAX_PROJ; i++) {
         mpProjObjs[i] = NULL;

@@ -31,14 +31,6 @@ struct UnkAnmObj {
     f32 unk14;       // at 0x14
 };
 
-/**
- * @brief Layout pane, as seen by this unit
- */
-struct UnkPane {
-    u8 pad_00[0xB7]; // at 0x0
-    u8 unkB7;        // at 0xB7
-};
-
 const char* lbl_804BDC40[2] = {
     "B_backButton_00",
     "B_backButton_01",
@@ -270,49 +262,37 @@ extern "C" void fn_801D11B0(UnkButton* pButton) {
 extern "C" void fn_801CFEA8(UnkButtonA* pButton) {
     switch (pButton->unk1C) {
     case 0:
-        pButton->unk20 = 0;
+        pButton->unk20 = false;
         break;
 
     case 1:
-        if (*(u8*)((u8*)pButton->unk04 + 0x5) & 1) {
+        if (pButton->unk04->isFinished()) {
             pButton->unk00->unbindAllAnmObj();
             RPSysLayout::bindAnmObjToPane(pButton->unk0C, pButton->unk18, true);
-
-            UnkAnmObj* pAnm = (UnkAnmObj*)pButton->unk0C;
-
-            pAnm->unk14 = (f32)pAnm->unk08;
-            pAnm->unk05 = 0;
-            pAnm->unk06 = 1;
-
+            pButton->unk0C->restart();
             pButton->unk1C = 2;
         }
-
         pButton->unk00->calc();
-        pButton->unk20 = 1;
+        pButton->unk20 = true;
         break;
 
     case 2:
         pButton->unk00->calc();
-        pButton->unk20 = 1;
+        pButton->unk20 = true;
         break;
 
     case 3:
         pButton->unk00->calc();
-        pButton->unk20 = 0;
-
-        if (*(u8*)((u8*)pButton->unk08 + 0x5) & 1) {
+        pButton->unk20 = false;
+        if (pButton->unk08->isFinished()) {
             pButton->unk1C = 0;
-
             if (pButton->unk14 != NULL) {
                 pButton->unk14->RemoveChild(pButton->unk10);
             }
         }
         break;
     }
-
-    UnkPane* pPane = (UnkPane*)pButton->unk10;
-
-    pPane->unkB7 = pButton->unk21 | (pPane->unkB7 & 0xFE);
+    pButton->unk10->SetVisible(*reinterpret_cast<bool*>(&pButton->unk21));
 }
 
 // Extern Data (screen scaling)
@@ -328,9 +308,11 @@ extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc) {
     pDst->y = pSrc->y / (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
 }
 
-// TODO(fork): 99.51% registers: the four anchor products (x and y, minus and
-// plus branches) emit their multiply operands swapped, `m00 * (width * K)`
-// where retail has `(width * K) * m00`; every other instruction agrees.
+// TODO(fork): 99.88% registers: the minus branches match only with the half
+// extent in a local, and the same local in the x plus branch puts the sum in
+// f0 where retail accumulates into f2 (the y plus branch wants f0). One
+// instruction differs: retail's `fmadds f2, product, m00` is ours as
+// `fmadds f2, m00, product`.
 /**
  * @brief Computes a transformed position from a pane's global matrix
  *
@@ -348,7 +330,8 @@ extern "C" Vec2 fn_801D01F0(nw4r::lyt::Pane* pPane) {
     Vec2 result;
 
     if (rem == 0) {
-        result.x = m03 + -(size.width * lbl_804C1D00 * m00);
+        f32 dx = size.width * lbl_804C1D00;
+        result.x = m03 + -(dx * m00);
     } else if (rem == 1) {
         result.x = m03;
     } else {
@@ -356,11 +339,13 @@ extern "C" Vec2 fn_801D01F0(nw4r::lyt::Pane* pPane) {
     }
 
     if (div == 0) {
-        result.y = m13 + -(size.height * lbl_804C1D00 * m11);
+        f32 dy = size.height * lbl_804C1D00;
+        result.y = m13 + -(dy * m11);
     } else if (div == 1) {
         result.y = m13;
     } else {
-        result.y = m13 + size.height * lbl_804C1D00 * m11;
+        f32 dy = size.height * lbl_804C1D00;
+        result.y = m13 + dy * m11;
     }
 
     return result;

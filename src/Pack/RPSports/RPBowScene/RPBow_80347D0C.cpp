@@ -4,8 +4,8 @@
 #include <revolution/MTX.h>
 
 extern "C" {
-u8 lbl_804BF9E8;
-u8 lbl_804BF9E9;
+extern u8 lbl_804BF9E8;
+extern u8 lbl_804BF9E9;
 }
 
 /**
@@ -22,8 +22,6 @@ struct Unk803931A0Point {
 struct Unk803931A0 {
     Unk803931A0Point mPoints[4]; // at 0x0
 };
-
-extern "C" Unk803931A0 lbl_803931A0;
 
 /**
  * @brief Destructor
@@ -85,7 +83,12 @@ extern "C" void fn_80347FDC(Unk803CA8E8* pObj, f32 x, f32 z) {
  * @param pObj Scene object
  */
 extern "C" void fn_80347D0C(Unk803CA8E8* pObj) {
-    Unk803931A0 path = lbl_803931A0;
+    Unk803931A0 path = {{
+        {0.0f, 0.0f},
+        {0.0f, 51.0f},
+        {75.0f, 250.0f},
+        {250.0f, 505.0f},
+    }};
 
     f32 frame = pObj->mUnk48;
     BOOL reached = FALSE;

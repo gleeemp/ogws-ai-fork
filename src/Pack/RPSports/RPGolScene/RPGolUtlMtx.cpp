@@ -418,20 +418,8 @@ extern "C" void fn_80295388(f32* pMtx, const f32* pMtx2) {
  * @param pMtx Source, nine floats
  */
 extern "C" void fn_80295304(const f32* pMtx, Quaternion* pOut) {
-    Mtx mtx;
-
-    mtx[0][1] = pMtx[3];
-    mtx[0][0] = pMtx[0];
-    mtx[0][2] = pMtx[6];
-    mtx[0][3] = 1.0f;
-    mtx[1][0] = pMtx[1];
-    mtx[1][1] = pMtx[4];
-    mtx[1][2] = pMtx[7];
-    mtx[1][3] = 1.0f;
-    mtx[2][0] = pMtx[2];
-    mtx[2][1] = pMtx[5];
-    mtx[2][2] = pMtx[8];
-    mtx[2][3] = 1.0f;
+    nw4r::math::MTX34 mtx(pMtx[0], pMtx[3], pMtx[6], 0.0f, pMtx[1], pMtx[4],
+                          pMtx[7], 0.0f, pMtx[2], pMtx[5], pMtx[8], 0.0f);
 
     C_QUATMtx(pOut, mtx);
 }

@@ -192,10 +192,11 @@ s32 RPBowBallReturnRack::GetBallSlotIndex(s32 index) {
     return mSlotIndices[index];
 }
 
-// TODO(fork): 97.58% registers: retail's four pooled literals (0.0f, 6.28318f,
-// 40.743664f, -1.0f) take f28..f31 in the order they are first used, mwcc here rotates
-// them onto f30, f31, f28, f29, and it interleaves the four GXColor byte stores and the
-// three reflPosFinal stores differently. Statements, offsets, callees and values match.
+// TODO(fork): 98.31% scheduling: every offset, callee and value matches; what is left is
+// the eight instructions that build the TevK colour. Retail extracts one byte and stores
+// it at a time (reusing r0) and issues the alpha store before the red one; ours keeps the
+// three extracted bytes in r5/r7/r0 and stores them in another order. Field order, masks,
+// casts, declaration order and an aggregate initialiser all compile the same way.
 /**
  * @brief Main update function for the bowling scene entities
  *
@@ -217,13 +218,12 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
         for (int j = i + 1; j < 4; j++) {
             if (!mBalls[j].mIsOnRack) continue;
 
-            f32 distI = mBalls[i].mPos.z;
-            f32 distJ = mBalls[j].mPos.z;
-            f32 distDiff = __fabs(distI - distJ);
+            f32 diff = mBalls[i].mPos.z - mBalls[j].mPos.z;
+            f32 distDiff = __fabs(diff);
 
             if (distDiff < pConstants->mRepulsionThreshold * 2.0f) {
                 f32 force = (pConstants->mRepulsionThreshold * 2.0f) - distDiff;
-                if (distI < distJ) {
+                if (mBalls[i].mPos.z < mBalls[j].mPos.z) {
                     mBalls[i].mRepulsionForce += -force;
                     mBalls[i].mSpeed = 0.0f;
                 } else {
@@ -301,10 +301,7 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
         pModelPair[1].pReflectionModel->UpdateFrame();
         pModelPair[1].pReflectionModel->Calc();
 
-        nw4r::math::VEC3 reflPosFinal;
-        reflPosFinal.z = reflectionMtx.m[2][3];
-        reflPosFinal.y = reflectionMtx.m[1][3];
-        reflPosFinal.x = reflectionMtx.m[0][3];
+        nw4r::math::VEC3 reflPosFinal(reflectionMtx.m[0][3], reflectionMtx.m[1][3], reflectionMtx.m[2][3]);
 
         if (fn_801C3490(index, pConstants->mRepulsionThreshold, &reflPosFinal) != 0) {
             pModelPair[1].pReflectionModel->Entry();

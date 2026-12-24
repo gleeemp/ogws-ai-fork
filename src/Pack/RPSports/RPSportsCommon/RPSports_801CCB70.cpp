@@ -174,7 +174,7 @@ extern "C" void fn_801CD1D4(Unk801CCC00* pObj) {
     pObj->mAnmStates[2] = -1;
     pObj->mAnmStates[1] = -1;
     pObj->mAnmStates[0] = -1;
-    fn_801FFC74(lbl_804BF730->unk7C);
+    fn_801FFC74(lbl_804BF730->GetUnk7C());
     pObj->field_6C = 0;
     pObj->field_70 = 0;
     pObj->field_74 = 0;
@@ -186,10 +186,6 @@ extern "C" void fn_801CD1D4(Unk801CCC00* pObj) {
  * @param pObj Object holding the layout
  * @param pArg Player/controller data
  */
-// TODO(fork): 99.78% registers: the loop and the audio address materialization
-// now match; left are the saved-register numbers of the two audio names
-// (r24/r25 here, r25/r26 retail), pAnim (r22 here, r25 retail) and the tail
-// message argument b (r23 here, r29 retail).
 extern "C" void fn_801CCC18(Unk801CCC00* pObj, const s32* pArg) {
     if ((pObj->state == 1 || pObj->state == 2) && pObj->field_74 == 0 &&
         (lbl_804BF6E8 == 1 || pArg[0xC] > 0x1E)) {
@@ -244,7 +240,7 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, const s32* pArg) {
             pObj->field_70 = 0;
 
             if (pObj->field_6C == 0) {
-                void* pAnim = lbl_804BF730->unk7C;
+                void* pAnim = lbl_804BF730->GetUnk7C();
                 fn_801FF9D0(pAnim,
                             pObj->pLayout->findPane(lbl_803839A8 + 0x2F),
                             0.0f, 0.0f, true);
@@ -260,21 +256,21 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, const s32* pArg) {
         break;
 
     case 2:
-        fn_801FF988(lbl_804BF730->unk7C);
+        fn_801FF988(lbl_804BF730->GetUnk7C());
 
         if (!fn_801D1948(lbl_804BF730->unk98)) {
-            fn_801FF94C(lbl_804BF730->unk7C, 0);
+            fn_801FF94C(lbl_804BF730->GetUnk7C(), 0);
             fn_801EE518(lbl_804BF730, 0);
         } else {
             pObj->field_70++;
-            fn_801FF94C(lbl_804BF730->unk7C, 1);
+            fn_801FF94C(lbl_804BF730->GetUnk7C(), 1);
             fn_801EE518(lbl_804BF730, 1);
-            fn_801FF958(lbl_804BF730->unk7C, pArg[0]);
+            fn_801FF958(lbl_804BF730->GetUnk7C(), pArg[0]);
 
             bool done = false;
 
             if (pObj->field_6C == 0 &&
-                fn_801FF9B0(lbl_804BF730->unk7C) != 0) {
+                fn_801FF9B0(lbl_804BF730->GetUnk7C()) != 0) {
                 done = true;
             }
             if (pObj->field_6C != 0 && pObj->field_70 > 0x66) {
@@ -296,7 +292,7 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, const s32* pArg) {
 
     case 3:
         if (pObj->pOutAnmObj->isFinished()) {
-            if (fn_801FF9A0(lbl_804BF730->unk7C)) {
+            if (fn_801FF9A0(lbl_804BF730->GetUnk7C())) {
                 pObj->state = 0;
             }
         }
@@ -340,10 +336,9 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, const s32* pArg) {
 
     void* p = fn_801F9390(lbl_804BF740, pArg[0]);
     fn_801F8534(p);
-    s32 b = fn_801F84C0(p);
-    s32 a = fn_801F8534(p);
     pObj->pNameTextBox->setMessage(
-        (RPSysMessage*)pObj->field_64, 0x5A51, 0, 2, a, b);
+        (RPSysMessage*)pObj->field_64, 0x5A51, 0, 2,
+        fn_801F8534(p), fn_801F84C0(p));
 
     pObj->pLayout->calc();
 }

@@ -261,9 +261,8 @@ void Unk803C4878::unk0C() {
 /**
  * @brief Updates the tennis scene
  */
-// TODO(fork): 99.81% registers: the inlined startSystemSe's audio pointer lands in r29
-// where retail has it in r28; the scene pointer (r29) and the fn_802340D4 result (r28) are
-// both dead by then, so the two registers are equally free and the choice is a tie.
+// TODO(fork): the player-table loop below still reads its entries by offset; it wants
+// the member of the object GetPlayerObjects() returns.
 void Unk803C4868::unk0C() {
     Unk803C3870* pContext = lbl_804BF768;
     void* p18 = pContext->mpUnk30->mUnk18;
@@ -311,7 +310,8 @@ void Unk803C4868::unk0C() {
     }
 
     if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1C0)) {
-        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x30);
+        RPSndAudioMgr* const pAudioMgr = RPSndAudioMgr::instance();
+        pAudioMgr->startSystemSe((unsigned int)0x30);
 
         fn_802287E4(pContext->mpUnk14->mpUnk18, 0, 1);
         fn_802287E4(pContext->mpUnk14->mpUnk1C, 0, 1);

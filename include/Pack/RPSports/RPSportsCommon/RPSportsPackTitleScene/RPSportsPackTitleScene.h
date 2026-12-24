@@ -10,15 +10,20 @@ class Unk8020A110;
 class Unk803C3508;
 class Unk8020B294;
 
+struct Unk801D2580;
+
 /**
- * @brief Button state wrapper held at 0x9C (placeholder name)
- * @details Constructed by fn_801D2684: mpState is the button state list
- * (Unk801D2580 in RPSports_801D1408.cpp), mUnk04 is the table
- * lbl_803C1D68. fn_801D2634/263C poll it.
+ * @brief Button state owner held at 0x9C (placeholder name)
+ * @details The constructor builds the button state list (Unk801D2580 in
+ * RPSports_801D1868.cpp) and the virtual destructor deletes it.
+ * fn_801D2634/263C poll it.
  */
-struct Unk801D2684 {
-    void* mpState; // at 0x0
-    u32 mUnk04;    // at 0x4
+class Unk801D2684 {
+public:
+    Unk801D2580* mpState; // at 0x0
+
+    Unk801D2684();
+    virtual ~Unk801D2684(); // at 0x8
 };
 
 //! @addtogroup rp_sports

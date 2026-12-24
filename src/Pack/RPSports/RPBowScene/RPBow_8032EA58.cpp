@@ -325,11 +325,9 @@ struct Unk8032EFFCSub {
  * @param unused Unused
  * @param state Initial state
  */
-// TODO(fork): 99.29% registers: pObj lands in r28 instead of r29 and count in r29 instead of r30; every instruction otherwise matches.
 extern "C" void fn_8032EFFC(Bowling::Unk8032EA58* pObj, s32 count, void* value,
                             u8* pFlags, void* flag, void* unused, s32 state) {
     Unk8032EFFCSub* pSub;
-    s32 v;
     s32 i;
     s32 j;
     u8* pBase;
@@ -351,11 +349,7 @@ extern "C" void fn_8032EFFC(Bowling::Unk8032EA58* pObj, s32 count, void* value,
     pSub->field_0x3C = -1;
     pSub->field_0x38 = -1;
     pSub->field_0x48 = 10;
-    v = 9;
-    if (state >= 0) {
-        v = state;
-    }
-    pSub->field_0x18 = v;
+    pSub->field_0x18 = state >= 0 ? state : 9;
     pSub->field_0x1C = 0;
     pSub->field_0x1D = 0;
     pSub->field_0x20 = 0;
@@ -391,10 +385,10 @@ extern "C" void fn_8032EFFC(Bowling::Unk8032EA58* pObj, s32 count, void* value,
     }
     pObj->view_0x34.pUnk_0x50 = pFlags;
 
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         fn_803472EC(*(void**)((u8*)pObj->view_0x00.pUnk_0x08 + 0x94 + i * 4));
     }
-    for (i = 0; i < 4; i++) {
+    for (s32 i = 0; i < 4; i++) {
         ((Bowling::RPBowBackgroundNpcManager*)(*(void**)((u8*)pObj->view_0x00.pUnk_0x08 + 0x1D0 + i * 4)))
             ->Reset();
     }
@@ -984,3 +978,34 @@ extern "C" void fn_803305D8(Bowling::Unk8032EA58* pObj) {
     pObj->field_0x7C = 0;
     pObj->view_0x00.field_0x30 = 0x270f;
 }
+
+// Data definitions of this unit (retail .rodata / .bss / .sdata2).
+// The .sdata2 float constants are pooled from the literals at their use
+// sites in fn_8032F514 and fn_8032F6F8; they are not defined here.
+
+//! Sound effect names read by RPBow_8032ADD8.cpp as lbl_80392B58 and +0x23
+extern "C" char lbl_80392B58[80] =
+    "SE_TR_Common_Sports_DemoSkipButton\0SE_TR_Common_Sports_DemoSkipButton_TVSP";
+
+//! Japanese debug strings read by fn_8032F514 at offsets 0x26, 0x35, 0x3C, 0x51
+extern "C" char lbl_80392BA8[96] = {
+    (char)0x82, 'P', (char)0x82, 'o', (char)0x82, (char)0xB3, (char)0x82, (char)0xF1, 0, (char)0x82, 'Q', (char)0x82, 'o', (char)0x82, (char)0xB3, (char)0x82,
+    (char)0xDC, 0, (char)0x82, 'R', (char)0x82, 'o', (char)0x82, (char)0xAD, (char)0x82, (char)0xF1, 0, (char)0x82, 'S', (char)0x82, 'o', (char)0x82,
+    (char)0xBF, (char)0x82, (char)0xE1, (char)0x82, (char)0xF1, 0, (char)0x83, 'g', (char)0x83, (char)0x89, (char)0x83, 'C', (char)0x83, 'A', (char)0x83, 'Q',
+    (char)0x83, 'C', (char)0x83, (char)0x93, 0, '%', 'd', (char)0x83, 's', (char)0x83, (char)0x93, 0, (char)0x91, (char)0xCC, (char)0x97, (char)0xCD,
+    (char)0x91, (char)0xAA, (char)0x92, (char)0xE8, (char)0x97, 'p', (char)0x93, (char)0xBE, (char)0x93, '_', ' ', ':', ' ', '%', 'f', ' ',
+    0, '%', 'd', ' ', (char)0x89, (char)0xF1, (char)0x90, (char)0xAC, (char)0x8C, (char)0xF7, 0, 0, 0, 0, 0, 0,
+};
+
+//! Work block filled by fn_8032F6F8 (0xC68 bytes)
+u8 lbl_804BC218[0xC68];
+
+//! Global bowling physics work block, 0x2D0 bytes
+Bowling::BowlingPhysicsData lbl_804BCE80;
+
+//! Lane path table of six Entry0x24 records (0xD8 bytes); the Entry0x24
+//! type is declared in RPBow_8034656C.cpp, which this unit does not include
+u8 lbl_804BD150[0xD8];
+
+//! Lane target positions, six VEC3 (0x48 bytes)
+nw4r::math::VEC3 lbl_804BD228[6];

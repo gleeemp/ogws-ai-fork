@@ -775,7 +775,7 @@ struct Unk8032C39CLaneData {
  *
  * @param pObj Lane table
  */
-static inline u8 IsEntryActive(Unk8032E2C4* pObj) {
+static inline bool IsEntryActive(Unk8032E2C4* pObj) {
     if (pObj->mUnk08 == pObj->mUnk18) {
         s32 mode = pObj->mUnk0C;
 
@@ -923,9 +923,9 @@ extern "C" void fn_8032C39C(Bowling::Unk8032EA58* pObj) {
             pObj->view_0x00.pLaneManager->pLanes[0],
             &((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatus);
 
-        s32 active = IsEntryActive((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14);
         Bowling::ResetPinSetterState(
-            pObj->view_0x00.pLaneManager->pLanes[0], active);
+            pObj->view_0x00.pLaneManager->pLanes[0],
+            IsEntryActive((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14));
 
         Bowling::LaneContext* pLaneReset =
             pObj->view_0x00.pLaneManager->pLanes[0];
@@ -1959,16 +1959,16 @@ extern "C" void fn_8032B3AC(Unk8032ADD8* pObj) {
  * @param idx Lane index
  * @param value Running score
  */
-// TODO(fork): 99.01% registers: mCount and the lane base still take r10/r11 the
-// other way round, and the walking entry pointer is copied two slots later than
-// retail's. Both come out the same whatever their declaration order, the
-// pointer spelling or the loop bound's source, so this is allocation, not source.
+// TODO(fork): 99.17% registers: the entry walker is copied into r8 two slots
+// later than retail's (after the two hoisted constants, not before them). The
+// score, the branch sequence and every other instruction agree; a named lane
+// pointer instead of the repeated lane address brings back one register pair
+// more, so this is scheduling, not source.
 extern "C" f32 fn_8032AFE4(Unk8032AFE4* pObj, u32 idx, f32 value) {
     s32 count = pObj->mCount;
-    Unk8032AFE4Lane* pLane = (Unk8032AFE4Lane*)((u8*)pObj + idx * 0x344);
-
     for (s32 i = 0; i <= count; i++) {
-        Unk8032AFE4Lane* pEntry = (Unk8032AFE4Lane*)((u8*)pLane + i * 0x4C);
+        Unk8032AFE4Lane* pEntry =
+            (Unk8032AFE4Lane*)((u8*)pObj + idx * 0x344 + i * 0x4C);
 
         for (s32 j = 0; j < 3; j++) {
             if (pEntry->mFlags[j] == 0) {
@@ -1994,7 +1994,9 @@ extern "C" f32 fn_8032AFE4(Unk8032AFE4* pObj, u32 idx, f32 value) {
 
     s32 sum = 0;
     for (s32 k = 0; k <= pObj->mCount; k++) {
-        sum += *(s32*)((u8*)pLane + k * 0x4C + 0xB4);
+        Unk8032AFE4Lane* pEntry =
+            (Unk8032AFE4Lane*)((u8*)pObj + idx * 0x344 + k * 0x4C);
+        sum += pEntry->mUnkB4;
     }
 
     return value * pObj->mUnk6C + (f32)sum * pObj->mUnk70;
@@ -2005,11 +2007,9 @@ extern "C" f32 fn_8032AFE4(Unk8032AFE4* pObj, u32 idx, f32 value) {
  * updates the score of the object from both
  *
  * @param pObj Object
+ * @return The score written to the object
  */
-// TODO(fork): 99.88% registers: the closing multiply-add writes into the
-// literal's register where retail reuses the addend's; operand order, named
-// locals and compound assignment all compile back to ours.
-extern "C" void fn_8032AE9C(Unk8032ADD8* pObj) {
+extern "C" f32 fn_8032AE9C(Unk8032ADD8* pObj) {
     Unk8032ADD8FlagSet* pSet = &pObj->mSet;
     s32 count = 0;
     s32 score = 0;
@@ -2061,7 +2061,9 @@ extern "C" void fn_8032AE9C(Unk8032ADD8* pObj) {
         }
     }
 
-    pObj->mUnkDC = 0.8f * (f32)score + (f32)(best * 10);
+    f32 closing = 0.8f * (f32)score + (f32)(best * 10);
+    pObj->mUnkDC = closing;
+    return closing;
 }
 
 /**

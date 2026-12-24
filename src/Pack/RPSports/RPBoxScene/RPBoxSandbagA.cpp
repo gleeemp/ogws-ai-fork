@@ -89,7 +89,7 @@ extern "C" void fn_802F70E8(Unk802F6CD8* pObj) {
     pObj->mFlags = 0;
 }
 
-// TODO(fork): 96.39% registers: retail reloads mState at the switch and mFlags in case 0, with old/next in f1/f2 and deg/rem conversion slots swapped
+// TODO(fork): 99.35% registers: every opcode and its position matches, including both conversion slots; retail keeps the advanced timer in f2 and the 2^52 conversion constant in f1 where ours swaps the two, and the rest of the block mirrors that one choice. Ruled out on 2026-12-24: declaration order of the float locals, the operand order of `old + step`, dropping the step local, a member store before the conversions, the cast reading the member again, an inline timer getter, and five spellings of the two u16-to-f32 conversions. The allocator hands the sum the lowest free floating-point register because the member load is already dead at the add, so only a value live across that add moves it
 extern "C" void fn_802F6E80(Unk802F6CD8* pObj) {
     pObj->mFlags &= ~0x4;
     pObj->mState.Calc(1.0f);
@@ -106,7 +106,8 @@ extern "C" void fn_802F6E80(Unk802F6CD8* pObj) {
             break;
         }
         f32 old = pObj->mHitTimer;
-        f32 next = old + lbl_804BDC30;
+        f32 step = lbl_804BDC30;
+        f32 next = old + step;
         s32 oldInt = (s32)old;
         s32 nextInt = (s32)next;
         pObj->mHitTimer = next;
@@ -115,7 +116,8 @@ extern "C" void fn_802F6E80(Unk802F6CD8* pObj) {
             u16 deg = (u16)nextInt;
             pObj->mFlags |= 0x4;
             pObj->mHitCount = rem;
-            pObj->mHitTimer = next - (f32)deg + (f32)(u16)rem;
+            f32 degF = (f32)deg;
+            pObj->mHitTimer = next - degF + (f32)(u16)rem;
         }
         break;
     }

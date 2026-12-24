@@ -24,6 +24,10 @@ struct RPSysMenuKokeshiMgr;
 // Extern Functions
 extern "C" void* spInstance__19RPSysKokeshiManager;
 extern "C" void fn_801D8F84(void* pHead);
+// The reference passes the colour by pointer; the header declares it by value.
+extern "C" void fn_SetBrightnessColorPtr(RPSysKokeshiManager* pMgr,
+                                         RPGrpModel* pModel,
+                                         const GXColor* pColor);
 
 /**
  * @brief Material of a Kokeshi avatar model
@@ -360,34 +364,28 @@ extern "C" void fn_801D9D44(RPSysMenuKokeshiMgr* pThis) {
  * @param pThis Menu
  * @param entryCount Number of used entries in the model table
  */
-// TODO(fork): 88.72% layout/types: retail passes &mColor to SetBrightnessColor, so
-// its parameter was a reference; the by-value one copies GXColor to the stack
-// (`const GXColor` by value changes nothing). The fix needs this header and the
-// definition in RPSysKokeshiManager.cpp.
 extern "C" void fn_801D95E0(RPSysMenuKokeshiMgr* pThis, int entryCount) {
-    RPSysKokeshiManager* pMgr =
-        (RPSysKokeshiManager*)spInstance__19RPSysKokeshiManager;
+    RPSysKokeshiManager* pMgr = RPSysKokeshiManager::instance();
 
-    for (int source = 0; source < 6; source++) {
-        for (int i = 0; i < pThis->mCount[source]; i++) {
-            RPSysKokeshi* pModel =
-                (RPSysKokeshi*)pThis->mModels[source][i];
-            RPGrpModel* pFace = pModel->GetNigaoeModel();
-            RPGrpModel* pBody = pModel->GetBodyModel();
-
-            pMgr->SetMaterialType(pFace, (RPGrpModelRfl::MaterialType)0);
-            pMgr->SetMatTevColorEffect(pBody, 0xFF, 0, 0, 0);
+    for (int i = 0; i < 6; i++) {
+        for (int j = 0; j < pThis->mCount[i]; j++) {
+            RPGrpModel* pBody =
+                ((RPSysKokeshi*)pThis->mModels[i][j])->GetBodyModel();
+            pMgr->SetMaterialType(
+                ((RPSysKokeshi*)pThis->mModels[i][j])->GetNigaoeModel(),
+                RPGrpModelRfl::MaterialType_0);
+            pMgr->SetMatTevColorEffect(pBody, 255, 0, 0, 0);
         }
     }
 
     for (int i = 0; i < entryCount; i++) {
         RPSysKokeshi* pModel = (RPSysKokeshi*)pThis->mModels
             [pThis->mEntries[i].mSource][pThis->mEntries[i].mSlot];
-        RPGrpModel* pFace = pModel->GetNigaoeModel();
+        RPGrpModel* pNigaoe = pModel->GetNigaoeModel();
         RPGrpModel* pBody = pModel->GetBodyModel();
 
-        pMgr->SetMaterialType(pFace, (RPGrpModelRfl::MaterialType)2);
-        pMgr->SetBrightnessColor(pFace, pThis->mColor);
+        pMgr->SetMaterialType(pNigaoe, RPGrpModelRfl::MaterialType_2);
+        fn_SetBrightnessColorPtr(pMgr, pNigaoe, &pThis->mColor);
         pMgr->SetMatTevColorEffect(pBody, pThis->mColor.a, pThis->mColor.r,
                                    pThis->mColor.g, pThis->mColor.b);
     }
@@ -686,33 +684,29 @@ extern "C" void fn_801AF628(void* pRenderer, u8 screen, void* pCamera,
 /**
  * @brief Constructor
  */
-// TODO(fork): 98.46% registers: every register and every control transfer is
-// retail's; what is left is the two zero-fill loops below, where retail reloads
-// the count from the stack for the unrolled-copy trip test (a second read of
-// `counts[i]`) while this body reuses the register it already holds. The reload
-// is decided before register allocation, in the unroller's CommonSubs merge (a
-// reference decomp of the same constructor traced it there and abandoned
-// matching after a full sweep); nine more condition spellings, int/u32
-// indices, a positive-count guard, cast bounds and a u32 count array changed
-// nothing here, and neither did a bare-count guard, the step moved into the
-// body, or a while with the bound on the left, so it is not reachable from a
-// plain source shape.
+// TODO(fork): 98.46% registers: the two zero-fill loops below need retail's
+// second read of `counts[i]` from the stack for the unrolled-copy trip test;
+// MWCC's unroller CommonSubs merge reuses the register instead. The reference
+// decomp of the sibling constructor hit the same wall and abandoned matching
+// after a full sweep. Ported from the reference literally (init list, literal
+// count table, enum sources, `j` as index, `SetCameraType`); the compiled code
+// is identical to the prior body.
 RPSysMenuKokeshiMgr::RPSysMenuKokeshiMgr(u8 screen, u8 source)
-    : IRPSysHostIOSocket((const char*)(lbl_80384F70 + 0x3A)) {
-    mField48 = 0;
-    mAlpha = 0;
-    mField50 = 0;
-    mScreen = screen;
-    mSource = source;
+    : IRPSysHostIOSocket((const char*)(lbl_80384F70 + 0x3A)),
+      mField48(0),
+      mAlpha(0),
+      mField50(0),
+      mScreen(screen),
+      mSource(source) {
     mColor.r = 0x82;
     mColor.g = 0x8C;
     mColor.b = 0x96;
     mColor.a = 0;
 
-    mpCamera = new RPGrpCamera;
-    mpCamera->mCameraType = RPGrpCamera::ECameraType_LookAt;
+    mpCamera = new RPGrpCamera();
+    mpCamera->SetCameraType(RPGrpCamera::ECameraType_LookAt);
 
-    RPGrpScreen* pScreen = new RPGrpScreen;
+    RPGrpScreen* pScreen = new RPGrpScreen();
     pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
     pScreen->SetFovy(5.0f);
     pScreen->mFlags |= 7;
@@ -728,17 +722,11 @@ RPSysMenuKokeshiMgr::RPSysMenuKokeshiMgr(u8 screen, u8 source)
         mCount[i] = 0;
     }
 
-    s32 counts[6];
-    const s32* pCount = lbl_80384F30;
-    for (int i = 0; i < 6; i++) {
-        counts[i] = *pCount++;
-    }
+    s32 counts[6] = {100, 6, 10, 10, 10, 10};
 
     for (int i = 0; i < 6; i++) {
-        mArrays[i].mpFirst =
-            (u32*)::operator new[](counts[i] * 4);
-        mArrays[i].mpSecond =
-            (u32*)::operator new[](counts[i] * 4);
+        mArrays[i].mpFirst = (u32*)::operator new[](counts[i] * 4);
+        mArrays[i].mpSecond = (u32*)::operator new[](counts[i] * 4);
     }
 
     for (int i = 0; i < 6; i++) {
@@ -758,28 +746,27 @@ RPSysMenuKokeshiMgr::RPSysMenuKokeshiMgr(u8 screen, u8 source)
         }
     }
 
-    s32 sources[2];
-    sources[0] = lbl_804C1DF0;
-    sources[1] = lbl_804C1DF4;
+    RFLDataSource sources[2] = {RFLDataSource_Official, RFLDataSource_Default};
 
     for (int i = 0; i <= 1; i++) {
-        RPSysKokeshiIterater iterater((RFLDataSource)sources[i]);
+        RPSysKokeshiIterater iterater(sources[i]);
+
         RPSysKokeshiLocation location;
-        location.SetDataSource((RFLDataSource)sources[i]);
+        location.SetDataSource(sources[i]);
 
         RPSysKokeshiGenInfo genInfo;
-        genInfo.SetGenType((RPSysKokeshiManager::GenType)2);
+        genInfo.SetGenType(RPSysKokeshiManager::GenType_Direct);
         genInfo.SetBodyType(9);
 
-        s32 slot = 0;
         for (int j = 0; j < 100; j++) {
             if (!iterater.Update()) {
                 break;
             }
+
             location.SetIndex(iterater.GetIndex());
             genInfo.SetLocation(location);
-            mModels[i][slot] = (u8*)new Unk803C20A0(&genInfo);
-            slot++;
+
+            mModels[i][j] = (u8*)new Unk803C20A0(&genInfo);
             mCount[i]++;
         }
     }

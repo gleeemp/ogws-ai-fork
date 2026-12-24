@@ -303,8 +303,6 @@ bool Frustum::GetViewToScreen(nw4r::math::VEC3* pScreenPos,
     return front;
 }
 
-// TODO(fork): 99.10% registers: every instruction matches; the f registers of
-// the ConvertToNormalCC block are permuted (retail keeps y in f6 and x in f4).
 void Frustum::GetScreenToView(nw4r::math::VEC3* pViewPos,
                               const nw4r::math::VEC3& rScreenPos) const {
 #line 519

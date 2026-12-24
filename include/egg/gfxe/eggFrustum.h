@@ -71,7 +71,7 @@ public:
                          const nw4r::math::VEC2& rPosScreen) const;
 
     void ConvertFromCanvasLU(f32 x, f32 y, f32* pX, f32* pY) const {
-        *pX = GetSize().x / 2.0f + x;
+        *pX = x - GetSize().x / 2.0f;
         *pY = -(-(GetSize().y / 2.0f - y));
     }
     void ConvertFromCanvasCC(f32 x, f32 y, f32* pX, f32* pY) const {
@@ -89,8 +89,7 @@ public:
     }
     void ConvertToCanvasCC(f32 x, f32 y, f32* pX, f32* pY) const {
         if (mCanvasMode == CANVAS_LU) {
-            *pX = x - GetSize().x / 2.0f;
-            *pY = -(-(GetSize().y / 2.0f - y));
+            ConvertFromCanvasLU(x, y, pX, pY);
         } else if (mCanvasMode == CANVAS_CC) {
             *pX = x;
             *pY = y;
@@ -101,7 +100,7 @@ public:
         if (mCanvasMode == CANVAS_LU) {
             *pX = GetSize().x / 2.0f * x;
             *pY = GetSize().y / 2.0f * y;
-            ConvertFromCanvasLU(*pX, *pY, pX, pY);
+            ConvertFromCanvasCC(*pX, *pY, pX, pY);
         } else if (mCanvasMode == CANVAS_CC) {
             *pX = (GetSize().x / 2.0f) * x;
             *pY = (GetSize().y / 2.0f) * y;
@@ -120,10 +119,11 @@ public:
     }
     void ConvertToNormalCC(f32 x, f32 y, f32* pX, f32* pY) const {
         if (mCanvasMode == CANVAS_LU) {
-            *pX = x - GetSize().x / 2.0f;
-            *pY = -(-(GetSize().y / 2.0f - y));
-            *pX /= GetSize().x / 2.0f;
-            *pY /= GetSize().y / 2.0f;
+            ConvertFromCanvasLU(x, y, pX, pY);
+            f32 rx = *pX;
+            f32 ry = *pY;
+            *pX = rx / (GetSize().x / 2.0f);
+            *pY = ry / (GetSize().y / 2.0f);
         } else if (mCanvasMode == CANVAS_CC) {
             *pX = x / (GetSize().x / 2.0f);
             *pY = y / (GetSize().y / 2.0f);

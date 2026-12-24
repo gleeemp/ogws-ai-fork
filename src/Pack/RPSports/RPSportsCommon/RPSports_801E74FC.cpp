@@ -385,15 +385,25 @@ extern "C" void fn_801E7778(Unk801E7A58* pObj) {
 }
 
 /**
+ * @brief Player select data of the current run
+ * @details fn_801E9658 copies the record the player select scene fills in
+ * (Unk801D46A0Info) onto the singleton word by word from 0x8, so the record
+ * lies there. The singleton declares its words one by one, which keeps the
+ * per-player arrays out of reach: this view reads them.
+ */
+static inline Unk801D46A0Info* GetConfirmInfo() {
+    return (Unk801D46A0Info*)&lbl_804BF710->mUnk08;
+}
+
+/**
  * @brief Sets up the animation objects of one player entry
  *
  * @param pObj Object
  * @param value Whether the entry is active
  */
-// TODO(fork): 98.71% registers: every instruction now matches (frame and saved
-// registers included, pBase hoisted); only the r29/r30/r31 and f29/f31 roles
-// of arrPtr/names/pBase and magic/rateOff are permuted.
 extern "C" void fn_801E74FC(Unk801E7A58* pObj, s32 value) {
+    Unk801D46A0Info* pParams;
+
     if (value == 0) {
         fn_801E7CC0(pObj->pState, 0);
         return;
@@ -403,38 +413,35 @@ extern "C" void fn_801E74FC(Unk801E7A58* pObj, s32 value) {
         return;
     }
 
-    u8* pBase = (u8*)lbl_804BF710 + 8;
-    char* names[4];
-    char** ppName = lbl_80386F38;
-    for (int k = 0; k < 4; k++) {
-        names[k] = *ppName++;
-    }
-
-    f32 rateOn = 1.0f;
-    f32 rateOff = 0.0f;
-    for (int i = 0; i < 4; i++) {
-        nw4r::lyt::Pane* pPane = pObj->pLayout->findPane(names[i]);
+    pParams = GetConfirmInfo();
+    const char* lampPanes[4] = {
+        "P_lamp_00",
+        "P_lamp_01",
+        "P_lamp_02",
+        "P_lamp_03",
+    };
+    for (s32 i = 0; i < 4; i++) {
+        nw4r::lyt::Pane* pPane = pObj->pLayout->findPane(lampPanes[i]);
         pPane->UnbindAllAnimation(true);
 
         RPSysLayout::forceBindAnmObjToPane(pObj->arr_0x1C[i], pPane, true);
         pObj->arr_0x1C[i]->restart();
 
         EGG::CoreController* pCtrl = EGG::CoreControllerMgr::instance()->getNthController(
-            *(s32*)(pBase + 0x14 + pObj->field_0x14 * 4));
+            pParams->mChannels[pObj->field_0x14]);
         if (i == pCtrl->getChannelID()) {
-            pObj->arr_0x1C[i]->setRate(rateOn);
+            pObj->arr_0x1C[i]->setRate(1.0f);
         } else {
-            pObj->arr_0x1C[i]->setRate(rateOff);
+            pObj->arr_0x1C[i]->setRate(0.0f);
         }
     }
 
     pObj->pLayout->findTextBox(lbl_80386F48 + 0x28)->setMessage(
-        *(RPSysMessage**)((u8*)lbl_804BF710 + 0x74), 0x280, 0,
-        (const wchar_t*)(*(u8**)(pBase + 0x4 +
-                                pObj->field_0x14 * 4) +
-                        0x68));
+        lbl_804BF710->mpUnk74, 0x280, 0,
+        reinterpret_cast<const wchar_t*>(
+            pParams->mEntries[pObj->field_0x14] + 0x68));
 
-    if (*(u32*)((u8*)lbl_804BF710 + 0x4) == 0) {
+    if (lbl_804BF710->mUnk04 == 0) {
         pObj->pLayout->findPane(lbl_80386F48 + 0x32)->SetVisible(true);
         pObj->pLayout->findPane(lbl_80386F48 + 0x3A)->SetVisible(true);
         pObj->pLayout->findPane(lbl_80386F48 + 0x44)->SetVisible(false);

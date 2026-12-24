@@ -17,7 +17,7 @@ extern "C" void fn_802AA6B0();
 // Extern Data
 extern RPGolPlayerManager* lbl_804BF8D0;
 f32 lbl_804A9230[18];
-extern "C" u8 lbl_803C8138[];
+extern "C" u32 lbl_803C8138[16];
 
 /**
  * @brief Gets a constant scale factor
@@ -28,6 +28,8 @@ extern "C" f32 lbl_804A9230[];
 extern "C" f32 lbl_804BE880;
 
 // Shared curve constants, owned by other units
+extern "C" const f32 lbl_804C44A8;
+extern "C" const f32 lbl_804C44AC;
 
 // Curve constants owned by this unit
 
@@ -57,7 +59,7 @@ extern "C" void* fn_802B5C00(void* pObj, int freeFlag) {
 extern "C" u8* fn_802B5B64(u8* pObj) {
     fn_802A7B80(pObj, 1);
 
-    *(u8**)pObj = lbl_803C8138;
+    *(u32**)pObj = lbl_803C8138;
 
     lbl_804A9230[0] = 1.0f;
     lbl_804A9230[1] = 1.0f;
@@ -146,7 +148,7 @@ extern "C" f32 fn_802B5AA8() {
  * @return Curve value, at least 0.2
  */
 extern "C" f32 fn_802B59FC(f32 a, f32 b) {
-    f32 t = (b > 1.25f ? 1.25f : b) - a;
+    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
 
     if (t <= 0.0f) {
         return 0.0f;
@@ -154,10 +156,10 @@ extern "C" f32 fn_802B59FC(f32 a, f32 b) {
 
     f32 result;
 
-    if (t < 0.25f) {
-        result = Remap(0.2f, 1.0f, 0.0f, 0.25f, t);
+    if (t < lbl_804C44A8) {
+        result = Remap(0.2f, 1.0f, 0.0f, lbl_804C44A8, t);
     } else {
-        result = Remap(1.0f, lbl_804BE880, 0.25f, 1.0f, t);
+        result = Remap(1.0f, lbl_804BE880, lbl_804C44A8, 1.0f, t);
     }
 
     return LimitLow(result, 0.2f);
@@ -247,3 +249,26 @@ extern "C" f32 fn_802B5764() {
 
     return 1.0f;
 }
+
+// The vtable retail holds at lbl_803C8138, in slot order: the two-word header,
+// then the deleting destructor and the thirteen overrides the club item class
+// provides. The class itself is unnamed in the binary, so the table is written
+// out under its retail name instead of a recovered class (R7).
+extern "C" u32 lbl_803C8138[16] = {
+    0,
+    0,
+    (u32)fn_802B5C00,
+    (u32)fn_802B5AD8,
+    (u32)fn_802B5AC8,
+    (u32)fn_802B59FC,
+    (u32)fn_802B58D8,
+    (u32)fn_802B5808,
+    (u32)fn_802B57CC,
+    (u32)fn_802B5798,
+    (u32)fn_802B5AC0,
+    (u32)fn_802B5AB8,
+    (u32)fn_802B5AB0,
+    (u32)fn_802B5AA8,
+    (u32)fn_802B5800,
+    (u32)fn_802B5764,
+};

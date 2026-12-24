@@ -15,436 +15,207 @@
 extern const char lbl_803851F8[]; // Resource and pane names
 extern char lbl_803C2110[];       // Virtual function table
 
-// Declarations of functions defined in other units
+// Declarations of functions defined below or in other units
 extern "C" void fn_801C4074(RPSysLytRimoconEntry* pEntry);
 extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value);
 extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel);
 extern "C" void fn_801DB35C(RPSysLytRimoconEntry* pEntry);
+extern "C" void fn_801DB97C(RPSysLytRimoconEntry* pEntry, s32 idx,
+                            s32 value);
 
 /**
- * @brief Restarts the four pane animations of one Rimocon button
+ * @brief Constructs an entry
  *
  * @param pEntry Entry
- * @param idx Button index
- * @param value Animation of the button to play
+ * @param field Object at 0x8, passed on to the base constructor
  */
-// TODO(fork): 96.35% layout: 8 of the 27 differing instructions load the four
-// pane-name tables, which this unit's pool starts at 0x0 where retail has them
-// 0x178 in, behind the animation-name list and the tables of the four layout
-// helpers below (this compiler emits each function's tables in source order,
-// retail's run the other way). A table moved to file scope does lead the pool,
-// but its own function stops matching (the animation-name list fell to 79.17%),
-// so the order cannot be steered from source. The other 19 are the last block:
-// our code keeps the scaled index of the loop above alive, retail scales again.
-extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
-    s32 channel =
-        EGG::CoreControllerMgr::instance()->getNthController(idx)
-            ->getChannelID();
-    if (channel < 0) {
-        channel = 0;
+extern "C" RPSysLytRimoconEntry* fn_801DC224(RPSysLytRimoconEntry* pEntry, bool field) {
+    s32 idx;
+
+    fn_801C4074(pEntry);
+
+    pEntry->mUnk08 = field;
+    pEntry->mpVTable = lbl_803C2110;
+
+    for (idx = 0; idx < 6; idx++) {
+        pEntry->mUnk0C[idx] = 3;
     }
 
-    nw4r::lyt::Pane* pPane = NULL;
-    nw4r::lyt::Pane* pPanes[4] = {NULL, NULL, NULL, NULL};
-    RPSysLytAnmObj* pAnmObj;
-    s32 anmIdx[2];
-
-    if (pEntry->mUnk08 != 0) {
-        const char* pNames[4] = {
-            "P_rimocon_00", // P_rimocon_00
-            "P_rimocon_01", // P_rimocon_01
-            "P_rimocon_02", // P_rimocon_02
-            "P_rimocon_03", // P_rimocon_03
-        };
-
-        pPane = pEntry->mpLayout->findPane(pNames[idx]);
-
-        const char* pNames2[4][4] = {
-            {"P_lamp_00", "P_lamp_01", "P_lamp_02", "P_lamp_03"},
-            {"P_lamp_04", "P_lamp_05", "P_lamp_06", "P_lamp_07"},
-            {"P_lamp_08", "P_lamp_09", "P_lamp_10", "P_lamp_11"},
-            {"P_lamp_12", "P_lamp_13", "P_lamp_14", "P_lamp_15"},
-        };
-
-        for (s32 i = 0; i < 4; i++) {
-            pPanes[i] =
-                pEntry->mpLayout->findPane(pNames2[idx][i]);
-        }
-    } else {
-        const char* pNames[4] = {
-            "P_rimocon_04", // P_rimocon_04
-            "P_rimocon_05", // P_rimocon_05
-            NULL,
-            NULL,
-        };
-
-        if (pNames[idx] != NULL) {
-            pPane = pEntry->mpLayout->findPane(pNames[idx]);
-        }
-
-        const char* pNames2[4][4] = {
-            {"P_lamp_16", "P_lamp_17", "P_lamp_18", "P_lamp_19"},
-            {"P_lamp_20", "P_lamp_21", "P_lamp_22", "P_lamp_23"},
-            {NULL, NULL, NULL, NULL},
-            {NULL, NULL, NULL, NULL},
-        };
-
-        if (pNames2[idx][0] != NULL) {
-            for (s32 i = 0; i < 4; i++) {
-                pPanes[i] =
-                    pEntry->mpLayout->findPane(pNames2[idx][i]);
-            }
-        }
+    for (idx = 0; idx < 4; idx++) {
+        pEntry->mUnk24[idx] = -1;
+        pEntry->mUnk34[idx] = 0;
     }
 
-    if (pPane != NULL) {
-        anmIdx[0] = idx + 24;
-        anmIdx[1] = idx + 28;
+    pEntry->mpLayout = NULL;
 
-        RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[0]],
-                                        pPane, true);
-        RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[1]],
-                                        pPane, true);
-        RPSysLayout::forceBindAnmObjToPane(
-            pEntry->mpAnmObjs[anmIdx[value]], pPane, true);
-
-        pAnmObj = pEntry->mpAnmObjs[anmIdx[value]];
-        pAnmObj->mFrameCtrl.restart();
+    for (idx = 0; idx < 49; idx++) {
+        pEntry->mpAnmObjs[idx] = NULL;
     }
 
-    if (pPanes[0] != NULL) {
-        s32 i;
-        s32 anmBase = (idx << 2) + 33;
-
-        for (i = 0; i < 4; i++) {
-            RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmBase + i],
-                                            pPanes[i], true);
-            RPSysLayout::forceBindAnmObjToPane(pEntry->mpAnmObjs[anmBase + i],
-                                               pPanes[i], true);
-        }
-
-        if (value == 1) {
-            pAnmObj = pEntry->mpAnmObjs[anmBase + channel];
-            pAnmObj->mFrameCtrl.restart();
-        } else {
-            for (i = 0; i < 4; i++) {
-                pAnmObj = pEntry->mpAnmObjs[anmBase + i];
-                pAnmObj->mFrameCtrl.restart();
-                pEntry->mpAnmObjs[anmBase + i]->stop();
-            }
-        }
-    }
+    return pEntry;
 }
 
 /**
- * @brief Restarts one of the button animations on its pane
- *
- * @param pEntry Entry
- * @param idx Button index
- * @param sel Animation of the button to play
+ * @brief Loads the rimocon entry layout and its animation objects
  */
-extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel) {
-    nw4r::lyt::Pane* pPane = NULL;
-    s32 anmIdx[2];
+extern "C" void fn_801DC110(RPSysLytRimoconEntry* pEntry, EGG::Archive* pArchive) {
+    RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create();
+    void* pFile;
 
-    if (pEntry->mUnk08 != 0) {
-        const char* pNames[4] = {
-            "P_rimo_00", // P_rimo_00
-            "P_rimo_01", // P_rimo_01
-            "P_rimo_02", // P_rimo_02
-            "P_rimo_03", // P_rimo_03
-        };
-
-        pPane = pEntry->mpLayout->findPane(pNames[idx]);
+    // The Party Pack ships this screen with its own archive
+    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
+        RPSysSceneCreator::EPackID_PartyPack) {
+        pFile = RPSysResourceManager::GetFileFromArchive(
+            pArchive, lbl_803851F8 + 0x4DE);
     } else {
-        const char* pNames[4] = {
-            "P_rimo_04", // P_rimo_04
-            "P_rimo_05", // P_rimo_05
-            NULL,
-            NULL,
-        };
-
-        if (pNames[idx] != NULL) {
-            pPane = pEntry->mpLayout->findPane(pNames[idx]);
-        }
+        pFile = RPSysResourceManager::GetFileFromArchive(
+            pArchive, lbl_803851F8 + 0x4F2);
     }
 
-    if (pPane == NULL) {
-        return;
+    pAccessor->mountArchive(pFile);
+
+    pEntry->mpLayout =
+        RPSysLayout::create(NULL, pAccessor, lbl_803851F8 + 0x503);
+
+    const char* names[] = {
+    "rimoconEntry_00_inScene_00.brlan",
+    "rimoconEntry_00_outScene_00.brlan",
+    "rimoconEntry_00_activeButton_00.brlan",
+    "rimoconEntry_00_activeButton_00.brlan",
+    "rimoconEntry_00_activeButton_00.brlan",
+    "rimoconEntry_00_activeButton_00.brlan",
+    "rimoconEntry_00_activeButton_00.brlan",
+    "rimoconEntry_00_activeButton_00.brlan",
+    "rimoconEntry_00_pushButton_00.brlan",
+    "rimoconEntry_00_pushButton_00.brlan",
+    "rimoconEntry_00_pushButton_00.brlan",
+    "rimoconEntry_00_pushButton_00.brlan",
+    "rimoconEntry_00_pushButton_00.brlan",
+    "rimoconEntry_00_pushButton_00.brlan",
+    "rimoconEntry_00_offRimocon_00.brlan",
+    "rimoconEntry_00_offRimocon_00.brlan",
+    "rimoconEntry_00_offRimocon_00.brlan",
+    "rimoconEntry_00_offRimocon_00.brlan",
+    "rimoconEntry_00_onRimocon_00.brlan",
+    "rimoconEntry_00_onRimocon_00.brlan",
+    "rimoconEntry_00_onRimocon_00.brlan",
+    "rimoconEntry_00_onRimocon_00.brlan",
+    "rimoconEntry_00_inoutScene2_00.brlan",
+    "rimoconEntry_00_inoutRimoOn_00.brlan",
+    "rimoconEntry_00_loopRimoOff_00.brlan",
+    "rimoconEntry_00_loopRimoOff_00.brlan",
+    "rimoconEntry_00_loopRimoOff_00.brlan",
+    "rimoconEntry_00_loopRimoOff_00.brlan",
+    "rimoconEntry_00_off_onRimo_00.brlan",
+    "rimoconEntry_00_off_onRimo_00.brlan",
+    "rimoconEntry_00_off_onRimo_00.brlan",
+    "rimoconEntry_00_off_onRimo_00.brlan",
+    "rimoconEntry_00_onOffButton_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    "rimoconEntry_00_off_onLamp_00.brlan",
+    };
+
+    for (s32 i = 0; i < 0x31; i++) {
+        pEntry->mpAnmObjs[i] =
+            pEntry->mpLayout->createAnmObj(NULL, pAccessor, names[i]);
     }
-
-    anmIdx[0] = idx + 14;
-    anmIdx[1] = idx + 18;
-
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[0]], pPane, true);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[1]], pPane, true);
-
-    RPSysLayout::forceBindAnmObjToPane(
-        pEntry->mpAnmObjs[anmIdx[sel]], pPane, true);
-
-    pEntry->mpAnmObjs[anmIdx[sel]]->mFrameCtrl.restart();
 }
-
 /**
- * @brief Binds the background and Rimocon scene animations to their panes
+ * @brief Resets the Rimocon entry to its initial state
  *
  * @param pEntry Entry
  */
-extern "C" void fn_801DB35C(RPSysLytRimoconEntry* pEntry) {
+extern "C" void fn_801DBF08(RPSysLytRimoconEntry* pEntry) {
+    s32 idx;
     nw4r::lyt::Pane* pPane;
     RPSysLytAnmObj* pAnmObj;
 
-    // Player background
-    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x3EA);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
-    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
-
-    // Rimocon background
-    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x3F8);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
-    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
-
-    // Second scene
-    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x407);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[23], pPane, true);
-    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[23], pPane, true);
-
-    pAnmObj = pEntry->mpAnmObjs[22];
-    pAnmObj->mFrameCtrl.restart();
-    pEntry->mpAnmObjs[22]->stop();
-
-    pAnmObj = pEntry->mpAnmObjs[23];
-    pAnmObj->mFrameCtrl.restart();
-    pEntry->mpAnmObjs[23]->stop();
-}
-
-/**
- * @brief Gets the animation object of this entry that drives the Rimocon
- *
- * @param pEntry Entry
- */
-extern "C" int fn_801DB49C(RPSysLytRimoconEntry* pEntry) {
-    RPSysLytAnmObj* pAnmObj;
-
-    pAnmObj = pEntry->mpAnmObjs[22];
-
-    switch (pAnmObj->mFrameCtrl.mIsEnabled) {
-    default:
-        return 0;
-    case 1:
-        return 1;
-    }
-}
-
-/**
- * @brief Plays the animations that open or close the Rimocon
- *
- * @param pEntry Entry
- * @param open Whether the Rimocon is opened
- */
-extern "C" void fn_801DB4BC(RPSysLytRimoconEntry* pEntry, u8 open) {
-    RPSysLytAnmObj* pInAnmObj;
-    RPSysLytAnmObj* pOutAnmObj;
-    RPSysLytAnmObj* pAnmObj;
-
-    fn_801DB35C(pEntry);
-
-    if (open != 0) {
-        pAnmObj = pEntry->mpAnmObjs[22];
-        pAnmObj->mFrameCtrl.restart();
-        pEntry->mpAnmObjs[22]->setRate(1.0f);
-
-        pAnmObj = pEntry->mpAnmObjs[23];
-        pAnmObj->mFrameCtrl.restart();
-        pEntry->mpAnmObjs[23]->setRate(1.0f);
-    } else {
-        pInAnmObj = pEntry->mpAnmObjs[22];
-        pInAnmObj->play((s16)(pInAnmObj->getFrameMax() - 1.0f));
-        pEntry->mpAnmObjs[22]->setRate(-1.0f);
-
-        pOutAnmObj = pEntry->mpAnmObjs[23];
-        pOutAnmObj->play((s16)(pOutAnmObj->getFrameMax() - 1.0f));
-        pEntry->mpAnmObjs[23]->setRate(-1.0f);
-    }
-}
-
-/**
- * @brief Opens or closes the Rimocon scene of this entry
- *
- * @param pEntry Entry
- */
-extern "C" void fn_801DB5E4(RPSysLytRimoconEntry* pEntry) {
-    nw4r::lyt::Pane* pPane;
-    RPSysLytAnmObj* pAnmObj;
-
-    pEntry->mUnk0C[4] = 0;
-
-    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x1E0);
-
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[6], pPane, true);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[12], pPane, true);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[32], pPane, true);
-    RPSysLayout::forceBindAnmObjToPane(pEntry->mpAnmObjs[32], pPane, true);
-
-    pAnmObj = pEntry->mpAnmObjs[32];
-
-    if (pAnmObj->mFrameCtrl.mFrame > 0.0f) {
-        pAnmObj->play(-1);
-    } else {
-        pAnmObj->mFrameCtrl.restart();
-    }
-}
-
-/**
- * @brief Tests whether the animations around the Rimocon are all finished
- *
- * @param pEntry Entry
- */
-extern "C" bool fn_801DB6CC(RPSysLytRimoconEntry* pEntry) {
-    for (s32 i = 8; i < 14; i++) {
-        if (pEntry->mpAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
-            return false;
-        }
+    for (idx = 0; idx < 6; idx++) {
+        pEntry->mUnk0C[idx] = 3;
     }
 
-    return true;
-}
-
-/**
- * @brief Finds the pane of one of the Rimocon buttons
- *
- * @param pEntry Entry
- * @param idx Button index
- */
-extern "C" nw4r::lyt::Pane* fn_801DB768(RPSysLytRimoconEntry* pEntry, s32 idx) {
-    nw4r::lyt::Pane* pPane = NULL;
-
-    if (idx >= 0 && idx < 6) {
-        if (pEntry->mUnk08 != 0) {
-            const char* pNames[6] = {
-                "B_button_00", // B_button_00
-                "B_button_01", // B_button_01
-                "B_button_02", // B_button_02
-                "B_button_03", // B_button_03
-                "B_button_06", // B_button_06
-                "B_button_07", // B_button_07
-            };
-
-            if (pNames[idx] != NULL) {
-                pPane = pEntry->mpLayout->findPane(pNames[idx]);
-            }
-        } else {
-            const char* pNames[6] = {
-                "B_button_04", // B_button_04
-                "B_button_05", // B_button_05
-                NULL,
-                NULL,
-                "B_button_06", // B_button_06
-                "B_button_07", // B_button_07
-            };
-
-            if (pNames[idx] != NULL) {
-                pPane = pEntry->mpLayout->findPane(pNames[idx]);
-            }
-        }
+    for (idx = 0; idx < 4; idx++) {
+        pEntry->mUnk24[idx] = -1;
+        pEntry->mUnk34[idx] = 0;
     }
 
-    return pPane;
-}
+    pEntry->mpLayout->unbindAllAnmObj();
 
-/**
- * @brief Tests whether a position is inside one of the Rimocon buttons
- *
- * @param pEntry Entry
- * @param idx Button index
- * @param rPos Position to test
- */
-extern "C" bool fn_801DB854(RPSysLytRimoconEntry* pEntry, s32 idx,
-                            const EGG::Vector2f& rPos) {
-    nw4r::lyt::Pane* pPane;
-
-    if (idx >= 0 && idx < 6) {
-        pPane = NULL;
-
-        if (pEntry->mUnk08 != 0) {
-            const char* pNames[6] = {
-                "B_button_00", // B_button_00
-                "B_button_01", // B_button_01
-                "B_button_02", // B_button_02
-                "B_button_03", // B_button_03
-                "B_button_06", // B_button_06
-                "B_button_07", // B_button_07
-            };
-
-            if (pNames[idx] != NULL) {
-                pPane = pEntry->mpLayout->findPane(pNames[idx]);
-            }
-        } else {
-            const char* pNames[6] = {
-                "B_button_04", // B_button_04
-                "B_button_05", // B_button_05
-                NULL,
-                NULL,
-                "B_button_06", // B_button_06
-                "B_button_07", // B_button_07
-            };
-
-            if (pNames[idx] != NULL) {
-                pPane = pEntry->mpLayout->findPane(pNames[idx]);
-            }
-        }
-
-        if (pPane != NULL) {
-            return pEntry->mpLayout->isInsideBounding(
-                RPSysLayout::castToBounding(pPane), rPos);
-        }
-    }
-
-    return false;
-}
-
-/**
- * @brief Tests whether either of the Rimocon button animations is playing
- *
- * @param pEntry Entry
- */
-extern "C" int fn_801DBBA4(RPSysLytRimoconEntry* pEntry) {
-    if (pEntry->mpAnmObjs[0]->mFrameCtrl.mIsEnabled == 1 ||
-        pEntry->mpAnmObjs[1]->mFrameCtrl.mIsEnabled == 1) {
-        return 1;
-    }
-
-    return 0;
-}
-
-/**
- * @brief Binds the button animations of this entry to the Rimocon pane
- *
- * @param pEntry Entry
- */
-extern "C" void fn_801DBBD4(RPSysLytRimoconEntry* pEntry) {
-    nw4r::lyt::Pane* pPane;
-    RPSysLytAnmObj* pAnmObj;
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x49C)->SetVisible(pEntry->mUnk08);
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4A7)->SetVisible(pEntry->mUnk08);
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4B2)->SetVisible(pEntry->mUnk08);
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4BD)->SetVisible(!pEntry->mUnk08);
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4C8)->SetVisible(!pEntry->mUnk08);
+    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4D3)->SetVisible(!pEntry->mUnk08);
 
     pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x413);
 
     RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[0], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[1], pPane, true);
-    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[1], pPane, false);
+    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[0], pPane, true);
 
-    pAnmObj = pEntry->mpAnmObjs[1];
+    pAnmObj = pEntry->mpAnmObjs[0];
     pAnmObj->mFrameCtrl.restart();
+
+    for (idx = 0; idx < 6; idx++) {
+        fn_801DB97C(pEntry, idx, 0);
+    }
+
+    fn_801DB35C(pEntry);
 }
 
 /**
- * @brief Sets one of the stored Rimocon states of this entry
+ * @brief Updates the Rimocon animations whose state changed and the layout
  *
  * @param pEntry Entry
- * @param idx State index
- * @param value New state
  */
-extern "C" void fn_801DBC84(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
-    pEntry->mUnk34[idx] = value;
+extern "C" void fn_801DBE6C(RPSysLytRimoconEntry* pEntry) {
+    s32 idx;
+    u8* p;
+    RPSysLytAnmObj* pAnmObj;
+
+    pAnmObj = pEntry->mpAnmObjs[22];
+
+    if (pAnmObj->mFrameCtrl.mIsEnabled != 1) {
+        // TODO(fork): R4 kept: mUnk24[idx]/mUnk34[idx] compiles to these instructions
+        // with the running base and the index in swapped registers (98.21%), so only
+        // this walk puts them where retail has them.
+        p = (u8*)pEntry;
+
+        for (idx = 0; idx < 4; idx++, p += 4) {
+            if (*(s32*)(p + 0x24) != *(s32*)(p + 0x34)) {
+                *(s32*)(p + 0x24) = *(s32*)(p + 0x34);
+
+                fn_801DB1D8(pEntry, idx, *(s32*)(p + 0x34));
+                fn_801DAD24(pEntry, idx, *(s32*)(p + 0x34));
+            }
+        }
+    }
+
+    pEntry->mpLayout->calc();
+}
+
+/**
+ * @brief Draws the layout of this entry
+ *
+ * @param pEntry Entry
+ */
+extern "C" void fn_801DBE64(RPSysLytRimoconEntry* pEntry) {
+    pEntry->mpLayout->draw();
 }
 
 /**
@@ -489,75 +260,47 @@ extern "C" void fn_801DBC94(RPSysLytRimoconEntry* pEntry, RPSysMessage* pMessage
 }
 
 /**
- * @brief Draws the layout of this entry
+ * @brief Sets one of the stored Rimocon states of this entry
  *
  * @param pEntry Entry
+ * @param idx State index
+ * @param value New state
  */
-extern "C" void fn_801DBE64(RPSysLytRimoconEntry* pEntry) {
-    pEntry->mpLayout->draw();
+extern "C" void fn_801DBC84(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
+    pEntry->mUnk34[idx] = value;
 }
 
 /**
- * @brief Updates the Rimocon animations whose state changed and the layout
+ * @brief Binds the button animations of this entry to the Rimocon pane
  *
  * @param pEntry Entry
  */
-extern "C" void fn_801DBE6C(RPSysLytRimoconEntry* pEntry) {
-    s32 idx;
-    u8* p;
+extern "C" void fn_801DBBD4(RPSysLytRimoconEntry* pEntry) {
+    nw4r::lyt::Pane* pPane;
     RPSysLytAnmObj* pAnmObj;
 
-    pAnmObj = pEntry->mpAnmObjs[22];
+    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x413);
 
-    if (pAnmObj->mFrameCtrl.mIsEnabled != 1) {
-        // TODO(fork): R4 kept: mUnk24[idx]/mUnk34[idx] compiles to these instructions
-        // with the running base and the index in swapped registers (98.21%), so only
-        // this walk puts them where retail has them.
-        p = (u8*)pEntry;
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[0], pPane, true);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[1], pPane, true);
+    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[1], pPane, false);
 
-        for (idx = 0; idx < 4; idx++, p += 4) {
-            if (*(s32*)(p + 0x24) != *(s32*)(p + 0x34)) {
-                *(s32*)(p + 0x24) = *(s32*)(p + 0x34);
-
-                fn_801DB1D8(pEntry, idx, *(s32*)(p + 0x34));
-                fn_801DAD24(pEntry, idx, *(s32*)(p + 0x34));
-            }
-        }
-    }
-
-    pEntry->mpLayout->calc();
+    pAnmObj = pEntry->mpAnmObjs[1];
+    pAnmObj->mFrameCtrl.restart();
 }
 
 /**
- * @brief Constructs an entry
+ * @brief Tests whether either of the Rimocon button animations is playing
  *
  * @param pEntry Entry
- * @param field Object at 0x8, passed on to the base constructor
  */
-extern "C" RPSysLytRimoconEntry* fn_801DC224(RPSysLytRimoconEntry* pEntry, bool field) {
-    s32 idx;
-
-    fn_801C4074(pEntry);
-
-    pEntry->mUnk08 = field;
-    pEntry->mpVTable = lbl_803C2110;
-
-    for (idx = 0; idx < 6; idx++) {
-        pEntry->mUnk0C[idx] = 3;
+extern "C" int fn_801DBBA4(RPSysLytRimoconEntry* pEntry) {
+    if (pEntry->mpAnmObjs[0]->mFrameCtrl.mIsEnabled == 1 ||
+        pEntry->mpAnmObjs[1]->mFrameCtrl.mIsEnabled == 1) {
+        return 1;
     }
 
-    for (idx = 0; idx < 4; idx++) {
-        pEntry->mUnk24[idx] = -1;
-        pEntry->mUnk34[idx] = 0;
-    }
-
-    pEntry->mpLayout = NULL;
-
-    for (idx = 0; idx < 49; idx++) {
-        pEntry->mpAnmObjs[idx] = NULL;
-    }
-
-    return pEntry;
+    return 0;
 }
 
 /**
@@ -640,125 +383,377 @@ extern "C" void fn_801DB97C(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
 }
 
 /**
- * @brief Resets the Rimocon entry to its initial state
+ * @brief Tests whether a position is inside one of the Rimocon buttons
  *
  * @param pEntry Entry
+ * @param idx Button index
+ * @param rPos Position to test
  */
-extern "C" void fn_801DBF08(RPSysLytRimoconEntry* pEntry) {
-    s32 idx;
+extern "C" bool fn_801DB854(RPSysLytRimoconEntry* pEntry, s32 idx,
+                            const EGG::Vector2f& rPos) {
     nw4r::lyt::Pane* pPane;
-    RPSysLytAnmObj* pAnmObj;
 
-    for (idx = 0; idx < 6; idx++) {
-        pEntry->mUnk0C[idx] = 3;
+    if (idx >= 0 && idx < 6) {
+        pPane = NULL;
+
+        if (pEntry->mUnk08 != 0) {
+            const char* pNames[6] = {
+                "B_button_00", // B_button_00
+                "B_button_01", // B_button_01
+                "B_button_02", // B_button_02
+                "B_button_03", // B_button_03
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
+            };
+
+            if (pNames[idx] != NULL) {
+                pPane = pEntry->mpLayout->findPane(pNames[idx]);
+            }
+        } else {
+            const char* pNames[6] = {
+                "B_button_04", // B_button_04
+                "B_button_05", // B_button_05
+                NULL,
+                NULL,
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
+            };
+
+            if (pNames[idx] != NULL) {
+                pPane = pEntry->mpLayout->findPane(pNames[idx]);
+            }
+        }
+
+        if (pPane != NULL) {
+            return pEntry->mpLayout->isInsideBounding(
+                RPSysLayout::castToBounding(pPane), rPos);
+        }
     }
 
-    for (idx = 0; idx < 4; idx++) {
-        pEntry->mUnk24[idx] = -1;
-        pEntry->mUnk34[idx] = 0;
-    }
-
-    pEntry->mpLayout->unbindAllAnmObj();
-
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x49C)->SetVisible(pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4A7)->SetVisible(pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4B2)->SetVisible(pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4BD)->SetVisible(!pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4C8)->SetVisible(!pEntry->mUnk08);
-    pEntry->mpLayout->findPane(lbl_803851F8 + 0x4D3)->SetVisible(!pEntry->mUnk08);
-
-    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x413);
-
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[0], pPane, true);
-    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[1], pPane, true);
-    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[0], pPane, true);
-
-    pAnmObj = pEntry->mpAnmObjs[0];
-    pAnmObj->mFrameCtrl.restart();
-
-    for (idx = 0; idx < 6; idx++) {
-        fn_801DB97C(pEntry, idx, 0);
-    }
-
-    fn_801DB35C(pEntry);
+    return false;
 }
 
 /**
- * @brief Loads the rimocon entry layout and its animation objects
+ * @brief Finds the pane of one of the Rimocon buttons
+ *
+ * @param pEntry Entry
+ * @param idx Button index
  */
-extern "C" void fn_801DC110(RPSysLytRimoconEntry* pEntry, EGG::Archive* pArchive) {
-    RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create();
-    void* pFile;
+extern "C" nw4r::lyt::Pane* fn_801DB768(RPSysLytRimoconEntry* pEntry, s32 idx) {
+    nw4r::lyt::Pane* pPane = NULL;
 
-    // The Party Pack ships this screen with its own archive
-    if (RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
-        RPSysSceneCreator::EPackID_PartyPack) {
-        pFile = RPSysResourceManager::GetFileFromArchive(
-            pArchive, lbl_803851F8 + 0x4DE);
-    } else {
-        pFile = RPSysResourceManager::GetFileFromArchive(
-            pArchive, lbl_803851F8 + 0x4F2);
+    if (idx >= 0 && idx < 6) {
+        if (pEntry->mUnk08 != 0) {
+            const char* pNames[6] = {
+                "B_button_00", // B_button_00
+                "B_button_01", // B_button_01
+                "B_button_02", // B_button_02
+                "B_button_03", // B_button_03
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
+            };
+
+            if (pNames[idx] != NULL) {
+                pPane = pEntry->mpLayout->findPane(pNames[idx]);
+            }
+        } else {
+            const char* pNames[6] = {
+                "B_button_04", // B_button_04
+                "B_button_05", // B_button_05
+                NULL,
+                NULL,
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
+            };
+
+            if (pNames[idx] != NULL) {
+                pPane = pEntry->mpLayout->findPane(pNames[idx]);
+            }
+        }
     }
 
-    pAccessor->mountArchive(pFile);
+    return pPane;
+}
 
-    pEntry->mpLayout =
-        RPSysLayout::create(NULL, pAccessor, lbl_803851F8 + 0x503);
+/**
+ * @brief Tests whether the animations around the Rimocon are all finished
+ *
+ * @param pEntry Entry
+ */
+extern "C" bool fn_801DB6CC(RPSysLytRimoconEntry* pEntry) {
+    for (s32 i = 8; i < 14; i++) {
+        if (pEntry->mpAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
+            return false;
+        }
+    }
 
-    const char* names[] = {
-    "rimoconEntry_00_inScene_00.brlan",
-    "rimoconEntry_00_outScene_00.brlan",
-    "rimoconEntry_00_activeButton_00.brlan",
-    "rimoconEntry_00_activeButton_00.brlan",
-    "rimoconEntry_00_activeButton_00.brlan",
-    "rimoconEntry_00_activeButton_00.brlan",
-    "rimoconEntry_00_activeButton_00.brlan",
-    "rimoconEntry_00_activeButton_00.brlan",
-    "rimoconEntry_00_pushButton_00.brlan",
-    "rimoconEntry_00_pushButton_00.brlan",
-    "rimoconEntry_00_pushButton_00.brlan",
-    "rimoconEntry_00_pushButton_00.brlan",
-    "rimoconEntry_00_pushButton_00.brlan",
-    "rimoconEntry_00_pushButton_00.brlan",
-    "rimoconEntry_00_offRimocon_00.brlan",
-    "rimoconEntry_00_offRimocon_00.brlan",
-    "rimoconEntry_00_offRimocon_00.brlan",
-    "rimoconEntry_00_offRimocon_00.brlan",
-    "rimoconEntry_00_onRimocon_00.brlan",
-    "rimoconEntry_00_onRimocon_00.brlan",
-    "rimoconEntry_00_onRimocon_00.brlan",
-    "rimoconEntry_00_onRimocon_00.brlan",
-    "rimoconEntry_00_inoutScene2_00.brlan",
-    "rimoconEntry_00_inoutRimoOn_00.brlan",
-    "rimoconEntry_00_loopRimoOff_00.brlan",
-    "rimoconEntry_00_loopRimoOff_00.brlan",
-    "rimoconEntry_00_loopRimoOff_00.brlan",
-    "rimoconEntry_00_loopRimoOff_00.brlan",
-    "rimoconEntry_00_off_onRimo_00.brlan",
-    "rimoconEntry_00_off_onRimo_00.brlan",
-    "rimoconEntry_00_off_onRimo_00.brlan",
-    "rimoconEntry_00_off_onRimo_00.brlan",
-    "rimoconEntry_00_onOffButton_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    "rimoconEntry_00_off_onLamp_00.brlan",
-    };
+    return true;
+}
 
-    for (s32 i = 0; i < 0x31; i++) {
-        pEntry->mpAnmObjs[i] =
-            pEntry->mpLayout->createAnmObj(NULL, pAccessor, names[i]);
+/**
+ * @brief Opens or closes the Rimocon scene of this entry
+ *
+ * @param pEntry Entry
+ */
+extern "C" void fn_801DB5E4(RPSysLytRimoconEntry* pEntry) {
+    nw4r::lyt::Pane* pPane;
+    RPSysLytAnmObj* pAnmObj;
+
+    pEntry->mUnk0C[4] = 0;
+
+    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x1E0);
+
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[6], pPane, true);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[12], pPane, true);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[32], pPane, true);
+    RPSysLayout::forceBindAnmObjToPane(pEntry->mpAnmObjs[32], pPane, true);
+
+    pAnmObj = pEntry->mpAnmObjs[32];
+
+    if (pAnmObj->mFrameCtrl.mFrame > 0.0f) {
+        pAnmObj->play(-1);
+    } else {
+        pAnmObj->mFrameCtrl.restart();
     }
 }
+
+/**
+ * @brief Plays the animations that open or close the Rimocon
+ *
+ * @param pEntry Entry
+ * @param open Whether the Rimocon is opened
+ */
+extern "C" void fn_801DB4BC(RPSysLytRimoconEntry* pEntry, u8 open) {
+    RPSysLytAnmObj* pInAnmObj;
+    RPSysLytAnmObj* pOutAnmObj;
+    RPSysLytAnmObj* pAnmObj;
+
+    fn_801DB35C(pEntry);
+
+    if (open != 0) {
+        pAnmObj = pEntry->mpAnmObjs[22];
+        pAnmObj->mFrameCtrl.restart();
+        pEntry->mpAnmObjs[22]->setRate(1.0f);
+
+        pAnmObj = pEntry->mpAnmObjs[23];
+        pAnmObj->mFrameCtrl.restart();
+        pEntry->mpAnmObjs[23]->setRate(1.0f);
+    } else {
+        pInAnmObj = pEntry->mpAnmObjs[22];
+        pInAnmObj->play((s16)(pInAnmObj->getFrameMax() - 1.0f));
+        pEntry->mpAnmObjs[22]->setRate(-1.0f);
+
+        pOutAnmObj = pEntry->mpAnmObjs[23];
+        pOutAnmObj->play((s16)(pOutAnmObj->getFrameMax() - 1.0f));
+        pEntry->mpAnmObjs[23]->setRate(-1.0f);
+    }
+}
+
+/**
+ * @brief Gets the animation object of this entry that drives the Rimocon
+ *
+ * @param pEntry Entry
+ */
+// TODO(fork): 99.13 other: retail keeps one compare, one branch and both `li`
+// constants, but this compiler folds any pair of 0/1 returns of an `== 1` test
+// into a count-leading-zeros boolean (if, if/else, goto, bool or s16 return,
+// ternary, named reference, local); a switch keeps the constants and spends one
+// extra branch (case first scores 86.25), and no compiler version or flag helps.
+extern "C" int fn_801DB49C(RPSysLytRimoconEntry* pEntry) {
+    RPSysLytAnmObj* pAnmObj;
+
+    pAnmObj = pEntry->mpAnmObjs[22];
+
+    switch (pAnmObj->mFrameCtrl.mIsEnabled) {
+    default:
+        return 0;
+    case 1:
+        return 1;
+    }
+}
+
+/**
+ * @brief Binds the background and Rimocon scene animations to their panes
+ *
+ * @param pEntry Entry
+ */
+extern "C" void fn_801DB35C(RPSysLytRimoconEntry* pEntry) {
+    nw4r::lyt::Pane* pPane;
+    RPSysLytAnmObj* pAnmObj;
+
+    // Player background
+    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x3EA);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
+    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
+
+    // Rimocon background
+    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x3F8);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
+    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[22], pPane, true);
+
+    // Second scene
+    pPane = pEntry->mpLayout->findPane(lbl_803851F8 + 0x407);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[23], pPane, true);
+    RPSysLayout::bindAnmObjToPane(pEntry->mpAnmObjs[23], pPane, true);
+
+    pAnmObj = pEntry->mpAnmObjs[22];
+    pAnmObj->mFrameCtrl.restart();
+    pEntry->mpAnmObjs[22]->stop();
+
+    pAnmObj = pEntry->mpAnmObjs[23];
+    pAnmObj->mFrameCtrl.restart();
+    pEntry->mpAnmObjs[23]->stop();
+}
+
+/**
+ * @brief Restarts one of the button animations on its pane
+ *
+ * @param pEntry Entry
+ * @param idx Button index
+ * @param sel Animation of the button to play
+ */
+extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel) {
+    nw4r::lyt::Pane* pPane = NULL;
+    s32 anmIdx[2];
+
+    if (pEntry->mUnk08 != 0) {
+        const char* pNames[4] = {
+            "P_rimo_00", // P_rimo_00
+            "P_rimo_01", // P_rimo_01
+            "P_rimo_02", // P_rimo_02
+            "P_rimo_03", // P_rimo_03
+        };
+
+        pPane = pEntry->mpLayout->findPane(pNames[idx]);
+    } else {
+        const char* pNames[4] = {
+            "P_rimo_04", // P_rimo_04
+            "P_rimo_05", // P_rimo_05
+            NULL,
+            NULL,
+        };
+
+        if (pNames[idx] != NULL) {
+            pPane = pEntry->mpLayout->findPane(pNames[idx]);
+        }
+    }
+
+    if (pPane == NULL) {
+        return;
+    }
+
+    anmIdx[0] = idx + 14;
+    anmIdx[1] = idx + 18;
+
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[0]], pPane, true);
+    RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[1]], pPane, true);
+
+    RPSysLayout::forceBindAnmObjToPane(
+        pEntry->mpAnmObjs[anmIdx[sel]], pPane, true);
+
+    pEntry->mpAnmObjs[anmIdx[sel]]->mFrameCtrl.restart();
+}
+
+/**
+ * @brief Restarts the four pane animations of one Rimocon button
+ *
+ * @param pEntry Entry
+ * @param idx Button index
+ * @param value Animation of the button to play
+ */
+extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
+    s32 channel =
+        EGG::CoreControllerMgr::instance()->getNthController(idx)
+            ->getChannelID();
+    if (channel < 0) {
+        channel = 0;
+    }
+
+    nw4r::lyt::Pane* pPane = NULL;
+    nw4r::lyt::Pane* pPanes[4] = {NULL, NULL, NULL, NULL};
+
+    if (pEntry->mUnk08 != 0) {
+        const char* pNames[4] = {
+            "P_rimocon_00", // P_rimocon_00
+            "P_rimocon_01", // P_rimocon_01
+            "P_rimocon_02", // P_rimocon_02
+            "P_rimocon_03", // P_rimocon_03
+        };
+
+        pPane = pEntry->mpLayout->findPane(pNames[idx]);
+
+        const char* pNames2[4][4] = {
+            {"P_lamp_00", "P_lamp_01", "P_lamp_02", "P_lamp_03"},
+            {"P_lamp_04", "P_lamp_05", "P_lamp_06", "P_lamp_07"},
+            {"P_lamp_08", "P_lamp_09", "P_lamp_10", "P_lamp_11"},
+            {"P_lamp_12", "P_lamp_13", "P_lamp_14", "P_lamp_15"},
+        };
+
+        for (s32 i = 0; i < 4; i++) {
+            pPanes[i] =
+                pEntry->mpLayout->findPane(pNames2[idx][i]);
+        }
+    } else {
+        const char* pNames[4] = {
+            "P_rimocon_04", // P_rimocon_04
+            "P_rimocon_05", // P_rimocon_05
+            NULL,
+            NULL,
+        };
+
+        if (pNames[idx] != NULL) {
+            pPane = pEntry->mpLayout->findPane(pNames[idx]);
+        }
+
+        const char* pNames2[4][4] = {
+            {"P_lamp_16", "P_lamp_17", "P_lamp_18", "P_lamp_19"},
+            {"P_lamp_20", "P_lamp_21", "P_lamp_22", "P_lamp_23"},
+            {NULL, NULL, NULL, NULL},
+            {NULL, NULL, NULL, NULL},
+        };
+
+        if (pNames2[idx][0] != NULL) {
+            for (s32 i = 0; i < 4; i++) {
+                pPanes[i] =
+                    pEntry->mpLayout->findPane(pNames2[idx][i]);
+            }
+        }
+    }
+
+    if (pPane != NULL) {
+        s32 anmIdx[2] = {idx + 24, idx + 28};
+
+        RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[0]],
+                                        pPane, true);
+        RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmIdx[1]],
+                                        pPane, true);
+
+        s32 anm = anmIdx[value];
+
+        RPSysLayout::forceBindAnmObjToPane(pEntry->mpAnmObjs[anm], pPane,
+                                          true);
+
+        pEntry->mpAnmObjs[anm]->restart();
+    }
+
+    if (pPanes[0] != NULL) {
+        s32 base = (idx << 2) + 33;
+
+        for (s32 i = 0; i < 4; i++) {
+            RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[base + i],
+                                            pPanes[i], true);
+            RPSysLayout::forceBindAnmObjToPane(pEntry->mpAnmObjs[base + i],
+                                               pPanes[i], true);
+        }
+
+        if (value == 1) {
+            pEntry->mpAnmObjs[base + channel]->restart();
+        } else {
+            for (u32 j = 0; j < 4; j++) {
+                pEntry->mpAnmObjs[j + base]->restart();
+                pEntry->mpAnmObjs[j + base]->stop();
+            }
+        }
+    }
+}
+

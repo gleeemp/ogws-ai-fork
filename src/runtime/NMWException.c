@@ -18,18 +18,34 @@ public:
     size_t i;
 
     __partial_array_destructor(void* array, size_t elementsize, size_t nelements,
-                               ConstructorDestructor destructor);
+                               ConstructorDestructor destructor) {
+        p = array;
+        size = elementsize;
+        n = nelements;
+        dtor = destructor;
+        i = 0;
+    }
     ~__partial_array_destructor();
 };
 
-__partial_array_destructor::__partial_array_destructor(void* array, size_t elementsize,
-                                                       size_t nelements,
-                                                       ConstructorDestructor destructor) {
-    p = array;
-    size = elementsize;
-    n = nelements;
-    dtor = destructor;
-    i = 0;
+extern "C" void __destroy_arr(void* block, ConstructorDestructor dtor, size_t size,
+                              size_t n) {
+    char* p;
+
+    for (p = (char*)block + size * n; n > 0; n--) {
+        p -= size;
+        DTORCALL_COMPLETE(dtor, p);
+    }
+}
+
+extern "C" void __construct_array(void* ptr, ConstructorDestructor ctor,
+                                  ConstructorDestructor dtor, size_t size, size_t n) {
+    __partial_array_destructor pad(ptr, size, n, dtor);
+    char* p;
+
+    for (pad.i = 0, p = (char*)ptr; pad.i < n; pad.i++, p += size) {
+        CTORCALL_COMPLETE(ctor, p);
+    }
 }
 
 __partial_array_destructor::~__partial_array_destructor() {
@@ -64,24 +80,4 @@ extern "C" void* __construct_new_array(void* block, ConstructorDestructor ctor,
         }
     }
     return ptr;
-}
-
-extern "C" void __construct_array(void* ptr, ConstructorDestructor ctor,
-                                  ConstructorDestructor dtor, size_t size, size_t n) {
-    __partial_array_destructor pad(ptr, size, n, dtor);
-    char* p;
-
-    for (pad.i = 0, p = (char*)ptr; pad.i < n; pad.i++, p += size) {
-        CTORCALL_COMPLETE(ctor, p);
-    }
-}
-
-extern "C" void __destroy_arr(void* block, ConstructorDestructor dtor, size_t size,
-                              size_t n) {
-    char* p;
-
-    for (p = (char*)block + size * n; n > 0; n--) {
-        p -= size;
-        DTORCALL_COMPLETE(dtor, p);
-    }
 }

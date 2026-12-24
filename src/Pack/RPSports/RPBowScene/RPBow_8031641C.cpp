@@ -308,22 +308,22 @@ extern "C" void fn_80316A7C(SceneObjectManagerView* pMgr) {
  * @param flag Unknown flag
  */
 extern "C" void fn_80316B08(SceneObjectManagerView* pMgr, int index, u8 flag) {
-    Bowling::NpcModelGroup* pGroupB;
+    RPSysKokeshi* pKokeshiB;
     Bowling::NpcLaneDataHolder* pLaneData =
         (Bowling::NpcLaneDataHolder*)pMgr->pObjects[1];
-    Bowling::ModelGroupPair* pPair = &pLaneData->groups[index];
+    RPSysKokeshi** ppKokeshi = pLaneData->mpKokeshi[index];
 
-    Bowling::NpcModelGroup* pGroupA = pPair->groupA;
-    pGroupB = pPair->groupB;
+    RPSysKokeshi* pKokeshiA = ppKokeshi[0];
+    pKokeshiB = ppKokeshi[1];
 
     if (flag == 0) {
-        pGroupA->mModelA8->SetReverseCulling(true);
-        pGroupB->mModelA8->SetReverseCulling(true);
-        pGroupB->mModelA4->SetReverseCulling(true);
+        pKokeshiA->GetBodyModel()->SetReverseCulling(true);
+        pKokeshiB->GetBodyModel()->SetReverseCulling(true);
+        pKokeshiB->GetNigaoeModel()->SetReverseCulling(true);
     } else {
-        pGroupA->mModelA8->SetReverseCulling(false);
-        pGroupB->mModelA8->SetReverseCulling(false);
-        pGroupB->mModelA4->SetReverseCulling(true);
+        pKokeshiA->GetBodyModel()->SetReverseCulling(false);
+        pKokeshiB->GetBodyModel()->SetReverseCulling(false);
+        pKokeshiB->GetNigaoeModel()->SetReverseCulling(true);
     }
 
     pLaneData->flags[index] = flag;
@@ -395,54 +395,61 @@ extern "C" void* lbl_804BF730;
  * @param flag Scene flag stored at 0x204
  * @param count Number of Kokeshi to place
  */
-// TODO(fork): 90.73% registers: the body is ported end to end; what is left is
-// register allocation, PinSetter's inlined constructor (its header has no
-// virtual base yet) and a few store orders (the two SetTexture calls, the
-// background Npc loop counter).
+// TODO(fork): 97.37% registers: every instruction agrees once the callee-saved
+// names are read past, so what is left is the allocator (pValidDB sits in r24
+// where retail keeps it in r17, and the shuffle loop's RNG copies follow it),
+// PinSetter's inlined constructor (the struct has no virtual base yet, so one
+// base call is missing) and the socket base's secondary vtable, at 0xC here
+// and 0x24 in retail (RPBowBackgroundNpcManager's own vtable count).
 extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
                             RPBowScene* pScene, u8 flag, int count) {
     pMgr->field_0x204 = flag;
     pMgr->unkPtr_0x200 = pScene;
     memset(&pMgr->entities, 0, sizeof(pMgr->entities));
 
-    RPSysMiddleDBGenInfo genInfo;
-    genInfo.SetType(RFLMiddleDBType_HiddenRandom);
-    genInfo.SetSize(0x22);
+    int counts[3];
+    RPSysMiddleDB* pValidDB;
 
-    RPSysMiddleDB* pMiddleDB = new RPSysMiddleDB(&genInfo);
-    u16 storedNum = pMiddleDB->GetStoredNum();
+    RPSysMiddleDB* pMiddleDB;
+    {
+        RPSysMiddleDBGenInfo genInfo;
+        genInfo.SetType(RFLMiddleDBType_HiddenRandom);
+        genInfo.SetSize(0x22);
+        pMiddleDB = new RPSysMiddleDB(&genInfo);
+        counts[1] = pMiddleDB->GetStoredNum();
+    }
 
     u16 validNum = RPSysKokeshiManager::GetOfficialDBValidNum();
-    RPSysMiddleDB* pValidDB = NULL;
+    counts[0] = validNum;
 
     if (validNum != 0) {
         RPSysMiddleDBGenInfo validInfo;
         validInfo.SetType(RFLMiddleDBType_Random);
-        validInfo.SetSize(validNum + 4);
+        validInfo.SetSize(counts[0] + 4);
         pValidDB = new RPSysMiddleDB(&validInfo);
+    } else {
+        pValidDB = NULL;
     }
 
     void* pMiiMgr = *(void**)((u8*)lbl_804BF730 + 0x90);
     RPSysMiddleDB* pFriendDB = *(RPSysMiddleDB**)((u8*)pMiiMgr + 8);
-    int num = fn_801F8E04(pMiiMgr);
-    u8* pOrder = new u8[num];
+    counts[2] = fn_801F8E04(pMiiMgr);
+    u8* pOrder = new u8[counts[2]];
 
-    for (int i = 0; i < num; i++) {
+    for (int i = 0; i < counts[2]; i++) {
         pOrder[i] = i;
     }
 
     for (int i = 0; i < 100; i++) {
-        int a = RPUtlRandom::getU32(num);
-        int b = RPUtlRandom::getU32(num);
+        int a = RPUtlRandom::getU32(counts[2]);
+        int b = RPUtlRandom::getU32(counts[2]);
 
-        if (a >= 0 && a < num && b >= 0 && b < num) {
+        if (a >= 0 && a < counts[2] && b >= 0 && b < counts[2]) {
             u8 tmp = pOrder[a];
             pOrder[a] = pOrder[b];
             pOrder[b] = tmp;
         }
     }
-
-    int counts[3] = {validNum, storedNum, num};
 
     RPSysKokeshiLocation locations[3];
     locations[0].SetDataSource(RFLDataSource_Official);
@@ -454,8 +461,9 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
 
     pMgr->unkPtr_0x1EC = new Unk801C3574;
 
-    pMgr->entities.npcLaneData = new Bowling::NpcLaneDataHolder;
-    fn_80320968(pMgr->entities.npcLaneData);
+    Bowling::NpcLaneDataHolder* pLaneData = new Bowling::NpcLaneDataHolder;
+    pMgr->entities.npcLaneData = pLaneData;
+    fn_80320968(pLaneData);
 
     for (int i = 0; i < 4; i++) {
         RPSysKokeshiGenInfo info;
@@ -470,7 +478,7 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
                     info.SetLocation(locations[j]);
 
                     if (j == 2) {
-                        pFriendDB->SetCurrentIndex(pOrder[counts[2] - 1]);
+                        pFriendDB->SetCurrentIndex(pOrder[counts[j] - 1]);
                     }
 
                     counts[j]--;
@@ -491,7 +499,7 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
         info.SetExpressionFlag(1);
         RPSysKokeshi* pKokeshi2 = new RPSysKokeshi(&info);
 
-        fn_80320944(pMgr->entities.npcLaneData, i, pKokeshi, pKokeshi2);
+        fn_80320944(pLaneData, i, pKokeshi, pKokeshi2);
 
         info.SetBodyType(0);
         info.SetExpressionFlag(1);
@@ -521,7 +529,7 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
                     info.SetLocation(locations[j]);
 
                     if (j == 2) {
-                        pFriendDB->SetCurrentIndex(pOrder[counts[2] - 1]);
+                        pFriendDB->SetCurrentIndex(pOrder[counts[j] - 1]);
                     }
 
                     counts[j]--;
@@ -560,7 +568,7 @@ extern "C" void fn_80318EB0(Bowling::SceneObjectManager* pMgr,
 
                                 if (m == 2) {
                                     pFriendDB->SetCurrentIndex(
-                                        pOrder[counts[2] - 1]);
+                                        pOrder[counts[m] - 1]);
                                 }
 
                                 counts[m]--;

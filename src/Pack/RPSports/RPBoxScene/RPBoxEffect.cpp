@@ -896,14 +896,9 @@ struct Unk802CCD48 {
 extern void* spCurrent__13RPGrpRenderer;
 
 extern "C" const u8 lbl_804C4D60[2][4];
-extern "C" const u8 lbl_804C4D6B;
-extern "C" const u8 lbl_804C4D6C;
-extern "C" const u8 lbl_804C4D6D;
-extern "C" const u8 lbl_804C4D6E;
-extern "C" const u8 lbl_804C4DD4;
-extern "C" const u8 lbl_804C4DD5;
-extern "C" const u8 lbl_804C4DD6;
-extern "C" const u8 lbl_804C4DD7;
+extern "C" const GXColor lbl_804C4D68;
+extern "C" const GXColor lbl_804C4D6C;
+extern "C" const GXColor lbl_804C4DD4;
 
 extern "C" void fn_802E7F04(void* pObj, s32 value);
 extern "C" void fn_802CBBF0(void* pObj, u32 arg);
@@ -911,7 +906,7 @@ extern "C" void fn_801F5014(void* pObj, u32 a, f32 b, f32 c, u8 d, u32 e);
 extern "C" int fn_801F4FA8(void* pObj, u8 value);
 extern "C" void fn_802EC938(void* pObj, u32 value);
 extern "C" void fn_801EE840(void* pObj);
-extern "C" void fn_801F5634(void* pObj, u32 a, u32 b, u8* pColor);
+extern "C" void fn_801F5634(void* pObj, u32 a, u32 b, void* pColor);
 
 //! @brief Whether the fader at `p` stopped
 static inline bool IsFadeDone(const void* p) {
@@ -934,10 +929,30 @@ static inline int IsEndRound(const Unk802CCD48* pObj) {
     return pObj->unk0 == 0 || pObj->unk0 == 7;
 }
 
-// TODO(fork): 94.8% fake-only: retail also mirrors the written colour bytes into
-// a stack colour that is never read. MWCC 3.0a5.2 deletes those stores for every
-// form that keeps one colour type; only a copy through a differently-typed alias
-// keeps them, and that pointless cast is what the rules refuse.
+static inline void SetColor(GXColor* pDst, const GXColor& rColor) {
+    pDst->r = rColor.r;
+    pDst->g = rColor.g;
+    pDst->b = rColor.b;
+    pDst->a = rColor.a;
+}
+
+//! @brief Writes the fading screen colour, white or the flash of the second
+//! boxer
+static inline void FadeColor(u8* pTarget, f32 t, bool second) {
+    if (second) {
+        GXColor color = lbl_804C4D68;
+        color.r = (u8)(255.0f * t);
+        color.g = (u8)(255.0f * t);
+        color.b = (u8)(255.0f * t);
+        SetColor((GXColor*)pTarget, color);
+    } else {
+        GXColor color = lbl_804C4D6C;
+        color.a = (u8)(255.0f * (1.0f - t));
+        SetColor((GXColor*)(pTarget + 8), color);
+    }
+}
+
+// TODO(fork): 98.1% scheduling: order of the stores of the flash colour
 extern "C" void fn_802CCD48(Unk802CCD48* pObj) {
     s32 n = (s32)pObj->unk1C;
 
@@ -968,18 +983,7 @@ extern "C" void fn_802CCD48(Unk802CCD48* pObj) {
         if (IsTinted(pTarget)) {
             f32 t = Ratio((f32)n, 0.0f, 80.0f);
 
-            if (IsSecondHit(pObj)) {
-                pTarget[0] = (u8)(255.0f * t);
-                pTarget[1] = (u8)(255.0f * t);
-                pTarget[2] = (u8)(255.0f * t);
-                pTarget[3] = lbl_804C4D6B;
-            } else {
-                f32 f = 1.0f - t;
-                pTarget[8] = lbl_804C4D6C;
-                pTarget[9] = lbl_804C4D6D;
-                pTarget[10] = lbl_804C4D6E;
-                pTarget[11] = (u8)(255.0f * f);
-            }
+            FadeColor(pTarget, t, IsSecondHit(pObj));
         }
 
         u8 sel = !IsEndRound(pObj);
@@ -1009,12 +1013,8 @@ extern "C" void fn_802CCD48(Unk802CCD48* pObj) {
 
     case 3:
         if (n >= 0x5A) {
-            u8 color[4];
-            color[0] = lbl_804C4DD4;
-            color[1] = lbl_804C4DD5;
-            color[2] = lbl_804C4DD6;
-            color[3] = lbl_804C4DD7;
-            fn_801F5634(lbl_804BF958->unk6C, 7, 0, color);
+            GXColor color = lbl_804C4DD4;
+            fn_801F5634(lbl_804BF958->unk6C, 7, 0, &color);
             pObj->unk19 = 4;
         }
         break;
@@ -1038,54 +1038,14 @@ extern "C" void fn_802ECB84(void* pObj, u32 value);
 extern "C" int fn_80306F8C(void* pObj);
 
 extern void* spCurrent__13RPGrpRenderer;
-extern "C" const u8 lbl_804C4D6B;
-extern "C" const u8 lbl_804C4D6C;
-extern "C" const u8 lbl_804C4D6D;
-extern "C" const u8 lbl_804C4D6E;
 //! @brief Appends one judge result to the message
 static inline void SetResult(Unk80306A48_Msg& rMsg, int i, s32 value) {
     rMsg.unk20 = i;
     rMsg.unk14[i] = value;
 }
 
-//! @brief The four colour bytes of a screen effect
-struct BoxColor {
-    u8 r, g, b, a;
-};
-
-static inline void SetColor(BoxColor* pDst, const BoxColor& rColor) {
-    pDst->r = rColor.r;
-    pDst->g = rColor.g;
-    pDst->b = rColor.b;
-    pDst->a = rColor.a;
-}
-
-//! @brief Writes the fading screen colour, white or the flash of the second boxer
-static inline void FadeColor(u8* pTarget, f32 t, bool second) {
-    if (second) {
-        BoxColor color;
-        color.a = lbl_804C4D6B;
-        color.r = (u8)(255.0f * t);
-        color.g = (u8)(255.0f * t);
-        color.b = (u8)(255.0f * t);
-        SetColor((BoxColor*)pTarget, color);
-    } else {
-        BoxColor color;
-        color.r = lbl_804C4D6C;
-        color.g = lbl_804C4D6D;
-        color.b = lbl_804C4D6E;
-        color.a = (u8)(255.0f * (1.0f - t));
-        SetColor((BoxColor*)(pTarget + 8), color);
-    }
-}
-
-// TODO(fork): 95.7% fake-only: every instruction matches except the two 4-byte
-// colour objects retail's FadeColor leaves in the frame and fills a second time
-// (8 bytes, which pushes every local here down by 8). MWCC 3.0a5.2 deletes those
-// stores for every spelling tried: struct member, array, pointer and reference
-// argument, by value, returned by value, static instead of inline, and the body
-// written out at the call site. Only a copy of one colour type aliased as another
-// keeps them, and that pointless cast is refused.
+// TODO(fork): 98.4% scheduling: order of the loads and stores of the flash
+// colour
 extern "C" void fn_802CD15C(Unk802CF438* pObj) {
     s32 n = (s32)pObj->sub.mTimer;
 
@@ -1192,7 +1152,7 @@ extern "C" void fn_802CD15C(Unk802CF438* pObj) {
 
             BOOL second = (kind == 2 && pObj->type != 1) || kind == 3;
 
-            FadeColor(pTarget, t, second);
+            FadeColor(pTarget, 1.0f - t, second);
 
             if (n >= 140) {
                 pObj->main.mNextState = 9;
@@ -1203,10 +1163,7 @@ extern "C" void fn_802CD15C(Unk802CF438* pObj) {
 }
 
 extern "C" const s32 lbl_804C4D58[2];
-extern "C" const u8 lbl_804C4DD8;
-extern "C" const u8 lbl_804C4DD9;
-extern "C" const u8 lbl_804C4DDA;
-extern "C" const u8 lbl_804C4DDB;
+extern "C" const GXColor lbl_804C4DD8;
 extern "C" void fn_802CBBF0(void* pObj, u32 arg);
 extern "C" void fn_802F57A0(void* pObj, u32 a, f32 b, u32 c, u32 d);
 extern "C" void fn_802ED010(void* pObj, u32 a, u32 b);
@@ -1220,7 +1177,7 @@ extern "C" void fn_802ECF7C(void* pObj, u32 value);
 extern "C" void fn_801F5524(void* pObj, u32 a, u32 b);
 extern "C" int fn_801F54B8(void* pObj);
 extern "C" void fn_802F6CD8(void* pObj, s32 value);
-extern "C" void fn_801F5634(void* pObj, u32 a, u32 b, u8* pColor);
+extern "C" void fn_801F5634(void* pObj, u32 a, u32 b, void* pColor);
 extern "C" int fn_802CC03C(void* pObj);
 extern "C" int fn_801F54FC(void* pObj);
 extern "C" void fn_80206B30(void* pObj);
@@ -1232,9 +1189,8 @@ static inline bool IsBothSet(u8 flags) {
     return (flags & 1) && (flags & 2);
 }
 
-// TODO(fork): 96.0% fake-only: the two dead colour objects of FadeColor (8 bytes,
-// which push every local here down by 8), plus the unkB0 ratio's FPR order (retail
-// keeps the difference in f0 and subtracts twice, ours uses f1 and f2).
+// TODO(fork): 97.6% register: register allocation, and the scheduling of the
+// flash colour
 extern "C" void fn_802CD758(Unk802CF438* pObj) {
     s32 n = (s32)pObj->sub.mTimer;
 
@@ -1391,12 +1347,8 @@ extern "C" void fn_802CD758(Unk802CF438* pObj) {
             } else if (t <= 8.0f) {
                 pObj->unkD5++;
 
-                u8 color[4];
-                color[0] = lbl_804C4DD8;
-                color[1] = lbl_804C4DD9;
-                color[2] = lbl_804C4DDA;
-                color[3] = lbl_804C4DDB;
-                fn_801F5634(lbl_804BF958->unk6C, 7, 0, color);
+                GXColor color = lbl_804C4DD8;
+                fn_801F5634(lbl_804BF958->unk6C, 7, 0, &color);
                 pObj->sub.mUnk18 = 0;
             }
 
@@ -1433,7 +1385,7 @@ extern "C" void fn_802CD758(Unk802CF438* pObj) {
 
             bool second = IsSecondHit((const Unk802CCD48*)pObj);
 
-            FadeColor(pTarget, t, second);
+            FadeColor(pTarget, 1.0f - t, second);
         }
 
         if (n >= 140) {

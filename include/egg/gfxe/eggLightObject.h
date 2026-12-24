@@ -51,8 +51,11 @@ public:
     void CopyToG3D_World(nw4r::g3d::LightObj& rLightObj) const;
     void CopyToG3D_View(nw4r::g3d::LightObj& rLightObj,
                         const nw4r::math::MTX34& rMtx) const;
+    // TODO(fork): the out-of-line definition takes two extra parameters; the
+    // scene loader calls the two-parameter form.
+    void CopyFromG3D(const nw4r::g3d::ResAnmLight& rAnmLight, f32 frame);
     void CopyFromG3D(const nw4r::g3d::ResAnmLight& rAnmLight, f32 frame,
-                     LightObject* pLightObj = NULL, bool b = false);
+                     LightObject* pLightObj, bool b);
 
     void CalcFinalDirColor(const EGG::LightTexture& rTexture,
                            nw4r::math::VEC3* pDir, GXColor* pColor) const;
@@ -83,6 +86,10 @@ public:
 
     void SetIndex(u16 index) {
         mAmbIndex = index;
+    }
+
+    void Disable() {
+        mFlags &= ~cFlag_0;
     }
 
     const nw4r::math::VEC3& GetDir() const {

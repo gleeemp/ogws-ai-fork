@@ -30,7 +30,8 @@ extern "C" s32 fn_8021CAF8(void* pObj);
 // Extern Data
 extern void* lbl_803C4F80[];
 const f32 lbl_8038C890[4] = {-18.0f, 18.0f, 0.0f, 0.0f};
-extern Vec3F lbl_804A6418[4];
+//! Position of each scene mode, filled in by fn_8024E2E8
+Vec3F lbl_804A6418[4];
 extern void* lbl_804A47AC[];
 
 extern "C" Vec3F lbl_804A63B8[6];

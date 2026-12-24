@@ -7,24 +7,33 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndObject.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
+#include <Pack/RPSports/RPGolScene/RPGolMain.h>
+#include <Pack/RPSports/RPGolScene/RPGolPowerBar.h>
+#include <Pack/RPSports/RPGolScene/RPGolSimulateManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 #include <Pack/RPSports/RPGolScene/RPGol_802C16A4.h>
 #include <Pack/RPKernel/RPSysController.h>
+#include <Pack/RPKernel/RPSysTutorialWinMgr.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
 // Extern Data
 f32 lbl_804BF950;
 f32 lbl_804BF954;
 
+// 0.9f, the lower bound of the power the wind unit tests; the constant is
+// pooled in RPGolPowerBar's unit, so it stays a symbol here
+extern "C" const f32 lbl_804C4648;
+
 extern "C" RPGolWind8D0* lbl_804BF8D0;
 extern "C" RPGolEntryHolder* lbl_804BF740;
 extern "C" RPGolWindManager* lbl_804BF920;
 extern "C" RPGolWind948* lbl_804BF948;
-extern "C" RPGolWindCtxHolder* lbl_804BF890;
+extern "C" RPGolSimulateManager* lbl_804BF890;
 extern "C" RPGolWindMode* lbl_804BF8C4;
 extern "C" RPGolWind868* lbl_804BF868;
+extern "C" RPSysTutorialWinMgr* lbl_804BF560;
 extern "C" u8* lbl_804BF730;
-extern "C" u8* lbl_804BF850;
+extern "C" UnkGolMainObj* lbl_804BF850;
 
 // Extern Functions
 extern "C" s32 fn_8029CE58(void);
@@ -80,7 +89,7 @@ extern "C" s32 fn_802A25EC(void*);
 
 extern "C" u8* lbl_804BF860;
 extern "C" void fn_8028EE18(u8*);
-extern "C" void fn_8028E098(u8*);
+extern "C" void fn_8028E098(void*);
 extern "C" void fn_802C2604(u8*);
 
 // fabricated: the object at lbl_804BF850 is RPGolMain's UnkGolMain; only the
@@ -125,9 +134,17 @@ extern "C" void* fn_8028ED90();
 extern "C" void fn_802B51C4(void* pCamera);
 extern "C" void fn_802A2250(void*);
 extern "C" s32 fn_802AB2F4(void*);
-extern "C" void fn_802C16A4(void*);
-extern "C" void fn_802C1B30(void*);
+extern "C" void fn_802C16A4(RPGolWindGroup08*);
+extern "C" void fn_802C1B30(RPGolWindGroup08*);
 extern "C" void fn_802C1FC0(void*);
+extern "C" f32 fn_802B7448();
+extern "C" f32 fn_8029792C();
+extern "C" s32 fn_802970BC(void*);
+extern "C" void fn_802A39BC(nw4r::math::VEC2* pOut,
+                            const nw4r::math::VEC3* pVecA,
+                            const nw4r::math::VEC3* pVecB);
+extern "C" f32 fn_802A3560(const nw4r::math::VEC2* pVecA,
+                           const nw4r::math::VEC2* pVecB);
 extern "C" void fn_8029E62C(void*, s32);
 extern "C" void fn_802A2620(void*);
 extern "C" void fn_802ABD50(void);
@@ -136,6 +153,20 @@ extern "C" void fn_802AC0E4(s32);
 extern "C" void fn_8029FFD8(void*);
 extern "C" void fn_8029F0A0(void*, s32, s32);
 extern "C" void fn_802A0128(void*, s32);
+extern "C" void fn_802A0164(void*, s32);
+extern "C" void fn_802A01A0(void*, s32);
+extern "C" f32 fn_8029E6D8(void*);
+extern "C" f32 fn_8029EAC0(void*);
+extern "C" s32 fn_80297124(void*);
+extern "C" void fn_802ABD14(void);
+extern "C" s32 fn_801EE52C(void*, s32);
+extern "C" void fn_802A221C(void*);
+extern "C" u32 fn_802B439C(RPGolPowerBar*);
+extern "C" EGG::CoreController* fn_802A0CA8(void*);
+extern "C" void fn_8019A40C(RPSysTutorialWinMgr*);
+extern "C" int fn_8019A458(RPSysTutorialWinMgr*, u8, u16);
+extern "C" void fn_8019A644(RPSysTutorialWinMgr*, u32, u32);
+extern "C" int fn_8019A5CC(RPSysTutorialWinMgr*, u32, u32, u32);
 
 extern "C" u8 fn_8029CB74(void);
 extern "C" void fn_8028EC84(void*);
@@ -399,10 +430,10 @@ extern "C" void fn_802C3AB0(RPGolBitStream* pStream) {
         fn_802ABD50();
     }
 
-    RPGolWindCtx* pCtx = lbl_804BF890->mpCtx;
+    RPGolSimulateManagerObj* pBall = lbl_804BF890->pCurrent;
 
     flag = 0;
-    if (pCtx->m5C == 0 || fn_802ABD38() == 0) {
+    if (pBall->field_5C == 0 || fn_802ABD38() == 0) {
         flag = 1;
     }
 
@@ -419,7 +450,7 @@ extern "C" void fn_802C3AB0(RPGolBitStream* pStream) {
     }
 
     s32 flag2 = 0;
-    if (pCtx->m5C != 0 && pCtx->m98 == 0) {
+    if (pBall->field_5C != 0 && pBall->field_98 == 0) {
         flag2 = 1;
     }
 
@@ -534,8 +565,8 @@ extern "C" void fn_802C3394(RPGolBitStream* pStream) {
     fn_802AB30C(pStream);
 
     if (fn_802AB2D4(pStream) != 0 && fn_802AB2B8(pStream) != 0) {
-        RPGolWindCtx* pCtx = lbl_804BF890->mpCtx;
-        RPGolWindVec3* pVec = pCtx->mpUnk4C;
+        RPGolSimulateManagerObj* pCtx = lbl_804BF890->pCurrent;
+        nw4r::math::VEC3* pVec = pCtx->mpUnk4C;
         RPGolWindSound* pSound = lbl_804BF948->mpSound;
         nw4r::math::VEC3* pMark = fn_80292294(lbl_804BF868);
 
@@ -559,7 +590,7 @@ extern "C" void fn_802C3394(RPGolBitStream* pStream) {
 
         s32 a = fn_8029D0E0();
         s32 b = lbl_804BF8D0->mp334->m78;
-        f32 f = fn_80296FEC(lbl_804BF890->mpCtx);
+        f32 f = fn_80296FEC(lbl_804BF890->pCurrent);
 
         u16 mode = lbl_804BF8D0->mp334->m6C + 0xFFFA;
         s32 active = 0;
@@ -570,7 +601,7 @@ extern "C" void fn_802C3394(RPGolBitStream* pStream) {
         if (active == 0 && b - a <= -1) {
             if (f < 30.0f) {
                 RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x82);
-            } else if (fn_80297088(lbl_804BF890->mpCtx) != 0) {
+            } else if (fn_80297088(lbl_804BF890->pCurrent) != 0) {
                 RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x7F);
             }
         }
@@ -650,8 +681,8 @@ extern "C" void fn_802C3148(RPGolBitStream* pStream) {
     }
 
     if (fn_802AB2D4(pStream) != 0 && fn_802AB2B8(pStream) != 0) {
-        RPGolWindCtx* pObj = lbl_804BF890->mpCtx;
-        if (pObj->m5C != 0) {
+        RPGolSimulateManagerObj* pObj = lbl_804BF890->pCurrent;
+        if (pObj->field_5C != 0) {
             fn_802977C8(pObj);
         }
         fn_8028E2EC(lbl_804BF850, 0);
@@ -787,6 +818,70 @@ extern "C" void fn_802C2D3C(RPGolBitStream* pStream) {
     fn_801EE840(lbl_804BF730);
 }
 
+/**
+ * @brief Picks the shot sound of the current club position: the wave and the
+ * system effect of the frame step, and the id the wind sound keeps
+ *
+ * @param Unused; the caller passes the state group on
+ */
+extern "C" void fn_802C2750(u8*) {
+    s32 step = fn_8029D0E0();
+    RPGolWind334* pPlayer = lbl_804BF8D0->mp334;
+    s32 remain = pPlayer->m78;
+
+    if (remain == 1) {
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x76u);
+        RPSndAudioMgr::instance()->startSystemSeUnsigned(0x81u);
+        fn_801F5014(((GolPad730*)lbl_804BF730)->mp6C, 0, 8, 0.0f, 0.0f, 0);
+        return;
+    }
+
+    //! The id the wind sound plays next; the cases below replace it
+    s32 se = remain - step;
+
+    switch (se) {
+    case -3:
+        se = 0x3E9;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x75u);
+        RPSndAudioMgr::instance()->startSystemSeUnsigned(0x86u);
+        break;
+    case -2:
+        se = 0x3EA;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x74u);
+        RPSndAudioMgr::instance()->startSystemSeUnsigned(0x85u);
+        break;
+    case -1:
+        se = 0x3EB;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x73u);
+        RPSndAudioMgr::instance()->startSystemSeUnsigned(0x84u);
+        break;
+    case 0:
+        se = 0x3EC;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x72u);
+        RPSndAudioMgr::instance()->startSystemSeUnsigned(0x83u);
+        break;
+    case 1:
+        se = 0x3ED;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x71u);
+        break;
+    case 2:
+        se = 0x3EE;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x70u);
+        break;
+    case 3:
+        se = 0x3EF;
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x70u);
+        break;
+    default:
+        RPSndAudioMgr::instance()->startWaveSoundUnsigned(0x70u);
+        break;
+    }
+
+    RPGolWind948* pWind = lbl_804BF948;
+    fn_802BABE8(pWind, 3, 1);
+    pWind->mpSound->m58 = se;
+}
+
 // TODO(fork): 98.67% registers: the instruction stream matches retail; the
 // callee-saved homes of the wind pointer and the entry count are swapped.
 /**
@@ -836,8 +931,9 @@ extern "C" void fn_802C2604(u8*) {
     }
 }
 
-// TODO(fork): 99.08% registers: only the callee-saved FPR homes differ (the
-// accumulator, the int-conversion double and the diff temp); every operand matches.
+// TODO(fork): 99.67% registers: the callee-saved FPR homes match now; the three
+// commutative multiplies keep the constant in the first operand slot whatever
+// the source order (eight-spelling sweep tied).
 /**
  * @brief Accumulates the merged weight of every entry
  */
@@ -849,7 +945,8 @@ extern "C" void fn_802C2494(void*) {
         f32 total = fn_801EFA00(pTable, i);
 
         for (s32 j = 0; j < fn_8029CE58(); j++) {
-            f32 diff = (f32)fn_8029CBD4(j, i) - (f32)fn_8029CE04(j) * 0.125f;
+            f32 diff = (f32)fn_8029CBD4(j, i);
+            diff -= (f32)fn_8029CE04(j) * 0.125f;
 
             total = 0.97f * total +
                     nw4r::math::detail::FExp(-diff * 0.5f *
@@ -885,5 +982,431 @@ extern "C" void fn_802C23BC(void* pObj) {
                 fn_801F7D74(pEntry, fn_8029CE04(j) + 1, 1);
             }
         }
+    }
+}
+
+// TODO(fork): 98.42% registers: every call, constant and branch matches; left
+// are the homes of the five 2D offsets (retail builds the y subtract first) and
+// the shift of the swing-mode test.
+/**
+ * @brief Runs the club-head sequence of the current shot state
+ *
+ * @param pGroup State group passed on by the shot update; no state of it is
+ * read here
+ */
+extern "C" void fn_802C1FC0(void*) {
+    RPGolSimulateManagerObj* pCtx = lbl_804BF890->pCurrent;
+    RPGolWind334* pPlayer = lbl_804BF8D0->mp334;
+    nw4r::math::VEC3* pVec = pCtx->mpUnk4C;
+    nw4r::math::VEC3* pMark = fn_80292294(lbl_804BF868);
+    s32 kind = fn_8029D0E0();
+    s32 remain = pPlayer->m78;
+
+    switch (pCtx->field_90) {
+    case 3: {
+        nw4r::math::VEC2 toMark;
+        toMark.x = pVec->x - pMark->x;
+        toMark.y = pVec->z - pMark->z;
+
+        BOOL far = toMark.y * toMark.y + toMark.x * toMark.x >
+                   lbl_804BF950 * lbl_804BF950;
+
+        if (far) {
+            fn_802A0164(lbl_804BF8D0->mp334, 4);
+        } else if (kind != 5 || remain > 2) {
+            nw4r::math::VEC2 toCtx;
+            toCtx.x = pCtx->field_D8 - pVec->x;
+            toCtx.y = pCtx->field_E0 - pVec->z;
+
+            BOOL near = toCtx.y * toCtx.y + toCtx.x * toCtx.x < 900.0f;
+
+            if (near) {
+                fn_802A0164(lbl_804BF8D0->mp334, 4);
+            }
+        }
+
+        break;
+    }
+    case 1:
+    case 9: {
+        BOOL putt = fn_8029D0E0() == 3;
+        if (!putt && pPlayer->m6C == 0xF && lbl_804BF900->m1C == 0) {
+            f32 power = fn_8029EAC0(pPlayer);
+
+            if (lbl_804C4648 < power && power < 1.0f) {
+                fn_802A0128(lbl_804BF8D0->mp334, 2);
+            }
+        }
+
+        nw4r::math::VEC2 toMark;
+        toMark.x = pPlayer->m54.x - pMark->x;
+        toMark.y = pPlayer->m54.z - pMark->z;
+
+        BOOL nearMark = toMark.y * toMark.y + toMark.x * toMark.x <
+                        lbl_804BF950 * lbl_804BF950;
+
+        nw4r::math::VEC2 toVec;
+        toVec.x = pPlayer->m54.x - pVec->x;
+        toVec.y = pPlayer->m54.z - pVec->z;
+
+        BOOL nearVec = toVec.y * toVec.y + toVec.x * toVec.x <
+                       lbl_804BF954 * lbl_804BF954;
+
+        if (nearMark && nearVec) {
+            fn_802A0128(lbl_804BF8D0->mp334, 0);
+        }
+
+        break;
+    }
+    case 6: {
+        u16 mode = pPlayer->m6C + 0xFFFA;
+        s32 active = 0;
+        if (mode <= 5 && ((1 << mode) & 0x31) != 0) {
+            active = 1;
+        }
+
+        if (active == 0) {
+            fn_802A0164(lbl_804BF8D0->mp334, 0);
+
+            if (remain - kind <= -1) {
+                fn_802A0128(lbl_804BF8D0->mp334, 2);
+            }
+
+            nw4r::math::VEC2 toMark;
+            toMark.x = pVec->x - pMark->x;
+            toMark.y = pVec->z - pMark->z;
+
+            BOOL near = toMark.y * toMark.y + toMark.x * toMark.x < 900.0f;
+
+            if (near) {
+                fn_802A0164(lbl_804BF8D0->mp334, 1);
+            }
+        }
+
+        break;
+    }
+    }
+
+    u16 mode = pPlayer->m6C + 0xFFFA;
+    s32 active = 0;
+    if (mode <= 5 && ((1 << mode) & 0x31) != 0) {
+        active = 1;
+    }
+
+    if (active != 0 && fn_80297088(pCtx) == 0) {
+        fn_802A0128(lbl_804BF8D0->mp334, 4);
+    }
+
+    if (fn_80297124(pCtx) != 0) {
+        fn_802A0164(lbl_804BF8D0->mp334, 0);
+
+        if (fn_8029E6D8(pPlayer) > 100.0f) {
+            fn_802A01A0(lbl_804BF8D0->mp334, 1);
+        }
+
+        remain -= kind;
+
+        if (remain <= -1) {
+            fn_802A0128(lbl_804BF8D0->mp334, 2);
+        }
+
+        if (remain <= 0) {
+            u16 rest = pPlayer->m6C + 0xFFFA;
+            s32 idle = 0;
+            if (rest <= 5 && ((1 << rest) & 0x31) != 0) {
+                idle = 1;
+            }
+
+            if (idle == 0) {
+                fn_802A01A0(lbl_804BF8D0->mp334, 7);
+            }
+        }
+    }
+
+    if (pCtx->field_98 == 1) {
+        fn_802A01A0(lbl_804BF8D0->mp334, 4);
+    }
+
+    fn_802ABD14();
+}
+
+//! Whether the shot's ball checks are done: the three laying states (6, 10 and
+//! 11), written as one bit test over the state offset, and the hole state (9)
+//! leave the club resting
+//! fabricated: name; the unit writes the same bit test at its other state
+//! checks, this one adds the hole state
+static inline BOOL IsSwingDone(u16 state) {
+    BOOL done = 1;
+    u32 mode = state + 0xFFFA;
+    BOOL laying = (u16)mode <= 5 && ((1 << mode) & 0x31) != 0;
+
+    if (!laying && state != 9) {
+        done = 0;
+    }
+
+    return done;
+}
+
+/**
+ * @brief Runs the ball checks of the current shot: the hole-out radius, the
+ * stroke angle and the counter the state leaves behind
+ *
+ * @param pGroup State group the shot belongs to (its two flags, its hole-out
+ * flag and its counter)
+ */
+// TODO(fork): 98.70% registers: everything but nine instructions agrees; of
+// them, five are the callee-saved pair pGroup/limitFrame (retail keeps the
+// parameter in r24 and the frame limit in r23, MWCC colours the parameter
+// last), three are the flag `far` of the stroke check (retail starts it
+// nowhere and fuses its compare with the branch) and one is the return value
+// of the state inline.
+extern "C" void fn_802C1B30(RPGolWindGroup08* pGroup) {
+    RPGolSimulateManagerObj* pBall = lbl_804BF890->pCurrent;
+    RPGolWind334* pPlayer = lbl_804BF8D0->mp334;
+    nw4r::math::VEC3* pMark = fn_80292294(lbl_804BF868);
+
+    BOOL active = pBall->field_138 == 0 && pBall->field_114 >= 0;
+    if (!active) {
+        return;
+    }
+
+    s32 posFrame;
+    s32 centerFrame;
+    nw4r::math::VEC3* pShot;
+    nw4r::math::VEC3* pRest;
+    s32 limitFrame;
+
+    posFrame = pBall->field_58;
+    limitFrame = pBall->field_114;
+    pRest = (nw4r::math::VEC3*)&pBall->field_F0;
+    centerFrame = pBall->field_118;
+    pShot = pBall->mpUnk4C;
+
+    if (fn_8029E6D8(pPlayer) > 100.0f || !IsSwingDone(pPlayer->m6C)) {
+        if (pBall->field_128 == 0) {
+            nw4r::math::VEC2 shotDir;
+            nw4r::math::VEC2 markDir;
+            nw4r::math::VEC2 toBall;
+            toBall.y = pBall->field_E4.z - pMark->z;
+            toBall.x = pBall->field_E4.x - pMark->x;
+
+            f32 dist = toBall.x * toBall.x + toBall.y * toBall.y;
+
+            if (pGroup->mF0 == 0 && dist < 36.0f &&
+                limitFrame - posFrame < 0x3C) {
+                fn_802A01A0(lbl_804BF8D0->mp334, 6);
+                pGroup->mF0 = 1;
+            }
+
+            if (pGroup->mF0 == 0 && pGroup->mF1 == 0 && dist < 5625.0f) {
+                nw4r::math::VEC2 toRest;
+                toRest.y = pRest->z - pMark->z;
+                toRest.x = pRest->x - pMark->x;
+
+                BOOL near = toRest.x * toRest.x + toRest.y * toRest.y < 56.25f;
+
+                if (near && centerFrame - posFrame >= 0x14 &&
+                    centerFrame - posFrame <= 0x3C) {
+                    fn_802A39BC(&shotDir, pRest, pShot);
+                    fn_802A39BC(&markDir, pMark, pShot);
+
+                    f32 angle = fn_802A3560(&shotDir, &markDir);
+                    angle = 57.29578f * (angle > 0.0f ? angle : -angle);
+
+                    if (angle < 15.0f) {
+                        fn_802A01A0(lbl_804BF8D0->mp334, 6);
+                        pGroup->mF1 = 1;
+                    }
+                }
+            }
+        }
+    }
+
+    f32 radius = fn_802B7448();
+    radius = 2.0f * fn_8029792C() + radius;
+
+    if (pGroup->mF0 != 0 && pBall->field_5C == 0 &&
+        fn_80297124(pBall) == 0) {
+        fn_802A01A0(lbl_804BF8D0->mp334, 5);
+    }
+
+    if (pGroup->mF0 == 0 && pGroup->mF1 != 0 && fn_802970BC(pBall) == 0) {
+        BOOL far = 0;
+
+        if (posFrame >= centerFrame) {
+            nw4r::math::VEC2 toShot;
+            toShot.y = pShot->z - pMark->z;
+            toShot.x = pShot->x - pMark->x;
+
+            far = toShot.x * toShot.x + toShot.y * toShot.y >
+                  radius * radius;
+        }
+
+        if (far || pBall->field_5C == 0) {
+            fn_802A01A0(lbl_804BF8D0->mp334, 5);
+        }
+    }
+
+    if (pGroup->mF0 != 0 || pGroup->mF1 != 0) {
+        BOOL live = pBall->field_138 == 0 && pBall->field_114 >= 0;
+
+        if (live && fn_802970BC(pBall) != 0 && pShot->y < pMark->y) {
+            f32 limit = fn_802B7448();
+            nw4r::math::VEC2 toShot;
+            toShot.y = pShot->z - pMark->z;
+            toShot.x = pShot->x - pMark->x;
+
+            BOOL close = toShot.x * toShot.x + toShot.y * toShot.y <
+                         limit * limit;
+
+            if (close) {
+                fn_802A01A0(lbl_804BF8D0->mp334, 3);
+            }
+        }
+    }
+
+    if (pBall->field_5C == 0 && fn_80297124(pBall) == 0 &&
+        fn_8029E6D8(pPlayer) < 20.0f) {
+        fn_802A01A0(lbl_804BF8D0->mp334, 4);
+    }
+
+    if (pBall->field_90 == 0xA) {
+        pGroup->mF2 = 1;
+    }
+
+    if (pGroup->mF2 != 0) {
+        nw4r::math::VEC2 toShot;
+        toShot.y = pShot->z - pMark->z;
+        toShot.x = pShot->x - pMark->x;
+
+        BOOL far = toShot.x * toShot.x + toShot.y * toShot.y > radius * radius;
+
+        if (far) {
+            if (++pGroup->mF4 > 0x14) {
+                fn_802A01A0(lbl_804BF8D0->mp334, 4);
+            }
+        }
+    }
+}
+
+/**
+ * @brief Advances the club-head sequence of the current shot state
+ *
+ * @param pGroup State group the sequence belongs to
+ */
+extern "C" void fn_802C16A4(RPGolWindGroup08* pGroup) {
+    fn_802A2620(lbl_804BF8D0);
+
+    s32 swapped = 0;
+    if (fn_801EE52C(lbl_804BF730, lbl_804BF8D0->mp334->m84) != 0) {
+        swapped = 1;
+    }
+
+    if (swapped) {
+        fn_802BABE8(lbl_804BF948, 0xD, 0);
+        fn_802A221C(lbl_804BF8D0);
+        pGroup->mE0 = 0;
+        fn_8019A40C(lbl_804BF560);
+        return;
+    }
+
+    switch (pGroup->mE0) {
+    case 0:
+        return;
+    case 1: {
+        RPSysTutorialWinMgr* pWin = lbl_804BF560;
+
+        fn_8019A644(pWin, 0, 0);
+        fn_8019A5CC(pWin, lbl_804BF850->mUnk0C, 0x5C30, 0);
+        fn_8019A458(pWin, 0, 0);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0xBE);
+
+        fn_8029E62C(lbl_804BF8D0->mp334, 0);
+        pGroup->mE0 = 2;
+        pGroup->mE4 = 0;
+        break;
+    }
+    case 2:
+        if (++pGroup->mE4 < 10) {
+            break;
+        }
+
+        if (pGroup->mE4 == 10) {
+            RPSndAudioMgr::instance()->startWaveSound("Bgm_Tutorial");
+        }
+
+        if (lbl_804BF8D0->mp334->mp8C->field_0x04 > 0.5f) {
+            pGroup->mE0 = 3;
+        }
+
+        break;
+    case 3:
+        fn_8019A5CC(lbl_804BF560, lbl_804BF850->mUnk0C, 0x5C31, 0);
+        pGroup->mE0 = 4;
+        pGroup->mE8 = 0;
+        break;
+    case 4:
+        if (++pGroup->mE8 > 0x12C) {
+            pGroup->mE0 = 5;
+        }
+        break;
+    case 5:
+        fn_8019A5CC(lbl_804BF560, lbl_804BF850->mUnk0C, 0x5C32, 0);
+        pGroup->mE0 = 6;
+        pGroup->mE8 = 0;
+        break;
+    case 6:
+        if (++pGroup->mE8 > 0x1C2) {
+            pGroup->mE0 = 7;
+        }
+        break;
+    case 7:
+        fn_8019A5CC(lbl_804BF560, lbl_804BF850->mUnk0C, 0x5C33, 0);
+        pGroup->mE0 = 8;
+        pGroup->mE8 = 0;
+        break;
+    case 8:
+        if (++pGroup->mE8 > 0x1C2) {
+            pGroup->mE0 = 9;
+            fn_8019A40C(lbl_804BF560);
+        }
+        break;
+    case 9: {
+        lbl_804BF948->mpSound->mC8 = 1;
+
+        RPSysTutorialWinMgr* pWin = lbl_804BF560;
+
+        fn_8019A644(pWin, 0, 0);
+        fn_8019A5CC(pWin, lbl_804BF850->mUnk0C, 0x5C34, 0);
+        fn_8019A458(pWin, 0, 0);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0xBE);
+        pGroup->mE0 = 0xA;
+        break;
+    }
+    case 10:
+        if (fn_802B439C(lbl_804BF8D0->mp334->mp8C) != 0 &&
+            (fn_802A0CA8(lbl_804BF8D0->mp334)
+                 ->getCoreStatus()
+                 ->getHold() &
+             EGG::cCORE_BUTTON_A)) {
+            fn_8019A40C(lbl_804BF560);
+            RPSndAudioMgr::instance()->startSystemSe((unsigned int)0xBF);
+            pGroup->mEC = 0x14;
+            pGroup->mE0 = 0xB;
+        }
+        break;
+    case 11:
+        if (--pGroup->mEC >= 0) {
+            break;
+        }
+
+        if (lbl_804BF560->mFlags & 1) {
+            break;
+        }
+
+        fn_802BABE8(lbl_804BF948, 0xD, 0);
+        fn_802A221C(lbl_804BF8D0);
+        pGroup->mE0 = 0;
+        break;
     }
 }

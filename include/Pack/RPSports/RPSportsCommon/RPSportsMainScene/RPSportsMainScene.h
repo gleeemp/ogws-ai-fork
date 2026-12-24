@@ -17,6 +17,19 @@ class RPSysLytMenuFrame;
  */
 class RPSportsMainScene : public RPSysScene {
 public:
+    /**
+     * @brief Destructor
+     */
+    virtual ~RPSportsMainScene();
+
+    virtual void Configure() override;    // at 0x44
+    virtual void LoadResource() override; // at 0x48
+    virtual void Reset() override;        // at 0x4C
+    virtual void Calculate() override;    // at 0x50
+    virtual void Exit() override;         // at 0x54
+    virtual void UserDraw() override;     // at 0x5C
+
+public:
     //! Screen the menu layout is drawn on
     RPGrpScreen* mpScreen; // at 0x44
 

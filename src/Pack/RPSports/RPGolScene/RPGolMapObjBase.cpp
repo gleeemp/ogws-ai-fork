@@ -9,12 +9,12 @@ extern "C" void Calc__10RPGrpModelFv(void* pModel);
 extern "C" void Entry__10RPGrpModelFv(void* pModel);
 
 // Declarations of functions defined in this unit
-extern "C" void fn_80290658(void* pObj, void* pArg);
+extern "C" void fn_80290658(RPGolMapObjBase* pObj, RPGolMapObjTransform* pSrc);
 
 /**
  * @brief Final construction step of the map object, entry point
  */
-extern "C" void fn_80290654(void* pObj, void* pArg) {
+extern "C" void fn_80290654(RPGolMapObjBase* pObj, RPGolMapObjTransform* pArg) {
     fn_80290658(pObj, pArg);
 }
 
@@ -158,8 +158,7 @@ extern "C" void fn_8028F9FC(RPGolMapObjBase* pObj, int flag) {
 extern "C" void fn_8028FCF0(RPGolMapObjBase* pObj, const char* pName, s32 index,
                            const GXColorS10* pPos) {
     RPGrpModel* pModel = pObj->mpModel;
-    u16 matIndex = pModel->GetMaterialIndex(pName);
-    RPGrpModelMaterial* pMaterial = pModel->mppMaterials[matIndex];
+    RPGrpModelMaterial* pMaterial = pModel->GetMaterial(pName);
     GXColorS10* pDst = &pMaterial->mTevColors[index];
     s16 r = pPos->r;
     s16 g = pPos->g;
@@ -173,23 +172,18 @@ extern "C" void fn_8028FCF0(RPGolMapObjBase* pObj, const char* pName, s32 index,
 }
 
 /**
- * @brief Stores a position into one entry of the model's node array
+ * @brief Stores a colour into one entry of every material's node array
  *
  * @param pObj Map object
  * @param index Entry index
- * @param pPos Position
+ * @param pColor Colour
  */
-// TODO(fork): 98% scheduling: the unroller places `i += 8` after entry 7 in
-// retail, after entry 8 in ours, and the last copy swaps entry/dst registers.
-extern "C" void fn_8028FD84(RPGolMapObjBase* pObj, int index, const s16* pPos) {
+extern "C" void fn_8028FD84(RPGolMapObjBase* pObj, int index, const GXColorS10* pColor) {
     int count = pObj->mpModel->GetMaterialNum();
     for (int i = 0; i < count; i++) {
         RPGrpModelMaterial* pMaterial = pObj->mpModel->mppMaterials[i];
         GXColorS10* pDst = &pMaterial->mTevColors[index];
-        pDst->r = pPos[0];
-        pDst->g = pPos[1];
-        pDst->b = pPos[2];
-        pDst->a = pPos[3];
+        *pDst = *pColor;
         pMaterial->SetSyncFlags(0x10);
     }
 }
@@ -201,7 +195,6 @@ extern "C" void fn_8028FD84(RPGolMapObjBase* pObj, int index, const s16* pPos) {
  * @param index Entry index
  * @param pColor Color
  */
-// TODO(fork): 98% scheduling: same unroller schedule as fn_8028FD84.
 extern "C" void fn_80290028(RPGolMapObjBase* pObj, int index,
                             const GXColor* pColor) {
     int count = pObj->mpModel->GetMaterialNum();
@@ -209,10 +202,7 @@ extern "C" void fn_80290028(RPGolMapObjBase* pObj, int index,
     while (i < count) {
         RPGrpModelMaterial* pMaterial = pObj->mpModel->mppMaterials[i];
         GXColor* pDst = &pMaterial->mTevKColors[index];
-        pDst->r = pColor->r;
-        pDst->g = pColor->g;
-        pDst->b = pColor->b;
-        pDst->a = pColor->a;
+        *pDst = *pColor;
         pMaterial->SetSyncFlags(0x10);
         i++;
     }
@@ -296,50 +286,43 @@ static inline void Transpose34(f32* pDst, const f32* pSrc) {
     }
 }
 
-struct Vec3f {
-    f32 x, y, z;
-};
-
 /**
  * @brief Copies the transform data of another object into this one
  *
  * @param pObj Map object
- * @param pArg Source object data
+ * @param pSrc Source transform
  */
-extern "C" void fn_80290658(void* pObj, void* pArg) {
-    u8* p = (u8*)pObj;
-    u8* a = (u8*)pArg;
+// TODO(fork): 83.94% scheduling: retail keeps two more VEC3 copies on the
+// stack (its frame is 0x60, ours 0x50) and writes the first matrix row before
+// loading the other two; the same instructions, in another order.
+extern "C" void fn_80290658(RPGolMapObjBase* pObj, RPGolMapObjTransform* pSrc) {
+    pObj->mpUnk8 = pSrc;
 
-    *(void**)(p + 0x8) = pArg;
+    nw4r::math::VEC3 position = pSrc->mUnk08;
+    f32* pPos = reinterpret_cast<f32*>(pObj->mpUnk4C);
+    pPos[0] = position.x;
+    pPos[1] = position.y;
+    pPos[2] = position.z;
 
-    f32* pMtx0 = *(f32**)(p + 0x4C);
+    nw4r::math::VEC3 row2 = pSrc->mUnk38;
+    nw4r::math::VEC3 row1 = pSrc->mUnk2C;
+    nw4r::math::VEC3 row0 = pSrc->mUnk20;
 
-    Vec3f v0 = *(Vec3f*)(a + 0x8);
-    pMtx0[0] = v0.x;
-    pMtx0[1] = v0.y;
-    pMtx0[2] = v0.z;
+    f32* pMtx = pObj->mpUnk48;
+    pMtx[0] = row2.x;
+    pMtx[1] = row2.y;
+    pMtx[2] = row2.z;
+    pMtx[3] = row1.x;
+    pMtx[4] = row1.y;
+    pMtx[5] = row1.z;
+    pMtx[6] = row0.x;
+    pMtx[7] = row0.y;
+    pMtx[8] = row0.z;
 
-    f32* pMtx1 = *(f32**)(p + 0x48);
-
-    Vec3f v1 = *(Vec3f*)(a + 0x38);
-    pMtx1[0] = v1.x;
-    pMtx1[1] = v1.y;
-    pMtx1[2] = v1.z;
-
-    Vec3f v2 = *(Vec3f*)(a + 0x2C);
-    pMtx1[3] = v2.x;
-    pMtx1[4] = v2.y;
-    pMtx1[5] = v2.z;
-
-    Vec3f v3 = *(Vec3f*)(a + 0x20);
-    pMtx1[6] = v3.x;
-    pMtx1[7] = v3.y;
-    pMtx1[8] = v3.z;
-
-    Vec3f v4 = *(Vec3f*)(a + 0x14);
-    *(f32*)(p + 0x3C) = v4.x;
-    *(f32*)(p + 0x40) = v4.y;
-    *(f32*)(p + 0x44) = v4.z;
+    nw4r::math::VEC3 scale = pSrc->mUnk14;
+    pObj->mScale.x = scale.x;
+    pObj->mScale.y = scale.y;
+    pObj->mScale.z = scale.z;
 }
 
 /**
@@ -505,7 +488,8 @@ extern "C" void fn_80290778(void* pObj, void* pArg1, void* pArg2, u16 model,
     u8* p = (u8*)pObj;
     (void)pArg2;
 
-    fn_80290658(pObj, pArg1);
+    fn_80290658(static_cast<RPGolMapObjBase*>(pObj),
+                static_cast<RPGolMapObjTransform*>(pArg1));
 
     *(void**)(p + 0x4) = Construct__10RPGrpModelFUsPCcUcUlUl(
         model, pName, (u8)arg8, arg10, arg9);

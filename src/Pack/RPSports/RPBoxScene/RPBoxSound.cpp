@@ -1,37 +1,55 @@
+#include <Pack/types_pack.h>
+
+#include <Pack/RPAudio.h>
+#include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndUtility.h>
+#include <Pack/RPSports/RPBoxScene.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxSndFxSetup.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSound.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxSoundActor.h>
 #include <Pack/RPUtility/RPUtlDohMath.h>
-#include <Pack/types_pack.h>
+
 #include <egg/core.h>
-#include <Pack/RPAudio/RPSndAudioMgr.h>
-#include <Pack/RPSports/RPBoxScene/RPBoxSndFxSetup.h>
+
 #include <nw4r/math.h>
-#include <Pack/RPSports/RPBoxScene.h>
 #include <nw4r/snd/snd_Sound3DActor.h>
 
-#include <Pack/RPAudio.h>
-
 // Sound id tables, in the retail object's order
-const u32 lbl_803908E0[102] = {77, 225, 80, 103, 40, 76, 50, 52, 54, 56, 58, 41, 0, 51, 53, 55, 57, 59, 149, 151, 153, 155, 157, 159, 161, 163, 165, 167, 150, 152, 154, 156, 158, 160, 162, 164, 166, 168, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 185, 187, 189, 191, 171, 169, 186, 188, 190, 192, 172, 170, 0, 2, 4, 6, 117, 87, 89, 91, 93, 117, 1, 3, 5, 7, 118, 88, 90, 92, 94, 118, 8, 10, 12, 14, 16, 18, 44, 46, 48, 60, 62, 9, 11, 13, 15, 17, 19, 45, 47, 49, 61, 63};
-// TODO(fork): 80390878 (26 ids) stays in the split object: defining it here
-// costs fn_802ED3F8 three points.
-extern const u32 lbl_80390878[];
+static const u32 sSeTable0[14] = {83,  85,  113, 114, 42, 64, 119,
+                                  120, 121, 122, 78,  79, 82, 81};
+static const u32 sSeTable1[12] = {84, 86, 115, 116, 43, 65, 0, 0, 0, 0, 0, 0};
+static const u32 sSystemSeTable[4] = {77, 225, 80, 103};
+static const u32 sSeTable2[7] = {40, 76, 50, 52, 54, 56, 58};
+static const u32 sSeTable3[7] = {41, 0, 51, 53, 55, 57, 59};
+static const u32 sSeTable4[10] = {149, 151, 153, 155, 157,
+                                  159, 161, 163, 165, 167};
+static const u32 sSeTable5[10] = {150, 152, 154, 156, 158,
+                                  160, 162, 164, 166, 168};
+static const u32 sSeTable6[10] = {173, 174, 175, 176, 177,
+                                  178, 179, 180, 181, 182};
+static const u32 sSeTable7[6] = {185, 187, 189, 191, 171, 169};
+static const u32 sSeTable8[6] = {186, 188, 190, 192, 172, 170};
+static const u32 sSeTable9[2][5] = {{0, 2, 4, 6, 117}, {87, 89, 91, 93, 117}};
+static const u32 sSeTable10[2][5] = {{1, 3, 5, 7, 118}, {88, 90, 92, 94, 118}};
+static const u32 sSeTable11[11] = {8, 10, 12, 14, 16, 18, 44, 46, 48, 60, 62};
+static const u32 sSeTable12[11] = {9, 11, 13, 15, 17, 19, 45, 47, 49, 61, 63};
 const u32 lbl_80390A78[3] = {125, 126, 127};
 const u32 lbl_80390A84[3] = {128, 129, 130};
 const u32 lbl_80390A90[9] = {132, 133, 135, 134, 140, 138, 139, 136, 137};
 const u32 lbl_80390AB4[9] = {104, 105, 106, 107, 108, 109, 110, 111, 112};
-const u32 lbl_80390AD8[14] = {141, 141, 145, 143, 144, 142, 0, 146, 147, 148, 1, 2, 4, 8};
+const u32 lbl_80390AD8[10] = {141, 141, 145, 143, 144, 142, 0, 146, 147, 148};
+// Remote speaker flag of each controller channel
+static const u32 sRemoteFlags[4] = {1, 2, 4, 8};
 
 /**
  * @brief Reverb configuration arguments
  */
 struct Unk802EE324Args {
-    s32 m00;                                      // at 0x0
-    f32 m04;                                      // at 0x4
-    f32 m08;                                      // at 0x8
-    f32 m0C;                                      // at 0xC
-    nw4r::snd::FxReverbHi::ReverbHiParam mParam;   // at 0x10
+    s32 m00;                                     // at 0x0
+    f32 m04;                                     // at 0x4
+    f32 m08;                                     // at 0x8
+    f32 m0C;                                     // at 0xC
+    nw4r::snd::FxReverbHi::ReverbHiParam mParam; // at 0x10
 };
 
 /**
@@ -80,7 +98,8 @@ void RPBoxSndFxSetup::setFx(s32 type) {
             nw4r::snd::OUTPUT_MODE_DPL2) {
             pMgr->setFxReverbHiDpl2(
                 nw4r::snd::AUX_A,
-                (const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*)&args.mParam);
+                (const nw4r::snd::FxReverbHiDpl2::ReverbHiDpl2Param*)&args
+                    .mParam);
         } else {
             pMgr->setFxReverbHi(nw4r::snd::AUX_A, &args.mParam);
         }
@@ -106,17 +125,19 @@ Unk802EE1DCObj::Unk802EE1DCObj() : mpActor(NULL) {
     static_cast<RPBoxSndFxSetup*>(mpUnk0)->setFx(0);
 }
 
-// TODO(fork): 99.98% other: the loop-hoisted address of the sixteen-handle
-// actor's handle-set vtable is an absolute immediate in the reference object
-// while our object keeps a relocation to the vtable symbol.
+// TODO(fork): 99.98% other: 309 instructions and only 2 words differ, both the
+// halves of the hoisted handle-set vtable address at +0x54 and +0x7C: the
+// reference object holds them as absolutes (its high half travels through a
+// stack slot, which the reference's relocation pass cannot follow through),
+// while ours keeps the relocation to the vtable symbol. Linked they are equal,
+// so no source spelling closes it.
 /**
  * @brief Sets up the boxing scene's sound actors
  *
  * @param pObj Sound object
  */
 extern "C" void fn_802EDB50(Unk802EE1DCObj* pObj) {
-    RPSndAudioMgr::instance()->attachArchive("rp_Box_sound.brsar",
-                                             false, NULL);
+    RPSndAudioMgr::instance()->attachArchive("rp_Box_sound.brsar", false, NULL);
     RPSndAudioMgr::instance()->loadGroup(0u, NULL, 0);
 
     for (s32 i = 0; i < 2; i++) {
@@ -131,42 +152,6 @@ extern "C" void fn_802EDB50(Unk802EE1DCObj* pObj) {
 
     pObj->mpActor = new RPBoxSoundActor16();
 }
-
-/**
- * @brief Object handled by this unit
- */
-struct Unk802ED010 {
-    nw4r::snd::Sound3DActor* mActors[4]; // at 0x0
-    u8 pad_10[0x4];                     // at 0x10
-    nw4r::math::VEC3 mVec14;            // at 0x14
-    nw4r::math::VEC3 mVec20;            // at 0x20
-    nw4r::math::VEC3 mVec2C;            // at 0x2C
-    u8 pad_38[0x10];                    // at 0x38
-    nw4r::math::VEC3 mVec48;            // at 0x48
-    nw4r::math::VEC3 mVec54;            // at 0x54
-    nw4r::math::VEC3 mVec60;            // at 0x60
-    u8 pad_6C[0x4];                     // at 0x6C
-    u32 field_0x70;                     // at 0x70
-};
-
-struct Unk80390878 {
-    u32 mSounds00[14];    // at 0x0
-    u32 mSounds38[16];    // at 0x38
-    u32 mTable78[7];      // at 0x78
-    u32 mTable94[7];      // at 0x94
-    u32 mSoundsB0[10];    // at 0xB0
-    u32 mSoundsD8[10];    // at 0xD8
-    u32 mSounds100[2];    // at 0x100
-    u8 pad_108[0x20];     // at 0x108
-    u32 mSounds128[6];    // at 0x128
-    u32 mSounds140[6];    // at 0x140
-    u32 field_158[2][5];  // at 0x158
-    u32 field_180[2][5];  // at 0x180
-    u32 field_1A8[11];    // at 0x1A8
-    u32 field_1D4[11];    // at 0x1D4
-    u8 pad_200[0x88];     // at 0x200
-    u32 mPlayerIds[10];   // at 0x288
-};
 
 extern "C" s8 fn_802F5AB0(void* pPlayer);
 
@@ -189,35 +174,40 @@ struct Unk802ED24CState {
 };
 
 struct Unk802ED24CFlags {
-    u8 pad_00[0x44];  // at 0x0
-    u32 field_0x44;   // at 0x44
+    u8 pad_00[0x44]; // at 0x0
+    u32 field_0x44;  // at 0x44
 };
 
 struct Unk802ED24CScene {
-    u8 pad_00[0x9C];             // at 0x0
-    Unk802ED24CLocal* mpLocal;   // at 0x9C
-    Unk802ED24CState* mpA0;      // at 0xA0
-    u8 pad_A4[0xAC - 0xA4];      // at 0xA4
-    Unk802ED24CState* mpAC;      // at 0xAC
-    u8 pad_B0[0xB4 - 0xB0];      // at 0xB0
-    Unk802ED24CFlags* mpB4;      // at 0xB4
+    u8 pad_00[0x9C];           // at 0x0
+    Unk802ED24CLocal* mpLocal; // at 0x9C
+    Unk802ED24CState* mpA0;    // at 0xA0
+    u8 pad_A4[0xAC - 0xA4];    // at 0xA4
+    Unk802ED24CState* mpAC;    // at 0xAC
+    u8 pad_B0[0xB4 - 0xB0];    // at 0xB0
+    Unk802ED24CFlags* mpB4;    // at 0xB4
 };
 
 extern Unk802ED24CScene* lbl_804BF958;
 
-struct Unk802ED6C0Entry {
-    u8 pad_00[0x4];                 // at 0x0
-    RPBoxSoundActor* mp04;           // at 0x4
-    u8 pad_08[0x8];                 // at 0x8
-    RPBoxSoundActor16* mp10;         // at 0x10
-    u8 pad_14[0x20];                // at 0x14
-};
+/**
+ * @brief Gets the remote speaker flag of a player's controller
+ */
+static inline u32 GetRemoteFlag(u8 player) {
+    s8 channel = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[player]->mpUnkB4);
+    return channel >= 0 ? sRemoteFlags[channel] : 0;
+}
 
-struct Unk802ED6C0Obj {
-    Unk802ED6C0Entry mEntries[2]; // at 0x0
-    u8 pad_68[0x8];              // at 0x68
-    s32 field_0x70;              // at 0x70
-};
+/**
+ * @brief Gets the output mode of a player's sound
+ */
+static inline int GetRemoteMode(int player) {
+    int mode = 2;
+    if (player == 0) {
+        mode = 1;
+    }
+    return mode;
+}
 
 extern "C" void fn_802E1A3C(void* pObj, int arg);
 extern "C" void fn_802E25C8(void* pObj, int arg, s32 mode);
@@ -225,15 +215,6 @@ extern "C" void fn_802E25C8(void* pObj, int arg, s32 mode);
 extern "C" void fn_802E0DEC(void* pObj, f32 value, int arg);
 extern "C" void fn_802E1B30(void* pObj, f32 value, int arg, s32 mode);
 extern "C" void fn_802E1118(void* pObj, u32 arg, f32 value);
-
-struct Unk802ED8C8Entry {
-    u8 pad_00[0x4];                 // at 0x0
-    RPBoxSoundActor* mp04;         // at 0x4
-    RPBoxSoundActor* mp08[2];      // at 0x8
-    u8 pad_10[0x4];                 // at 0x10
-    nw4r::math::VEC3 mVec14;        // at 0x14
-    nw4r::math::VEC3 mVec20[2];     // at 0x20
-};
 
 extern "C" void fn_802E0DD4();
 extern "C" void fn_802E0DE0();
@@ -245,32 +226,32 @@ extern "C" void fn_802E1B24();
  *
  * @param pObj Object to reset
  */
-extern "C" void fn_802EDAAC(Unk802ED010* pObj) {
-    pObj->mVec14.x = RPUtlDohMath::VEC3_ZERO.x;
-    pObj->mVec14.y = RPUtlDohMath::VEC3_ZERO.y;
-    pObj->mVec14.z = RPUtlDohMath::VEC3_ZERO.z;
+extern "C" void fn_802EDAAC(Unk802EE1DCObj* pObj) {
+    pObj->mEntries[0].mVec10.x = RPUtlDohMath::VEC3_ZERO.x;
+    pObj->mEntries[0].mVec10.y = RPUtlDohMath::VEC3_ZERO.y;
+    pObj->mEntries[0].mVec10.z = RPUtlDohMath::VEC3_ZERO.z;
 
-    pObj->mVec20.x = RPUtlDohMath::VEC3_ZERO.x;
-    pObj->mVec20.y = RPUtlDohMath::VEC3_ZERO.y;
-    pObj->mVec20.z = RPUtlDohMath::VEC3_ZERO.z;
+    pObj->mEntries[0].mVecs[0].x = RPUtlDohMath::VEC3_ZERO.x;
+    pObj->mEntries[0].mVecs[0].y = RPUtlDohMath::VEC3_ZERO.y;
+    pObj->mEntries[0].mVecs[0].z = RPUtlDohMath::VEC3_ZERO.z;
 
-    pObj->mVec2C.x = RPUtlDohMath::VEC3_ZERO.x;
-    pObj->mVec2C.y = RPUtlDohMath::VEC3_ZERO.y;
-    pObj->mVec2C.z = RPUtlDohMath::VEC3_ZERO.z;
+    pObj->mEntries[0].mVecs[1].x = RPUtlDohMath::VEC3_ZERO.x;
+    pObj->mEntries[0].mVecs[1].y = RPUtlDohMath::VEC3_ZERO.y;
+    pObj->mEntries[0].mVecs[1].z = RPUtlDohMath::VEC3_ZERO.z;
 
-    pObj->mVec48.x = RPUtlDohMath::VEC3_ZERO.x;
-    pObj->mVec48.y = RPUtlDohMath::VEC3_ZERO.y;
-    pObj->mVec48.z = RPUtlDohMath::VEC3_ZERO.z;
+    pObj->mEntries[1].mVec10.x = RPUtlDohMath::VEC3_ZERO.x;
+    pObj->mEntries[1].mVec10.y = RPUtlDohMath::VEC3_ZERO.y;
+    pObj->mEntries[1].mVec10.z = RPUtlDohMath::VEC3_ZERO.z;
 
-    pObj->mVec54.x = RPUtlDohMath::VEC3_ZERO.x;
-    pObj->mVec54.y = RPUtlDohMath::VEC3_ZERO.y;
-    pObj->mVec54.z = RPUtlDohMath::VEC3_ZERO.z;
+    pObj->mEntries[1].mVecs[0].x = RPUtlDohMath::VEC3_ZERO.x;
+    pObj->mEntries[1].mVecs[0].y = RPUtlDohMath::VEC3_ZERO.y;
+    pObj->mEntries[1].mVecs[0].z = RPUtlDohMath::VEC3_ZERO.z;
 
-    pObj->mVec60.x = RPUtlDohMath::VEC3_ZERO.x;
-    pObj->mVec60.y = RPUtlDohMath::VEC3_ZERO.y;
-    pObj->mVec60.z = RPUtlDohMath::VEC3_ZERO.z;
+    pObj->mEntries[1].mVecs[1].x = RPUtlDohMath::VEC3_ZERO.x;
+    pObj->mEntries[1].mVecs[1].y = RPUtlDohMath::VEC3_ZERO.y;
+    pObj->mEntries[1].mVecs[1].z = RPUtlDohMath::VEC3_ZERO.z;
 
-    pObj->field_0x70 = 0;
+    pObj->mUnk70 = 0;
 }
 
 /**
@@ -278,34 +259,27 @@ extern "C" void fn_802EDAAC(Unk802ED010* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 97.96% registers: loop counter lands in r30, retail keeps it in r28
-extern "C" void fn_802ED8C8(Unk802ED8C8Entry* pObj) {
+extern "C" void fn_802ED8C8(Unk802EE1DCObj* pObj) {
     fn_802E0DD4();
     fn_802E1B18();
-    for (s32 i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         fn_802E1B18();
     }
 
     if ((lbl_804BF958->mpB4->field_0x44 & 0x100) != 0) {
         fn_802E0DE0();
         fn_802E1B24();
-        for (s32 i = 0; i < 2; i++) {
+        for (int i = 0; i < 2; i++) {
             fn_802E1B24();
         }
     }
 
-    nw4r::math::VEC3* pVec14 = &pObj->mVec14;
-    nw4r::math::VEC3* pVec20 = pObj->mVec20;
-    Unk802ED8C8Entry* pEntry = pObj;
-    for (s32 i = 0; i < 2; i++) {
-        pEntry->mp04->set3DPosition(*pVec14);
-        for (s32 j = 0; j < 2; j++) {
-            pEntry->mp08[j]->set3DPosition(pVec20[j]);
+    for (int i = 0; i < 2; i++) {
+        pObj->mEntries[i].mpUnk0->set3DPosition(pObj->mEntries[i].mVec10);
+        for (int j = 0; j < 2; j++) {
+            pObj->mEntries[i].mpActors[j]->set3DPosition(
+                pObj->mEntries[i].mVecs[j]);
         }
-
-        pEntry = (Unk802ED8C8Entry*)((u8*)pEntry + 0x34);
-        pVec14 = (nw4r::math::VEC3*)((u8*)pVec14 + 0x34);
-        pVec20 = (nw4r::math::VEC3*)((u8*)pVec20 + 0x34);
     }
 
     RPGrpView* pView = RPGrpRenderer::GetCurrent()->GetView(2);
@@ -324,21 +298,22 @@ extern "C" void fn_802ED8C8(Unk802ED8C8Entry* pObj) {
  * @param idx Sound table index
  * @param player Player index
  */
-// TODO(fork): 84.68% registers: pSounds sits in r27 not r30 and member arrays load as add+lwz
-extern "C" void fn_802ED6C0(Unk802ED6C0Obj* pObj, s32 idx, s32 player) {
-    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
-
+// TODO(fork): only the last call differs: retail loads the actor and the sound
+// id before it picks the output mode
+extern "C" void fn_802ED6C0(Unk802EE1DCObj* pObj, s32 idx, s32 player) {
     if (idx > 5) {
-        s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
-        u32 value = id >= 0 ? pSounds->mPlayerIds[id] : 0;
+        u32 flag = GetRemoteFlag(0);
 
-        pObj->mEntries[0].mp04->mRemoteFlag = value;
-        pObj->mEntries[0].mp10->mRemoteFlag = value;
-        fn_802E1A3C(pObj->mEntries[0].mp04, pSounds->mSounds00[idx]);
+        pObj->mEntries[0].mpUnk0->mRemoteFlag = flag;
+        pObj->mEntries[0].mpUnkC->mRemoteFlag = flag;
+        fn_802E1A3C(pObj->mEntries[0].mpUnk0, sSeTable0[idx]);
         return;
     }
 
-    if (pObj->field_0x70 == 2) {
+    if (pObj->mUnk70 == 2) {
+        if (pObj->mUnk70 != 2) {
+            return;
+        }
         if (idx <= 0xA) {
             return;
         }
@@ -347,40 +322,27 @@ extern "C" void fn_802ED6C0(Unk802ED6C0Obj* pObj, s32 idx, s32 player) {
         }
     }
 
-    s8 id = fn_802F5AB0(
-        lbl_804BF958->mpLocal->mpPlayers[(u8)player]->mpUnkB4);
-    u32 value = id >= 0 ? pSounds->mPlayerIds[id] : 0;
-
-    pObj->mEntries[(u8)player].mp04->mRemoteFlag = value;
-    pObj->mEntries[(u8)player].mp10->mRemoteFlag = value;
+    u32 flag = GetRemoteFlag(player);
+    pObj->mEntries[(u8)player].mpUnk0->mRemoteFlag = flag;
+    pObj->mEntries[(u8)player].mpUnkC->mRemoteFlag = flag;
 
     if (lbl_804BF958->mpA0->field_0x0 != 4) {
-        fn_802E1A3C(pObj->mEntries[player].mp04, pSounds->mSounds00[idx]);
+        fn_802E1A3C(pObj->mEntries[player].mpUnk0, sSeTable0[idx]);
     } else {
-        s32 sel = 2;
-        if (player == 0) {
-            sel = 1;
-        }
-        fn_802E25C8(pObj->mEntries[player].mp10, pSounds->mSounds00[idx], sel);
+        fn_802E25C8(pObj->mEntries[player].mpUnkC, sSeTable0[idx],
+                    GetRemoteMode(player));
     }
 
     if (idx < 6) {
-        s8 id2 = fn_802F5AB0(
-            lbl_804BF958->mpLocal->mpPlayers[(u8)player]->mpUnkB4);
-        u32 value2 = id2 >= 0 ? pSounds->mPlayerIds[id2] : 0;
-
-        pObj->mEntries[(u8)player].mp04->mRemoteFlag = value2;
-        pObj->mEntries[(u8)player].mp10->mRemoteFlag = value2;
+        u32 flag2 = GetRemoteFlag(player);
+        pObj->mEntries[(u8)player].mpUnk0->mRemoteFlag = flag2;
+        pObj->mEntries[(u8)player].mpUnkC->mRemoteFlag = flag2;
 
         if (lbl_804BF958->mpA0->field_0x0 != 4) {
-            fn_802E1A3C(pObj->mEntries[player].mp04, pSounds->mSounds38[idx]);
+            fn_802E1A3C(pObj->mEntries[player].mpUnk0, sSeTable1[idx]);
         } else {
-            s32 sel2 = 2;
-            if (player == 0) {
-                sel2 = 1;
-            }
-            fn_802E25C8(pObj->mEntries[player].mp10, pSounds->mSounds38[idx],
-                        sel2);
+            fn_802E25C8(pObj->mEntries[player].mpUnkC, sSeTable1[idx],
+                        GetRemoteMode(player));
         }
     }
 }
@@ -391,7 +353,7 @@ extern "C" void fn_802ED6C0(Unk802ED6C0Obj* pObj, s32 idx, s32 player) {
  * @param index Index of the sound effect
  */
 extern "C" void fn_802ED628(void* /* unused */, s32 index) {
-    RPSndAudioMgr::instance()->startSystemSe(lbl_803908E0[index]);
+    RPSndAudioMgr::instance()->startSystemSe(sSystemSeTable[index]);
 }
 
 /**
@@ -402,14 +364,11 @@ extern "C" void fn_802ED628(void* /* unused */, s32 index) {
  * @param arg2 Entry index
  * @param f1 Sound parameter
  */
-// TODO(fork): 86.32% registers: the remaining table loads fold to add+lwz
-// (the known MWCC 3.0a5.2 wall), the mode select schedules late and the
-// entry actor lands in r3 where retail keeps r4
-extern "C" void fn_802ED3F8(Unk802ED6C0Obj* pObj, s32 arg1, s32 arg2, f32 f1) {
-    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
-
+// TODO(fork): only the last call differs, as in fn_802ED6C0: the mode is picked
+// after the arguments are loaded
+extern "C" void fn_802ED3F8(Unk802EE1DCObj* pObj, s32 arg1, s32 arg2, f32 f1) {
     if (arg1 == 0) {
-        if (pObj->field_0x70 != 0) {
+        if (pObj->mUnk70 != 0) {
             return;
         }
 
@@ -417,100 +376,58 @@ extern "C" void fn_802ED3F8(Unk802ED6C0Obj* pObj, s32 arg1, s32 arg2, f32 f1) {
             return;
         }
 
-        s8 id = fn_802F5AB0(
-            lbl_804BF958->mpLocal->mpPlayers[(u8)arg2]->mpUnkB4);
-        u32 value = id >= 0 ? pSounds->mPlayerIds[id] : 0;
-
-        pObj->mEntries[(u8)arg2].mp04->mRemoteFlag = value;
-        pObj->mEntries[(u8)arg2].mp10->mRemoteFlag = value;
+        u32 flag = GetRemoteFlag(arg2);
+        pObj->mEntries[(u8)arg2].mpUnk0->mRemoteFlag = flag;
+        pObj->mEntries[(u8)arg2].mpUnkC->mRemoteFlag = flag;
 
         if (lbl_804BF958->mpA0->field_0x0 != 4) {
-            u32* pTbl = pSounds->mTable78;
-            pTbl += arg1;
-            fn_802E0DEC(pObj->mEntries[arg2].mp04, f1, *pTbl);
-            u32* pTbl2 = pSounds->mTable94;
-            pTbl2 += arg1;
-            fn_802E0DEC(pObj->mEntries[arg2].mp04, f1, *pTbl2);
+            fn_802E0DEC(pObj->mEntries[arg2].mpUnk0, f1, sSeTable2[arg1]);
+            fn_802E0DEC(pObj->mEntries[arg2].mpUnk0, f1, sSeTable3[arg1]);
         } else {
-            s32 sel = 2;
-            if (arg2 == 0) {
-                sel = 1;
-            }
-            u32* pTbl = pSounds->mTable78;
-            pTbl += arg1;
-            fn_802E1B30(pObj->mEntries[arg2].mp10, f1, *pTbl, sel);
-            s32 sel2 = 2;
-            if (arg2 == 0) {
-                sel2 = 1;
-            }
-            u32* pTbl2 = pSounds->mTable94;
-            pTbl2 += arg1;
-            fn_802E1B30(pObj->mEntries[arg2].mp10, f1, *pTbl2, sel2);
+            fn_802E1B30(pObj->mEntries[arg2].mpUnkC, f1, sSeTable2[arg1],
+                        GetRemoteMode(arg2));
+            fn_802E1B30(pObj->mEntries[arg2].mpUnkC, f1, sSeTable3[arg1],
+                        GetRemoteMode(arg2));
         }
         return;
     }
 
-    s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
-    u32 value = id >= 0 ? pSounds->mPlayerIds[id] : 0;
+    u32 flag = GetRemoteFlag(0);
+    pObj->mEntries[0].mpUnk0->mRemoteFlag = flag;
+    pObj->mEntries[0].mpUnkC->mRemoteFlag = flag;
 
-    pObj->mEntries[0].mp04->mRemoteFlag = value;
-    pObj->mEntries[0].mp10->mRemoteFlag = value;
-
-    u32* pTbl = pSounds->mTable78;
-    pTbl += arg1;
-    fn_802E1118(pObj->mEntries[0].mp04, *pTbl, f1);
+    fn_802E1118(pObj->mEntries[0].mpUnk0, sSeTable2[arg1], f1);
     if (arg1 != 1) {
-        s8 id2 = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
-        u32 value2 = id2 >= 0 ? pSounds->mPlayerIds[id2] : 0;
-
-        pObj->mEntries[0].mp04->mRemoteFlag = value2;
-        pObj->mEntries[0].mp10->mRemoteFlag = value2;
-        u32* pTbl2 = pSounds->mTable94;
-        pTbl2 += arg1;
-        fn_802E1118(pObj->mEntries[0].mp04, *pTbl2, f1);
+        u32 flag2 = GetRemoteFlag(0);
+        pObj->mEntries[0].mpUnk0->mRemoteFlag = flag2;
+        pObj->mEntries[0].mpUnkC->mRemoteFlag = flag2;
+        fn_802E1118(pObj->mEntries[0].mpUnk0, sSeTable3[arg1], f1);
     }
 }
 
-// TODO(fork): 93.32% registers: the player-id array still loads as add+lwz
-// where retail materializes the table base and uses lwzx, and the sound-table
-// base is materialized before the index scale where retail scales first
-extern "C" void fn_802ED24C(u32 /* unused */, u32 idxArg, u32 mask) {
-    u8 idx = (u8)idxArg;
-    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
-    u32 player = 0;
+extern "C" void fn_802ED24C(u32 /* unused */, u8 idx, u32 mask) {
+    u32 flags = 0;
 
     if (mask & 1) {
-        s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
-        if (id >= 0) {
-            player = pSounds->mPlayerIds[id];
-        } else {
-            player = 0;
-        }
+        flags = GetRemoteFlag(0);
     }
 
     if (mask & 2) {
-        s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[1]->mpUnkB4);
-        player |= id >= 0 ? pSounds->mPlayerIds[id] : 0;
+        flags |= GetRemoteFlag(1);
     }
 
-    if (player != 0) {
+    if (flags != 0) {
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        u32* pSe0 = pSounds->mSoundsB0;
-        pSe0 += idx;
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe0)) {
-            pMgr->setRemote(player);
+        if (pMgr->startSound(pMgr->getSystemSeHandle(), sSeTable4[idx])) {
+            pMgr->setRemote(flags);
         }
 
         pMgr = RPSndAudioMgr::instance();
-        u32* pSe1 = pSounds->mSoundsD8;
-        pSe1 += idx;
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe1)) {
-            pMgr->setRemote(player);
+        if (pMgr->startSound(pMgr->getSystemSeHandle(), sSeTable5[idx])) {
+            pMgr->setRemote(flags);
         }
     } else {
-        u32* pSe2 = pSounds->mSounds100;
-        pSe2 += idx;
-        RPSndAudioMgr::instance()->startSystemSe(*pSe2);
+        RPSndAudioMgr::instance()->startSystemSe(sSeTable6[idx]);
     }
 }
 
@@ -521,43 +438,27 @@ extern "C" void fn_802ED24C(u32 /* unused */, u32 idxArg, u32 mask) {
  * @param idx Sound table index
  * @param mask Player mask
  */
-// TODO(fork): 96.36% scheduling: idx*4 lands after the table-base add at two
-// sites, and the second player-id load still folds to add+lwz
 extern "C" void fn_802ED010(u32 /* unused */, u32 idx, u32 mask) {
-    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
-
     if ((u32)(idx - 4) <= 1) {
-        u32 player = 0;
+        u32 flags = 0;
 
         if (mask & 1) {
-            s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[0]->mpUnkB4);
-            if (id >= 0) {
-                u32* pIds = pSounds->mPlayerIds;
-                pIds += id;
-                player = *pIds;
-            } else {
-                player = 0;
-            }
+            flags = GetRemoteFlag(0);
         }
 
         if (mask & 2) {
-            s8 id = fn_802F5AB0(lbl_804BF958->mpLocal->mpPlayers[1]->mpUnkB4);
-            player |= id >= 0 ? pSounds->mPlayerIds[id] : 0;
+            flags |= GetRemoteFlag(1);
         }
 
-        if (player != 0) {
+        if (flags != 0) {
             RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-            u32* pSe = pSounds->mSounds128;
-            pSe += idx;
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe)) {
-                pMgr->setRemote(player);
+            if (pMgr->startSound(pMgr->getSystemSeHandle(), sSeTable7[idx])) {
+                pMgr->setRemote(flags);
             }
 
             pMgr = RPSndAudioMgr::instance();
-            u32* pSe2 = pSounds->mSounds140;
-            pSe2 += idx;
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe2)) {
-                pMgr->setRemote(player);
+            if (pMgr->startSound(pMgr->getSystemSeHandle(), sSeTable8[idx])) {
+                pMgr->setRemote(flags);
             }
         } else {
             RPSndAudioMgr::instance()->startSystemSe(
@@ -565,16 +466,12 @@ extern "C" void fn_802ED010(u32 /* unused */, u32 idx, u32 mask) {
         }
     } else {
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        u32* pSe = pSounds->mSounds128;
-        pSe += idx;
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe)) {
+        if (pMgr->startSound(pMgr->getSystemSeHandle(), sSeTable7[idx])) {
             pMgr->setRemote(0xF);
         }
 
         pMgr = RPSndAudioMgr::instance();
-        u32* pSe2 = pSounds->mSounds140;
-        pSe2 += idx;
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), *pSe2)) {
+        if (pMgr->startSound(pMgr->getSystemSeHandle(), sSeTable8[idx])) {
             pMgr->setRemote(0xF);
         }
     }
@@ -586,19 +483,6 @@ extern "C" void fn_802E2250(void* pObj, f32 value, int arg, s32 mode);
 
 // Extern Data
 extern const u32 lbl_804C51D8[2];
-
-struct Unk802ECCDCEntry {
-    u8 pad_00[0x8];     // at 0x0
-    RPBoxSoundActor* mpSlots[2]; // at 0x8
-    RPBoxSoundActor16* mp10;  // at 0x10
-    u8 pad_14[0x34 - 0x14]; // at 0x14
-};
-
-struct Unk802ECCDCObj {
-    Unk802ECCDCEntry mEntries[2]; // at 0x0
-    u8 pad_68[0x8];               // at 0x68
-    s32 field_70;                 // at 0x70
-};
 
 extern "C" void fn_802E18F0(void* pObj, f32 value, int arg);
 extern "C" void fn_802E240C(void* pObj, f32 value, u32 id, s32 mode);
@@ -613,91 +497,55 @@ extern "C" void fn_802ECF7C(s32, s32 index) {
 /**
  * @brief Updates one sound parameter of the boxing scene
  */
-// TODO(fork): 85.11% registers: the row bases are hoisted into r6/r31 where retail
-// re-materializes addi per use, the unk row stride is added to the base before the id
-// scale where retail adds id*4 + unk*0x14 first, and the sound-id base is hoisted
-// above the player test
-extern "C" void fn_802ECE1C(Unk802ECCDCObj* pObj, s32 index, s32 slot, s32 id,
+// TODO(fork): retail recomputes unk * 0x14 for each table lookup, and keeps the
+// remote flag in r4
+extern "C" void fn_802ECE1C(Unk802EE1DCObj* pObj, s32 index, s32 slot, s32 id,
                             s32 unk, f32 value) {
-    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
-
-    if (pObj->field_70 != 0) {
+    if (pObj->mUnk70 != 0) {
         return;
     }
 
-    s8 player = fn_802F5AB0(
-        lbl_804BF958->mpLocal->mpPlayers[(u8)index]->mpUnkB4);
-    u32* pIds = pSounds->mPlayerIds;
-    u32 sound = (player >= 0) ? pIds[player] : 0;
+    u32 flag = GetRemoteFlag(index);
+    pObj->mEntries[index].mpActors[(u8)slot]->mRemoteFlag = flag;
+    pObj->mEntries[index].mpUnkC->mRemoteFlag = flag;
 
-    Unk802ECCDCEntry* pEntry = &pObj->mEntries[index];
-    pEntry->mpSlots[(u8)slot]->mRemoteFlag = sound;
-    pEntry->mp10->mRemoteFlag = sound;
-
-    u32(*pFlatA)[5] = pSounds->field_158;
-    u32(*pFlatB)[5] = pSounds->field_180;
     if (lbl_804BF958->mpA0->field_0x0 != 4) {
-        fn_802E18F0(pEntry->mpSlots[(u8)slot], value, pFlatA[unk][id]);
-        fn_802E18F0(pEntry->mpSlots[(u8)slot], value, pFlatB[unk][id]);
+        fn_802E18F0(pObj->mEntries[index].mpActors[(u8)slot], value,
+                    sSeTable9[unk][id]);
+        fn_802E18F0(pObj->mEntries[index].mpActors[(u8)slot], value,
+                    sSeTable10[unk][id]);
     } else {
-        s32 mode = 2;
-        if (index == 0) {
-            mode = 1;
-        }
-        fn_802E240C(pEntry->mp10, value, pFlatA[unk][id], mode);
-        s32 mode2 = 2;
-        if (index == 0) {
-            mode2 = 1;
-        }
-        fn_802E240C(pEntry->mp10, value, pFlatB[unk][id], mode2);
+        fn_802E240C(pObj->mEntries[index].mpUnkC, value, sSeTable9[unk][id],
+                    GetRemoteMode(index));
+        fn_802E240C(pObj->mEntries[index].mpUnkC, value, sSeTable10[unk][id],
+                    GetRemoteMode(index));
     }
 }
 
 /**
  * @brief Updates one sound parameter of the boxing scene
  */
-// TODO(fork): 83.00% registers: the sound value lands in r4 where retail has r0 (which
-// shifts the entry-offset temp to r0), the table base is added before the id scale, and
-// the second pan branch loads its table before the mode test where ours tests first
-extern "C" void fn_802ECCDC(Unk802ECCDCObj* pObj, s32 index, s32 slot, s32 id,
+// TODO(fork): only the last call differs, as in fn_802ED6C0
+extern "C" void fn_802ECCDC(Unk802EE1DCObj* pObj, s32 index, s32 slot, s32 id,
                             f32 value) {
-    Unk80390878* pSounds = (Unk80390878*)lbl_80390878;
-
-    if (pObj->field_70 != 0) {
+    if (pObj->mUnk70 != 0) {
         return;
     }
 
-    s8 player = fn_802F5AB0(
-        lbl_804BF958->mpLocal->mpPlayers[(u8)index]->mpUnkB4);
-
-    u32 sound = (player >= 0) ? pSounds->mPlayerIds[player] : 0;
-
-    Unk802ECCDCEntry* pEntry = &pObj->mEntries[index];
-    pEntry->mpSlots[(u8)slot]->mRemoteFlag = sound;
-    pEntry->mp10->mRemoteFlag = sound;
+    u32 flag = GetRemoteFlag(index);
+    pObj->mEntries[index].mpActors[(u8)slot]->mRemoteFlag = flag;
+    pObj->mEntries[index].mpUnkC->mRemoteFlag = flag;
 
     if (lbl_804BF958->mpA0->field_0x0 != 4) {
-        u32* pTable = pSounds->field_1A8;
-        pTable += id;
-        fn_802E17C4(pEntry->mpSlots[(u8)slot], *pTable, value);
-        pTable = pSounds->field_1D4;
-        pTable += id;
-        fn_802E17C4(pEntry->mpSlots[(u8)slot], *pTable, value);
+        fn_802E17C4(pObj->mEntries[index].mpActors[(u8)slot], sSeTable11[id],
+                    value);
+        fn_802E17C4(pObj->mEntries[index].mpActors[(u8)slot], sSeTable12[id],
+                    value);
     } else {
-        s32 mode = 2;
-        if (1 - index == 0) {
-            mode = 1;
-        }
-        u32* pTable = pSounds->field_1A8;
-        pTable += id;
-        fn_802E2250(pEntry->mp10, value, *pTable, mode);
-        mode = 2;
-        if (1 - index == 0) {
-            mode = 1;
-        }
-        pTable = pSounds->field_1D4;
-        pTable += id;
-        fn_802E2250(pEntry->mp10, value, *pTable, mode);
+        fn_802E2250(pObj->mEntries[index].mpUnkC, value, sSeTable11[id],
+                    GetRemoteMode(1 - index));
+        fn_802E2250(pObj->mEntries[index].mpUnkC, value, sSeTable12[id],
+                    GetRemoteMode(1 - index));
     }
 }
 
@@ -729,12 +577,8 @@ extern "C" void fn_802ECC84(Unk802EE1DCObj* pObj, int index, void* arg) {
     if (lbl_804BF958->mpA0->field_0x0 != 4) {
         fn_802E15AC(pObj->mEntries[index].mpUnk0, arg);
     } else {
-        void* pEntry = pObj->mEntries[index].mpUnkC;
-        int sel = 2;
-        if (index == 0) {
-            sel = 1;
-        }
-        fn_802E1FAC(pEntry, sel);
+        RPBoxSoundActor16* pEntry = pObj->mEntries[index].mpUnkC;
+        fn_802E1FAC(pEntry, GetRemoteMode(index));
     }
 }
 
@@ -746,9 +590,9 @@ extern "C" void fn_802ECC84(Unk802EE1DCObj* pObj, int index, void* arg) {
  */
 extern "C" void fn_802ECC40(Unk802EE1DCObj* pObj, u8 id) {
     if (lbl_804BF958->mpA0->field_0x4 != 0xA) {
-        fn_802E2810(static_cast<RPBoxSoundActor16*>(pObj->mpActor), lbl_80390A78[id]);
+        fn_802E2810(pObj->mpActor, lbl_80390A78[id]);
     } else {
-        fn_802E2810(static_cast<RPBoxSoundActor16*>(pObj->mpActor), lbl_80390A84[id]);
+        fn_802E2810(pObj->mpActor, lbl_80390A84[id]);
     }
 }
 
@@ -760,7 +604,7 @@ extern "C" void fn_802ECC40(Unk802EE1DCObj* pObj, u8 id) {
  */
 extern "C" void fn_802ECB84(Unk802EE1DCObj* pObj, u32 id) {
     if ((s32)id < 5) {
-        fn_802E29AC(static_cast<RPBoxSoundActor16*>(pObj->mpActor), lbl_80390A90[id]);
+        fn_802E29AC(pObj->mpActor, lbl_80390A90[id]);
     } else {
         RPSndAudioMgr::instance()->startSystemSe(lbl_80390A90[id]);
     }
@@ -785,7 +629,7 @@ extern "C" void fn_802ECAC8(Unk802EE1DCObj* pObj) {
         return;
     }
 
-    fn_802E2738(static_cast<RPBoxSoundActor16*>(pObj->mpActor), 0x83);
+    fn_802E2738(pObj->mpActor, 0x83);
 }
 
 /**

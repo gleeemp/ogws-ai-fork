@@ -2,9 +2,11 @@
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPKernel/RPSysTutorialWinMgr.h>
+#include <Pack/RPSports/RPGolScene/RPGolConfig.h>
 #include <Pack/RPSports/RPGolScene/RPGolMain.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
+#include <Pack/RPSports/RPGolScene/RPGol_802AD660.h>
 
 #include <nw4r/math/math_types.h>
 
@@ -107,12 +109,12 @@ extern "C" void fn_802AC238(RPGolWindManager* pObj) {
     pObj->mUnk20++;
 }
 
-// TODO(fork): placeholder kept: this is RPGolWindManager's deleting
-// destructor, which has no symbol of its own in the binary, so the class's
-// destructor is called through it by name.
+/**
+ * @brief Deleting destructor
+ */
 extern "C" void* fn_802AC3D0(RPGolWindManager* pObj, int freeFlag) {
     if (pObj != NULL) {
-        pObj->RPGolWindManager::~RPGolWindManager();
+        ((RPGolStubHead*)pObj)->RPGolStubHead::~RPGolStubHead();
         if (freeFlag > 0) {
             ::operator delete(pObj);
         }
@@ -180,12 +182,6 @@ extern "C" void fn_802AC0E4(u8 arg) {
     }
 }
 
-//! Mode holder reached through lbl_804BF8C4
-struct UnkGolMode {
-    u8 pad_00[0x94]; // at 0x0
-    s32 m94;         // at 0x94
-};
-
 //! Object handled by fn_802AC2B0
 struct Unk802AC2B0 {
     u8 pad_00[0x4]; // at 0x0
@@ -199,17 +195,17 @@ struct Unk802AC2B0 {
     u32 m20;        // at 0x20
 };
 
-extern "C" UnkGolMode* lbl_804BF8C4;
+extern "C" RPGolConfig* lbl_804BF8C4;
 
-// TODO(fork): 96.11% registers: retail reloads m94 for the second half of the 4/7 and 5/8 tests; MWCC CSEs it
+// TODO(fork): 96.11% registers: retail reloads field_94 for the second half of the 4/7 and 5/8 tests; MWCC CSEs it
 extern "C" void fn_802AC2B0(Unk802AC2B0* pObj) {
-    if ((u32)(lbl_804BF8C4->m94 - 9) <= 3) {
+    if ((u32)(lbl_804BF8C4->field_94 - 9) <= 3) {
         pObj->m18 = pObj->m08 + 4;
-    } else if (bool flag = lbl_804BF8C4->m94 == 3 || lbl_804BF8C4->m94 == 6) {
+    } else if (bool flag = lbl_804BF8C4->field_94 == 3 || lbl_804BF8C4->field_94 == 6) {
         pObj->m18 = pObj->m0C + 4;
-    } else if (bool flag = lbl_804BF8C4->m94 == 4 || lbl_804BF8C4->m94 == 7) {
+    } else if (bool flag = lbl_804BF8C4->field_94 == 4 || lbl_804BF8C4->field_94 == 7) {
         pObj->m18 = pObj->m10 + 4;
-    } else if (bool flag = lbl_804BF8C4->m94 == 5 || lbl_804BF8C4->m94 == 8) {
+    } else if (bool flag = lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8) {
         pObj->m18 = pObj->m14 + 4;
     } else {
         pObj->m18 = pObj->m04 + 4;
@@ -240,7 +236,12 @@ extern "C" nw4r::math::VEC3* fn_80292294(void* pObj);
 extern "C" f32 lbl_804C44C8;
 extern "C" RPGolWind868* lbl_804BF868;
 
-// TODO(fork): 99.82% registers: retail holds the 5/8 test's flag in r3 and the config pointer in r4; MWCC swaps them
+// TODO(fork): 99.82% registers: retail holds the 5/8 test's flag in r3 and lbl_804BF8C4 in r4, MWCC the reverse
+// on every spelling tried in earlier batches: s32/BOOL/int/u32/u8/bool flag, `!flag` and `0 == flag`, a nested scope, the
+// declaration at the top of the body, a switch and an if/else-if for the two cases, an inline returning the flag
+// or setting it by reference, and a named, const, `T* const` or reference local for the config pointer. The
+// pointer copy always folds into the global's load temporary and keeps its higher number, so it takes r3; flag, a
+// named local, is coloured last and lands in r4.
 extern "C" void fn_802AB414(void* pObj) {
     fn_802AB30C(pObj);
     if (fn_802AB230(pObj, 0xF, 0) != 0) {
@@ -265,7 +266,7 @@ extern "C" void fn_802AB414(void* pObj) {
     }
 
     s32 flag = 0;
-    if (lbl_804BF8C4->m94 == 5 || lbl_804BF8C4->m94 == 8) {
+    if (lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8) {
         flag = 1;
     }
 

@@ -285,7 +285,8 @@ void RPSysResourceManager::LoadStaticArchives() {
  */
 void RPSysResourceManager::LoadCachedFile(const char* pPath, EList list,
                                           EGG::Heap* pHeap) {
-    RPSysFile* pFile = FindFile(pPath, EList_FileCache);
+    RPSysFile* pFile =
+        FindFile(pPath, mResourceLists[EList_FileCache]);
     if (pFile != NULL) {
         return;
     }
@@ -488,13 +489,13 @@ u8* RPSysResourceManager::LoadCompressed(const char* pPath, EGG::Heap* pHeap) {
     RPSysFile* pFile = NULL;
 
     // See if the file has already been decompressed
-    pFile = FindFile(pPath, EList_FileList);
+    pFile = FindFile(pPath, mResourceLists[EList_FileList]);
     if (pFile != NULL) {
         return const_cast<u8*>(pFile->GetData());
     }
 
     s32 fileSize = 0;
-    pFile = FindFile(pPath, EList_FileCache);
+    pFile = FindFile(pPath, mResourceLists[EList_FileCache]);
 
     // If the file is waiting in the cache, decompress it
     if (pFile != NULL) {
@@ -586,8 +587,9 @@ DECOMP_FORCEACTIVE(RPSysResourceManager_cpp_1,
  * @param pPath File path
  * @param list Resource list
  */
-RPSysFile* RPSysResourceManager::FindFile(const char* pPath, EList list) const {
-    RP_NW4R_LIST_FOREACH (RPSysFile, it, mResourceLists[list]) {
+RPSysFile* RPSysResourceManager::FindFile(const char* pPath,
+                                          nw4r::ut::List& list) const {
+    RP_NW4R_LIST_FOREACH (RPSysFile, it, list) {
         if (std::strcmp(pPath, it->GetPath()) == 0) {
             return it;
         }

@@ -160,8 +160,8 @@ extern "C" void fn_802C133C(Unk802C0C38* pObj) {
     pObj->field_0x1C = NULL;
 }
 
-// TODO(fork): 97.73% registers: instruction stream matches retail; only the
-// callee-saved register homes and one schedule pair differ.
+// TODO(fork): 99.27% registers: every instruction and the frame match retail;
+// only the homes of the two parameters and of the round count are rotated.
 /**
  * @brief Updates the scorecard layout from the round results
  *
@@ -272,8 +272,8 @@ extern "C" void fn_802C0C50(Unk802C0C38* pObj, RPGolWindSound* pSound) {
                 RPSysStringUtility::GetStringHalfSizeNumber(
                     pSound->mGrid[player].mValues[i], buf, 0x40, false);
                 pEntry->pBoxes[i]->setText(buf, 0);
-                pEntry->pBoxes[i]->SetVisible(true);
                 total += pSound->mGrid[player].mValues[i];
+                pEntry->pBoxes[i]->SetVisible(true);
             } else {
                 pEntry->pBoxes[i]->SetVisible(false);
             }

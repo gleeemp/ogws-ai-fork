@@ -10,6 +10,7 @@
 class RPGrpModel;
 class RPSysEffect;
 class RPSysKokeshi;
+class RPSysKokeshiGenInfo;
 
 //! @addtogroup rp_tns_scene
 //! @{
@@ -69,6 +70,14 @@ struct UnkTns80225A00Entry {
  */
 class Unk803C4230 : public Unk803C3998 {
 public:
+    /**
+     * @brief Constructor
+     *
+     * @param pGenInfo Mii generation parameters
+     * @param pOwner Owner handed in by the caller
+     */
+    Unk803C4230(const RPSysKokeshiGenInfo* pGenInfo, Unk803C4230Owner* pOwner);
+
     virtual ~Unk803C4230(); // at 0x8
 
     virtual void unk0C(); // at 0xC

@@ -33,29 +33,8 @@ struct Unk80384080Strings {
     char unk136[0x2];   // at 0x136
 };
 
-extern "C" const Unk80384080Strings lbl_80384080 = {
-    "SE_TR_COMMON_Push_AB_CTSP",
-    "SE_TR_COMMON_Push_AB_TVSP",
-    "ABPress.arc",
-    "ABPress_00.brlyt",
-    "ABPress_00_in_00.brlan",
-    "ABPress_00_out_00.brlan",
-    "N_bg_00",
-    "N_main_00",
-    "N_player_%02d",
-    "P_pColor1_%02d",
-    "P_pColor2_%02d",
-    "N_LED_%02d",
-    "P_P%dLED_%02d",
-    "ABPress_00_LED_00.brlan",
-    "N_ok_%02d",
-    "ABPress_00_inOK_00.brlan",
-    "T_pName_%02d",
-    "T_ok_%02d",
-    "T_ABPress_00",
-};
-const u32 lbl_803841B8[6] = {134217736, 16777220, 67109376, 33555456, 67584, 131072};
-extern u32 lbl_803C1D68[];
+extern "C" const Unk80384080Strings lbl_80384080;
+extern const u32 lbl_803841B8[6];
 
 /**
  * @brief Object holding a button state list
@@ -136,37 +115,23 @@ struct Unk801D2204 {
     Unk801D2204Entry entries[4];   // at 0x30
 };
 
-extern "C" void* fn_801D2684(void* pObj) {
-    ((u32*)pObj)[1] = (u32)lbl_803C1D68;
-
+Unk801D2684::Unk801D2684() {
     Unk801D2580* pState = (Unk801D2580*)::operator new(0xC);
     if (pState != NULL) {
         pState = fn_801D2620(pState, 0, (u16*)lbl_803841B8);
     }
-    ((u32*)pObj)[0] = (u32)pState;
-    return pObj;
+    mpState = pState;
 }
 
-/**
- * @brief Deleting destructor
- *
- * @param pBlock Memory block
- * @param mode Delete mode
- */
-extern "C" void* fn_801D2644(void* pBlock, s32 mode) {
-    if (pBlock != NULL && mode > 0) {
-        ::operator delete(pBlock);
-    }
-    return pBlock;
-}
+Unk801D2684::~Unk801D2684() {}
 
 /**
  * @brief Tests the current button state of a wrapper object
  *
  * @param pObj Wrapper object
  */
-extern "C" bool fn_801D263C(void** pObj) {
-    return fn_801D2580((Unk801D2580*)*pObj);
+extern "C" bool fn_801D263C(Unk801D2684* pObj) {
+    return fn_801D2580(pObj->mpState);
 }
 
 /**
@@ -174,8 +139,8 @@ extern "C" bool fn_801D263C(void** pObj) {
  *
  * @param pObj Wrapper object
  */
-extern "C" void fn_801D2634(void** pObj) {
-    fn_801D259C((Unk801D2580*)*pObj);
+extern "C" void fn_801D2634(Unk801D2684* pObj) {
+    fn_801D259C(pObj->mpState);
 }
 
 extern "C" Unk801D2580* fn_801D2620(Unk801D2580* pObj, s32 index, u16* pStates) {
@@ -231,9 +196,6 @@ extern "C" void fn_801D24DC(u8* pObj, s32 create) {
     } while (i < 4);
 }
 
-// TODO(fork): 99.04% registers: instruction sequence and offsets match; only the
-// callee-saved register assignment differs (pAccessor r28 vs r27, group walker r29
-// vs r28, group counter r31 vs r29, pEntry r27 vs r29).
 /**
  * @brief Builds the player HUD layout and its animations
  *
@@ -269,8 +231,9 @@ extern "C" void fn_801D2204(Unk801D2204* pObj, EGG::Archive* pArchive,
     pObj->groups[1].pPane =
         pObj->pLayout08->findPane(lbl_80384080.main);
 
-    Unk801D2204Entry* pEntry = pObj->entries;
     for (int i = 0; i < 4; i++) {
+        Unk801D2204Entry* pEntry = &pObj->entries[i];
+
         sprintf(name, lbl_80384080.player, i);
         pEntry->pPane00 = pObj->pLayout08->findPane(name);
 
@@ -307,8 +270,6 @@ extern "C" void fn_801D2204(Unk801D2204* pObj, EGG::Archive* pArchive,
 
         sprintf(name, lbl_80384080.okTxt, i);
         pObj->pLayout08->findTextBox(name)->setMessage(pObj->pMessage0C, 0x367, 0, 0);
-
-        pEntry++;
     }
 
     pObj->pLayout08->findTextBox(lbl_80384080.abPress)
@@ -330,7 +291,6 @@ extern "C" void fn_801D21A8(Unk801D1408* pObj) {
     pObj->field_014 = 0;
 }
 
-// TODO(fork): 98.36% registers: instruction sequence matches; compiler register allocation differs.
 /**
  * @brief Advances the A+B press HUD state and animations
  *
@@ -431,13 +391,10 @@ extern "C" void fn_801D1AC0(Unk801D2204* pObj) {
 
     pObj->field_004++;
 
-    s32 allActive = 1;
-    Unk801D2204Entry* pEntry = pObj->entries;
-    for (s32 i = 0; i < 4; i++, pEntry++) {
-        s32 player = pObj->field_010;
-        if (player == -1) {
-            player = i;
-        }
+    bool allActive = true;
+    for (s32 i = 0; i < 4; i++) {
+        Unk801D2204Entry* pEntry = &pObj->entries[i];
+        s32 player = pObj->field_010 == -1 ? i : pObj->field_010;
 
         if (i >= RPSysPlayerMgr::instance()->getPlayerNum() ||
             (i != 0 && pObj->field_010 >= 0)) {
@@ -473,19 +430,15 @@ extern "C" void fn_801D1AC0(Unk801D2204* pObj) {
                 ->down(EGG::cCORE_BUTTON_B)) {
             pEntry->field_3C = 2;
 
-            const char* pSeName = lbl_80384080.seCT;
-
             u32 remoteFlags[4] = {1, 2, 4, 8};
-            u32 remote = remoteFlags[channel];
-
             RPSndAudioMgr::instance()->startSystemSeWithRemote(
-                pSeName, remote);
+                lbl_80384080.seCT, remoteFlags[channel]);
             RPSndAudioMgr::instance()->startSystemSeWithRemote(
-                pSeName + 0x1A, remote);
+                lbl_80384080.seTV, remoteFlags[channel]);
         }
 
         if (pEntry->field_3C != 2) {
-            allActive = 0;
+            allActive = false;
         }
 
         if (pEntry->field_3C != 2) {
@@ -503,7 +456,7 @@ extern "C" void fn_801D1AC0(Unk801D2204* pObj) {
             pObj->entries[player].pKokeshi->GetAdditionalInfo()->name);
     }
 
-    if (pObj->field_000 == 3 && allActive != 0) {
+    if (pObj->field_000 == 3 && allActive) {
         pObj->field_000 = 4;
         pObj->field_004 = -1;
 
@@ -645,3 +598,26 @@ extern "C" void fn_801D1868(Unk801D1408* pObj) {
         pObj->field_008++;
     }
 }
+
+extern "C" const Unk80384080Strings lbl_80384080 = {
+    "SE_TR_COMMON_Push_AB_CTSP",
+    "SE_TR_COMMON_Push_AB_TVSP",
+    "ABPress.arc",
+    "ABPress_00.brlyt",
+    "ABPress_00_in_00.brlan",
+    "ABPress_00_out_00.brlan",
+    "N_bg_00",
+    "N_main_00",
+    "N_player_%02d",
+    "P_pColor1_%02d",
+    "P_pColor2_%02d",
+    "N_LED_%02d",
+    "P_P%dLED_%02d",
+    "ABPress_00_LED_00.brlan",
+    "N_ok_%02d",
+    "ABPress_00_inOK_00.brlan",
+    "T_pName_%02d",
+    "T_ok_%02d",
+    "T_ABPress_00",
+};
+const u32 lbl_803841B8[6] = {134217736, 16777220, 67109376, 33555456, 67584, 131072};

@@ -7,6 +7,7 @@
 // Forward declarations
 class RPSysLayout;
 class RPSysLytAnmObj;
+class RPSysLytTextBox;
 
 namespace nw4r {
 namespace lyt {
@@ -34,30 +35,21 @@ struct Unk8020B120 {
 
 /**
  * @brief Animation state held at 0x8 of Unk8020B294 (placeholder name)
- * @details 0x50 bytes; the same object is passed to fn_8020A5F0, which
- * updates the title animations from mState.
+ * @details 0x50 bytes: one layout, the seven animation objects fn_8020ADBC
+ * creates for it, the six panes they are bound to and one text box; fn_8020A5F0
+ * updates them from mState. Both creation loops index these arrays by their
+ * counter, which is why they are arrays rather than named members.
  */
 struct Unk8020A5F0 {
-    RPSysLayout* mpLayout;         // at 0x0
-    RPSysLytAnmObj* mpAnmObj04;     // at 0x4
-    RPSysLytAnmObj* mpAnmObj08;     // at 0x8
-    RPSysLytAnmObj* mpAnmObj0C;     // at 0xC
-    RPSysLytAnmObj* mpAnmObj10;     // at 0x10
-    RPSysLytAnmObj* mpAnmObj14;     // at 0x14
-    RPSysLytAnmObj* mpAnmObj18;     // at 0x18
-    RPSysLytAnmObj* mpAnmObj1C;     // at 0x1C
-    nw4r::lyt::Pane* mpPane20;      // at 0x20
-    nw4r::lyt::Pane* mpPane24;      // at 0x24
-    nw4r::lyt::Pane* mpPane28;      // at 0x28
-    nw4r::lyt::Pane* mpPane2C;      // at 0x2C
-    nw4r::lyt::Pane* mpPane30;      // at 0x30
-    nw4r::lyt::Pane* mpPane34;      // at 0x34
-    char unk38[0x3C - 0x38];        // at 0x38
-    s32 mState;                    // at 0x3C
-    void* field_0x40;              // at 0x40
-    void* field_0x44;              // at 0x44
-    void* field_0x48;              // at 0x48
-    void* field_0x4C;              // at 0x4C
+    RPSysLayout* mpLayout;          // at 0x0
+    RPSysLytAnmObj* mpAnmObj[7];    // at 0x4
+    nw4r::lyt::Pane* mpPane[6];     // at 0x20
+    RPSysLytTextBox* mpTextBox[1];  // at 0x38
+    s32 mState;                     // at 0x3C
+    void* field_0x40;               // at 0x40
+    void* field_0x44;               // at 0x44
+    void* field_0x48;               // at 0x48
+    void* field_0x4C;               // at 0x4C
 };
 
 /**

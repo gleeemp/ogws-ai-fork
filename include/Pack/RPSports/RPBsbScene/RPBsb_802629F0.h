@@ -74,6 +74,7 @@ public:
     virtual void unk10();              // at 0x10
     virtual void unk14();              // at 0x14
     virtual void unk18(void* pOwner);  // at 0x18
+    virtual void unk1C();              // at 0x1C
 };
 
 //! @}

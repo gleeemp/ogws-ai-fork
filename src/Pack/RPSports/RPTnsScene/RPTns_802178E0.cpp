@@ -33,11 +33,6 @@ extern "C" Vec2 lbl_803C39F0[3][3][3][3];
  * @param t2 Value of the third axis
  * @param t3 Value of the fourth axis
  */
-// TODO(fork): 98.50% scheduling: the gather loop matches; in the third blend
-// pass retail keeps the pair address as base+index (one indexed store, loop
-// pointer decremented after it), ours materializes the sum first (plain
-// stores, decrement hoisted). Every pointer/reference spelling tried scores
-// the same or worse.
 extern "C" Vec2 fn_8021958C(Unk803C38F8*, f32 t0, f32 t1, f32 t2, f32 t3) {
     Vec2 work[2][2][2][2];
     GridCell cell[4];
@@ -47,7 +42,7 @@ extern "C" Vec2 fn_8021958C(Unk803C38F8*, f32 t0, f32 t1, f32 t2, f32 t3) {
     s32 k = 3;
     do {
         f32 value = t[k];
-        if (value > 0.5f) {
+        if (t[k] > 0.5f) {
             cell[k].idx[0] = 1;
             cell[k].idx[1] = 2;
             frac[k] = 2.0f * (value - 0.5f);
@@ -157,7 +152,6 @@ extern "C" void fn_80223F88(void* pObj, nw4r::math::VEC3* pVec, void* pArg);
  * @param a Height weight
  * @param b Side weight
  */
-// TODO(fork): 99.66% registers: only v.x is coloured f2 where retail has f3.
 extern "C" void fn_80219840(Unk803C38F8* pObj, RPTnsSndEntry* pEntry,
                            nw4r::math::VEC3* pIn, f32 a, f32 b) {
     f32 blend1 = a * (pObj->mpSound->mUnk90 - pObj->mpSound->mUnk94) +
@@ -181,10 +175,14 @@ extern "C" void fn_80219840(Unk803C38F8* pObj, RPTnsSndEntry* pEntry,
     Vec2 v = fn_8021958C(pObj, t0, blend2, blend1, t3);
 
     Vec3 out;
-    f32 sx = v.x;
-    f32 y = v.y;
-    f32 x = pIn->x * sx;
-    f32 z = pIn->z * sx;
+    f32 y;
+    f32 x;
+    f32 sx;
+    f32 z;
+    sx = v.x;
+    y = v.y;
+    x = pIn->x * sx;
+    z = pIn->z * sx;
     out.x = x;
     out.y = y;
     out.z = z;
@@ -1287,8 +1285,10 @@ extern "C" void fn_802179E0(Unk803C38F8* pObj, RPTnsSndEntry* pEntry) {
     }
 }
 
-// TODO(fork): 99.59% registers: the body is instruction-complete; the contact
-// block still colors its float temporaries differently from retail.
+// TODO(fork): 99.70% registers: the body is instruction-complete; in the contact
+// block pz is coloured f6 where retail has f2, which shifts the negation, the
+// member load and the first product down one. Every declaration order of
+// px/py/pz was tried, and reading pVec->z inline reloads it.
 /**
  * @brief Widens the bounds of one trail vector and, for the first one, resolves
  * its contact point

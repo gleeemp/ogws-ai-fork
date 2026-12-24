@@ -766,6 +766,7 @@ u16 AnimCurveCalcFrameStep(u8* pCmdList, u32 tick, u32 life) {
 // r22/r21 as in the original), computed after the table pointers (the original schedules
 // the slwi after pRandomTbl's add), nextFrame declared just before mask (r27), pKeys after
 // loop1 (r21/r20), SearchKeyStride's hi as count - 1 (the count load is its own temp).
+// TODO(fork): 99.58% registers: the non-exact setup block's issue order and register colouring (pKey0/pKey1, isRandom0) still differ from retail; the exact path now matches.
 void AnimCurveExecuteU8(u8* pCmdList, u8* pTarget, u32 tick, u16 seed,
                         u32 life) {
     bool exact;
@@ -829,9 +830,8 @@ void AnimCurveExecuteU8(u8* pCmdList, u8* pTarget, u32 tick, u16 seed,
                                  prevFrame, nextFrame);
 
     if (exact) {
-        u8* pKey = pKeys + idx * keySize;
-        u8 random = pKey[2];
-        u8* pValue = pKey + 12;
+        u8* pValue = pKeys + idx * keySize + 12;
+        u8 random = pKeys[idx * keySize + 2];
 
         if (random == 0) {
             for (; mask != 0; mask >>= 1) {
@@ -874,13 +874,12 @@ void AnimCurveExecuteU8(u8* pCmdList, u8* pTarget, u32 tick, u16 seed,
             (nextFrame - prevFrame);
 
     pKey0 = pKeys + idx * keySize;
-    pKey1 = pKeys + (idx + 1) * keySize;
-
     pValue0 = pKey0 + 12;
     pInterp = pKey0 + 4;
-    pValue1 = pKey1 + 12;
     random0 = pKey0[2];
     isRandom0 = random0 != 0;
+    pKey1 = pKeys + (idx + 1) * keySize;
+    pValue1 = pKey1 + 12;
     isRandom1 = pKey1[2] != 0;
 
     if (!isRandom0 && !isRandom1) {
@@ -1427,6 +1426,7 @@ static inline f32 CalcRandomRotate(f32* pRange, int i, u32 rnd, bool negate) {
 // isRandom1, both; singly, the three rnd/pRange/negate/pRangeValue branches shared, all) moved to
 // function scope at the top or bottom of the declarations, with random0 swept through every
 // position and single top/bottom moves of every local: 228 words or worse (random0 last 281).
+// TODO(fork): 99.38% registers: the non-exact setup block's issue order (the pValue0 add against the pKey1 add) and the register chains that follow still differ from retail.
 void AnimCurveExecuteRotate(u8* pCmdList, f32* pTarget, u32 tick, u16 seed,
                             u32 life) {
     u8 random0;
@@ -1511,14 +1511,13 @@ void AnimCurveExecuteRotate(u8* pCmdList, f32* pTarget, u32 tick, u16 seed,
     t = (time - prevFrame) / (nextFrame - prevFrame);
 
     pKey0 = pKeys + idx * ROTATE_KEY_SIZE;
-    pKey1 = pKeys + (idx + 1) * ROTATE_KEY_SIZE;
-
     pValue0 = reinterpret_cast<f32*>(pKey0 + 12);
     pInterp = pKey0 + 4;
-    pValue1 = reinterpret_cast<f32*>(pKey1 + 12);
     random0 = pKey0[2];
-    random1 = pKey1[2];
     isRandom0 = random0 != 0;
+    pKey1 = pKeys + (idx + 1) * ROTATE_KEY_SIZE;
+    pValue1 = reinterpret_cast<f32*>(pKey1 + 12);
+    random1 = pKey1[2];
     isRandom1 = random1 != 0;
 
     if (!isRandom0 && !isRandom1) {
@@ -1790,38 +1789,9 @@ void createChild(u8* pKeyData, u16 seed, AnimCurveHeader* pHeader,
     }
 }
 
-// FUNCTIONAL (matching abandoned, user decision 2026-10-29): behaviour equals the original; the
-// differences below are register allocation / instruction order only (docs/NONMATCHING.md).
-// NONMATCHING (99.75%, 4 differences): frame1's u16 narrowing for frame0 == frame1
-// is hoisted into the loop0 == loop1 block in the original (the int->float scratch-slot
-// difference is fixed by the dead tick conversion in CalcFrameStep). Registers otherwise match
-// (mwcc_trace): pHeader is its own node (every use goes through pHeader, so the parameter is not
-// coalesced into it), frame0/frame1 are named locals (CalcFrameStep writes the frame through a
-// reference), end is set inside CalcFrameStep, and the loop counters/key pointers are
-// function-scope locals that CodeWarrior splits per loop, which numbers them after the tables.
-// Tried for (2): pKeys before the second call, frame/loop declaration order, if (end)/else,
-// split frame0 == frame1 tests, frame1 == frame0, loop1 == loop0, a u16-returning CalcFrameStep,
-// if (end) frame1 = 1; else return;, frame1++, pKeys inside each block.
-// --pcode/--sched (2026-10-29): our narrowings are created by codegen per compare (B85 holds
-// rlwinm frame0 and rlwinm frame1 for frame0 == frame1, B88 two new ones for frame0 < frame1); the
-// loop0 == loop1 block (cmplw, addi pKeys, bf) is scheduled on its own, so the original's
-// clrlwi r3,r25 (kept in r3 and used by the B85 compare) was emitted in that block by codegen, not
-// moved by the scheduler. Front end (final IR): node 85 = pKeys and loop0 == loop1, node 86 =
-// EEQU frame0 frame1 with no conversion. No effect: the shared end for both calls, (int) casts on
-// the compare, if (end) frame1++, a u16-returning wrapper around CalcFrameStep for either call;
-// testing loop0 == loop1 && frame0 == frame1 first is structural (7 words, 2 extra).
-// 2026-10-29f, no gain: frame1 as an int from a u16-returning CalcFrameStepFrame wrapper for the
-// second call (int or u32 frame1: +68 words), frame1 - frame0 == 0 / frame0 - frame1 < 0 /
-// frame1 - frame0 > 0 (+1..+2), frame1 == frame0 with frame1 > frame0 (+1), `frame0 - frame1 == 0`
-// (-1 word: frame1's clrlwi then frame0's, registers as in the original, but a subf. in the inner
-// block instead of the hoisted clrlwi + cmplw; not natural, not taken), if (frame0 != frame1) {}
-// else if (!end) ..., frame0 == frame1 && !end then a second test, frame1++ / frame1 = frame0 + 1,
-// loop1 == loop0, the turn path as an else-if, pKeys assigned after the frame test (+170).
-// 2026-10-29k, from doldecomp/forecast and wii-news-channel (same Child size 0xDA0; their frame
-// logic is the same as ours): a u16-returning CalcFrameStep (forecast's, multi-return or
-// single-exit like wnc's) +209 words; rEnd reset left to the caller (`end = false` before the
-// calls, forecast) +1; caller-initialised loop0/loop1/end/end1 with our helper: identical;
-// forecast's pKey pointer loops in the loop0 == loop1 block: +1..+2.
+// Matched at 100%: the original widened frame1 into a u32 copy before the
+// loop0 == loop1 test, so the == compare reuses that conversion and its
+// narrowing is emitted before the branch.
 void AnimCurveExecuteChild(u8* pCmdList, Particle* pParticle, u32 tick,
                            u16 seed, u32 life) {
     AnimCurveHeader* pHeader;
@@ -1856,10 +1826,12 @@ void AnimCurveExecuteChild(u8* pCmdList, Particle* pParticle, u32 tick,
     CalcFrameStep(reinterpret_cast<u8*>(pHeader), tick, life, frame0, loop0, end);
     CalcFrameStep(reinterpret_cast<u8*>(pHeader), tick + 1, life, frame1, loop1, end1);
 
+    u32 f1 = frame1;
+
     pKeys = pKeyTbl->datas;
 
     if (loop0 == loop1) {
-        if (frame0 == frame1) {
+        if (frame0 == f1) {
             if (!end) {
                 return;
             }

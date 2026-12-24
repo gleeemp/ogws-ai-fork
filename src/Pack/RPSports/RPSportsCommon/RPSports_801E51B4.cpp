@@ -709,43 +709,38 @@ extern "C" s32 fn_801E7118(s32 index) {
 }
 
 /**
- * @brief Reads one entry of the sports table
+ * @brief Maps a menu slot to the game id it stands for
  *
- * @param rTable Table to read
- * @param index Entry index
- * @return Entry value, or -1 for the sentinel index
+ * @param slot Menu slot
+ * @return Game id, or -1 for the slot past the last game
  */
-static inline s32 GetTableValue(const Unk801E7118& rTable, s32 index) {
-    if (index == 9) {
+static inline s32 RPSportsSlotToGameId(s32 slot) {
+    if (slot == 9) {
         return -1;
     }
-    Unk801E7118 table = rTable;
-    return table.values[index];
+    const s32 games[] = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+    return games[slot];
 }
 
-// TODO(fork): 99.57% registers: retail puts the once-copied table at 0x8
-// and the per-iteration copy at 0x2C; MWCC allocates ours the other way
-// round, the instruction sequence is otherwise identical.
 /**
- * @brief Finds the table index of a value
+ * @brief Finds the menu slot of a game id
  *
- * @param value Value to find
- * @return Table index, or 9 when the value is not in the table
+ * @param value Game id
+ * @return Menu slot, or 9 when the game id is not selectable
  */
 extern "C" s32 fn_801E718C(s32 value) {
     if (value == -1) {
         return 9;
     }
-    Unk801E7118 table = *(Unk801E7118*)lbl_80386EE0;
     for (s32 i = 0; i < 9; i++) {
-        if (GetTableValue(table, i) == value) {
+        if (value == RPSportsSlotToGameId(i)) {
             return i;
         }
     }
     return 9;
 }
 
-extern "C" void fn_801E5BF4(Unk801E51B4* pObj, RPSysLayout* pLayout, s16 end, s16 start, void* pFrame);
+extern "C" void fn_801E5BF4(Unk801E51B4* pObj, RPSysLayout* pLayout);
 extern "C" void fn_801E58D4(Unk801E51B4* pObj);
 extern "C" void fn_801E5D3C(Unk801E51B4* pObj, RPSysLayout* pLayout);
 
@@ -769,7 +764,7 @@ extern "C" void fn_801E6DA0(Unk801E51B4* pObj, void* pArg) {
     pObj->field_100 = 0;
     pObj->field_F8 = 0;
 
-    fn_801E5BF4(pObj, pObj->pLayout, end, start, pAnm);
+    fn_801E5BF4(pObj, pObj->pLayout);
 
     pObj->field_104 = 1;
     pObj->field_105 = 0;
@@ -853,8 +848,8 @@ extern "C" u8* spInstance__13RPSndAudioMgr;
  * @param value Player slot to compare against
  * @param pArgs Unused sound arguments
  */
-extern "C" void fn_801E5234(u8* pObj, s32 value, const u32* pArgs) {
-    EGG::Vector2f args = *(const nw4r::math::VEC2*)pArgs;
+extern "C" void fn_801E5234(u8* pObj, s32 value, nw4r::math::VEC2 pos) {
+    EGG::Vector2f args = pos;
 
     if (*(u8*)(pObj + 0x10C) == 1) {
         if (*(s32*)(pObj + 0xF8) / 2 != value / 2) {
@@ -968,16 +963,33 @@ extern "C" s32 fn_801D72EC(void* p, const nw4r::math::VEC2* pPos);
 extern "C" s32 fn_801D7374(void* p);
 extern "C" s32 fn_801E559C(Unk801E51B4* pObj, s32 index);
 extern "C" void fn_801E61BC(Unk801E51B4* pObj, s32 index);
-extern "C" void fn_801E5234(u8* pObj, s32 value, const u32* pArgs);
+extern "C" void fn_801E5234(u8* pObj, s32 value, nw4r::math::VEC2 pos);
 extern "C" void fn_801CB574(Unk801CBB00* pObj, nw4r::lyt::Pane* pPane);
 extern "C" void fn_801CB56C(Unk801CBB00* pObj, nw4r::lyt::Pane* pPane);
 extern "C" void fn_801CE404(void* pObj, s32 index, Unk801CBB00* pAnm);
 
-// TODO(fork): 97.90% registers: the condition and call set match; what is left
-// is the slot order of the VEC2 temporaries (retail gives the four cursor-sound
-// ones 0x08..0x20 and the later ones 0x28..0x58, ours the reverse), the r29/r31
-// swap for the sound name, the hoisted field_100 load in state 5, and retail's
-// extra word-copy of the cursor position before the last sound call.
+/**
+ * @brief Next button of the row below, within the object's mode
+ *
+ * @param pObj Object
+ * @param row Row of the button above
+ * @return Button id
+ */
+static inline s32 GetNextRowButton(Unk801E51B4* pObj, s32 row) {
+    if (pObj->field_5F0 != 5 && pObj->field_5F0 != 1) {
+        return 12;
+    }
+    s32 column = row % 2;
+    s32 next = row / 2;
+    next = fn_801E54D0(pObj, next + 1);
+    return next == 6 ? next * 2 : column + next * 2;
+}
+
+// TODO(fork): 99.60% registers: the control flow and the call set match the
+// reference. What is left is which stack slot each VEC2 temporary takes (retail
+// gives the four cursor-sound ones 0x08..0x20 and the tail ones 0x28..0x58, we
+// the reverse), the r29/r31 pair of the state-4 hit index and of one sound-name
+// base, and one instruction retail has and we do not.
 /**
  * @brief Updates the player-select menu
  *
@@ -1001,21 +1013,12 @@ extern "C" void fn_801E63B8(Unk801E51B4* pObj) {
             return;
         }
         pObj->field_06C = 0;
-        if (pObj->field_5F0 != 5 && pObj->field_5F0 != 1) {
-            index = 0xC;
-        } else {
-            index = pObj->field_100 % 2;
-            s32 part = fn_801E54D0(pObj, pObj->field_100 / 2 + 1);
-            index += part * 2;
-            if (part == 6) {
-                index = part * 2;
-            }
-        }
-        fn_801E61BC(pObj, index);
-        pObj->field_FC = index;
-        pObj->field_100 = index;
-        if (index != -1) {
-            pObj->field_F8 = index;
+        s32 id = GetNextRowButton(pObj, pObj->field_100);
+        fn_801E61BC(pObj, id);
+        pObj->field_FC = id;
+        pObj->field_100 = id;
+        if (id != -1) {
+            pObj->field_F8 = id;
         }
         nw4r::math::VEC2 pos = *(const nw4r::math::VEC2*)&pObj->field_118;
         if (fn_801E5880(pObj, &pos) != -1) {
@@ -1184,8 +1187,8 @@ noPress:
             ((RPSysCoreController*)EGG::CoreControllerMgr::instance()
                  ->getNthController(pObj->field_5F4))
                 ->rumble(RPSysCoreController::ERumblePattern_Cursor);
-            nw4r::math::VEC2 pos = *(const nw4r::math::VEC2*)&pObj->field_5FC;
-            fn_801E5234((u8*)pObj, index, (const u32*)&pos);
+            fn_801E5234((u8*)pObj, index,
+                        *(const nw4r::math::VEC2*)&pObj->field_5FC);
         }
         pObj->field_105 = 0;
         fn_801E61BC(pObj, index);
@@ -1215,8 +1218,8 @@ noPress:
                      ->getNthController(pObj->field_5F4))
                     ->rumble(RPSysCoreController::ERumblePattern_Cursor);
                 fn_801D7220(pObj->field_12C, 1, -1);
-                nw4r::math::VEC2 pos = *(const nw4r::math::VEC2*)&pObj->field_5FC;
-                fn_801E5234((u8*)pObj, 0, (const u32*)&pos);
+                fn_801E5234((u8*)pObj, 0,
+                            *(const nw4r::math::VEC2*)&pObj->field_5FC);
             }
             goto done;
         }
@@ -1235,7 +1238,7 @@ noPress:
     if (index != pObj->field_100 && index != -1) {
         nw4r::math::VEC2 pos;
         fn_801C8330(&pos, &pObj->sub_134);
-        fn_801E5234((u8*)pObj, index, (const u32*)&pos);
+        fn_801E5234((u8*)pObj, index, pos);
     }
 
 done:
@@ -1356,9 +1359,8 @@ extern "C" void fn_801E6B54(Unk801E51B4* pObj) {
                 fn_801E61BC(pObj, index);
                 fn_801C9778(&pObj->sub_134, 0);
 
-                nw4r::math::VEC2 pos2 =
-                    *(const nw4r::math::VEC2*)&pObj->field_5FC;
-                fn_801E5234((u8*)pObj, index, (const u32*)&pos2);
+                fn_801E5234((u8*)pObj, index,
+                            *(const nw4r::math::VEC2*)&pObj->field_5FC);
                 pObj->field_100 = index;
                 if (index != -1) {
                     pObj->field_F8 = index;
@@ -1442,19 +1444,18 @@ extern "C" void fn_801E58D4(Unk801E51B4* pObj) {
     }
 }
 
-// TODO(fork): 97.80% registers: the name-table base and its iterators take
-// r29-r31 in a different order than retail.
+// TODO(fork): 97.80% registers: the three name arrays of lbl_803C2490 are one
+// extern object here, so the base is a named local and lands in r29 with the
+// walkers in r30/r31. Retail's arrays were file-scope statics, which the
+// compiler addresses from one base in r31 with the walkers in r29/r30. The
+// instruction sequence is identical; only those three registers differ.
 /**
  * @brief Binds the animation objects to their panes
  *
  * @param pObj Object
  * @param pLayout Layout
  */
-extern "C" void fn_801E5BF4(Unk801E51B4* pObj, RPSysLayout* pLayout, s16 end,
-                           s16 start, void* pFrame) {
-    (void)end;
-    (void)start;
-    (void)pFrame;
+extern "C" void fn_801E5BF4(Unk801E51B4* pObj, RPSysLayout* pLayout) {
     pObj->field_06C = 0;
     RPSportsNameTable* pTable = &lbl_803C2490;
 

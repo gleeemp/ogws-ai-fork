@@ -91,10 +91,13 @@ extern "C" void fn_802B51C4(RPGolCameraB4F2C* pObj) {
     pObj->mUnk4C = 0x28;
 }
 
-// TODO(fork): 97.58% registers: retail keeps the config pointer of the mode test
-// in r6 and the play flag in r5, so it reloads field_94 for the last compare;
-// MWCC colours both flags r0 here. Retail also reaches one shared store of 0.0f
-// from the mode flag and from the play test, where this body has two.
+// TODO(fork): 99.28% registers: 7 of 180 instructions are left, all in the head.
+// Retail keeps the config pointer of the mode test in r6 and the state in r5, so
+// the play bool takes r5 and forces its reload of field_94 for the second
+// compare; MWCC puts the pointer in r5 and both bools in r0 here. An earlier batch refuted
+// BOOL, a menu-side BOOL, a hoisted isPlay, a GetMode() inline getter, and the
+// `== 6 || == 10 || == 11` spelling, which MWCC compiles to a linear compare
+// chain instead of retail's range fold (37 differ; the masked form stays).
 /**
  * @brief Updates the camera interpolation from the current player and ball
  *
@@ -162,13 +165,11 @@ extern "C" void fn_802B51D0(RPGolCameraB4F2C* pObj, u32 arg) {
                 pPlayer->unk36 = 1;
                 pObj->mUnk50 = 0.0f;
             }
-        } else {
-            pObj->mUnk50 = 0.0f;
+            goto done;
         }
-    } else {
-        pObj->mUnk50 = 0.0f;
     }
-
+    pObj->mUnk50 = 0.0f;
+done:
     pObj->mUnk4C = 0x29;
 }
 

@@ -1,6 +1,7 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsLytSkillGraph.h>
 
 // Extern Functions
 extern "C" void fn_801F9484();
@@ -10,7 +11,7 @@ extern "C" void fn_801EE974(RPSportsBaseScene* pScene);
 extern "C" void fn_801EEA8C(RPSportsBaseScene* pScene);
 extern "C" void fn_801EEB88(RPSportsBaseScene* pScene);
 extern "C" void fn_801EEC88(RPSportsBaseScene* pScene);
-extern "C" void* fn_801F9390(void* pMgr, u32 id);
+extern "C" void* fn_801F9390(void* pLayout, s32 index);
 extern "C" float fn_801F8360(void* pObj, int index);
 
 // Extern Data
@@ -111,35 +112,35 @@ void RPSportsBaseScene::Configure() {
 void RPSportsBaseScene::OnConfigure() {}
 
 /**
- * @brief Sorts the scene's players
+ * @brief Sorts the skill graph's entries by their scores
+ *
+ * @param pThis Skill graph layout object
  */
-// TODO(fork): 97.65% registers: i, j and the two entry pointers take r31, r28, r27, r29 in our build
-// where retail has r29, r27, r31, r28; the same four registers, only coloured differently.
-extern "C" void fn_801EF228(RPSportsBaseScene* pScene) {
-    u8* pBase = (u8*)pScene;
-    int i = *(int*)(pBase + 0x98) - 1;
-    u8* pOuterEntry = pBase + i * 4;
+extern "C" void fn_801EF228(RPSportsLytSkillGraph* pThis) {
+    s32 outer, inner;
+    s32 i = pThis->field_0x98 - 1;
     do {
-        u8* pOuter = *(u8**)(pOuterEntry + 0x88);
-        float fOuter = fn_801F8360(fn_801F9390(lbl_804BF740, *(u32*)(pOuter + 0x2C)), 0);
-        int j = *(int*)(pBase + 0x98) - 1;
-        u8* pInnerEntry = pBase + j * 4;
+        RPSportsSkillEntry* pOuter = pThis->mEntries[i];
+        f32 rateOuter =
+            fn_801F8360(fn_801F9390(lbl_804BF740, (s32)pOuter->mObj), 0);
+
+        s32 j = pThis->field_0x98 - 1;
         do {
             if (i != j) {
-                u8* pInner = *(u8**)(pInnerEntry + 0x88);
-                float fInner = fn_801F8360(fn_801F9390(lbl_804BF740, *(u32*)(pInner + 0x2C)), 0);
-                if (fOuter > fInner) {
-                    int inner = *(int*)(pInner + 0x234);
-                    int outer = *(int*)(pOuter + 0x234);
-                    if (inner < outer) {
-                        *(int*)(pOuter + 0x234) = inner;
-                        *(int*)(pInner + 0x234) = outer;
+                RPSportsSkillEntry* pInner = pThis->mEntries[j];
+                f32 rateInner =
+                    fn_801F8360(fn_801F9390(lbl_804BF740, (s32)pInner->mObj), 0);
+
+                if (rateOuter > rateInner) {
+                    inner = pInner->field_0x234;
+                    outer = pOuter->field_0x234;
+                    if (outer > inner) {
+                        pOuter->field_0x234 = inner;
+                        pInner->field_0x234 = outer;
                     }
                 }
             }
-            pInnerEntry -= 4;
         } while (--j >= 0);
-        pOuterEntry -= 4;
     } while (--i >= 0);
 }
 

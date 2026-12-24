@@ -1043,16 +1043,16 @@ static inline void LerpPos(nw4r::math::VEC3* pOut,
 /**
  * @brief Moves the fight camera after the boxer it follows
  */
-// TODO(fork): 91.52% registers: the round's hit queries now inline without
-// IsDown's own result local, which is what moved, and the first few hundred
-// instructions are identical to retail's; what is left is one float register
-// at the head (ours takes f0 where retail starts at f1) and the curve and
-// matrix blocks that inherit that shift.
+// TODO(fork): 91.59% registers: the head now matches retail (the mUnk3FC
+// update as a Blend call over a named `from` local fixed the opening FPR map);
+// what is left starts at +0x290, the speed/rate vector's float registers
+// (retail puts the mUnk3FC*step product in f1 and mUnk118 in f2, ours swaps
+// them), and the curve and matrix blocks that inherit that shift.
 extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
     f32 step = lbl_804BDC30;
 
-    pCam->mUnk3FC = pCam->mUnk3FC * (1.0f - pCam->mUnk288) +
-                    pCam->mUnk400 * pCam->mUnk288;
+    f32 from = pCam->mUnk3FC;
+    pCam->mUnk3FC = Blend(from, pCam->mUnk400, pCam->mUnk288);
 
     UnkViewParam* pParam = pCam->mpViewParam;
     UnkBoxer* pBoxer = pCam->mpStage;
@@ -1156,9 +1156,9 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
     pCam->mUnk27C = pCam->mUnk27C * (1.0f - 0.9f * step) +
                     weight * curve * (0.9f * step);
 
-    s32 state = pCam->mpStage->mUnk74;
+    s32 state = pCam->mpStage->mState74.mState;
     if (state == 2 &&
-        static_cast<u32>(pCam->mpStage->mUnk84) <=
+        static_cast<u32>(pCam->mpStage->mState74.mTimer) <=
             10) {
         weight = 1.0f;
     }
@@ -1189,15 +1189,15 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
     if (static_cast<UnkBoxScene*>(lbl_804BF958)->mpRound->mUnk33 != 0) {
         closeGoal = 0.6f;
         tiltGoal = 0.15f;
-    } else if (pCam->mpStage->mUnk50 == 6) {
+    } else if (pCam->mpStage->mState50.mState == 6) {
         closeGoal = 1.0f;
     }
 
-    if (pCam->mpStage->mUnk50 == 13) {
+    if (pCam->mpStage->mState50.mState == 13) {
         closeGoal = 0.1f;
-    } else if (pCam->mpStage->mUnk74 == 7) {
+    } else if (pCam->mpStage->mState74.mState == 7) {
         closeGoal = 0.6f;
-    } else if (pCam->mpStage->mUnk50 == 3) {
+    } else if (pCam->mpStage->mState50.mState == 3) {
         closeGoal = 0.0f;
     }
 

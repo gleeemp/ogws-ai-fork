@@ -181,10 +181,11 @@ namespace Bowling {
  * @param pInvMtx Inverse of the pin pose
  * @param isFirstPass Whether this is the first pass over the pins
  */
-// TODO(fork): 98.1% registers: the length-squared tests are VEC3Dot(v, v) and
-// field_0x2028 is signed, both read off retail; what is left is the contacts walk,
-// where retail keeps the pointer in r24 and the index in r23 and we have them the
-// other way, a 4 to 12 byte shift on the scratch locals, and f24/f25 in the sweep.
+// TODO(fork): 98.2% registers: declaring pContact before count fixed the
+// pointer/index register swap. What is left is the frame layout: retail puts
+// isSweep at the top of the local area with the getF32 spills below it and
+// contacts at 0x1f8, we put the spills above isSweep and contacts at 0x1f0,
+// which shifts the scratch slots and the f24/f25 pair in the sweep.
 extern "C" void fn_8033F0DC(LaneContext* pLane, PinPhysicsBody* pPin,
                             BowlingPhysicsData* pData, ThrowContext* pThrow,
                             nw4r::math::MTX34* pMtx,
@@ -239,11 +240,12 @@ extern "C" void fn_8033F0DC(LaneContext* pLane, PinPhysicsBody* pPin,
             pLane->pLaneBvhData->pObj1->pEntry->field_0x10 = pData->field_38;
 
             LaneContact contacts[0x40];
+            LaneContact* pContact;
             s32 count = fn_80329354(pLane->pLaneBvhData, contacts, 0x40, &pos,
                                     isFirstPass, radius, 0);
 
             if (!pLane->flag_0x2078 || pLane->field_0x2028 == 2) {
-                LaneContact* pContact = &contacts[count];
+                pContact = &contacts[count];
                 for (int j = 0; j < 4; j++) {
                     BowBox* pBox = &lbl_804AA0B8[j];
                     LaneContactPoint hit;
@@ -427,11 +429,6 @@ namespace Bowling {
  * @param pPrevMtx Previous pin pose
  * @param pInvMtx Inverse of the pin pose
  */
-// TODO(fork): 98.27% registers: the speed dot belongs above the fn_80328918
-// impulse and the slide length tests are VEC3Dot(v, v), both read off retail;
-// what is left is one block, where retail reloads unkPtr_0x254 for the mirrored
-// slice point and we keep it in a register, with the three negated components
-// stored in retail's order.
 extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                             BowlingPhysicsData* pData, ThrowContext* pThrow,
                             nw4r::math::MTX34* pMtx,
@@ -467,11 +464,12 @@ extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                 }
 
                 f32 centerY = pPin->field_0x168 / 10.0f * (f32)i - pPin->field_0x16C;
-                nw4r::math::VEC3 center(0.0f, centerY, 0.0f);
                 f32 dist = pPin->unkPtr_0x254[i];
+                nw4r::math::VEC3 center(0.0f, centerY, 0.0f);
                 nw4r::math::VEC3 point = center + fwd * dist;
                 if (j != 0) {
-                    point = center + -fwd * pPin->unkPtr_0x254[i];
+                    f32 dist = pPin->unkPtr_0x254[i];
+                    point = center + -fwd * dist;
                 }
 
                 nw4r::math::VEC3 world;
@@ -595,8 +593,6 @@ namespace Bowling {
  * @param pPin Pin
  * @param pMtx Pin pose
  */
-// TODO(fork): 98.1% registers: the negation is scheduled before the add in both
-// loops (retail negates the sum) and loop 2 keeps its impulse in f6, not f0.
 extern "C" void fn_8033E69C(LaneContext* pLane, PinPhysicsBody* pPin,
                             nw4r::math::MTX34* pMtx) {
     if (pLane->setterAnm.animOffsetZ > 0.0f) {
@@ -612,10 +608,11 @@ extern "C" void fn_8033E69C(LaneContext* pLane, PinPhysicsBody* pPin,
                 f32 front = pos.z + radius;
                 if (front > limit) {
                     f32 over = front - limit;
+                    f32 push = 0.1f * over + 0.3f * vel.z;
                     fn_803281C4(pPin,
                                 pos + nw4r::math::VEC3(0.0f, 0.0f, radius),
                                 nw4r::math::VEC3(
-                                    0.0f, 0.0f, -(0.3f * vel.z) - 0.1f * over), 1, 1,
+                                    0.0f, 0.0f, -push), 1, 1,
                                 -1.0f);
 
                     if (pMtx->_11 > 0.98f && RPUtlRandom::getU32() % 500 == 0) {
@@ -635,13 +632,11 @@ extern "C" void fn_8033E69C(LaneContext* pLane, PinPhysicsBody* pPin,
         nw4r::math::VEC3 vel;
         fn_8032A3C0(pPin, i, &pos, &radius, &vel);
 
-        f32 front = pos.z + radius;
-        if (front > pLane->setterAnm.animRotationY) {
-            f32 over = front - pLane->setterAnm.animRotationY;
-            f32 z = -(0.3f * vel.z);
-            z -= 0.1f * over;
+        if (pos.z + radius > pLane->setterAnm.animRotationY) {
+            f32 over = (pos.z + radius) - pLane->setterAnm.animRotationY;
+            f32 push = 0.1f * over + 0.3f * vel.z;
             fn_803281C4(pPin, pos + nw4r::math::VEC3(0.0f, 0.0f, radius),
-                        nw4r::math::VEC3(0.0f, 0.0f, z), 1, 1, -1.0f);
+                        nw4r::math::VEC3(0.0f, 0.0f, -push), 1, 1, -1.0f);
         }
     }
 }
@@ -1171,11 +1166,12 @@ namespace Bowling {
  * @param pThrow Current throw
  * @param isFirstPass Whether this is the first pass of the frame
  */
-// TODO(fork): 97.7% registers: the frame and every array offset now match; what
-// is left is the pair the element and contact bases sit in (retail keeps the
-// elements in r24 and the contacts in r23, ours the other way round) and the
-// stack slots of the vectors built inside the two `if (pThrow->flag_0xB4)`
-// blocks, which retail leaves 12 bytes lower.
+// TODO(fork): 97.9% registers: the rElem/rContact declaration order fixed the
+// element/contact base registers. What is left is the flag_0xB4 block: retail
+// tests isSlow once and branches straight into the velocity body, computing
+// trans only on the true path and comparing trans.z from its register; every
+// guard+condition spelling we tried re-tests isSlow at a join and reloads
+// trans.z from the stack.
 extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
                             ThrowContext* pThrow, bool isFirstPass) {
     pLane->pLaneBvhData->pObj1->pEntry->field_0x10 = pData->field_3C;
@@ -1201,8 +1197,8 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
     }
 
     for (s32 i = 0; i < count; i++) {
-        const LaneContact& rContact = contacts[i];
         UnkA20& rElem = elems[i];
+        const LaneContact& rContact = contacts[i];
         static_cast<BallHook&>(rElem) = pThrow->hook;
         rElem.field_0x0C.x = rContact.normal.x;
         rElem.field_0x0C.y = rContact.normal.y;
@@ -1261,12 +1257,12 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
 
         bool isSlow = pLane->throwContext.direction.z > 1.7f;
         nw4r::math::VEC3 trans;
-        if (!isSlow) {
-            trans.x = pLane->throwContext.ballMtx._03;
-            trans.y = pLane->throwContext.ballMtx._13;
+        if (isSlow) {
             trans.z = pLane->throwContext.ballMtx._23;
+            trans.y = pLane->throwContext.ballMtx._13;
+            trans.x = pLane->throwContext.ballMtx._03;
         }
-        if (isSlow || trans.z > limit) {
+        if (!isSlow || trans.z > limit) {
             nw4r::math::VEC3 vel = *pLane->pBall->GetVelocity();
             vel.x *= 0.98f;
             vel.z *= 0.98f;
@@ -1425,7 +1421,9 @@ namespace Bowling {
  * @param pPin Pin
  * @param pData Physics parameters
  */
-// TODO(fork): 97.9% registers: retail loads the ball radius before the pin radius.
+// TODO(fork): 99.9% registers: one fadds left, retail adds radius + field_110
+// with the global loaded first; every spelling couples the load order to the
+// add's operand order, so the two cannot both match.
 extern "C" void fn_8033B690(LaneContext* pLane, PinPhysicsBody* pPin,
                             BowlingPhysicsData* pData) {
     for (int i = 0; i < 8; i++) {
@@ -1437,9 +1435,9 @@ extern "C" void fn_8033B690(LaneContext* pLane, PinPhysicsBody* pPin,
         nw4r::math::VEC3 diff = pos - *pLane->pBall->GetPosition();
 
         f32 mag = PSVECMag(diff);
-        f32 limit = radius + gBowlingPhysicsData.field_110;
-        if (mag < limit) {
+        if (mag < gBowlingPhysicsData.field_110 + radius) {
             nw4r::math::VEC3 n = diff * (1.0f / mag);
+            f32 limit = radius + gBowlingPhysicsData.field_110;
             fn_803281C4(pPin, pos - n * radius,
                         n * (limit - mag) * pData->field_104, 1, 1, -1.0f);
         }

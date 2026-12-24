@@ -48,9 +48,6 @@
 
 #include <Pack/RPUtility/RPUtlDohMath.h>
 
-// Extern Data
-extern u8 lbl_803C9860[];
-
 struct Unk80390D00 {
     f32 unk0;  // at 0x0
     u16 unk4;  // at 0x4
@@ -92,43 +89,36 @@ extern "C" void fn_802F57A0(Unk802F57A0Obj* pObj, f32 f1, u16 a, u16 b, u16 c) {
     pObj->mUnk16 = c;
 }
 
-extern "C" void* fn_802F5760(void* pObj, int size) {
-    if (pObj != NULL && size > 0) {
-        ::operator delete(pObj);
-    }
-    return pObj;
+Unk802F573CObj::Unk802F573CObj(s32 value) {
+    mUnk0 = value;
 }
 
-extern "C" void fn_802F574C(Unk802F573CObj* pObj, s32 value) {
-    pObj->mUnk0 = value;
-    pObj->mpVtbl = lbl_803C9860;
-}
-extern "C" void fn_802F5748() {}
+void Unk802F573CObj::unk0C() {}
 
-extern "C" void fn_802F573C(Unk802F573CObj* pObj) {
-    pObj->mUnk4 = 0.0f;
+void Unk802F573CObj::unk10() {
+    mUnk4 = 0.0f;
 }
 
 /**
  * @brief Advances the value of a small object and clamps it by its state
  */
-extern "C" void fn_802F56A4(Unk802F573CObj* pObj, f32 delta) {
-    pObj->mUnk4 += delta * lbl_804BDC30;
+void Unk802F573CObj::unk14(f32 delta) {
+    mUnk4 += delta * lbl_804BDC30;
 
-    switch (pObj->mUnk0) {
+    switch (mUnk0) {
     case 0:
-        if (pObj->mUnk4 > 1.0f) {
-            pObj->mUnk4 = 1.0f;
-        } else if (pObj->mUnk4 < 0.0f) {
-            pObj->mUnk4 = 0.0f;
+        if (mUnk4 > 1.0f) {
+            mUnk4 = 1.0f;
+        } else if (mUnk4 < 0.0f) {
+            mUnk4 = 0.0f;
         }
         return;
     case 1:
-        while (pObj->mUnk4 > 1.0f) {
-            pObj->mUnk4 -= 1.0f;
+        while (mUnk4 > 1.0f) {
+            mUnk4 -= 1.0f;
         }
-        while (pObj->mUnk4 < 0.0f) {
-            pObj->mUnk4 += 1.0f;
+        while (mUnk4 < 0.0f) {
+            mUnk4 += 1.0f;
         }
         return;
     }

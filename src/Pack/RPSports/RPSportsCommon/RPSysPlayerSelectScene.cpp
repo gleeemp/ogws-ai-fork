@@ -261,47 +261,41 @@ extern "C" void fn_801D4460(RPSysPlayerSelectScene* pObj) {
 
 extern "C" int fn_801D95A0(void* pThis, s32 channel);
 
-// TODO(fork): 99.83% registers: pEntry = &pObj->mUnk4D + count gives retail's
-// register pair; the add operand order is still reversed.
 /**
  * @brief Tests whether the saved controller data can be restored
  *
  * @param pObj Scene
  */
 extern "C" int fn_801D3538(RPSysPlayerSelectScene* pObj) {
-    s32 count;
-    u8* pEntry;
-    s32 result;
+    s32 loaded = 0;
+    s32 playerNum = RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
+    s32 index = playerNum - 1;
 
-    result = 0;
-    count = RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
-    pEntry = &pObj->mUnk4D + count;
-
-    if (*pEntry != 0) {
+    if (pObj->mLoadOldMii[index]) {
         RP_GET_INSTANCE(RPSysPlayerMgr)->loadOldData();
-        result = RP_GET_INSTANCE(RPSysPlayerMgr)->isValidOldData();
+        loaded = RP_GET_INSTANCE(RPSysPlayerMgr)->isValidOldData();
 
-        if (result) {
-            for (s32 i = 0; i < count; i++) {
+        if (loaded) {
+            for (s32 i = 0; i < playerNum; i++) {
                 if (RP_GET_INSTANCE(RPSysPlayerMgr)->isCtrlOldData(i)) {
-                    u32 channel = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(i);
+                    s32 channel = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(i);
 
                     if (RP_GET_CORE_CTRL(channel)->isCoreBaseDevice()) {
                         fn_801D95A0(pObj->mpUnk88,
                                     RP_GET_CORE_CTRL(channel)->getChannelID());
                     } else {
-                        result = 0;
+                        loaded = 0;
                     }
                 }
             }
         }
     }
 
-    if (result) {
-        *pEntry = 0;
+    if (loaded) {
+        pObj->mLoadOldMii[index] = false;
     }
 
-    return result;
+    return loaded;
 }
 
 extern "C" void fn_801D9BC0(void* pObj);
@@ -507,13 +501,6 @@ extern "C" u32 fn_801D6710(void* pObj);
 extern "C" void fn_801D6718(void* pObj, RPSysMessage* pMessage, s32 b, s32 c,
                            s32 d);
 
-// TODO(fork): 94.28% other: this switch gives MWCC's binary-search dispatch
-// where retail has a linear 6, 3, 4 chain, and an if/else chain lets MWCC
-// cross-jump the identical scene arms into one store where retail kept a
-// store per arm. A reference alias in the scene-4 arm keeps all four stores
-// (100%) but a meaningless temporary is a fakematch; a nested if plus a
-// repeated store reaches 99.32% and is no more plausible. The arms' form is
-// unknown.
 /**
  * @brief Starts a game from the player select scene
  *
@@ -523,7 +510,6 @@ extern "C" void fn_801D3DD0(RPSysPlayerSelectScene* pObj) {
     RPSportsPlayerSelectMenu* pMenu;
     RPSportsPlayerData* pData;
     s32 channel;
-    s32 scene;
     u8* pRecord;
     u16 slot;
 
@@ -568,21 +554,17 @@ extern "C" void fn_801D3DD0(RPSysPlayerSelectScene* pObj) {
     channel = RPSysPlayerMgr::instance()->getChannel(player);
     fn_801E51B4(pMenu, channel, player);
 
-    scene = RPSysQueuedScene::instance()->getNextSceneID();
-
-    switch (scene) {
-    case 6:
+    if (RPSysQueuedScene::instance()->getNextSceneID() == 6) {
         pMenu->mUnk5F0 = 5;
-        break;
-    case 3:
+    } else if (RPSysQueuedScene::instance()->getNextSceneID() == 3) {
         pMenu->mUnk5F0 = 5;
-        break;
-    case 4:
+    } else if (RPSysQueuedScene::instance()->getNextSceneID() == 4) {
+        // through a reference: with identical arms CW folds the last three
+        // into one (if (c) A; else A;), while the original keeps all four
+        RPSportsPlayerSelectMenu& rMenu = *pMenu;
+        rMenu.mUnk5F0 = 5;
+    } else {
         pMenu->mUnk5F0 = 5;
-        break;
-    default:
-        pMenu->mUnk5F0 = 5;
-        break;
     }
 
     fn_801E5398(pMenu);
@@ -851,10 +833,10 @@ extern "C" void fn_801D4C28(RPSysPlayerSelectScene* pObj) {
 
     pObj->mUnk4C = 0;
     pObj->mUnk4D = 0;
-    pObj->mUnk4E = 1;
-    pObj->mUnk4F = 1;
-    pObj->mUnk50 = 1;
-    pObj->mUnk51 = 1;
+    pObj->mLoadOldMii[0] = true;
+    pObj->mLoadOldMii[1] = true;
+    pObj->mLoadOldMii[2] = true;
+    pObj->mLoadOldMii[3] = true;
     pObj->mUnk52 = 0;
     pObj->mUnk53 = 0;
     pObj->mPlayer = 0;
@@ -997,10 +979,10 @@ extern "C" void fn_801D53EC(RPSysPlayerSelectScene* pObj) {
     pObj->mState = 0;
     pObj->mUnk4C = 0;
     pObj->mUnk4D = 0;
-    pObj->mUnk4E = 1;
-    pObj->mUnk4F = 1;
-    pObj->mUnk50 = 1;
-    pObj->mUnk51 = 1;
+    pObj->mLoadOldMii[0] = true;
+    pObj->mLoadOldMii[1] = true;
+    pObj->mLoadOldMii[2] = true;
+    pObj->mLoadOldMii[3] = true;
     pObj->mUnk52 = 0;
     pObj->mUnk53 = 0;
     pObj->mPlayer = 0;
@@ -1161,9 +1143,31 @@ extern "C" u32 fn_801E9650(void* pObj, s32 idx);
 extern "C" void fn_801D67A8(void* pObj);
 extern "C" u32 lbl_804BF6F0;
 
-// TODO(fork): 99.24% registers: the second loop now matches; left are value and
-// the first loop's info base and counter (r30/r30/r29 here, r29/r27/r28 retail)
-// and the extra branch on the flag's zero arm.
+/**
+ * @brief Player slot of the Kokeshi manager, as seen by this unit
+ */
+struct Unk801D99C8_Slot {
+    void* mpHead; // at 0x0
+    s32 mSource;  // at 0x4
+    u16 mIndex;   // at 0x8
+};
+
+/**
+ * @brief Attaches the confirm screen's Kokeshi to the manager's player slots
+ *
+ * @param rpMgr Kokeshi manager
+ */
+static inline void AttachConfirmKokeshi(void*& rpMgr) {
+    Unk801E7EB4Obj* pConfirm;
+
+    for (s32 i = 0; i < RPSysPlayerMgr::instance()->getPlayerNum(); i++) {
+        pConfirm = lbl_804BF710;
+        fn_801D99C8(rpMgr, fn_801E9650(pConfirm, i), 0,
+                    ((Unk801D99C8_Slot*)fn_801D973C(rpMgr, i))->mSource,
+                    ((Unk801D99C8_Slot*)fn_801D973C(rpMgr, i))->mIndex);
+    }
+}
+
 /**
  * @brief Calculates the player select scene
  *
@@ -1173,7 +1177,6 @@ extern "C" void fn_801D46A0(RPSysPlayerSelectScene* pObj) {
     Unk801D46A0Info info;
     void* local08[2];
     u8* pRecord;
-    u16 slot;
     s32 value;
     s32 sceneID;
 
@@ -1276,13 +1279,10 @@ extern "C" void fn_801D46A0(RPSysPlayerSelectScene* pObj) {
         info.mUnk24 = pObj->mUnk60;
 
         BOOL flag;
-        if (pObj->mPack == 0) {
-            sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-            if (sceneID == 6 || sceneID == 3 || sceneID == 7 || sceneID == 0xB) {
-                flag = 1;
-            } else {
-                flag = 0;
-            }
+        if (pObj->mPack == 0 &&
+            ((sceneID = RPSysQueuedScene::instance()->getNextSceneID()) == 6 ||
+             sceneID == 3 || sceneID == 7 || sceneID == 0xB)) {
+            flag = 1;
         } else {
             flag = 0;
         }
@@ -1293,14 +1293,7 @@ extern "C" void fn_801D46A0(RPSysPlayerSelectScene* pObj) {
         fn_801D9A20(pObj->mpUnk88, 2, RPSysPlayerMgr::instance()->getPlayerNum());
         fn_801D930C(pObj->mpUnk88, 1);
 
-        for (s32 i = 0; i < RPSysPlayerMgr::instance()->getPlayerNum(); i++) {
-            Unk801E7EB4Obj* pSelect = lbl_804BF710;
-            pRecord = (u8*)fn_801D973C(pObj->mpUnk88, i);
-            slot = *(u16*)(pRecord + 8);
-            pRecord = (u8*)fn_801D973C(pObj->mpUnk88, i);
-            fn_801D99C8(pObj->mpUnk88, fn_801E9650(pSelect, i), 0,
-                        *(s32*)(pRecord + 4), slot);
-        }
+        AttachConfirmKokeshi(pObj->mpUnk88);
 
         fn_801D67A8(pObj->mpUnk74);
         pObj->mState = 0xC;

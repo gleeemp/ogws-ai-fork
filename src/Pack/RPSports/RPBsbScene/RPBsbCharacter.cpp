@@ -1631,12 +1631,17 @@ extern f32 lbl_804BDF80;
 extern f32 lbl_804BE0C4;
 extern "C" void fn_80258978(EGG::Vector3f* pOut, void* pObj);
 
-// TODO(fork): 97.67% scheduling: retail materialises the direction flag as 1/0
-// in a register with the 0 behind a branch of its own and tests it again, where
-// ours sets the 0 before the loads and folds the test into the same branch.
-// Measured, all folding or lower: signed if/else, a ternary, a BOOL or bool
-// initialiser, u8, a declaration at the top, an inline test returning bool or
-// u32, and one writing the flag through a reference.
+/**
+ * @brief Side of the reference point a position lies on
+ *
+ * fabricated: the flag is enum-typed in retail. An int, bool or u8 copy of the
+ * same comparison is folded into one branch by this compiler, an enum is not.
+ */
+enum EFieldSide {
+    EFieldSide_Front = 0, // at the reference point
+    EFieldSide_Back = 1,  // beyond it, towards the field
+};
+
 /**
  * @brief Updates the active-character state from the field timer and position
  *
@@ -1700,11 +1705,13 @@ extern "C" void fn_8025AC2C(Unk803C591C* pObj) {
     offset.z = -lbl_804BDF80;
     fn_801BF308((Vec*)&ref, (Vec*)&pObj->mVecDC, (Vec*)&offset);
 
-    s32 towardField = 0;
+    EFieldSide fieldSide;
     if (fieldPos.x + fieldPos.z + (-1.0f) * ref.x + (-1.0f) * ref.z < 0.0f) {
-        towardField = 1;
+        fieldSide = EFieldSide_Back;
+    } else {
+        fieldSide = EFieldSide_Front;
     }
-    if (towardField) {
+    if (fieldSide != EFieldSide_Front) {
         pObj->mUnk124 = 1;
         return;
     }

@@ -46,6 +46,39 @@ public:
     f32 unk44;                  // at 0x44
     char unk48[0x5C - 0x48];    // at 0x48
 
+    //! Forgets the pushes collected by the last test
+    void ResetPush() { // fabricated
+        unk20 = 0;
+        unk24 = unk28 = unk2C = unk30 = unk34 = unk38 = 0.0f;
+    }
+
+    /**
+     * @brief Grows the collected push range with a scaled vector
+     *
+     * @param rPos Vector to include
+     * @param rate Scale applied to it
+     */
+    void AddPush(const nw4r::math::VEC3& rPos, f32 rate) { // fabricated
+        f32 z = rPos.z * rate;
+        f32 y = rPos.y * rate;
+        f32 x = rPos.x * rate;
+        if (x < unk24) {
+            unk24 = x;
+        } else if (x > unk30) {
+            unk30 = x;
+        }
+        if (y < unk28) {
+            unk28 = y;
+        } else if (y > unk34) {
+            unk34 = y;
+        }
+        if (z < unk2C) {
+            unk2C = z;
+        } else if (z > unk38) {
+            unk38 = z;
+        }
+    }
+
     //! Sets the radius; the size vector follows unless it is fixed
     void SetRadius(f32 radius) {
         unk4 = 1;

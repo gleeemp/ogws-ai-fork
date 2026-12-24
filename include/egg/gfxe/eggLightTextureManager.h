@@ -69,11 +69,11 @@ public:
     }
 
     u16 getLightObjectNum() const { // fabricated
-        return mLightObjNum;
+        return mLightObjectMax;
     }
 
     LightObject* getLightObject(u16 index) const {
-        EGG_ASSERT_LINE(179, index < mLightObjNum);
+        EGG_ASSERT_LINE(179, index < mLightObjectMax);
         return mppLightObjs[index];
     }
 
@@ -104,7 +104,7 @@ private:
     LightTexture** mppLightTextures;    // at 0x8
     const LightManager* mpLightManager; // at 0xC
     u32 mDrawFlags;                     // at 0x10
-    u16 mLightObjNum;                   // at 0x14
+    u16 mLightObjectMax;                // at 0x14
     LightObject** mppLightObjs;         // at 0x18
 };
 

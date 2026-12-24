@@ -5,6 +5,7 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
+#include <Pack/RPSystem/RPSysProjectLocal.h>
 
 extern u8* spInstance__17RPSysProjectLocal;
 extern u8* spInstance__13RPSndAudioMgr;
@@ -476,13 +477,24 @@ extern u8* spInstance__17RPSysProjectLocal;
 extern u8* spInstance__13RPSndAudioMgr;
 extern u8* lbl_804BF730;
 
+extern "C" void fn_802B51B0();
+
+//! Whether the ball rests or its wait is over
+static inline s32 IsBallReady() {
+    s32 ready = 0;
+    if (((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx->m5C == 0 || fn_802ABD38() != 0) {
+        ready = 1;
+    }
+    return ready;
+}
+
 /**
  * @brief Initializes the golf shot state
  *
  * @param pObj Object
  */
-// TODO(fork): 98.74% registers: only a li 4, 0 / lfs schedule swap and the flag's register (r29 vs retail
-// r30) differ; the constants are literals and the code is otherwise instruction-identical.
+// TODO(fork): 98.82% registers: the body is instruction-identical but for where retail clears the
+// state index (li r4, 0) ahead of the first hoisted loop constant; the flag comes from IsBallReady().
 extern "C" void fn_802BC1B4(void* pObj) {
     fn_802AB30C(pObj);
 
@@ -544,13 +556,7 @@ extern "C" void fn_802BC1B4(void* pObj) {
         fn_802ABD50();
     }
 
-    u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
-    s32 flag = 0;
-    if (*(u8*)(pCtx + 0x5C) == 0 || fn_802ABD38() != 0) {
-        flag = 1;
-    }
-
-    if (fn_802AB198(pObj, flag, 0) != 0) {
+    if (fn_802AB198(pObj, IsBallReady(), 0) != 0) {
         return;
     }
 
@@ -599,22 +605,19 @@ extern "C" void fn_802BBEB4(void* pObj) {
         } else if (fn_80297088(pCtx) == 0) {
             pState->mEntries[pState->mIndex] = 9999.0f;
         } else {
-            struct Vec2 {
-                f32 x;
-                f32 z;
-            } v;
+            nw4r::math::VEC2 v;
 
             RPGolWindVec3* pSelf =
                 ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx->mpUnk4C;
             RPGolWindVec3* pTarget = (RPGolWindVec3*)fn_80292294(lbl_804BF868);
-            v.z = pSelf->z - pTarget->z;
+            v.y = pSelf->z - pTarget->z;
             v.x = pSelf->x - pTarget->x;
 
-            f32 sq = v.x * v.x + v.z * v.z;
-            f32 dist =
-                sq <= 0.0f ? 0.0f : sq * nw4r::math::FrSqrt(sq);
+            f32 sq = v.x * v.x + v.y * v.y;
+            f32 dist = nw4r::math::FSqrt(sq);
 
-            if (*(s32*)(spInstance__17RPSysProjectLocal + 8) != 1) {
+            if (RP_GET_INSTANCE(RPSysProjectLocal)->getRegion() !=
+                RPSysProjectLocal::ERegion_NTSC_U) {
                 dist = (f32)(s32)dist;
             }
 
@@ -925,17 +928,6 @@ extern "C" void fn_802BDC00(void* pObj) {
         fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState2);
         break;
     }
-}
-
-extern "C" void fn_802B51B0();
-
-//! Whether the ball rests or its wait is over
-static inline s32 IsBallReady() {
-    s32 ready = 0;
-    if (((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx->m5C == 0 || fn_802ABD38() != 0) {
-        ready = 1;
-    }
-    return ready;
 }
 
 /**

@@ -78,8 +78,24 @@ struct Unk36Row {
 
 extern f32 lbl_804A4770[];
 extern u32 lbl_804A47AC[];
-extern u8 lbl_804A6118[];
 extern u8 lbl_804A477C[];
+
+//! Court origin
+nw4r::math::VEC3 lbl_804A6118(0.5f, 0.0f, 1.0f);
+//! Player pair positions
+nw4r::math::VEC2 lbl_804A6128[4] = {
+    nw4r::math::VEC2(-170.0f, -45.0f),
+    nw4r::math::VEC2(170.0f, 75.0f),
+    nw4r::math::VEC2(-85.0f, 75.0f),
+    nw4r::math::VEC2(85.0f, -45.0f),
+};
+//! Player vectors
+nw4r::math::VEC3 lbl_804A6148[4] = {
+    nw4r::math::VEC3(25.0f, 0.0f, 125.0f),
+    nw4r::math::VEC3(25.0f, 0.0f, 125.0f),
+    nw4r::math::VEC3(-25.0f, 0.0f, 25.0f),
+    nw4r::math::VEC3(-25.0f, 0.0f, 25.0f),
+};
 
 /**
  * @brief Initialises the effect and falls back to a default direction
@@ -104,7 +120,7 @@ void Unk8023EF24::unk0C() {
     mState = 0;
     mVec4C = (nw4r::math::VEC3&)mPos;
     mUnk98 = 0.0f;
-    mVec8C = *(nw4r::math::VEC3*)lbl_804A6118;
+    mVec8C = lbl_804A6118;
 
     if (fn_801BE1A8(&mVec8C.x, &mVec8C.x) == 0) {
         mVec8C = *(nw4r::math::VEC3*)lbl_804A477C;
@@ -212,7 +228,7 @@ extern "C" void fn_8023EF24(Unk8023EF24* pObj, f32 f1, f32 f2) {
  * @brief Runs one frame of the effect in the state it is in
  */
 void Unk8023EF24::unk18() {
-    Unk804A6118* pTable = (Unk804A6118*)lbl_804A6118;
+    Unk804A6118* pTable = (Unk804A6118*)&lbl_804A6118;
 
     switch (mState) {
     case 0: {

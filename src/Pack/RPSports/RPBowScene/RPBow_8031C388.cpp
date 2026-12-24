@@ -15,6 +15,9 @@ extern f32 gLaneXOffsets__7Bowling[];
  *
  * @param pObj Object operated on
  */
+// TODO(fork): 99.59% registers: in the second pass the offsets walk sits in r28 against retail's
+// r30 and the element address in r30 against r28, which also moves the walk's increment past the
+// compare.
 extern "C" void fn_8031ECB4(Unk803CA430* pObj) {
     EGG::Matrix34f mtx;
     PSMTXIdentity(mtx);
@@ -34,10 +37,11 @@ extern "C" void fn_8031ECB4(Unk803CA430* pObj) {
     }
 
     if (pObj->drawFlags & 1) {
-        for (s32 i = 0; i < 4; i++) {
+        const f32* pOffsets = gLaneXOffsets__7Bowling;
+        for (s32 i = 0; i < 4; i++, pOffsets++) {
             RPGrpModel*& rModel = pObj->pModels[i == pObj->modelIndex][i];
 
-            mtx[0][3] = gLaneXOffsets__7Bowling[i];
+            mtx[0][3] = *pOffsets;
 
             nw4r::g3d::ScnObj* pScnObj = rModel->GetScnObj();
 

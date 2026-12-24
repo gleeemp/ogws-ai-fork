@@ -432,6 +432,10 @@ extern "C" void fn_802698A8(Unk80260314Obj* pObj, f32 arg) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.12% scheduling: retail keeps one extra dead branch after the mUnkF4
+// load, to the join of the disable-draw if/else, reusing the mUnkF6 compare already
+// taken. Thirty-four spellings of the block keep 99.12%; only a static inline with an
+// early return on mUnkF6 emits that branch, and it puts it before the load, not after.
 extern "C" void fn_802696E0(Unk80260314Obj* pObj) {
     nw4r::math::VEC3 out;
 
@@ -456,13 +460,16 @@ extern "C" void fn_802696E0(Unk80260314Obj* pObj) {
             pObj->mpUnk490->setDisableDraw(true);
         }
 
-        f32 f = pObj->mpUnk50->VF_0x4C();
-        f = lbl_804BE230 + f * (lbl_804BE234 - lbl_804BE230);
+        f32 ratio = pObj->mpUnk50->VF_0x4C();
+        f32 maxRatio = lbl_804BE234;
+        f32 minRatio = lbl_804BE230;
+        maxRatio -= minRatio;
+        ratio = minRatio + ratio * maxRatio;
         nw4r::math::VEC2 v;
         v.x = lbl_804BE224;
         v.y = lbl_804BE224;
         pObj->mpUnk490->setParticleScale(v);
-        pObj->mpUnk490->setEmitRatio(f);
+        pObj->mpUnk490->setEmitRatio(ratio);
         pObj->mpUnk490->setMtx(pObj->mMtx1DC);
         pObj->mpUnk490->update();
     }

@@ -18,7 +18,22 @@ extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr);
  * @brief Pause menu manager
  */
 class RPSysPauseMgr {
-    RP_SINGLETON_DECL_EX(RPSysPauseMgr);
+public:
+    static RPSysPauseMgr* instance() {
+        return spInstance;
+    }
+
+private:
+    RPSysPauseMgr(EGG::Heap* pHeap);
+    virtual ~RPSysPauseMgr();
+
+private:
+    /** Heap in which this object was allocated */
+    EGG::Heap* mpParentHeap;
+
+private:
+    /** Class singleton instance */
+    static RPSysPauseMgr* spInstance;
 
 public:
     static RPSysPauseMgr* createInstance(EGG::Heap* pHeap);

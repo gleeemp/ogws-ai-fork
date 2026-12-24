@@ -696,9 +696,16 @@ extern "C" void fn_80229094(Unk803C42E0* pThis, nw4r::math::VEC3* pPos,
     *pAngle = prevAngle + angle * (thisAngle - prevAngle);
 }
 
-// TODO(fork): 99.51% registers: the body is retail's, the row-0 vectors and the
-// 0x50 vector included, but the sign of row0Scale takes f3 where retail has f2,
-// which drags the -150 scale to f1; fn_80229094 has the same wall.
+// TODO(fork): 99.51% registers: every instruction is retail's, the row-0 vectors
+// and the 0x50 vector included, but the sign of row0Scale takes f3 where retail
+// has f2 and the -150 scale lands in f1 instead of f3; fn_80229094 has the same
+// wall. Swept and refuted in earlier batches: if/else against ?: and against a variable
+// started at 1.0f, three spellings of the 150 multiply, a separate sign local
+// feeding the multiply, posA computed before the sign block, posB taking the
+// folded product, the plain 0.0f instead of the extern zero, and a named -150
+// local. The last leaves 6 instructions instead of 12 but scores 97.62%: its
+// load hoists above the branch. What is left is the order in which the compiler
+// numbers the -150 temporary against row0Scale.
 /**
  * @brief Interpolates this actor's transition into the given position,
  * rotation basis and angle and advances its timers

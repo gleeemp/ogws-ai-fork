@@ -2,7 +2,6 @@
 #define EGG_GFXE_MODEL_BOUNDING_INFO_H
 #include <egg/types_egg.h>
 
-#include <egg/gfxe/eggModelEx.h>
 #include <egg/prim.h>
 
 #include <nw4r/math.h>
@@ -66,26 +65,7 @@ private:
     TData<TShape>* createShape(bool shapeSet) DECOMP_DONT_INLINE;
 
     template <typename TShape>
-    void deleteShape(TData<TShape>* pData) DECOMP_DONT_INLINE {
-        if (pData->m_pShapeSet != NULL) {
-            delete[] pData->m_pShapeSet;
-        }
-
-        delete pData;
-    }
-
-    void setSphere(SphereShape* pSphere, const nw4r::math::VEC3& rMin,
-                   const nw4r::math::VEC3& rMax) {
-#line 191
-        EGG_ASSERT(pSphere);
-
-        pSphere->center.x = (rMax.x + rMin.x) / 2;
-        pSphere->center.y = (rMax.y + rMin.y) / 2;
-        pSphere->center.z = (rMax.z + rMin.z) / 2;
-
-        nw4r::math::VEC3 dir(rMax.x - rMin.x, rMax.y - rMin.y, rMax.z - rMin.z);
-        pSphere->r = 0.5f * nw4r::math::VEC3Len(&dir);
-    }
+    void deleteShape(TData<TShape>* pData) DECOMP_DONT_INLINE;
 
     void setAABB(TData<AABBShape>* pAABB, const nw4r::math::VEC3& rMin,
                  const nw4r::math::VEC3& rMax) {
@@ -113,6 +93,19 @@ private:
             pAABB->m_shape.max.z = rMax.z;
         }
     }
+
+    void setSphere(SphereShape* pSphere, const nw4r::math::VEC3& rMin,
+                   const nw4r::math::VEC3& rMax) {
+#line 191
+        EGG_ASSERT(pSphere);
+
+        pSphere->center.x = (rMax.x + rMin.x) / 2;
+        pSphere->center.y = (rMax.y + rMin.y) / 2;
+        pSphere->center.z = (rMax.z + rMin.z) / 2;
+
+        nw4r::math::VEC3 dir(rMax.x - rMin.x, rMax.y - rMin.y, rMax.z - rMin.z);
+        pSphere->r = 0.5f * nw4r::math::VEC3Len(&dir);
+    }
 };
 
 template <typename TShape>
@@ -132,6 +125,18 @@ ModelBoundingInfo::TData<TShape>* ModelBoundingInfo::createShape(bool shapeSet) 
     return pData;
 }
 
+template <typename TShape>
+void ModelBoundingInfo::deleteShape(TData<TShape>* pData) DECOMP_DONT_INLINE {
+    if (pData->m_pShapeSet != NULL) {
+        delete[] pData->m_pShapeSet;
+    }
+
+    delete pData;
+}
+
 } // namespace EGG
+
+// ModelEx's inline body is needed where calc() calls getLocalMtx.
+#include <egg/gfxe/eggModelEx.h>
 
 #endif

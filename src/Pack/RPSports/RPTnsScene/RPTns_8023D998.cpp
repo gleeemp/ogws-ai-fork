@@ -7,6 +7,7 @@
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023D650.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8023D650_inline.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023D998.h>
 
 #include <Pack/RPUtility/RPUtlGameResourceMgr.h>
@@ -18,7 +19,6 @@
 extern "C" void* lbl_803C4A90[];  // Virtual function tables
 extern "C" f32 lbl_804A477C[3];   // Fallback direction
 extern "C" f32 lbl_804A4794[3];   // Reference direction
-extern "C" f32 lbl_804A610C[3];   // Effect light position
 extern "C" u8* lbl_804BF768;      // Message holder
 
 // Extern Functions
@@ -35,7 +35,6 @@ extern "C" s32 fn_80223F7C(void* pObj, nw4r::math::VEC3* pVec, f32 a, f32 b,
                            f32 c);
 extern "C" void fn_80216C9C(void* pObj, void* pArg, s32 arg);
 extern "C" void fn_8023D998(Unk8023D650Item* pItem, struct Unk8023DE04Arg* pArg);
-extern "C" void fn_801BE098(nw4r::math::MTX34* pDst, f32* pPos, f32* pRot);
 extern "C" void fn_801BDF7C(nw4r::math::MTX34* pDst,
                             const nw4r::math::MTX34* pSrc);
 // TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
@@ -81,7 +80,9 @@ extern "C" Unk803C4A90* fn_8023E4C8(Unk803C4A90* pObj) {
     fn_801BE444(pObj);
 
     *(void**)pObj = lbl_803C4A90;
-    pObj->mpVtbl2 = &lbl_803C4A90[3];
+
+    IRPGrpModelCallback& callback = *pObj;
+    *(void**)&callback = &lbl_803C4A90[3];
 
     return pObj;
 }
@@ -125,7 +126,7 @@ extern "C" void fn_8023E0F0(Unk803C4A90* pObj, RPGrpModel* pModel) {
         do {
             nw4r::math::MTX34* pMtx = pModel->ReferWorldMtx(pEntry->id);
 
-            fn_801BE098(pMtx, &pEntry->pos.x, pEntry->rot.a);
+            fn_801BE098(pMtx, &pEntry->pos, &pEntry->rot);
 
             pEntry--;
         } while (pEntry >= pObj->mpEntries);
@@ -139,8 +140,9 @@ extern "C" void fn_8023E0F0(Unk803C4A90* pObj, RPGrpModel* pModel) {
  * @param pAnim Animation object
  * @param pName Animation file name
  */
-// TODO(fork): 98.03% registers: the local animation pointer lands in r28 where
-// retail keeps it in r27
+// TODO(fork): 99.72% registers: the animation pointer of the second branch
+// lands in r26 where retail keeps it in r27 (the first branch is r27 in both);
+// the local is `const` so it is its own value instead of a load temporary.
 extern "C" void fn_8023E284(Unk803C4A90* pAnim, const char* pName) {
     void* pFile =
         RPUtlGameResourceMgr::instance()->getFile("G3D/tns_mato.brres", 0);
@@ -156,7 +158,7 @@ extern "C" void fn_8023E284(Unk803C4A90* pAnim, const char* pName) {
         pAnim->mpEntries = new Unk8023D998Entry;
         pAnim->mpEntries[0].id = 0;
 
-        RPGrpModelAnm* pAnm = pAnim->mpModel->GetModelAnm();
+        RPGrpModelAnm* const pAnm = pAnim->mpModel->GetModelAnm();
         pAnm->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
         pAnm->RegistFromResFile(RPGrpModelAnm::Anm_Clr, 0, handle, pName);
     } else {
@@ -173,17 +175,14 @@ extern "C" void fn_8023E284(Unk803C4A90* pAnim, const char* pName) {
             pAnim->mpEntries[i].id = pAnim->mpModel->GetJointIndex(buf);
         } while (--i >= 0);
 
-        RPGrpModelAnm* pAnm = pAnim->mpModel->GetModelAnm();
+        RPGrpModelAnm* const pAnm = pAnim->mpModel->GetModelAnm();
         pAnm->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
         pAnm->RegistFromResFile(RPGrpModelAnm::Anm_Clr, 0, handle, pName);
         pAnm->Start(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
         pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
     }
 
-    // TODO(fork): the callback base is at 0x44; the class should inherit it
-    IRPGrpModelCallback* pCallback =
-        pAnim != NULL ? (IRPGrpModelCallback*)&pAnim->mpVtbl2 : NULL;
-    pAnim->mpModel->SetCallback(pCallback);
+    pAnim->mpModel->SetCallback(pAnim);
     pAnim->mpModel->GetMaterialIndex("mato");
 }
 
@@ -295,14 +294,26 @@ extern "C" void fn_8023DE04(Unk8023DE04View* pView, Unk8023DE04Arg* pArg,
     fn_80216C9C(*(u8**)(*(u8**)(lbl_804BF768 + 0x24) + 0x188), pArg, 0xB);
 }
 
+// fabricated: the entry loop as one inline; retail colours its animation
+// pointer like an inline local (r31), not like an outer named local.
+static inline void LoopAnimEntries(Unk8023D650Item* pItem,
+                                   Unk8023DE04Arg* pArg) {
+    Unk803C4A90* pLoopAnim = pItem->mpAnim;
+    Unk8023D998Entry* pEntry = &pLoopAnim->mpEntries[pLoopAnim->mCount - 1];
+    do {
+        fn_8023E50C(pEntry, (RPTnsSndEntry*)pArg);
+        pEntry--;
+    } while (pEntry >= pLoopAnim->mpEntries);
+
+    pLoopAnim->mpModel->unk4 = 9;
+}
+
 /**
  * @brief Places the selected animation of the item and spawns its hit effects
  *
  * @param pItem Item
  * @param pArg Target object
  */
-// TODO(fork): 99.70% registers: pLoopAnim lands in r27 where retail keeps it
-// in r31, and pMat/pEffectMtx swap r27/r28.
 extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
     pArg->mpSound->startSound(0u, 0);
 
@@ -360,11 +371,8 @@ extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
     pAnim->mUnk50 = 0;
 
     nw4r::math::MTX34 mtx;
-    nw4r::math::MTX34 mtx3;
-    nw4r::math::MTX34 mtx2;
-    nw4r::math::MTX34 lightMtx;
 
-    fn_801BE098(&mtx, &pAnim->mPos.x, pAnim->mRot.a);
+    fn_801BE098(&mtx, &pAnim->mPos, &pAnim->mRot);
     if (pAnim->mpModel->GetScnObj() != NULL) {
         pAnim->mpModel->GetScnObj()->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL,
                                            &mtx);
@@ -373,17 +381,7 @@ extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
     pAnim->mpModel->Calc();
     pAnim->mUnk50 = 1;
 
-    RPGrpModelMaterial* pMat =
-        pAnim->mpModel->GetMaterial("mato");
-    nw4r::math::MTX34* pEffectMtx = pMat->mpEffectMtx[1];
-
-    C_MTXLightOrtho((f32(*)[4])&lightMtx, 0.9f, -0.9f, -0.9f, 0.9f, 1.0f, 1.0f,
-                    0.5f, 0.5f);
-    fn_801BE098(&mtx2, lbl_804A610C, pAnim->mRot.a);
-    fn_801BDF7C(&mtx3, &mtx2);
-    PSMTXConcat((const f32(*)[4])&lightMtx, (const f32(*)[4])&mtx3,
-                (f32(*)[4])pEffectMtx);
-    pMat->mSyncFlags |= RPGrpModelMaterial::ESyncFlag_EffectMtx;
+    pAnim->SetLightMtx();
 
     if (pAnim->mCount == 1) {
         pAnim->mpModel->GetModelAnm()->Start(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
@@ -391,17 +389,7 @@ extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
 
     pAnim->mpModel->unk4 = 8;
 
-    {
-        Unk803C4A90* pLoopAnim = pItem->mpAnim;
-        Unk8023D998Entry* pEntry =
-            &pLoopAnim->mpEntries[pLoopAnim->mCount - 1];
-        do {
-            fn_8023E50C(pEntry, (RPTnsSndEntry*)pArg);
-            pEntry--;
-        } while (pEntry >= pLoopAnim->mpEntries);
-
-        pLoopAnim->mpModel->unk4 = 9;
-    }
+    LoopAnimEntries(pItem, pArg);
 
     nw4r::math::VEC3 pos = pArg->mPos;
     pos.z = 2.0f;

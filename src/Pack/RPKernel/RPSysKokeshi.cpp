@@ -32,9 +32,6 @@ static inline GXColor GetSkinColor(const RFLAdditionalInfo& rInfo) {
  *
  * @param pOverloadInfo Overload parameters
  */
-// TODO(fork): 99.87% registers: in the RPUtlRandom::getU32 inline the unsigned-to-float magic double
-// lands in f2 where retail has f3; removing the fRnd local in RPUtlRandom.h matches here but drops
-// four matched functions elsewhere, so it is the shared header, not this body, that is left.
 void RPSysKokeshi::LoadResource(const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     RPSysAvatar::LoadResource(pOverloadInfo);
 

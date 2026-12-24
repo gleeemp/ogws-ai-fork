@@ -1,12 +1,11 @@
 #include <Pack/types_pack.h>
-
 #include <revolution/MTX/mtx.h>
-
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPGraphics/RPGrpCamera.h>
 #include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxLytLife.h>
+#include <types.h>
 
 /**
  * @brief Scene object at lbl_804BF958, as far as this unit reaches into it
@@ -24,6 +23,149 @@ extern "C" void fn_80311E10(Unk80311DB8* pObj, f32 farg0, f32 farg1);
 extern "C" s32 fn_8031241C(void*, f32* pOut, f32* pIn, f32* pCenter);
 extern "C" void fn_80312BA8(Unk80311DB8Sub* pObj);
 extern char lbl_803920E8[];
+
+// fabricated
+/**
+ * @brief Shows or hides the effects of one segment
+ *
+ * @param pSub Segment
+ * @param mode Whether the effects are shown
+ */
+static inline void ShowSegment(Unk80311DB8Sub* pSub, s32 mode) {
+    u32 j;
+
+    for (j = 0; j < 2; j++) {
+        pSub->mpp6C[(u8)j]->setDisableDraw(
+            (pSub->m58 == (u8)j) * (mode * pSub->m34) == 0);
+    }
+    for (j = 0; j < 2; j++) {
+        pSub->mp70[(u8)j]->setDisableDraw((mode * pSub->m34) == 0);
+    }
+}
+
+// Extern Data
+extern const char* lbl_804C5A30;
+extern const char* lbl_804C5A34;
+extern const char* lbl_804C5A38;
+extern const char* lbl_804C5A3C;
+extern const char* lbl_804C5A40;
+extern const char* lbl_804C5A44;
+extern const char* lbl_804C5A48;
+extern const char* lbl_804C5A4C;
+
+/**
+ * @brief Destructor
+ */
+Unk80311DB8::~Unk80311DB8() {}
+
+/**
+ * @brief Destructor
+ */
+Unk80311DB8Sub::~Unk80311DB8Sub() {}
+
+/**
+ * @brief Creates the effects held by the specified object
+ *
+ * @param pObj Object to fill
+ * @param drawGroup Drawing group of the effects
+ * @param kind Which set of effects to create
+ */
+void Unk80311DB8Sub::init(u32 drawGroup, s32 kind) {
+    mpp6C = new RPSysEffect*[2];
+    mp70 = new RPSysEffect*[2];
+
+    if (kind == 1) {
+        const char* names0[2] = {lbl_804C5A30, lbl_804C5A34};
+
+        for (int i = 0; i < 2; i++) {
+            mpp6C[i] = new RPSysEffect(names0[i], drawGroup, 0);
+        }
+
+        const char* names1[2] = {lbl_804C5A38, lbl_804C5A3C};
+
+        for (int i = 0; i < 2; i++) {
+            mp70[i] = new RPSysEffect(names1[i], drawGroup, 0);
+        }
+    } else {
+        const char* names2[2] = {lbl_804C5A40, lbl_804C5A44};
+
+        for (int i = 0; i < 2; i++) {
+            mpp6C[i] = new RPSysEffect(names2[i], drawGroup, 0);
+        }
+
+        const char* names3[2] = {lbl_804C5A48, lbl_804C5A4C};
+
+        for (int i = 0; i < 2; i++) {
+            mp70[i] = new RPSysEffect(names3[i], drawGroup, 0);
+        }
+    }
+}
+
+/**
+ * @brief Resets the state of the specified object
+ */
+extern "C" void fn_80312D0C(Unk80311DB8Sub* pObj) {
+    pObj->m38.x = 0.0f;
+    pObj->m38.y = 0.0f;
+    pObj->m38.z = 0.0f;
+    pObj->m44.x = 0.0f;
+    pObj->m44.y = 0.0f;
+    pObj->m44.z = 0.0f;
+    pObj->m50 = 0xFF;
+    pObj->m58 = 2;
+    pObj->m54 = 1.0f;
+    pObj->m34 = 0;
+
+    PSMTXIdentity(pObj->m4);
+
+    for (u8 i = 0; i < 2; i++) {
+        pObj->mpp6C[i]->forceKill();
+    }
+}
+
+/**
+ * @brief Updates the effects held by the specified object
+ *
+ * @param pObj Object to update
+ */
+extern "C" void fn_80312BA8(Unk80311DB8Sub* pObj) {
+    f32 scale1;
+    f32 scale0;
+    nw4r::math::VEC3 vec0;
+    nw4r::math::VEC3 vec1;
+
+    scale0 = 55.0f;
+    scale1 = 50.0f;
+
+    for (u8 i = 0; i < 2; i++) {
+        if (i == 0) {
+            f32 scale = scale0 * pObj->m54;
+
+            vec0.x = scale;
+            vec0.y = scale;
+            vec0.z = scale;
+
+            pObj->mp70[i]->setScale(vec0);
+        } else {
+            f32 scale = scale1 * pObj->m54;
+
+            vec1.x = scale;
+            vec1.y = scale;
+            vec1.z = scale;
+
+            pObj->mp70[i]->setScale(vec1);
+        }
+
+        if (i == 0) {
+            pObj->mp70[i]->setPos(pObj->m38);
+        } else {
+            pObj->mp70[i]->setPos(pObj->m60);
+        }
+
+        pObj->mp70[i]->setDisableDraw(pObj->m34 == 0);
+        pObj->mp70[i]->update();
+    }
+}
 
 /**
  * @brief Creates the life gauge effect and its segments
@@ -74,25 +216,6 @@ void Unk80311DB8::unk24() {
  */
 void Unk80311DB8::unk2C() {}
 
-// fabricated
-/**
- * @brief Shows or hides the effects of one segment
- *
- * @param pSub Segment
- * @param mode Whether the effects are shown
- */
-static inline void ShowSegment(Unk80311DB8Sub* pSub, s32 mode) {
-    u32 j;
-
-    for (j = 0; j < 2; j++) {
-        pSub->mpp6C[(u8)j]->setDisableDraw(
-            (pSub->m58 == (u8)j) * (mode * pSub->m34) == 0);
-    }
-    for (j = 0; j < 2; j++) {
-        pSub->mp70[(u8)j]->setDisableDraw((mode * pSub->m34) == 0);
-    }
-}
-
 /**
  * @brief Enables or disables the effects of all segments
  */
@@ -102,14 +225,26 @@ extern "C" void fn_803128EC(Unk80311DB8* pObj, s32 mode) {
     }
 }
 
+// TODO(fork): 99.54% registers: pSub and j sit where retail has them, but the
+// walk over mpArr gets the top saved register here and the lowest one in retail,
+// which puts the counter in r27 instead of r30. Retail colours the counter
+// before the walker, so its walker was a local, not a strength-reduction temp; an
+// explicit walking pointer declared last fixes the ranking but folds the 0xC into
+// the pointer init (addi + 0-offset loads against retail's mr + 0xC loads) and
+// scores 96.93%, below this body; cast/offset shapes reach 0 differing instructions
+// but are raw-offset fakematches. Body unchanged.
+// Replaying the GPR colouring from the mwcc_trace dump reproduces ours exactly, and
+// swapping the vreg numbers of the counter and the walker reproduces retail's exactly, so
+// retail's frontend created the walker temp first. 18 honest loop shapes (for/while/do-while,
+// scopes, locals, store order) all keep our order; only raw-cast offset shapes reach 0.
 /**
  * @brief Shows the gauge and refreshes its effects
  */
 extern "C" void fn_80312790(Unk80311DB8* pObj, f32 farg0, f32 farg1) {
     pObj->mp8->setColor((u8)0xFF);
-    s32 i;
-    u8 j;
     Unk80311DB8Sub* pSub;
+    u8 j;
+    s32 i;
     for (i = 0; i < 10; i++) {
         pSub = pObj->mpArr[i];
         pSub->m50 = 0xFF;
@@ -183,7 +318,17 @@ void Unk80311DB8::unk30(RPGrpView* pView,
     pView->GetScreenToWorld(&m38, pos);
 }
 
-// TODO(fork): 95.61% registers: the 0.5/3.0 constant load order and the FPR colouring still differ from retail.
+// TODO(fork): 95.61% registers: the instructions and their order match, only the FPR colouring differs.
+// All 721 declaration orders of the seven float locals, the reverse included, colour it identically, and
+// reading pOut[0] in the two compares instead of the x0 local drops it to 78.3%. An earlier batch added ~60
+// spellings (statement orders, expression shapes, const, inline helpers): all canonicalise to the
+// same colouring; a LytLifeSpan inline-helper family reaches 21 differing instructions vs 24 but only
+// by moving the schedule off retail's, so it is not the original structure.
+// A greedy-colouring replay of the mwcc_trace dump (descending vreg, lowest free
+// FPR) reproduces our 24 differing instructions exactly and proves no declaration or
+// creation order under CW's numbering convention reaches retail's assignment (retail
+// needs x0 coloured before xmin). 1200 operand-order, const and parameter combos plus
+// const-ref bindings all score 24 or worse: the wall is structural.
 /**
  * @brief Clamps a point to the box around a center
  */
@@ -218,7 +363,15 @@ extern "C" s32 fn_8031241C(void*, f32* pOut, f32* pIn, f32* pCenter) {
     return res;
 }
 
-// TODO(fork): 99.82% registers: the sweep loop and late-segment locals use r24/r25/r26 swapped against retail.
+// TODO(fork): 99.88% registers: retail keeps the walk over mpArr in the last loop
+// in r24 and its counter in r26, and ours exchanges the two. Hoisting the
+// farg1>0 block's pSub to the top of the function fixed that block (it now reuses
+// r25 as retail does, 99.82 -> 99.88); the last loop still exchanges counter and
+// walker. Retail colours the counter before the walker, so its walker was a local;
+// an explicit walking pointer fixes the ranking but folds the 0xC into the init and
+// scores worse, and cast/offset shapes that reach 0 are raw-offset fakematches.
+// The same wall as fn_80312790 (counter/walker creation order); the while form
+// scores the same 7 differing instructions, a function-scope counter is worse (11).
 /**
  * @brief Starts a sweep between two gauge positions
  *
@@ -228,6 +381,7 @@ extern "C" s32 fn_8031241C(void*, f32* pOut, f32* pIn, f32* pCenter) {
  */
 extern "C" void fn_80311E10(Unk80311DB8* pObj, f32 farg0, f32 farg1) {
     u8 i;
+    Unk80311DB8Sub* pSub;
     f32 fx = 10.0f * farg0;
     s8 x = (s8)(s32)fx;
     if (fx == (f32)(s32)fx && x > 0) {
@@ -348,7 +502,7 @@ extern "C" void fn_80311E10(Unk80311DB8* pObj, f32 farg0, f32 farg1) {
     pObj->m88 = 0x10;
     if (farg1 > 0.0f) {
         pObj->m90 = y;
-        Unk80311DB8Sub* pSub = pObj->mpArr[y];
+        pSub = pObj->mpArr[y];
         s32 state = pSub->m58;
         if (state != 1) {
             if (state != 2) {
@@ -536,7 +690,14 @@ extern "C" void fn_80311A34(Unk80311DB8* pObj) {
 // 0x50 and 0x5C, where retail keeps them. What is left is the way each vector reaches its member:
 // retail copies the rotation and the two segment sums into a second temporary word by word and then
 // stores the three components, which is also why retail's frame is 0x1A0 against our 0x180, and the
-// registers of the two fade loops differ throughout.
+// registers of the two fade loops differ throughout. An earlier batch re-tried the member writes (sums inline,
+// named copies, ctor-inline): all score below this body; the word copy stays reachable only through
+// POD hops or invented setters, which are fakes.
+// Retail word-copies each stored vector into a second stack temporary (stfs, lwz,
+// stw) and then stores the member with float moves; nw4r's _VEC3 exists to force exactly
+// those word copies and a copy local reproduces them, but every spelling above this body
+// needs a redundant copy local (best consistent 169 vs 216 differing instructions), a
+// temporary with no meaning. Direct expressions score 214. 87 combos over 4 sweeps.
 /**
  * @brief Updates the life gauge state and animates its segments
  *

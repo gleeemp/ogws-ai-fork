@@ -1,5 +1,7 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
+
 #include <egg/core/eggController.h>
 
 // Extern Functions
@@ -11,18 +13,6 @@ extern "C" bool fn_801F841C(void);
 // Extern Data
 extern "C" void* lbl_804BF740;
 extern void* spActiveController__19RPSysCoreController;
-
-/**
- * @brief Unnamed controller pad wrapper
- */
-struct BowPad {
-    s32 mId;          // at 0x0
-    s32 mIndex;       // at 0x4
-    u8 mEnabled;      // at 0x8
-    u8 mLatch;        // at 0x9
-    u8 pad_0xA[0x2];   // at 0xA
-    s32 mField_0xC[4]; // at 0xC
-};
 
 /**
  * @brief Empty stub

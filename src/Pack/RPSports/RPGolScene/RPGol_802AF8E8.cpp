@@ -25,12 +25,12 @@ extern "C" void fn_802A7B24(void* pObj, int arg);
 
 // Extern Data (curve constants and tables)
 extern "C" f32 lbl_804C44A8;
-extern "C" f32 lbl_804C4578;
+extern "C" f32 lbl_804C44AC;
 extern "C" const f32 lbl_804C4644;
 extern "C" const f32 lbl_804C4390;
 extern "C" f32 lbl_804BE880;
 f32 lbl_804A8D68[18];
-extern "C" u8 lbl_803C7FE8[];
+extern "C" u32 lbl_803C7FE8[16];
 
 // Extern Functions (curve helpers)
 extern "C" f32 fn_8029683C(f32 value, f32 lo, f32 hi);
@@ -65,7 +65,7 @@ extern "C" void* fn_802AFD80(void* pObj, int freeFlag) {
  */
 extern "C" void* fn_802AFCE8(void* pObj) {
     fn_802A7B80(pObj, 2);
-    *(u8**)pObj = lbl_803C7FE8;
+    *(u8**)pObj = (u8*)lbl_803C7FE8;
     lbl_804A8D68[0] = 1.0f;
     lbl_804A8D68[1] = 1.0f;
     lbl_804A8D68[2] = 0.8f;
@@ -142,39 +142,20 @@ extern "C" f32 fn_802AFC2C() {
  * @param b End
  */
 extern "C" f32 fn_802AFB80(f32 a, f32 b) {
+    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
+
+    if (t <= 0.0f) {
+        return 0.0f;
+    }
+
     f32 result;
-    f32 hi;
-    f32 range;
-    f32 t = (b > 1.25f ? 1.25f : b) - a;
-
-    if (t <= lbl_804C4578) {
-        return lbl_804C4578;
-    }
-
     if (t < lbl_804C44A8) {
-        f32 denom = lbl_804C44A8 - lbl_804C4578;
-
-        if (lbl_804C4578 == denom) {
-            result = 0.2f;
-        } else {
-            result = 0.2f + 0.8f * (t - lbl_804C4578) / denom;
-        }
+        result = Remap(0.2f, 1.0f, 0.0f, lbl_804C44A8, t);
     } else {
-        range = 1.0f;
-        range -= lbl_804C44A8;
-        hi = lbl_804BE880;
-
-        if (lbl_804C4578 == range) {
-            result = 1.0f;
-        } else {
-            result = 1.0f + (hi - 1.0f) * (t - lbl_804C44A8) / range;
-        }
+        result = Remap(1.0f, lbl_804BE880, lbl_804C44A8, 1.0f, t);
     }
 
-    if (result < 0.2f) {
-        return 0.2f;
-    }
-    return result;
+    return LimitLow(result, 0.2f);
 }
 
 /**
@@ -262,3 +243,27 @@ extern "C" f32 fn_802AF8E8() {
     }
     return 1.0f;
 }
+
+// The vtable retail holds at lbl_803C7FE8, in slot order: the two-word header,
+// then the deleting destructor and the thirteen overrides this club item class
+// provides. The class itself is unnamed in the binary, so the table is written
+// out under its retail name instead of a recovered class (R7), as the next unit
+// does for lbl_803C8028.
+extern "C" u32 lbl_803C7FE8[16] = {
+    0,
+    0,
+    (u32)fn_802AFD80,
+    (u32)fn_802AFC5C,
+    (u32)fn_802AFC4C,
+    (u32)fn_802AFB80,
+    (u32)fn_802AFA5C,
+    (u32)fn_802AF98C,
+    (u32)fn_802AF950,
+    (u32)fn_802AF91C,
+    (u32)fn_802AFC44,
+    (u32)fn_802AFC3C,
+    (u32)fn_802AFC34,
+    (u32)fn_802AFC2C,
+    (u32)fn_802AF984,
+    (u32)fn_802AF8E8,
+};

@@ -14,8 +14,17 @@
  */
 class Unk801CB500Obj {
 public:
-    //! Virtual function table
-    void* mpVTable; // at 0x0
+    Unk801CB500Obj();
+
+    //! Virtual functions: all five are empty in retail, and its table sits at
+    //! 0x803C1B88. TODO(fork): placeholder names, the class is not in symbols.txt
+    virtual void vfn_08(); // at 0x8
+    virtual void vfn_0C(); // at 0xC
+    virtual void vfn_10(); // at 0x10
+    virtual void vfn_14(); // at 0x14
+    virtual void vfn_18(); // at 0x18
+
+public:
     //! Pane tested for a cursor position
     nw4r::lyt::Pane* mpUnk4; // at 0x4
     //! Pane the animations are bound to
@@ -58,46 +67,40 @@ struct AnmObjFields {
     f32 frame;      // at 0x14
 };
 
-// This object's table of virtual functions
-extern "C" char lbl_803C1B88[];
-
 extern "C" {
 int fn_801CCB70(Unk801CCB70Table* pTable, int index);
 int fn_801CCB94(Unk801CCB70Table* pTable, int index);
 void fn_801CCBA0(Unk801CCB70Table* pTable, int index, u32 value);
 void fn_801CCBB8(Unk801CCB70Table* pTable);
 void fn_801BD9F4(f32* pOut, const f32* m, f32* v);
-}extern "C" Unk801CB500Obj* fn_801CBB00(Unk801CB500Obj* pObj) {
-    pObj->mpVTable = lbl_803C1B88;
-    fn_801CCBB8(&pObj->mFrames34);
-    fn_801CCBB8(&pObj->mFrames74);
-    pObj->mAnmObjs[0] = NULL;
-    pObj->mAnmObjs[1] = NULL;
-    pObj->mAnmObjs[2] = NULL;
-    pObj->mAnmObjs[3] = NULL;
-    pObj->mAnmObjs[4] = NULL;
-    pObj->mAnmObjs[5] = NULL;
-    pObj->mAnmObjs[6] = NULL;
-    pObj->mAnmObjs[7] = NULL;
-    pObj->mpUnk4 = NULL;
-    pObj->mpPane = NULL;
-    pObj->mAnmIndex = -1;
-    pObj->mUnkB6 = 0;
-    pObj->mUnkB4 = 1;
-    pObj->mUnkB5 = 1;
-    pObj->mDefaultAnmIndex = 2;
-    pObj->mUnkB8 = 0;
-
-    return pObj;
+}Unk801CB500Obj::Unk801CB500Obj() {
+    fn_801CCBB8(&mFrames34);
+    fn_801CCBB8(&mFrames74);
+    mAnmObjs[0] = NULL;
+    mAnmObjs[1] = NULL;
+    mAnmObjs[2] = NULL;
+    mAnmObjs[3] = NULL;
+    mAnmObjs[4] = NULL;
+    mAnmObjs[5] = NULL;
+    mAnmObjs[6] = NULL;
+    mAnmObjs[7] = NULL;
+    mpUnk4 = NULL;
+    mpPane = NULL;
+    mAnmIndex = -1;
+    mUnkB6 = 0;
+    mUnkB4 = 1;
+    mUnkB5 = 1;
+    mDefaultAnmIndex = 2;
+    mUnkB8 = 0;
 }
 
-extern "C" void fn_801CBAFC() {}
+void Unk801CB500Obj::vfn_08() {}
 
-extern "C" void fn_801CBAF8() {}
+void Unk801CB500Obj::vfn_0C() {}
 
-extern "C" void fn_801CBAF4() {}
+void Unk801CB500Obj::vfn_10() {}
 
-extern "C" void fn_801CBAF0() {}
+void Unk801CB500Obj::vfn_14() {}
 
 extern "C" void fn_801CBA0C(Unk801CB500Obj* pObj, RPSysLayout* pLayout) {
     if (pObj->mAnmObjs[pObj->mDefaultAnmIndex] != NULL) {
@@ -129,80 +132,81 @@ extern "C" bool fn_801CB9A0(Unk801CB500Obj* pObj, EGG::Vector2f* pPoint,
                                      *pPoint);
 }
 
-extern "C" bool fn_801CB58C(void* self, s32 index, RPSysLayout* pLayout) {
-    Unk801CB500Obj* p = (Unk801CB500Obj*)self;
-    if (p->mAnmIndex == index) {
-        return false;
-    }
-    for (int i = 0; i < 8; i++) {
-        if (p->mAnmObjs[i] != NULL) {
-            ((AnmObjFields*)p->mAnmObjs[i])->frame = 0.0f;
-            ((AnmObjFields*)p->mAnmObjs[i])->unk6 = 0;
-        }
-    }
-    s32 old = p->mAnmIndex;
-    p->mAnmIndex = index;
-    if (index == 2 || index == 6) {
-        pLayout->unbindAnmObj(p->mAnmObjs[index]);
-        ((AnmObjFields*)p->mAnmObjs[index])->unk4 = 1;
-        ((AnmObjFields*)p->mAnmObjs[index])->frame = -1.0f;
-        p->mAnmObjs[index]->play(
-            (s16)(int)(p->mAnmObjs[index]->getFrameMax() - 1.0f));
-        if (p->mUnkB6 == 1) {
-            s32 frame;
-            if (old == 1) {
-                frame = (s32)((AnmObjFields*)p->mAnmObjs[1])->frame;
-            } else if (old == 5) {
-                frame = (s32)((AnmObjFields*)p->mAnmObjs[5])->frame;
+extern "C" bool fn_801CB58C(Unk801CB500Obj* p, s32 anim, RPSysLayout* pLayout) {
+    if (p->mAnmIndex != anim) {
+        for (int i = 0; i < 8; i++) {
+            if (p->mAnmObjs[i] != NULL) {
+                p->mAnmObjs[i]->setFrame(0.0f);
+                p->mAnmObjs[i]->stop();
             }
-            ((AnmObjFields*)p->mAnmObjs[index])->frame = (f32)frame;
-        } else if (fn_801CCB94((Unk801CCB70Table*)((u8*)self + 0x74), index)) {
-            ((AnmObjFields*)p->mAnmObjs[index])->frame =
-                (f32)fn_801CCB70((Unk801CCB70Table*)((u8*)self + 0x74), index);
         }
-        if (p->mUnkB5) {
-            RPSysLayout::forceBindAnmObjToPane(p->mAnmObjs[index], p->mpPane,
-                                               true);
+        s32 previous = p->mAnmIndex;
+        p->mAnmIndex = anim;
+        if (anim == 2 || anim == 6) {
+            pLayout->unbindAnmObj(p->mAnmObjs[anim]);
+            p->mAnmObjs[anim]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
+            RPSysLytAnmObj* pObj = p->mAnmObjs[anim];
+            pObj->play(pObj->getFrameMax() - 1.0f);
+            p->mAnmObjs[anim]->setRate(-1.0f);
+            if (p->mUnkB6 == 1) {
+                s32 frame = p->mAnmObjs[anim]->getFrameCtrl().getFrame();
+                if (previous == 1) {
+                    frame = p->mAnmObjs[1]->getFrameCtrl().getFrame();
+                } else if (previous == 5) {
+                    frame = p->mAnmObjs[5]->getFrameCtrl().getFrame();
+                }
+                p->mAnmObjs[anim]->setFrame(frame);
+            } else if (fn_801CCB94(&p->mFrames74, anim)) {
+                p->mAnmObjs[anim]->setFrame(
+                    (f32)fn_801CCB70(&p->mFrames74, anim));
+            }
+            if (p->mUnkB5) {
+                RPSysLayout::forceBindAnmObjToPane(p->mAnmObjs[anim], p->mpPane,
+                                                   true);
+            } else {
+                RPSysLayout::bindAnmObjToPane(p->mAnmObjs[anim], p->mpPane,
+                                              true);
+            }
+            return true;
         } else {
-            RPSysLayout::bindAnmObjToPane(p->mAnmObjs[index], p->mpPane, true);
+            pLayout->unbindAnmObj(p->mAnmObjs[anim]);
+            if (fn_801CCB94(&p->mFrames34, anim)) {
+                p->mAnmObjs[anim]->getFrameCtrl().setLoopFrame(
+                    (s16)fn_801CCB70(&p->mFrames34, anim));
+                p->mAnmObjs[anim]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
+            } else {
+                p->mAnmObjs[anim]->setPlayMode(
+                    RPSysFrameCtrl::EPlayMode_OneTime);
+            }
+            p->mAnmObjs[anim]->restart();
+            if (p->mUnkB6 == 1) {
+                s32 frame = 0;
+                if (previous == 2 && anim == 1) {
+                    frame = p->mAnmObjs[2]->getFrameCtrl().getFrame();
+                } else if (previous == 6 && anim == 5) {
+                    frame = p->mAnmObjs[6]->getFrameCtrl().getFrame();
+                }
+                p->mAnmObjs[anim]->setFrame(frame);
+            } else if (fn_801CCB94(&p->mFrames74, anim)) {
+                p->mAnmObjs[anim]->setFrame(
+                    (f32)fn_801CCB70(&p->mFrames74, anim));
+            } else {
+                p->mAnmObjs[anim]->setFrame(0.0f);
+            }
+            if (p->mUnkB5) {
+                RPSysLayout::forceBindAnmObjToPane(p->mAnmObjs[anim], p->mpPane,
+                                                   true);
+            } else {
+                RPSysLayout::bindAnmObjToPane(p->mAnmObjs[anim], p->mpPane,
+                                              true);
+            }
+            if (p->mUnkB4 == 1) {
+                RPSysLayout::becomeYoungestChild(p->mpPane);
+            }
+            return true;
         }
-        return true;
     }
-    pLayout->unbindAnmObj(p->mAnmObjs[index]);
-    if (fn_801CCB94((Unk801CCB70Table*)((u8*)self + 0x34), index)) {
-        ((AnmObjFields*)p->mAnmObjs[index])->unkC =
-            (u16)fn_801CCB70((Unk801CCB70Table*)((u8*)self + 0x34), index);
-        ((AnmObjFields*)p->mAnmObjs[index])->unk4 = 2;
-    } else {
-        ((AnmObjFields*)p->mAnmObjs[index])->unk4 = 0;
-    }
-    ((AnmObjFields*)p->mAnmObjs[index])->frame =
-        (f32)((AnmObjFields*)p->mAnmObjs[index])->unk8;
-    ((AnmObjFields*)p->mAnmObjs[index])->unk5 = 0;
-    ((AnmObjFields*)p->mAnmObjs[index])->unk6 = 1;
-    if (p->mUnkB6 == 1) {
-        s32 frame;
-        if (old == 2 && index == 1) {
-            frame = (s32)((AnmObjFields*)p->mAnmObjs[2])->frame;
-        } else if (old == 6 && index == 5) {
-            frame = (s32)((AnmObjFields*)p->mAnmObjs[6])->frame;
-        }
-        ((AnmObjFields*)p->mAnmObjs[index])->frame = (f32)frame;
-    } else if (fn_801CCB94((Unk801CCB70Table*)((u8*)self + 0x74), index)) {
-        ((AnmObjFields*)p->mAnmObjs[index])->frame =
-            (f32)fn_801CCB70((Unk801CCB70Table*)((u8*)self + 0x74), index);
-    } else {
-        ((AnmObjFields*)p->mAnmObjs[index])->frame = 0.0f;
-    }
-    if (p->mUnkB5) {
-        RPSysLayout::forceBindAnmObjToPane(p->mAnmObjs[index], p->mpPane, true);
-    } else {
-        RPSysLayout::bindAnmObjToPane(p->mAnmObjs[index], p->mpPane, true);
-    }
-    if (p->mUnkB4 == 1) {
-        RPSysLayout::becomeYoungestChild(p->mpPane);
-    }
-    return true;
+    return false;
 }
 
 extern "C" void fn_801CB57C(Unk801CB500Obj* pObj, int index,
@@ -250,4 +254,4 @@ extern "C" void fn_801CB504(Unk801CB500Obj* pObj, u32 flag) {
     pFlag[0xB7] = (pFlag[0xB7] & 0xFE) | flag;
 }
 
-extern "C" void fn_801CB500() {}
+void Unk801CB500Obj::vfn_18() {}

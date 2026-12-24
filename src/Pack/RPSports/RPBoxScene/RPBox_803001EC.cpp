@@ -79,6 +79,10 @@ const f32 lbl_80391550[8] = {8.0f, 4.0f, 4.0f, 4.0f, 0.2f, 8.0f, 0.0f, 1.0f};
 //! Tuning values of the arms
 f32 lbl_804A9CC8[21];
 
+// TODO(fork): the file's static initialiser sits at 95.43%, registers: it puts the base
+// of this array in r29 and the const table's in r28, retail the other way round. The body
+// follows declaration order, and every compiler version and flag reaches the same 26 of 28
+// functions, so the wall is the initialiser's own register choice.
 //! Reach, lift and pull of an arm over a punch
 static RPBoxCurve sReachCurve(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 static RPBoxCurve sLiftCurve(0.0f, 0.0f, 6.0f, 1.0f, 0.0f, -6.0f);
@@ -226,8 +230,6 @@ extern "C" void fn_802FD1A4(void* pObj);
 /**
  * @brief Puts an arm back into its state at the start of a bout
  */
-// TODO(fork): 99.88% registers: only the 1.0f + mPos.z add and the later 0.0f
-// timers swap f0/f1 (the add takes f1 where retail takes f0).
 extern "C" void fn_80301BE4(RPBoxArm* pArm) {
     fn_802D8F34(pArm);
     pArm->mpRope->unk0C();
@@ -281,7 +283,6 @@ extern "C" void fn_80301BE4(RPBoxArm* pArm) {
     fn_802FCA2C(&pArm->mWork2);
 
     pArm->mUnk1F0 = pArm->mPos;
-    pArm->mUnk1FC.z = 1.0f + pArm->mPos.z;
     pArm->mState.mNextState = ERPBoxState_None;
     pArm->mState.mState = ERPBoxState_None;
     pArm->mState.mPrevState = ERPBoxState_None;
@@ -291,6 +292,7 @@ extern "C" void fn_80301BE4(RPBoxArm* pArm) {
     pArm->mState.mUnk18 = 0;
     pArm->mState.mNextState = ERPBoxState_0;
     pArm->mState.mState = ERPBoxState_0;
+    pArm->mUnk1FC.z = 1.0f + pArm->mPos.z;
 
     nw4r::math::VEC3Sub(&pArm->mUnk208, &pArm->mUnk1FC, &pArm->mUnk1F0);
     PSVECNormalize(pArm->mUnk208, pArm->mUnk214);
@@ -772,9 +774,15 @@ static inline void CalcReachTarget(RPBoxArm* pArm) {
 /**
  * @brief Calculates one frame of an arm
  */
-// TODO(fork): 87.53% registers: one callee-saved GPR fewer than retail (no
-// _savegpr of r27, so `this` lands in r28), the reach table's base is re-read
-// instead of kept, and local slots sit 12 bytes lower
+// TODO(fork): 87.53% big: 235 of retail's 1136 instructions still differ with
+// registers and stack slots masked, so the wall is the body's shape and not one
+// spelling. The punch test's vector block runs in another order (f16-f31 here,
+// f18-f29 in retail), the body is 16 instructions longer, the reach table's
+// base is re-read at five sites instead of kept in r31, and this function holds
+// one callee-saved GPR less than retail (no saved r27, `this` lands in r28).
+// Reading the shoulder offset out of the table (retail's 0x54(r31)) and copying
+// the vector instead of building it both differ in 8 and 7 fewer instructions
+// yet score 87.41% and 87.42%, so neither was kept.
 extern "C" void fn_803007D0(RPBoxArm* pArm) {
     nw4r::math::MTX34 mtx;
 

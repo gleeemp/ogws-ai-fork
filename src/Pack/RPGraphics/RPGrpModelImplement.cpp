@@ -2,9 +2,22 @@
 
 #include <nw4r/g3d.h>
 
-// TODO(fork): 99.93% layout: `size` wants the lowest stack slot (r1+8), below the two
-// by-value ResMdl copy temps; declaration order, const-ness, a branch-scoped `size` and a
-// ternary all move it up instead.
+static inline nw4r::g3d::ScnObj* G3D_ConstructScnObj(
+    const nw4r::g3d::ResMdl& mdl, u8 viewNo, u32 typeOption, u32 bufferOption) {
+    nw4r::g3d::ScnObj* pScnObj;
+    u32 size;
+
+    if (bufferOption == 0 && !(typeOption & RPGrpModel::TypeOption_NoSimple)) {
+        pScnObj = nw4r::g3d::ScnMdlSimple::Construct(
+            RPGrpModel::GetAllocator(), &size, mdl, viewNo);
+    } else {
+        pScnObj = nw4r::g3d::ScnMdl::Construct(
+            RPGrpModel::GetAllocator(), &size, mdl, bufferOption, viewNo);
+    }
+
+    return pScnObj;
+}
+
 RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, u8 viewNo, u32 typeOption,
                              u32 bufferOption)
     : RPGrpModel(viewNo) {
@@ -13,21 +26,12 @@ RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, u8 viewNo, u32 typeOption,
         RPGrpModelResManager::GetCurrent()
             ->GetData<RPGrpModelResManager::Type_ResMdl>(handle);
 
-    nw4r::g3d::ScnObj* pScnObj;
-    u32 size;
-
-    if (bufferOption == 0 && !(typeOption & TypeOption_NoSimple)) {
-        pScnObj =
-            nw4r::g3d::ScnMdlSimple::Construct(spAllocator, &size, mdl, viewNo);
-    } else {
-        pScnObj = nw4r::g3d::ScnMdl::Construct(spAllocator, &size, mdl,
-                                               bufferOption, viewNo);
-    }
+    nw4r::g3d::ScnObj* pScnObj =
+        G3D_ConstructScnObj(mdl, viewNo, typeOption, bufferOption);
 
     mpModelEx = new EGG::ModelEx(pScnObj);
 }
 
-// TODO(fork): 99.94% layout: same stack-slot order as the (handle, viewNo, ...) ctor above.
 RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, int idx, u8 viewNo,
                              u32 typeOption, u32 bufferOption)
     : RPGrpModel(viewNo) {
@@ -38,21 +42,12 @@ RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, int idx, u8 viewNo,
 
     const nw4r::g3d::ResMdl mdl = file.GetResMdl(idx);
 
-    nw4r::g3d::ScnObj* pScnObj;
-    u32 size;
-
-    if (bufferOption == 0 && !(typeOption & TypeOption_NoSimple)) {
-        pScnObj =
-            nw4r::g3d::ScnMdlSimple::Construct(spAllocator, &size, mdl, viewNo);
-    } else {
-        pScnObj = nw4r::g3d::ScnMdl::Construct(spAllocator, &size, mdl,
-                                               bufferOption, viewNo);
-    }
+    nw4r::g3d::ScnObj* pScnObj =
+        G3D_ConstructScnObj(mdl, viewNo, typeOption, bufferOption);
 
     mpModelEx = new EGG::ModelEx(pScnObj);
 }
 
-// TODO(fork): 99.94% layout: same stack-slot order as the (handle, viewNo, ...) ctor above.
 RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, const char* pName, u8 viewNo,
                              u32 typeOption, u32 bufferOption)
     : RPGrpModel(viewNo) {
@@ -63,16 +58,8 @@ RPGrpModelG3D::RPGrpModelG3D(RPGrpHandle handle, const char* pName, u8 viewNo,
 
     const nw4r::g3d::ResMdl mdl = file.GetResMdl(pName);
 
-    nw4r::g3d::ScnObj* pScnObj;
-    u32 size;
-
-    if (bufferOption == 0 && !(typeOption & TypeOption_NoSimple)) {
-        pScnObj =
-            nw4r::g3d::ScnMdlSimple::Construct(spAllocator, &size, mdl, viewNo);
-    } else {
-        pScnObj = nw4r::g3d::ScnMdl::Construct(spAllocator, &size, mdl,
-                                               bufferOption, viewNo);
-    }
+    nw4r::g3d::ScnObj* pScnObj =
+        G3D_ConstructScnObj(mdl, viewNo, typeOption, bufferOption);
 
     mpModelEx = new EGG::ModelEx(pScnObj);
 }

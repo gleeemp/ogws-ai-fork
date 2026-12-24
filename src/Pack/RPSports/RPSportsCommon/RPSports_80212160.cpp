@@ -86,8 +86,10 @@ struct Unk802131C8Arg {
     void* mpUnk10;   // at 0x10
 };
 
-// TODO(fork): 98.27% scheduling: retail reloads the message id for each of the
-// three compared ids and sets the final call's arguments before the mUnk0C test
+// TODO(fork): 99.56% scheduling, two regions left: the game flag lands in
+// r9 where retail keeps it in r8, so the final select emits a register move
+// retail does not have, and at the four newline appends that open a taken
+// branch retail takes the literal's address before the text buffer's
 /**
  * @brief Builds the mail text for one ring of events and commits it
  *
@@ -371,12 +373,8 @@ extern "C" void fn_802131C8(Unk80213E14Socket* pSocket, s32* pRing,
                 game = 1;
             }
         }
-        if (pSocket->mUnk0C != 0) {
-            game = 2;
-        }
-
-        fn_801CEBF0(pSocket->mpNwc24Mgr, msg, text, date16, ctx.mpIcon, game,
-                    0);
+        fn_801CEBF0(pSocket->mpNwc24Mgr, msg, text, date16, ctx.mpIcon,
+                    pSocket->mUnk0C != 0 ? 2 : game, 0);
     }
 }
 

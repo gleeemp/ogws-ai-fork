@@ -134,8 +134,11 @@ static inline Unk803C4CB4* createEntry(s32 index, Unk803C4C90* pOwner) {
     return pEntry;
 }
 
-// TODO(fork): 95.11% registers: retail keeps the offset 4*i in r28 and adds the base for
-// every store; ours folds base and offset into one pointer.
+// TODO(fork): 95.11% other: retail keeps the scaled index in its own register and adds the
+// base per store (li r28,4; add r3,r26,r28; stw 8(r3); subi r28,r28,4); this compiler folds
+// base + 4i into a walking pointer in its strength-reduction pass and drops the add. Only a
+// pointer-to-pointer base or an unsigned index conversion reproduces the offset form, and
+// both cost more elsewhere. The same wall holds in fn_80249D6C (batch 367).
 extern "C" Unk803C4C90* fn_80242FD8(Unk803C4C90* pObject) {
     fn_802400A4(pObject);
 

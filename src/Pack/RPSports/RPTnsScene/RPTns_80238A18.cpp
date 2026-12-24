@@ -141,7 +141,13 @@ struct Unk80238A18Other {
 /**
  * @brief Updates the match's sound and marker state
  */
-// TODO(fork): 99.49% registers: pCtx/p770 sit in r31/r28 where retail has r28/r31; the rest matches.
+// TODO(fork): 99.49% registers: only the two global-pointer temporaries differ, pCtx/p770 in
+// r31/r28 where retail keeps them in r28/r31. Declaration order, const and reference forms and
+// differing unit flags all leave that one swap; the const-reference and accessor forms that put
+// p770 in r31 rotate the other three locals instead. The colouring trace shows pCtx's load
+// temporary always taking the top register; the one shape that reaches 100% fetches pCtx, pOther,
+// pChain and p770 through four calls with p770's first, which invents three single-use accessors
+// that nothing in the binary or the headers supports, so it is not kept (an earlier attempt).
 void Unk803C4920::unk0C() {
     Unk804BF768* pCtx = lbl_804BF768;
     Unk80238D2CMgr* pMgr = (Unk80238D2CMgr*)pCtx->mpUnk24;

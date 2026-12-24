@@ -451,9 +451,8 @@ s32 fn_8029EB80(RPGolPlayer* pThis, s32 dir) {
  * @param arg1 Whether to select the idle state
  * @param arg2 Whether to skip the ball state check
  */
-// TODO(fork): 97.49% registers: the state-range branch and the final position
-// update differ in register choice and order.
 void fn_8029F0A0(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
+    bool special;
     if (arg1 != 0) {
         pThis->mUnk24 = 5;
         return;
@@ -487,7 +486,7 @@ void fn_8029F0A0(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
         pThis->mUnk60.x = pPos->x;
         pThis->mUnk60.y = pPos->y;
         pThis->mUnk60.z = pPos->z;
-        bool special = false;
+        special = false;
         if (lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8) {
             special = true;
         }
@@ -521,20 +520,22 @@ void fn_8029F0A0(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
     }
 
     if ((u32)(lbl_804BF8C4->field_94 - 9) <= 3 && arg2 == 0) {
-        if (pThis->mUnk24 == 3 || pThis->mUnk24 == 4) {
+        switch (pThis->mUnk24) {
+        case 3:
+        case 4:
             pThis->mUnk7C = pThis->mUnk78 + 2;
-        } else {
+            break;
+        default:
             pThis->mUnk7C = pThis->mUnk78 + 1;
+            break;
         }
     }
 
     if (ok) {
-        bool special = false;
-        if (lbl_804BF8C4->field_94 == 5 || lbl_804BF8C4->field_94 == 8) {
-            special = true;
-        }
-        RPGolClub7E88* pCol = lbl_804BF908;
+        RPGolConfig* pCfg = lbl_804BF8C4;
+        special = pCfg->field_94 == 5 || pCfg->field_94 == 8;
         if (!special) {
+            RPGolClub7E88* pCol = lbl_804BF908;
             u8 sp8[8];
             fn_802A39E0(sp8, &pThis->mUnk60);
             if (fn_802A3DE4(pCol, sp8, &pThis->mUnk60, 0,
@@ -554,9 +555,10 @@ void fn_8029F0A0(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
  * @param pIn Direction of the aim
  * @param arg Whether to snap the pose instead of blending
  */
-// TODO(fork): 98.04% registers: the clamped angle and the delta hold f3 and f4
-// the other way round, lbl_804C4450 loads before the float arguments instead of
-// last, and the -1.0f FMADD takes its operands in the other order.
+// TODO(fork): 98.33% registers: the aim direction pointer takes r7 where retail
+// keeps it in r6 (so lbl_804C4450 loads before the float arguments instead of
+// last), the rotX product needs an extra move into f1, and the -1.0f FMADD takes
+// its operands in the other order.
 void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
     RPGolClubItem* pItem = lbl_804BF900->mItems[lbl_804BF900->mIndex];
     f32 f30 = pItem->V10();
@@ -621,15 +623,16 @@ void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
         axis.z = perp.y;
         f32 yaw = fn_80295D74(&basis[2], &axis, &basis[0]);
         f32 aim = fn_80295D74(&basis[2], &diff, &basis[0]);
+        f32 clamped;
         f32 delta = aim - limit;
-        f32 clamped = f31 + (delta - yaw);
+        clamped = f31 + (delta - yaw);
         if (clamped < -lbl_804BF8C8) {
             clamped = -lbl_804BF8C8;
         } else if (clamped > lbl_804BF8C8) {
             clamped = lbl_804BF8C8;
         }
-        pThis->mUnkC0 = 57.29578f * clamped;
         f32 rest = f31 + (delta - clamped);
+        pThis->mUnkC0 = 57.29578f * clamped;
 
         perp2.x = basis[2].z;
         perp2.y = -basis[2].x;

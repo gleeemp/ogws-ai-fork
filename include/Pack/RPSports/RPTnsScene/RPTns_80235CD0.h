@@ -91,6 +91,8 @@ class Unk80235CD0Pair {
 public:
     char unk00[0x4 - 0x0]; // at 0x0
     s32 mUnk04;           // at 0x4
+    char unk08[0x48 - 0x8]; // at 0x8
+    u32 mUnk48;           // at 0x48 (flags Unk803C47E8::unk0C tests against 0x20)
 };
 
 /**
@@ -100,6 +102,8 @@ class Unk80235CD0Widget28 {
 public:
     char unk00[0x2C - 0x0]; // at 0x0
     void* mpUnk2C;         // at 0x2C
+    char unk30[0x48 - 0x30]; // at 0x30
+    void* mpUnk48;         // at 0x48 (passed to fn_8024B234)
 };
 
 /**

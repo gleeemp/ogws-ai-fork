@@ -19,15 +19,21 @@ class DrawPathBloom : public DrawPathBase, public IBinary<DrawPathBloom> {
     friend class ScnRenderer;
 
 public:
+    struct BlurParam {
+        f32 mRadius;    // at 0x0
+        f32 mIntensity; // at 0x4
+        u8 unk8[0x20 - 0x8];
+    };
+
     struct BinData {
         f32 threshold;          // at 0x0
         GXColor maskColor;      // at 0x4
         GXColor color;          // at 0x8
         u16 unkC;               // at 0xC
         u16 unkE;               // at 0xE
-        f32 unk10[8]; // at 0x10
-        f32 unk30[8]; // at 0x30
-        f32 unk50[8]; // at 0x50
+        BlurParam mBlur0;       // at 0x10
+        BlurParam mBlur1;       // at 0x30
+        BlurParam mBlur2;       // at 0x50
         u8 unk70;               // at 0x70
         u8 numBlurData;         // at 0x71
         u8 unk72[0x1A];         // at 0x72

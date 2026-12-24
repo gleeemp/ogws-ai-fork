@@ -127,9 +127,16 @@ void RPBowGlobalLaneManager::TickNpcLanes() {
  * @param pSomeMgr Manager object
  * @param isPlayerTurn Indicates if it is currently the player's turn
  */
+// TODO(fork): 99.6825% registers. Six instructions differ, and both are one swap: retail keeps the
+// pin matrix address in r31 and the loop's strength-reduced j-times-4 index offset in r30, while
+// MWCC numbers that induction temporary above every named local, so pMtx lands in r30 and the
+// offset in r31. Declaring and assigning pMtx inside the block, once before the branch, early or
+// late in it, as a const pointer, or passing the matrix address straight to the call all score worse.
 void RPBowGlobalLaneManager::UpdateLaneItems(int val, void* pObj, SomeUnkManager0* pSomeMgr, bool isPlayerTurn) {
     if (isInitialized == 0) return;
 
+    nw4r::math::MTX34 mtx;
+    nw4r::math::MTX34* pMtx;
     nw4r::math::MTX34* pResultMtx = fn_80316A48(pSomeMgr, pObj, val);
 
     for (int i = 0; i < 7; i++) {
@@ -149,9 +156,6 @@ void RPBowGlobalLaneManager::UpdateLaneItems(int val, void* pObj, SomeUnkManager
             }
 
             if (isValid != 0) {
-                nw4r::math::MTX34 mtx;
-                nw4r::math::MTX34* pMtx;
-
                 if (j >= limit) {
                     nw4r::math::MTX34 mtxTemp;
                     MTX34Identity(&mtxTemp);
@@ -161,29 +165,31 @@ void RPBowGlobalLaneManager::UpdateLaneItems(int val, void* pObj, SomeUnkManager
                     PinPhysicsBody* pBody = pLane->pPinManager->pPinBodies[j];
                     pMtx = &mtx;
 
-                    f32 t23 = pBody->position.z;
-                    f32 t22 = pBody->basisZ.z;
-                    f32 t21 = pBody->basisZ.y;
-                    f32 t20 = pBody->basisZ.x;
-                    f32 t13 = pBody->position.y;
-                    f32 t12 = pBody->basisY.z;
-                    f32 t11 = pBody->basisY.y;
-                    f32 t10 = pBody->basisY.x;
-                    f32 t03 = pBody->position.x;
-                    f32 t02 = pBody->basisX.z;
-                    f32 t01 = pBody->basisX.y;
-                    // f32 t00 = pBody->basisX.x;
+                    f32 t00, t10, t20, t03, t01, t11, t21, t13, t02, t12, t22, t23;
 
-                    mtx._00 = pBody->basisX.x;
-                    mtx._01 = t01;
-                    mtx._02 = t02;
+                    t23 = pBody->position.z;
+                    t22 = pBody->basisZ.z;
+                    t12 = pBody->basisY.z;
+                    t02 = pBody->basisX.z;
+                    t13 = pBody->position.y;
+                    t21 = pBody->basisZ.y;
+                    t11 = pBody->basisY.y;
+                    t01 = pBody->basisX.y;
+                    t03 = pBody->position.x;
+                    t20 = pBody->basisZ.x;
+                    t10 = pBody->basisY.x;
+                    t00 = pBody->basisX.x;
+
+                    mtx._00 = t00;
+                    mtx._01 = t10;
+                    mtx._02 = t20;
                     mtx._03 = t03;
-                    mtx._10 = t10;
+                    mtx._10 = t01;
                     mtx._11 = t11;
-                    mtx._12 = t12;
+                    mtx._12 = t21;
                     mtx._13 = t13;
-                    mtx._20 = t20;
-                    mtx._21 = t21;
+                    mtx._20 = t02;
+                    mtx._21 = t12;
                     mtx._22 = t22;
                     mtx._23 = t23;
                 }

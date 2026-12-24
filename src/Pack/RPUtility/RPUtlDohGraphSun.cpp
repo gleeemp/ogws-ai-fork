@@ -314,8 +314,8 @@ void RPUtlDohGraphSun::CalcVisibleRate() {
 
             for (int j = 0; j < count; j++) {
                 f32 sin, cos;
-                nw4r::math::SinCosRad(&sin, &cos,
-                                      2.0f * j * 3.1415927f / count);
+                f32 angle = 2.0f * j * 3.1415927f / count;
+                nw4r::math::SinCosRad(&sin, &cos, angle);
 
                 f32 x = radius * cos + pNode->mScreenPos.x;
                 f32 y = radius * sin + pNode->mScreenPos.y;

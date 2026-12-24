@@ -119,9 +119,18 @@ void Unk80248050::unk10() {}
 /**
  * @brief Per-frame update of the scene object
  */
-// TODO(fork): 99.06% registers: the tail now matches from the const focus
-// constants; retail keeps the reloaded index in r5 and the position pointer in
-// r6 while this body swaps those two registers.
+// TODO(fork): 99.06% registers: retail keeps the reloaded index in r5 and the
+// position pointer in r6 where this body swaps the two; the other 83 of the 85
+// instructions are equal. Refuted: the declaration order of the two table
+// pointers, `const` on either or on what they point at, a member read in place
+// of the local, the reload in a fresh local or through an inline getter,
+// pointer arithmetic, a whole-vector copy, the copy block moved into a
+// file-local inline helper that takes the index, the advance written as
+// `++mIndex` or `mIndex++` with both subscripts read from the member, and the
+// position copy as one `mPos = *pPos` assignment (eight sweeps, sixteen
+// differing every time). A helper that takes the index by const reference
+// reaches eight, but drops retail's updating load and walks the entry pointer
+// instead, so it is farther from retail, not closer.
 void Unk80248050::unk1C() {
     if (--mTimer == 0) {
         void* pMgr = lbl_804BF730->mpUnk6C;

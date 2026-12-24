@@ -1,8 +1,10 @@
 #ifndef RP_SPORTS_TNS_80230904_H
 #define RP_SPORTS_TNS_80230904_H
+#include <revolution/GX.h>
 #include <Pack/types_pack.h>
 
 struct Unk8022F1EC;
+class Unk803C4564;
 
 /**
  * @brief Flat view of the state object, as RPTns_8022F1EC and RPTns_80230F74
@@ -20,12 +22,13 @@ struct Unk8022F1EC {
     f32 field_10;  // at 0x10
     f32 field_14;  // at 0x14
     f32 field_18;  // at 0x18
-    u8 pad_1C[0x4];
+    //! Colour of the marker, lerped between the two file colours
+    GXColor mColor; // at 0x1C
     f32 field_20;  // at 0x20
     s32 field_24;  // at 0x24
     f32 field_28;  // at 0x28
     TRPSndObject<4, 4>* field_2C; // at 0x2C
-    void* field_30; // at 0x30
+    Unk803C4564* field_30; // at 0x30
     void* field_34; // at 0x34
     void* field_38; // at 0x38
     s32 field_3C;   // at 0x3C

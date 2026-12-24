@@ -9,52 +9,52 @@ namespace EGG {
 
 template <> const char* IBinary<DrawPathBloom>::spExtension = "bblm";
 
-static const PostEffectBase::BlendMode sBlendModeTable[4] = {
-        PostEffectBase::cBlendMode_Add,      PostEffectBase::cBlendMode_4,
-        PostEffectBase::cBlendMode_AddAlpha, PostEffectBase::cBlendMode_Normal,
-};
-
-// TODO(fork): 98.07% scheduling: retail spills the colorScale conversion to two
-// temp slots (0x10 and 0x8, frame 0x50, f31 at 0x40); ours spills it once
-// (frame 0x40, f31 at 0x30). Every operand and the loop pointer agree.
 void DrawPathBloom::internalCalc() {
-    if (mFlags & 0x1) {
-        mpPostEffectMask->mIntensity = (219.0f * mData.threshold + 16.0f) / 255.0f;
-        mpPostEffectMask->mColor = mData.maskColor;
+    static const PostEffectBase::BlendMode BLEND_MODES[] = {
+        PostEffectBase::cBlendMode_Add,      PostEffectBase::cBlendMode_4,
+        PostEffectBase::cBlendMode_AddAlpha, PostEffectBase::cBlendMode_Normal};
 
-        u8 colorScale = (u8)(255.0f * mData.unk10[1]);
-        mpPostEffectBlurSimple->unk28 = colorScale;
-        mpPostEffectBlurSimple->mBlurScale = mData.unk10[0];
+    if (mFlags & 1) {
+        mpPostEffectMask->setIntensity((16.0f + 219.0f * mData.threshold) /
+                                       255.0f);
+        mpPostEffectMask->setColor(mData.maskColor);
 
-        mpPostEffectBlur0->mNumBlurData = 1;
-        mpPostEffectBlur0->mBlurData[0].BYTE_0x0 = 8;
-        mpPostEffectBlur0->mBlurData[0].mColor =
-                (GXColor){colorScale, colorScale, colorScale, colorScale};
-        mpPostEffectBlur0->mBlurData[0].mRadius = mData.unk10[0];
+        u8 intensity = mData.mBlur0.mIntensity * 255.0f;
+        mpPostEffectBlurSimple->setIntensity(mData.mBlur0.mIntensity * 255.0f);
+        mpPostEffectBlurSimple->setRadius(mData.mBlur0.mRadius);
 
-        mData.unk50[1] = 0.5f * mData.unk30[1];
-        mData.unk50[0] = 2.0f * mData.unk30[0];
-        mpPostEffectBlur1->mNumBlurData = mData.numBlurData;
+        mpPostEffectBlur0->setNumBlurData(1);
+        mpPostEffectBlur0->getBlurData(0)->BYTE_0x0 = 8;
+        PostEffectBlur::BlurData* pData = mpPostEffectBlur0->getBlurData(0);
+        pData->mColor.r = intensity;
+        pData->mColor.g = intensity;
+        pData->mColor.b = intensity;
+        pData->mColor.a = intensity;
+        mpPostEffectBlur0->getBlurData(0)->mRadius = mData.mBlur0.mRadius;
 
-        // The per-pass blur powers run across the 8-float blocks.
-        const f32* pBlurPower = &mData.unk30[1];
-        for (int i = 0; i < mData.numBlurData; i++, pBlurPower += 8) {
-            u8 blurScale = (u8)(255.0f * *pBlurPower);
-            mpPostEffectBlur1->getBlurData(i)->mColor =
-                    (GXColor){blurScale, blurScale, blurScale, blurScale};
-            mpPostEffectBlur1->getBlurData(i)->mRadius = mData.unk30[0];
-            mpPostEffectBlur1->getBlurData(i)->BYTE_0x0 = (i + 1) << 3;
+        mData.mBlur2.mIntensity = mData.mBlur1.mIntensity * 0.5f;
+        mData.mBlur2.mRadius = mData.mBlur1.mRadius * 2.0f;
+
+        mpPostEffectBlur1->setNumBlurData(mData.numBlurData);
+        for (int i = 0; i < mData.numBlurData; i++) {
+            u8 c = (&mData.mBlur1)[i].mIntensity * 255.0f;
+            PostEffectBlur::BlurData* pData = mpPostEffectBlur1->getBlurData(i);
+            pData->mColor.r = c;
+            pData->mColor.g = c;
+            pData->mColor.b = c;
+            pData->mColor.a = c;
+            mpPostEffectBlur1->getBlurData(i)->mRadius = mData.mBlur1.mRadius;
+            mpPostEffectBlur1->getBlurData(i)->BYTE_0x0 = (i + 1) * 8;
         }
 
-        mpPostEffectBlurGather->mBlurGatherData[0].mColorScale = mData.unk8C;
-        mpPostEffectBlurGather->mBlurGatherData[1].mColorScale = mData.unk90;
+        mpPostEffectBlurGather->getBlurGatherData(0).mColorScale = mData.unk8C;
+        mpPostEffectBlurGather->getBlurGatherData(1).mColorScale = mData.unk90;
 
-        mpPostEffectSimple->mColor = mData.color;
-        mpPostEffectSimple->setBlendMode(
-                (PostEffectBase::BlendMode)sBlendModeTable[mData.unk70]);
+        mpPostEffectSimple->setColor(mData.color);
+        mpPostEffectSimple->setBlendMode(BLEND_MODES[mData.unk70]);
     }
 
-    mpPostEffectMask->unk20 = (mFlags >> 1) & 0x1;
+    mpPostEffectMask->setUnk20((mFlags & 2) != 0);
 }
 
 void DrawPathBloom::internalDraw(u16 step) {
@@ -255,12 +255,12 @@ DrawPathBloom::DrawPathBloom() {
     mData.maskColor = DrawGX::WHITE;
     mData.color = DrawGX::WHITE;
     mData.unkC = 0xB;
-    mData.unk10[0] = 1.0f;
-    mData.unk10[1] = 0.3f;
-    mData.unk30[0] = 2.0f;
-    mData.unk30[1] = 0.08f;
-    mData.unk50[0] = 4.0f;
-    mData.unk50[1] = 0.04f;
+    mData.mBlur0.mRadius = 1.0f;
+    mData.mBlur0.mIntensity = 0.3f;
+    mData.mBlur1.mRadius = 2.0f;
+    mData.mBlur1.mIntensity = 0.08f;
+    mData.mBlur2.mRadius = 4.0f;
+    mData.mBlur2.mIntensity = 0.04f;
     mData.numBlurData = 2;
     mData.unk70 = 1;
     mData.unk90 = 0.0f;

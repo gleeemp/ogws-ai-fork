@@ -24,6 +24,23 @@ extern "C" void fn_801C9B40(void* pCursor, EGG::Archive* pArchive, EGG::Heap* pH
 extern "C" void fn_801C8A08(void* pCursor, RPSysLytBounding* pBounding);
 extern "C" void fn_801C9778(void* pCursor, u8 flag);
 
+static inline void PlayPauseLastFrame(RPSysLytAnmObj* pAnmObj) {
+    pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
+}
+
+static inline void StartPauseHighlightAnm(RPSysLayout* pLayout,
+                                         RPSysLytAnmObj*& rAnmObj, u8 on) {
+    pLayout->unbindAnmObj(rAnmObj);
+
+    if (on == 0) {
+        rAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
+        PlayPauseLastFrame(rAnmObj);
+    } else {
+        rAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+        rAnmObj->mFrameCtrl.restart();
+    }
+}
+
 static const char* sOffAnmNames[3] = {
     lbl_80383078 + 0x0,
     lbl_80383078 + 0x0,
@@ -127,18 +144,80 @@ extern "C" void* fn_801A0BE0(void* pObj, int freeFlag) {
     return pObj;
 }
 
-// TODO(fork): 98.1132% registers: instruction stream matches; the zero/one constants and loop registers are permuted (r28/r29).
+/**
+ * @brief Tests which button the pointer is on
+ */
+inline bool RPSysPauseMenu::isPointing() {
+    EGG::Vector2f pos = RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
+        static_cast<RPSysCursorDrawMgr::EPlayer>(mUNK_0x80));
+
+    for (u8 i = 0; i < 3; i++) {
+        if (mLayout->isInsideBounding(mAnm[i].mBounding, pos)) {
+            mUNK_0x7D = i;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Reads the pointer and the D-pad
+ */
+inline void RPSysPauseMenu::updateInput() {
+    mUNK_0x7A = mUNK_0x79;
+
+    if (mUNK_0x84 == 0) {
+        mUNK_0x79 = isPointing();
+    } else {
+        mUNK_0x79 = mUNK_0x7A;
+    }
+
+    bool moved;
+    if ((RP_GET_CORE_CTRL(mUNK_0x80)->getCursorHold() &
+         (EGG::cCORE_BUTTON_UP | EGG::cCORE_FSSTICK_UP)) != 0) {
+        mUNK_0x7E = (mUNK_0x7F + 2) % 3;
+        moved = true;
+    } else if ((RP_GET_CORE_CTRL(mUNK_0x80)->getCursorHold() &
+                (EGG::cCORE_BUTTON_DOWN | EGG::cCORE_FSSTICK_DOWN)) != 0) {
+        mUNK_0x7E = (mUNK_0x7F + 4) % 3;
+        moved = true;
+    } else if ((RP_GET_CORE_CTRL(mUNK_0x80)->getCursorHold() &
+                (EGG::cCORE_BUTTON_LEFT | EGG::cCORE_FSSTICK_LEFT)) != 0) {
+        moved = true;
+    } else {
+        moved = (RP_GET_CORE_CTRL(mUNK_0x80)->getCursorHold() &
+                 (EGG::cCORE_BUTTON_RIGHT | EGG::cCORE_FSSTICK_RIGHT)) != 0;
+    }
+    mUNK_0x7B = moved;
+}
+
+/**
+ * @brief Rewinds the highlight animations of all buttons
+ */
+inline void RPSysPauseMenu::resetAnmObjs() {
+    for (u8 index = 0; index < 3; index++) {
+        mAnm[index].mUNK_0x00 = 0;
+        mAnm[index].mUNK_0x01 = 0;
+        mLayout->unbindAnmObj(mAnm[index].mAnmObj[0]);
+        mAnm[index].mAnmObj[0]->mFrameCtrl.reset();
+        mAnm[index].mAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
+        mAnm[index].mAnmObj[0]->mFrameCtrl.restart();
+        RPSysLayout::bindAnmObjToPane(mAnm[index].mAnmObj[0],
+                                      mAnm[index].mPane, true);
+    }
+}
+
 extern "C" void fn_801A1A5C(RPSysPauseMenu* pMenu) {
+    u8 i;
     pMenu->mUNK_0x79 = 0;
     pMenu->mUNK_0x7B = 0;
     pMenu->mUNK_0x7C = 1;
     pMenu->mUNK_0x84 = 0;
-    pMenu->mAnm[0].mUNK_0x00 = 0;
-    pMenu->mAnm[0].mUNK_0x01 = 0;
-    pMenu->mAnm[1].mUNK_0x00 = 0;
-    pMenu->mAnm[1].mUNK_0x01 = 0;
-    pMenu->mAnm[2].mUNK_0x00 = 0;
-    pMenu->mAnm[2].mUNK_0x01 = 0;
+    for (i = 0; i < 3; i++) {
+        pMenu->mAnm[i].mUNK_0x00 = false;
+        pMenu->mAnm[i].mUNK_0x01 = false;
+    }
     pMenu->mUNK_0x7D = 0;
     pMenu->mUNK_0x7E = 0;
     pMenu->mUNK_0x7F = 0;
@@ -161,58 +240,16 @@ extern "C" void fn_801A1A5C(RPSysPauseMenu* pMenu) {
     pMenu->mUNK_0x78 = true;
     reinterpret_cast<RPUtlLytFrameCursorDrawable*>(pMenu->mUtlCursor)->vfunc1();
 
-    for (u8 i = 0; i < 3; i++) {
-        RPSysPauseMenu::Anm& rAnm = pMenu->mAnm[i];
-        rAnm.mUNK_0x00 = 0;
-        rAnm.mUNK_0x01 = 0;
-        pMenu->mLayout->unbindAnmObj(rAnm.mAnmObj[0]);
-        rAnm.mAnmObj[0]->mFrameCtrl.reset();
-        rAnm.mAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
-        rAnm.mAnmObj[0]->mFrameCtrl.restart();
-        RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[0], rAnm.mPane, true);
-    }
+    pMenu->resetAnmObjs();
 
     fn_801C9778(pMenu->mUtlCursor, 0);
 
-    pMenu->mUNK_0x7A = pMenu->mUNK_0x79;
-    if (pMenu->mUNK_0x84 == 0) {
-        EGG::Vector2f pos = RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
-            (RPSysCursorDrawMgr::EPlayer)pMenu->mUNK_0x80);
-        bool found = false;
-        for (u8 i = 0; i < 3; i++) {
-            if (pMenu->mLayout->isInsideBounding(pMenu->mAnm[i].mBounding,
-                                                 pos)) {
-                pMenu->mUNK_0x7D = i;
-                found = true;
-                break;
-            }
-        }
-        pMenu->mUNK_0x79 = found;
-    } else {
-        pMenu->mUNK_0x79 = pMenu->mUNK_0x7A;
-    }
-
-    bool pressed;
-    if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-         (EGG::cCORE_BUTTON_UP | EGG::cCORE_FSSTICK_UP)) != 0) {
-        pressed = true;
-        pMenu->mUNK_0x7E = (pMenu->mUNK_0x7F + 2) % 3;
-    } else if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-                (EGG::cCORE_BUTTON_DOWN | EGG::cCORE_FSSTICK_DOWN)) != 0) {
-        pressed = true;
-        pMenu->mUNK_0x7E = (pMenu->mUNK_0x7F + 4) % 3;
-    } else if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-                (EGG::cCORE_BUTTON_LEFT | EGG::cCORE_FSSTICK_LEFT)) != 0) {
-        pressed = true;
-    } else {
-        pressed = (RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-                   (EGG::cCORE_BUTTON_RIGHT | EGG::cCORE_FSSTICK_RIGHT)) != 0;
-    }
-    pMenu->mUNK_0x7B = pressed;
+    pMenu->updateInput();
 }
 
-// TODO(fork): 88.056% registers: instruction stream matches; ours allocates an extra callee-saved r28 for the hover loop in case 1, shifting the allocation.
 extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu) {
+    u8 i;
+
     if (pMenu->mUNK_0x78 != 0) {
         pMenu->mUNK_0x78 = false;
         RPSysCursorDrawMgr::instance()->startDpdCheck();
@@ -228,28 +265,25 @@ extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu) {
 
     switch (pMenu->mUNK_0x74) {
     case 1:
-        if (pMenu->mUNK_0x10 != 0) {
-            --pMenu->mUNK_0x10;
-            break;
-        }
-        {
+        if (pMenu->mUNK_0x10 == 0) {
             pMenu->mUNK_0x74 = 2;
             pMenu->mUNK_0x7A = pMenu->mUNK_0x79;
             if (pMenu->mUNK_0x84 == 0) {
                 EGG::Vector2f pos =
                     RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
                         (RPSysCursorDrawMgr::EPlayer)pMenu->mUNK_0x80);
-                u8 i = 0;
-                u8 found = 0;
-                for (; i < 3; i++) {
+                bool pointing;
+                for (i = 0; i < 3; i++) {
                     if (pMenu->mLayout->isInsideBounding(
                             pMenu->mAnm[i].mBounding, pos)) {
                         pMenu->mUNK_0x7D = i;
-                        found = 1;
-                        break;
+                        pointing = true;
+                        goto pointingDone;
                     }
                 }
-                pMenu->mUNK_0x79 = found;
+                pointing = false;
+            pointingDone:
+                pMenu->mUNK_0x79 = pointing;
             } else {
                 pMenu->mUNK_0x79 = pMenu->mUNK_0x7A;
             }
@@ -278,24 +312,25 @@ extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu) {
 
             fn_801A0E30(pMenu);
             fn_801C9778(pMenu->mUtlCursor, pMenu->mUNK_0x7C);
+        } else {
+            --pMenu->mUNK_0x10;
         }
         break;
     case 2:
         fn_801A1130(pMenu);
         break;
     case 4:
-        if (pMenu->mUNK_0x10 != 0) {
-            --pMenu->mUNK_0x10;
-            break;
-        }
-        {
+        if (pMenu->mUNK_0x10 == 0) {
             pMenu->mUNK_0x74 = 8;
             RPSysCursorDrawMgr::instance()->setPlayerCursorOutOfScreen(
                 (RPSysCursorDrawMgr::EPlayer)pMenu->mUNK_0x80);
             RPSysCursorDrawMgr::instance()->finishDpdCheck();
-            if (pMenu->mUNK_0x7F == 0 ||
-                RP_GET_INSTANCE(RPSysProjectLocal)->getPack() !=
+            if (pMenu->mUNK_0x7F != 0 &&
+                RP_GET_INSTANCE(RPSysProjectLocal)->getPack() ==
                     RPSysSceneCreator::EPackID_SportsPack) {
+                pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->getFrameCtrl().mEndFrame -
+                                   pMenu->mUNK_0x0C->getFrameCtrl().mStartFrame;
+            } else {
                 pMenu->mLayout->unbindAnmObj(pMenu->mUNK_0x0C);
                 pMenu->mUNK_0x0C->setPlayMode(
                     RPSysFrameCtrl::EPlayMode_OneTime);
@@ -304,11 +339,10 @@ extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu) {
                                               pMenu->mUNK_0x14, true);
                 pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->getFrameCtrl().mEndFrame -
                                    pMenu->mUNK_0x0C->getFrameCtrl().mStartFrame;
-            } else {
-                pMenu->mUNK_0x10 = pMenu->mUNK_0x0C->getFrameCtrl().mEndFrame -
-                                   pMenu->mUNK_0x0C->getFrameCtrl().mStartFrame;
             }
             fn_801A0CE0(pMenu);
+        } else {
+            --pMenu->mUNK_0x10;
         }
         break;
     case 8:
@@ -336,80 +370,72 @@ void RPSysPauseMenu::draw() {
     }
 }
 
-// TODO(fork): 98.0448% registers: same instruction stream; retail re-materializes the hover-loop found flag in r0 (we hold it in r29) and keeps the anm object in r29 across getFrameMax (we reload it).
 extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
-    pMenu->mUNK_0x7A = pMenu->mUNK_0x79;
-    if (pMenu->mUNK_0x84 == 0) {
-        EGG::Vector2f pos = RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
-            (RPSysCursorDrawMgr::EPlayer)pMenu->mUNK_0x80);
-        u8 i = 0;
-        bool found = false;
-        for (; i < 3; i++) {
-            if (pMenu->mLayout->isInsideBounding(pMenu->mAnm[i].mBounding,
-                                                 pos)) {
-                pMenu->mUNK_0x7D = i;
-                found = true;
-                break;
-            }
+    {
+        pMenu->mUNK_0x7A = pMenu->mUNK_0x79;
+
+        if (pMenu->mUNK_0x84 == 0) {
+            pMenu->mUNK_0x79 = pMenu->isPointing();
+        } else {
+            pMenu->mUNK_0x79 = pMenu->mUNK_0x7A;
         }
-        pMenu->mUNK_0x79 = found;
-    } else {
-        pMenu->mUNK_0x79 = pMenu->mUNK_0x7A;
-    }
 
-    bool pressed;
-    if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-         (EGG::cCORE_BUTTON_UP | EGG::cCORE_FSSTICK_UP)) != 0) {
-        pressed = true;
-        pMenu->mUNK_0x7E = (pMenu->mUNK_0x7F + 2) % 3;
-    } else if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-                (EGG::cCORE_BUTTON_DOWN | EGG::cCORE_FSSTICK_DOWN)) != 0) {
-        pressed = true;
-        pMenu->mUNK_0x7E = (pMenu->mUNK_0x7F + 4) % 3;
-    } else if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-                (EGG::cCORE_BUTTON_LEFT | EGG::cCORE_FSSTICK_LEFT)) != 0) {
-        pressed = true;
-    } else {
-        pressed = (RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
-                   (EGG::cCORE_BUTTON_RIGHT | EGG::cCORE_FSSTICK_RIGHT)) != 0;
+        bool moved;
+        if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
+             (EGG::cCORE_BUTTON_UP | EGG::cCORE_FSSTICK_UP)) != 0) {
+            pMenu->mUNK_0x7E = (pMenu->mUNK_0x7F + 2) % 3;
+            moved = true;
+        } else if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
+                    (EGG::cCORE_BUTTON_DOWN | EGG::cCORE_FSSTICK_DOWN)) != 0) {
+            pMenu->mUNK_0x7E = (pMenu->mUNK_0x7F + 4) % 3;
+            moved = true;
+        } else if ((RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
+                    (EGG::cCORE_BUTTON_LEFT | EGG::cCORE_FSSTICK_LEFT)) != 0) {
+            moved = true;
+        } else {
+            moved = (RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->getCursorHold() &
+                     (EGG::cCORE_BUTTON_RIGHT | EGG::cCORE_FSSTICK_RIGHT)) != 0;
+        }
+        pMenu->mUNK_0x7B = moved;
     }
-    pMenu->mUNK_0x7B = pressed;
-
     fn_801A0E30(pMenu);
 
     if (RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->downTrigger(EGG::cCORE_BUTTON_A) &&
         !RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->downTrigger(
             EGG::cCORE_BUTTON_PLUS)) {
-        if (pMenu->mUNK_0x79 != 0 || pMenu->mUNK_0x7C != 0) {
+        if (pMenu->mUNK_0x79 || pMenu->mUNK_0x7C) {
             pMenu->mUNK_0x74 = 4;
-            RPSysPauseMenu::Anm& rAnm = pMenu->mAnm[pMenu->mUNK_0x7F];
-            pMenu->mLayout->unbindAnmObj(rAnm.mAnmObj[2]);
-            rAnm.mAnmObj[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            rAnm.mAnmObj[2]->mFrameCtrl.restart();
-            RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[2], rAnm.mPane, true);
-            pMenu->mUNK_0x84 = rAnm.mAnmObj[2]->getFrameCtrl().mEndFrame -
-                               rAnm.mAnmObj[2]->getFrameCtrl().mStartFrame;
-            u8 idx = pMenu->mUNK_0x80;
+
+            u8 sel = pMenu->mUNK_0x7F;
+            pMenu->mLayout->unbindAnmObj(pMenu->mAnm[sel].mAnmObj[2]);
+            pMenu->mAnm[sel].mAnmObj[2]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_OneTime);
+            pMenu->mAnm[sel].mAnmObj[2]->restart();
+            RPSysLayout::bindAnmObjToPane(pMenu->mAnm[sel].mAnmObj[2],
+                                          pMenu->mAnm[sel].mPane, true);
+            pMenu->mUNK_0x84 =
+                pMenu->mAnm[sel].mAnmObj[2]->getFrameCtrl().mEndFrame -
+                pMenu->mAnm[sel].mAnmObj[2]->getFrameCtrl().mStartFrame;
+
+            s32 player = pMenu->mUNK_0x80;
             switch (pMenu->mUNK_0x7F) {
             case 0:
                 RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-                    lbl_80383078 + 0xC6, lbl_80383078 + 0xE9, false,
-                    idx);
+                    lbl_80383078 + 0xC6, lbl_80383078 + 0xE9, false, player);
                 break;
             case 1:
                 RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-                    lbl_80383078 + 0x10C, lbl_80383078 + 0x12F, false,
-                    idx);
+                    lbl_80383078 + 0x10C, lbl_80383078 + 0x12F, false, player);
                 RP_GET_INSTANCE(RPSndAudioMgr)->stopAllSoundOnPauseOff();
                 break;
             case 2:
                 RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-                    lbl_80383078 + 0x152, lbl_80383078 + 0x175, false,
-                    idx);
+                    lbl_80383078 + 0x152, lbl_80383078 + 0x175, false, player);
                 RP_GET_INSTANCE(RPSndAudioMgr)->stopAllSoundOnPauseOff();
                 break;
             }
-            pMenu->mUNK_0x7C = 0;
+
+            pMenu->mUNK_0x7C = false;
             pMenu->mUNK_0x10 =
                 pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mEndFrame -
                 pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mStartFrame;
@@ -418,48 +444,52 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
 
     if (RP_GET_CORE_CTRL(pMenu->mUNK_0x80)->downTrigger(
             EGG::cCORE_BUTTON_PLUS)) {
-        if (pMenu->mUNK_0x7F != 0) {
-            RPSysPauseMenu::Anm& rAnm = pMenu->mAnm[pMenu->mUNK_0x7F];
-            pMenu->mLayout->unbindAnmObj(rAnm.mAnmObj[0]);
-            rAnm.mAnmObj[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
-            rAnm.mAnmObj[0]->play(
-                (s16)(rAnm.mAnmObj[0]->getFrameMax() - 1.0f));
-            RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[0], rAnm.mPane, true);
-            pMenu->mUNK_0x84 = rAnm.mAnmObj[0]->getFrameCtrl().mEndFrame -
-                               rAnm.mAnmObj[0]->getFrameCtrl().mStartFrame;
+        u8 sel = pMenu->mUNK_0x7F;
+        if (sel != 0) {
+            pMenu->mLayout->unbindAnmObj(pMenu->mAnm[sel].mAnmObj[0]);
+            pMenu->mAnm[sel].mAnmObj[0]->setPlayMode(
+                RPSysFrameCtrl::EPlayMode_Reset);
+            PlayPauseLastFrame(pMenu->mAnm[sel].mAnmObj[0]);
+            RPSysLayout::bindAnmObjToPane(pMenu->mAnm[sel].mAnmObj[0],
+                                          pMenu->mAnm[sel].mPane, true);
+            pMenu->mUNK_0x84 =
+                pMenu->mAnm[sel].mAnmObj[0]->getFrameCtrl().mEndFrame -
+                pMenu->mAnm[sel].mAnmObj[0]->getFrameCtrl().mStartFrame;
             pMenu->mUNK_0x7F = 0;
         }
+
         pMenu->mUNK_0x74 = 4;
-        {
-            RPSysPauseMenu::Anm& rAnm = pMenu->mAnm[pMenu->mUNK_0x7F];
-            pMenu->mLayout->unbindAnmObj(rAnm.mAnmObj[2]);
-            rAnm.mAnmObj[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            rAnm.mAnmObj[2]->mFrameCtrl.restart();
-            RPSysLayout::bindAnmObjToPane(rAnm.mAnmObj[2], rAnm.mPane, true);
-            pMenu->mUNK_0x84 = rAnm.mAnmObj[2]->getFrameCtrl().mEndFrame -
-                               rAnm.mAnmObj[2]->getFrameCtrl().mStartFrame;
-        }
-        u8 idx = pMenu->mUNK_0x80;
+
+        sel = pMenu->mUNK_0x7F;
+        pMenu->mLayout->unbindAnmObj(pMenu->mAnm[sel].mAnmObj[2]);
+        pMenu->mAnm[sel].mAnmObj[2]->setPlayMode(
+            RPSysFrameCtrl::EPlayMode_OneTime);
+        pMenu->mAnm[sel].mAnmObj[2]->restart();
+        RPSysLayout::bindAnmObjToPane(pMenu->mAnm[sel].mAnmObj[2],
+                                      pMenu->mAnm[sel].mPane, true);
+        pMenu->mUNK_0x84 =
+            pMenu->mAnm[sel].mAnmObj[2]->getFrameCtrl().mEndFrame -
+            pMenu->mAnm[sel].mAnmObj[2]->getFrameCtrl().mStartFrame;
+
+        s32 player = pMenu->mUNK_0x80;
         switch (pMenu->mUNK_0x7F) {
         case 0:
             RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-                lbl_80383078 + 0xC6, lbl_80383078 + 0xE9, false,
-                idx);
+                lbl_80383078 + 0xC6, lbl_80383078 + 0xE9, false, player);
             break;
         case 1:
             RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-                lbl_80383078 + 0x10C, lbl_80383078 + 0x12F, false,
-                idx);
+                lbl_80383078 + 0x10C, lbl_80383078 + 0x12F, false, player);
             RP_GET_INSTANCE(RPSndAudioMgr)->stopAllSoundOnPauseOff();
             break;
         case 2:
             RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-                lbl_80383078 + 0x152, lbl_80383078 + 0x175, false,
-                idx);
+                lbl_80383078 + 0x152, lbl_80383078 + 0x175, false, player);
             RP_GET_INSTANCE(RPSndAudioMgr)->stopAllSoundOnPauseOff();
             break;
         }
-        pMenu->mUNK_0x7C = 0;
+
+        pMenu->mUNK_0x7C = false;
         pMenu->mUNK_0x10 =
             pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mEndFrame -
             pMenu->mAnm[pMenu->mUNK_0x7F].mAnmObj[2]->getFrameCtrl().mStartFrame;
@@ -469,67 +499,58 @@ extern "C" void fn_801A1130(RPSysPauseMenu* pMenu) {
     fn_801C9778(pMenu->mUtlCursor, pMenu->mUNK_0x7C);
 }
 
-// TODO(fork): 97.89% registers, layout: the animation loop keeps the Anm
-// reference in r25 and recomputes the row base and cur offset into extra
-// registers, while retail keeps the reference in r23 and the offset in r24.
 extern "C" void fn_801A0E30(RPSysPauseMenu* pMenu) {
-    pMenu->mAnm[0].mUNK_0x00 = 0;
-    pMenu->mAnm[1].mUNK_0x00 = 0;
-    pMenu->mAnm[2].mUNK_0x00 = 0;
+    for (int i = 0; i < 3; i++) {
+        pMenu->mAnm[i].mUNK_0x00 = false;
+    }
 
-    if (pMenu->mUNK_0x79 != 0) {
+    if (pMenu->mUNK_0x79) {
         pMenu->mUNK_0x7F = pMenu->mUNK_0x7D;
-        pMenu->mAnm[pMenu->mUNK_0x7F].mUNK_0x00 = 1;
-        if (pMenu->mAnm[pMenu->mUNK_0x7F].mUNK_0x01 != 1) {
+        pMenu->mAnm[pMenu->mUNK_0x7F].mUNK_0x00 = true;
+
+        if (pMenu->mAnm[pMenu->mUNK_0x7F].mUNK_0x01 != true) {
             RP_GET_CORE_CTRL(pMenu->mUNK_0x80)
                 ->rumble(RPSysCoreController::ERumblePattern_Cursor);
             const char* pName = lbl_80383078 + 0x198;
             RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(pName);
         }
-        pMenu->mUNK_0x7C = 0;
-    } else if (pMenu->mUNK_0x7B != 0) {
-        if (pMenu->mUNK_0x7C != 0) {
+
+        pMenu->mUNK_0x7C = false;
+    } else if (pMenu->mUNK_0x7B) {
+        if (pMenu->mUNK_0x7C) {
             if (pMenu->mUNK_0x7F != pMenu->mUNK_0x7E) {
                 pMenu->mUNK_0x7F = pMenu->mUNK_0x7E;
                 const char* pName = lbl_80383078 + 0x198;
                 RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(pName);
             }
         } else {
-            pMenu->mUNK_0x7C = 1;
+            pMenu->mUNK_0x7C = true;
             const char* pName = lbl_80383078 + 0x198;
             RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(pName);
         }
     }
 
-    if (pMenu->mUNK_0x7C != 0) {
-        pMenu->mAnm[pMenu->mUNK_0x7F].mUNK_0x00 = 1;
+    if (pMenu->mUNK_0x7C) {
+        pMenu->mAnm[pMenu->mUNK_0x7F].mUNK_0x00 = true;
     }
 
     for (u8 i = 0; i < 3; i++) {
-        u8 cur = pMenu->mAnm[i].mUNK_0x00;
-        if (pMenu->mAnm[i].mUNK_0x01 != cur) {
-            RPSysLytAnmObj*& rAnmObj = pMenu->mAnm[i].mAnmObj[cur];
-            pMenu->mLayout->unbindAnmObj(rAnmObj);
-            if (cur == 0) {
-                rAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
-                RPSysLytAnmObj* pAnmObj = rAnmObj;
-                pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
-            } else {
-                rAnmObj->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-                rAnmObj->mFrameCtrl.restart();
-            }
-            RPSysLayout::bindAnmObjToPane(pMenu->mAnm[i].mAnmObj[cur],
+        if (pMenu->mAnm[i].mUNK_0x01 != pMenu->mAnm[i].mUNK_0x00) {
+            u8 on = pMenu->mAnm[i].mUNK_0x00;
+            StartPauseHighlightAnm(pMenu->mLayout, pMenu->mAnm[i].mAnmObj[on],
+                                   on);
+
+            RPSysLayout::bindAnmObjToPane(pMenu->mAnm[i].mAnmObj[on],
                                           pMenu->mAnm[i].mPane, true);
             pMenu->mUNK_0x84 =
-                pMenu->mAnm[i].mAnmObj[cur]->getFrameCtrl().mEndFrame -
-                pMenu->mAnm[i].mAnmObj[cur]->getFrameCtrl().mStartFrame;
+                pMenu->mAnm[i].mAnmObj[on]->getFrameCtrl().mEndFrame -
+                pMenu->mAnm[i].mAnmObj[on]->getFrameCtrl().mStartFrame;
         }
+
         pMenu->mAnm[i].mUNK_0x01 = pMenu->mAnm[i].mUNK_0x00;
     }
 }
 
-// TODO(fork): 98.8095% registers: all 84 instructions agree but the byte flag, the
-// index and the row address take r23/r24/r25 in a different order than retail (byte in r25).
 extern "C" void fn_801A0CE0(RPSysPauseMenu* pMenu) {
     for (u8 i = 0; i < 3; i++) {
         u8 isCurrent = (i == pMenu->mUNK_0x7F);
@@ -541,8 +562,7 @@ extern "C" void fn_801A0CE0(RPSysPauseMenu* pMenu) {
         if (isCurrent == true) {
             pMenu->mAnm[i].mAnmObj[isCurrent]->setPlayMode(
                 RPSysFrameCtrl::EPlayMode_OneTime);
-            RPSysLytAnmObj* pAnmObj = pMenu->mAnm[i].mAnmObj[isCurrent];
-            pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
+            PlayPauseLastFrame(pMenu->mAnm[i].mAnmObj[isCurrent]);
             pMenu->mAnm[i].mAnmObj[isCurrent]->stop();
         } else {
             pMenu->mAnm[i].mAnmObj[isCurrent]->setPlayMode(

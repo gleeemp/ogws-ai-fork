@@ -63,6 +63,11 @@ public:
     void draw();
 
 private:
+    bool isPointing();
+    void updateInput();
+    void resetAnmObjs(); // fabricated: the row loop of open()
+
+private:
     RPSysLytResAccessor* mUNK_0x00; // at 0x0
     RPSysLayout* mLayout;       // at 0x4
     RPSysLytAnmObj* mUNK_0x08;  // at 0x8

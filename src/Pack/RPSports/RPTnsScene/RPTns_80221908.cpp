@@ -36,6 +36,147 @@ extern "C" int fn_801BE1A8(f32* pDst, f32* pSrc);
 extern "C" nw4r::math::VEC3* fn_8021CB54(void* pUnk);
 extern "C" void fn_8021D26C(void* pUnk, void* pOut, void* pIn);
 
+extern "C" s32 fn_8021C480(void* pObj);
+extern "C" s32 fn_8021BDA0(void* pObj);
+extern "C" BOOL fn_8022256C(void* pObj);
+extern "C" void fn_80221908(Unk803C40B8* pObj);
+extern "C" void fn_80221B94(Unk803C40B8* pObj, nw4r::math::VEC3* pIn,
+                           f32* pAngle, f32* pLength);
+
+extern "C" {
+extern struct Unk80221D74Ctx* lbl_804BF770;
+void fn_8021BE0C(void* pObj);
+void fn_8021BDB4(void* pObj, s32 arg);
+void fn_8021BDC8(void* pObj);
+void fn_802232D0(void* pObj, s32 arg);
+void fn_802232BC(void* pObj, s32 arg);
+void fn_8022359C(void* pObj, s32 arg);
+}
+
+/**
+ * @brief Context at lbl_804BF770, as fn_80221D74 sees it
+ *
+ * TODO(fork): placeholder; only the mode word at 0x8 is read.
+ */
+struct Unk80221D74Ctx {
+    char unk00[0x8]; // at 0x0
+    s32 mUnk08;      // at 0x8
+};
+
+// Extern Functions
+extern "C" s32 fn_80224CF8(void* pObj, void* pData);
+extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
+                            nw4r::math::VEC3* pVecB, f32 f1, f32 f2, f32 f3,
+                            f32 f4, f32 f5);
+
+/**
+ * @brief Object at lbl_804BF768+0x28, as this function sees it
+ *
+ * TODO(fork): placeholder; only the widget pointer at 0x34 is read.
+ */
+struct Unk802220B0Sub {
+    char unk00[0x34]; // at 0x0
+    void* mpUnk34;    // at 0x34
+};
+
+/**
+ * @brief Context at lbl_804BF768, as this function sees it
+ *
+ * TODO(fork): placeholder; the widget at 0x28 is asked for its pointer at 0x34.
+ */
+struct Unk802220B0Ctx {
+    char unk00[0x28 - 0x0]; // at 0x0
+    Unk802220B0Sub* mpUnk28; // at 0x28
+};
+
+extern "C" Unk802220B0Ctx* lbl_804BF768;
+
+// Inline range test inlined into fn_802220B0: its early returns are what
+// retail's per-term zero blocks materialize. `fabricated` name.
+static inline BOOL IsOutside(const nw4r::math::VEC3& rVec) {
+    if (rVec.z >= 0.0f) {
+        return FALSE;
+    }
+    if (rVec.y >= 10.0f) {
+        return FALSE;
+    }
+    if (rVec.x >= 65.0f) {
+        return FALSE;
+    }
+    if (rVec.x <= -65.0f) {
+        return FALSE;
+    }
+    return !(rVec.z <= (rVec.y - 10.0f) * 40.0f / 10.0f);
+}
+
+extern "C" const f32 lbl_804C1A24;
+
+/**
+ * @brief Virtual view of the position source at mpSound->mpUnk0C
+ *
+ * TODO(fork): R13 kept, the class is not identified; its vtable is called at
+ * slot 0x34 only in this unit, which is v11 of this view.
+ */
+class UnkTnsSndPosVirt {
+public:
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+};
+
+
+// TODO(fork): R4 kept, the object with the vectors at 0x1B8/0x20C is not
+// identified: it is larger than the unit's trail object and no header has it.
+extern "C" void fn_80222B04(u8* pObj) {
+    *(f32*)(pObj + 0x20C) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x210) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x214) = lbl_804A4770[2];
+    *(f32*)(pObj + 0x1B8) = lbl_804A4770[0];
+    *(f32*)(pObj + 0x1BC) = lbl_804A4770[1];
+    *(f32*)(pObj + 0x1C0) = lbl_804A4770[2];
+}
+
+Unk803C40B8::~Unk803C40B8() {}
+
+Unk803C40B8::Unk803C40B8() {}
+
+/**
+ * @brief Resets the trail object: state, the two float rows and the rotation
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802229B8(Unk803C40B8* pObj) {
+    f32 f2 = 0.0f;
+    f32 f1 = 12.5f;
+    pObj->mUnk08 = 3;
+    pObj->mUnk0C = f2;
+    pObj->mUnk10 = f2;
+    pObj->mUnk14 = f2;
+    pObj->mUnk18 = f1;
+    pObj->mVec24.x = lbl_804A4770[0];
+    pObj->mVec24.y = lbl_804A4770[1];
+    pObj->mVec24.z = lbl_804A4770[2];
+    *(Unk36Row*)&pObj->mRow30 = *(Unk36Row*)&lbl_804A47AC[0];
+    *(Unk36Row*)&pObj->mRow3C = *(Unk36Row*)&lbl_804A47AC[3];
+    *(Unk36Row*)&pObj->mRow48 = *(Unk36Row*)&lbl_804A47AC[6];
+    pObj->mUnk1C = f2;
+    pObj->mUnk20 = f2;
+    pObj->mUnk54 = f2;
+    pObj->mUnk58 = 0;
+    pObj->mUnk5C = 0;
+    pObj->mUnk60 = 1.0f;
+    pObj->mUnk64 = 1;
+}
+
 /**
  * @brief Ramps the object's angle towards its target and sets its speed
  *
@@ -75,127 +216,38 @@ extern "C" void fn_802228D4(Unk803C40B8* pObj) {
     pObj->mUnk60 = fn_8021CAD4(pObj->mpSound) ? 0.7f : 1.0f;
 }
 
-extern "C" void fn_80221908(Unk803C40B8* pObj) {
-    f32* pVec = &pObj->mVec24.x;
-    f32* pMtx = &pObj->mRow30.x;
-    f32 f30;
-    f32 f31;
-    f32 f2;
-
-    if (pObj->mUnk08 == 3) {
-        f30 = pObj->mUnk1C;
-        f31 = 12.5f;
-    } else {
-        if (pObj->mUnk08 == 1 ||
-            (pObj->mUnk08 == 2 && pObj->mpSound->mpUnk38->mUnk14 != 0)) {
-            if (pObj->mUnk0C > pObj->mUnk10) {
-                f2 = -pObj->mUnk6C;
-            } else {
-                f2 = -pObj->mUnk68;
-            }
-        } else {
-            if (pObj->mUnk0C > pObj->mUnk10) {
-                f2 = pObj->mUnk68;
-            } else {
-                f2 = pObj->mUnk6C;
+// TODO(fork): R4 kept, the entry fn_8021BD48 returns is not identified (its
+// pointer at 0x1DC and the vector at 0x8 are all this unit knows of it).
+extern "C" void fn_8022281C(u8* pObj) {
+    fn_8022256C(pObj);
+    if (*(s32*)(pObj + 0x64) != 0) {
+        u8* q;
+        u8* p = (u8*)fn_8021BD48(*(void**)(pObj + 0x4));
+        if (p != NULL) {
+            q = *(u8**)(p + 0x1DC);
+            if (q == NULL || fn_8021CB1C(q) != fn_8021CB1C(*(void**)(pObj + 0x4))) {
+                if (*(s32*)(pObj + 0x58) == 0 && fn_802220B0((Unk803C40B8*)pObj, p + 8)) {
+                    fn_8021C1D4(*(void**)(pObj + 0x4), p);
+                }
             }
         }
-
-        f32 f5 = f2 - pObj->mUnk10;
-        if (0.0f == f5) {
-            f30 = pObj->mUnk14;
-            f31 = pObj->mUnk18;
-        } else {
-            f32 f4 = (pObj->mUnk0C - pObj->mUnk10) / f5;
-            f30 = f4 * (pObj->mUnk1C - pObj->mUnk14) + pObj->mUnk14;
-            f31 = f4 * (12.5f - pObj->mUnk18) + pObj->mUnk18;
-        }
     }
-
-    nw4r::math::VEC3 trig;
-    trig.x = nw4r::math::SinRad(pObj->mUnk0C);
-    trig.z = -nw4r::math::CosRad(pObj->mUnk0C);
-    pMtx[3] = trig.x * nw4r::math::CosRad(f30);
-    pMtx[4] = trig.x * nw4r::math::SinRad(f30);
-    pMtx[5] = trig.z;
-    pMtx[6] = 0.0f;
-    pMtx[7] = 0.0f;
-    pMtx[8] = pObj->mUnk0C >= 0.0f ? 1.0f : (-1.0f);
-
-    PSVECCrossProduct((Vec*)(pMtx + 3), (Vec*)(pMtx + 6), (Vec*)pMtx);
-    if (fn_801BE1A8(pMtx, pMtx) == 0) {
-        pMtx[2] = 0.0f;
-        pMtx[0] = 0.0f;
-        pMtx[1] = 1.0f;
-    }
-    PSVECCrossProduct((Vec*)pMtx, (Vec*)(pMtx + 3), (Vec*)(pMtx + 6));
-
-    f31 += -7.5f;
-    nw4r::math::VEC3* pPos = fn_8021CB54(pObj->mpSound);
-    pVec[0] = pMtx[3] * f31 + pPos->x;
-    pVec[1] = pMtx[4] * f31 + (pPos->y + 5.0f);
-    pVec[2] = pMtx[5] * f31 + pPos->z;
-    fn_8021D26C(pObj->mpSound, pVec, pVec);
-    fn_8021D26C(pObj->mpSound, pMtx, pMtx);
-    fn_8021D26C(pObj->mpSound, pMtx + 3, pMtx + 3);
-    fn_8021D26C(pObj->mpSound, pMtx + 6, pMtx + 6);
 }
 
-extern "C" s32 fn_8021C480(void* pObj);
-extern "C" s32 fn_8021BDA0(void* pObj);
-extern "C" BOOL fn_8022256C(void* pObj);
-
-/**
- * @brief Computes the direction angle and distance from the trail position to pIn
- *
- * @param pObj Trail object
- * @param pIn Position to look at
- * @param pAngle Receives the direction angle
- * @param pLength Receives the distance
- */
-extern "C" void fn_80221B94(Unk803C40B8* pObj, nw4r::math::VEC3* pIn,
-                           f32* pAngle, f32* pLength) {
-    nw4r::math::VEC3 pos;
-    nw4r::math::VEC3 delta;
-
-    nw4r::math::VEC3* pPos = fn_8021CB54(pObj->mpSound);
-    pos.x = pPos->x;
-    pos.y = 5.0f + pPos->y;
-    pos.z = pPos->z;
-
-    delta.x = pIn->x - pos.x;
-    delta.y = pIn->y - pos.y;
-    delta.z = pIn->z - pos.z;
-
-    f32 distXY = nw4r::math::FSqrt(delta.x * delta.x + delta.y * delta.y);
-
-    f32 sine = (0.0f == distXY) ? 0.0f : delta.y / distXY;
-
-    if (sine > 1.0f) {
-        sine = 1.0f;
-    } else if (sine < (-1.0f)) {
-        sine = -1.0f;
-    }
-
-    f32 angle = asin(sine);
-
-    if (pObj->mUnk08 == 0 ||
-        (pObj->mUnk08 == 2 && pObj->mpSound->mpUnk38->mUnk14 == 0)) {
-        if (pObj->mUnk0C * delta.x >= 0.0f) {
-            *pAngle = angle;
+// TODO(fork): R4/R13 kept, the object at mpSound->mpUnk04 and the object behind
+// mpSound->mpUnk10 are not identified; the reads at +0x80/+0x8 have no type yet.
+extern "C" void fn_80222764(u8* pObj) {
+    fn_80221908((Unk803C40B8*)pObj);
+    if (--*(s32*)(pObj + 0x5C) == 0) {
+        u8* pOther = *(u8**)(*(u8**)(pObj + 0x4) + 0x4);
+        if (*(s32*)(*(u8**)(pObj + 0x4) + 0x30) == 1) {
+            *(s32*)(pOther + 0x80) = fn_80248BB8(*(void**)(*(u8**)(pObj + 0x4) + 0x38));
+            fn_8022A4E0(pOther, 0xB, *(void**)(*(u8**)(pObj + 0x4) + 0x40), *(f32*)(*(u8**)(*(u8**)(pObj + 0x4) + 0x10) + 0x8));
+            fn_8022A4E0(pOther, 0xC, *(void**)(*(u8**)(pObj + 0x4) + 0x40), *(f32*)(*(u8**)(*(u8**)(pObj + 0x4) + 0x10) + 0x8));
         } else {
-            *pAngle = 3.1415927f - angle;
-        }
-    } else {
-        if (pObj->mUnk0C * delta.x >= 0.0f) {
-            *pAngle = -angle;
-        } else {
-            *pAngle = (-3.1415927f) + angle;
+            fn_8022A4E0(pOther, 0xD, *(void**)(*(u8**)(pObj + 0x4) + 0x40), *(f32*)(*(u8**)(*(u8**)(pObj + 0x4) + 0x10) + 0x8));
         }
     }
-
-    *pLength =
-        nw4r::math::FSqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
 }
 
 /**
@@ -277,208 +329,29 @@ extern "C" BOOL fn_8022256C(void* pObj) {
     return FALSE;
 }
 
-extern "C" {
-extern struct Unk80221D74Ctx* lbl_804BF770;
-void fn_8021BE0C(void* pObj);
-void fn_8021BDB4(void* pObj, s32 arg);
-void fn_8021BDC8(void* pObj);
-void fn_802232D0(void* pObj, s32 arg);
-void fn_802232BC(void* pObj, s32 arg);
-void fn_8022359C(void* pObj, s32 arg);
-}
-
-/**
- * @brief Context at lbl_804BF770, as fn_80221D74 sees it
- *
- * TODO(fork): placeholder; only the mode word at 0x8 is read.
- */
-struct Unk80221D74Ctx {
-    char unk00[0x8]; // at 0x0
-    s32 mUnk08;      // at 0x8
-};
-
-/**
- * @brief Advances the trail state and blends its transform towards an entry
- *
- * @param pObj Trail object
- * @return The entry it blended towards, or NULL
- */
-extern "C" s32 fn_80221D74(Unk803C40B8* pObj) {
-    s32 result;
-    RPTnsSndEntry* pEntry = fn_8021BD48(pObj->mpSound);
-    if (pEntry == NULL) {
-        return 0;
-    }
-
-    if (lbl_804BF770->mUnk08 == 0 && fn_8021CAD4(pObj->mpSound) != 0) {
-        if (fn_8021BD48(pObj->mpSound)->mUnk1C4 == 2) {
-            return 0;
-        }
-    }
-
-    fn_8021BE0C(pObj->mpSound);
-    fn_802232D0(pEntry, 0);
-
-    f32 f31;
-    if (pObj->mUnk08 == 2) {
-        f31 = 1.5707964f;
-    } else {
-        f31 = 0.0f;
-    }
-
-    for (;;) {
-        fn_8022359C(pEntry, 0);
-        fn_8021BDB4(pObj->mpSound, 0);
-
-        if (fn_8022256C(pObj)) {
-            f32 f = 0.5f * (pObj->mUnk68 + pObj->mUnk6C);
-            pObj->mUnk10 = f;
-            if (pObj->mUnk08 == 1) {
-                pObj->mUnk10 = -f;
-            }
-            pObj->mUnk14 = f31;
-            pObj->mUnk18 = 25.0f;
-            result = 0;
-            break;
-        }
-
-        if (fn_802220B0(pObj, &pEntry->mVec08)) {
-            nw4r::math::VEC3 vec;
-            fn_8021D26C(pObj->mpSound, &vec, &pEntry->mVec08);
-            pObj->mUnk10 = pObj->mUnk0C;
-            fn_80221B94(pObj, &vec, &pObj->mUnk14, &pObj->mUnk18);
-            result = (s32)pEntry;
-            break;
-        }
-    }
-
-    fn_8021BDC8(pObj->mpSound);
-    fn_802232BC(pEntry, 0);
-
-    f32 f = pObj->mUnk14;
-    pObj->mUnk1C = f;
-    pObj->mUnk20 = f;
-    if (result != 0) {
-        pObj->mUnk58 = 0;
-    }
-    return result;
-}
-
-extern "C" void fn_80222088(Unk803C40B8* pObj) {
-    f32 f = pObj->mUnk74;
-    s32 i = pObj->mUnk70;
-    pObj->mUnk0C = f;
-    pObj->mUnk08 = i;
-}
-
-extern "C" void fn_8022209C(Unk803C40B8* pObj) {
-    f32 f = pObj->mUnk0C;
-    s32 i = pObj->mUnk08;
-    pObj->mUnk74 = f;
-    pObj->mUnk70 = i;
-}
-
-// Extern Functions
-extern "C" s32 fn_80224CF8(void* pObj, void* pData);
-extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
-                            nw4r::math::VEC3* pVecB, f32 f1, f32 f2, f32 f3,
-                            f32 f4, f32 f5);
-
-/**
- * @brief Object at lbl_804BF768+0x28, as this function sees it
- *
- * TODO(fork): placeholder; only the widget pointer at 0x34 is read.
- */
-struct Unk802220B0Sub {
-    char unk00[0x34]; // at 0x0
-    void* mpUnk34;    // at 0x34
-};
-
-/**
- * @brief Context at lbl_804BF768, as this function sees it
- *
- * TODO(fork): placeholder; the widget at 0x28 is asked for its pointer at 0x34.
- */
-struct Unk802220B0Ctx {
-    char unk00[0x28 - 0x0]; // at 0x0
-    Unk802220B0Sub* mpUnk28; // at 0x28
-};
-
-extern "C" Unk802220B0Ctx* lbl_804BF768;
-
-// Inline range test inlined into fn_802220B0: its early returns are what
-// retail's per-term zero blocks materialize. `fabricated` name.
-static inline BOOL IsOutside(const nw4r::math::VEC3& rVec) {
-    if (rVec.z >= 0.0f) {
-        return FALSE;
-    }
-    if (rVec.y >= 10.0f) {
-        return FALSE;
-    }
-    if (rVec.x >= 65.0f) {
-        return FALSE;
-    }
-    if (rVec.x <= -65.0f) {
-        return FALSE;
-    }
-    return !(rVec.z <= 40.0f * (rVec.y - 10.0f) / 10.0f);
-}
-
-extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
-    nw4r::math::VEC3 vec2;
-    nw4r::math::VEC3 pos;
-    nw4r::math::VEC3 vec;
-
-    fn_8021D26C(pObj->mpSound, &vec, pData);
-
-    if (IsOutside(vec)) {
-        return FALSE;
-    }
-
-    void* pUnk34 = lbl_804BF768->mpUnk28->mpUnk34;
-    if (pUnk34 != NULL && fn_80224CF8(pUnk34, pData) != 0) {
-        return FALSE;
-    }
-
-    nw4r::math::VEC3* pPos = fn_8021CB54(pObj->mpSound);
-
-    f32 f2;
-    switch (pObj->mUnk08) {
+extern "C" void fn_802224DC(Unk803C40B8* pObj, s32 arg) {
+    switch (arg) {
     case 0:
-        f2 = pObj->mUnk0C - 1.5707964f;
+        pObj->mUnk0C = pObj->mUnk68;
         break;
     case 1:
-        f2 = 1.5707964f + pObj->mUnk0C;
+        pObj->mUnk0C = -pObj->mUnk68;
         break;
-    case 2:
+    case 2: {
         if (pObj->mpSound->mpUnk38->mUnk14 != 0) {
-            f2 = 1.5707964f + pObj->mUnk0C;
+            pObj->mUnk0C = -pObj->mUnk68;
         } else {
-            f2 = pObj->mUnk0C - 1.5707964f;
+            pObj->mUnk0C = pObj->mUnk68;
         }
         break;
+    }
     default:
-        return FALSE;
+        return;
     }
-
-    f32 limit = 70.0f * lbl_804C1A20;
-    if (f2 < -limit) {
-        return FALSE;
-    }
-    if (f2 > limit) {
-        return FALSE;
-    }
-
-    fn_8021D26C(pObj->mpSound, &vec2, pData);
-
-    pos.x = pPos->x;
-    pos.y = 5.0f + pPos->y;
-    pos.z = pPos->z;
-
-    f32 f5 = 4.0f * lbl_804C1A20;
-    f32 f4 = 120.0f * lbl_804C1A20;
-    return fn_802222E8(pObj, &vec2, &pos, pObj->mUnk0C, 5.0f,
-                       25.0f, f4, f5);
+    pObj->mUnk08 = arg;
+    pObj->mUnk58 = 1;
+    pObj->mUnk5C = 2;
+    pObj->mUnk64 = 1;
 }
 
 /**
@@ -556,103 +429,76 @@ extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
     return TRUE;
 }
 
-Unk803C40B8::Unk803C40B8() {}
+extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
+    nw4r::math::VEC3 vec2;
+    nw4r::math::VEC3 pos;
+    nw4r::math::VEC3 vec;
 
-Unk803C40B8::~Unk803C40B8() {}
+    fn_8021D26C(pObj->mpSound, &vec, pData);
 
-// TODO(fork): R4 kept, the object with the vectors at 0x1B8/0x20C is not
-// identified: it is larger than the unit's trail object and no header has it.
-extern "C" void fn_80222B04(u8* pObj) {
-    *(f32*)(pObj + 0x20C) = lbl_804A4770[0];
-    *(f32*)(pObj + 0x210) = lbl_804A4770[1];
-    *(f32*)(pObj + 0x214) = lbl_804A4770[2];
-    *(f32*)(pObj + 0x1B8) = lbl_804A4770[0];
-    *(f32*)(pObj + 0x1BC) = lbl_804A4770[1];
-    *(f32*)(pObj + 0x1C0) = lbl_804A4770[2];
-}
-
-// TODO(fork): R4/R13 kept, the object at mpSound->mpUnk04 and the object behind
-// mpSound->mpUnk10 are not identified; the reads at +0x80/+0x8 have no type yet.
-extern "C" void fn_80222764(u8* pObj) {
-    fn_80221908((Unk803C40B8*)pObj);
-    if (--*(s32*)(pObj + 0x5C) == 0) {
-        u8* pOther = *(u8**)(*(u8**)(pObj + 0x4) + 0x4);
-        if (*(s32*)(*(u8**)(pObj + 0x4) + 0x30) == 1) {
-            *(s32*)(pOther + 0x80) = fn_80248BB8(*(void**)(*(u8**)(pObj + 0x4) + 0x38));
-            fn_8022A4E0(pOther, 0xB, *(void**)(*(u8**)(pObj + 0x4) + 0x40), *(f32*)(*(u8**)(*(u8**)(pObj + 0x4) + 0x10) + 0x8));
-            fn_8022A4E0(pOther, 0xC, *(void**)(*(u8**)(pObj + 0x4) + 0x40), *(f32*)(*(u8**)(*(u8**)(pObj + 0x4) + 0x10) + 0x8));
-        } else {
-            fn_8022A4E0(pOther, 0xD, *(void**)(*(u8**)(pObj + 0x4) + 0x40), *(f32*)(*(u8**)(*(u8**)(pObj + 0x4) + 0x10) + 0x8));
-        }
+    if (IsOutside(vec)) {
+        return FALSE;
     }
-}
 
-// TODO(fork): R4 kept, the entry fn_8021BD48 returns is not identified (its
-// pointer at 0x1DC and the vector at 0x8 are all this unit knows of it).
-extern "C" void fn_8022281C(u8* pObj) {
-    fn_8022256C(pObj);
-    if (*(s32*)(pObj + 0x64) != 0) {
-        u8* q;
-        u8* p = (u8*)fn_8021BD48(*(void**)(pObj + 0x4));
-        if (p != NULL) {
-            q = *(u8**)(p + 0x1DC);
-            if (q == NULL || fn_8021CB1C(q) != fn_8021CB1C(*(void**)(pObj + 0x4))) {
-                if (*(s32*)(pObj + 0x58) == 0 && fn_802220B0((Unk803C40B8*)pObj, p + 8)) {
-                    fn_8021C1D4(*(void**)(pObj + 0x4), p);
-                }
-            }
-        }
+    void* pUnk34 = lbl_804BF768->mpUnk28->mpUnk34;
+    if (pUnk34 != NULL && fn_80224CF8(pUnk34, pData) != 0) {
+        return FALSE;
     }
-}
 
-extern "C" void fn_802224DC(Unk803C40B8* pObj, s32 arg) {
-    switch (arg) {
+    nw4r::math::VEC3* pPos = fn_8021CB54(pObj->mpSound);
+
+    f32 f2;
+    switch (pObj->mUnk08) {
     case 0:
-        pObj->mUnk0C = pObj->mUnk68;
+        f2 = pObj->mUnk0C - 1.5707964f;
         break;
     case 1:
-        pObj->mUnk0C = -pObj->mUnk68;
+        f2 = 1.5707964f + pObj->mUnk0C;
         break;
-    case 2: {
+    case 2:
         if (pObj->mpSound->mpUnk38->mUnk14 != 0) {
-            pObj->mUnk0C = -pObj->mUnk68;
+            f2 = 1.5707964f + pObj->mUnk0C;
         } else {
-            pObj->mUnk0C = pObj->mUnk68;
+            f2 = pObj->mUnk0C - 1.5707964f;
         }
         break;
-    }
     default:
-        return;
+        return FALSE;
     }
-    pObj->mUnk08 = arg;
-    pObj->mUnk58 = 1;
-    pObj->mUnk5C = 2;
-    pObj->mUnk64 = 1;
+
+    f32 limit = 70.0f * lbl_804C1A20;
+    if (f2 < -limit) {
+        return FALSE;
+    }
+    if (f2 > limit) {
+        return FALSE;
+    }
+
+    fn_8021D26C(pObj->mpSound, &vec2, pData);
+
+    pos.x = pPos->x;
+    pos.y = 5.0f + pPos->y;
+    pos.z = pPos->z;
+
+    f32 f5 = 4.0f * lbl_804C1A20;
+    f32 f4 = 120.0f * lbl_804C1A20;
+    return fn_802222E8(pObj, &vec2, &pos, pObj->mUnk0C, 5.0f,
+                       25.0f, f4, f5);
 }
 
-extern "C" const f32 lbl_804C1A24;
+extern "C" void fn_8022209C(Unk803C40B8* pObj) {
+    f32 f = pObj->mUnk0C;
+    s32 i = pObj->mUnk08;
+    pObj->mUnk74 = f;
+    pObj->mUnk70 = i;
+}
 
-/**
- * @brief Virtual view of the position source at mpSound->mpUnk0C
- *
- * TODO(fork): R13 kept, the class is not identified; its vtable is called at
- * slot 0x34 only in this unit, which is v11 of this view.
- */
-class UnkTnsSndPosVirt {
-public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10();
-    virtual void v11();
-};
+extern "C" void fn_80222088(Unk803C40B8* pObj) {
+    f32 f = pObj->mUnk74;
+    s32 i = pObj->mUnk70;
+    pObj->mUnk0C = f;
+    pObj->mUnk08 = i;
+}
 
 /**
  * @brief Steps the trail object through a number of frames and blends it
@@ -717,29 +563,187 @@ extern "C" RPTnsSndEntry* fn_80221F20(Unk803C40B8* pObj, s32 state, f32* pValue,
 }
 
 /**
- * @brief Resets the trail object: state, the two float rows and the rotation
+ * @brief Advances the trail state and blends its transform towards an entry
  *
- * @param pObj Object
+ * @param pObj Trail object
+ * @return The entry it blended towards, or NULL
  */
-extern "C" void fn_802229B8(Unk803C40B8* pObj) {
-    f32 f2 = 0.0f;
-    f32 f1 = 12.5f;
-    pObj->mUnk08 = 3;
-    pObj->mUnk0C = f2;
-    pObj->mUnk10 = f2;
-    pObj->mUnk14 = f2;
-    pObj->mUnk18 = f1;
-    pObj->mVec24.x = lbl_804A4770[0];
-    pObj->mVec24.y = lbl_804A4770[1];
-    pObj->mVec24.z = lbl_804A4770[2];
-    *(Unk36Row*)&pObj->mRow30 = *(Unk36Row*)&lbl_804A47AC[0];
-    *(Unk36Row*)&pObj->mRow3C = *(Unk36Row*)&lbl_804A47AC[3];
-    *(Unk36Row*)&pObj->mRow48 = *(Unk36Row*)&lbl_804A47AC[6];
-    pObj->mUnk1C = f2;
-    pObj->mUnk20 = f2;
-    pObj->mUnk54 = f2;
-    pObj->mUnk58 = 0;
-    pObj->mUnk5C = 0;
-    pObj->mUnk60 = 1.0f;
-    pObj->mUnk64 = 1;
+extern "C" s32 fn_80221D74(Unk803C40B8* pObj) {
+    s32 result;
+    RPTnsSndEntry* pEntry = fn_8021BD48(pObj->mpSound);
+    if (pEntry == NULL) {
+        return 0;
+    }
+
+    if (lbl_804BF770->mUnk08 == 0 && fn_8021CAD4(pObj->mpSound) != 0) {
+        if (fn_8021BD48(pObj->mpSound)->mUnk1C4 == 2) {
+            return 0;
+        }
+    }
+
+    fn_8021BE0C(pObj->mpSound);
+    fn_802232D0(pEntry, 0);
+
+    f32 f31;
+    if (pObj->mUnk08 == 2) {
+        f31 = 1.5707964f;
+    } else {
+        f31 = 0.0f;
+    }
+
+    for (;;) {
+        fn_8022359C(pEntry, 0);
+        fn_8021BDB4(pObj->mpSound, 0);
+
+        if (fn_8022256C(pObj)) {
+            f32 f = 0.5f * (pObj->mUnk68 + pObj->mUnk6C);
+            pObj->mUnk10 = f;
+            if (pObj->mUnk08 == 1) {
+                pObj->mUnk10 = -f;
+            }
+            pObj->mUnk14 = f31;
+            pObj->mUnk18 = 25.0f;
+            result = 0;
+            break;
+        }
+
+        if (fn_802220B0(pObj, &pEntry->mVec08)) {
+            nw4r::math::VEC3 vec;
+            fn_8021D26C(pObj->mpSound, &vec, &pEntry->mVec08);
+            pObj->mUnk10 = pObj->mUnk0C;
+            fn_80221B94(pObj, &vec, &pObj->mUnk14, &pObj->mUnk18);
+            result = (s32)pEntry;
+            break;
+        }
+    }
+
+    fn_8021BDC8(pObj->mpSound);
+    fn_802232BC(pEntry, 0);
+
+    f32 f = pObj->mUnk14;
+    pObj->mUnk1C = f;
+    pObj->mUnk20 = f;
+    if (result != 0) {
+        pObj->mUnk58 = 0;
+    }
+    return result;
+}
+
+/**
+ * @brief Computes the direction angle and distance from the trail position to pIn
+ *
+ * @param pObj Trail object
+ * @param pIn Position to look at
+ * @param pAngle Receives the direction angle
+ * @param pLength Receives the distance
+ */
+extern "C" void fn_80221B94(Unk803C40B8* pObj, nw4r::math::VEC3* pIn,
+                           f32* pAngle, f32* pLength) {
+    nw4r::math::VEC3 pos;
+    nw4r::math::VEC3 delta;
+
+    nw4r::math::VEC3* pPos = fn_8021CB54(pObj->mpSound);
+    pos.x = pPos->x;
+    pos.y = 5.0f + pPos->y;
+    pos.z = pPos->z;
+
+    delta.x = pIn->x - pos.x;
+    delta.y = pIn->y - pos.y;
+    delta.z = pIn->z - pos.z;
+
+    f32 distXY = nw4r::math::FSqrt(delta.x * delta.x + delta.y * delta.y);
+
+    f32 sine = (0.0f == distXY) ? 0.0f : delta.y / distXY;
+
+    if (sine > 1.0f) {
+        sine = 1.0f;
+    } else if (sine < (-1.0f)) {
+        sine = -1.0f;
+    }
+
+    f32 angle = asin(sine);
+
+    if (pObj->mUnk08 == 0 ||
+        (pObj->mUnk08 == 2 && pObj->mpSound->mpUnk38->mUnk14 == 0)) {
+        if (pObj->mUnk0C * delta.x >= 0.0f) {
+            *pAngle = angle;
+        } else {
+            *pAngle = 3.1415927f - angle;
+        }
+    } else {
+        if (pObj->mUnk0C * delta.x >= 0.0f) {
+            *pAngle = -angle;
+        } else {
+            *pAngle = (-3.1415927f) + angle;
+        }
+    }
+
+    *pLength =
+        nw4r::math::FSqrt(delta.x * delta.x + delta.y * delta.y + delta.z * delta.z);
+}
+
+extern "C" void fn_80221908(Unk803C40B8* pObj) {
+    f32* pVec = &pObj->mVec24.x;
+    f32* pMtx = &pObj->mRow30.x;
+    f32 f30;
+    f32 f31;
+    f32 f2;
+
+    if (pObj->mUnk08 == 3) {
+        f30 = pObj->mUnk1C;
+        f31 = 12.5f;
+    } else {
+        if (pObj->mUnk08 == 1 ||
+            (pObj->mUnk08 == 2 && pObj->mpSound->mpUnk38->mUnk14 != 0)) {
+            if (pObj->mUnk0C > pObj->mUnk10) {
+                f2 = -pObj->mUnk6C;
+            } else {
+                f2 = -pObj->mUnk68;
+            }
+        } else {
+            if (pObj->mUnk0C > pObj->mUnk10) {
+                f2 = pObj->mUnk68;
+            } else {
+                f2 = pObj->mUnk6C;
+            }
+        }
+
+        f32 f5 = f2 - pObj->mUnk10;
+        if (0.0f == f5) {
+            f30 = pObj->mUnk14;
+            f31 = pObj->mUnk18;
+        } else {
+            f32 f4 = (pObj->mUnk0C - pObj->mUnk10) / f5;
+            f30 = f4 * (pObj->mUnk1C - pObj->mUnk14) + pObj->mUnk14;
+            f31 = f4 * (12.5f - pObj->mUnk18) + pObj->mUnk18;
+        }
+    }
+
+    nw4r::math::VEC3 trig;
+    trig.x = nw4r::math::SinRad(pObj->mUnk0C);
+    trig.z = -nw4r::math::CosRad(pObj->mUnk0C);
+    pMtx[3] = trig.x * nw4r::math::CosRad(f30);
+    pMtx[4] = trig.x * nw4r::math::SinRad(f30);
+    pMtx[5] = trig.z;
+    pMtx[6] = 0.0f;
+    pMtx[7] = 0.0f;
+    pMtx[8] = pObj->mUnk0C >= 0.0f ? 1.0f : (-1.0f);
+
+    PSVECCrossProduct((Vec*)(pMtx + 3), (Vec*)(pMtx + 6), (Vec*)pMtx);
+    if (fn_801BE1A8(pMtx, pMtx) == 0) {
+        pMtx[2] = 0.0f;
+        pMtx[0] = 0.0f;
+        pMtx[1] = 1.0f;
+    }
+    PSVECCrossProduct((Vec*)pMtx, (Vec*)(pMtx + 3), (Vec*)(pMtx + 6));
+
+    f31 += -7.5f;
+    nw4r::math::VEC3* pPos = fn_8021CB54(pObj->mpSound);
+    pVec[0] = pMtx[3] * f31 + pPos->x;
+    pVec[1] = pMtx[4] * f31 + (pPos->y + 5.0f);
+    pVec[2] = pMtx[5] * f31 + pPos->z;
+    fn_8021D26C(pObj->mpSound, pVec, pVec);
+    fn_8021D26C(pObj->mpSound, pMtx, pMtx);
+    fn_8021D26C(pObj->mpSound, pMtx + 3, pMtx + 3);
+    fn_8021D26C(pObj->mpSound, pMtx + 6, pMtx + 6);
 }

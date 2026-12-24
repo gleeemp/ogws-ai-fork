@@ -561,7 +561,9 @@ extern "C" void fn_80208E64(u32 year, u32 month, u32 day, wchar_t* pBuffer,
 // TODO(fork): 99.60% registers: only the final entry copy differs, in scratch
 // registers alone (retail keeps the base in r5 and the fields in r4/r3/r0, ours
 // takes r3 with r0/r4/r3); plain locals, a pointer local, a whole-struct copy and
-// reversed field order all compile to the same allocation.
+// reversed field order all compile to the same allocation, and so do a const
+// pointer, a struct temporary, u32 locals, hoisted declarations and locals scoped
+// inside the loop: the interference graph of the two bodies differs, not the shape.
 extern "C" void fn_80208CA0(Unk80208744_Entry* pOut, u32 count, u16 defaultIdx,
                             Unk80208744_Entry* pTable, s32 flag) {
     Unk80208744_Entry* pEntry;
@@ -655,9 +657,12 @@ extern "C" void fn_80208BF0(void* pVecA, void* pVecB, s32 arg2) {
  * @param arg1 Whether to save asynchronously
  */
 // TODO(fork): 98.20% registers: 247 instructions on both sides, identical with
-// the registers masked; the callee-saved allocation is shifted by one (arg0 and
-// arg1 in r25/r26 where retail has r24/r25, the data pointer in r31 where retail
-// has r30) and four declaration orders of the locals leave it unchanged.
+// the registers masked; the callee-saved allocation is permuted (retail keeps the
+// manager in r31 and the player data in r30, ours the other way round, and arg0 and
+// arg1 sit in r25/r26 where retail has r24/r25). Four declaration orders of the
+// locals leave it unchanged, and so do a swapped declaration pair, a player
+// pointer, a const source pointer, u32 locals, an inline accessor for the player
+// data and every statement order tried here: the interference graph differs.
 extern "C" void fn_80208814(u32 arg0, s32 arg1) {
     RPSysPlayerMgr* pMgr = RPSysPlayerMgr::instance();
     RPSportsPlayerData* pData =

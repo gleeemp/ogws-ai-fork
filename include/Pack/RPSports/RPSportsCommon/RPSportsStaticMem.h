@@ -14,8 +14,15 @@
  * RPSportsPlayerData::EGame and RPGolConfig's view of the object switches
  * over as 0..2.
  */
-struct Unk801E7290 {
-    void* vtable;       // at 0x0
+struct Unk801E7290;
+
+extern "C" void fn_801E72D0(Unk801E7290* pObj);
+
+class Unk801E7290 {
+public:
+    Unk801E7290() { fn_801E72D0(this); }
+    virtual ~Unk801E7290();
+
     u32 field_0x4;      // at 0x4
     u32 field_0x8;      // at 0x8
     RPSportsPlayerData::EGame mGame; // at 0xC

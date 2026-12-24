@@ -3,30 +3,36 @@
 // so the header is included with declarations only and the members defined here.
 #define EGG_VECTOR_DEFINE_OUT_OF_LINE
 #include <egg/math/eggVector.h>
-#include <nw4r/ut/ut_Color.h>
 #include <revolution/GX.h>
 
 namespace EGG {
 
-// No EGG::Color header exists in this tree; the only EGG::Color is this
-// white-default global, declared here until its header is recovered.
-class Color : public nw4r::ut::Color {
+// No EGG::Color header exists in this tree: retail's initialiser writes mColor's
+// bytes as a single word, so the class wraps GXColor.
+class Color : public GXColor {
 public:
-    Color() {}
+    Color(u32 color) {
+        *reinterpret_cast<u32*>(this) = color;
+    }
+    Color(u8 red, u8 green, u8 blue, u8 alpha) {
+        r = red;
+        g = green;
+        b = blue;
+        a = alpha;
+    }
     ~Color();
 };
 
-namespace Graphics {
-Color mColor;
-} // namespace Graphics
+class Graphics {
+public:
+    static Color mColor;
+};
 
-Vector3f::Vector3f() {}
+Color Graphics::mColor(0xFFFFFFFF);
 
 Vector3f::~Vector3f() {}
 
 Vector2f::~Vector2f() {}
-
-Color::~Color() {}
 
 Vector3f Vector3f::cross(const Vector3f& rOther) const {
     f32 fx = y * rOther.z - z * rOther.y;
@@ -34,6 +40,10 @@ Vector3f Vector3f::cross(const Vector3f& rOther) const {
     f32 fz = x * rOther.y - y * rOther.x;
     return Vector3f(fx, fy, fz);
 }
+
+Color::~Color() {}
+
+Vector3f::Vector3f() {}
 
 Vector3f Vector3f::operator*(f32 scale) const {
     return Vector3f(x * scale, y * scale, z * scale);

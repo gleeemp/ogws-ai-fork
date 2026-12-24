@@ -38,7 +38,8 @@ extern "C" bool fn_801C3490(void* pCullingCtx,
  * @param pContext NPC context to update
  * @param pCullCtx Culling context used to submit the models
  */
-// TODO(fork): 88.42% registers: stack slots and registers of the locals differ; all logic is present.
+// TODO(fork): 94.30% registers: our frame is 0x10 smaller and the per-state locals land in other stack
+// slots; two animation chains stay CSE'd across the GetFrame call.
 extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
     if (pContext->field_0x44 == 0) {
         return;
@@ -63,13 +64,12 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
                 pContext->field_0x4C = 6;
 
                 RPGrpModelAnm* pAnm =
-                    pContext->mpKokeshi->GetBodyModel()->GetModelAnm();
+                    pContext->mpKokeshi[0]->GetBodyModel()->GetModelAnm();
                 f32 rnd = RPUtlRandom::getF32() *
                           (f32)pAnm->GetNumFrame(RPGrpModelAnm::Anm_Chr, 6);
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 6, 60.0f, rnd);
                 }
             }
@@ -93,9 +93,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 7) {
                 pContext->field_0x4C = 7;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 7, 30.0f, 0.0f);
                 }
             }
@@ -114,9 +113,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 1) {
                 pContext->field_0x4C = 1;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 1, 30.0f, 0.0f);
                 }
             }
@@ -124,14 +122,13 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
                    pContext->field_0x4C != 0) {
             pContext->field_0x4C = 0;
 
-            RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
             for (int i = 0; i < 2; i++) {
-                ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                     RPGrpModelAnm::Anm_Chr, 0, 30.0f, 0.0f);
             }
         }
 
-        yawOffset = 360.0f * std::sin(0.5f * t * 3.14159f);
+        yawOffset = 360.0f * (f32)std::sin(0.5f * t * 3.14159f);
         if (pContext->flag_A4 == 0) {
             yawOffset *= -1.0f;
         }
@@ -141,7 +138,7 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
         } else {
             nw4r::math::VEC3 diff = pContext->pos_0x10 - startPos;
             if (std::fabs(diff.x) > 0.0f || std::fabs(diff.z) > 0.0f) {
-                targetYaw = std::atan2(diff.x, diff.z) * 180.0f / 3.14159f;
+                targetYaw = (f32)std::atan2(diff.x, diff.z) * 180.0f / 3.14159f;
             }
         }
         break;
@@ -152,9 +149,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 2) {
                 pContext->field_0x4C = 2;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 2, 10.0f, 0.0f);
                 }
             }
@@ -167,9 +163,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 3) {
                 pContext->field_0x4C = 3;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->Start(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->Start(
                         RPGrpModelAnm::Anm_Chr, 3, 0.0f);
                 }
             }
@@ -195,9 +190,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 4) {
                 pContext->field_0x4C = 4;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 4, 30.0f, 0.0f);
                 }
             }
@@ -210,9 +204,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 5) {
                 pContext->field_0x4C = 5;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 5, 10.0f, 0.0f);
                 }
             }
@@ -223,10 +216,9 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
         }
 
         if (pContext->stateFrameCounter == 65) {
-            RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
             for (int i = 0; i < 2; i++) {
                 RPGrpModelAnm* pAnm =
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm();
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm();
                 pAnm->Start(RPGrpModelAnm::Anm_Chr, 7,
                             pAnm->GetFrame(RPGrpModelAnm::Anm_Chr, 5));
             }
@@ -246,9 +238,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 1) {
                 pContext->field_0x4C = 1;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 1, 30.0f, 0.0f);
                 }
             }
@@ -256,9 +247,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 0) {
                 pContext->field_0x4C = 0;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 0, 30.0f, 0.0f);
                 }
             }
@@ -269,7 +259,7 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
         } else {
             nw4r::math::VEC3 diff = pContext->pos_0x10 - startPos;
             if (std::fabs(diff.x) > 0.0f || std::fabs(diff.z) > 0.0f) {
-                targetYaw = std::atan2(diff.x, diff.z) * 180.0f / 3.14159f;
+                targetYaw = (f32)std::atan2(diff.x, diff.z) * 180.0f / 3.14159f;
             }
         }
 
@@ -286,9 +276,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 4) {
                 pContext->field_0x4C = 4;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 4, 30.0f, 0.0f);
                 }
             }
@@ -301,9 +290,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             pContext->flag_A5 != 0 && pContext->field_0x4C != 8) {
             pContext->field_0x4C = 8;
 
-            RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
             for (int i = 0; i < 2; i++) {
-                ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                     RPGrpModelAnm::Anm_Chr, 8, 30.0f, 0.0f);
             }
         }
@@ -316,9 +304,8 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             if (pContext->field_0x4C != 5) {
                 pContext->field_0x4C = 5;
 
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
-                    ppKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
+                    pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm()->StartBlend(
                         RPGrpModelAnm::Anm_Chr, 5, 10.0f, 0.0f);
                 }
             }
@@ -326,10 +313,9 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
 
         if (pContext->stateFrameCounter >= boundary) {
             if (pContext->stateFrameCounter == boundary) {
-                RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
                 for (int i = 0; i < 2; i++) {
                     RPGrpModelAnm* pAnm =
-                        ppKokeshi[i]->GetBodyModel()->GetModelAnm();
+                        pContext->mpKokeshi[i]->GetBodyModel()->GetModelAnm();
                     pAnm->Start(RPGrpModelAnm::Anm_Chr, 7,
                                 pAnm->GetFrame(RPGrpModelAnm::Anm_Chr, 5));
                 }
@@ -350,7 +336,7 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
 
             nw4r::math::VEC3 diff = pContext->pos_0x10 - startPos;
             if (std::fabs(diff.x) > 0.0f || std::fabs(diff.z) > 0.0f) {
-                targetYaw = std::atan2(diff.x, diff.z) * 180.0f / 3.14159f;
+                targetYaw = (f32)std::atan2(diff.x, diff.z) * 180.0f / 3.14159f;
             }
         }
 
@@ -395,31 +381,29 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
     nw4r::math::VEC3 scale(0.7f, 0.7f, 0.7f);
 
     RPSysKokeshiManager::ChangeExpression(
-        pContext->mpKokeshi->GetNigaoeModel(),
+        pContext->mpKokeshi[0]->GetNigaoeModel(),
         smile ? RFLExp_Smile : RFLExp_Normal);
 
-    RPSysKokeshi** ppKokeshi = &pContext->mpKokeshi;
     for (int i = 0; i < 2; i++) {
-        RPSysKokeshi* pKokeshi = ppKokeshi[i];
         nw4r::math::MTX34 leftMtx;
         nw4r::math::MTX34 rightMtx;
         nw4r::math::MTX34 headMtx;
 
-        if (pKokeshi->GetBodyModel()->GetScnObj() != NULL) {
-            pKokeshi->GetBodyModel()->GetScnObj()->SetMtx(
+        if (pContext->mpKokeshi[i]->GetBodyModel()->GetScnObj() != NULL) {
+            pContext->mpKokeshi[i]->GetBodyModel()->GetScnObj()->SetMtx(
                 nw4r::g3d::ScnObj::MTX_LOCAL, i == 0 ? &mtx : &flipMtx);
         }
-        pKokeshi->GetBodyModel()->SetBaseScale(scale);
-        pKokeshi->GetBodyModel()->UpdateFrame();
+        pContext->mpKokeshi[i]->GetBodyModel()->SetBaseScale(scale);
+        pContext->mpKokeshi[i]->GetBodyModel()->UpdateFrame();
 
         if (pContext->npcState == NPC_STATE_IDLE && lbl_804BF9D8 == 0) {
             continue;
         }
 
-        pKokeshi->GetBodyModel()->Calc();
-        pKokeshi->GetHeadJointMtx((EGG::Matrix34f*)&headMtx);
-        pKokeshi->GetLeftHandJointMtx((EGG::Matrix34f*)&leftMtx);
-        pKokeshi->GetRightHandJointMtx((EGG::Matrix34f*)&rightMtx);
+        pContext->mpKokeshi[i]->GetBodyModel()->Calc();
+        pContext->mpKokeshi[i]->GetHeadJointMtx((EGG::Matrix34f*)&headMtx);
+        pContext->mpKokeshi[i]->GetLeftHandJointMtx((EGG::Matrix34f*)&leftMtx);
+        pContext->mpKokeshi[i]->GetRightHandJointMtx((EGG::Matrix34f*)&rightMtx);
 
         if (i == 0 && pContext->pos_0x10.z < 47.0f) {
             nw4r::math::MTX34 handMtx = mtx;
@@ -469,47 +453,47 @@ extern "C" void fn_80332D14(NpcContext* pContext, void* pCullCtx) {
             PSMTXConcat(headMtx, mirrorX, headMtx);
         }
 
-        if (pKokeshi->GetNigaoeModel()->GetScnObj() != NULL) {
-            pKokeshi->GetNigaoeModel()->GetScnObj()->SetMtx(
+        if (pContext->mpKokeshi[i]->GetNigaoeModel()->GetScnObj() != NULL) {
+            pContext->mpKokeshi[i]->GetNigaoeModel()->GetScnObj()->SetMtx(
                 nw4r::g3d::ScnObj::MTX_LOCAL, &headMtx);
         }
-        pKokeshi->GetNigaoeModel()->SetBaseScale(scale);
-        pKokeshi->GetNigaoeModel()->UpdateFrame();
-        pKokeshi->GetNigaoeModel()->Calc();
+        pContext->mpKokeshi[i]->GetNigaoeModel()->SetBaseScale(scale);
+        pContext->mpKokeshi[i]->GetNigaoeModel()->UpdateFrame();
+        pContext->mpKokeshi[i]->GetNigaoeModel()->Calc();
 
-        if (pKokeshi->GetLeftHandModel()->GetScnObj() != NULL) {
-            pKokeshi->GetLeftHandModel()->GetScnObj()->SetMtx(
+        if (pContext->mpKokeshi[i]->GetLeftHandModel()->GetScnObj() != NULL) {
+            pContext->mpKokeshi[i]->GetLeftHandModel()->GetScnObj()->SetMtx(
                 nw4r::g3d::ScnObj::MTX_LOCAL, &leftMtx);
         }
-        pKokeshi->GetLeftHandModel()->SetBaseScale(scale);
-        pKokeshi->GetLeftHandModel()->UpdateFrame();
-        pKokeshi->GetLeftHandModel()->Calc();
+        pContext->mpKokeshi[i]->GetLeftHandModel()->SetBaseScale(scale);
+        pContext->mpKokeshi[i]->GetLeftHandModel()->UpdateFrame();
+        pContext->mpKokeshi[i]->GetLeftHandModel()->Calc();
 
-        if (pKokeshi->GetRightHandModel()->GetScnObj() != NULL) {
-            pKokeshi->GetRightHandModel()->GetScnObj()->SetMtx(
+        if (pContext->mpKokeshi[i]->GetRightHandModel()->GetScnObj() != NULL) {
+            pContext->mpKokeshi[i]->GetRightHandModel()->GetScnObj()->SetMtx(
                 nw4r::g3d::ScnObj::MTX_LOCAL, &rightMtx);
         }
-        pKokeshi->GetRightHandModel()->SetBaseScale(scale);
-        pKokeshi->GetRightHandModel()->UpdateFrame();
-        pKokeshi->GetRightHandModel()->Calc();
+        pContext->mpKokeshi[i]->GetRightHandModel()->SetBaseScale(scale);
+        pContext->mpKokeshi[i]->GetRightHandModel()->UpdateFrame();
+        pContext->mpKokeshi[i]->GetRightHandModel()->Calc();
 
         if (i == 1 && lbl_804BF9D9 == 0 && pContext->pos_0x10.z > 55.0f) {
             continue;
         }
 
         for (int j = 0; j < 4; j++) {
-            RPGrpModel* pModel = NULL;
+            RPGrpModel* pModel;
             if (j == 0) {
-                pModel = pKokeshi->GetBodyModel();
+                pModel = pContext->mpKokeshi[i]->GetBodyModel();
             }
             if (j == 1) {
-                pModel = pKokeshi->GetNigaoeModel();
+                pModel = pContext->mpKokeshi[i]->GetNigaoeModel();
             }
             if (j == 2) {
-                pModel = pKokeshi->GetLeftHandModel();
+                pModel = pContext->mpKokeshi[i]->GetLeftHandModel();
             }
             if (j == 3) {
-                pModel = pKokeshi->GetRightHandModel();
+                pModel = pContext->mpKokeshi[i]->GetRightHandModel();
             }
 
             EGG::ModelBoundingInfo::SphereShape& rSphere =
@@ -560,7 +544,7 @@ void CalculateNpcBallTransform(nw4r::math::MTX34* pMtx,
     }
 
     EGG::Matrix34f handMtx;
-    pContext->mpKokeshi->GetRightHandJointMtx(&handMtx);
+    pContext->mpKokeshi[0]->GetRightHandJointMtx(&handMtx);
 
     nw4r::math::VEC3 trans(0.0f, -1.2f, 0.6f);
     nw4r::math::VEC3 rot(0.0f, 90.0f, 180.0f);
@@ -600,8 +584,8 @@ extern "C" void fn_8033435C(NpcContext* pContext) {
  */
 extern "C" void fn_803344BC(NpcContext* pContext, RPSysKokeshi* pKokeshi,
                             RPSysKokeshi* pUnk) {
-    pContext->mpKokeshi = pKokeshi;
-    pContext->field_0x8 = pUnk;
+    pContext->mpKokeshi[0] = pKokeshi;
+    pContext->mpKokeshi[1] = pUnk;
 
     NpcMovementState* pState = new NpcMovementState();
 

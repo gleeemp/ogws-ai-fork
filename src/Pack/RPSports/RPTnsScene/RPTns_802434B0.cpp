@@ -45,11 +45,6 @@ extern f32 lbl_804A4788[];
 s32 fn_801BE1A8(f32* pDst, f32* pSrc);
 }
 
-// TODO(fork): 97.32% registers: the frame, the instruction count and the whole
-// matrix/vector block match; passing mUnk64 straight to VEC3Scale closed the
-// scale/add colouring. What is left is the float-register colouring and load
-// order of the head (retail keeps the 0.7111111 scale in f0 and the pitch in
-// f2, ours the other way round).
 /**
  * @brief Follows the target at 0x60 and drives the depth of field of the frame
  */
@@ -60,8 +55,7 @@ void Unk803C4CD8::unk1C() {
 
     vec.y += 5.3f;
 
-    nw4r::math::MTX34RotXYZFIdx(&mtx, 0.7111111f * mUnk68, 0.7111111f * mUnk6C,
-                                0.0f);
+    nw4r::math::MTX34RotXYZDeg(&mtx, mUnk68, mUnk6C, 0.0f);
 
     vec2.x = 0.0f;
     vec2.y = 0.0f;

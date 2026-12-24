@@ -14,21 +14,32 @@
 //! @{
 
 /**
- * @brief Boxing ball sub-object of 0x3C bytes, vtable pointer at 0x8
+ * @brief Non-polymorphic base holding the curve value and its angle
  *
- * TODO(fork): placeholder name. The unit's data holds three vtables of this
- * shape (lbl_803C9B08, lbl_803C9B20, lbl_803C9B38): a deleting destructor, an
- * empty slot, a reset method that stores the angle at 0x4 and the identity
- * matrix at 0xC, and the shared base slot fn_802F56A4. The class is not named
- * in symbols.txt, and its vtable is stored by the constructor because there is
- * no declaration of the real class.
+ * TODO(fork): placeholder name; its two words precede the vtable pointer at
+ * 0x8 of the polymorphic objects below.
  */
-class RPBoxBallUnk3C {
+class Unk802F573CValue {
 public:
-    u32 mUnk0;      // at 0x0
-    f32 mUnk4;      // at 0x4
-    void* mpUnkVtbl; // at 0x8
-    Mtx mMtx;       // at 0xC
+    s32 mUnk0; // at 0x0
+    f32 mUnk4; // at 0x4
+};
+
+/**
+ * @brief Small polymorphic object of this unit, vtable __vt__14Unk802F573CObj
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt yet. Its
+ * vtable holds the deleting destructor, the empty virtual unk0C, the reset
+ * unk10 and the step unk14.
+ */
+class Unk802F573CObj : public Unk802F573CValue {
+public:
+    Unk802F573CObj(s32 value);
+
+    virtual ~Unk802F573CObj() {} // at 0x8
+    virtual void unk0C();    // at 0xC
+    virtual void unk10();    // at 0x10
+    virtual void unk14(f32 delta); // at 0x14
 };
 
 /**
@@ -36,14 +47,16 @@ public:
  *
  * TODO(fork): placeholder name; the constructor fn_803000BC is allocated 0xB4
  * bytes by its caller. Its reset method fn_80300050 clears the fields at
- * 0xC..0x20 and the three matrices. The vtable is stored by hand for the same
- * reason as RPBoxBallUnk3C.
+ * 0xC..0x20 and the three matrices.
  */
-class RPBoxBallUnkB4 {
+class RPBoxBallUnkB4 : public Unk802F573CObj {
 public:
-    u32 mUnk0;                 // at 0x0
-    f32 mUnk4;                 // at 0x4
-    void* mpUnkVtbl;           // at 0x8
+    RPBoxBallUnkB4();
+
+    virtual ~RPBoxBallUnkB4(); // at 0x8
+    virtual void unk0C();      // at 0xC
+    virtual void unk10();      // at 0x10
+
     f32 mUnkC;                 // at 0xC
     s8 mUnk10;                 // at 0x10
     char unk11[0x14 - 0x11];    // at 0x11
@@ -54,6 +67,40 @@ public:
     Mtx mMtx24;                // at 0x24
     Mtx mMtx54;                // at 0x54
     Mtx mMtx84;                // at 0x84
+};
+
+/**
+ * @brief Boxing ball sub-object of 0x3C bytes, vtable pointer at 0x8
+ *
+ * TODO(fork): placeholder name; second of the two 0x3C objects, whose
+ * constructor fn_80300010 passes 1 to the base constructor.
+ */
+class RPBoxBallUnk3CB : public Unk802F573CObj {
+public:
+    RPBoxBallUnk3CB();
+
+    virtual ~RPBoxBallUnk3CB(); // at 0x8
+    virtual void unk0C();       // at 0xC
+    virtual void unk10();       // at 0x10
+
+    Mtx mMtx; // at 0xC
+};
+
+/**
+ * @brief Boxing ball sub-object of 0x3C bytes, vtable pointer at 0x8
+ *
+ * TODO(fork): placeholder name. The constructor fn_802FFF90 passes 0 to the
+ * base constructor; its reset sets the identity matrix at 0xC.
+ */
+class RPBoxBallUnk3C : public Unk802F573CObj {
+public:
+    RPBoxBallUnk3C();
+
+    virtual ~RPBoxBallUnk3C(); // at 0x8
+    virtual void unk0C();      // at 0xC
+    virtual void unk10();      // at 0x10
+
+    Mtx mMtx; // at 0xC
 };
 
 class RPSysEffect;
@@ -226,16 +273,6 @@ struct RPBoxBallThrowLevel {
     u16 mWaitVary; // at 0xA
 };
 
-struct RPBoxBallThrowTable {
-    f32 mUnk0[7];                   // at 0x0
-    RPBoxBallThrowLevel mLevels[4]; // at 0x1C
-};
-
-struct RPBoxBallThrowPattern {
-    f32 mUnk0[8];    // at 0x0
-    s32 mKinds[46];  // at 0x20
-};
-
 /**
  * @brief Boxing object whose vtable is lbl_803C98D0 (0xA8 bytes)
  *
@@ -393,10 +430,14 @@ struct RPBoxBallContact {
 struct RPBoxBallHitSource {
     char unk00[0x4];  // at 0x0
     s32 mUnk4;        // at 0x4
-    char unk08[0x39 - 0x8]; // at 0x8
+    char unk08[0x29 - 0x8]; // at 0x8
+    u8 mUnk29;        // at 0x29
+    char unk2A[0x39 - 0x2A]; // at 0x2A
     u8 mUnk39;        // at 0x39
     char unk3A[0x44 - 0x3A]; // at 0x3A
     u32 mFlags;       // at 0x44
+    char unk48[0x4A - 0x48]; // at 0x48
+    u16 mUnk4A;       // at 0x4A
 };
 
 /**

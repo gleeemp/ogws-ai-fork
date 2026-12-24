@@ -6,7 +6,7 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_80234488.h>
 
 /**
- * @brief Object whose mode word fn_80238920 updates
+ * @brief Object whose mode word unk18 updates
  */
 struct Unk80238920Arg {
     char unk00[0xBC]; // at 0x0
@@ -37,25 +37,25 @@ Unk803C48D0::Unk803C48D0() {}
 /**
  * @brief Clears the match's counters
  */
-extern "C" void fn_8023895C(Unk803C48D0* pSelf) {
-    pSelf->mUnk38 = 0;
-    pSelf->mUnk3C = 10;
-    pSelf->mUnk40 = 0;
-    pSelf->mUnk44 = 0;
-    pSelf->mUnk48 = 0.0f;
+void Unk803C48D0::unk0C() {
+    mUnk38 = 0;
+    mUnk3C = 10;
+    mUnk40 = 0;
+    mUnk44 = 0;
+    mUnk48 = 0.0f;
 }
 
 /**
  * @brief Unused stub
  */
-extern "C" void fn_80238958(void) {}
+void Unk803C48D0::unk10() {}
 
 /**
  * @brief Resets the match to its starting state
  */
-extern "C" void fn_80238944(Unk803C48D0* pSelf) {
-    pSelf->mState = 1;
-    pSelf->mUnk10 = 0;
+void Unk803C48D0::unk14() {
+    mState = 1;
+    mUnk10 = 0;
 }
 
 /**
@@ -64,12 +64,13 @@ extern "C" void fn_80238944(Unk803C48D0* pSelf) {
  * @param pArg Object whose mode word changes
  * @param mode Event that fired
  */
-extern "C" void fn_80238920(Unk803C48D0* pSelf, Unk80238920Arg* pArg,
-                            int mode) {
+void Unk803C48D0::unk18(void* pArg, s32 mode) {
+    Unk80238920Arg* pArgObj = (Unk80238920Arg*)pArg;
+
     switch (mode) {
     case 0:
-        pArg->unkBC = 2;
-        pSelf->mState = 2;
+        pArgObj->unkBC = 2;
+        mState = 2;
         break;
     case 1:
         break;
@@ -79,42 +80,42 @@ extern "C" void fn_80238920(Unk803C48D0* pSelf, Unk80238920Arg* pArg,
 /**
  * @brief Updates the training result state on the given event
  *
- * @param pSelf Match object
  * @param pArg Player slot object
  * @param event Event that fired
  */
-extern "C" void fn_802385EC(Unk803C48D0* pSelf, Unk8022C708Obj* pArg,
-                            s32 event) {
-    if (pSelf->mState == 3) {
+void Unk803C48D0::unk1C(void* pArg, s32 event) {
+    Unk8022C708Obj* pArgObj = (Unk8022C708Obj*)pArg;
+
+    if (mState == 3) {
         return;
     }
-    if (pArg->mUnk1C4 == 4) {
+    if (pArgObj->mUnk1C4 == 4) {
         return;
     }
 
     switch (event) {
     case 2:
-        if (pSelf->mState != 2) {
+        if (mState != 2) {
             break;
         }
-        fn_80216C9C(pSelf, pArg, 6);
-        if (pArg->mUnk10 > 0.0f) {
-            fn_80216B98(pSelf, pArg, 2, 0xA0);
+        fn_80216C9C(this, pArgObj, 6);
+        if (pArgObj->mUnk10 > 0.0f) {
+            fn_80216B98(this, pArgObj, 2, 0xA0);
         }
         break;
     case 5:
-        if (pSelf->mState == 2 && pArg->mUnk10 < 0.0f) {
-            fn_80216C9C(pSelf, pArg, 6);
+        if (mState == 2 && pArgObj->mUnk10 < 0.0f) {
+            fn_80216C9C(this, pArgObj, 6);
         }
         break;
     case 6:
-        if (pSelf->mState != 3) {
-            pSelf->mState = 3;
+        if (mState != 3) {
+            mState = 3;
             RPSndAudioMgr::instance()->startSystemSe(0x3Fu);
             fn_8023C74C(((Unk80238A18At28*)lbl_804BF768->mpUnk28)->mpUnk44);
             ((Unk80238A18At28*)lbl_804BF768->mpUnk28)->mpUnk30->mUnk18 = 1;
-            pSelf->mUnk40++;
-            pSelf->mUnk44++;
+            mUnk40++;
+            mUnk44++;
             if (lbl_804BF770->mUnk1C == 0) {
                 RPSndAudioMgr::instance()->startSystemSe(
                     "SE_TR_Common_Sports_Training_NotGood");
@@ -123,11 +124,11 @@ extern "C" void fn_802385EC(Unk803C48D0* pSelf, Unk8022C708Obj* pArg,
         break;
     case 11:
         if (lbl_804BF770->mUnk1C != 0) {
-            if (pSelf->mState == 3) {
+            if (mState == 3) {
                 break;
             }
-            pSelf->mUnk38++;
-            s32 count = pSelf->mUnk40 + 1;
+            mUnk38++;
+            s32 count = mUnk40 + 1;
             f32 scale = 0.1f;
             f32 base = 0.9f;
             base *= base;
@@ -141,34 +142,34 @@ extern "C" void fn_802385EC(Unk803C48D0* pSelf, Unk8022C708Obj* pArg,
                 }
             }
 
-            f32 rate = pArg->mUnk1D8 / 0.5f;
+            f32 rate = pArgObj->mUnk1D8 / 0.5f;
             if (rate > 1.0f) {
                 rate = 1.0f;
             }
 
-            pSelf->mUnk40 = 0;
-            pSelf->mUnk48 += scale * rate;
-            pSelf->mUnk3C--;
-            if (pSelf->mUnk3C <= 0) {
-                f32 fade = (f32)(10 - pSelf->mUnk44) / 10.0f;
+            mUnk40 = 0;
+            mUnk48 += scale * rate;
+            mUnk3C--;
+            if (mUnk3C <= 0) {
+                f32 fade = (f32)(10 - mUnk44) / 10.0f;
                 if (fade < 0.0f) {
                     fade = 0.0f;
                 }
-                pSelf->mUnk3C = 0;
-                pSelf->mState = 3;
-                pSelf->mUnk48 *= fade * fade;
+                mUnk3C = 0;
+                mState = 3;
+                mUnk48 *= fade * fade;
                 break;
             }
         } else {
-            pSelf->mUnk38++;
-            if (pSelf->mUnk38 > 999) {
-                pSelf->mUnk38 = 999;
+            mUnk38++;
+            if (mUnk38 > 999) {
+                mUnk38 = 999;
             }
         }
         fn_8023C760(((Unk80238A18At28*)lbl_804BF768->mpUnk28)->mpUnk44);
         break;
     case 12:
-        pSelf->mUnk40++;
+        mUnk40++;
         break;
     default:
         break;

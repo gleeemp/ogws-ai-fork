@@ -33,6 +33,12 @@ public:
     virtual void DebugDraw() override;
 
 public:
+    //! Gets the menu layout part at 0x7C
+    Unk801FE230Part* GetUnk7C() const {
+        return unk7C;
+    }
+
+public:
     //! Scene state the exit path switches on
     s32 unk44; // at 0x44
     //! Game mode selected when the scene is configured

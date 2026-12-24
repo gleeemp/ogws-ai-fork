@@ -41,6 +41,20 @@ struct UnkIntroMedal {
     f32 mUnk60;                   // at 0x60
     u8 mUnk64;                    // at 0x64
     u8 mUnk65;                    // at 0x65
+
+    // fabricated: no symbol names these helpers; they are inferred from the register fit in
+    // fn_801FBEE4, and fn_801FC378 stays matched when it calls KillEffects.
+    void CreateEffects() {
+        for (int j = 0; j < 3; j++) {
+            mpEffects[j]->create();
+        }
+    }
+
+    void KillEffects() {
+        for (int j = 0; j < 3; j++) {
+            mpEffects[j]->forceKill();
+        }
+    }
 };
 
 /**
@@ -175,7 +189,9 @@ extern "C" void* lbl_804BF730;
  * @brief Queues an intro medal action unless the same one is already queued
  */
 // TODO(fork): 98.96% registers: every instruction matches; retail keeps the event pointer in r7 and
-// the owner in r6, this body swaps the two.
+// the owner in r6, this body swaps the two. Each value's colour is set by what it is: the outer
+// named local colours last (highest register), an inline's temporary earlier, so an accessor for the
+// owner overshoots to r3 and the inline store to r4.
 void UnkIntroMedalSequence::StateAction() {
     UnkIntroMedalSequence* pObj = this;
     UnkIntroMedalOwner* pOwner = (UnkIntroMedalOwner*)lbl_804BF730;
@@ -343,9 +359,7 @@ extern "C" void fn_801FC378(UnkIntroMedal* pObj) {
     pObj->mUnk60 = value;
     pObj->mUnk64 = 0;
     pObj->mUnk65 = 0;
-    for (int i = 0; i < 3; i++) {
-        pObj->mpEffects[i]->forceKill();
-    }
+    pObj->KillEffects();
 }
 
 extern "C" void fn_801F90D0(void* pObj, s32 value);
@@ -783,9 +797,12 @@ extern "C" void fn_801FCDD4(UnkIntroMedalPanes* pObj) {
     }
 }
 
-// TODO(fork): 99.38% other: instructions match except the FrameCtrl::restart
-// int->float magic double relocates to a local @ label instead of lbl_804C20F8,
-// and the mUnk60 load is scheduled after the state store.
+// TODO(fork): 99.86% registers: case 1 and the final effects loop now match retail instruction
+// for instruction. What is left is the walking pointer of the two inlined effect helpers: retail
+// keeps it in r26 (the message pointer's register) one step under the loop counter in r27, this
+// body puts it in r28. Passing the name and icon as direct call arguments and holding the loop
+// counter at function scope were needed to reach this score; every declaration order, helper
+// shape and member variation tried still lands at 6 or more differing instructions.
 /**
  * @brief Advances the intro medal state machine
  *
@@ -793,6 +810,7 @@ extern "C" void fn_801FCDD4(UnkIntroMedalPanes* pObj) {
  */
 extern "C" void fn_801FBEE4(UnkIntroMedal* pObj) {
     s32 player = fn_801F93FC(lbl_804BF740);
+    int i;
 
     switch (pObj->mUnk5C) {
     case 0:
@@ -819,10 +837,9 @@ extern "C" void fn_801FBEE4(UnkIntroMedal* pObj) {
 
         RPSysMessage* pMessage = ((UnkIntroMedalMgr*)lbl_804BF730)->field_60;
         void* pPlayer = (void*)fn_801F9390(lbl_804BF740, -1);
-        const char* pName = fn_801F84C0(pPlayer);
-        u8* pIcon = fn_801F8534(pPlayer);
         pObj->mpLayout->findTextBox((const char*)(lbl_803889A0 + 0x36))
-            ->setMessage(pMessage, 0x73A0, 0, 2, pIcon, pName);
+            ->setMessage(pMessage, 0x73A0, 0, 2, fn_801F8534(pPlayer),
+                         fn_801F84C0(pPlayer));
 
         fn_801FBCA8(pObj);
         fn_801FBA98(pObj);
@@ -844,9 +861,7 @@ extern "C" void fn_801FBEE4(UnkIntroMedal* pObj) {
 
         if (pObj->mpAnmObj08->isFinished()) {
             if ((s32)fn_801F7FE4((void*)fn_801F9390(lbl_804BF740, -1)) == 4) {
-                for (int i = 0; i < 3; i++) {
-                    pObj->mpEffects[i]->create();
-                }
+                pObj->CreateEffects();
             }
             fn_801D19DC(((UnkIntroMedalMgr*)lbl_804BF730)->field_98, player);
             pObj->mUnk5C = 3;
@@ -870,9 +885,7 @@ extern "C" void fn_801FBEE4(UnkIntroMedal* pObj) {
                 pObj->mpLayout->unbindAllAnmObj();
                 pObj->mpLayout->bindAnmObj(pObj->mpAnmObj0C);
                 pObj->mpAnmObj0C->restart();
-                for (int i = 0; i < 3; i++) {
-                    pObj->mpEffects[i]->forceKill();
-                }
+                pObj->KillEffects();
                 pObj->mUnk5C = 4;
             }
         }
@@ -905,7 +918,7 @@ extern "C" void fn_801FBEE4(UnkIntroMedal* pObj) {
     if (pObj->mpPanes[5] != NULL) {
         UnkPane* pPane5 = (UnkPane*)pObj->mpPanes[5];
         nw4r::math::VEC3 pos(pPane5->field_90, pPane5->field_A0, pPane5->field_B0);
-        for (int i = 0; i < 3; i++) {
+        for (i = 0; i < 3; i++) {
             pObj->mpEffects[i]->setPos(pos);
             pObj->mpEffects[i]->update();
         }
@@ -1250,7 +1263,9 @@ extern "C" u16 fn_801F8010(void* pEntry);
  *
  * @param pObj Medal
  */
-// TODO(fork): 99.50% registers: entry pointer starts with mr instead of addi r26,r31,0.
+// TODO(fork): 99.50% other: the entry pointer starts with a register move where retail has
+// `addi r26, r31, 0x0`. The entries member, the decayed array, the symbol cast, a const table
+// pointer and a declaration in the loop's init all keep the move.
 extern "C" void fn_801FBCA8(UnkIntroMedal* pObj) {
     UnkIntroMedalTable* pTable = (UnkIntroMedalTable*)lbl_804A48A0;
     s32 mode = ((UnkIntroMedalMgr*)lbl_804BF730)->field_54;
@@ -1270,7 +1285,7 @@ extern "C" void fn_801FBCA8(UnkIntroMedal* pObj) {
     RPSysLytTextBox* pTextBox =
         pObj->mpLayout->findTextBox((const char*)(lbl_803889A0 + 0x41));
 
-    pEntry = &((UnkIntroMedalEntry*)pTable)[0];
+    pEntry = &pTable->entries[0];
     for (s32 i = 0; i < lbl_804BF750; pEntry++, i++) {
         if (mode != pEntry->field_0 || cursor != pEntry->field_4) {
             continue;

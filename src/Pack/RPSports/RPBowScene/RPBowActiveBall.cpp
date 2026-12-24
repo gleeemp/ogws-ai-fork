@@ -2,10 +2,11 @@
 #include <Pack/RPKernel.h>
 
 // Returns the model's current color
-GXColor fn_801C389C(RPGrpModel* pModel, int unk1, int unk2);
+extern "C" GXColor fn_801C389C(RPGrpModel* pModel, int unk1, int unk2);
 
 // Applies the given color to the model
-void fn_801C37EC(RPGrpModel* pModel, int unk1, int unk2, GXColor* pColor);
+extern "C" void fn_801C37EC(RPGrpModel* pModel, int unk1, int unk2,
+                            GXColor* pColor);
 
 namespace Bowling {
 

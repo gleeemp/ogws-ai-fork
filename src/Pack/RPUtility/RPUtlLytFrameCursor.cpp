@@ -23,6 +23,17 @@ extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor);
 // Declarations of functions defined in this unit
 extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index);
 
+namespace {
+
+/**
+ * @brief Constants of the cursor's corner animation
+ */
+struct LytCursorConst {
+    static const f32 sCornerSwing;
+};
+
+} // namespace
+
 /**
  * @brief Tests whether the cursor is in its initial state
  */
@@ -279,10 +290,6 @@ extern "C" void fn_801C9E3C() {
     lbl_804A4880.z = 0.0f;
 }
 
-// TODO(fork): 95.70% scheduling: every block but the center matches; the
-// center loads -2.0f from the pool where retail negates a 2.0f and reloads
-// a second 2.0f for the outer multiply, and the mByte84 load is scheduled
-// earlier.
 /**
  * @brief Animates and lays out the four corner panes of one cursor group
  *
@@ -302,8 +309,8 @@ extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index) {
     }
 
     f32 ratio = (f32)cur / (f32)half;
-    f32 t = 2.0f * ratio;
-    f32 center = -2.0f + t * 2.0f;
+    f32 offset = -LytCursorConst::sCornerSwing +
+                 2.0f * (LytCursorConst::sCornerSwing * ratio);
 
     f32 framePos[2];
     if (pCursor->mFrame.mState.mByte84 == 0) {
@@ -340,23 +347,23 @@ extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index) {
 
         nw4r::math::VEC3 pos;
         if (i % 2 == 0) {
-            pos.x = framePos[0] + -(center + pCursor->mFrame.mState.mWidth /
-                                                2.0f *
-                                                pCursor->mFrame.mState.mScale.x);
+            pos.x = framePos[0] +
+                    -(offset + pCursor->mFrame.mState.mWidth / 2.0f *
+                                   pCursor->mFrame.mState.mScale.x);
         } else {
-            pos.x = framePos[0] + (center + pCursor->mFrame.mState.mWidth /
-                                              2.0f *
-                                              pCursor->mFrame.mState.mScale.x);
+            pos.x = framePos[0] +
+                    (offset + pCursor->mFrame.mState.mWidth / 2.0f *
+                                  pCursor->mFrame.mState.mScale.x);
         }
 
         if (i / 2 == 0) {
-            pos.y = framePos[1] + (center + pCursor->mFrame.mState.mHeight /
-                                              2.0f *
-                                              pCursor->mFrame.mState.mScale.y);
+            pos.y = framePos[1] +
+                    (offset + pCursor->mFrame.mState.mHeight / 2.0f *
+                                  pCursor->mFrame.mState.mScale.y);
         } else {
-            pos.y = framePos[1] + -(center + pCursor->mFrame.mState.mHeight /
-                                                2.0f *
-                                                pCursor->mFrame.mState.mScale.y);
+            pos.y = framePos[1] +
+                    -(offset + pCursor->mFrame.mState.mHeight / 2.0f *
+                                   pCursor->mFrame.mState.mScale.y);
         }
 
         pos.z = 0.0f;
@@ -515,9 +522,30 @@ extern "C" void fn_801C8A08(RPUtlLytFrameCursor* pCursor,
     setState(pCursor->mFrame.mState, pBounding);
 }
 
-// TODO(fork): 99.62% registers: case 1's alpha lands in r5 where retail
-// uses r4, so the (mSubState - 1) divisor is computed from the register
-// instead of folded to 0.
+/**
+ * @brief Magnitude of a fade timer
+ *
+ * @param timer Timer value
+ * @return Magnitude of the timer
+ */
+static f32 absTimer(f32 timer) {
+    if (timer > 0.0f) {
+        return timer;
+    }
+
+    return -timer;
+}
+
+/**
+ * @brief Clears the name of an animation slot
+ *
+ * @param rName Name part to clear
+ */
+static void clearName(RPUtlLytAnimName& rName) {
+    rName.mFlag = 0;
+    strcpy(rName.mText, lbl_80383830 + 0xA8);
+}
+
 /**
  * @brief Steps the cursor animation state machine and returns the alpha of
  * the animated panes
@@ -527,38 +555,36 @@ extern "C" void fn_801C8A08(RPUtlLytFrameCursor* pCursor,
  */
 extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor) {
     if (pCursor->mSubState == 1) {
-        u32 alpha = 0xFF;
+        s32 alpha = 0xFF;
         if (pCursor->mTimer > 0) {
-            f32 t = (f32)pCursor->mTimer;
-            alpha = (s32)((f32)alpha *
-                          ((f32)(s32)(t > 0.0f ? t : -t) / (f32)(pCursor->mSubState - 1)));
+            s32 duration = 0;
+            alpha = (f32)(u32)alpha *
+                    ((f32)(s32)absTimer((f32)pCursor->mTimer) / (f32)duration);
             pCursor->mTimer--;
         }
         return alpha;
     }
 
     if (pCursor->mSubState == 2) {
-        u32 alpha = 0xFF;
+        s32 alpha = 0xFF;
         if (pCursor->mTimer > 0) {
-            s32 max = 0x3C;
-            alpha = (s32)((f32)alpha * ((f32)pCursor->mTimer / (f32)max));
+            s32 duration = 0x3C;
+            alpha = (f32)(u32)alpha * ((f32)pCursor->mTimer / (f32)duration);
             pCursor->mTimer--;
         } else {
             pCursor->mSubState = 1;
             pCursor->mMode = 1;
-            pCursor->mAnims[0].mName.mFlag = 0;
-            strcpy(pCursor->mAnims[0].mName.mText, lbl_80383830 + 0xA8);
-            pCursor->mAnims[1].mName.mFlag = 0;
-            strcpy(pCursor->mAnims[1].mName.mText, lbl_80383830 + 0xA8);
+            clearName(pCursor->mAnims[0].mName);
+            clearName(pCursor->mAnims[1].mName);
         }
         return alpha;
     }
 
     if (pCursor->mSubState == 3) {
-        u32 alpha = 0xFF;
+        s32 alpha = 0xFF;
         if (pCursor->mTimer < 0x78) {
-            s32 max = 0x78;
-            alpha = (s32)((f32)alpha * ((f32)pCursor->mTimer / (f32)max));
+            s32 duration = 0x78;
+            alpha = (f32)(u32)alpha * ((f32)pCursor->mTimer / (f32)duration);
             pCursor->mTimer++;
         } else {
             pCursor->mSubState = 1;
@@ -584,3 +610,5 @@ extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor) {
 
     return 0xFF;
 }
+
+const f32 LytCursorConst::sCornerSwing = 2.0f;

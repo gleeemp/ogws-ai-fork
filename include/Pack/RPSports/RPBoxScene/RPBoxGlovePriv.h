@@ -26,7 +26,7 @@
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPKernel/RPSysEffectCreator.h>
 
-//! Declarations that both halves of the split unit use
+//! Declarations that the glove, trail, pose and camera units share
 
 extern void* lbl_804BF958;
 
@@ -191,6 +191,17 @@ inline f32 RangeRatio(f32 value, f32 min, f32 max) {
 
     return (value - min) / (max - min);
 }
+extern "C" void fn_802E4018(RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
+    __attribute__((never_inline));
+extern "C" void fn_802E4140(const RPBoxGlove* pGlove, s32 index,
+                            nw4r::math::MTX34* pMtx)
+    __attribute__((never_inline));
+extern "C" void fn_802E4270(const RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
+    __attribute__((never_inline));
+extern "C" void fn_802E42C8(const RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
+    __attribute__((never_inline));
+extern const u16 lbl_804C53D0;
+
 extern "C" void fn_802E958C(Unk802E9604Cam* pObj);
 extern "C" void fn_802E8CD4(void* pObj, u8 player, u32 type,
                             nw4r::math::VEC3* pOut);

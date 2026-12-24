@@ -34,12 +34,12 @@ struct Unk80216810Obj {
 /**
  * @brief Empty stub
  */
-void Unk803C38D8::unk1C() {}
+void Unk803C38D8::unk1C(void*, s32) {}
 
 /**
  * @brief Empty stub
  */
-void Unk803C38D8::unk18() {}
+void Unk803C38D8::unk18(void*, s32) {}
 
 /**
  * @brief Empty stub

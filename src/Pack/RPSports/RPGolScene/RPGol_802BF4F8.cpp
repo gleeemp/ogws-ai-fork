@@ -382,8 +382,15 @@ extern "C" void fn_802C0810(Unk802C04F0* pObj) {
     pObj->mIndex = 0;
 }
 
-// TODO(fork): 99.76% registers: the count n and the slot pointer take r26/r27 the other way round
-// (retail: n in r26, slot pointer in r27); declaring n before or after the slot pointer or flag gave 94.2% and 91.3%
+// TODO(fork): 99.76% registers: the count n (a named local) and the strength-reduced walker over
+// pEntry->pTxt (a compiler temporary) take r26/r27 the other way round - retail holds n in r26 and
+// the walker in r27, and all 190 instructions are otherwise identical. The colour order is the
+// value's number: this compiler numbers the function's own locals below every temporary and colours
+// in descending order, so no placement of n can colour it before the walker's temporary. Earlier batches
+// swept 64 spellings of the n block, the loop and the flag, all eight differences or worse; another batch
+// added n declared first, after the entry and as u32, a named count, and the walker typed as a named
+// pTxt pointer, which does reach retail's pair but rewrites the entry base too (97.6). What is left
+// is a spelling in which the count is an inlined helper's local.
 /**
  * @brief Updates the selected layout slot, its text boxes and its effect
  *

@@ -360,16 +360,23 @@ extern "C" void fn_801EEA8C(RPSportsBaseScene* pThis) {
     pThis->unk5C = 1;
 }
 
+// fabricated name: the match needs an inline helper at this add, its real name is unknown
+/**
+ * @brief Adds one step to a fade progress value
+ *
+ * @param value Current fade progress
+ * @param step Step to add
+ * @return The advanced progress
+ */
+static inline f32 StepFade(f32 value, f32 step) {
+    return value + step;
+}
+
 /**
  * @brief Updates this scene's extra state
  *
  * @param pThis Scene to update
  */
-// TODO(fork): 99.71% registers: the fade block keeps the frame value in f1 and the rate in f2 where
-// retail has them in f2/f1 and puts the sum in the rate's register; the instruction stream is
-// identical. Swept: both operand orders, the declaration order of the three locals, a separate sum
-// local, and an if/else pair of stores (that one gives retail's three FPRs at 97.0% but the compiler
-// merges the two stores into one).
 extern "C" void fn_801EE974(RPSportsBaseScene* pThis) {
     fn_801FB8D8(pThis->unk94);
     fn_801F5C00(pThis->mpUnk6C);
@@ -393,13 +400,11 @@ extern "C" void fn_801EE974(RPSportsBaseScene* pThis) {
     fn_801FFA20(pThis->unk7C);
 
     if (pThis->unk4C != 0) {
-        f32 max = 1.0f;
         f32 value = pThis->unk50;
-        f32 rate = 0.05f;
-        value += rate;
-        pThis->unk50 = value;
-        if (value > max) {
-            pThis->unk50 = max;
+        f32 sum = StepFade(value, 0.05f);
+        pThis->unk50 = sum;
+        if (sum > 1.0f) {
+            pThis->unk50 = 1.0f;
         }
     } else {
         pThis->unk50 = 0.0f;

@@ -6,10 +6,10 @@
 #include <revolution/MTX.h>
 #include <Pack/RPUtility/RPUtlFrameArray.h>
 
-//! Frame state
+//! Frame state of one manager (vtable at 0x0)
 struct UnkFrameState {
-    u16 m0;   // at 0x0
-    u16 pad2; // at 0x2
+    virtual void ApplyEntry(u16 id, Mtx mtx, u32 payload); // at 0x0, name fabricated (slot is fn_801C73B0)
+
     u16 m4;   // at 0x4
     u16 m6;   // at 0x6
     u16 m8;   // at 0x8
@@ -315,6 +315,127 @@ extern "C" bool fn_801C7C50(UnkFrameState* p) {
 
 extern "C" void fn_801C7C48(UnkFrameState* p, f32 value) {
     p->m10 = value;
+}
+
+// TODO(fork): 97.30% registers: GPR/FPR colouring and scheduling (loop-setup load
+// order, unpack store order); the scale reads as a division, not a literal
+extern "C" void fn_801C76D0(UnkFrameState* p, f32 amount) {
+    if (amount >= 0.0f) {
+        s32 frame = p->m8 - 1;
+        if (frame < 0) {
+            frame += p->m4;
+        }
+        u16 frame16 = frame;
+        if ((u16)(s32)p->mC == frame16) {
+            p->mC = (f32)frame16;
+            return;
+        }
+
+        do {
+            f32 step = amount > 1.0f ? 1.0f : amount;
+            s32 prev = (s32)p->mC;
+
+            p->mC += step;
+            if (p->mC >= (f32)p->m4) {
+                p->mC -= (f32)p->m4;
+            }
+
+            if ((u16)(s32)p->mC != (u16)prev) {
+                UnkArray* pArr = (UnkArray*)p->m1C;
+                s32 i = p->m24 - 1;
+                UnkFrameEntry** ppData = pArr->mpData;
+                do {
+                    UnkFrameEntry* e = ppData[(u16)prev] + i;
+                    if (e->m0 != 0xFFFF) {
+                        Quaternion quat;
+                        f32 vec[3];
+                        Mtx mtx;
+
+                        vec[0] = (f32)(s16)e->m6 / 64.0f;
+                        vec[1] = (f32)(s16)e->m8 / 64.0f;
+                        vec[2] = (f32)(s16)e->mA / 64.0f;
+
+                        quat.x = (f32)(s8)e->m2 / 64.0f;
+                        quat.y = (f32)(s8)e->m3 / 64.0f;
+                        quat.z = (f32)(s8)e->m4 / 64.0f;
+                        quat.w = (f32)(s8)e->m5 / 64.0f;
+
+                        PSMTXQuat(mtx, &quat);
+
+                        mtx[0][3] = vec[0];
+                        mtx[1][3] = vec[1];
+                        mtx[2][3] = vec[2];
+
+                        p->ApplyEntry(e->m0, mtx, e->mC);
+                    }
+                } while (--i >= 0);
+            }
+
+            if ((u16)(s32)p->mC == frame16) {
+                p->mC = (f32)frame16;
+                return;
+            }
+
+            amount -= step;
+        } while (amount > 0.0f);
+    } else {
+        u16 temp = p->m6;
+        if (p->mC != (f32)temp) {
+            s32 frame = temp - 1;
+            if (frame < 0) {
+                frame += p->m4;
+            }
+            u16 frame16 = frame;
+
+            do {
+                f32 step = amount < -1.0f ? -1.0f : amount;
+                s32 prev = (s32)p->mC;
+
+                p->mC += step;
+                if (p->mC < 0.0f) {
+                    p->mC += (f32)p->m4;
+                }
+
+                if ((u16)(s32)p->mC != (u16)prev) {
+                    UnkArray* pArr = (UnkArray*)p->m1C;
+                    s32 i = p->m24 - 1;
+                    UnkFrameEntry** ppData = pArr->mpData;
+                    do {
+                        UnkFrameEntry* e = ppData[(u16)prev] + i;
+                        if (e->m0 != 0xFFFF) {
+                            Quaternion quat;
+                            f32 vec[3];
+                            Mtx mtx;
+
+                            vec[0] = (f32)(s16)e->m6 / 64.0f;
+                            vec[1] = (f32)(s16)e->m8 / 64.0f;
+                            vec[2] = (f32)(s16)e->mA / 64.0f;
+
+                            quat.x = (f32)(s8)e->m2 / 64.0f;
+                            quat.y = (f32)(s8)e->m3 / 64.0f;
+                            quat.z = (f32)(s8)e->m4 / 64.0f;
+                            quat.w = (f32)(s8)e->m5 / 64.0f;
+
+                            PSMTXQuat(mtx, &quat);
+
+                            mtx[0][3] = vec[0];
+                            mtx[1][3] = vec[1];
+                            mtx[2][3] = vec[2];
+
+                            p->ApplyEntry(e->m0, mtx, e->mC);
+                        }
+                    } while (--i >= 0);
+                }
+
+                if ((u16)(s32)p->mC == frame16) {
+                    p->mC = (f32)p->m6;
+                    return;
+                }
+
+                amount -= step;
+            } while (amount < 0.0f);
+        }
+    }
 }
 
 extern "C" void fn_801C74F8(UnkFrameState* p, f32 amount) {

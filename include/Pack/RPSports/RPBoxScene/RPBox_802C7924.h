@@ -141,8 +141,8 @@ struct Unk802C9BCC_Sub {
     u8 unkE[0x14 - 0xE];    // at 0xE
     u32 unk14;             // at 0x14
     u8 unk18[0x1A - 0x18];  // at 0x18
-    u8 unk1A;              // at 0x1A
-    u8 unk1B;              // at 0x1B
+    s8 unk1A;              // at 0x1A
+    s8 unk1B;              // at 0x1B
     u8 unk1C;              // at 0x1C
     u8 unk1D[0x1E - 0x1D];  // at 0x1D
     u16 unk1E;             // at 0x1E
@@ -179,17 +179,20 @@ struct Unk802C9BCC_EntryHolder {
     Unk802C9BCC_Entry entry; // at 0x10
 };
 
+class Unk803C9718;
+class Unk803C9828;
+
 /**
  * @brief Object operated on by this unit (vtable at lbl_803C8970, 0x438+ bytes)
  */
 struct Unk802C7924Obj {
     u8 unk0[0x40C];                  // at 0x0
     void* unk40C;                    // at 0x40C
-    void* unk410;                    // at 0x410
+    Unk803C9828* unk410; // at 0x410
     Unk802C9BCC_Sub* unk414;         // at 0x414
     Unk802C9BCC_Sub* unk418;         // at 0x418
     Unk802C9BCC_Sub* unk41C[3];      // at 0x41C
-    void* unk428;                    // at 0x428
+    Unk803C9718* unk428; // at 0x428
     Unk802C9BCC_EntryHolder* unk42C; // at 0x42C
     Unk802C9BCC_EntryHolder* unk430; // at 0x430
     void* unk434;                    // at 0x434

@@ -254,6 +254,12 @@ void Unk803C76C8::unk0C() {
 /**
  * @brief Creates the layout, its panes, texts and animations
  */
+// TODO(fork): 95.6163% registers: the code is retail's instruction for
+// instruction, but every callee-saved value sits one or two registers off
+// (pAccessor in r28 against r26, pFile in r29 against r27, the name table in
+// r27 against r29), so retail opened six callee-saved registers where we open
+// five. Declaration order, giving each loop its own name pointer and making
+// the message resource a temporary all leave the count at five.
 void Unk803C76C8::unk10() {
     RPSysLytResAccessor* pAccessor;
     void* pFile;

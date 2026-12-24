@@ -79,8 +79,10 @@ extern "C" void fn_8026E7F8(Unk8026E8BC* pObj, const char* pName) {
 /**
  * @brief One entry of the static table the target search scans
  *
- * TODO(fork): placeholder name and members. Each entry holds a position at
- * 0xC scaled by the factor at 0x18, and an id at 0x1C.
+ * TODO(fork): placeholder name and members. The record is the collision hit
+ * the sphere query at 0x801BBF8C writes: a normal at 0xC, a push-out distance
+ * at 0x18 and an attribute at 0x1C. Its declaration is file-local to the
+ * collision unit, so this file cannot name it.
  */
 struct Unk804A7818 {
     //! Gets the value at unk10
@@ -124,8 +126,8 @@ static s8 lbl_804BF7F8;
  * @param arg Table search argument
  * @return Whether an entry was found
  */
-// TODO(fork): 95.97% scheduling: the y and z multiplies are emitted in the
-// other order, which also swaps two float registers
+// TODO(fork): 98.26% scheduling: the y multiply is emitted one slot early with
+// its operands in the other order; every spelling tried gives the same pairing
 extern "C" s32 fn_8026E62C(Unk8026E8BC* pObj, Unk8026E62CArg* pArg, s32 arg) {
     if (lbl_804BF7F8 == 0) {
         lbl_804BF7F8 = 1;
@@ -151,7 +153,7 @@ extern "C" s32 fn_8026E62C(Unk8026E8BC* pObj, Unk8026E62CArg* pArg, s32 arg) {
     s32 nearestIdx = 0;
 
     u16 id = (u16)pArg->unk10;
-    for (s32 i = 0; i < count; i++, pEntry++) {
+    for (s32 i = 0; i < count; pEntry++, i++) {
         if (id != pEntry->unk1C) {
             Vec pos = {pEntry->unk0C * pEntry->unk18,
                        pEntry->GetUnk10() * pEntry->unk18,

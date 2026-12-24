@@ -8,7 +8,11 @@
 
 #include <egg/core.h>
 
-RP_SINGLETON_IMPL(RPSysKokeshiManager);
+RPSysKokeshiManager* RPSysKokeshiManager::spInstance = NULL;
+
+void RPSysKokeshiManager::CreateInstance() {
+    spInstance = new RPSysKokeshiManager();
+}
 
 /**
  * @brief Clothing texture filenames
@@ -53,7 +57,7 @@ const char* RPSysKokeshiManager::HAND_FILE_NAMES[HandType_Max] = {
  * @brief Constructor
  */
 RPSysKokeshiManager::RPSysKokeshiManager()
-    : IRPSysHostIOSocket("Kokeshi Manager") {
+    : IRPSysHostIOSocket("KokeshiManager") {
 
     mpNglBuffer = new (32) u8[RFLGetWorkSize(false)];
     mFriendRandomNum = RFL_DB_CHAR_MAX;
@@ -714,7 +718,7 @@ void RPSysKokeshiManager::UpdateCtrlMgr() {
  *
  * @return Controller channel, or -1 if not applicable
  */
-s32 RPSysKokeshiManager::GetCurrentCtrlHeap() const {
+inline s32 RPSysKokeshiManager::GetCurrentCtrlHeap() const {
     EGG::Heap* pCurrentHeap = EGG::Heap::getCurrentHeap();
 
     for (int i = 0; i < RP_MAX_CONTROLLERS; i++) {

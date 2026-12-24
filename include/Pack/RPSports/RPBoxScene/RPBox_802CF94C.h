@@ -219,7 +219,7 @@ public:
     f32 m270;                    // at 0x270
     f32 m274;                    // at 0x274
     char unk278[0x27C - 0x278];  // at 0x278
-    nw4r::math::VEC3 m27C;       // at 0x27C
+    f32 m27C[3];                 // at 0x27C
     char unk288[0x2B8 - 0x288];  // at 0x288
     f32 m2B8;                    // at 0x2B8
     f32 m2BC;                    // at 0x2BC

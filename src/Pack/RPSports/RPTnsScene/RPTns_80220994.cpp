@@ -4,8 +4,12 @@
 #include <revolution/GX.h>
 
 // Extern Functions
-extern "C" void fn_8021BC9C(void* pObj, void* pArg);
-extern "C" void fn_8021BCB4(void* pObj, void* pArg);
+extern "C" void fn_8021BC9C(void* pObj, void* pArg, s32, s32, s32);
+extern "C" void fn_8021BCB4(void* pObj, void* pArg, s32, s32, s32);
+
+// Narrow view of the link helpers for callers that pass only two args; the
+// extra registers carry through untouched, as retail's callers leave them.
+typedef void (*LinkHelper2)(void* pObj, void* pArg);
 extern "C" void fn_8021BCC0(void* pObj, void* pArg, s32 arg1, s32 arg2,
                             s32 arg3);
 extern "C" void fn_8021BCA8(void* pObj, void* pArg);
@@ -236,11 +240,22 @@ extern "C" void fn_802229B8(void* pObj);
 extern "C" void fn_80218E84(void* pObj);
 extern "C" void fn_8024C728(void* pObj);
 
-// TODO(fork): 99.02% registers: the two pointer walks of the field_138 and
-// field_168 loops are in r28/r29 swapped against retail (outer should be r29,
-// inner r28); every other instruction matches. Declaration order, row
-// pointers, inline helpers, pointer walks, the element read into a local and a
-// do/while inner loop all keep the band (2026-12-24: 4 shapes, 10 or 14 differ).
+// TODO(fork): 99.02% registers: in the field_138 and field_168 loops the outer
+// induction pointer is r28 and the inner r29 where retail has r29 outside and
+// r28 inside; every other instruction matches. The allocator trace says why a
+// spelling cannot move it: both are the compiler's own reduced induction
+// pointers, created outer first at equal degree, and an equal-degree tie is
+// coloured in reverse creation order, so the earlier value takes the lower
+// register; the inner is derived from the outer (row base plus 8) and could
+// only be created first as an absolute address, which loses retail's 0x138
+// displacement. Row pointer, row walk, function-scope row pointer,
+// pre-decrement walk, the explicit pointer-plus-index form, a named element
+// and three counter declarations: every combination still differs in the same
+// ten (2026-12-24, batch 3724: 12 combinations, 5 traces; batch 3763: 39 more
+// spellings - row base plain, pointee-const and pointer-const, a walking inner
+// pointer, block-scope inner counters, long and swapped declarations - the same
+// ten again, so retail's r28 is held by a value alive across loop 1 that no
+// spelling of these two nests defines without an instruction retail lacks).
 /**
  * @brief Resets the sub objects and relinks the sound objects
  *
@@ -271,7 +286,7 @@ extern "C" void fn_80220F88(Unk80220994* pObj) {
         pChild->field_2C = 0;
         pChild->field_30 = 0;
         pChild->field_34 = 0;
-        fn_8021BC9C(pChild, pObj->field_168[i][0]);
+        ((LinkHelper2)fn_8021BC9C)(pChild, pObj->field_168[i][0]);
         fn_8021D8AC(pChild);
     }
 
@@ -282,7 +297,7 @@ extern "C" void fn_80220F88(Unk80220994* pObj) {
         void fn_8021BCC0(void* pObj, void* pArg);
 
         fn_8021BCC0(pChild, pObj->field_18[i][0]);
-        fn_8021BCB4(pChild, pObj->field_138[i][0]);
+        ((LinkHelper2)fn_8021BCB4)(pChild, pObj->field_138[i][0]);
         fn_8021BCA8(pChild, pObj->field_1C8[i]);
     }
 }
@@ -401,8 +416,8 @@ extern "C" void fn_80220C80(Unk80220994* pObj, s32 index, s32 index2, s32 arg3,
     pChild->field_34 = arg4;
     fn_8021BCC0(pChild, pObj->field_18[index][index2], index2, arg3, arg4);
     pChild->field_38 = pObj->field_298[index2];
-    fn_8021BCB4(pChild, pObj->field_138[index][arg3]);
-    fn_8021BC9C(pChild, pObj->field_168[index][arg4]);
+    ((LinkHelper2)fn_8021BCB4)(pChild, pObj->field_138[index][arg3]);
+    ((LinkHelper2)fn_8021BC9C)(pChild, pObj->field_168[index][arg4]);
     fn_8021D8AC(pChild);
 }
 
@@ -417,25 +432,20 @@ extern "C" void fn_80220C08(Unk80220994* pObj, s32 index, s32 index2) {
     pChild->field_38 = pObj->field_298[index2];
 }
 
-// TODO(fork): 99.09% registers: the copy of pObj kept for the field_138 row address sits in r6
-// where retail has r8, as it also does in fn_80220BB0; the callers set r3, r4 and r5 only, so no
-// hidden argument explains it. Row pointer, index locals, an argument local, pointer arithmetic,
-// a reload, a flat index, inline getters, an inline field setter and a const child pointer all
-// keep it (2026-12-24: 14 shapes).
-extern "C" void fn_80220BDC(Unk80220994* pObj, s32 index, s32 index2) {
+extern "C" void fn_80220BDC(Unk80220994* pObj, s32 index, s32 index2, s32 arg3,
+                            s32 arg4) {
     Unk80220994Child* pChild = pObj->children[index];
 
     pChild->field_30 = index2;
-    fn_8021BCB4(pChild, pObj->field_138[index][index2]);
+    fn_8021BCB4(pChild, pObj->field_138[index][index2], index2, arg3, arg4);
 }
 
-// TODO(fork): 99.09% registers: every instruction and operand matches, but MWCC
-// keeps the copy of pObj it needs for the array address in r6 where retail has r8.
-extern "C" void fn_80220BB0(Unk80220994* pObj, s32 index, s32 index2) {
+extern "C" void fn_80220BB0(Unk80220994* pObj, s32 index, s32 index2, s32 arg3,
+                            s32 arg4) {
     Unk80220994Child* pChild = pObj->children[index];
 
     pChild->field_34 = index2;
-    fn_8021BC9C(pChild, pObj->field_168[index][index2]);
+    fn_8021BC9C(pChild, pObj->field_168[index][index2], index2, arg3, arg4);
 }
 
 extern "C" void fn_80220B9C(Unk80220994* pObj, s32 index, s32 value) {

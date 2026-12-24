@@ -26,16 +26,19 @@ static bool checkTrainingMedals(RPSportsPlayerData* pData, s32 level);
  * @param sport Sport
  * @param game Game
  */
-// TODO(fork): 99.02% registers: the callee-saved band rotates the outer pData,
-// the first loop's index and its inline player-data temp.
+// TODO(fork): 99.59% registers: the medal-flag loop's player-data fetch sits in
+// r28 and the helper's sport counter in r26, the other way round from retail
+// (fetch r26, sport r28). The const& binding of pData is what puts pData in
+// retail's r29; a plain pointer does not.
 extern "C" void fn_801F7150(Unk801F6EBC_Entry* pObj, u8 medal,
                             RPSportsPlayerData::ESport sport,
                             RPSportsPlayerData::EGame game) {
-    RPSportsPlayerData* pData = GET_PLAYER_DATA(pObj);
+    RPSportsPlayerData* const& pData = GET_PLAYER_DATA(pObj);
 
     u8 medals[5];
     for (s32 i = 0; i < 5; i++) {
-        medals[i] = checkTrainingMedals(GET_PLAYER_DATA(pObj), i);
+        RPSportsPlayerData* pFetch = GET_PLAYER_DATA(pObj);
+        medals[i] = checkTrainingMedals(pFetch, i);
     }
 
     pData->setTrainingMedal(medal, sport, game);

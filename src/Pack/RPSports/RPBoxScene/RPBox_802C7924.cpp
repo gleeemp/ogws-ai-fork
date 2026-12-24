@@ -1,3 +1,5 @@
+#include <Pack/RPSports/RPBoxScene/RPBoxAvatar.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxGlove.h>
 #include <Pack/RPKernel.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_803001EC.h>
@@ -13,8 +15,6 @@ extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
 extern "C" void fn_801C2B04();
 extern "C" int fn_801C2B64(void* pObj);
 extern "C" void fn_801BB328(void* pObj);
-extern "C" void fn_802F4758(void* pObj);
-extern "C" void fn_802F438C(void* pObj);
 extern "C" void fn_802C9C2C(Unk802C7924Obj* pObj);
 extern "C" void fn_802C9F50(Unk802C7924Obj* pObj);
 extern "C" void fn_802C9DB4(Unk802C7924Obj* pObj);
@@ -47,9 +47,6 @@ extern "C" void* fn_802C7BB8(void* pThis, Unk802C9A24Obj* pObj, u32 start,
                              u32 count, s32 mode, s8 scale);
 extern "C" u8* fn_802E87F4(void* pObj);
 extern "C" u8* fn_802E0C58(void* pObj);
-extern "C" u8* fn_802F55F4(void* pObj);
-extern "C" u8* fn_802DDF2C(void* pObj, int arg);
-extern "C" u8* fn_802F4180(void* pObj);
 extern "C" void fn_801C29F0(void* pObj);
 extern "C" void fn_801C2BEC();
 extern "C" void fn_801C2CD0(Unk802C7924Obj* pObj);
@@ -163,25 +160,13 @@ extern "C" void fn_802CA774(Unk802C7924Obj* pObj) {
     }
     pObj->unk40C = p;
 
-    p = (u8*)::operator new(0x2EC);
-    if (p != NULL) {
-        p = (u8*)fn_802F55F4(p);
-    }
-    pObj->unk410 = p;
+    pObj->unk410 = new Unk803C9828;
 
     for (int i = 0; i < 3; i++) {
-        p = (u8*)::operator new(0x43C);
-        if (p != NULL) {
-            p = (u8*)fn_802DDF2C(p, i);
-        }
-        pObj->unk41C[i] = (Unk802C9BCC_Sub*)p;
+        pObj->unk41C[i] = reinterpret_cast<Unk802C9BCC_Sub*>(new UnkBoxer(i));
     }
 
-    p = (u8*)::operator new(0x24);
-    if (p != NULL) {
-        p = (u8*)fn_802F4180(p);
-    }
-    pObj->unk428 = p;
+    pObj->unk428 = new Unk803C9718;
 
     pObj->unk42C = (Unk802C9BCC_EntryHolder*)new RPBoxBallManager;
 
@@ -240,7 +225,8 @@ extern "C" void fn_802CA644(Unk802C7924Obj* pObj) {
 }
 
 // TODO(fork): 98.25% registers: the 0/1/7 block's a/prev/p land in r3/r4/r7 where retail has r4/r7/r3, the 2/3/4
-// timer and sub-object pointer swap r5/r6, and case 6 stores retail's uninitialized r6 timer (our -w err refuses it)
+// timer and sub-object pointer swap r5/r6, and case 6 stores a `timer` both arms share that nothing sets on its path
+// (@bug in the original; this compiler refuses the read, so the arm has to store a value and spends one li)
 /**
  * @brief Configures the sub-objects of this object for the current state
  *
@@ -514,20 +500,20 @@ extern "C" void fn_802CA07C() {
     fn_801C2B04();
 }
 
-// TODO(fork): 96.15% registers: case block order and two register swaps
 static inline Unk804BF958_State* GetState(const Unk804BF958_Mgr* pMgr) {
     return pMgr->unkAC;
 }
 
+// TODO(fork): 96.60% registers: b lands in r6 where retail has r0; the switch dispatch and case blocks use different registers
 /**
  * @brief Sets the state of the sub-objects of this object
  *
  * @param pObj Object
  */
 extern "C" void fn_802C9F50(Unk802C7924Obj* pObj) {
-    Unk804BF958_State* pState = lbl_804BF958->unkAC;
     s32 a = lbl_804C4D08;
     s32 b = lbl_804C4D0C;
+    Unk804BF958_State* pState = lbl_804BF958->unkAC;
     s32 frame = (s32)pState->unk8;
 
     switch (pState->unk4) {
@@ -649,13 +635,13 @@ extern "C" void fn_802C9DB4(Unk802C7924Obj* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802C9D38(Unk802C7924Obj* pObj) {
-    fn_802F4758(pObj->unk410);
+    pObj->unk410->fn_802F4758();
 
     int state = lbl_804BF958->unkAC->unk0;
 
     switch (state) {
     case 5:
-        fn_802F438C(pObj->unk410);
+        pObj->unk410->fn_802F438C();
         break;
     case 0:
     case 1:
@@ -671,7 +657,8 @@ extern "C" void fn_802C9D38(Unk802C7924Obj* pObj) {
     fn_802DF8D8(pObj->unk40C);
 }
 
-// TODO(fork): 98.51% registers: the state switch layout differs by one branch
+// TODO(fork): 99.93% jump table: retail's dispatch on the draw step is cmpwi/beq/blt/b, ours beq/bge/b (one
+// instruction, same three targets); the empty `case 6` the extra branch needs gives the branch count but not its sense
 /**
  * @brief Draws and updates the sub-objects of this object
  *
@@ -683,6 +670,8 @@ extern "C" void fn_802C9C2C(Unk802C7924Obj* pObj) {
     case 3:
     case 4: {
         switch (lbl_804BDC0C) {
+        case 6:
+            break;
         case 7: {
             BeginDrawQuad__Q23EGG13ShadowTextureFQ33EGG13ShadowTexture5Blend(0);
 
@@ -1143,14 +1132,26 @@ static inline void MakeRotation(Quaternion* pOut,
         f32 sin, cos;
         nw4r::math::SinCosRad(&sin, &cos, 0.5f * (ratio * angle));
         f32 scale = sin / mag;
-        pOut->w = cos;
         pOut->x = axis.x * scale;
         pOut->y = axis.y * scale;
         pOut->z = axis.z * scale;
+        pOut->w = cos;
     }
 }
 
-// TODO(fork): 97.26% registers: the gravity vector's address is cached in a callee-saved register where retail recomputes it
+//! Angle between a limited axis and a reference direction
+//! fabricated: reconstructed helper; retail's frame layout shows the cross
+//! product was an inlined call, not open code in the arm
+static inline f32 CrossAngle(const nw4r::math::VEC3& rAxis,
+                             const nw4r::math::VEC3& rFrom,
+                             const nw4r::math::VEC3& rTo, f32 dot) {
+    nw4r::math::VEC3 cross;
+    PSVECCrossProduct(rAxis, rTo, cross);
+    return 0.024543693f * nw4r::math::Atan2FIdx(
+                    nw4r::math::VEC3Dot(&cross, &rFrom), dot);
+}
+
+// TODO(fork): 99.67% registers: in the head (mMag compare through the dot compare) the 0.0f/1.0f constants and the 1.0f/mMag scale chain take f2/f1/f0 where retail takes f1/f0/f2; instructions otherwise identical
 /**
  * @brief Updates the orientation and angles of this object
  *
@@ -1167,9 +1168,10 @@ extern "C" void fn_802C7D08(Unk802C9A24Obj* pObj) {
         nw4r::math::VEC3 v;
         nw4r::math::VEC3 gravity = lbl_804A4750;
         nw4r::math::VEC3 sign(1.0f, 1.0f, 1.0f);
-        nw4r::math::VEC3Scale(&v, &pObj->mPos, 1.0f / pObj->mMag);
+        f32 invMag = 1.0f / pObj->mMag;
+        nw4r::math::VEC3Scale(&v, &pObj->mPos, invMag);
 
-        if (nw4r::math::VEC3Dot(&gravity, &v) > 0.0f) {
+        if (nw4r::math::VEC3Dot(&lbl_804A4750, &v) > 0.0f) {
             Quaternion quat;
             MakeRotation(&quat, gravity, v, 1.0f);
             PSMTXQuat(pObj->unk9C->unk18, &quat);
@@ -1190,36 +1192,28 @@ extern "C" void fn_802C7D08(Unk802C9A24Obj* pObj) {
                 GetColumn(p->unk18, 2, &col2);
             }
 
-            f32 limit = (1.0f - pObj->unk9C->unk60) *
-                            __fabsf(pObj->unk9C->unk48) -
-                        pObj->unk9C->unk60 * __fabsf(pObj->unk9C->unk50);
+            f32 a48 = __fabsf(pObj->unk9C->unk48);
+            f32 limit = pObj->unk9C->unk60 * __fabsf(pObj->unk9C->unk50) -
+                        (1.0f - pObj->unk9C->unk60) * a48;
 
+            nw4r::math::VEC3 axisXP;
+            nw4r::math::VEC3 axisZP;
             if (limit > 0.0f) {
-                nw4r::math::VEC3 axis;
-                LimitOnAxis(&axis, &col1, &RPUtlDohMath::AXIS_XP, 0.0f);
-                PSVECNormalize(axis, axis);
+                LimitOnAxis(&axisXP, &col1, &RPUtlDohMath::AXIS_XP, 0.0f);
+                PSVECNormalize(axisXP, axisXP);
                 f32 dot =
-                    nw4r::math::VEC3Dot(&axis, &RPUtlDohMath::AXIS_ZP);
-                nw4r::math::VEC3 cross;
-                PSVECCrossProduct(axis, RPUtlDohMath::AXIS_ZP, cross);
-                f32 angle = 0.024543693f * nw4r::math::Atan2FIdx(
-                                nw4r::math::VEC3Dot(
-                                    &cross, &RPUtlDohMath::AXIS_XP),
-                                dot);
+                    nw4r::math::VEC3Dot(&axisXP, &RPUtlDohMath::AXIS_ZP);
+                f32 angle = CrossAngle(axisXP, RPUtlDohMath::AXIS_XP,
+                                       RPUtlDohMath::AXIS_ZP, dot);
                 PSMTXRotRad(rot, 'x', -2.0f * (3.1415927f - angle));
                 sign.z = -1.0f;
             } else {
-                nw4r::math::VEC3 axis;
-                LimitOnAxis(&axis, &col1, &RPUtlDohMath::AXIS_ZP, 0.0f);
-                PSVECNormalize(axis, axis);
+                LimitOnAxis(&axisZP, &col1, &RPUtlDohMath::AXIS_ZP, 0.0f);
+                PSVECNormalize(axisZP, axisZP);
                 f32 dot =
-                    nw4r::math::VEC3Dot(&axis, &RPUtlDohMath::AXIS_XP);
-                nw4r::math::VEC3 cross;
-                PSVECCrossProduct(axis, RPUtlDohMath::AXIS_XP, cross);
-                f32 angle = 0.024543693f * nw4r::math::Atan2FIdx(
-                                nw4r::math::VEC3Dot(
-                                    &cross, &RPUtlDohMath::AXIS_ZP),
-                                dot);
+                    nw4r::math::VEC3Dot(&axisZP, &RPUtlDohMath::AXIS_XP);
+                f32 angle = CrossAngle(axisZP, RPUtlDohMath::AXIS_ZP,
+                                       RPUtlDohMath::AXIS_XP, dot);
                 PSMTXRotRad(rot, 'z', -2.0f * (3.1415927f - angle));
                 sign.x = -1.0f;
             }

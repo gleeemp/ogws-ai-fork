@@ -504,23 +504,24 @@ extern "C" void fn_802512FC(Unk8024F1FCGame* pObj, Unk8024F1FCArg* pArg) {
     }
 }
 
-// TODO(fork): 95.86% registers: the callee-saved map is rotated (retail keeps
+// TODO(fork): 95.96% registers: the callee-saved map is rotated (retail keeps
 // pArg in r19, pGame in r18, next in r17, pArr in r16; ours the reverse), and
-// the walking pBase pointer lands in a different register.
+// our compiler hoists the per-outer walker inits (pArg+0x1C, pGame) out of the
+// outer loop into persistent walkers with per-outer copies; retail recomputes
+// them per outer iteration. The 0x22C read as one index expression (no pObj24
+// walker) is what lifted 95.86 -> 95.96.
 extern "C" void fn_80251104(Unk8024F1FCGame* pGame, void* pArg) {
     struct Vec {
         f32 x, y, z;
     } v;
     u8* pBase;
     u8* pEntry;
-    u8* pObj24;
     u8* pElem;
     u8* pArr;
     s32 layout;
     s32 count;
     s32 outer;
     s32 inner;
-    s32 off4;
     s32 off4F0;
 
     fn_8025749C(&v, *(void**)pArg);
@@ -535,11 +536,9 @@ extern "C" void fn_80251104(Unk8024F1FCGame* pGame, void* pArg) {
     count = 0;
     outer = 0;
     off4F0 = 0;
-    off4 = 0;
     do {
         pBase = (u8*)pGame;
         pEntry = (u8*)pArg + 0x1C;
-        pObj24 = (u8*)pGame + off4;
         inner = 0;
         do {
             if (*(u8*)(pEntry + 6) != 0) {
@@ -572,7 +571,8 @@ extern "C" void fn_80251104(Unk8024F1FCGame* pGame, void* pArg) {
                 *(u32*)(pElem + 0x30) = fn_80259538((u32)pArr);
             }
 
-            *(u32*)(pElem + 0x38) = *(u32*)(pObj24 + 0x22C);
+            *(u32*)(pElem + 0x38) =
+                *(u32*)((u8*)pGame + outer * 4 + inner * 0x24 + 0x22C);
             fn_802591CC(pElem, inner, layout);
             *(u32*)(pElem + 0x10C) = count;
             count++;
@@ -595,30 +595,31 @@ extern "C" void fn_80251104(Unk8024F1FCGame* pGame, void* pArg) {
             pEntry += 8;
             *(u8*)(pElem + 0x284) = 0;
             pBase += 4;
-            pObj24 += 0x24;
         } while (inner < 2);
         outer++;
         off4F0 += 0x4F0;
-        off4 += 4;
     } while (outer < 9);
 }
 
-extern "C" void fn_80250F60(void* pObj, void* pArg) {
+// TODO(fork): matched at 100%, but the pObj member reads above still use raw-offset
+// placeholders (MATCH-PENDING for a cleanup ticket). The pArg entries go through
+// RPBsbTimer::mEntries now, which is what fixed the entry walker's colouring.
+extern "C" void fn_80250F60(void* pObj, RPBsbTimer* pArg) {
     struct Vec {
         f32 x, y, z;
     } v;
     s32 states[2];
-    u8* pEntry;
+    RPBsbTimerEntry* pEntry;
     u8* p;
     s32 i;
 
-    fn_8025749C(&v, *(void**)pArg);
+    fn_8025749C(&v, pArg->mpUnk00);
 
     states[0] = 0x12;
     states[1] = 0x13;
 
     f32 f31v = 30.0f;
-    pEntry = (u8*)pArg + 0x1C;
+    pEntry = pArg->mEntries;
     i = 0;
     do {
         p = (u8*)::operator new(0x498);
@@ -628,13 +629,13 @@ extern "C" void fn_80250F60(void* pObj, void* pArg) {
         *(u8**)((u8*)pObj + i * 4 + 0x298) = p;
 
         s32 layout;
-        if (*(u8*)(pEntry + 6) != 0) {
+        if (pEntry[i].mUnk06 != 0) {
             layout = -1;
         } else {
             layout = fn_801F93C4(lbl_804BF740, i);
         }
 
-        if (*(u8*)(pEntry + 6) != 0) {
+        if (pEntry[i].mUnk06 != 0) {
             *(s32*)(*(u32*)((u8*)pObj + i * 4 + 0x298) + 0x34) = 1;
             *(u8*)(*(u32*)((u8*)pObj + i * 4 + 0x298) + 0xF6) = 1;
         } else {
@@ -651,7 +652,7 @@ extern "C" void fn_80250F60(void* pObj, void* pArg) {
 
         p = *(u8**)((u8*)pObj + i * 4 + 0x298);
         if (*(s32*)(p + 0x34) == 0) {
-            *(u8*)(p + 0xF5) = *(u8*)(pEntry + 5);
+            p[0xF5] = pEntry[i].mUnk05;
         } else {
             fn_802591F4(p);
         }
@@ -671,7 +672,6 @@ extern "C" void fn_80250F60(void* pObj, void* pArg) {
                     *(void**)((u8*)pObj + i * 4 + 0x12C));
 
         i++;
-        pEntry += 8;
     } while (i < 2);
 }
 
@@ -1452,8 +1452,6 @@ extern "C" void fn_8024F460(UnkScene* pObj) {
                 fn_802656A4(p180, pObj->unk228, value));
 }
 
-// TODO(fork): 99.17% registers: loops 2 and 3 keep the counter in r28 where
-// retail keeps pTable, and the last mode value should end in r30.
 extern "C" void fn_8024F204(Unk8024F1FCGame* pObj, s32 arg) {
     if (pObj->mpUnk11C != NULL) {
         fn_80269AA0(pObj->mpUnk11C);
@@ -1469,37 +1467,39 @@ extern "C" void fn_8024F204(Unk8024F1FCGame* pObj, s32 arg) {
     }
 
     u32 mode = pObj->mUnk224;
-    u32 sel;
-    u32 mode2;
-    s32 i;
-    s32 j;
+    u32 v;
     s32 k;
-    u8* pTable;
+    s32 j;
+    s32 i;
+    u32 mode2;
+    u32 sel;
+    u8* pTable1;
     if (mode == 0) {
-        pTable = (u8*)pObj->mpUnk2A8;
+        pTable1 = (u8*)pObj->mpUnk2A8;
     } else {
-        pTable = (u8*)pObj->mpUnk2AC;
+        pTable1 = (u8*)pObj->mpUnk2AC;
     }
 
     pObj->mpUnk2B4->mUnk8 = mode;
     for (i = 0; i < 9; i++) {
-        fn_80289FD8(pObj->mpUnk2B4, mode, i, pTable);
-        pTable += 0x414;
+        fn_80289FD8(pObj->mpUnk2B4, mode, i, pTable1);
+        pTable1 += 0x414;
     }
     fn_80289F24(pObj->mpUnk2B4);
     fn_80289CC0(pObj->mpUnk2B4);
 
     mode2 = pObj->mUnk224;
+    u8* pTable2;
     if (mode2 == 0) {
-        pTable = (u8*)pObj->mpUnk2A0;
+        pTable2 = (u8*)pObj->mpUnk2A0;
     } else {
-        pTable = (u8*)pObj->mpUnk2A4;
+        pTable2 = (u8*)pObj->mpUnk2A4;
     }
 
     pObj->mpUnk2B8->mUnk8 = mode2;
     for (j = 0; j < 9; j++) {
-        fn_8028A234(pObj->mpUnk2B8, mode2, j, pTable);
-        pTable += 0x4F0;
+        fn_8028A234(pObj->mpUnk2B8, mode2, j, pTable2);
+        pTable2 += 0x4F0;
     }
     fn_8028A0E4(pObj->mpUnk2B8);
 
@@ -1507,16 +1507,17 @@ extern "C" void fn_8024F204(Unk8024F1FCGame* pObj, s32 arg) {
 
     sel = pObj->mUnk224 ^ 1;
     pObj->mpUnk11C = (Unk8024F1FCSeq*)pObj->mpUnk298[sel];
+    u8* pTable3;
     if (sel == 0) {
-        pTable = (u8*)pObj->mpUnk2A8;
+        pTable3 = (u8*)pObj->mpUnk2A8;
     } else {
-        pTable = (u8*)pObj->mpUnk2AC;
+        pTable3 = (u8*)pObj->mpUnk2AC;
     }
 
     pObj->mpUnk2B0->mUnk8 = sel;
     for (k = 0; k < 9; k++) {
-        fn_80265590(pObj->mpUnk2B0, sel, k, pTable);
-        pTable += 0x414;
+        fn_80265590(pObj->mpUnk2B0, sel, k, pTable3);
+        pTable3 += 0x414;
     }
     fn_8026542C(pObj->mpUnk2B0);
     fn_80265350(pObj->mpUnk2B0);
@@ -1533,7 +1534,7 @@ extern "C" void fn_8024F204(Unk8024F1FCGame* pObj, s32 arg) {
     pObj->mpUnk10C->mpUnk274 = (Unk8026F120*)pObj->mpUnk11C;
 
     if (fn_80271EE8(pObj) != 0) {
-        u32 v = 2;
+        v = 2;
         if (pObj->mUnk224 == 0) {
             v = 1;
         }

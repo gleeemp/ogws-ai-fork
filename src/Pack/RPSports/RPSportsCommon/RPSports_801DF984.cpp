@@ -52,6 +52,17 @@ struct SystemWinMgrSub {
     u8 unkB0; // at 0xB0
 };
 
+namespace {
+
+// The speaker flag goes through an inline: passing the getter's result straight
+// to startSystemSeWithRemote swaps the flag and sound-id registers of the
+// inlined call.
+inline u32 SpeakerFlag(s32 player) {
+    return RPSysPlayerMgr::instance()->getSpeakerFlag(player);
+}
+
+} // namespace
+
 extern "C" EGG::CoreControllerMgr* sInstance__Q23EGG17CoreControllerMgr;
 extern "C" RPSysCursorDrawMgr* spInstance__18RPSysCursorDrawMgr;
 extern "C" RPSysSceneMgr* spInstance__13RPSysSceneMgr;
@@ -356,129 +367,101 @@ extern "C" void fn_801DF984(RPSportsObj* pObj, int idx, void* pos);
 extern "C" int fn_801C9764(void* pObj);
 extern "C" void fn_801E1708(RPSportsObj* pObj, int arg);
 
-/**
- * @brief Handles the player-select cursor input and updates the selected entry
- *
- * @param pObj Object
- * @param arg1 First flag from fn_801E12E8
- * @param arg2 Second flag from fn_801E12E8
- */
-// TODO(fork): 99.56% registers: the instruction stream is retail's,
-// including the length; what is left is which callee-saved register the
-// entry index and the sound call's speaker-flag/id pair land in.
+
+inline s32 RPSportsObj::GetRemoteSource() {
+    return ((CoreControllerSub*)sInstance__Q23EGG17CoreControllerMgr
+                 ->getNthController(mChannel))
+               ->mChannelID +
+           2;
+}
+
+inline s32 RPSportsObj::GetSource() {
+    switch (mMode) {
+    case 0:
+        return 0;
+    case 1:
+        return 1;
+    case 2:
+        return GetRemoteSource();
+    }
+    return 1;
+}
+
+inline s32 RPSportsObj::IsMiiTaken(s32 item) {
+    if (item >= 5 && item < 0xF) {
+        s32 source = GetSource();
+        s32 idx = fn_801DFFE0(this, source);
+        return fn_801D9700(mpKokeshiMgr, source, (u16)idx, (u16)mPlayer);
+    }
+    return 0;
+}
+
+inline void RPSportsObj::UpdateCursors() {
+    if (mSel >= 0 && mSel <= 2) {
+        fn_801CB0B8(mpUnk34, 1);
+    } else {
+        fn_801CB0B8(mpUnk34, 0);
+    }
+    if (mSel >= 5 && mSel <= 0xE) {
+        s32 source = GetSource();
+        fn_801D6718(mpMenuFrame, mpMessage, 0x1C7, 0,
+                    fn_801D92E4(mpKokeshiMgr, source,
+                                fn_801DFFE0(this, source)));
+    } else {
+        fn_801D6718(mpMenuFrame, mpMessage, 0x1C7, 0, lbl_804BDC90);
+    }
+}
+
+// TODO(fork): 99.63% registers: size, instruction stream and branch
+// displacements are retail's; the 57 remaining words are callee-saved
+// register numbering inside the inlined UpdateCursors/IsMiiTaken and
+// startSystemSeWithRemote bodies.
 extern "C" void fn_801E06D8(RPSportsObj* pObj, u8 arg1, u8 arg2) {
-    u32 masks[4] = {
-        WPAD_BUTTON_UP | WPAD_BUTTON_MINUS,
-        WPAD_BUTTON_RIGHT | WPAD_BUTTON_A,
-        WPAD_BUTTON_DOWN | WPAD_BUTTON_1,
-        WPAD_BUTTON_LEFT | WPAD_BUTTON_B,
-    };
-    for (int i = 0; i < 4; i++) {
-        RPSysCoreController* pCtrl = (RPSysCoreController*)
-            sInstance__Q23EGG17CoreControllerMgr->getNthController(pObj->mChannel);
-        if (!(pCtrl->mCursorHold & masks[i])) {
-            continue;
-        }
-        if (fn_801C9764(pObj->mpUnk30) != 0) {
-            int entry = lbl_80386100[pObj->mMode][pObj->mSel][i];
-            if (fn_801E0048(pObj, entry) != 0) {
-                if (pObj->mSel != entry && entry != 3 && entry != 4) {
-                    fn_801DF984(pObj, entry, NULL);
-                }
-                if ((u32)(entry - 3) <= 1) {
-                    pObj->mSel = entry;
-                    for (int j = 0; j < 0xF; j++) {
-                        fn_801DF0A4(pObj->mpPlayerSelect, j, 0, 0);
+    const u32 buttons[4] = {0x10008, 0x80002, 0x20004, 0x40001};
+    int i;
+    for (i = 0; i < 4; i++) {
+        u32 hold = ((RPSysCoreController*)sInstance__Q23EGG17CoreControllerMgr
+                        ->getNthController(pObj->mChannel))
+                       ->mCursorHold;
+        if (hold & buttons[i]) {
+            if (fn_801C9764(pObj->mpUnk30) != 0) {
+                int entry = lbl_80386100[pObj->mMode][pObj->mSel][i];
+                if (fn_801E0048(pObj, entry) != 0) {
+                    if (pObj->mSel != entry && entry != 3 && entry != 4) {
+                        fn_801DF984(pObj, entry, NULL);
                     }
-                    fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 1, 0);
-                    fn_801C9778(pObj->mpUnk30, 0);
-                    pObj->mState = 2;
-                } else if (pObj->mSel < 3 && entry > 4) {
-                    int sel = fn_801DFEC4(pObj);
-                    pObj->mSel = sel;
-                    pObj->mPrevSel = sel;
-                } else {
-                    pObj->mSel = entry;
-                    pObj->mPrevSel = entry;
+                    if ((u32)(entry - 3) <= 1) {
+                        pObj->mSel = entry;
+                        for (i = 0; i < 0xF; i++) {
+                            fn_801DF0A4(pObj->mpPlayerSelect, i, 0, 0);
+                        }
+                        fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 1, 0);
+                        fn_801C9778(pObj->mpUnk30, 0);
+                        pObj->mState = 2;
+                    } else if (pObj->mSel < 3 && entry > 4) {
+                        pObj->mPrevSel = pObj->mSel = fn_801DFEC4(pObj);
+                    } else {
+                        pObj->mPrevSel = pObj->mSel = entry;
+                    }
+                }
+            } else {
+                pObj->mSel = pObj->mPrevSel;
+                if (arg1 != 0) {
+                    fn_801C9778(pObj->mpUnk30, 1);
+                    for (i = 0; i < 0xF; i++) {
+                        fn_801DF0A4(pObj->mpPlayerSelect, i, 0, 0);
+                    }
+                    fn_801DF0A4(pObj->mpPlayerSelect, pObj->mPrevSel, 1, 0);
+                    fn_801DF984(pObj, pObj->mPrevSel, NULL);
                 }
             }
-        } else {
-            pObj->mSel = pObj->mPrevSel;
-            if (arg1 != 0) {
-                fn_801C9778(pObj->mpUnk30, 1);
-                for (int j = 0; j < 0xF; j++) {
-                    fn_801DF0A4(pObj->mpPlayerSelect, j, 0, 0);
-                }
-                fn_801DF0A4(pObj->mpPlayerSelect, pObj->mPrevSel, 1, 0);
-                fn_801DF984(pObj, pObj->mPrevSel, NULL);
-            }
+            pObj->UpdateCursors();
+            return;
         }
-        if (pObj->mSel >= 0 && pObj->mSel <= 2) {
-            fn_801CB0B8(pObj->mpUnk34, 1);
-        } else {
-            fn_801CB0B8(pObj->mpUnk34, 0);
-        }
-        if (pObj->mSel >= 5 && pObj->mSel <= 0xE) {
-            int idx;
-            switch (pObj->mMode) {
-            case 0:
-                idx = 0;
-                break;
-            case 1:
-                idx = 1;
-                break;
-            case 2: {
-                idx = ((CoreControllerSub*)sInstance__Q23EGG17CoreControllerMgr
-                           ->getNthController(pObj->mChannel))
-                      ->mChannelID + 2;
-                break;
-            }
-            default:
-                idx = 1;
-                break;
-            }
-            fn_801D6718(pObj->mpMenuFrame, pObj->mpMessage, 0x1C7, 0,
-                        fn_801D92E4(pObj->mpKokeshiMgr, idx,
-                                    fn_801DFFE0(pObj, idx)));
-        } else {
-            fn_801D6718(pObj->mpMenuFrame, pObj->mpMessage, 0x1C7, 0,
-                        lbl_804BDC90);
-        }
-        return;
     }
 
     if ((arg1 == 0 && arg2 == 0) || fn_801C9764(pObj->mpUnk30) != 0) {
-        if (pObj->mSel >= 0 && pObj->mSel <= 2) {
-            fn_801CB0B8(pObj->mpUnk34, 1);
-        } else {
-            fn_801CB0B8(pObj->mpUnk34, 0);
-        }
-        if (pObj->mSel >= 5 && pObj->mSel <= 0xE) {
-            int idx;
-            switch (pObj->mMode) {
-            case 0:
-                idx = 0;
-                break;
-            case 1:
-                idx = 1;
-                break;
-            case 2: {
-                idx = ((CoreControllerSub*)sInstance__Q23EGG17CoreControllerMgr
-                           ->getNthController(pObj->mChannel))
-                      ->mChannelID + 2;
-                break;
-            }
-            default:
-                idx = 1;
-                break;
-            }
-            fn_801D6718(pObj->mpMenuFrame, pObj->mpMessage, 0x1C7, 0,
-                        fn_801D92E4(pObj->mpKokeshiMgr, idx,
-                                    fn_801DFFE0(pObj, idx)));
-        } else {
-            fn_801D6718(pObj->mpMenuFrame, pObj->mpMessage, 0x1C7, 0,
-                        lbl_804BDC90);
-        }
+        pObj->UpdateCursors();
     } else {
         fn_801CB0B8(pObj->mpUnk34, 0);
         fn_801D6718(pObj->mpMenuFrame, pObj->mpMessage, 0x1C7, 0,
@@ -490,177 +473,98 @@ extern "C" void fn_801E06D8(RPSportsObj* pObj, u8 arg1, u8 arg2) {
             ->mCoreStatus[0].trig &
         0x1400) {
         if (fn_801D7374(pObj->mpMenuFrame) != 0) {
-            for (int j = 0; j < 0xF; j++) {
-                fn_801DF0A4(pObj->mpPlayerSelect, j, 0, 0);
+            for (i = 0; i < 0xF; i++) {
+                fn_801DF0A4(pObj->mpPlayerSelect, i, 0, 0);
             }
-            fn_801D7210(pObj->mpMenuFrame,
-                        spInstance__14RPSysPlayerMgr->getSpeakerFlag(
-                            pObj->mPlayer));
+            fn_801D7210(pObj->mpMenuFrame, SpeakerFlag(pObj->mPlayer));
             fn_801C9778(pObj->mpUnk30, 0);
             fn_801CB0B8(pObj->mpUnk34, 0);
             pObj->mState = 0x11;
         }
-    } else if (((RPSysCoreController*)sInstance__Q23EGG17CoreControllerMgr
-                    ->getNthController(pObj->mChannel))
-                   ->mCoreStatus[0].trig &
-               0x800) {
-        if (fn_801C9764(pObj->mpUnk30) != 0 || arg1 == 0) {
-            if (arg2 != 0) {
-                if (fn_801D7374(pObj->mpMenuFrame) != 0) {
-                    fn_801D7210(pObj->mpMenuFrame,
-                                spInstance__14RPSysPlayerMgr->getSpeakerFlag(
-                                    pObj->mPlayer));
-                    fn_801C9778(pObj->mpUnk30, 0);
-                    pObj->mState = 0x11;
-                }
-            } else if (pObj->mSel < 3) {
-                fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
-                spInstance__13RPSndAudioMgr->startSystemSeWithRemote(
-                    "RP_COMMON_SE_KEY_A_03_CTSP",
-                    spInstance__14RPSysPlayerMgr->getSpeakerFlag(pObj->mPlayer));
-                spInstance__13RPSndAudioMgr->startSystemSeWithRemote(
-                    "RP_COMMON_SE_KEY_A_03_TVSP",
-                    spInstance__14RPSysPlayerMgr->getSpeakerFlag(pObj->mPlayer));
-                if (pObj->mSel == pObj->mMode) {
-                    int idx;
-                    switch (pObj->mMode) {
-                    case 0:
-                        idx = 0;
-                        break;
-                    case 1:
-                        idx = 1;
-                        break;
-                    case 2: {
-                        idx = ((CoreControllerSub*)sInstance__Q23EGG17CoreControllerMgr
-                                ->getNthController(pObj->mChannel))->mChannelID + 2;
-                        break;
-                    }
-                    default:
-                        idx = 1;
-                        break;
-                    }
-                    if (pObj->mpEntries[idx].mActive != 0) {
-                        if (pObj->mpEntries[idx].mUnk8 == 0) {
-                            if (pObj->mSel == 0) {
-                                fn_801E1708(pObj, 3);
-                            } else {
-                                fn_801E1708(pObj, 2);
-                            }
+        return;
+    }
+
+    if (!(((RPSysCoreController*)sInstance__Q23EGG17CoreControllerMgr
+               ->getNthController(pObj->mChannel))
+              ->mCoreStatus[0].trig &
+          0x800)) {
+        return;
+    }
+
+    if (fn_801C9764(pObj->mpUnk30) != 0 || arg1 == 0) {
+        if (arg2 != 0) {
+            if (fn_801D7374(pObj->mpMenuFrame) != 0) {
+                fn_801D7210(pObj->mpMenuFrame, SpeakerFlag(pObj->mPlayer));
+                fn_801C9778(pObj->mpUnk30, 0);
+                pObj->mState = 0x11;
+            }
+        } else if (pObj->mSel < 3) {
+            fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                lbl_803863F0 + 0xF4, SpeakerFlag(pObj->mPlayer));
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                lbl_803863F0 + 0x10F, SpeakerFlag(pObj->mPlayer));
+            if (pObj->mSel == pObj->mMode) {
+                s32 source = pObj->GetSource();
+                if (pObj->mpEntries[source].mActive != 0) {
+                    if (pObj->mpEntries[source].mUnk8 == 0) {
+                        if (pObj->mSel == 0) {
+                            fn_801E1708(pObj, 3);
                         } else {
-                            pObj->mState = 5;
+                            fn_801E1708(pObj, 2);
                         }
                     } else {
-                        fn_801C9778(pObj->mpUnk30, 0);
-                        pObj->mState = 6;
+                        pObj->mState = 5;
                     }
                 } else {
-                    fn_801DF0A4(pObj->mpPlayerSelect, pObj->mMode, 0, 1);
-                    pObj->mMode = pObj->mSel;
                     fn_801C9778(pObj->mpUnk30, 0);
                     pObj->mState = 6;
                 }
-            } else if (pObj->mSel < 5) {
-                fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
-                fn_801DF984(pObj, pObj->mSel, NULL);
-                pObj->mState = 3;
-            } else if (pObj->mSel < 0xF) {
-                // The mode-to-index switch is written out in both arms: the
-                // retail code keeps two copies of it, one per mode path.
-                if (pObj->mMode == 0) {
-                    int ret;
-                    if (pObj->mSel >= 5 && pObj->mSel < 0xF) {
-                        int idx;
-                        switch (pObj->mMode) {
-                        case 0:
-                            idx = 0;
-                            break;
-                        case 1:
-                            idx = 1;
-                            break;
-                        case 2: {
-                            idx = ((CoreControllerSub*)sInstance__Q23EGG17CoreControllerMgr
-                                    ->getNthController(pObj->mChannel))->mChannelID + 2;
-                            break;
-                        }
-                        default:
-                            idx = 1;
-                            break;
-                        }
-                        int id = fn_801DFFE0(pObj, idx);
-                        ret = fn_801D9700(pObj->mpKokeshiMgr, idx, (u16)id,
-                                          (u16)pObj->mPlayer);
-                    } else {
-                        ret = 0;
-                    }
-                    if (ret != 0) {
-                        spInstance__13RPSndAudioMgr->startSystemSeWithRemote(
-                            "RP_COMMON_SE_KEY_NG_01_CTSP",
-                            spInstance__14RPSysPlayerMgr->getSpeakerFlag(
-                                pObj->mPlayer));
-                        spInstance__13RPSndAudioMgr->startSystemSeWithRemote(
-                            "RP_COMMON_SE_KEY_NG_01_TVSP",
-                            spInstance__14RPSysPlayerMgr->getSpeakerFlag(
-                                pObj->mPlayer));
-                    } else {
-                        fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
-                        fn_801C9778(pObj->mpUnk30, 0);
-                        fn_801DFBF0(pObj, pObj->mPlayer, pObj->mSel);
-                        pObj->mState = 0xE;
-                    }
+            } else {
+                fn_801DF0A4(pObj->mpPlayerSelect, pObj->mMode, 0, 1);
+                pObj->mMode = pObj->mSel;
+                fn_801C9778(pObj->mpUnk30, 0);
+                pObj->mState = 6;
+            }
+        } else if (pObj->mSel < 5) {
+            fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
+            fn_801DF984(pObj, pObj->mSel, NULL);
+            pObj->mState = 3;
+        } else if (pObj->mSel < 0xF) {
+            if (pObj->mMode == 0) {
+                if (pObj->IsMiiTaken(pObj->mSel)) {
+                    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                        lbl_803863F0 + 0x12A, SpeakerFlag(pObj->mPlayer));
+                    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                        lbl_803863F0 + 0x146, SpeakerFlag(pObj->mPlayer));
                 } else {
-                    int ret;
-                    if (pObj->mSel >= 5 && pObj->mSel < 0xF) {
-                        int idx;
-                        switch (pObj->mMode) {
-                        case 0:
-                            idx = 0;
-                            break;
-                        case 1:
-                            idx = 1;
-                            break;
-                        case 2: {
-                            idx = ((CoreControllerSub*)sInstance__Q23EGG17CoreControllerMgr
-                                    ->getNthController(pObj->mChannel))->mChannelID + 2;
-                            break;
-                        }
-                        default:
-                            idx = 1;
-                            break;
-                        }
-                        int id = fn_801DFFE0(pObj, idx);
-                        ret = fn_801D9700(pObj->mpKokeshiMgr, idx, (u16)id,
-                                          (u16)pObj->mPlayer);
-                    } else {
-                        ret = 0;
-                    }
-                    if (ret != 0) {
-                        spInstance__13RPSndAudioMgr->startSystemSeWithRemote(
-                            "RP_COMMON_SE_KEY_NG_01_CTSP",
-                            spInstance__14RPSysPlayerMgr->getSpeakerFlag(
-                                pObj->mPlayer));
-                        spInstance__13RPSndAudioMgr->startSystemSeWithRemote(
-                            "RP_COMMON_SE_KEY_NG_01_TVSP",
-                            spInstance__14RPSysPlayerMgr->getSpeakerFlag(
-                                pObj->mPlayer));
-                    } else {
-                        BOOL bNotSameParty;
-                        if (spInstance__17RPSysProjectLocal->mPack ==
-                                RPSysSceneCreator::EPackID_PartyPack &&
-                            ((PlayerMgrSub*)spInstance__14RPSysPlayerMgr)->mPlayerNum == 2 &&
-                            ((PlayerMgrSub*)spInstance__14RPSysPlayerMgr)->mRemoteNum == 2) {
-                            bNotSameParty = FALSE;
-                        } else {
-                            bNotSameParty = TRUE;
-                        }
-                        if (bNotSameParty) {
-                            fn_801E1708(pObj, 1);
-                        } else {
-                            fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
-                            fn_801C9778(pObj->mpUnk30, 0);
-                            fn_801DFBF0(pObj, pObj->mPlayer, pObj->mSel);
-                            pObj->mState = 0xE;
-                        }
-                    }
+                    fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
+                    fn_801C9778(pObj->mpUnk30, 0);
+                    fn_801DFBF0(pObj, pObj->mPlayer, pObj->mSel);
+                    pObj->mState = 0xE;
+                }
+            } else if (pObj->IsMiiTaken(pObj->mSel)) {
+                RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                    lbl_803863F0 + 0x12A, SpeakerFlag(pObj->mPlayer));
+                RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                    lbl_803863F0 + 0x146, SpeakerFlag(pObj->mPlayer));
+            } else {
+                bool ask;
+                if (spInstance__17RPSysProjectLocal->mPack ==
+                        RPSysSceneCreator::EPackID_PartyPack &&
+                    ((PlayerMgrSub*)spInstance__14RPSysPlayerMgr)->mPlayerNum == 2 &&
+                    ((PlayerMgrSub*)spInstance__14RPSysPlayerMgr)->mRemoteNum == 2) {
+                    ask = false;
+                } else {
+                    ask = true;
+                }
+                if (ask) {
+                    fn_801E1708(pObj, 1);
+                } else {
+                    fn_801DF0A4(pObj->mpPlayerSelect, pObj->mSel, 2, 0);
+                    fn_801C9778(pObj->mpUnk30, 0);
+                    fn_801DFBF0(pObj, pObj->mPlayer, pObj->mSel);
+                    pObj->mState = 0xE;
                 }
             }
         }
@@ -1435,43 +1339,40 @@ struct Unk801DF984Pane {
     f32 mUnkA0;               // at 0xA0
 };
 
-// TODO(fork): 99.65% registers: every instruction is right; the two sound-start
-// calls keep the speaker flag in r29 and the sound id in r28 where retail has
-// the flag in r28 and the id in r29.
 /**
  * @brief Plays the cursor sound effect at the player's cursor position
  *
  * @param pObj Object
- * @param idx Entry index
+ * @param item Entry index
  * @param pPos Cursor position, or NULL to read it from the layout
  */
-extern "C" void fn_801DF984(RPSportsObj* pObj, int idx, void* pPos) {
-    nw4r::math::VEC2* pVec = (nw4r::math::VEC2*)pPos;
-    EGG::Vector2f pos;
-    if (pVec != NULL) {
-        pos.x = pVec->x / (f32)(u16)((u32)RPGrpScreen::GetSizeXMax() >> 1);
-        pos.y = pVec->y / (f32)(u16)((u32)RPGrpScreen::GetSizeYMax() >> 1);
+extern "C" void fn_801DF984(RPSportsObj* pObj, int item, void* pPos) {
+    const EGG::Vector2f* pCursor = (const EGG::Vector2f*)pPos;
+    nw4r::math::VEC2 pos;
+    if (pCursor != NULL) {
+        pos.x = pCursor->x / (f32)(u16)(EGG::Screen::GetSizeXMax() / 2);
+        pos.y = pCursor->y / (f32)(u16)(EGG::Screen::GetSizeYMax() / 2);
     } else {
-        Unk801DF984Pane* pPane =
-            (Unk801DF984Pane*)fn_801DEFF0(pObj->mpPlayerSelect, idx);
-        pos.set(pPane->mUnk90 / (f32)(u16)((u32)RPGrpScreen::GetSizeXMax() >> 1),
-                pPane->mUnkA0 / (f32)(u16)((u32)RPGrpScreen::GetSizeYMax() >> 1));
+        nw4r::lyt::Pane* pPane = fn_801DEFF0(pObj->mpPlayerSelect, item);
+        // the quotients are named locals stored afterwards (y in f2, x in f0)
+        f32 y = pPane->GetGlobalMtx()._13 /
+                (f32)(u16)(EGG::Screen::GetSizeYMax() / 2);
+        f32 x = pPane->GetGlobalMtx()._03 /
+                (f32)(u16)(EGG::Screen::GetSizeXMax() / 2);
+        pos.y = y;
+        pos.x = x;
     }
 
-    if (idx < 3) {
-        spInstance__13RPSndAudioMgr->startPointCursorSe(
+    if (item < 3) {
+        RPSndAudioMgr::instance()->startPointCursorSe(
             lbl_803863F0 + 0x52, pos, 0.5f, 0);
-    } else if (idx < 5) {
-        u32 flag = spInstance__14RPSysPlayerMgr->getSpeakerFlag(pObj->mPlayer);
-        const char* name = lbl_803863F0 + 0x6D;
-        RPSndAudioMgr* pMgr = spInstance__13RPSndAudioMgr;
-        pMgr->startSystemSeWithRemote(name, flag);
-        flag = spInstance__14RPSysPlayerMgr->getSpeakerFlag(pObj->mPlayer);
-        name = lbl_803863F0 + 0x88;
-        pMgr = spInstance__13RPSndAudioMgr;
-        pMgr->startSystemSeWithRemote(name, flag);
+    } else if (item < 5) {
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            lbl_803863F0 + 0x6D, SpeakerFlag(pObj->mPlayer));
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            lbl_803863F0 + 0x88, SpeakerFlag(pObj->mPlayer));
     } else {
-        spInstance__13RPSndAudioMgr->startPointCursorSe(
+        RPSndAudioMgr::instance()->startPointCursorSe(
             lbl_803863F0 + 0xA3, pos, 0.5f, 0);
     }
 }
@@ -1485,43 +1386,33 @@ extern "C" void fn_801DE594(void* pOut, void* pThis, s32 idx);
  * @param arg0 Player index
  * @param arg1 Selected entry
  */
-// TODO(fork): 99.08% registers: the audio locals keep rotated callee-saved
-// registers; every instruction and relocation matches.
-extern "C" void fn_801DFBF0(RPSportsObj* pObj, int arg0, int arg1) {
-    const char* names[4] = {
+/**
+ * @brief Plays the Mii selection effect and sound
+ *
+ * @param pObj Object
+ * @param player Player index
+ * @param item Selected entry
+ */
+extern "C" void fn_801DFBF0(RPSportsObj* pObj, int player, int item) {
+    const char* effectNames[4] = {
         "Seq_choice_mii_blue",
         "Seq_choice_mii_red",
         "Seq_choice_mii_green",
         "Seq_choice_mii_yellow",
     };
-    RPSysEffect effect(names[arg0], 3, 0);
+    RPSysEffect effect(effectNames[player], 3, 0);
 
     effect.create();
 
-    nw4r::math::_VEC2 pos;
-    fn_801DE594(&pos, pObj->mpPlayerSelect, arg1);
-
-    f32 x;
-    f32 y = pos.y;
-    x = pos.x;
-    nw4r::math::_VEC3 vec;
-    vec.x = x;
-    vec.y = y;
-    vec.z = 0.0f;
-    effect.setPos(*(const nw4r::math::VEC3*)&vec);
+    EGG::Vector2f pos;
+    fn_801DE594(&pos, pObj->mpPlayerSelect, item);
+    effect.setPos(nw4r::math::VEC3(pos.x, pos.y, 0.0f));
     effect.update();
 
-    const char* pName;
-    RPSndAudioMgr* pMgr;
-    u32 flag;
-    flag = spInstance__14RPSysPlayerMgr->getSpeakerFlag(pObj->mPlayer);
-    pName = lbl_803863F0 + 0xBE;
-    pMgr = spInstance__13RPSndAudioMgr;
-    pMgr->startSystemSeWithRemote(pName, flag);
-    flag = spInstance__14RPSysPlayerMgr->getSpeakerFlag(pObj->mPlayer);
-    pName = lbl_803863F0 + 0xD9;
-    pMgr = spInstance__13RPSndAudioMgr;
-    pMgr->startSystemSeWithRemote(pName, flag);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        lbl_803863F0 + 0xBE, SpeakerFlag(pObj->mPlayer));
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        lbl_803863F0 + 0xD9, SpeakerFlag(pObj->mPlayer));
 }
 
 extern "C" RPSysSystemWinMgr* spInstance__17RPSysSystemWinMgr;
@@ -1544,9 +1435,6 @@ extern "C" void fn_801E06D8(RPSportsObj* pObj, u8 arg1, u8 arg2);
  * @param pObj Object
  * @param arg1 Whether the state machine runs this frame
  */
-// TODO(fork): 99.13% registers: state 0x14 loads mResult a few instructions
-// later than retail; its empty state 0x10 and 0x13 branches are what retail
-// compares before falling to the tail.
 extern "C" void fn_801E23B0(RPSportsObj* pObj, int arg1) {
     if (pObj->mState == 0) {
         fn_801E218C(pObj, arg1);
@@ -1705,15 +1593,17 @@ extern "C" void fn_801E23B0(RPSportsObj* pObj, int arg1) {
             // retail compares state 0x13 and falls through to the tail
         } else if (pObj->mState == 0x14) {
             RPSysSystemWinMgr* pWin = spInstance__17RPSysSystemWinMgr;
-            if (pObj->mSubState == 2 || pObj->mSubState == 4) {
-                if (pWin->mResult == RPSysSystemWinMgr::RESULT_CONTINUE) {
+            RPSysSystemWinMgr::E_RESULT result = pWin->mResult;
+            s32 subState = pObj->mSubState;
+            if (subState == 2 || subState == 4) {
+                if (result == RPSysSystemWinMgr::RESULT_CONTINUE) {
                     fn_801E162C(pObj, 1);
                 }
-            } else if (pWin->mResult == RPSysSystemWinMgr::RESULT_4 ||
-                       pWin->mResult == RPSysSystemWinMgr::RESULT_YES) {
+            } else if (result == RPSysSystemWinMgr::RESULT_4 ||
+                       result == RPSysSystemWinMgr::RESULT_YES) {
                 fn_801E162C(pObj, 1);
-            } else if (pWin->mResult == RPSysSystemWinMgr::RESULT_5 ||
-                       pWin->mResult == RPSysSystemWinMgr::RESULT_NO) {
+            } else if (result == RPSysSystemWinMgr::RESULT_5 ||
+                       result == RPSysSystemWinMgr::RESULT_NO) {
                 fn_801E162C(pObj, 0);
             }
         }

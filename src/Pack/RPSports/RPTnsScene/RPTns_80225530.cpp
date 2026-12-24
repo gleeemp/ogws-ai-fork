@@ -1208,11 +1208,9 @@ extern "C" void fn_8021DAC4(u8* p, u16 frames, RPGrpModel* pModel0,
                             RPGrpModel* pModel1);
 
 // Extern Functions
-extern "C" void fn_80218F9C(Unk803C4230* pObj);
 extern "C" void fn_801BE444(void* pObj);
 
 // Extern Data
-extern "C" void* lbl_803C4230[];             // vtable of Unk803C4230
 extern "C" const char lbl_8038B4A0[];        // joint name table
 extern "C" const char* lbl_803C4150[]; // animation name table
 extern "C" const char* lbl_804BDDE0;   // trial model archive
@@ -1291,44 +1289,26 @@ extern "C" void fn_8022750C(Unk803C4230* pObj,
 /**
  * @brief Builds the trial: the kokeshi, the three model nodes and its state
  *
- * @param pObj Object
  * @param pGenInfo Mii generation parameters
  * @param pOwner Owner handed in by the caller
- * @return The object
  */
-// TODO(fork): 97.46% other: the last two instructions are the null check MWCC
-// puts before a placement new; retail's loop is the compiler constructing the
-// history array as a member of the real constructor, whose base constructor
-// fn_80218F9C lives in another unit. The vptr store is written out here, as in
-// the neighbouring units that keep their fn_ symbol.
-extern "C" Unk803C4230* fn_80227778(Unk803C4230* pObj,
-                                    const RPSysKokeshiGenInfo* pGenInfo,
-                                    Unk803C4230Owner* pOwner) {
-    fn_80218F9C(pObj);
-    *(void**)pObj = lbl_803C4230;
-
-    UnkTns80225A00Entry* p = pObj->mHistory;
-    do {
-        new (&p->anm) Unk8022C11C();
-    } while (++p < &pObj->mHistory[4]);
-
-    pObj->mpKokeshi = NULL;
+Unk803C4230::Unk803C4230(const RPSysKokeshiGenInfo* pGenInfo,
+                         Unk803C4230Owner* pOwner) {
+    mpKokeshi = NULL;
     if (pGenInfo != NULL) {
-        pObj->mpKokeshi = new RPSysKokeshi(pGenInfo);
+        mpKokeshi = new RPSysKokeshi(pGenInfo);
     }
 
-    pObj->mpUnk4C = (Unk803C4230Node*)new Unk803C17E8();
-    pObj->mpUnk50 = (Unk803C4230Node*)new Unk803C17E8();
-    pObj->mpUnk54 = (Unk803C4230Node*)new Unk803C17E8();
+    mpUnk4C = (Unk803C4230Node*)new Unk803C17E8();
+    mpUnk50 = (Unk803C4230Node*)new Unk803C17E8();
+    mpUnk54 = (Unk803C4230Node*)new Unk803C17E8();
 
-    pObj->mpUnkAC = pOwner;
-    pObj->mUnkB0 = 0;
-    pObj->mJointIndex0 = 0;
-    pObj->mJointIndex1 = 0;
-    pObj->mUnkB4 = 1.0f;
-    pObj->mUnkB8 = 0;
-
-    return pObj;
+    mpUnkAC = pOwner;
+    mUnkB0 = 0;
+    mJointIndex0 = 0;
+    mJointIndex1 = 0;
+    mUnkB4 = 1.0f;
+    mUnkB8 = 0;
 }
 
 /**

@@ -29,6 +29,7 @@ extern Unk80201A48Mgr* lbl_804BF730;
 extern void* lbl_804BF740;
 f32 lbl_804BF758;
 s32 lbl_804BF75C;
+u32 lbl_804BF760[2];
 f32 lbl_804BDD18 = 60.0f;
 f32 lbl_804BDD1C = 15.0f;
 f32 lbl_804BDD20 = 3.0f;
@@ -37,7 +38,63 @@ f32 lbl_804BDD28 = 20.0f;
 f32 lbl_804BDD2C = 80.0f;
 f32 lbl_804BDD30 = -3.0f;
 f32 lbl_804BDD34 = 3.0f;
-extern char lbl_80389958[];
+extern const u32 lbl_80389928[12] = {
+    0x000074C5, 0x00000000, 0x00000003, 0x000074C4, 0x00000000, 0x00000002,
+    0x000074C3, 0x00000000, 0x00000001, 0x000074C2, 0x00000000, 0x00000000
+};
+const char lbl_80389958[38] = "trainingResult_00_inoutScene_00.brlan";
+const char lbl_8038997E[33] = "trainingResult_00_medal_00.brlan";
+const char lbl_8038999F[34] = "trainingResult_00_inIcon_00.brlan";
+const char lbl_803899C1[36] = "trainingResult_00_keepIcon_00.brlan";
+const char lbl_803899E5[36] = "trainingResult_00_tpaMedal_00.brlan";
+const char lbl_80389A09[40] = "trainingResult_00_activeButton_00.brlan";
+const char lbl_80389A31[38] = "trainingResult_00_pushButton_00.brlan";
+const char lbl_80389A57[39] = "trainingResult_00_offOnButton_00.brlan";
+const char lbl_80389A7E[11] = "N_scene_00";
+const char lbl_80389A89[12] = "N_button_00";
+const char lbl_80389A95[10] = "N_face_00";
+const char lbl_80389A9F[11] = "N_medal_00";
+const char lbl_80389AAA[13] = "N_hiScore_00";
+const char lbl_80389AB7[11] = "P_medal_00";
+const char lbl_80389AC2[12] = "P_button_00";
+const char lbl_80389ACE[12] = "P_button_01";
+const char lbl_80389ADA[11] = "N_typeA_00";
+const char lbl_80389AE5[11] = "N_typeB_00";
+const char lbl_80389AF0[11] = "N_typeC_00";
+const char lbl_80389AFB[15] = "T_gameTitle_00";
+const char lbl_80389B0A[10] = "T_name_00";
+const char lbl_80389B14[10] = "T_name_01";
+const char lbl_80389B1E[12] = "T_button_00";
+const char lbl_80389B2A[12] = "T_button_01";
+const char lbl_80389B36[13] = "T_hiScore_00";
+const char lbl_80389B43[13] = "T_hiScore_01";
+const char lbl_80389B50[11] = "T_score_09";
+const char lbl_80389B5B[11] = "T_score_13";
+const char lbl_80389B66[11] = "T_score_18";
+const char lbl_80389B71[11] = "T_score_10";
+const char lbl_80389B7C[11] = "T_score_14";
+const char lbl_80389B87[11] = "T_score_15";
+const char lbl_80389B92[11] = "T_score_11";
+const char lbl_80389B9D[11] = "T_score_16";
+const char lbl_80389BA8[11] = "T_score_17";
+const char lbl_80389BB3[11] = "T_score_00";
+const char lbl_80389BBE[11] = "T_score_03";
+const char lbl_80389BC9[11] = "T_score_04";
+const char lbl_80389BD4[11] = "T_score_01";
+const char lbl_80389BDF[11] = "T_score_05";
+const char lbl_80389BEA[11] = "T_score_06";
+const char lbl_80389BF5[11] = "T_score_02";
+const char lbl_80389C00[11] = "T_score_07";
+const char lbl_80389C0B[11] = "T_score_08";
+const char lbl_80389C16[20] = "Scm_platinum_wait01";
+const char lbl_80389C2A[20] = "Scm_platinum_wait02";
+const char lbl_80389C3E[20] = "Scm_platinum_wait03";
+const char lbl_80389C52[16] = "Scm_gold_wait01";
+const char lbl_80389C62[16] = "Scm_gold_wait02";
+const char lbl_80389C72[18] = "Scm_silver_wait01";
+const char lbl_80389C84[18] = "Scm_silver_wait02";
+const char lbl_80389C96[18] = "Scm_bronze_wait01";
+const char lbl_80389CA8[568] = "Scm_bronze_wait02\0Scm_medalbronze_flash\0Scm_medalsilver_flash\0Scm_medalgold_flash\0Scm_medalplatinum_flash\0W_face_01\0N_AButton_00\0STRM_Training_Result03\0STRM_Training_Result02\0STRM_Training_Result01\0SE_TR_Common_Medal_Copper\0VOICE_TR_Common_BronzeMedal\0SE_TR_Common_Medal_Silver\0VOICE_TR_Common_SilverMedal\0SE_TR_Common_Medal_Gold\0VOICE_TR_Common_GoldMedal\0SE_TR_Common_Medal_Platinum\0VOICE_TR_Common_PlatinumMedal\0T_medalN_00\0T_medalN_01\0SE_TR_Common_Sports_MyBestRecord\0VOICE_TR_Common_HighScore\0trainingResult.arc\0trainingResult_00.brlyt\0B_button_00\0B_button_01";
 extern char lbl_80389EE0[];
 
 /**
@@ -210,8 +267,8 @@ struct Unk802030CCProto {
 };
 
 extern Unk802030CCProto lbl_803C3198;
-extern char lbl_803C3344[];
-extern char lbl_803C33B0[];
+extern void* lbl_803C3344[27];
+extern void* lbl_803C33B0[22];
 
 extern "C" void fn_801C4994(void* pObj);
 extern "C" void* fn_801F1CF0(void* pObj);
@@ -299,7 +356,7 @@ struct Unk80202D34Pos {
 extern "C" void* fn_801F9390(void* pObj, int arg);
 
 // Extern Data
-extern void* lbl_803C31E4[];
+extern void* lbl_803C31E4[88];
 
 // Extern Functions
 extern "C" void fn_801AF40C();
@@ -308,9 +365,13 @@ extern "C" u8* fn_801F84B8(void* pObj);
 
 // Extern Data
 extern RPGrpScreen* spCurrentScreen__13RPGrpRenderer;
-extern u8 lbl_804C21B0;
-extern u8 lbl_804C21B1;
-extern u8 lbl_804C21B2;
+extern const u8 lbl_804C21B0 = 0xFF;
+extern const u8 lbl_804C21B1 = 0xFF;
+extern const u8 lbl_804C21B2 = 0xFF;
+extern const f32 lbl_804C21B4 = 0.0f;
+extern const f32 lbl_804C21B8 = -1.0f;
+extern const f32 lbl_804C21BC = 1.0f;
+extern const f64 lbl_804C21C0 = 4503601774854144.0;
 
 // Extern Functions
 extern "C" u8 fn_801F7FE4();
@@ -1142,7 +1203,7 @@ extern "C" void* fn_802030CC(Unk80201A48* pThis) {
     fn_801C4994(pThis);
     fn_801F1CF0((u8*)pThis + 0x2C);
     pView->mpVTable28 = (void**)lbl_803C3344;
-    pView->mpVTable2C = (void**)(lbl_803C3344 + 0x18);
+    pView->mpVTable2C = (void**)((char*)lbl_803C3344 + 0x18);
 
     pView->mSubs[0].mpVTable = (void**)lbl_803C33B0;
     pView->mSubs[0].mpObj = NULL;
@@ -1882,3 +1943,68 @@ extern "C" void fn_80201A48(Unk80201A48* pObj) {
     pObj->field_0x258 += 1.0f;
     pObj->pLayout->calc();
 }
+
+// ---- Data of this unit, under the names config/RSPE01_01/symbols.txt gives it ----
+// Each pointer table keeps its relocations: every entry names its target.
+extern u8 fn_80201A30[];
+extern u8 fn_80201A2C[];
+extern u8 fn_80201A44[];
+extern u8 fn_80201A3C[];
+extern u8 update__17RPUtlBaseSequenceFv[];
+extern u8 enterStart__17RPUtlBaseSequenceFv[];
+extern u8 unk08__11Unk801F18FCFP15Unk801F18FCNode[];
+
+// lbl_803C3198 stays an extern declaration: the code reads it through the
+// Unk802030CCProto view, and defining it here as well as the two tables fn_802030CC
+// also references makes the compiler share one .data base register between them,
+// which moves that function off its current match.
+
+const char* lbl_803C31B8[11] = {
+    lbl_80389A7E, lbl_80389A89, lbl_80389A95, lbl_80389A9F, lbl_80389AAA, lbl_80389AB7,
+    lbl_80389AC2, lbl_80389ACE, lbl_80389ADA, lbl_80389AE5, lbl_80389AF0,
+};
+
+// Text names, then eighteen member-function records as raw words: the
+// original initializers name methods of a class this unit does not declare.
+void* lbl_803C31E4[88] = {
+    (void*)&lbl_80389AFB, (void*)&lbl_80389B0A, (void*)&lbl_80389B14, (void*)&lbl_80389B1E,
+    (void*)&lbl_80389B2A, (void*)&lbl_80389B36, (void*)&lbl_80389B43, (void*)&lbl_80389B50,
+    (void*)&lbl_80389B5B, (void*)&lbl_80389B66, (void*)&lbl_80389B71, (void*)&lbl_80389B7C,
+    (void*)&lbl_80389B87, (void*)&lbl_80389B92, (void*)&lbl_80389B9D, (void*)&lbl_80389BA8,
+    (void*)&lbl_80389BB3, (void*)&lbl_80389BBE, (void*)&lbl_80389BC9, (void*)&lbl_80389BD4,
+    (void*)&lbl_80389BDF, (void*)&lbl_80389BEA, (void*)&lbl_80389BF5, (void*)&lbl_80389C00,
+    (void*)&lbl_80389C0B, (void*)&lbl_80389C16, (void*)&lbl_80389C2A, (void*)&lbl_80389C3E,
+    (void*)&lbl_80389C52, (void*)&lbl_80389C62, (void*)&lbl_80389C72, (void*)&lbl_80389C84,
+    (void*)&lbl_80389C96, (void*)&lbl_80389CA8,
+    0, (void*)0x28, (void*)0x28, 0, (void*)0x24, (void*)0x28,
+    0, (void*)0x30, (void*)0x28, 0, (void*)0x2C, (void*)0x28,
+    0, (void*)0x38, (void*)0x28, 0, (void*)0x34, (void*)0x28,
+    0, (void*)0x40, (void*)0x28, 0, (void*)0x3C, (void*)0x28,
+    0, (void*)0x48, (void*)0x28, 0, (void*)0x44, (void*)0x28,
+    0, (void*)0x50, (void*)0x28, 0, (void*)0x4C, (void*)0x28,
+    0, (void*)0x58, (void*)0x28, 0, (void*)0x54, (void*)0x28,
+    0, (void*)0x60, (void*)0x28, 0, (void*)0x5C, (void*)0x28,
+    0, (void*)0x68, (void*)0x28, 0, (void*)0x64, (void*)0x28,
+};
+
+void* lbl_803C3344[27] = {
+    0, 0,
+    (void*)&fn_802036FC, (void*)&update__17RPUtlBaseSequenceFv,
+    (void*)&enterStart__17RPUtlBaseSequenceFv, (void*)&fn_80202BA4,
+    0, 0,
+    (void*)&unk08__11Unk801F18FCFP15Unk801F18FCNode,
+    (void*)&fn_802029C4, (void*)&fn_8020280C, (void*)&fn_80202708, (void*)&fn_80202538,
+    (void*)&fn_802023B0, (void*)&fn_80201E78, (void*)&fn_80201E64, (void*)&fn_80201DE8,
+    (void*)&fn_80201D94, (void*)&fn_80201D1C, (void*)&fn_80201C80, (void*)&fn_80201BA8,
+    (void*)&fn_80201B94, (void*)&fn_80201A48, (void*)&fn_80201A30, (void*)&fn_80201A2C,
+    (void*)&fn_80201A44, (void*)&fn_80201A3C,
+};
+
+void* lbl_803C33B0[22] = {
+    0, 0,
+    (void*)&fn_802036BC, (void*)&fn_8020376C, (void*)&fn_8020373C,
+    0, 0, 0, 0, 0,
+    (void*)0x57726f6e, (void*)0x6720536f, (void*)0x756e6420, (void*)0x4e616d65,
+    (void*)0x203c2025, (void*)0x73203e0a, 0, 0,
+    (void*)0x5250536e, (void*)0x64417564, (void*)0x696f4d67, (void*)0x722e6800,
+};

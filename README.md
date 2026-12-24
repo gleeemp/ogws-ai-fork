@@ -25,7 +25,7 @@ upstream project, and nothing here is offered upstream as a pull request.
 
 ## Progress compared with upstream
 
-A snapshot from 2026-12-23: 80.01% of code matched, 49.66% of code linked, and 13,478 of 14,122 functions matched.
+A snapshot from 2026-12-24: 84.74% of code matched, 52.67% of code linked, and 13,696 of 14,122 functions matched.
 The figure under the code rules is lower, because some matched functions still use forms the project rules do not
 accept.
 
@@ -33,7 +33,7 @@ Some functions are assembly, because the original was: special registers, cache 
 monitor and the paired-single maths. [docs/assembly.md](docs/assembly.md) names every one of them and marks those this
 fork added. All other source is C and C++.
 
-**A further 2.68% of code (171 functions) is equivalent but not matching**: its C behaves like retail but does not
+**A further 1.68% of code (101 functions) is equivalent but not matching**: its C behaves like retail but does not
 compile to the same bytes. It is in [equiv/](equiv/README.md), is not linked into the build and is not counted in
 the figures above.
 

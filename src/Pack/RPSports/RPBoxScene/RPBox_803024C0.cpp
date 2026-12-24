@@ -245,9 +245,11 @@ static inline bool IsStopped(const f32& timer) {
 /**
  * @brief Runs the camera body of one frame and places the camera
  */
-// TODO(fork): 98.5% registers: the rate constant lands in f5 where retail keeps
-// it in f6, which moves the whole tail of the function one FPR down; every
-// operation, referent and store already agrees.
+// TODO(fork): 99.97% scheduling: with returnRate declared before turnRate every
+// float register agrees with retail; what is left is the order of the two pool
+// loads (0.03f, then 0.1f) in the punch block, which no declaration or statement
+// order in the source moves: retail issues them low constant first while its
+// products run in the other order.
 extern "C" void fn_80302C38(RPBoxRoot* pObj) {
     f32 inverse;
     static const f32 sDamp[2] = {0.99f, 0.95f};
@@ -307,11 +309,10 @@ extern "C" void fn_80302C38(RPBoxRoot* pObj) {
 
     if (IsStopped(pObj->mUnk23C) && pObj->mState.mState == 0) {
         f32 step = lbl_804BDC2C * lbl_804BDC30;
-        f32 turnRate = ScaleRate(rate, 0.1f * step);
         f32 returnRate = ScaleRate(rate, 0.03f * step);
+        f32 turnRate = ScaleRate(rate, 0.1f * step);
 
-        f32 punchTime = pObj->mUnk240;
-        if (punchTime < 0.0f) {
+        if (pObj->mUnk240 < 0.0f) {
             if (!(pObj->mUnk268 & 1) && guard) {
                 pObj->mpCamera->mPos.x =
                     Lerp(pObj->mpCamera->mPos.x, 0.0f, returnRate);
@@ -319,7 +320,7 @@ extern "C" void fn_80302C38(RPBoxRoot* pObj) {
                     Lerp(pObj->mpCamera->mPos.z, 0.0f, returnRate);
             }
         } else {
-            pObj->mUnk240 = AdvanceTimer(pObj->mUnk240, 1.0f);
+            pObj->mUnk240 = AdvanceTimer(pObj->mUnk240, rate);
             pObj->mpCamera->mPos.x = pos.x;
             pObj->mpCamera->mPos.z = pos.z;
             if (pObj->mUnk240 >= pObj->mUnk248) {
@@ -473,7 +474,10 @@ extern "C" void fn_803030DC(RPBoxRoot* pObj) {
     UpdateMtx(pObj, camera, view, mtx);
 }
 
-// TODO(fork): 98.0% load order around the camera body reset
+// TODO(fork): 97.96% registers: the camera tail is six instructions -- retail loads vel.x into f1
+// before the mMass store and keeps the 1.0f mass argument to the end, while ours keeps vel.y and
+// vel.z live across the two mass stores, which takes f2/f3 and moves 2.0f into f1; every
+// referent, operation and store agrees.
 extern "C" void fn_80303964(RPBoxRoot* pObj) {
     RPBoxCameraSway* pShake = pObj->mpShake;
     pShake->mUnkC = 0.0f;

@@ -646,9 +646,9 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
 extern const f32 lbl_804C4040;
 
 //! Maps a value from one range to another (fabricated)
-static inline f32 RemapFrame(f32 value, f32 inMin, f32 outMin, f32 inMax, f32 outMax) {
+static inline f32 RemapFrame(const f32& value, const f32& inMin, const f32& outMin, const f32& inMax, const f32& outMax) {
     f32 range = inMax - inMin;
-    return (outMin == range) ? outMin : outMin + (outMax * (value - inMin)) / range;
+    return (range == outMin) ? outMin : outMin + (outMax * (value - inMin)) / range;
 }
 
 //! Object whose virtual table sits after its data (fabricated)
@@ -688,8 +688,9 @@ struct Unk802972E0Obj {
  * @param flag Whether to force the update
  * @param value Effect value
  */
-// TODO(fork): 98.27% registers: the inlined remap allocates inMax/outMin to
-// f2/f3 where retail uses f3/f2, swapping fmuls/fdivs operands.
+// TODO(fork): 98.81% registers: the range_left comparison swap (range ==
+// outMin) improved from 98.75%; the type==0xA branch still swaps the
+// inMax/range web (f2) with the outMin/result web (f3) where retail uses f3/f2.
 extern "C" void fn_80297190(u8* pObj, u32 type, s32 flag, f32 value) {
     if (*(u8*)(pObj + 0x50) == 0 || flag != 0) {
         if (type == 0xB) {
@@ -750,18 +751,17 @@ extern u8* lbl_804BF908;
  * @param pOutType Found type (optional)
  * @return Whether a clear point was found
  */
-// TODO(fork): 98.12% registers: the initial pos copy is lfs/stfs where retail
-// copies words (lwz x3 then stw x3), and the loop-head loads index/count in
-// the opposite order.
+// TODO(fork): 98.83% registers: copy-init of pos now word-copies (lwz/stw),
+// but retail schedules all three loads before the stores and defers the &pos
+// addi to the call; ours interleaves them. Loop-head load order still differs.
 extern "C" s32 fn_802974B0(u8* pObj, nw4r::math::VEC3* pOutPos, u16* pOutType) {
     nw4r::math::VEC2 dir;
-    Vec pos;
     nw4r::math::VEC2 v2;
     u16 hitType;
 
     nw4r::math::VEC3* pCtx = (nw4r::math::VEC3*)fn_80292294(lbl_804BF868);
     fn_802A39BC(&dir, (const Vec*)pCtx, (const Vec*)(pObj + 0xAC));
-    pos = *(Vec*)(pObj + 0xAC);
+    Vec pos = *(Vec*)(pObj + 0xAC);
     fn_802A38E0(&dir);
 
     {
@@ -1126,10 +1126,11 @@ struct Unk80297A00Effect {
  * @param arg1 Use the strong contact type
  * @param arg2 Whether to force the update
  */
-// TODO(fork): 73.22% big: the six accumulator zeros are scalar stores now
-// (frame 0x4B0 -> 0x460 against retail's 0x420), but the post-contact block
-// retail runs at 0x80297E40 (the sumVec/mVel additions and the mField1A0
-// lerp between lbl_804C4060 and lbl_804C4034) has no counterpart here yet.
+// TODO(fork): 73.22% big: the body is complete, but the frame is 0x460 against
+// retail's 0x420 and eleven FPRs are saved against retail's eight, so every
+// stack slot below the accumulators is four bytes out; the loop head also lands
+// after the contact math where retail keeps it first. The locals need rebuilding
+// from the retail frame, not another spelling.
 extern "C" void fn_80297A00(Unk802973F4Ball* pObj, s32 arg1, s32 arg2) {
     u8* pCol = lbl_804BF908;
     s32 contactCount = 0;
@@ -1490,9 +1491,10 @@ extern const u32 lbl_804C4454;
  * @param pObj Object
  * @param arg Whether to force the update
  */
-// TODO(fork): 87.21% registers: the zeros are scalar stores now (frame 0xE0 ->
-// 0xB0 against retail's 0xA0), but retail keeps one stack base in r29 across
-// the cross-product temporaries where ours gives each its own slot.
+// TODO(fork): 91.47% registers: the frame and the stack slots now match retail
+// (one scratch vector through the whole cross-product block, one proj/diff
+// pair), but the load order of v50 and the branchless form retail gives the
+// second state test still differ.
 extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     pObj->unk54 += 1;
     pObj->unk58 = pObj->unk54 / 4;
@@ -1516,22 +1518,23 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     nw4r::math::VEC3Add(&pObj->mVel, &pObj->mVel, &v5C);
     pObj->unk8C *= 0.997f;
 
+    nw4r::math::VEC3 v50;
+    nw4r::math::VEC3 v44;
+    nw4r::math::VEC3 proj;
+    nw4r::math::VEC3 diff;
+
     s32 flag = 0;
     if ((pObj->unk54 < 8 || pObj->unk90 == 0) && pObj->unk98 != 1) {
         flag = 1;
     }
     if (flag) {
-        nw4r::math::VEC3 v50;
         v50.x = pObj->mVel.x;
         v50.y = lbl_804C4030;
         v50.z = pObj->mVel.z;
         if (fn_8029605C(&v50, &v50) != lbl_804C4030) {
-            nw4r::math::VEC3 v44;
             fn_8029128C(lbl_804BF868, pObj->mpPos->y, &v44);
             f32 dot = nw4r::math::VEC3Dot(&v44, &v50);
-            nw4r::math::VEC3 proj;
             nw4r::math::VEC3Scale(&proj, &v50, dot);
-            nw4r::math::VEC3 diff;
             nw4r::math::VEC3Sub(&diff, &v44, &proj);
             pObj->mVel.x +=
                 8e-05f * (diff.x + lbl_804C4084 * proj.x);
@@ -1541,9 +1544,8 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     }
 
     nw4r::math::VEC3 v20;
-    v20.x = pObj->unk6C.x * lbl_804C4044;
-    v20.y = pObj->unk6C.y * lbl_804C4044 + lbl_804C4044;
-    v20.z = pObj->unk6C.z * lbl_804C4044;
+    nw4r::math::VEC3Scale(&v20, &pObj->unk6C, lbl_804C4044);
+    v20.y += lbl_804C4044;
     if (fn_80295FE0(&v20, &v20, -0.002f) == lbl_804C4030) {
         nw4r::math::VEC3Scale(&v20, (const nw4r::math::VEC3*)lbl_804A89CC,
                              -0.002f);
@@ -1553,22 +1555,20 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     nw4r::math::VEC3Scale(&pObj->mVel, &pObj->mVel, 0.999f);
 
     if (pObj->unk50 == 0 || arg != 0) {
-        nw4r::math::VEC3 v14;
+        nw4r::math::VEC3 tmp;
         PSVECCrossProduct((const Vec*)&pObj->mField1A0,
-                          (const Vec*)pObj->unk48, (Vec*)&v14);
-        nw4r::math::VEC3Add(pObj->unk48, pObj->unk48, &v14);
+                          (const Vec*)pObj->unk48, (Vec*)&tmp);
+        nw4r::math::VEC3Add(pObj->unk48, pObj->unk48, &tmp);
         fn_8029605C(pObj->unk48, pObj->unk48);
 
         PSVECCrossProduct((const Vec*)&pObj->mField1A0,
-                          (const Vec*)(pObj->unk48 + 1), (Vec*)&v14);
-        nw4r::math::VEC3Add(pObj->unk48 + 1, pObj->unk48 + 1, &v14);
+                          (const Vec*)(pObj->unk48 + 1), (Vec*)&tmp);
+        nw4r::math::VEC3Add(pObj->unk48 + 1, pObj->unk48 + 1, &tmp);
 
         f32 dot = nw4r::math::VEC3Dot(pObj->unk48 + 1, pObj->unk48);
-        nw4r::math::VEC3 proj;
-        nw4r::math::VEC3Scale(&proj, pObj->unk48, dot);
-        nw4r::math::VEC3 diff;
-        nw4r::math::VEC3Sub(&diff, pObj->unk48 + 1, &proj);
-        fn_8029605C(&diff, &diff);
+        nw4r::math::VEC3Scale(&tmp, pObj->unk48, dot);
+        nw4r::math::VEC3Sub(&tmp, pObj->unk48 + 1, &tmp);
+        fn_8029605C(&tmp, &tmp);
         PSVECCrossProduct((const Vec*)pObj->unk48,
                           (const Vec*)(pObj->unk48 + 1),
                           (Vec*)(pObj->unk48 + 2));
@@ -1586,7 +1586,7 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     if (!near) {
         nw4r::math::VEC3 v8;
         fn_80296E30(&v8, pObj->mpPos, &pObj->unk60);
-        near = nw4r::math::VEC3Dot(&v8, &v8) < f31 * f31;
+        near = nw4r::math::VEC3LenSq(&v8) < f31 * f31;
     }
     if (near) {
         pObj->unk94 += 1;
@@ -1667,9 +1667,6 @@ struct Unk80299528History {
  *
  * @param pObj Object
  */
-// TODO(fork): 91.54% registers: the four history entries and the basis copy
-// match; the history pointer is reloaded twice per entry where retail reloads
-// once, and the boolean materialisation at the end still differs.
 extern "C" void fn_80299528(Unk802973F4Ball* pObj) {
     pObj->unk84 = PSVECMag((const Vec*)&pObj->mVel);
     if (pObj->unk5C != 0) {
@@ -1677,26 +1674,13 @@ extern "C" void fn_80299528(Unk802973F4Ball* pObj) {
         pObj->unk6C.x = 0.0f;
         pObj->unk6C.y = 0.0f;
         pObj->unk6C.z = 0.0f;
-        if (((Unk80299528History*)pObj->mpHistory)[0].type > pObj->unk90) {
-            pObj->unk90 = ((Unk80299528History*)pObj->mpHistory)[0].type;
+        for (s32 i = 0; i < 4; i++) {
+            Unk80299528History& hist = ((Unk80299528History*)pObj->mpHistory)[i];
+            if (hist.type > pObj->unk90) {
+                pObj->unk90 = hist.type;
+            }
+            nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C, &hist.vec);
         }
-        nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C,
-                            &((Unk80299528History*)pObj->mpHistory)[0].vec);
-        if (((Unk80299528History*)pObj->mpHistory)[1].type > pObj->unk90) {
-            pObj->unk90 = ((Unk80299528History*)pObj->mpHistory)[1].type;
-        }
-        nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C,
-                            &((Unk80299528History*)pObj->mpHistory)[1].vec);
-        if (((Unk80299528History*)pObj->mpHistory)[2].type > pObj->unk90) {
-            pObj->unk90 = ((Unk80299528History*)pObj->mpHistory)[2].type;
-        }
-        nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C,
-                            &((Unk80299528History*)pObj->mpHistory)[2].vec);
-        if (((Unk80299528History*)pObj->mpHistory)[3].type > pObj->unk90) {
-            pObj->unk90 = ((Unk80299528History*)pObj->mpHistory)[3].type;
-        }
-        nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C,
-                            &((Unk80299528History*)pObj->mpHistory)[3].vec);
         if (fn_8029605C(&pObj->unk6C, &pObj->unk6C) == lbl_804C4030) {
             pObj->unk6C = *(nw4r::math::VEC3*)lbl_804A89CC;
         }
@@ -1720,8 +1704,9 @@ extern "C" void fn_80299528(Unk802973F4Ball* pObj) {
             mtx._12 = v1C.z;
             fn_80295B24((f32*)&mtx);
             *pObj->unk19C = v28;
+            f32* pMtxOut = pObj->unk198;
             for (s32 i = 0; i < 9; i++) {
-                pObj->unk198[i] = mtx.a[i];
+                pMtxOut[i] = mtx.a[i];
             }
             pObj->mScale =
                 nw4r::math::VEC3(1.35f, lbl_804C4084, 1.35f);
@@ -1895,9 +1880,11 @@ extern "C" void* fn_80291060(void* pField, const Vec* pPoint);
  * @param frame Target animation frame, or -1
  * @param flag Whether to copy the source state after the update
  */
-// TODO(fork): 97.06% registers: three instructions short (call argument load,
-// done flag allocation, field_D0 reload), FPR allocation in the ground-distance
-// block and the state-test pointer/flag registers are swapped.
+// TODO(fork): 98.38% registers: retail reloads the ball pointer for the
+// fn_80299890 call and reloads field_D0 in the last block where this compile
+// reuses one load; the r3/r4 pointer/flag choice in the field_5C test, reset
+// block and state test and the ground-distance FPRs are coloured differently.
+// The done flag matches as an if/else materialisation.
 extern "C" void fn_80299C70(RPGolSimulateManagerObj* pObj, s32 frame, s32 flag) {
     while (((RPGolSimulateManagerObj*)lbl_804BF878)->field_5C != 0 &&
            (frame < 0 || pObj->field_108 != frame)) {
@@ -1957,8 +1944,13 @@ extern "C" void fn_80299C70(RPGolSimulateManagerObj* pObj, s32 frame, s32 flag) 
                 RPGolSimulateManagerObj* pBall =
                     (RPGolSimulateManagerObj*)lbl_804BF878;
                 f32 y = pBall->mpUnk4C->y;
-                s32 done = ((u16)(pBall->field_90 + 0xFFF6) <= 1 &&
-                            y < fn_80292294(lbl_804BF868)->y) ? 1 : 0;
+                s32 done;
+                if ((u16)(pBall->field_90 + 0xFFF6) <= 1 &&
+                    y < fn_80292294(lbl_804BF868)->y) {
+                    done = 1;
+                } else {
+                    done = 0;
+                }
                 if (done != 0) {
                     pObj->field_110 = pObj->field_108;
                 }

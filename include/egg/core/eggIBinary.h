@@ -112,8 +112,6 @@ template <typename T> void IBinary<T>::SetBinary(const void* bin) {
 
 // Outside the class on purpose: retail pools the strings of its asserts with
 // those of the file that uses it, which it does not do for an inline function.
-// TODO(fork): 99.96% other: the pool has no "LGHT" (GetBinaryType returns
-// sLightManagerType.type), so the file and "bin" strings sit 5 bytes early.
 template <typename T> void IBinary<T>::GetBinary(void* bin) const {
 #line 105
     EGG_ASSERT(bin);

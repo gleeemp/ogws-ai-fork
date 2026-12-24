@@ -18,6 +18,16 @@ public:
     virtual void reset();               // at 0x14
     virtual void setMaterialInternal(); // at 0x18
 
+    void setUnk20(u32 value) {
+        unk20 = value;
+    }
+    void setColor(const GXColor& rColor) {
+        mColor = rColor;
+    }
+    void setIntensity(f32 intensity) {
+        mIntensity = intensity;
+    }
+
 public:
     u32 unk20;
     GXColor mColor;             // at 0x24

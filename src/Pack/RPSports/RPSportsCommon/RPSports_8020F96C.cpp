@@ -562,9 +562,6 @@ extern "C" u32 fn_80211550(Unk803C36C8* pObj, u32 arg) DECOMP_DONT_INLINE {
     return arg;
 }
 
-// TODO(fork): 98.94% registers: the zero constant and the animation pointer
-// take swapped scratch registers (r7/r8); every source shape tried gives the
-// same allocation.
 /**
  * @brief Restarts the object's animations and resets its state
  *
@@ -573,8 +570,8 @@ extern "C" u32 fn_80211550(Unk803C36C8* pObj, u32 arg) DECOMP_DONT_INLINE {
 extern "C" void fn_80211480(Unk803C36C8* pObj) {
     pObj->mUnk0C = 0;
     pObj->mState = 2;
+    pObj->mAnmFrameRange = pObj->mpAnm9C->getFrameCtrl().mEndFrame - pObj->mpAnm9C->getFrameCtrl().mStartFrame;
     RPSysLytAnmObj* p1 = pObj->mpAnm9C;
-    pObj->mAnmFrameRange = p1->getFrameCtrl().mEndFrame - p1->getFrameCtrl().mStartFrame;
     p1->mFrameCtrl.mFrame = p1->getFrameCtrl().mStartFrame;
     p1->mFrameCtrl.mFlags = 0;
     p1->mFrameCtrl.mIsEnabled = 1;
@@ -596,9 +593,10 @@ extern "C" u32 fn_8021146C(Unk803C36C8* pObj) {
     return pObj->mState == 3;
 }
 
-// TODO(fork): 99.44% registers, layout: the VEC2 temporaries' stack-slot order
-// and the cursor-state register map still differ; the frame timer test is
-// spelled >= 1.
+// TODO(fork): 99.79% registers, layout: the eight VEC2 temporaries need
+// retail's contiguous 0x28..0x60 slots (ours split 0x8..0x28 and 0x50..0x60),
+// the cached selection sits in r28 where retail uses r29, and the two
+// `bt 2` guards jump to the local label where retail leaves the function.
 /**
  * @brief Updates the sports common menu state machine and cursor
  *
@@ -898,9 +896,10 @@ extern "C" void fn_8021013C(Unk803C36C8* pObj) {
                                         ->mPlayerNo));
                 }
 
+                sel = pObj->mUnk6C;
                 pObj->mUnk0C = 0xE;
-                fn_801CE31C(pObj->mpUnk10, pObj->mUnk6C, 3, pObj->mpLayout);
-                pObj->mAnmFrameRange = fn_801CE040(pObj->mpUnk10, pObj->mUnk6C);
+                fn_801CE31C(pObj->mpUnk10, sel, 3, pObj->mpLayout);
+                pObj->mAnmFrameRange = fn_801CE040(pObj->mpUnk10, sel);
                 if (RPSndAudioMgr::instance()
                         ->getStreamHandle()
                         ->IsAttachedSound()) {

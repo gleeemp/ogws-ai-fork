@@ -3,6 +3,8 @@
 
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbGameResult.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbRangeBoardData.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80265870.h>
 #include <Pack/RPUtility/RPUtlLerp.h>
 #include <Pack/RPUtility/RPUtlObject.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbGame.h>
@@ -155,6 +157,145 @@ extern "C" u8 lbl_803C6D48[];
 extern "C" u8 lbl_803C6DF8[];
 extern "C" RPBsbRangeBoardCallback __ptmf_null;
 
+// Extern Functions (defined in other units)
+extern "C" void fn_80271A50(RPBsbRangeBoard* pObj, u32 index);
+extern "C" void* fn_801F93FC(void* pLayout);
+extern "C" u32 fn_801F93C4(void* pLayout, void* index);
+extern "C" void fn_8025749C(nw4r::math::VEC3* pOut, void* pIn);
+extern "C" void fn_80268894(void* pObj, nw4r::math::VEC3* pPos);
+extern "C" void* fn_8026DB18(void* pObj, void* pArg);
+extern "C" void* fn_8026CEA0(void* pObj);
+extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
+                                       u32 elemSize, u32 count);
+extern "C" void fn_8025EBE8();
+extern "C" void fn_8025EB90();
+extern "C" void fn_802591CC(Unk803C591C* pObj, u32 value, s32 shift);
+extern "C" void fn_802589B8(Unk803C591C* pObj, void* pArg);
+extern "C" void fn_801F9390(void* pLayout, s32 index);
+extern "C" s32 fn_801F8470();
+extern "C" void fn_80271B7C(RPBsbRangeBoard* pThis);
+extern "C" void* fn_80254340(void* pObj);
+extern "C" void* fn_802542E8(void* pObj, int freeFlag);
+
+/**
+ * @brief Constructs the objects of this unit
+ *
+ * @param pThis Range board object
+ * @param pArg Setup argument object
+ */
+extern "C" void fn_802811A0(RPBsbRangeBoard* pThis, Unk80282BC8Arg* pArg) {
+    nw4r::math::VEC3 v;
+    void* pMgr = lbl_804BF740;
+
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x18((RPBsbTimer*)pArg);
+    fn_8025749C(&v, pArg->mpUnk00);
+
+    RPBsbRangeBoardObj118* pObj118 =
+        (RPBsbRangeBoardObj118*)new RPBsbUmpire();
+    pThis->mpUnk118 = pObj118;
+    fn_80268894(pObj118, &v);
+    pThis->mpUnk118->mpOwner = pThis;
+
+    RPBsbRangeBoardObj130* pObj130 =
+        (RPBsbRangeBoardObj130*)::operator new(0x50);
+    if (pObj130 != NULL) {
+        pObj130 =
+            (RPBsbRangeBoardObj130*)fn_8026DB18(pObj130, pThis->mpUnk110);
+    }
+    pThis->mpUnk12C[0] = pObj130;
+    pObj130->mpUnk04 = pArg;
+
+    pObj130 = (RPBsbRangeBoardObj130*)::operator new(0x88);
+    if (pObj130 != NULL) {
+        pObj130 = (RPBsbRangeBoardObj130*)fn_8026CEA0(pObj130);
+    }
+    pThis->mpUnk12C[1] = pObj130;
+    pObj130->mpUnk04 = pArg;
+
+    pThis->mpUnk124 = (Unk803C591C*)__construct_new_array(
+        ::operator new[](0x13D0), (void*)fn_8025EBE8, (void*)fn_8025EB90,
+        0x4F0, 4);
+
+    for (s32 i = 0; i < 4; i++) {
+        Unk803C591C* e = &pThis->mpUnk124[i];
+        e->mUnk34 = 0;
+        fn_802591CC(e, i, fn_801F93C4(lbl_804BF740, (void*)i));
+        e->mUnk114 = 0;
+        e->unk24();
+        fn_802589B8(e, pThis->mpUnk12C[0]);
+        e->mVecDC.x = v.x;
+        e->mVecDC.y = v.y;
+        e->mVecDC.z = v.z;
+        fn_801F9390(pMgr, i);
+        e->mUnkF5 = fn_801F8470();
+    }
+
+    fn_80271B7C(pThis);
+
+    pThis->mpFields = (RPBsbField*)__construct_new_array(
+        ::operator new[](0x1CF8), (void*)fn_80254340, (void*)fn_802542E8,
+        0x94, 0x32);
+
+    f32 value = 1.0f;
+    for (s32 j = 0; j < 0x32; j++) {
+        RPBsbField* pField = &pThis->mpFields[j];
+        pField->VF_0C();
+        pField->mUnk18.x = value;
+        pField->mUnk18.y = value;
+        pField->mUnk18.z = value;
+    }
+
+    pThis->mpUnk128 = pThis->mpTargets;
+
+    pThis->mpGame = new RPBsbGameResultLyt();
+    pThis->mpGame->create();
+}
+
+/**
+ * @brief Cleans up the objects of this unit
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802810E0(RPBsbRangeBoard* pThis) {
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x1C();
+
+    pThis->mpGame->init();
+
+    RPBsbField* pField = pThis->mpFields;
+    for (int i = 0; i < 0x32; i++) {
+        pField->VF_10();
+        pField++;
+    }
+
+    for (int i = 0; i < 4; i++) {
+        pThis->mpUnk124[i].unk28();
+    }
+
+    pThis->mpUnk11C->unk28();
+}
+
+/**
+ * @brief Sets up the objects of this unit
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_80281024(RPBsbRangeBoard* pThis) {
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x20();
+
+    RPBsbField* pField = pThis->mpFields;
+    for (int i = 0; i < 0x32; i++) {
+        pField->VF_14();
+        pField++;
+    }
+
+    void* index = fn_801F93FC(lbl_804BF740);
+    fn_80271A50(pThis, (u32)index);
+    pThis->mpUnk110->mUnk04 = fn_801F93C4(lbl_804BF740, index);
+
+    pThis->mpUnk11C->unk2C();
+    pThis->mpGame->reset();
+}
+
 extern "C" void fn_8027E41C(RPBsbRangeBoard* pThis) {
     RPBsbRangeBoardTarget* pTarget = pThis->mpTargets;
     void* q = pTarget[2].mpVtbl;
@@ -242,15 +383,15 @@ extern "C" void* fn_8027FB1C(void* pObj, s32 freeFlag) {
 // with this unit's own command line, emits retail's name load at the eighth state
 // and the doubled store at the thirteenth, which this body cannot reach (a
 // hand-written pair of stores to 0x1AC is dropped as dead). What blocks the
-// class: RPBsb_80281024.cpp and this unit read the same bytes as
-// mpUnk110/mpUnk124/mpUnk128, words inside states 7 and 8, so both units have to
+// class: this unit's own code and its neighbours read the same bytes as
+// mpUnk110/mpUnk124/mpUnk128, words inside states 7 and 8, so every reader has to
 // move to the real members in one change. Tried 2026-12-23: the view arm
 // cannot simply be merged with the states, the compiler refuses a union holding a
 // nontrivial class member (error 10402), and this body is a free function because
 // retail's symbol for it is fn_8027FB5C - a real RPBsbRangeBoard constructor would
 // also need that name in RPBsb_802519F4.cpp. So a landing takes this unit,
-// RPBsb_80281024.cpp, RPBsbRangeBoardData.cpp, RPBsb_8026FA2C.cpp and
-// RPBsb_802519F4.cpp at once, with the symbol renamed.
+// RPBsbRangeBoardData.cpp, RPBsb_8026FA2C.cpp and RPBsb_802519F4.cpp at once,
+// with the symbol renamed.
 extern "C" RPBsbRangeBoard* fn_8027FB5C(RPBsbRangeBoard* pThis) {
     fn_801C4994(pThis);
 
@@ -355,10 +496,7 @@ extern "C" void fn_8027F190(RPBsbRangeBoard* pThis) {
     pThis->mUnk1D4 = 60.0f;
 }
 
-// TODO(fork): 98.8% registers: p and the outer board alias are assigned swapped registers
 extern "C" void fn_8027EDA8(RPBsbRangeBoard* pThis) {
-    RPBsbRangeBoard* pBoard;
-    RPBsbRangeBoardTarget* p;
     RPBsbRangeBoardObj118* a;
     RPBsbRangeBoardObj6CInner* b;
     RPBsbRangeBoardObj74* c;
@@ -367,18 +505,17 @@ extern "C" void fn_8027EDA8(RPBsbRangeBoard* pThis) {
     RPBsbEnvironment* h;
     u32 flags;
 
-    p = pThis->mpTargets;
-    pBoard = pThis;
+    RPBsbRangeBoardTarget* p = pThis->mpTargets;
+    h = lbl_804BF840;
     a = p[1].mpUnk84;
-    b = p[1].mpUnk6C->mpUnk0;
+    flags = a->mUnk188;
     c = p[1].mpUnk74;
     d = p[1].mpUnk78;
+    b = p[1].mpUnk6C->mpUnk0;
     e = p[1].mpUnk70;
-    h = lbl_804BF840;
-    flags = a->mUnk188;
 
-    pBoard->mUnk1D0 = 0;
-    pBoard->mUnk1D4 = 80.0f;
+    pThis->mUnk1D0 = 0;
+    pThis->mUnk1D4 = 80.0f;
     if (flags & 0x800) {
         b->mUnk58 = 1.0f;
         c->mUnk20D = 1;
@@ -387,7 +524,7 @@ extern "C" void fn_8027EDA8(RPBsbRangeBoard* pThis) {
         fn_802710CC(p, 0);
         fn_80271170(p, 0x33);
         fn_8026756C(a, p[3].mUnk68, 4);
-        pBoard->mUnk1D4 = 180.0f;
+        pThis->mUnk1D4 = 180.0f;
     } else if (flags & 0x1000) {
         b->mUnk58 = 1.0f;
         c->mUnk20D = 1;
@@ -397,7 +534,7 @@ extern "C" void fn_8027EDA8(RPBsbRangeBoard* pThis) {
         fn_802710CC(p, 1);
         fn_80271170(p, 0x33);
         fn_8026756C(a, p[3].mUnk68, 5);
-        pBoard->mUnk1D4 = 180.0f;
+        pThis->mUnk1D4 = 180.0f;
     } else if (flags & 0x400) {
         fn_80273F24(e, 9, 0);
         fn_80271008(p, 0x48);
@@ -422,21 +559,26 @@ extern "C" void fn_8027EDA8(RPBsbRangeBoard* pThis) {
         fn_80271EE8(p);
         fn_80273F24(e, 0xF, 0);
         fn_8026756C(a, p[3].mUnk68, 1);
-        pBoard->mUnk1D4 = 60.0f;
+        pThis->mUnk1D4 = 60.0f;
     }
 }
 
-// TODO(fork): 95.3% registers: board pointer and flags registers swapped, load order
 extern "C" void fn_8027F014(RPBsbRangeBoard* pThis) {
     void* a;
     u32 flags;
     RPBsbRangeBoardTarget* p;
     s32 t;
 
+    f32 delta;
+    f32 timer;
+    timer = pThis->mUnk1D4;
     p = pThis->mpTargets;
-    pThis->mUnk1D4 = pThis->mUnk1D4 - pThis->mUnk1DCFloat;
+    delta = pThis->mUnk1DCFloat;
     a = p[1].mpUnk70;
-    flags = p[1].mpUnk84->mUnk188;
+    timer = timer - delta;
+    RPBsbRangeBoardObj118* obj = p[1].mpUnk84;
+    pThis->mUnk1D4 = timer;
+    flags = obj->mUnk188;
     if (flags & 4) {
         fn_80273F24(a, 7, 0);
         fn_80271170(p, 0x53);

@@ -2,14 +2,14 @@
 
 #include <egg/gfxe.h>
 
-static const s32 lbl_803796A0[3] = {GX_CC_C0, GX_CC_C1, GX_CC_C2};
-static const s32 lbl_803796AC[3] = {GX_TEV_KCSEL_K0, GX_TEV_KCSEL_K0_G,
-                                   GX_TEV_KCSEL_K0_B};
-static const s32 lbl_803796B8[4] = {GX_ITM_0, GX_ITM_1, GX_ITM_2, GX_ITM_OFF};
+static const GXTevColorArg lbl_803796A0[3] = {GX_CC_C0, GX_CC_C1, GX_CC_C2};
+static const GXTevKColorSel lbl_803796AC[3] = {GX_TEV_KCSEL_K0,
+                                               GX_TEV_KCSEL_K1,
+                                               GX_TEV_KCSEL_K2};
+static const GXIndTexMtxID lbl_803796B8[4] = {GX_ITM_0, GX_ITM_1, GX_ITM_2,
+                                              GX_ITM_OFF};
 
 namespace EGG {
-
-template <> const char* IBinary<LightTexture>::spExtension = "bltex";
 
 static const CpuTexture::EGradationKind scPatternKind[LightTexture::cPttrn_Max] = {
     CpuTexture::GRADATION_LINEAR,          CpuTexture::GRADATION_LINEAR,
@@ -39,9 +39,103 @@ u16 LightTexture::sDrawNumX;
 u16 LightTexture::sDrawNumY;
 CpuTexture* LightTexture::spNormalEnvironment;
 
-extern "C" void fn_800914A0(const GXColor& rColor);
-extern "C" void fn_800915F4();
-extern "C" void fn_800917A0();
+template <> const char* IBinary<LightTexture>::spExtension = "bltex";
+
+extern "C" void fn_800914A0(const GXColor& rColor) {
+    GXSetNumTexGens(0);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
+                      GX_PTIDENTITY);
+    GXSetNumIndStages(0);
+    GXSetNumTevStages(1);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
+                          GX_CH_ALPHA);
+    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
+    GXSetTevKColor(GX_KCOLOR0, rColor);
+    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_KONST, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                    GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_KONST, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                    GX_TEVPREV);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
+}
+
+extern "C" void fn_800915F4() {
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
+                      GX_PTIDENTITY);
+    GXSetNumIndStages(1);
+    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD0, GX_TEXMAP0);
+    GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
+    GXSetNumTevStages(3);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
+                          GX_CH_ALPHA);
+
+    for (int i = 0; i < 3; i++) {
+        GXTevColorArg d = i == 0 ? GX_CC_ZERO : GX_CC_CPREV;
+        GXTevStageID stage = static_cast<GXTevStageID>(i);
+
+        GXSetTevSwapMode(stage, GX_TEV_SWAP0, GX_TEV_SWAP0);
+        GXSetTevOrder(stage, GX_TEXCOORD_NULL,
+                      static_cast<GXTexMapID>(GX_TEXMAP1 + i), GX_COLOR_NULL);
+        GXSetTevKColorSel(stage, lbl_803796AC[i]);
+        GXSetTevColorIn(stage, GX_CC_KONST, lbl_803796A0[i], GX_CC_TEXC, d);
+        GXSetTevColorOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                        GX_TEVPREV);
+        GXSetTevAlphaIn(stage, GX_CA_KONST, GX_CA_ZERO, GX_CA_ZERO,
+                        GX_CA_ZERO);
+        GXSetTevAlphaOp(stage, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
+                        GX_TEVPREV);
+        GXSetTevIndirect(stage, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_STU,
+                         lbl_803796B8[i], GX_ITW_0, GX_ITW_0, GX_FALSE,
+                         GX_FALSE, GX_ITBA_OFF);
+    }
+
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+}
+
+extern "C" void fn_800917A0() {
+    GXSetNumTexGens(2);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
+                      GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, 0x1E, GX_FALSE,
+                      GX_PTIDENTITY);
+    GXSetNumIndStages(0);
+    GXSetNumTevStages(2);
+    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
+                          GX_CH_ALPHA);
+
+    s32 colorArg;
+    const GXTevKColorSel* pKColorSel = lbl_803796AC;
+    const GXTevColorArg* pColorArg = lbl_803796A0;
+    int i = 0;
+    do {
+        colorArg = GX_CC_CPREV;
+        if (i == 0) {
+            colorArg = GX_CC_ZERO;
+        }
+        GXSetTevOrder((GXTevStageID)i, (GXTexCoordID)i, (GXTexMapID)i,
+                      GX_COLOR_NULL);
+        GXSetTevKColorSel((GXTevStageID)i, (GXTevKColorSel)*pKColorSel);
+        GXSetTevColorIn((GXTevStageID)i, GX_CC_KONST,
+                        (GXTevColorArg)*pColorArg, GX_CC_TEXC,
+                        (GXTevColorArg)colorArg);
+        GXSetTevColorOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
+                        GX_TRUE, GX_TEVPREV);
+        GXSetTevAlphaIn((GXTevStageID)i, GX_CA_KONST, GX_CA_ZERO, GX_CA_ZERO,
+                        GX_CA_ZERO);
+        GXSetTevAlphaOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
+                        GX_TRUE, GX_TEVPREV);
+        GXSetTevDirect((GXTevStageID)i);
+        i++;
+        pKColorSel++;
+        pColorArg++;
+    } while (i < 2);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
+}
 
 void LightTexture::initialize(u16 textureSize, Heap* pHeap) {
     if (pHeap == NULL) {
@@ -453,120 +547,6 @@ u8 LightTexture::GetVersion() const {
 
 u32 LightTexture::GetBinarySize() const {
     return (mLightNum - 1) * 8 + 0x44;
-}
-
-// TODO(fork): 99.72% registers: the whole 107-instruction body matches except
-// the base of the three argument tables (lbl_803796A0), which is r31 here and
-// r30 in the target; the target therefore derives the three pointers from r30
-// and gives the loop's hoisted GX_FALSE zero r31, while we reuse r31 for both.
-// The allocator decides this, not the source: declaring the pointers in any
-// other order, subscripting the tables inside the calls, a for loop, &table[0]
-// and one base with +3/+6 offsets were all tried and none of them moves it.
-extern "C" void fn_800915F4() {
-    GXSetNumTexGens(1);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                      GX_PTIDENTITY);
-    GXSetNumIndStages(1);
-    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD0, GX_TEXMAP0);
-    GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
-    GXSetNumTevStages(3);
-    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
-                          GX_CH_ALPHA);
-
-    s32 colorArg;
-    const s32* pKColorSel = lbl_803796AC;
-    const s32* pColorArg = lbl_803796A0;
-    const s32* pMtxId = lbl_803796B8;
-    int i = 0;
-    do {
-        colorArg = GX_CC_CPREV;
-        if (i == 0) {
-            colorArg = GX_CC_ZERO;
-        }
-        GXSetTevSwapMode((GXTevStageID)i, GX_TEV_SWAP0, GX_TEV_SWAP0);
-        GXSetTevOrder((GXTevStageID)i, GX_TEXCOORD_NULL, (GXTexMapID)(i + 1),
-                      GX_COLOR_NULL);
-        GXSetTevKColorSel((GXTevStageID)i, (GXTevKColorSel)*pKColorSel);
-        GXSetTevColorIn((GXTevStageID)i, GX_CC_KONST,
-                        (GXTevColorArg)*pColorArg, GX_CC_TEXC,
-                        (GXTevColorArg)colorArg);
-        GXSetTevColorOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
-                        GX_TRUE, GX_TEVPREV);
-        GXSetTevAlphaIn((GXTevStageID)i, GX_CA_KONST, GX_CA_ZERO, GX_CA_ZERO,
-                        GX_CA_ZERO);
-        GXSetTevAlphaOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
-                        GX_TRUE, GX_TEVPREV);
-        GXSetTevIndirect((GXTevStageID)i, GX_INDTEXSTAGE0, GX_ITF_8, GX_ITB_STU,
-                         (GXIndTexMtxID)*pMtxId, GX_ITW_0, GX_ITW_0, GX_FALSE,
-                         GX_FALSE, GX_ITBA_OFF);
-        i++;
-        pKColorSel++;
-        pColorArg++;
-        pMtxId++;
-    } while (i < 3);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-}
-
-extern "C" void fn_800917A0() {
-    GXSetNumTexGens(2);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                      GX_PTIDENTITY);
-    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, 0x1E, GX_FALSE,
-                      GX_PTIDENTITY);
-    GXSetNumIndStages(0);
-    GXSetNumTevStages(2);
-    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
-                          GX_CH_ALPHA);
-
-    s32 colorArg;
-    const s32* pKColorSel = lbl_803796AC;
-    const s32* pColorArg = lbl_803796A0;
-    int i = 0;
-    do {
-        colorArg = GX_CC_CPREV;
-        if (i == 0) {
-            colorArg = GX_CC_ZERO;
-        }
-        GXSetTevOrder((GXTevStageID)i, (GXTexCoordID)i, (GXTexMapID)i,
-                      GX_COLOR_NULL);
-        GXSetTevKColorSel((GXTevStageID)i, (GXTevKColorSel)*pKColorSel);
-        GXSetTevColorIn((GXTevStageID)i, GX_CC_KONST,
-                        (GXTevColorArg)*pColorArg, GX_CC_TEXC,
-                        (GXTevColorArg)colorArg);
-        GXSetTevColorOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
-                        GX_TRUE, GX_TEVPREV);
-        GXSetTevAlphaIn((GXTevStageID)i, GX_CA_KONST, GX_CA_ZERO, GX_CA_ZERO,
-                        GX_CA_ZERO);
-        GXSetTevAlphaOp((GXTevStageID)i, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1,
-                        GX_TRUE, GX_TEVPREV);
-        GXSetTevDirect((GXTevStageID)i);
-        i++;
-        pKColorSel++;
-        pColorArg++;
-    } while (i < 2);
-    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_CLEAR);
-}
-
-extern "C" void fn_800914A0(const GXColor& rColor) {
-    GXSetNumTexGens(0);
-    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE,
-                      GX_PTIDENTITY);
-    GXSetNumIndStages(0);
-    GXSetNumTevStages(1);
-    GXSetTevDirect(GX_TEVSTAGE0);
-    GXSetTevSwapModeTable(GX_TEV_SWAP0, GX_CH_RED, GX_CH_GREEN, GX_CH_BLUE,
-                          GX_CH_ALPHA);
-    GXSetTevSwapMode(GX_TEVSTAGE0, GX_TEV_SWAP0, GX_TEV_SWAP0);
-    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR_NULL);
-    GXSetTevKColor(GX_KCOLOR0, rColor);
-    GXSetTevKColorSel(GX_TEVSTAGE0, GX_TEV_KCSEL_K0);
-    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_KONST, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO);
-    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
-                    GX_TEVPREV);
-    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_KONST, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
-    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE,
-                    GX_TEVPREV);
-    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_CLEAR);
 }
 
 } // namespace EGG

@@ -56,19 +56,21 @@ struct Unk801CDD90 {
     Unk801CDD90Entry entries[100]; // offset 0x4, size 0x320
 };
 
+// Inline helper that clears all entry pointers (reference: ClearAnimButtonEntries)
+static inline void ClearEntries(Unk801CDD90Entry* pEntries) {
+    for (int i = 0; i < 100; i++) {
+        pEntries[i].pUnk_0x4 = NULL;
+    }
+}
+
 /**
  * @brief Constructs the object
  *
  * @param pObj Unknown object
  */
 extern "C" Unk801CDD90* fn_801CE528(Unk801CDD90* pObj) {
-    s32 i;
-
     pObj->vtable = lbl_803C1C50;
-
-    for (i = 0; i < 100; i++) {
-        pObj->entries[i].pUnk_0x4 = NULL;
-    }
+    ClearEntries(pObj->entries);
     return pObj;
 }
 

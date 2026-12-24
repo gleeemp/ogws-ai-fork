@@ -1,114 +1,78 @@
-#include <Pack/RPUtility.h>
+#include <Pack/types_pack.h>
+
+#include <math.h>
+
+// The functions below are in the reverse of their address order: this compiler emits a file's
+// functions in reverse source order (docs/linking.md).
 
 /**
- * @brief Three-component vector
+ * @brief Three-component vector of the collision data
  */
-struct Unk801BB9B8_Vec {
+struct KclVec {
     f32 x; // at 0x0
     f32 y; // at 0x4
     f32 z; // at 0x8
 };
 
 /**
- * @brief Plane test entry of fn_801BB9B8
+ * @brief One prism of the collision data: a triangle extruded along its face normal
  */
-struct Unk801BB9B8_Entry {
-    f32 unk0;  // at 0x0
-    u16 unk4;  // at 0x4
-    u16 unk6;  // at 0x6
-    u16 unk8;  // at 0x8
-    u16 unkA;  // at 0xA
-    u16 unkC;  // at 0xC
-    u16 unkE;  // at 0xE
+struct KclPrism {
+    f32 height;      // at 0x0
+    u16 positionIdx; // at 0x4
+    u16 normal0Idx;  // at 0x6 face normal
+    u16 normal1Idx;  // at 0x8 edge normals
+    u16 normal2Idx;  // at 0xA
+    u16 normal3Idx;  // at 0xC
+    u16 attribute;   // at 0xE
 };
 
 /**
- * @brief Octree data used by fn_801BB9B8 and fn_801BBF8C
+ * @brief Header of the collision data; its section offsets are relocated to pointers
  */
-struct Unk801BB9B8_Data {
-    Unk801BB9B8_Vec* unk0;     // at 0x0
-    Unk801BB9B8_Vec* unk4;     // at 0x4
-    Unk801BB9B8_Entry* unk8;   // at 0x8
-    s32* unkC;                 // at 0xC
-    f32 unk10;                 // at 0x10
-    f32 unk14;                 // at 0x14
-    f32 unk18;                 // at 0x18
-    f32 unk1C;                 // at 0x1C
-    s32 unk20;                 // at 0x20
-    s32 unk24;                 // at 0x24
-    s32 unk28;                 // at 0x28
-    s32 unk2C;                 // at 0x2C
-    s32 unk30;                 // at 0x30
-    s32 unk34;                 // at 0x34
-    f32 unk38;                 // at 0x38
+struct KclHeader {
+    KclVec* pPositions; // at 0x0
+    KclVec* pNormals;   // at 0x4
+    KclPrism* pPrisms;  // at 0x8
+    u8* pBlocks;        // at 0xC octree
+    f32 thickness;      // at 0x10
+    KclVec areaMin;     // at 0x14
+    u32 maskX;          // at 0x20
+    u32 maskY;          // at 0x24
+    u32 maskZ;          // at 0x28
+    u32 shift;          // at 0x2C
+    u32 shiftY;         // at 0x30
+    u32 shiftZ;         // at 0x34
+    f32 unk38;          // at 0x38
 };
 
 /**
- * @brief Output written by fn_801BB9B8
+ * @brief One result written by the collision tests
  */
-struct Unk801BB9B8_Out {
-    Unk801BB9B8_Vec unk0; // at 0x0
-    Unk801BB9B8_Vec unkC; // at 0xC
-    f32 unk18;            // at 0x18
-    u16 unk1C;            // at 0x1C
-    u16 pad1E;            // at 0x1E
+struct KclHit {
+    KclVec position; // at 0x0 vertex of the prism
+    KclVec normal;   // at 0xC push-out direction
+    f32 distance;    // at 0x18 push-out depth
+    u16 attribute;   // at 0x1C
+    u16 unk1E;       // at 0x1E
 };
 
 /**
- * @brief Leaf entry of the octree
- */
-struct Unk801BB9B8_Leaf {
-    u16 unk0; // at 0x0
-    u16 unk2; // at 0x2
-};
-
-/**
- * @brief Collision model
+ * @brief Collision data of one model, with its own copy of the data header
  */
 struct Unk801BB9B8_Model {
-    Unk801BB9B8_Data* unk0; // at 0x0
+    KclHeader* mpData; // at 0x0
+    KclHeader mData;   // at 0x4
 };
 
 /**
- * @brief Data copied into the collision model
- */
-struct Unk801BC2B8_Data {
-    u32 unk00; // at 0x00
-    u32 unk04; // at 0x04
-    u32 unk08; // at 0x08
-    u32 unk0C; // at 0x0C
-    f32 unk10; // at 0x10
-    struct {
-        u32 unk00; // at 0x14
-        u32 unk04; // at 0x18
-    } unk14;       // at 0x14
-    u32 unk1C; // at 0x1C
-    u32 unk20; // at 0x20
-    u32 unk24; // at 0x24
-    u32 unk28; // at 0x28
-    u32 unk2C; // at 0x2C
-    u32 unk30; // at 0x30
-    u32 unk34; // at 0x34
-    f32 unk38; // at 0x38
-};
-
-/**
- * @brief Collision model copied by fn_801BC2B8
- */
-struct Unk801BC2B8 {
-    Unk801BC2B8_Data* mpData; // at 0x0
-    Unk801BC2B8_Data mData;   // at 0x4
-};
-
-/**
- * @brief Copies the data into the collision model and rebases its offsets
+ * @brief Copies the collision data into the model and rebases its section offsets
  *
  * @param pSelf Collision model
- * @param pData Data to copy
+ * @param pKclFile Collision data file
  */
-// TODO(fork): 99.61% registers: retail keeps &mData in r5 across the copy, mine uses r6; the permuter found no better form
-extern "C" void fn_801BC2B8(Unk801BC2B8* pSelf, Unk801BC2B8_Data* pData) {
-    if (pData == NULL) {
+extern "C" void fn_801BC2B8(Unk801BB9B8_Model* pSelf, void* pKclFile) {
+    if (pKclFile == NULL) {
         return;
     }
 
@@ -116,343 +80,330 @@ extern "C" void fn_801BC2B8(Unk801BC2B8* pSelf, Unk801BC2B8_Data* pData) {
         return;
     }
 
-    pSelf->mpData = pData;
+    pSelf->mpData = static_cast<KclHeader*>(pKclFile);
+    pSelf->mData = *pSelf->mpData;
+    pSelf->mpData = &pSelf->mData;
+    KclHeader* pHeader = pSelf->mpData;
 
-    Unk801BC2B8_Data* pDst = &pSelf->mData;
-    *pDst = *pData;
-    pSelf->mpData = pDst;
-
-    pDst->unk00 = (u32)pData + pData->unk00;
-    pDst->unk04 = (u32)pData + pData->unk04;
-    pDst->unk08 = (u32)pData + pData->unk08;
-    pDst->unk0C = (u32)pData + pData->unk0C;
+    // The file's header holds the four sections as offsets from its start
+    const KclHeader* pFile = static_cast<const KclHeader*>(pKclFile);
+    pHeader->pPositions = reinterpret_cast<KclVec*>(
+        static_cast<u8*>(pKclFile) + reinterpret_cast<u32>(pFile->pPositions));
+    pHeader->pNormals = reinterpret_cast<KclVec*>(
+        static_cast<u8*>(pKclFile) + reinterpret_cast<u32>(pFile->pNormals));
+    pHeader->pPrisms =
+        reinterpret_cast<KclPrism*>(static_cast<u8*>(pKclFile) + reinterpret_cast<u32>(pFile->pPrisms));
+    pHeader->pBlocks = static_cast<u8*>(pKclFile) + reinterpret_cast<u32>(pFile->pBlocks);
 }
 
-/**
- * @brief Solves the closest point on the plane spanned by two unit vectors
- */
-static inline void SolveContact(Unk801BB9B8_Vec* pOut, f32 projV, f32 projU,
-                                f32 uv, const Unk801BB9B8_Vec& rU,
-                                const Unk801BB9B8_Vec& rV) {
-    f32 coefV = (uv * projU - projV) / (uv * uv - 1.0f);
-    f32 coefU = projU - coefV * uv;
-    pOut->x = coefV * rV.x + coefU * rU.x;
-    pOut->y = coefV * rV.y + coefU * rU.y;
-    pOut->z = coefV * rV.z + coefU * rU.z;
-}
+extern "C" s32 fn_801BB9B8(const Unk801BB9B8_Model* pModel, KclHit* pHits, s32* pHitCount,
+                           s32 maxHits, KclPrism* pPrism, KclVec& rCenter, f32 radius);
 
 /**
- * @brief Tests a sphere against the planes of one octree entry
+ * @brief Collects the prisms whose cells the sphere touches, walking the octree
  *
  * @param pModel Collision model
- * @param pArray Output array
- * @param pCount Number of results written
- * @param maxCount Output array capacity
- * @param pEntry Entry to test
- * @param pPos Sphere centre
+ * @param pHits Output array
+ * @param maxHits Output array capacity
+ * @param rCenter Sphere centre
  * @param radius Sphere radius
- * @return Whether a contact was produced
+ * @return Number of hits found (may exceed maxHits)
  */
-// TODO(fork): 99.83% registers: only the f7/f8 assignment of the two AB-pair dot results and solveAB differs
-extern "C" s32 fn_801BB9B8(Unk801BB9B8_Model* pModel, Unk801BB9B8_Out* pArray,
-                           s32* pCount, s32 maxCount, Unk801BB9B8_Entry* pEntry,
-                           const Unk801BB9B8_Vec* pPos, f32 radius) {
-    Unk801BB9B8_Data* pData = pModel->unk0;
-    Unk801BB9B8_Vec* pBase = pData->unk0 + pEntry->unk4;
-    Unk801BB9B8_Vec* pDirA;
-    Unk801BB9B8_Vec* pDirB;
-    Unk801BB9B8_Vec* pDirC;
-    Unk801BB9B8_Vec* pDirD;
-    Unk801BB9B8_Vec delta;
-    f32 proj[4];
-    f32 dist;
-    f32 lenSq;
-    f32 len;
-    f32 uv;
-    f32 radiusSq = radius * radius;
-
-    delta.x = pPos->x - pBase->x;
-    delta.y = pPos->y - pBase->y;
-    delta.z = pPos->z - pBase->z;
-
-    pDirA = pData->unk4 + pEntry->unk8;
-    proj[1] = delta.x * pDirA->x + delta.y * pDirA->y + delta.z * pDirA->z;
-    if (proj[1] >= radius) {
+extern "C" s32 fn_801BBF8C(const Unk801BB9B8_Model* pModel, KclHit* pHits, s32 maxHits,
+                           const KclVec& rCenter, f32 radius) {
+    s32 hitCount;
+    KclVec center;
+    KclVec minimum;
+    KclVec maximum;
+    center.x = rCenter.x;
+    center.y = rCenter.y;
+    center.z = rCenter.z;
+    minimum.x = center.x - radius;
+    minimum.y = center.y - radius;
+    minimum.z = center.z - radius;
+    maximum.x = center.x + radius;
+    maximum.y = center.y + radius;
+    maximum.z = center.z + radius;
+    KclHeader* pHeader = pModel->mpData;
+    hitCount = 0;
+    KclVec* pCenter = &center;
+    u32 highX;
+    u32 x;
+    u32 y;
+    u32 z;
+    s32 remainingX;
+    s32 yStep;
+    s32 zStep;
+    s32 longestY;
+    u16* pList;
+    u16* pListCandidate = NULL;
+    u16* pPreviousList = NULL;
+    u32 lowX;
+    lowX = static_cast<s32>(minimum.x - pHeader->areaMin.x);
+    if (static_cast<s32>(lowX) < 0) {
+        lowX = 0;
+    }
+    u32 lowY = static_cast<s32>(minimum.y - pHeader->areaMin.y);
+    if (static_cast<s32>(lowY) < 0) {
+        lowY = 0;
+    }
+    z = static_cast<s32>(minimum.z - pHeader->areaMin.z);
+    if (static_cast<s32>(z) < 0) {
+        z = 0;
+    }
+    highX = static_cast<s32>(maximum.x - pHeader->areaMin.x);
+    if (static_cast<s32>(highX) > static_cast<s32>(~pHeader->maskX)) {
+        highX = ~pHeader->maskX;
+    }
+    u32 highY = static_cast<s32>(maximum.y - pHeader->areaMin.y);
+    if (static_cast<s32>(highY) > static_cast<s32>(~pHeader->maskY)) {
+        highY = ~pHeader->maskY;
+    }
+    u32 highZ = static_cast<s32>(maximum.z - pHeader->areaMin.z);
+    if (static_cast<s32>(highZ) > static_cast<s32>(~pHeader->maskZ)) {
+        highZ = ~pHeader->maskZ;
+    }
+    if (static_cast<s32>(lowX) >= static_cast<s32>(highX) ||
+        static_cast<s32>(lowY) >= static_cast<s32>(highY) || static_cast<s32>(z) >= static_cast<s32>(highZ)) {
         return 0;
     }
 
-    pDirB = pData->unk4 + pEntry->unkA;
-    proj[2] = delta.x * pDirB->x + delta.y * pDirB->y + delta.z * pDirB->z;
-    if (proj[2] >= radius) {
-        return 0;
-    }
-
-    pDirC = pData->unk4 + pEntry->unkC;
-    proj[3] = delta.x * pDirC->x + delta.y * pDirC->y + delta.z * pDirC->z - pEntry->unk0;
-    if (proj[3] >= radius) {
-        return 0;
-    }
-
-    pDirD = pData->unk4 + pEntry->unk6;
-    proj[0] = delta.x * pDirD->x + delta.y * pDirD->y + delta.z * pDirD->z;
-    dist = radius - proj[0];
-    if (dist < 0.0f || dist > pData->unk10) {
-        return 0;
-    }
-
-    if (proj[1] > proj[2]) {
-        if (proj[1] > proj[3]) {
-            goto d1max;
-        } else {
-            goto d3max;
-        }
-    } else if (proj[2] > proj[3]) {
-        goto d2max;
-    } else {
-        goto d3max;
-    }
-
-d1max:
-    if (proj[1] <= 0.0f) {
-        goto output;
-    }
-    if (proj[2] > proj[3]) {
-        uv = pDirA->x * pDirB->x + pDirA->y * pDirB->y + pDirA->z * pDirB->z;
-        if (uv * proj[1] > proj[2]) {
-            goto lenA;
-        } else {
-            goto solveAB;
-        }
-    } else {
-        uv = pDirA->x * pDirC->x + pDirA->y * pDirC->y + pDirA->z * pDirC->z;
-        if (uv * proj[1] > proj[3]) {
-            goto lenA;
-        } else {
-            goto solveAC;
-        }
-    }
-
-d2max:
-    if (proj[2] <= 0.0f) {
-        goto output;
-    }
-    if (proj[3] > proj[1]) {
-        uv = pDirB->x * pDirC->x + pDirB->y * pDirC->y + pDirB->z * pDirC->z;
-        if (uv * proj[2] > proj[3]) {
-            goto lenB;
-        } else {
-            goto solveBC;
-        }
-    } else {
-        uv = pDirB->x * pDirA->x + pDirB->y * pDirA->y + pDirB->z * pDirA->z;
-        if (uv * proj[2] > proj[1]) {
-            goto lenB;
-        } else {
-            goto solveAB;
-        }
-    }
-
-d3max:
-    if (proj[3] <= 0.0f) {
-        goto output;
-    }
-    if (proj[1] > proj[2]) {
-        uv = pDirC->x * pDirA->x + pDirC->y * pDirA->y + pDirC->z * pDirA->z;
-        if (uv * proj[3] > proj[1]) {
-            goto lenC;
-        } else {
-            goto solveAC;
-        }
-    } else {
-        uv = pDirC->x * pDirB->x + pDirC->y * pDirB->y + pDirC->z * pDirB->z;
-        if (uv * proj[3] > proj[2]) {
-            goto lenC;
-        } else {
-            goto solveBC;
-        }
-    }
-lenA:
-    if (proj[1] > proj[0]) {
-        return 0;
-    }
-    lenSq = radiusSq - proj[1] * proj[1];
-    goto haveLen;
-lenB:
-    if (proj[2] > proj[0]) {
-        return 0;
-    }
-    lenSq = radiusSq - proj[2] * proj[2];
-    goto haveLen;
-lenC:
-    if (proj[3] > proj[0]) {
-        return 0;
-    }
-    lenSq = radiusSq - proj[3] * proj[3];
-    goto haveLen;
-
-solveAB:
-    SolveContact(&delta, proj[1], proj[2], uv, *pDirB, *pDirA);
-    goto contactDone;
-solveBC:
-    SolveContact(&delta, proj[2], proj[3], uv, *pDirC, *pDirB);
-    goto contactDone;
-solveAC:
-    SolveContact(&delta, proj[3], proj[1], uv, *pDirA, *pDirC);
-
-contactDone:
-    lenSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
-    len = sqrt(lenSq);
-    if (len > proj[0] || len >= radius) {
-        return 0;
-    }
-    lenSq = radiusSq - lenSq;
-
-haveLen:
-    len = sqrt(lenSq);
-    dist = len - proj[0];
-    if (dist < 0.0f) {
-        return 0;
-    }
-
-output:
-    if (*pCount < maxCount) {
-        pArray[*pCount].unk0.x = pBase->x;
-        pArray[*pCount].unk0.y = pBase->y;
-        pArray[*pCount].unk0.z = pBase->z;
-        pArray[*pCount].unkC.x = pDirD->x;
-        pArray[*pCount].unkC.y = pDirD->y;
-        pArray[*pCount].unkC.z = pDirD->z;
-        pArray[*pCount].unk18 = dist;
-        pArray[*pCount].unk1C = pEntry->unkE;
-    }
-    (*pCount)++;
-    return 1;
-}
-
-/**
- * @brief Collects the octree entries whose planes touch a sphere
- *
- * @param pModel Collision model
- * @param pArray Output array
- * @param maxCount Output array capacity
- * @param pCenter Sphere centre
- * @param radius Sphere radius
- * @return Number of results written
- */
-// TODO(fork): 96.10% scheduling: the octree walk and output match, only the centre/bounds setup at the start is ordered and assigned differently
-extern "C" s32 fn_801BBF8C(Unk801BB9B8_Model* pModel, Unk801BB9B8_Out* pArray,
-                           s32 maxCount, const Unk801BB9B8_Vec* pCenter,
-                           f32 radius) {
-    Unk801BB9B8_Data* pData;
-    Unk801BB9B8_Vec center;
-    Unk801BB9B8_Vec min;
-    Unk801BB9B8_Vec* pCenterPtr = &center;
-    Unk801BB9B8_Vec max;
-    s32 iMinX, iMinY, iMinZ;
-    s32 iMaxX, iMaxY, iMaxZ;
-    u32 x, y, z;
-    s32 count = 0;
-    s32 mask;
-    s32 step;
-    s32 stepX;
-    s32 bestY;
-    s32 bestZ;
-    s32 maxYStep;
-    Unk801BB9B8_Leaf* pLeaf;
-    u16* pId;
-    Unk801BB9B8_Leaf* pBestLeaf = NULL;
-    Unk801BB9B8_Leaf* pPrevLeaf = NULL;
-    center.x = pCenter->x;
-    center.y = pCenter->y;
-    center.z = pCenter->z;
-    pData = pModel->unk0;
-    min.x = center.x - radius;
-    min.y = center.y - radius;
-    min.z = center.z - radius;
-    max.x = center.x + radius;
-    max.y = center.y + radius;
-    max.z = center.z + radius;
-    iMinX = (s32)(min.x - pData->unk14);
-    if (iMinX < 0) {
-        iMinX = 0;
-    }
-    iMinY = (s32)(min.y - pData->unk18);
-    if (iMinY < 0) {
-        iMinY = 0;
-    }
-    iMinZ = (s32)(min.z - pData->unk1C);
-    if (iMinZ < 0) {
-        iMinZ = 0;
-    }
-    iMaxX = (s32)(max.x - pData->unk14);
-    if (iMaxX > ~pData->unk20) {
-        iMaxX = ~pData->unk20;
-    }
-    iMaxY = (s32)(max.y - pData->unk18);
-    if (iMaxY > ~pData->unk24) {
-        iMaxY = ~pData->unk24;
-    }
-    iMaxZ = (s32)(max.z - pData->unk1C);
-    if (iMaxZ > ~pData->unk28) {
-        iMaxZ = ~pData->unk28;
-    }
-
-    if (iMinX >= iMaxX || iMinY >= iMaxY || iMinZ >= iMaxZ) {
-        return 0;
-    }
-
-    z = iMinZ;
     do {
-        bestZ = 0xF4240;
-        y = iMinY;
+        zStep = 1000000;
+        y = lowY;
         do {
-            bestY = 0xF4240;
-            maxYStep = 0;
-            x = iMinX;
+            yStep = 1000000;
+            longestY = 0;
+            x = lowX;
             do {
-                u8* pNode = (u8*)pData->unkC;
-                s32 level = pData->unk2C;
-                s32 offset = (((z >> level) << pData->unk34) |
-                              ((y >> level) << pData->unk30) |
-                              (x >> level)) << 2;
-                s32 entry;
+                // The octree links nodes and prism lists by byte offsets
+                u8* pNode = static_cast<u8*>(pHeader->pBlocks);
+                u32 level = pHeader->shift;
+                u32 key = (((z >> level) << pHeader->shiftZ) | ((y >> level) << pHeader->shiftY) |
+                           (x >> level)) *
+                          4;
+                s32 nodeValue;
+                while ((nodeValue = *reinterpret_cast<s32*>(pNode + key)) >= 0) {
+                    pNode += nodeValue;
+                    --level;
+                    key = ((((z >> level) & 1) << 2) | (((y >> level) & 1) << 1) |
+                           ((x >> level) & 1)) *
+                          4;
+                }
 
-                while ((entry = *(s32*)(pNode + offset)) >= 0) {
-                    pNode += entry;
-                    level--;
-                    offset = ((((z >> level) & 1) << 2) |
-                              (((y >> level) & 1) << 1) |
-                              ((x >> level) & 1)) << 2;
+                u32 cellSize = 1U << level;
+                u32 cellMask = cellSize - 1;
+                pList = reinterpret_cast<u16*>(pNode + (nodeValue & 0x7fffffff));
+                s32 remainingZ = cellSize - (z & cellMask);
+                remainingX = cellSize - (x & cellMask);
+                s32 remainingY = cellSize - (y & cellMask);
+                if (remainingZ < zStep) {
+                    zStep = remainingZ;
                 }
-                pLeaf = (Unk801BB9B8_Leaf*)(pNode + (entry & 0x7FFFFFFF));
-                mask = (1 << level) - 1;
-                step = (1 << level);
-                s32 dz = step - (z & mask);
-                stepX = step - (x & mask);
-                s32 dy = step - (y & mask);
-                if (dz < bestZ) {
-                    bestZ = dz;
+                if (remainingY < yStep) {
+                    yStep = remainingY;
                 }
-                if (dy < bestY) {
-                    bestY = dy;
+
+                if (remainingY > longestY && pList[1] != 0) {
+                    longestY = remainingY;
+                    pListCandidate = pList;
                 }
-                if (dy > maxYStep && pLeaf->unk2 != 0) {
-                    maxYStep = dy;
-                    pBestLeaf = pLeaf;
-                }
-                if (pLeaf != pPrevLeaf) {
-                    pId = (u16*)pLeaf;
-                    while (*++pId != 0) {
-                        fn_801BB9B8(pModel, pArray, &count, maxCount,
-                                    pData->unk8 + *pId, pCenterPtr, radius);
+
+                if (pList != pPreviousList) {
+                    while (*++pList != 0) {
+                        KclPrism* pPrism = &pHeader->pPrisms[*pList];
+                        fn_801BB9B8(pModel, pHits, &hitCount, maxHits, pPrism, *pCenter, radius);
                     }
                 }
-                x += stepX;
-            } while (x <= iMaxX);
-            y += bestY;
-            pPrevLeaf = pBestLeaf;
-        } while (y <= iMaxY);
-        z += bestZ;
-    } while (z <= iMaxZ);
-    return count;
+                x += remainingX;
+            } while (x <= highX);
+            y += yStep;
+            pPreviousList = pListCandidate;
+        } while (y <= highY);
+        z += zStep;
+    } while (z <= highZ);
+
+    return hitCount;
+}
+
+/**
+ * @brief Tests one prism against a sphere and appends a hit when the sphere overlaps it
+ *
+ * @param pModel Collision model
+ * @param pHits Output array
+ * @param pHitCount Number of results written
+ * @param maxHits Output array capacity
+ * @param pPrism Prism to test
+ * @param rCenter Sphere centre
+ * @param radius Sphere radius
+ * @return Whether a hit was appended
+ */
+extern "C" s32 fn_801BB9B8(const Unk801BB9B8_Model* pModel, KclHit* pHits, s32* pHitCount, s32 maxHits,
+                           KclPrism* pPrism, KclVec& rCenter, f32 radius) {
+    KclVec offset;
+    f32 distance[4];
+    f32 radiusSq = radius * radius;
+    KclHeader* pHeader = pModel->mpData;
+    const KclVec& rPosition = pHeader->pPositions[pPrism->positionIdx];
+    offset.x = rCenter.x - rPosition.x;
+    offset.y = rCenter.y - rPosition.y;
+    offset.z = rCenter.z - rPosition.z;
+    const KclVec& rNormal1 = pHeader->pNormals[pPrism->normal1Idx];
+    distance[1] = offset.x * rNormal1.x + offset.y * rNormal1.y + offset.z * rNormal1.z;
+    if (distance[1] >= radius) {
+        return 0;
+    }
+    const KclVec& rNormal2 = pHeader->pNormals[pPrism->normal2Idx];
+    distance[2] = offset.x * rNormal2.x + offset.y * rNormal2.y + offset.z * rNormal2.z;
+    if (distance[2] >= radius) {
+        return 0;
+    }
+    const KclVec& rNormal3 = pHeader->pNormals[pPrism->normal3Idx];
+    distance[3] =
+        offset.x * rNormal3.x + offset.y * rNormal3.y + offset.z * rNormal3.z - pPrism->height;
+    if (distance[3] >= radius) {
+        return 0;
+    }
+    const KclVec& rNormal0 = pHeader->pNormals[pPrism->normal0Idx];
+    distance[0] = offset.x * rNormal0.x + offset.y * rNormal0.y + offset.z * rNormal0.z;
+    f32 penetration = radius - distance[0];
+    if (penetration < 0.0f || penetration > pHeader->thickness) {
+        return 0;
+    }
+
+    f32 dot12, dotOther, sqrtInput, lengthSq;
+    if (distance[1] > distance[2]) {
+        if (!(distance[1] > distance[3])) {
+            goto edge3;
+        }
+        goto edge1;
+    }
+    if (!(distance[2] > distance[3])) {
+        goto edge3;
+    }
+    goto edge2;
+
+edge1:
+    if (distance[1] <= 0.0f) {
+        goto hit;
+    }
+    if (distance[2] > distance[3]) {
+        dot12 = rNormal1.x * rNormal2.x + rNormal1.y * rNormal2.y + rNormal1.z * rNormal2.z;
+        if (!(dot12 * distance[1] > distance[2])) {
+            goto corner12;
+        }
+        goto face1;
+    }
+    dotOther = rNormal1.x * rNormal3.x + rNormal1.y * rNormal3.y + rNormal1.z * rNormal3.z;
+    if (!(dotOther * distance[1] > distance[3])) {
+        goto corner31;
+    }
+    goto face1;
+
+edge2:
+    if (distance[2] <= 0.0f) {
+        goto hit;
+    }
+    if (distance[3] > distance[1]) {
+        dotOther = rNormal2.x * rNormal3.x + rNormal2.y * rNormal3.y + rNormal2.z * rNormal3.z;
+        if (!(dotOther * distance[2] > distance[3])) {
+            goto corner23;
+        }
+        goto face2;
+    }
+    dot12 = rNormal2.x * rNormal1.x + rNormal2.y * rNormal1.y + rNormal2.z * rNormal1.z;
+    if (!(dot12 * distance[2] > distance[1])) {
+        goto corner12;
+    }
+    goto face2;
+
+edge3:
+    if (distance[3] <= 0.0f) {
+        goto hit;
+    }
+    if (distance[1] > distance[2]) {
+        dotOther = rNormal3.x * rNormal1.x + rNormal3.y * rNormal1.y + rNormal3.z * rNormal1.z;
+        if (!(dotOther * distance[3] > distance[1])) {
+            goto corner31;
+        }
+        goto face3;
+    }
+    dotOther = rNormal3.x * rNormal2.x + rNormal3.y * rNormal2.y + rNormal3.z * rNormal2.z;
+    if (!(dotOther * distance[3] > distance[2])) {
+        goto corner23;
+    }
+    goto face3;
+
+face1:
+    if (distance[1] > distance[0]) {
+        return 0;
+    }
+    sqrtInput = radiusSq - distance[1] * distance[1];
+    goto depth;
+face2:
+    if (distance[2] > distance[0]) {
+        return 0;
+    }
+    sqrtInput = radiusSq - distance[2] * distance[2];
+    goto depth;
+face3:
+    if (distance[3] > distance[0]) {
+        return 0;
+    }
+    sqrtInput = radiusSq - distance[3] * distance[3];
+    goto depth;
+
+corner12:
+    {
+        f32 a = (dot12 * distance[2] - distance[1]) / (dot12 * dot12 - 1.0f);
+        f32 b = distance[2] - a * dot12;
+        offset.x = a * rNormal1.x + b * rNormal2.x;
+        offset.y = a * rNormal1.y + b * rNormal2.y;
+        offset.z = a * rNormal1.z + b * rNormal2.z;
+    }
+    goto length;
+corner23:
+    {
+        f32 a = (dotOther * distance[3] - distance[2]) / (dotOther * dotOther - 1.0f);
+        f32 b = distance[3] - a * dotOther;
+        offset.x = a * rNormal2.x + b * rNormal3.x;
+        offset.y = a * rNormal2.y + b * rNormal3.y;
+        offset.z = a * rNormal2.z + b * rNormal3.z;
+    }
+    goto length;
+corner31:
+    {
+        f32 a = (dotOther * distance[1] - distance[3]) / (dotOther * dotOther - 1.0f);
+        f32 b = distance[1] - a * dotOther;
+        offset.x = a * rNormal3.x + b * rNormal1.x;
+        offset.y = a * rNormal3.y + b * rNormal1.y;
+        offset.z = a * rNormal3.z + b * rNormal1.z;
+    }
+length:
+    lengthSq = offset.x * offset.x + offset.y * offset.y + offset.z * offset.z;
+    {
+        f32 len = sqrt(lengthSq);
+        if (len > distance[0] || len >= radius) {
+            return 0;
+        }
+    }
+    sqrtInput = radiusSq - lengthSq;
+depth:
+    penetration = static_cast<f32>(sqrt(sqrtInput)) - distance[0];
+    if (penetration < 0.0f) {
+        return 0;
+    }
+hit:
+    if (*pHitCount < maxHits) {
+        pHits[*pHitCount].position.x = rPosition.x;
+        pHits[*pHitCount].position.y = rPosition.y;
+        pHits[*pHitCount].position.z = rPosition.z;
+        pHits[*pHitCount].normal.x = rNormal0.x;
+        pHits[*pHitCount].normal.y = rNormal0.y;
+        pHits[*pHitCount].normal.z = rNormal0.z;
+        pHits[*pHitCount].distance = penetration;
+        pHits[*pHitCount].attribute = pPrism->attribute;
+    }
+    ++*pHitCount;
+    return 1;
 }

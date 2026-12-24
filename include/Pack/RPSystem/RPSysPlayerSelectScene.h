@@ -55,10 +55,8 @@ public:
     //! Flags
     u8 mUnk4C; // at 0x4C
     u8 mUnk4D; // at 0x4D
-    u8 mUnk4E; // at 0x4E
-    u8 mUnk4F; // at 0x4F
-    u8 mUnk50; // at 0x50
-    u8 mUnk51; // at 0x51
+    //! Per player count - 1: whether the saved Miis are still to be loaded
+    bool mLoadOldMii[4]; // at 0x4E
     u8 mUnk52; // at 0x52
     u8 mUnk53; // at 0x53
     //! Selected player slot

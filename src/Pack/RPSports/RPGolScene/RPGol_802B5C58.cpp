@@ -17,11 +17,11 @@ extern "C" void fn_802AA6B0();
 // Extern Data
 extern RPGolPlayerManager* lbl_804BF8D0;
 f32 lbl_804A9278[18];
-extern "C" u8 lbl_803C8178[];
+extern "C" u32 lbl_803C8178[16];
 
 extern "C" f32 lbl_804BE880;
 extern "C" f32 lbl_804C44A8;
-extern "C" f32 lbl_804C48A8;
+extern "C" f32 lbl_804C44AC;
 
 /**
  * @brief Destructor
@@ -49,7 +49,7 @@ extern "C" void* fn_802B60F4(void* pObj, int freeFlag) {
 extern "C" u8* fn_802B6058(u8* pObj) {
     fn_802A7B80(pObj, 0);
 
-    *(u8**)pObj = lbl_803C8178;
+    *(u32**)pObj = lbl_803C8178;
 
     lbl_804A9278[0] = 1.0f;
     lbl_804A9278[1] = 1.0f;
@@ -142,34 +142,16 @@ extern "C" f32 fn_802B5F9C() {
  */
 extern "C" f32 fn_802B5EF0(f32 a, f32 b) {
     f32 result;
-    f32 hi;
-    f32 range;
-    f32 t = (b > 1.25f ? 1.25f : b) - a;
+    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
 
-    if (t <= lbl_804C48A8) {
-        return lbl_804C48A8;
+    if (t <= 0.0f) {
+        return 0.0f;
     }
 
     if (t < lbl_804C44A8) {
-        f32 denom = lbl_804C44A8 - lbl_804C48A8;
-
-        if (lbl_804C48A8 == denom) {
-            result = 0.2f;
-        } else {
-            result =
-                0.2f + 0.8f * (t - lbl_804C48A8) / denom;
-        }
+        result = Remap(0.2f, 1.0f, 0.0f, lbl_804C44A8, t);
     } else {
-        range = 1.0f;
-        range -= lbl_804C44A8;
-        hi = lbl_804BE880;
-
-        if (lbl_804C48A8 == range) {
-            result = 1.0f;
-        } else {
-            result = 1.0f + (hi - 1.0f) *
-                                        (t - lbl_804C44A8) / range;
-        }
+        result = Remap(1.0f, lbl_804BE880, lbl_804C44A8, 1.0f, t);
     }
 
     if (result < 0.2f) {
@@ -266,3 +248,26 @@ extern "C" f32 fn_802B5C58() {
 
     return 1.0f;
 }
+
+// The vtable retail holds at lbl_803C8178, in slot order: the two-word header,
+// then the deleting destructor and the thirteen overrides the club item class
+// provides. The class itself is unnamed in the binary, so the table is written
+// out under its retail name instead of a recovered class (R7).
+extern "C" u32 lbl_803C8178[16] = {
+    0,
+    0,
+    (u32)fn_802B60F4,
+    (u32)fn_802B5FCC,
+    (u32)fn_802B5FBC,
+    (u32)fn_802B5EF0,
+    (u32)fn_802B5DCC,
+    (u32)fn_802B5CFC,
+    (u32)fn_802B5CC0,
+    (u32)fn_802B5C8C,
+    (u32)fn_802B5FB4,
+    (u32)fn_802B5FAC,
+    (u32)fn_802B5FA4,
+    (u32)fn_802B5F9C,
+    (u32)fn_802B5CF4,
+    (u32)fn_802B5C58,
+};

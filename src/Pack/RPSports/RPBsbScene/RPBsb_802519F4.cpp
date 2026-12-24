@@ -47,7 +47,6 @@ extern "C" void fn_80257784(void* pObj, int idx, void* pArg);
 extern "C" void fn_80256890(void* pObj);
 extern "C" u32 fn_801F841C(u32 handle);
 extern "C" u32 fn_801F9390(void* pObj, int idx);
-extern "C" void fn_801BFE4C(void* pNode);
 extern "C" s32 fn_80271EE8(void* pObj);
 extern "C" void fn_802577A4(void* pObj);
 extern "C" u32 fn_801C1444(void* pModel);
@@ -60,7 +59,6 @@ extern "C" void SetMatColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor8_GXCol
 extern "C" void* spInstance__19RPSysKokeshiManager;
 extern "C" void* lbl_804BF740;
 extern RPBsbEnvironment* lbl_804BF840;
-extern "C" u32 lbl_803C5260[];
 
 /**
  * @brief Object with a virtual table at the start
@@ -150,16 +148,21 @@ struct Unk2B0 {
 };
 
 /**
- * @brief Object created by fn_80252374 at 0x2BC
+ * @brief Timer panel object whose vtable sits at lbl_803C5260
+ *
+ * TODO(fork): placeholder name, taken from the vtable's address. fn_80252374
+ * builds it, stores its owner at 0x28 and the word at 0x24; fn_802519F4 resets
+ * it through the base interface.
  */
-struct Unk2BC {
-    u32 field00;         // at 0x0
-    u8 pad04[0x10];      // at 0x4
-    u32 field14;         // at 0x14
-    f32 field18;         // at 0x18
-    u8 pad1C[0x8];       // at 0x1C
-    u32 field24;         // at 0x24
-    void* field28;       // at 0x28
+class Unk803C5260 : public Unk803C17F8 {
+public:
+    Unk803C5260() : mUnk14(0), mUnk18(0.0f), mUnk24(0), mpOwner(NULL) {}
+
+    u32 mUnk14;              // at 0x14
+    f32 mUnk18;              // at 0x18
+    char unk1C[0x24 - 0x1C]; // at 0x1C
+    u32 mUnk24;              // at 0x24
+    void* mpOwner;           // at 0x28
 };
 
 /**
@@ -252,7 +255,7 @@ struct Unk802519F4 {
     Unk2B0* mp2B0;          // at 0x2B0
     Unk803C7548* mp2B4;     // at 0x2B4
     Unk803C7560* mp2B8;     // at 0x2B8
-    Unk2BC* mp2BC;          // at 0x2BC
+    Unk803C5260* mp2BC;     // at 0x2BC
 };
 
 /**
@@ -290,8 +293,10 @@ static inline void UpdateKokeshi(void* pMgr, UnkModel* pModel, GXColor color) {
  * @param pObj Object
  * @param pArg Argument object
  */
-// TODO(fork): 99.69% registers: the frame, pObj, the handle of fn_801F9390 and the loop
-// pointer match; pMgr and pFlags swap r27/r28 and the final local lands in r25 against r30
+// TODO(fork): 99.81% registers: the timer panel now comes from its class and
+// lands in r30 as retail has it; the kokeshi manager pointer and the flag
+// walker of the else branch still swap r27/r28, and our vtable symbol is
+// __vt__11Unk803C5260 where retail's data symbol is still labelled lbl_803C5260
 extern "C" void fn_80252374(Unk802519F4* pObj, u8* pArg) {
     ((RPBsbGame*)pObj)->RPBsbGame::VF_0x18((RPBsbTimer*)pArg);
 
@@ -439,18 +444,9 @@ extern "C" void fn_80252374(Unk802519F4* pObj, u8* pArg) {
     fn_80257784(pInner, 1, ((Unk2A0*)pObj->mp2A4)->field34);
     fn_80256890(pInner);
 
-    Unk2BC* pBC = (Unk2BC*)::operator new(0x2C);
-    if (pBC != NULL) {
-        fn_801BFE4C(pBC);
-        pBC->field00 = (u32)lbl_803C5260;
-        pBC->field14 = 0;
-        pBC->field18 = 0.0f;
-        pBC->field24 = 0;
-        pBC->field28 = NULL;
-    }
-    pObj->mp2BC = pBC;
-    pBC->field28 = pObj;
-    pObj->mp2BC->field24 = pObj->field108;
+    pObj->mp2BC = new Unk803C5260();
+    pObj->mp2BC->mpOwner = pObj;
+    pObj->mp2BC->mUnk24 = pObj->field108;
 }
 
 /**
@@ -550,6 +546,9 @@ extern "C" void fn_80251BC8(Unk802519F4* pObj) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.44% registers: only the three loop counters differ, retail
+// holding r29/r30/r31 where ours has r30/r31/r29; six sweeps of the loop forms,
+// the counter scopes and a shared nine-element inline all came out worse
 extern "C" void fn_802519F4(Unk802519F4* pObj) {
     int i;
 
@@ -577,7 +576,7 @@ extern "C" void fn_802519F4(Unk802519F4* pObj) {
     ((UnkA*)pObj->mp288)->VF_14();
     ((UnkA*)pObj->mp28C)->VF_14();
     ((UnkA*)pObj->mp294)->VF_14();
-    ((UnkA*)pObj->mp2BC)->VF_14();
+    pObj->mp2BC->reset();
 
     for (i = 0; i < 2; i++) {
         UnkB* pB = (UnkB*)(i == 0 ? pObj->mp2A8 : pObj->mp2AC);

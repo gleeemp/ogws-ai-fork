@@ -35,6 +35,12 @@ extern "C" f32 fn_802A3CF4(f32 base, f32 value);
 extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
 extern "C" void fn_802A3894(nw4r::math::VEC2* pOut, f32 rad);
 
+//! Tells whether the current scene state hides the wind effect
+static inline BOOL IsWindHidden() {
+    u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
+    return state == 6 || state == 10 || state == 11;
+}
+
 //! Model, animation and node names of the wind arrow
 const char* lbl_804BE8B8 = "G3D/glf_wind.brres";
 const char* lbl_804BE8BC = "glf_windGround";
@@ -105,6 +111,10 @@ extern "C" void fn_802B8CCC(RPGolWindStubObj* pObj) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.77% registers: retail multiplies the camera row into the
+// matrix with the loaded member as the first fmadds operand and keeps the
+// inlined Remap's inLow in f0; our front end swaps the first and the allocator
+// gives f1 to inLow.
 extern "C" void fn_802B8920(RPGolWindStubObj* pObj) {
     pObj->m64.mpModel->GetModelAnm()->SetFrame(
         RPGrpModelAnm::Anm_Clr, 0, (f32)(pObj->mUnk10 * 2));
@@ -123,13 +133,7 @@ extern "C" void fn_802B8920(RPGolWindStubObj* pObj) {
         pDst[i] = rot.a[i];
     }
 
-    BOOL skip = true;
-    if (pObj->mUnk10 > 0) {
-        u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
-        skip = state == 6 || state == 10 || state == 11;
-    }
-
-    if (!skip) {
+    if (pObj->mUnk10 > 0 && !IsWindHidden()) {
         pObj->mpEffect->create();
 
         RPGolCamera* pCamera = (RPGolCamera*)lbl_804BF860->mp0C;
@@ -172,8 +176,7 @@ extern "C" void fn_802B8920(RPGolWindStubObj* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802B888C(RPGolWindStubObj* pObj) {
-    u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
-    BOOL skip = state == 6 || state == 10 || state == 11;
+    BOOL skip = IsWindHidden();
 
     if (!skip) {
         if (pObj->mUnk10 != 0) {
@@ -199,8 +202,7 @@ extern "C" void fn_802B8728(RPGolWindStubObj* pObj, nw4r::math::VEC3* pOut,
     pos -= lbl_804BF8D0->mpUnk334->mUnk58;
     scale *= fn_8029683C(Remap(0.1f, 1.0f, 0.0f, 300.0f, pos), 0.1f, 1.0f);
 
-    u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
-    BOOL bHidden = state == 6 || state == 10 || state == 11;
+    BOOL bHidden = IsWindHidden();
     if (bHidden) {
         scale = 0.0f;
     }

@@ -25,8 +25,7 @@ struct RPBsbFieldData2;
  * The vtable holds eleven slots up to 0x30; only the destructor and slot 0xC
  * are declared, the two at 0x14 and 0x18 are null in the binary. Slot 0xC is
  * the field state test: RPBsbFieldScore.cpp calls it with the shared
- * RPBsbFieldData2, a position and a scale, and RPBsbAvatarAnim.cpp's
- * fn_80256E68 is its target.
+ * RPBsbFieldData2, a position and a scale, and its fn_80256E68 is the target.
  *
  * TODO(fork): placeholder names; the base is RPBsb_8026D800.cpp's local
  * Unk8026E8BC there (vtable lbl_803C6090: fn_8026E87C, fn_8026E62C,
@@ -38,7 +37,7 @@ public:
 
     //! Fills the shared field state from this cloud's position
     // fabricated: the slots above 0xC are never called from here, so only this
-    // one carries a name; it is fn_80256E68 in RPBsbAvatarAnim.cpp.
+    // one carries a name; it is fn_80256E68 in RPBsbFieldScore.cpp.
     virtual s32 TestFieldState(RPBsbFieldData2* pState,
                                const nw4r::math::VEC3* pPos, f32 scale); // at 0xC
 

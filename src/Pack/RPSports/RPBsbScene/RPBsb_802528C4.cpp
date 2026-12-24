@@ -8,6 +8,10 @@ RPUtlVec3 lbl_804A6454(5.0f, 0.0f, -5.0f);
 
 // Extern Functions
 
+// TODO(fork): 99.90% layout: the fourteen state pmf records this constructor builds start at
+// .data 0x803C50F4 in retail, 0x9C into the jumptable_803C5058 data range that splits.txt gives
+// to RPBsb_8024F1FC.cpp, so their base offsets inside that block are the only difference left.
+
 /**
  * @brief Constructor
  */

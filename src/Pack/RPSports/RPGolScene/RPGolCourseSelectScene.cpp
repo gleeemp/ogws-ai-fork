@@ -265,8 +265,11 @@ extern "C" void fn_802AF37C(UnkCourseSelect* pObj) {
     RPSndAudioMgr::instance()->startStreamUnsigned(0x6B);
 }
 
+// fabricated name: the match needs an inline helper at this assignment, its real name is unknown
+static inline void SetAnmObj(RPSysLytAnmObj*& out, RPSysLytAnmObj* in) {
+    out = in;
+}
 
-// TODO(fork): 99.90% registers: pEntry and the draw info temporary exchange r24 and r31 in the hover loop
 /**
  * @brief Updates the course select scene
  *
@@ -492,7 +495,7 @@ extern "C" void fn_802AEAA0(UnkCourseSelect* pObj) {
             if (pEntry[i].unk00 == 1) {
                 RPSysLayout::forceBindAnmObjToPane(pEntry[i].pAnm08,
                                                    pEntry[i].pPane14, true);
-                pAnm = pEntry[i].pAnm08;
+                SetAnmObj(pAnm, pEntry[i].pAnm08);
                 pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
                 pEntry[i].pAnm08->setRate(-1.0f);
             }

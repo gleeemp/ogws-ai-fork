@@ -87,8 +87,6 @@ void RPBowTrajectoryGuide::Reset() {
  * @details Computes transforms and pushes both the main indicator (arrow) and
  * the individual path dots to the renderer to visually represent the player's aim.
  */
-// TODO(fork): 98.92% registers: same 190 instructions; the loop's FPR names differ (retail keeps
-// mLimitWidth in f6, -6.0f in f29 and 0.03f in f30, this build picks other saved FPRs).
 void RPBowTrajectoryGuide::Draw() {
     if (mIsVisible == 0) return;
 
@@ -127,9 +125,10 @@ void RPBowTrajectoryGuide::Draw() {
     for (int i = 0; i < 16; i++) {
         nw4r::math::VEC3 vecFinal = vecBase + ((vecB * 6.0f) * static_cast<f32>(i));
 
+        f32 limitWidth = mLimitWidth;
         f32 diffX = vecFinal.x - mLimitCenter;
 
-        if (diffX < -mLimitWidth || diffX > mLimitWidth) {
+        if (diffX < -limitWidth || diffX > limitWidth) {
             if (vecFinal.z < -6.0f) {
                 continue;
             }

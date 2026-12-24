@@ -165,7 +165,7 @@ extern "C" bool fn_8022870C(Unk803C42D0* pObj, const nw4r::math::VEC3* pVec,
 
 void Unk803C4668::unk38() {}
 
-void Unk803C4668::unk34() {}
+void Unk803C4668::unk34(Unk8023C1C8Target*, s32) {}
 
 void Unk803C4668::unk14() {}
 
@@ -207,8 +207,12 @@ extern "C" void fn_8022BED4(Unk803C4358* pObj) {
     pObj->mpUnk0C = p2;
 }
 
-// TODO(fork): 99.7881% registers: the reloaded model-anm pointer takes r31
-// where retail uses r30.
+// TODO(fork): 99.7881% registers: the reloaded model-anm pointer of the last two statements
+// takes r31 where retail keeps the variable's r30. The allocator's own log puts pAnm in r30 and
+// gives r31 to the getter-load temporary that copy propagation forwards into those statements, so
+// the last five instructions use the temporary's register. Twenty-nine spellings (block scopes,
+// separate or rejoined locals, declaration order, const pointer, const handle, no numFrame local)
+// either kept r31 or changed the float code instead.
 extern "C" void fn_8022BCFC(Unk803C4358* pObj) {
     pObj->mpKokeshi->LoadResource();
     pObj->mpUnk08->mpModel = pObj->mpKokeshi->GetNigaoeModel();

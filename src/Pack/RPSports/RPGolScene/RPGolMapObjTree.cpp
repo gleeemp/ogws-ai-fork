@@ -175,9 +175,11 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max) {
     return value;
 }
 
-// TODO(fork): 99.125% registers: pAnmName/pModel1 rotate through r27-r30 and the
-// three ResFile temporary stack slots sit at 0x18/0x14/0x10 instead of
-// 0x14/0x10/0x18; instruction kinds and order already match.
+// fabricated: the animation clip name of a tree model
+static inline const char* TreeAnmName(const char* pFormat, u32 index) {
+    return fn_802AAD34(lbl_804BF918, 1, pFormat, index);
+}
+
 /**
  * @brief Builds the object's three models and applies its placement data
  *
@@ -188,35 +190,35 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max) {
  */
 extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
                             u32 arg2, s32 arg3) {
-    const char* pModelName =
-        fn_802AAD34(lbl_804BF918, 0, "G3D/glf_tree%d.brres", arg3);
-    const char* pAnmName =
-        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d", arg3);
+    RPGrpHandle model1;
+    const char* pAnmName;
+    RPGolMapObjBase* pModel1;
+    const char* pModelName;
 
-    RPGolMapObjBase* pModel1 = new RPGolMapObjBase();
-    RPGrpHandle model1 = RPGolResourceManager::createModel(
+    pModelName = fn_802AAD34(lbl_804BF918, 0, "G3D/glf_tree%d.brres", arg3);
+    pAnmName = TreeAnmName("glf_tree%d", arg3);
+    pModel1 = new RPGolMapObjBase();
+    model1 = RPGolResourceManager::createModel(
         pModelName, RPGolResourceManager::EArchive_GameCommon);
 
     fn_80290778(pModel1, pData, arg2, model1, pAnmName, 0, 0, 1, 0x204, 0);
     pModel1->mpModel->unk3 = lbl_804C3F75;
 
     if (RPGrpModelResManager::GetCurrent()
-            ->GetData<RPGrpModelResManager::Type_ResAnmChr>(model1, pAnmName)
-            .IsValid()) {
+            ->HasFile<RPGrpModelResManager::Type_ResAnmChr>(model1,
+                                                             pAnmName)) {
         fn_80290588(pModel1, model1, 0, pAnmName, 1);
     }
 
     if (RPGrpModelResManager::GetCurrent()
-            ->GetData<RPGrpModelResManager::Type_ResAnmTexSrt>(model1,
-                                                               pAnmName)
-            .IsValid()) {
+            ->HasFile<RPGrpModelResManager::Type_ResAnmTexSrt>(model1,
+                                                                pAnmName)) {
         fn_80290588(pModel1, model1, 3, pAnmName, 1);
     }
 
     pObj->mpUnk1C = pModel1;
 
-    const char* pAnmName2 =
-        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d_LOD", arg3);
+    const char* pAnmName2 = TreeAnmName("glf_tree%d_LOD", arg3);
 
     RPGolMapObjBase* pModel2 = new RPGolMapObjBase();
     RPGrpHandle model2 = RPGolResourceManager::createModel(
@@ -246,8 +248,7 @@ extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
     }
     tev.DCStore(false);
 
-    const char* pName4 =
-        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d_sh", arg3);
+    const char* pName4 = TreeAnmName("glf_tree%d_sh", arg3);
 
     RPGolMapObjBase* pModel3 = new RPGolMapObjBase();
     fn_80290778(pModel3, pData, arg2,
@@ -279,8 +280,10 @@ extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
     }
 }
 
-// TODO(fork): 99.74% registers: the sq and 30/zero temporaries land in f2/f1/f0
-// where retail has f2/f0/f1; instruction kinds and order already match.
+// TODO(fork): 99.74% registers: the 30.0f and 0.0f literals land in f1/f0 where
+// retail has f0/f1; instruction kinds and order already match, and five spelling
+// families, a 24-combination sweep of this block, a ternary and an inline helper
+// taking lo/hi all leave the pair swapped.
 /**
  * @brief Updates the tree's models and its fade from the camera
  *

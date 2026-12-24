@@ -78,9 +78,8 @@ public:
 /**
  * @brief Batting sub-object referenced by the batting object at 0x24C
  *
- * TODO(fork): placeholder name; RPBsbBatting.cpp models the same object as
- * its local UnkBattingSub with the same field offsets. The word at 0x28 is
- * the vtable pointer fn_80289F24 calls slot 0xB through.
+ * TODO(fork): placeholder name; the batting object at 0x24C points to it and
+ * the word at 0x28 is the vtable pointer fn_80289F24 calls slot 0xB through.
  */
 struct RPBsbBattingSubObj {
     char unk0[0x28];                    // at 0x0
@@ -151,16 +150,15 @@ struct RPBsbBattingSubObj {
 /**
  * @brief Batting object whose sub-object pointer sits at 0x24C
  *
- * TODO(fork): placeholder name; RPBsbBatting.cpp models the same object as
- * its local UnkBatting. Its seventeen state steps (0x20 stride) are what
- * fn_801C48F4/fn_801C4900 are handed.
+ * TODO(fork): placeholder name; its seventeen state steps (0x20 stride) are
+ * what fn_801C48F4/fn_801C4900 are handed.
  *
- * TODO(fork): the virtuals below are declared but defined nowhere, so no unit
- * emits this class's vtable. Retail puts it in RPBsb_80287E04's .data at
- * 0x803C7478 (0xA8 bytes, 40 slots: fn_80288E50, update/enterStart of the
- * base, then fn_80288xxx of that unit and fn_80287D90..fn_80285D00 of the
- * preceding unit), and the constructor's vptr store is the relocation that no
- * unit resolves, so that unit cannot be linked until they are defined there.
+ * TODO(fork): the virtuals below are declared but defined nowhere, so this
+ * unit emits no vtable for the class. Retail puts it at .data 0x803C7478
+ * (0xA8 bytes, 40 slots: fn_80288E50, update/enterStart of the base, then the
+ * fn_80288xxx of the old 0x80287E04 half and fn_80287D90..fn_80285D00 of the
+ * half before it), and the constructor's vptr store is the relocation left
+ * unresolved, so the unit cannot be linked until they are defined here.
  */
 class RPBsbBattingObj : public RPUtlBaseSequence {
 public:

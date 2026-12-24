@@ -121,7 +121,7 @@ public:
     virtual void unk10();   // at 0x10
     virtual void unk1C();   // at 0x1C
     virtual void unk24();   // at 0x24
-    virtual void unk34();   // at 0x34
+    virtual void unk34(Unk8023C1C8Target* pTarget, s32 flag); // at 0x34
 
 public:
     Unk801BE444* mpModel; // at 0x8

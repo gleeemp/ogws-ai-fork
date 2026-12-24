@@ -23,7 +23,7 @@ extern "C" void fn_801CCA04(void* pObj);
 // Declarations of functions defined in other units
 extern "C" void fn_801CCA08(void* pObj);
 extern "C" void fn_8020A1A8(void* pObj);
-extern "C" bool fn_801D263C(void** pObj);
+extern "C" bool fn_801D263C(Unk801D2684* pObj);
 extern "C" void fn_801CCB48(void* pObj);
 extern "C" void fn_80209F00(void* pObj);
 extern "C" void fn_8020B218(void* pObj);
@@ -43,7 +43,7 @@ extern "C" void fn_8020B044(void* pObj);
 extern "C" void fn_80209BE8(void* pObj);
 extern "C" void fn_8020A1D8(void* pObj);
 extern "C" void fn_8020B160(void* pObj);
-extern "C" void fn_801D2634(void* pObj);
+extern "C" void fn_801D2634(Unk801D2684* pObj);
 extern "C" void* spInstance__13RPSndAudioMgr;
 extern "C" void fn_801EB86C(RPSportsPackTitleScene* pObj);
 extern "C" s32 fn_801EB7A0(void* pObj);
@@ -63,7 +63,6 @@ extern "C" void fn_8020B19C(void* pObj);
 extern "C" u32 lbl_804BF718;
 extern "C" void* fn_8020A2F8(void* pObj);
 extern "C" void* fn_8020B294(void* pObj);
-extern "C" void* fn_801D2684(void* pObj);
 extern "C" void fn_801CCB4C(void* pObj);
 
 struct Unk801EBEBC {
@@ -136,10 +135,7 @@ extern "C" void fn_801EBEBC(Unk801EBEBC* pObj) {
     }
     *(void**)((u8*)pObj + 0x94) = p;
 
-    p = ::operator new(0x8);
-    if (p != NULL) {
-        p = fn_801D2684(p);
-    }
+    p = new Unk801D2684();
     *(void**)((u8*)pObj + 0x9C) = p;
 
     pObj->field_44 = 0x11;
@@ -314,7 +310,7 @@ extern "C" void fn_801EB9CC(RPSportsPackTitleScene* pObj) {
         pWriter->SetTextColor(color);
         pWriter->End();
 
-        if (fn_801D263C(&pObj->mpUnk9C->mpState)) {
+        if (fn_801D263C(pObj->mpUnk9C)) {
             nw4r::ut::Color stampColor = 0xFF;
             pObj->drawTimeStamp(stampColor);
         }

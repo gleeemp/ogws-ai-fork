@@ -44,8 +44,8 @@ public:
     virtual void unk0C(); // at 0xC
     virtual void unk10(); // at 0x10
     virtual void unk14(); // at 0x14
-    virtual void unk18(); // at 0x18
-    virtual void unk1C(); // at 0x1C
+    virtual void unk18(void* pArg, s32 mode); // at 0x18
+    virtual void unk1C(void* pArg, s32 event); // at 0x1C
 
 public:
     s32 state;          // at 0x4

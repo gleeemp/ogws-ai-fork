@@ -134,9 +134,10 @@ static inline void AddScaled(nw4r::math::VEC2& rOut, const nw4r::math::VEC2& rBa
  * @param pObj Object
  * @param flag Whether the field of view is kept
  */
-// TODO(fork): 98.41% registers: pObj->m50 + 0.05f loads the constant before
-// the member, the tilt fmadds multiplies the constant first, and the FOV tail
-// keeps rotated FPRs
+// TODO(fork): 98.74% registers: splitting the m50 +/- 0.05f into two
+// statements fixes the load order (member before constant) but the FPR
+// allocation still puts m50 in f2 instead of retail's f1; the tilt fmadds
+// and FOV tail keep rotated FPRs
 extern "C" void fn_8029C5FC(RPGolCameraStatic* pObj, int flag) {
     Unk8029C180Ctx* pContext = lbl_804BF8D0->pContext;
 
@@ -146,11 +147,13 @@ extern "C" void fn_8029C5FC(RPGolCameraStatic* pObj, int flag) {
     }
 
     if (pObj->m54 != 0) {
-        f32 value = pObj->m50 - 0.05f;
+        f32 value = pObj->m50;
+        value = value - 0.05f;
 
         pObj->m50 = value < 0.0f ? 0.0f : value;
     } else {
-        f32 value = pObj->m50 + 0.05f;
+        f32 value = pObj->m50;
+        value = value + 0.05f;
 
         pObj->m50 = value > 1.0f ? 1.0f : value;
     }

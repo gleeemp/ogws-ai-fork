@@ -51,6 +51,27 @@ extern "C" void fn_801E4828(Unk801E4F60* pObj);
 extern "C" void fn_801AF628(RPGrpRenderer* pRenderer, u8 viewNo,
                             RPGrpCamera* pCamera, RPGrpScreen* pScreen);
 
+/**
+ * @brief Creates the object of this unit
+ *
+ * @param a Unknown
+ * @param b Unknown
+ * @param c Unknown
+ */
+extern "C" void fn_801E5140(u8 a, u8 b, u8 c) {
+    lbl_804BF6F8 = new Unk801E4F60(a, b, c);
+}
+
+// TODO(fork): 99.91% registers: retail keeps field_0x64 in r3 before the 9 compare
+
+/**
+ * @brief Destroys the object of this unit
+ */
+extern "C" void fn_801E5090() {
+    delete lbl_804BF6F8;
+    lbl_804BF6F8 = NULL;
+}
+
 Unk801E4F60::Unk801E4F60(u8 a, u8 b, u8 c) : field_0x60(a) {
     field_0x61 = b;
     field_0x62 = c;
@@ -72,72 +93,57 @@ Unk801E4F60::Unk801E4F60(u8 a, u8 b, u8 c) : field_0x60(a) {
 }
 
 /**
- * @brief Creates the object of this unit
- *
- * @param a Unknown
- * @param b Unknown
- * @param c Unknown
- */
-extern "C" void fn_801E5140(u8 a, u8 b, u8 c) {
-    lbl_804BF6F8 = new Unk801E4F60(a, b, c);
-}
-
-// TODO(fork): 99.91% registers: retail keeps field_0x64 in r3 before the 9 compare
-/**
- * @brief Updates the animation frame of the secondary model and draws it
+ * @brief Creates the models of this object
  *
  * @param pObj Unknown object
  */
-extern "C" void fn_801E4828(Unk801E4F60* pObj) {
-    f32 frame =
-        pObj->pModel2->GetModelAnm()->GetFrame(RPGrpModelAnm::Anm_Chr, 0);
+extern "C" void fn_801E4CFC(Unk801E4F60* pObj) {
+    EGG::Archive* pArchive =
+        RPSysResourceManager::instance()->GetStaticCommonArchive();
+    RPGrpModelResManager* pResMgr = RPGrpModelResManager::GetCurrent();
 
-    if (pObj->field_0x64 != 9) {
-        f32 max = (f32)fn_801E7118(pObj->field_0x64) * 40.0f;
+    void* pFile = RPSysResourceManager::GetFileFromArchive(
+        pArchive, "G3D/PT_menu_BG_model.brres");
+    RPGrpHandle handle =
+        pResMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFile);
 
-        if ((frame <= max &&
-             frame >= max - 1.01f * pObj->field_0x6C) ||
-            (frame <= 360.0f + max &&
-             frame >= (360.0f + max) - 1.01f * pObj->field_0x6C)) {
-            pObj->field_0x6C = 0.0f;
-            pObj->pModel2->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Chr, 0,
-                                                  max);
-        } else {
-            pObj->field_0x6C = lbl_804BDCB4;
-        }
+    pObj->pModel =
+        RPGrpModel::Construct(handle, "PT_menu_BG_model", 1, 0, 0);
+    pObj->pModel->SetDrawScene(pObj->field_0x61);
+    pObj->pModel->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 1);
+    pObj->pModel->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
+    pObj->pModel->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_TexSrt, 1);
+
+    if (EGG::Screen::GetTVMode() == EGG::Screen::TV_MODE_STD) {
+        pObj->pModel->GetModelAnm()->RegistFromResFile(
+            RPGrpModelAnm::Anm_Chr, 0, handle, "PT_menu_BG_4_3");
     } else {
-        pObj->field_0x6C = lbl_804BDCB0;
+        pObj->pModel->GetModelAnm()->RegistFromResFile(
+            RPGrpModelAnm::Anm_Chr, 0, handle, "PT_menu_BG_16_9");
     }
+    pObj->pModel->GetModelAnm()->RegistFromResFile(
+        RPGrpModelAnm::Anm_Clr, 0, handle, "PT_menu_BG_model");
+    pObj->pModel->GetModelAnm()->RegistFromResFile(
+        RPGrpModelAnm::Anm_TexSrt, 0, handle, "PT_menu_BG_model");
 
-    pObj->pModel2->GetModelAnm()->SetUpdateRate(RPGrpModelAnm::Anm_Chr, 0,
-                                                pObj->field_0x6C);
+    if (pObj->field_0x62 != 0) {
+        pFile = RPSysResourceManager::GetFileFromArchive(
+            pArchive, "G3D/PT_menu_TV_model.brres");
+        RPGrpHandle tvHandle =
+            pResMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFile);
 
-    EGG::Matrix34f mtx;
-    mtx.makeIdentity();
-    mtx._03 = pObj->mPos.x;
-    mtx._13 = pObj->mPos.y;
-    mtx._23 = pObj->mPos.z;
-
-    nw4r::g3d::ScnObj* pScnObj = pObj->pModel2->GetScnObj();
-
-    if (pScnObj != NULL) {
-        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+        pObj->pModel2 =
+            RPGrpModel::Construct(tvHandle, "PT_menu_TV_model", 1, 0, 0);
+        pObj->pModel2->SetDrawScene(pObj->field_0x61);
+        pObj->pModel2->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 1);
+        pObj->pModel2->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
+        pObj->pModel2->GetModelAnm()->RegistFromResFile(
+            RPGrpModelAnm::Anm_Chr, 0, tvHandle, "PT_menu_TV_model");
+        pObj->pModel2->GetModelAnm()->RegistFromResFile(
+            RPGrpModelAnm::Anm_Clr, 0, tvHandle, "PT_menu_TV_model");
     }
-
-    nw4r::math::VEC3& rScale =
-        const_cast<nw4r::math::VEC3&>(pObj->pModel2->GetBaseScale());
-    f32 one = 1.0f;
-
-    rScale.z = one;
-    rScale.y = one;
-    rScale.x = one;
-
-    pObj->pModel2->UpdateFrame();
-    pObj->pModel2->Calc();
-    pObj->pModel2->Entry();
 }
 
-// TODO(fork): 99.94% registers: retail keeps field_0x64 in r3 before the 9 compare
 /**
  * @brief Configures the models and the camera of this object
  *
@@ -195,58 +201,6 @@ extern "C" void fn_801E4A88(Unk801E4F60* pObj, s32 index) {
 }
 
 /**
- * @brief Creates the models of this object
- *
- * @param pObj Unknown object
- */
-extern "C" void fn_801E4CFC(Unk801E4F60* pObj) {
-    EGG::Archive* pArchive =
-        RPSysResourceManager::instance()->GetStaticCommonArchive();
-    RPGrpModelResManager* pResMgr = RPGrpModelResManager::GetCurrent();
-
-    void* pFile = RPSysResourceManager::GetFileFromArchive(
-        pArchive, "G3D/PT_menu_BG_model.brres");
-    RPGrpHandle handle =
-        pResMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFile);
-
-    pObj->pModel =
-        RPGrpModel::Construct(handle, "PT_menu_BG_model", 1, 0, 0);
-    pObj->pModel->SetDrawScene(pObj->field_0x61);
-    pObj->pModel->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 1);
-    pObj->pModel->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
-    pObj->pModel->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_TexSrt, 1);
-
-    if (EGG::Screen::GetTVMode() == EGG::Screen::TV_MODE_STD) {
-        pObj->pModel->GetModelAnm()->RegistFromResFile(
-            RPGrpModelAnm::Anm_Chr, 0, handle, "PT_menu_BG_4_3");
-    } else {
-        pObj->pModel->GetModelAnm()->RegistFromResFile(
-            RPGrpModelAnm::Anm_Chr, 0, handle, "PT_menu_BG_16_9");
-    }
-    pObj->pModel->GetModelAnm()->RegistFromResFile(
-        RPGrpModelAnm::Anm_Clr, 0, handle, "PT_menu_BG_model");
-    pObj->pModel->GetModelAnm()->RegistFromResFile(
-        RPGrpModelAnm::Anm_TexSrt, 0, handle, "PT_menu_BG_model");
-
-    if (pObj->field_0x62 != 0) {
-        pFile = RPSysResourceManager::GetFileFromArchive(
-            pArchive, "G3D/PT_menu_TV_model.brres");
-        RPGrpHandle tvHandle =
-            pResMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFile);
-
-        pObj->pModel2 =
-            RPGrpModel::Construct(tvHandle, "PT_menu_TV_model", 1, 0, 0);
-        pObj->pModel2->SetDrawScene(pObj->field_0x61);
-        pObj->pModel2->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Chr, 1);
-        pObj->pModel2->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
-        pObj->pModel2->GetModelAnm()->RegistFromResFile(
-            RPGrpModelAnm::Anm_Chr, 0, tvHandle, "PT_menu_TV_model");
-        pObj->pModel2->GetModelAnm()->RegistFromResFile(
-            RPGrpModelAnm::Anm_Clr, 0, tvHandle, "PT_menu_TV_model");
-    }
-}
-
-/**
  * @brief Draws the background model on the camera of this object
  *
  * @param pObj Unknown object
@@ -284,9 +238,57 @@ extern "C" void fn_801E49D8(Unk801E4F60* pObj) {
 }
 
 /**
- * @brief Destroys the object of this unit
+ * @brief Updates the animation frame of the secondary model and draws it
+ *
+ * @param pObj Unknown object
  */
-extern "C" void fn_801E5090() {
-    delete lbl_804BF6F8;
-    lbl_804BF6F8 = NULL;
+extern "C" void fn_801E4828(Unk801E4F60* pObj) {
+    f32 frame =
+        pObj->pModel2->GetModelAnm()->GetFrame(RPGrpModelAnm::Anm_Chr, 0);
+
+    if (pObj->field_0x64 != 9) {
+        f32 max = (f32)fn_801E7118(pObj->field_0x64) * 40.0f;
+
+        if ((frame <= max &&
+             frame >= max - 1.01f * pObj->field_0x6C) ||
+            (frame <= 360.0f + max &&
+             frame >= (360.0f + max) - 1.01f * pObj->field_0x6C)) {
+            pObj->field_0x6C = 0.0f;
+            pObj->pModel2->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Chr, 0,
+                                                  max);
+        } else {
+            pObj->field_0x6C = lbl_804BDCB4;
+        }
+    } else {
+        pObj->field_0x6C = lbl_804BDCB0;
+    }
+
+    pObj->pModel2->GetModelAnm()->SetUpdateRate(RPGrpModelAnm::Anm_Chr, 0,
+                                                pObj->field_0x6C);
+
+    EGG::Matrix34f mtx;
+    mtx.makeIdentity();
+    mtx._03 = pObj->mPos.x;
+    mtx._13 = pObj->mPos.y;
+    mtx._23 = pObj->mPos.z;
+
+    nw4r::g3d::ScnObj* pScnObj = pObj->pModel2->GetScnObj();
+
+    if (pScnObj != NULL) {
+        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+    }
+
+    nw4r::math::VEC3& rScale =
+        const_cast<nw4r::math::VEC3&>(pObj->pModel2->GetBaseScale());
+    f32 one = 1.0f;
+
+    rScale.z = one;
+    rScale.y = one;
+    rScale.x = one;
+
+    pObj->pModel2->UpdateFrame();
+    pObj->pModel2->Calc();
+    pObj->pModel2->Entry();
 }
+
+// TODO(fork): 99.94% registers: retail keeps field_0x64 in r3 before the 9 compare

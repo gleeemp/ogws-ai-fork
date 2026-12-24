@@ -389,6 +389,26 @@ public:
     }
 
     /**
+     * @brief Attempts to start the specified system sound effect
+     *
+     * Same as startSystemSe(u32), but calls the unsigned int startSound
+     * overload (vtable slot 0xB8), as startWaveSoundUnsigned does.
+     *
+     * @param id Sound ID
+     * @return Success
+     */
+    bool startSystemSeUnsigned(unsigned int id) {
+        if (mIsDisableFanfare) {
+            const char* pName = getSoundArchive().GetSoundLabelString(id);
+            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
+                return false;
+            }
+        }
+
+        return startSound(&mHandleSystemSe, id);
+    }
+
+    /**
      * @brief Attempts to start the specified system sound effect through the
      * remote speaker(s)
      *

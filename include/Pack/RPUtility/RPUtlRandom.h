@@ -42,14 +42,8 @@ public:
         return sRandom.getRandF32();
     }
     f32 getRandF32() {
-        // Limited to u16 bounds
-        u16 iRnd = static_cast<u16>(RANDF_MAX & (getRandU32() >> RANDF_SHIFT));
-
-        // Convert to float
-        f32 fRnd = static_cast<f32>(iRnd);
-
-        // Convert to percentage (+1 makes the upper bound exclusive!)
-        return fRnd / static_cast<f32>(RANDF_MAX + 1);
+        return static_cast<f32>(static_cast<u16>(RANDF_MAX & (getRandU32() >> RANDF_SHIFT))) /
+               static_cast<f32>(RANDF_MAX + 1);
     }
 
 private:
@@ -60,7 +54,9 @@ private:
         return sRandom.calcRand();
     }
     u32 calcRand() {
-        return (mSeed = mSeed * MULT + 1);
+        // Two statements: a later call reloads the seed after the store
+        mSeed = mSeed * MULT + 1;
+        return mSeed;
     }
 
 private:

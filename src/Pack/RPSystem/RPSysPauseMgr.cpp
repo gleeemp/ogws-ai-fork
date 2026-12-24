@@ -7,6 +7,9 @@ extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu);
 
 extern RPSportsBaseScene* lbl_804BF730;
 
+//! 0.0f of the input history: loaded from memory, so defined after the code
+extern const f32 lbl_804C1570;
+
 //! Unidentified global used to select the scene to return to
 struct UnkPauseGlobal {
     u8 pad_00[0x8]; // at 0x00
@@ -15,7 +18,7 @@ struct UnkPauseGlobal {
 
 extern UnkPauseGlobal* lbl_804BF708;
 
-RP_SINGLETON_IMPL_EX(RPSysPauseMgr);
+RPSysPauseMgr* RPSysPauseMgr::spInstance = NULL;
 
 extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr);
 
@@ -45,7 +48,7 @@ void RPSysPauseMgr::init() {
 
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 30; j++) {
-            mFloats_0x10[i][j] = 0.0f;
+            mFloats_0x10[i][j] = lbl_804C1570;
         }
     }
 }
@@ -55,7 +58,7 @@ void RPSysPauseMgr::init() {
  *
  * @param pHeap Heap to allocate from
  */
-RPSysPauseMgr::RPSysPauseMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
+inline RPSysPauseMgr::RPSysPauseMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
     mPause = FALSE;
     mPauseMenu = new RPSysPauseMenu();
 
@@ -215,3 +218,5 @@ extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr) {
 RPSysPauseMgr::~RPSysPauseMgr() {
     delete mPauseMenu;
 }
+
+const f32 lbl_804C1570 = 0.0f;

@@ -17,6 +17,7 @@ class RPSysKokeshi;
 class RPSysEffect;
 class RPBowBallSndObject;
 struct Unk803547A4;
+class Unk801FE230Expression;
 
 /**
  * @brief Base of the objects the bowling scene keeps in its object list
@@ -318,32 +319,63 @@ struct PinManager {
 };
 
 /**
- * @brief Header of the lane data blob a BvhEntryHeader points into
+ * @brief One prism of the lane collision data: a base point, a face normal, three
+ * edge normals and the distance from the base point to the third edge
  */
-struct BvhData {
-    u8 pad_00[0x10];  // offset 0x0
-    f32 field_0x10;   // offset 0x10, ball radius of the current lane query
+struct BvhPrism {
+    f32 height;         // at 0x0
+    u16 positionIndex;  // at 0x4
+    u16 faceIndex;      // at 0x6
+    u16 edgeIndex1;     // at 0x8
+    u16 edgeIndex2;     // at 0xA
+    u16 edgeIndex3;     // at 0xC
+    u16 attribute;      // at 0xE
 };
 
+/**
+ * @brief Header of the lane collision data: an octree of prisms
+ */
+struct BvhData {
+    // total size: 0x3C
+    nw4r::math::VEC3* pPositions;  // at 0x0
+    nw4r::math::VEC3* pNormals;    // at 0x4
+    BvhPrism* pPrisms;             // at 0x8
+    s32* pBlocks;                  // at 0xC
+    f32 field_0x10;                // at 0x10, prism thickness of the current query
+    nw4r::math::_VEC3 areaMin;     // at 0x14
+    s32 areaMaskX;                 // at 0x20
+    s32 areaMaskY;                 // at 0x24
+    s32 areaMaskZ;                 // at 0x28
+    u32 blockShift;                // at 0x2C
+    u32 xShift;                    // at 0x30
+    u32 xyShift;                   // at 0x34
+    f32 field_0x38;                // at 0x38
+};
+
+/**
+ * @brief Lane collision object: the data header it queries and its own copy of it
+ */
 struct BvhEntryHeader {
     // total size: 0x40
-    BvhData* pEntry;  // offset 0x0, size 0x4
-    u32 child[4];  // offset 0x4, size 0x10
-    f32 field_14;  // offset 0x14, size 0x4
-    u32 field_18;  // offset 0x18, size 0x4
-    u32 field_1C;  // offset 0x1C, size 0x4
-    u32 field_20;  // offset 0x20, size 0x4
-    u32 field_24;  // offset 0x24, size 0x4
-    u32 field_28;  // offset 0x28, size 0x4
-    u32 field_2C;  // offset 0x2C, size 0x4
-    u32 field_30;  // offset 0x30, size 0x4
-    u32 field_34;  // offset 0x34, size 0x4
-    u32 field_38;  // offset 0x38, size 0x4
-    f32 field_3C;  // offset 0x3C, size 0x4
+    BvhData* pEntry;  // at 0x0
+    BvhData data;     // at 0x4
 
     BvhEntryHeader() {
         pEntry = 0;
     }
+
+};
+
+/**
+ * @brief Contact of a sphere with the lane collision data
+ */
+struct BvhContact {
+    // total size: 0x24
+    nw4r::math::VEC3 point;   // at 0x0
+    nw4r::math::VEC3 normal;  // at 0xC
+    f32 distance;             // at 0x18
+    u16 attribute;            // at 0x1C
+    BvhPrism* pPrism;         // at 0x20
 };
 
 struct LaneBvhData {
@@ -867,12 +899,6 @@ struct NpcModelGroup {
     RPGrpModel* mModelB0;  // offset 0xB0, size 0x4
 };
 
-struct ModelGroupPair {
-    // total size: 0x8
-    NpcModelGroup* groupA;  // offset 0x0, size 0x4
-    NpcModelGroup* groupB;  // offset 0x4, size 0x4
-};
-
 /**
  * @brief Lane data holder: the object at SceneObjectManager::pObjects[1]
  *
@@ -895,7 +921,8 @@ public:
     float field_0x28;            // offset 0x28, size 0x4
     float field_0x2C;            // offset 0x2C, size 0x4
     SubNpcLaneData subData;     // offset 0x30, size 0x5C
-    ModelGroupPair groups[4];   // offset 0x8C, size 0x20
+    //! [0] and [1] of one lane's bowler
+    RPSysKokeshi* mpKokeshi[4][2]; // offset 0x8C, size 0x20
     NpcAnmPair anmPairs[2];     // offset 0xAC, size 0x18
     f32 blendTimer[0x2];        // offset 0xC4, size 0x8
     float field_0xCC;            // offset 0xCC, size 0x4
@@ -908,12 +935,12 @@ public:
     float field_0xE8;            // offset 0xE8, size 0x4
     float field_0xEC;            // offset 0xEC, size 0x4
     u8 flags[0x4];               // offset 0xF0, size 0x4
-    void* unkPtr_0xF4;           // offset 0xF4, size 0x4
+    RPBowBallSndObject* unkPtr_0xF4; // offset 0xF4, size 0x4
     f32 soundFrame[0x4];        // offset 0xF8, size 0x10
     f32 soundVolume[0x4];       // offset 0x108, size 0x10
     RPGrpModel* unkModel_0x118;  // offset 0x118, size 0x4
     float field_0x11C;           // offset 0x11C, size 0x4
-    void* field_0x120[0x4];      // offset 0x120, size 0x10
+    Unk801FE230Expression* mpExpressions[0x4]; // offset 0x120, size 0x10
 };
 
 class RPBowTrajectoryGuide : public RP_DEBUG_STUB_1 {
@@ -936,6 +963,18 @@ public:
 
     void SetMainModels(RPGrpModel* pMainModel, RPGrpModel* pUnkModel);
     void SetDotModel(u32 index, RPGrpModel* pDotModel);
+
+    //! Where the dots start, which way they run and how far they may stray
+    void SetGuide(f32 startX, f32 angle, u32 modelIndex, u8 arg, f32 limitCenter,
+                  f32 limitWidth) { // fabricated
+        mStartX = startX;
+        mAngle = angle;
+        mActiveModelIndex = modelIndex;
+        unk_0x5C = arg;
+        mLimitCenter = limitCenter;
+        mLimitWidth = limitWidth;
+    }
+
     void Initialize();
     void Reset();
     void Draw();
@@ -1009,8 +1048,7 @@ struct NpcContext : public NpcContextBase {
     // total size: 0xA8
     virtual ~NpcContext();            // at 0x8
 
-    RPSysKokeshi* mpKokeshi;          // offset 0x4, size 0x4
-    RPSysKokeshi* field_0x8;          // offset 0x8, size 0x4
+    RPSysKokeshi* mpKokeshi[2];       // offset 0x4, size 0x8
     RPGrpModel* field_0xC;            // offset 0xC, size 0x4
     nw4r::math::VEC3 pos_0x10;        // offset 0x10, size 0xC
     nw4r::math::VEC3 rot_0x1C;        // offset 0x1C, size 0xC
@@ -1147,7 +1185,7 @@ struct SceneEntities {
     UnkBowSceneState* unkPtr_0x04;                 // offset 0x0, size 0x4
     NpcLaneDataHolder* npcLaneData;                // offset 0x4, size 0x4
     RPBowTrajectoryGuide* trajectoryGuide;         // offset 0x8, size 0x4
-    void* unkPtr_0x10;                             // offset 0xC, size 0x4
+    Unk803CA7C0* unkPtr_0x10;                      // offset 0xC, size 0x4
     //! Walked by fn_8031663C when field_0x1F1 is set (absolute 0x14)
     void* unkPtrs_0x14[7];                         // offset 0x10, size 0x1C
     RPBowActiveBall* balls[7];                     // offset 0x2C, size 0x1C
@@ -1291,9 +1329,9 @@ public:
  * @brief Saved state copied by fn_803305D8
  */
 struct Unk8032EA58State {
-    u8 pad_00[0x28]; // offset 0x00, size 0x28
+    bool mFlags[0x28]; // offset 0x00, size 0x28
     u32 field_28;    // offset 0x28, size 0x4
-    u8 pad_2C[0x4];  // offset 0x2C, size 0x4
+    u8 field_2C[0x4]; // offset 0x2C, size 0x4
     u32 field_30;    // offset 0x30, size 0x4
 };
 
@@ -1386,6 +1424,19 @@ struct Unk8032EA58 {
     u32 field_0x78;                                // offset 0x78, size 0x4
     u32 field_0x7C;                               // offset 0x7C, size 0x4
     u32 field_0x80;                                // offset 0x80, size 0x4
+
+    //! Writes a flag byte and clears the done flag at 0x22
+    void SetFlag(s32 flag, bool value) { // fabricated
+        field_0x00.mFlags[flag] = value;
+        field_0x00.mFlags[0x22] = 0;
+    }
+
+    //! Writes the two bytes at 0x21 and 0x25 and clears the done flag once
+    void SetAimFlags(bool show, bool arg) { // fabricated
+        field_0x00.mFlags[0x21] = show;
+        field_0x00.mFlags[0x25] = arg;
+        field_0x00.mFlags[0x22] = 0;
+    }
 };
 
 class RPBowMotionBlur : public RP_DEBUG_STUB_1 {

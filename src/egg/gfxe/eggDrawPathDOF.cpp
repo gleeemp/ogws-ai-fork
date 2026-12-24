@@ -208,8 +208,9 @@ void DrawPathDOF::internalDrawStandard(u16 step) {
             StateGX::setPixelFormatGX(GX_PF_RGB8_Z24, GX_ZC_LINEAR);
 
             GXColor fogColor = {0x00, 0x00, 0x3F, 0xFF};
-            GXSetFog(GX_FOG_PERSP_LIN, fogColor, mFocusDepth - mFocusRange / 2,
-                     mFocusDepth + mFocusRange / 2, rScreen.GetNearZ(), rScreen.GetFarZ());
+            GXSetFog(GX_FOG_PERSP_LIN, mFocusDepth - mFocusRange / 2,
+                     mFocusDepth + mFocusRange / 2, rScreen.GetNearZ(),
+                     rScreen.GetFarZ(), fogColor);
             GXSetFogRangeAdj(GX_FALSE, 0, NULL);
 
             DrawGX::SetMat_ColorChannel(DrawGX::COLORCHAN_COLOR);
@@ -237,7 +238,7 @@ void DrawPathDOF::internalDrawStandard(u16 step) {
             DrawGX::DrawScreenTexture(mtx, drawColor);
 
             GXColor fogOff = {0x00, 0x00, 0x00, 0xFF};
-            GXSetFog(GX_FOG_NONE, fogOff, 0.0f, 1.0f, 0.0f, 1.0f);
+            GXSetFog(GX_FOG_NONE, 0.0f, 1.0f, 0.0f, 1.0f, fogOff);
 
             StateGX::setPixelFormatGX(StateGX::getDefaultPixelFormat(), StateGX::getDefaultZFmt16());
             pZ->free();
@@ -276,7 +277,7 @@ void DrawPathDOF::internalDrawStandard(u16 step) {
 
             PostEffectSimple simple;
             simple.configure();
-            simple.mBlendMode = PostEffectSimple::cBlendMode_Opa;
+            simple.setSimpleBlendMode(0);
             simple.setBlendMode(PostEffectBase::cBlendMode_None);
             simple.setCapTexture(pEfb);
             simple.draw(drawHalfW, drawHalfH);
@@ -301,7 +302,7 @@ void DrawPathDOF::internalDrawStandard(u16 step) {
 
                 PostEffectSimple simple;
                 simple.configure();
-                simple.mBlendMode = PostEffectSimple::cBlendMode_Xlu;
+                simple.setSimpleBlendMode(1);
                 simple.setBlendMode(PostEffectBase::cBlendMode_Add);
                 simple.setCapTexture(pMaskBuf);
                 simple.draw(drawHalfW, drawHalfH);
@@ -326,7 +327,7 @@ void DrawPathDOF::internalDrawStandard(u16 step) {
 
         PostEffectSimple simple;
         simple.configure();
-        simple.mBlendMode = PostEffectSimple::cBlendMode_Xlu;
+        simple.setSimpleBlendMode(1);
         simple.setBlendMode(PostEffectBase::cBlendMode_Normal);
         simple.setCapTexture(mpTextureBuffer);
         simple.draw(rScreen.GetWidth(), rScreen.GetHeight());

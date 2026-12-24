@@ -281,7 +281,6 @@ extern "C" void fn_8024C804(Unk803C4F48* pObj) {
     }
 }
 
-// TODO(fork): 93.32% inlining: the local overload-info constructor calls its out-of-line constructor where retail inlines the vtable and clothes stores
 /**
  * @brief Loads the models and icons of the effect slots
  *
@@ -324,7 +323,9 @@ extern "C" void fn_8024C914(Unk803C4F48* pObj) {
     RPGrpHandle handHandle = pModelResManager->CreateData(
         RPGrpModelResManager::Type_ResMdl, pMdlRes, 0);
 
-    for (s32 i = 4; i >= 0; i--) {
+    s32 i;
+    i = 4;
+    do {
         for (s32 j = 3; j >= 0; j--) {
             if (i == 4) {
                 RPGrpModel* pHead = RPGrpModel::Construct(headHandle, 2, 0,
@@ -346,8 +347,8 @@ extern "C" void fn_8024C914(Unk803C4F48* pObj) {
                 fn_8022775C(pObj->mpGrid[i][j], pHead, pBody, pHand);
                 fn_8022750C(pObj->mpGrid[i][j], NULL);
             } else {
-                RPSysKokeshiOverloadInfo info;
-                info.SetClothesType(RPSysKokeshiManager::ClothesType_P4);
+                RPSysKokeshiOverloadInfo info(
+                    RPSysKokeshiManager::ClothesType_Favorite);
 
                 pObj->mpGrid[i][j]->mpUnk04 =
                     lbl_804BF768->mppSndObject[j + 1];
@@ -362,11 +363,11 @@ extern "C" void fn_8024C914(Unk803C4F48* pObj) {
         if (pObj->mpUnkB0[i] != NULL) {
             pObj->mpUnkB0[i]->LoadResource();
         }
-    }
+    } while (--i >= 0);
 
-    for (s32 i = 8; i >= 0; i--) {
-        RPSysKokeshiOverloadInfo info;
-        info.SetClothesType(RPSysKokeshiManager::ClothesType_P4);
+    for (i = 8; i >= 0; i--) {
+        RPSysKokeshiOverloadInfo info(
+            RPSysKokeshiManager::ClothesType_Favorite);
 
         pObj->mpUnk54[i]->mpUnk04 = lbl_804BF768->mppSndObject[1];
         fn_8022750C(pObj->mpUnk54[i], &info);
@@ -582,9 +583,10 @@ extern "C" void fn_8024CF30(Unk803C4F48* pObj) {
  *
  * @param pObj Object to build
  */
-// TODO(fork): 92.79% registers: mwcc allocates twelve callee-saved registers
-// (frame 0x170) where retail uses fifteen (0x180), and strength-reduces both
-// slot stores through one pointer; the decoded body is otherwise complete.
+// TODO(fork): 94.0% registers: the grid-trial outer loop needed the do-while
+// countdown form to match; the slot loop's index math still differs (retail
+// scales (i + 4) by 4 where we add 1) and the genInfo copy stores schedule
+// differently; the decoded body is otherwise complete.
 extern "C" void fn_8024D358(Unk803C4F48* pObj) {
     for (s32 i = 4; i >= 0; i--) {
         Unk803C4E38* pRecord = new Unk803C4E38();
@@ -715,7 +717,8 @@ extern "C" void fn_8024D358(Unk803C4F48* pObj) {
     pMiddleDB->SetCurrentIndex((u16)fallbackSlot);
     pObj->mpUnkC4[8] = new RPSysKokeshiIcon(&genInfo2);
 
-    for (s32 i = 4; i >= 0; i--) {
+    i = 4;
+    do {
         if (i == 4) {
             for (s32 j = 3; j >= 0; j--) {
                 Unk803C4230* pTrial = (Unk803C4230*)::operator new(0x164);
@@ -746,7 +749,7 @@ extern "C" void fn_8024D358(Unk803C4F48* pObj) {
                 pObj->mpGrid[i][j] = pTrial;
             }
         }
-    }
+    } while (--i >= 0);
 
     for (s32 i = 8; i >= 0; i--) {
         genInfo = pObj->mpUnk8C[i]->GetGenInfo();
@@ -809,13 +812,14 @@ extern "C" void fn_8024C728(Unk803C4F48* pObj) {
     fn_80249068(pObj->mpUnkE8[2], 2, pObj->mpUnk78[2]);
     fn_80249068(pObj->mpUnkE8[3], 3, pObj->mpUnk78[3]);
 
-    for (s32 i = 4; i >= 0; i--) {
+    s32 i = 4;
+    do {
         for (s32 j = 3; j >= 0; j--) {
             if (pObj->mpGrid[i][j] != NULL) {
                 pObj->mpGrid[i][j]->unk0C();
             }
         }
-    }
+    } while (--i >= 0);
 
     for (slot = 8; slot >= 0; slot--) {
         if (pObj->mpUnk54[slot] != NULL) {

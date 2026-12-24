@@ -207,7 +207,7 @@ extern "C" void fn_8025A244(void* pObj, f32 f);
 struct Unk803C5F58;
 extern "C" void fn_8026D358(Unk803C5F58* pObj, f32* pWeight) DECOMP_DONT_INLINE;
 extern "C" void fn_8026A350(BsbBallMove* pOut, void*, const BsbState* pState);
-extern "C" void fn_8026A19C(void* pOut, void*, const u8* pIn, f32);
+extern "C" void fn_8026A19C(void* pOut, void*, const u8* pIn);
 
 //! Hands the ball's movement to the object's field and releases it
 static inline void BsbHandOver(Unk803C5F58* pObj, const BsbMtxFlat* pMtx) {
@@ -1040,6 +1040,8 @@ extern "C" void fn_8026D358(Unk803C5F58* pObj, f32* pWeight) {
  * @return Blend value
  */
 // TODO(fork): 99.87% operand order: retail adds the random value to the product, ours the reverse.
+// Swapping the two operands, parentheses, a `+=` statement and a named base all emit the same two
+// instructions, so no source order reaches it.
 extern "C" f32 fn_8026D0DC(Unk803C5F58* pObj, f32 arg) {
     Unk80282BC8Arg* pArg = pObj->mpUnk04;
     f32 result = 0.0f;
@@ -1295,14 +1297,13 @@ extern "C" void fn_8026CDA8(void* pObj) {
     *(f32*)(pSelf + 0x80) = zero;
 }
 
-extern "C" void fn_8026CD88(void* pObj) {
-    u8* pSelf = (u8*)pObj;
+extern "C" void fn_8026CD88(Unk803C5F58* pObj) {
     f32 zero = 0.0f;
 
-    *(u8*)(pSelf + 0x3C) = 0;
-    *(f32*)(pSelf + 0x40) = zero;
-    *(s32*)(pSelf + 0x30) = 1;
-    *(u8*)(pSelf + 0x3D) = 0;
+    pObj->mUnk40 = zero;
+    pObj->mUnk30 = 1;
+    pObj->mUnk3C = 0;
+    pObj->mUnk3D = 0;
 }
 
 extern "C" void fn_8026CD74(void* pObj) {
@@ -1555,11 +1556,11 @@ extern "C" void fn_8026C63C(Unk803C5F58* pObj, f32 f) {
     BsbHandOver(pObj, (BsbMtxFlat*)&mtx);
 }
 
-// TODO(fork): 99.75% scheduling: the -1.0f store to mtx.mtx.m[15] is emitted before mtx[2]; mwcc hoists it
 extern "C" void fn_8026C4DC(u8* pObj) {
     BsbMtxOut mtx;
     BsbMtxOut out;
 
+    mtx.mtx.m[15] = -1.0f;
     mtx.mtx.m[2] = 0.0f;
     mtx.mtx.m[1] = 0.0f;
     mtx.mtx.m[0] = 0.0f;
@@ -1575,9 +1576,8 @@ extern "C" void fn_8026C4DC(u8* pObj) {
     mtx.mtx.m[14] = 0.0f;
     mtx.mtx.m[13] = 0.0f;
     mtx.mtx.m[12] = 0.0f;
-    mtx.mtx.m[15] = -1.0f;
 
-    fn_8026A19C(&out, pObj, pObj + 0x18, -1.0f);
+    fn_8026A19C(&out, pObj, pObj + 0x18);
     mtx.mtx.m[0] = out.mtx.m[0];
     mtx.mtx.m[1] = out.mtx.m[1];
     mtx.mtx.m[2] = out.mtx.m[2];
@@ -2444,7 +2444,7 @@ extern "C" void fn_8026A350(BsbBallMove* pOut, void*, const BsbState* pState) {
     pOut->unk0C = axis;
 }
 
-extern "C" void fn_8026A19C(void* pOut_, void*, const u8* pIn, f32) {
+extern "C" void fn_8026A19C(void* pOut_, void*, const u8* pIn) {
     BsbBallMove* pOut = (BsbBallMove*)pOut_;
     const BsbState* pState = (const BsbState*)pIn;
     Vec offset;

@@ -7,6 +7,11 @@
 
 #include <Pack/RPSports/RPSportsCommon/RPSports_801E7EB4.h>
 
+// Forward declarations
+class RPMenuFrame;
+class RPCPadCursor;
+class RPRimoconEntryLyt;
+
 /**
  * @brief Player-select layout screen
  * @details Fields whose purpose is not yet known are named by offset.
@@ -17,7 +22,7 @@ public:
     //! visibility flag in the 0x28-byte holder the player-select scene makes.
     union {
         void* mpVTable;                          // at 0x0
-        bool mVisible;                           // at 0x0
+        u8 mVisible;                             // at 0x0
     };
     s32 mState;                                  // at 0x4
     //! The block at 0x8 is initialized and indexed as one 15-word array,
@@ -30,9 +35,9 @@ public:
             s32 mUnk10;                          // at 0x10
             s32 mUnk14;                          // at 0x14
             s32 mUnk18;                          // at 0x18
-            void* mpUnk1C;                       // at 0x1C
-            Unk801E7EB4Node* mpUnk20;            // at 0x20
-            Unk801E7EB4Node* mpUnk24;            // at 0x24
+            RPMenuFrame* mpUnk1C;                // at 0x1C
+            RPCPadCursor* mpUnk20;               // at 0x20
+            RPRimoconEntryLyt* mpUnk24;          // at 0x24
             u8 unk28[0x44 - 0x28];               // at 0x28
         };
     };

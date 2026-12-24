@@ -45,6 +45,11 @@ struct RPSportsObj {
     RPUtlLytBase* mpUnk34;                  // at 0x34
     // RPSysLytPlayerSelect (fn_801DF0A4 and friends in RPSysLytPlayerSelect.cpp)
     RPUtlLytBase* mpPlayerSelect;           // at 0x38
+
+    s32 GetRemoteSource();
+    s32 GetSource();
+    s32 IsMiiTaken(s32 item);
+    void UpdateCursors();
 };
 
 #endif
