@@ -35,9 +35,9 @@ const char* RPSysSaveDataMgr::BANNER_FILE_NAMES[EBannerType_Max] = {
  * @brief Save file name
  */
 #if defined(PACK_SPORTS)
-static const char* SAVE_FILE_NAME = "RPSports.dat";
+const char* RPSysSaveDataMgr::SAVE_FILE_NAME = "RPSports.dat";
 #elif defined(PACK_PARTY)
-static const char* SAVE_FILE_NAME = "RPParty.dat";
+const char* RPSysSaveDataMgr::SAVE_FILE_NAME = "RPParty.dat";
 #endif
 
 RP_SINGLETON_IMPL_EX(RPSysSaveDataMgr);

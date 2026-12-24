@@ -115,24 +115,34 @@ extern "C" void fn_80243064(Unk803C4CB4* pEntry) {
     pEntry->mpLayout->draw();
 }
 
+/**
+ * @brief Allocates and initialises one entry, 0x54 bytes
+ *
+ * @param index Index the entry is stored at
+ * @param pOwner Object the entry belongs to
+ */
+// fabricated: name only; the shape is the createChild helper of RPTns_802499F8.cpp
+static inline Unk803C4CB4* createEntry(s32 index, Unk803C4C90* pOwner) {
+    Unk803C4CB4* pEntry = (Unk803C4CB4*)::operator new(0x54);
+    if (pEntry != NULL) {
+        fn_802400A4(pEntry);
+        pEntry->ppVtbl = (void**)lbl_803C4CB4;
+        pEntry->mFlags = 0;
+        pEntry->mpOwner = pOwner;
+        pEntry->mIndex = index;
+    }
+    return pEntry;
+}
+
+// TODO(fork): 95.11% registers: retail keeps the offset 4*i in r28 and adds the base for
+// every store; ours folds base and offset into one pointer.
 extern "C" Unk803C4C90* fn_80242FD8(Unk803C4C90* pObject) {
     fn_802400A4(pObject);
 
     pObject->ppVtbl = (void**)lbl_803C4C90;
 
     for (s32 i = 1; i >= 0; i--) {
-        Unk803C4CB4* pEntry = (Unk803C4CB4*)::operator new(0x54);
-
-        if (pEntry != NULL) {
-            fn_802400A4(pEntry);
-
-            pEntry->ppVtbl = (void**)lbl_803C4CB4;
-            pEntry->mFlags = 0;
-            pEntry->mpOwner = pObject;
-            pEntry->mIndex = i;
-        }
-
-        pObject->mpEntry[i] = pEntry;
+        pObject->mpEntry[i] = createEntry(i, pObject);
     }
 
     return pObject;

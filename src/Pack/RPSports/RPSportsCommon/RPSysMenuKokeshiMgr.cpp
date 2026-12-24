@@ -4,6 +4,7 @@
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPGraphics/RPGrpView.h>
+#include <Pack/RPKernel/IRPSysKokeshiCtrlDataCallback.h>
 #include <Pack/RPKernel/RPSysKokeshiCtrlMgr.h>
 #include <Pack/RPKernel/RPSysKokeshi.h>
 #include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
@@ -67,8 +68,15 @@ struct KokeshiEntry {
 /**
  * @brief Sports menu Kokeshi avatar manager
  */
-struct RPSysMenuKokeshiMgr : public IRPSysHostIOSocket {
-    u8 unk04[0x8 - 0x4];     // at 0x4
+struct RPSysMenuKokeshiMgr : public IRPSysHostIOSocket,
+                              public IRPSysKokeshiCtrlDataCallback {
+    RPSysMenuKokeshiMgr(u8 screen, u8 source);
+
+    // TODO(fork): the bodies of these two overrides are still the free
+    // functions fn_801DA2EC and fn_801DA26C further down this file.
+    virtual void onCreateResource(s32 chan, u8 index);
+    virtual void onReleaseResource(s32 chan, u8 index);
+
     KokeshiEntry mEntries[4];  // at 0x8
     u8 mField48;            // at 0x48
     u8 pad_0x49[3];         // at 0x49
@@ -280,10 +288,6 @@ extern "C" s32 sTVMode__Q23EGG6Screen;
  * @param index Table index
  * @param entry Entry within the table
  */
-// TODO(fork): 95.49% registers: the screen pointer lands in r27 where retail keeps it in r28
-// (retail's scaled table index in r27 is dead but never reused), and in the two index == 0
-// branches the flag read of SetSizeX is scheduled after the position store where retail hoists
-// it above it.
 extern "C" void fn_801D9A20(RPSysMenuKokeshiMgr* pThis, s32 index, s32 entry) {
     KokeshiOffsetTable offsets = lbl_80384F48;
 
@@ -291,16 +295,16 @@ extern "C" void fn_801D9A20(RPSysMenuKokeshiMgr* pThis, s32 index, s32 entry) {
     pThis->mField60 = offsets.entries[i].x;
     pThis->mField64 = offsets.entries[i].y;
 
-    EGG::Screen* pScreen =
+    RPGrpScreen* pScreen =
         RPGrpRenderer::GetCurrent()->GetView(pThis->mScreen)->GetScreen();
 
     if (index == 0) {
         if (sTVMode__Q23EGG6Screen == 0) {
+            pScreen->SetPositionX(38.0f);
             pScreen->SetSizeX(532.0f);
-            pScreen->mPosition.x = 38.0f;
         } else {
+            pScreen->SetPositionX(51.0f);
             pScreen->SetSizeX(734.0f);
-            pScreen->mPosition.x = 51.0f;
         }
     } else {
         pScreen->mFlags |= 1;
@@ -356,6 +360,10 @@ extern "C" void fn_801D9D44(RPSysMenuKokeshiMgr* pThis) {
  * @param pThis Menu
  * @param entryCount Number of used entries in the model table
  */
+// TODO(fork): 88.72% layout/types: retail passes &mColor to SetBrightnessColor, so
+// its parameter was a reference; the by-value one copies GXColor to the stack
+// (`const GXColor` by value changes nothing). The fix needs this header and the
+// definition in RPSysKokeshiManager.cpp.
 extern "C" void fn_801D95E0(RPSysMenuKokeshiMgr* pThis, int entryCount) {
     RPSysKokeshiManager* pMgr =
         (RPSysKokeshiManager*)spInstance__19RPSysKokeshiManager;
@@ -559,14 +567,12 @@ extern "C" void fn_801DAD1C(RPSysMenuKokeshiMgr* pThis, int index, int arg) {
  * @param index Model list index
  * @param arg Mii index
  */
-// TODO(fork): 96.11% registers: only the dead `index` home (r28) and the
-// modelIndex copy before the location store differ from retail.
 extern "C" void fn_801DA2EC(RPSysMenuKokeshiMgr* pThis, int index, int arg) {
     s32 modelIndex = index + 2;
 
     RPSysKokeshiLocation location;
     location.SetIndex(arg);
-    location.SetDataSource((RFLDataSource)modelIndex);
+    location.SetDataSource((RFLDataSource)(index + 2));
 
     RPSysKokeshiGenInfo genInfo;
     genInfo.SetGenType((RPSysKokeshiManager::GenType)2);
@@ -671,9 +677,8 @@ extern "C" {
 extern u8 lbl_80384F70[];
 extern void system_halt(char* pFile, int line, char* pMsg, ...);
 extern s32 lbl_80384F30[];
-extern s32 lbl_804C1DF0[];
-extern u8 lbl_803C20E4[];
-extern void* spCurrent__13RPGrpRenderer;
+extern s32 lbl_804C1DF0;
+extern s32 lbl_804C1DF4;
 extern "C" void fn_801AF628(void* pRenderer, u8 screen, void* pCamera,
                             void* pScreen);
 }
@@ -681,84 +686,83 @@ extern "C" void fn_801AF628(void* pRenderer, u8 screen, void* pCamera,
 /**
  * @brief Constructor
  */
-// TODO(fork): 86.11% big: the placement-new base construction adds a null
-// check retail does not have; the remaining diff is register scheduling.
-extern "C" RPSysMenuKokeshiMgr* fn_801DA48C(RPSysMenuKokeshiMgr* pThis,
-                                            u8 screen, u8 source) {
-    new (pThis) IRPSysHostIOSocket((const char*)(lbl_80384F70 + 0x3A),
-                                   (const char*)lbl_80384F70);
-    *(void**)pThis = (void*)lbl_803C20E4;
-    *(void**)((u8*)pThis + 4) = (void*)(lbl_803C20E4 + 0x14);
+// TODO(fork): 98.46% registers: every register and every control transfer is
+// retail's; what is left is the two zero-fill loops below, where retail reloads
+// the count from the stack for the unrolled-copy trip test (a second read of
+// `counts[i]`) while this body reuses the register it already holds. The reload
+// is decided before register allocation, in the unroller's CommonSubs merge (a
+// reference decomp of the same constructor traced it there and abandoned
+// matching after a full sweep); nine more condition spellings, int/u32
+// indices, a positive-count guard, cast bounds and a u32 count array changed
+// nothing here, and neither did a bare-count guard, the step moved into the
+// body, or a while with the bound on the left, so it is not reachable from a
+// plain source shape.
+RPSysMenuKokeshiMgr::RPSysMenuKokeshiMgr(u8 screen, u8 source)
+    : IRPSysHostIOSocket((const char*)(lbl_80384F70 + 0x3A)) {
+    mField48 = 0;
+    mAlpha = 0;
+    mField50 = 0;
+    mScreen = screen;
+    mSource = source;
+    mColor.r = 0x82;
+    mColor.g = 0x8C;
+    mColor.b = 0x96;
+    mColor.a = 0;
 
-    pThis->mField48 = 0;
-    pThis->mAlpha = 0;
-    pThis->mField50 = 0;
-    pThis->mScreen = screen;
-    pThis->mSource = source;
-    pThis->mColor.r = 0x82;
-    pThis->mColor.g = 0x8C;
-    pThis->mColor.b = 0x96;
-    pThis->mColor.a = 0;
-
-    pThis->mpCamera = new RPGrpCamera;
-    pThis->mpCamera->mCameraType = RPGrpCamera::ECameraType_LookAt;
+    mpCamera = new RPGrpCamera;
+    mpCamera->mCameraType = RPGrpCamera::ECameraType_LookAt;
 
     RPGrpScreen* pScreen = new RPGrpScreen;
     pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
     pScreen->SetFovy(5.0f);
     pScreen->mFlags |= 7;
 
-    fn_801AF628(spCurrent__13RPGrpRenderer, pThis->mScreen, pThis->mpCamera,
-                pScreen);
+    fn_801AF628(RPGrpRenderer::GetCurrent(), mScreen, mpCamera, pScreen);
 
-    *(u8*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + pThis->mScreen * 4 +
-                    0x14) +
-           1) = pThis->mSource;
-    *(u16*)(*(u8**)((u8*)spCurrent__13RPGrpRenderer + pThis->mScreen * 4 +
-                     0x14) +
-            4) |= 8;
+    RPGrpRenderer::GetCurrent()->GetView(mScreen)->SetDrawScene(mSource);
+    RPGrpRenderer::GetCurrent()
+        ->GetView(mScreen)
+        ->SetFlags(RPGrpView::EFlag_FillBufferTexture);
 
     for (int i = 0; i < 6; i++) {
-        pThis->mCount[i] = 0;
+        mCount[i] = 0;
     }
 
     s32 counts[6];
-    counts[0] = lbl_80384F30[0];
-    counts[1] = lbl_80384F30[1];
-    counts[2] = lbl_80384F30[2];
-    counts[3] = lbl_80384F30[3];
-    counts[4] = lbl_80384F30[4];
-    counts[5] = lbl_80384F30[5];
+    const s32* pCount = lbl_80384F30;
+    for (int i = 0; i < 6; i++) {
+        counts[i] = *pCount++;
+    }
 
     for (int i = 0; i < 6; i++) {
-        pThis->mArrays[i].mpFirst =
+        mArrays[i].mpFirst =
             (u32*)::operator new[](counts[i] * 4);
-        pThis->mArrays[i].mpSecond =
+        mArrays[i].mpSecond =
             (u32*)::operator new[](counts[i] * 4);
     }
 
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < counts[i]; j++) {
-            pThis->mArrays[i].mpFirst[j] = 0;
-            pThis->mArrays[i].mpSecond[j] = 0;
+            mArrays[i].mpFirst[j] = 0;
+            mArrays[i].mpSecond[j] = 0;
         }
     }
 
     for (int i = 0; i < 6; i++) {
-        pThis->mModels[i] = (u8**)::operator new[](counts[i] * 4);
+        mModels[i] = (u8**)::operator new[](counts[i] * 4);
     }
 
     for (int i = 0; i < 6; i++) {
         for (int j = 0; j < counts[i]; j++) {
-            pThis->mModels[i][j] = NULL;
+            mModels[i][j] = NULL;
         }
     }
 
     s32 sources[2];
-    sources[0] = lbl_804C1DF0[0];
-    sources[1] = lbl_804C1DF0[1];
+    sources[0] = lbl_804C1DF0;
+    sources[1] = lbl_804C1DF4;
 
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i <= 1; i++) {
         RPSysKokeshiIterater iterater((RFLDataSource)sources[i]);
         RPSysKokeshiLocation location;
         location.SetDataSource((RFLDataSource)sources[i]);
@@ -767,27 +771,21 @@ extern "C" RPSysMenuKokeshiMgr* fn_801DA48C(RPSysMenuKokeshiMgr* pThis,
         genInfo.SetGenType((RPSysKokeshiManager::GenType)2);
         genInfo.SetBodyType(9);
 
+        s32 slot = 0;
         for (int j = 0; j < 100; j++) {
             if (!iterater.Update()) {
                 break;
             }
             location.SetIndex(iterater.GetIndex());
             genInfo.SetLocation(location);
-            pThis->mModels[i][pThis->mCount[i]] =
-                (u8*)new RPSysKokeshi(&genInfo);
-            pThis->mCount[i]++;
+            mModels[i][slot] = (u8*)new Unk803C20A0(&genInfo);
+            slot++;
+            mCount[i]++;
         }
     }
 
-    IRPSysKokeshiCtrlDataCallback* pCallback =
-        pThis != NULL
-            ? (IRPSysKokeshiCtrlDataCallback*)((u8*)pThis + 4)
-            : NULL;
-    pThis->mpCtrl = new RPSysKokeshiCtrlMgr(pCallback,
-                                            EGG::Heap::getCurrentHeap(),
-                                            0x100000);
-
-    return pThis;
+    mpCtrl = new RPSysKokeshiCtrlMgr(this, EGG::Heap::getCurrentHeap(),
+                                    0x100000);
 }
 
 /**
@@ -841,13 +839,13 @@ extern "C" void fn_801DA100(RPSysMenuKokeshiMgr* pThis, EGG::Archive* pArchive) 
     RPSysKokeshiManager::CreateLightTexture(pThis->mSource);
 
     void* pFile = RPSysResourceManager::GetFileFromArchive(
-        pArchive, (const char*)lbl_80384F70, NULL);
+        pArchive, "Environment/scene_Light.plight", NULL);
 
     fn_801DABE8(fn_801ADE90(RPGrpModelManager::GetCurrent(), pThis->mSource),
                 (EGG::IBinary<EGG::LightManager>::Bin*)pFile);
 
     void* pFile2 = RPSysResourceManager::GetFileFromArchive(
-        pArchive, (const char*)(lbl_80384F70 + 0x1F), NULL);
+        pArchive, "Environment/scene_Lm.plmap", NULL);
 
     EGG::LightTextureManager* pLightTexMgr;
 
@@ -970,10 +968,6 @@ extern "C" void fn_801D9E50(RPSysMenuKokeshiMgr* pThis) {
     }
 }
 
-// TODO(fork): 99.42% other: the vector ops and the matrix stores are in place;
-// what is left is one 12-byte stack slot (retail lets `vy` reuse `up`'s, so its
-// frame is 0xd0 and every local offset differs) and the order the camera
-// translation's three loads reach the FPRs.
 /**
  * @brief Builds the billboard matrix of one Kokeshi avatar from the screen
  * position stored in its model matrix
@@ -999,21 +993,19 @@ extern "C" void fn_801D9078(EGG::Matrix34f* pMtx, RPSysMenuKokeshiMgr* pThis,
 
     // scaffolding: the camera's matrix, read until its type is known
     EGG::Matrix34f camMtx = *(EGG::Matrix34f*)pThis->mpCamera;
-    EGG::Vector3f camPos;
-    camMtx.getTranslation(camPos);
+    EGG::Vector3f camPos(camMtx(0, 3), camMtx(1, 3), camMtx(2, 3));
 
     EGG::Vector3f dir = camPos - pos;
-    EGG::Vector3f up = EGG::Vector3f(0.0f, 1.0f, 0.0f);
-    EGG::Vector3f vx = up.cross(dir);
-    EGG::Vector3f vy;
-    vy = dir.cross(vx);
+    EGG::Vector3f up(0.0f, 1.0f, 0.0f);
+    EGG::Vector3f right = up.cross(dir);
+    up = dir.cross(right);
 
-    vx.normalise();
-    vy.normalise();
+    right.normalise();
+    up.normalise();
     dir.normalise();
 
-    pMtx->setBase(0, vx);
-    pMtx->setBase(1, vy);
+    pMtx->setBase(0, right);
+    pMtx->setBase(1, up);
     pMtx->setBase(2, dir);
     pMtx->setTranslation(pos);
 }

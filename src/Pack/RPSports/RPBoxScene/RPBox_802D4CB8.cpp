@@ -34,7 +34,6 @@ extern "C" void fn_802FE3A0(void* pObj, s32 flag, s32 arg, void* a, void* b,
                             void* c, void* d);
 
 // Extern Data
-extern f32 lbl_804C4E10;
 extern u32 lbl_803C904C[];
 extern u32 lbl_803C9040[];
 extern u32 lbl_803C90A0[];

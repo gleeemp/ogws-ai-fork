@@ -1,5 +1,6 @@
+#include <Pack/RPSports/RPTnsScene/RPTnsRandom.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118_inline.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8022B7D4.h>
-
 #include <Pack/RPGraphics/RPGrpModel.h>
 #include <Pack/RPGraphics/RPGrpModelAnm.h>
 #include <Pack/RPAudio/RPTnsSndObject.h>
@@ -9,7 +10,6 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_8023A7D4.h>
 #include <Pack/RPUtility/RPUtlGameResourceMgr.h>
 #include <Pack/types_pack.h>
-
 #include <cstring>
 #include <math.h>
 
@@ -17,32 +17,13 @@
 // TODO(fork): mangled ctor/dtor kept: `p->~T()` passes freeFlag -1 and `new (p) T` adds a
 // null check, so only the class's own body reproduces retail's flag 0.
 extern "C" void __dt__15RP_DEBUG_STUB_2Fv(void* pObj, s32 flag);
-extern "C" void fn_80228540(void* pObj);
 extern "C" void fn_80218F34(void* pObj);
 extern "C" void fn_8021BE50(void* pObj, s32 arg, s32 flag);
-extern "C" void fn_8022B7D4(Unk803C4358* pObj) DECOMP_DONT_INLINE;
-extern "C" void fn_801BE348(void* pObj);
-extern "C" void* fn_801BE444(void* pObj);
-
-// Extern Data
-extern "C" u32 lbl_803C4358[];
-extern "C" u32 lbl_803C4368[];
 extern "C" u32 lbl_803C4390[];
 f32 lbl_804A6058[4];
 f32 lbl_804A6068[4];
 extern "C" Unk804A47AC lbl_804A47AC;
 extern "C" f32 lbl_804A4788[3];
-extern "C" const f32 lbl_804C28E0;
-extern "C" const f32 lbl_804C28E4;
-extern "C" const f32 lbl_804C28F8;
-extern "C" char lbl_8038B5F8[];
-extern "C" const char* lbl_804C2878;
-extern "C" const char* lbl_804C287C;
-extern "C" u32 lbl_804BF678;
-extern "C" u32 lbl_804BF67C;
-
-extern "C" bool fn_8022870C(Unk803C42D0* pObj, const nw4r::math::VEC3* pVec,
-                            f32 arg);
 
 // TODO(fork): R13 kept, as fn_8022C284: retail inlines the base destructor's null check and
 // this unit cannot inline an Unk803C3950 destructor that RPTns_802178E0 defines out of line.
@@ -78,7 +59,7 @@ extern "C" void fn_8022C384(Unk803C4390* pObj) {
 
 extern "C" void fn_8022C32C(Unk803C4390* pObj) {
     pObj->unk0C();
-    if (pObj->mpUnk04->mpUnk38->mUnk14 != 0) {
+    if (pObj->mpSound->mpUnk38->mUnk14 != 0) {
         pObj->mPos.x = -pObj->mPos.x;
     }
 }
@@ -92,64 +73,51 @@ extern "C" void* fn_8022C310(Unk803C4390* pObj) {
 }
 
 extern "C" void fn_8022C304(Unk803C4390* pObj, s32 arg) {
-    fn_8021BE50(pObj->mpUnk04, arg, 1);
+    fn_8021BE50(pObj->mpSound, arg, 1);
 }
 
 extern "C" void fn_8022C2E0() {
     lbl_804A6058[0] = 8.0f;
-    lbl_804A6058[1] = lbl_804C28F8;
+    lbl_804A6058[1] = 380.0f;
     lbl_804A6058[2] = 0.0f;
 }
 
-// TODO(fork): R13 kept, RPTns_802281FC defines Unk803C42A8's destructor out of line, so its
-// subclass's body cannot inline the two null checks retail has around the base one.
-extern "C" Unk803C4368* fn_8022C284(Unk803C4368* pObj, s32 flag) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
-        }
-        if (flag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
+/**
+ * @brief Destructor
+ */
+Unk803C4368::~Unk803C4368() {}
+
+/**
+ * @brief Constructor
+ */
+Unk803C4368::Unk803C4368() {}
+
+void Unk803C4368::unk0C() {
+    mPos.x = lbl_804A6058[0];
+    mPos.y = lbl_804A6058[1];
+    mPos.z = lbl_804A6058[2];
+    mRot.m[2][0] = lbl_804A4788[0];
+    mRot.m[2][1] = lbl_804A4788[1];
+    mRot.m[2][2] = lbl_804A4788[2];
+    mRot.m[1][0] = -1.0f;
+    mRot.m[1][2] = 0.0f;
+    mRot.m[1][1] = 0.0f;
+    mRot.m[0][2] = -1.0f;
+    mRot.m[0][1] = 0.0f;
+    mRot.m[0][0] = 0.0f;
+    mUnk38 = 30.0f;
 }
 
-// TODO(fork): R13 kept, the constructor of the base class is still the C function
-// fn_80228540 (seven other units call it by that name), so the vtable store stays written
-// out; the members are typed.
-extern "C" Unk803C4368* fn_8022C248(Unk803C4368* pObj) {
-    fn_80228540(pObj);
-    *(void**)pObj = lbl_803C4368;
-    return pObj;
-}
+void Unk803C4368::unk14() {}
 
-extern "C" void fn_8022C1DC(Unk803C4368* pObj) {
-    pObj->mPos.x = lbl_804A6058[0];
-    pObj->mPos.y = lbl_804A6058[1];
-    pObj->mPos.z = lbl_804A6058[2];
-    pObj->mRot.m[2][0] = lbl_804A4788[0];
-    pObj->mRot.m[2][1] = lbl_804A4788[1];
-    pObj->mRot.m[2][2] = lbl_804A4788[2];
-    pObj->mRot.m[1][0] = -1.0f;
-    pObj->mRot.m[1][2] = 0.0f;
-    pObj->mRot.m[1][1] = 0.0f;
-    pObj->mRot.m[0][2] = -1.0f;
-    pObj->mRot.m[0][1] = 0.0f;
-    pObj->mRot.m[0][0] = 0.0f;
-    pObj->mUnk38 = 30.0f;
-}
+void Unk803C4368::unk10() {}
 
-extern "C" void fn_8022C1D8() {}
-
-extern "C" void fn_8022C1D4() {}
-
-extern "C" void fn_8022C1D0() {}
+void Unk803C4368::unk1C() {}
 
 Unk8022C11C::Unk8022C11C() {
-    mValue = lbl_804C28E0;
-    mLimit = lbl_804C28E0;
-    mRate = lbl_804C28E4;
+    mValue = 0.0f;
+    mLimit = 0.0f;
+    mRate = 1.0f;
     mMode = 0;
 }
 
@@ -185,28 +153,25 @@ bool Unk8022C11C::IsArrived() const {
     return arrived;
 }
 
-extern "C" void fn_8022C118() {}
+extern "C" void fn_8022B7D4(Unk803C4358* pObj) DECOMP_DONT_INLINE;
+extern "C" void fn_801BE348(void* pObj);
+extern "C" void* fn_801BE444(void* pObj);
+extern "C" char lbl_8038B5F8[];
+extern "C" const char* lbl_804C2878;
+extern "C" const char* lbl_804C287C;
 
-extern "C" void fn_8022C114() {}
+extern "C" bool fn_8022870C(Unk803C42D0* pObj, const nw4r::math::VEC3* pVec,
+                            f32 arg);
 
-extern "C" void fn_8022C110() {}
+void Unk803C4668::unk38() {}
+
+void Unk803C4668::unk34() {}
+
+void Unk803C4668::unk14() {}
 
 Unk803C4358::~Unk803C4358() {}
 
-// TODO(fork): R13 kept, the destructor of the pool this unit destroys first (RPTns_8022B438
-// declares it) derives straight from RP_DEBUG_STUB_2, whose destructor is an out-of-line
-// declaration, so retail's two null checks around it cannot be inlined from this unit.
-extern "C" void* fn_8022C05C(u8* pObj, s32 flag) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            __dt__15RP_DEBUG_STUB_2Fv(pObj, 0);
-        }
-        if (flag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
+Unk803C4314::~Unk803C4314() {}
 
 Unk803C4308::~Unk803C4308() {}
 
@@ -267,15 +232,7 @@ extern "C" void fn_8022BCFC(Unk803C4358* pObj) {
 
     pAnm = pObj->mpUnk0C->mpModel->GetModelAnm();
     s32 numFrame = pAnm->GetNumFrame(RPGrpModelAnm::Anm_Chr, 0);
-    lbl_804BF678 = lbl_804BF678 * 0x41C64E6D + 0x3039;
-    if (lbl_804BF67C & 1) {
-        lbl_804BF67C ^= 0x11020;
-    }
-    lbl_804BF67C >>= 1;
-    u32 bits = lbl_804BF678 ^ lbl_804BF67C;
-    s32 v = (s32)(bits >> 1) & 0x7FFF;
-    f32 t = (f32)v / 32767.0f;
-    pAnm->Start(RPGrpModelAnm::Anm_Chr, 0, (f32)numFrame * t);
+    pAnm->Start(RPGrpModelAnm::Anm_Chr, 0, (f32)numFrame * RPTnsRandom::getF32());
 }
 
 extern "C" void fn_8022BC38(Unk803C4358* pObj) {

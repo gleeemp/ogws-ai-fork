@@ -25,8 +25,6 @@ extern f32 lbl_804BDE48;
 extern f32 lbl_804BDE4C;
 extern f32 lbl_804BDE50;
 extern f32 lbl_804BDE54;
-extern f32 lbl_804C32B8;
-extern f32 lbl_804C32C4;
 extern u8 lbl_804C32BC;
 extern u8 lbl_804C32BD;
 extern u8 lbl_804C32BE;
@@ -321,7 +319,7 @@ extern "C" s32 fn_8024E9F4(Unk8024E9A4* pObj) {
 
         f32 timer = lbl_804BDE50 + fn_801BEB1C(lbl_804BDE54);
 
-        pObj->mTimer = lbl_804C32B8;
+        pObj->mTimer = 0.0f;
         pObj->mTimer2 = timer;
         pObj->mState++;
         break;
@@ -361,7 +359,7 @@ extern "C" s32 fn_8024E9F4(Unk8024E9A4* pObj) {
     }
     }
 
-    pObj->mTimer += lbl_804C32C4;
+    pObj->mTimer += 1.0f;
     return 0;
 }
 

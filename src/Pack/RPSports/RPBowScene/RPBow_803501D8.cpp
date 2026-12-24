@@ -20,25 +20,46 @@ RPGrpScreen* fn_801CEFC4();
 extern u8 lbl_804C6948;
 extern u8 lbl_804C6949;
 extern u8 lbl_804C694A;
-extern f32 lbl_803CAA30[];
-extern f32 lbl_803CAB30[];
-extern f32 lbl_804BE968[];
+extern f32 lbl_803CAA30[2][2][4][2][2];
+extern f32 lbl_803CAB30[4];
+extern f32 lbl_804BE968[2];
 extern f32 lbl_804BE970;
 extern u8 lbl_804BF998;
 extern s32 sTVMode__Q23EGG6Screen;
 }
 
 /**
+ * @brief The bit each mark of a lane row is drawn at
+ */
+struct RPBowBitIndices {
+    s32 mItems[10]; // at 0x0
+};
+
+/**
+ * @brief The eleven numeral strings a lane row can show
+ */
+struct RPBowNumeralStrings {
+    wchar_t* mpItems[11]; // at 0x0
+};
+
+/**
+ * @brief The nine mark strings a lane row can show
+ */
+struct RPBowMarkStrings {
+    wchar_t* mpItems[9]; // at 0x0
+};
+
+/**
  * @brief Labels the lane HUD cycles through
  *
  * The data at lbl_80393398: ten bit indices, then the eleven numeral strings
- * ("0" to "10"), then the nine mark strings. fn_80350278 copies the strings to
+ * ("0" to "10"), then the nine mark strings. fn_80350278 copies each set to
  * its stack and picks one by index.
  */
 struct RPBowNumeralTable {
-    s32 mBitIndices[10];     // at 0x0
-    wchar_t* mpNumerals[11]; // at 0x28
-    wchar_t* mpMarks[9];     // at 0x54
+    RPBowBitIndices mBitIndices;   // at 0x0
+    RPBowNumeralStrings mNumerals; // at 0x28
+    RPBowMarkStrings mMarks;       // at 0x54
 };
 
 extern "C" RPBowNumeralTable lbl_80393398;
@@ -125,9 +146,45 @@ static DECOMP_INLINE s32 countMarkBits(const u32* pBits, s32 count) {
     return marked;
 }
 
-// TODO(fork): 66.54% registers: the logic follows the assembly, but the frame
-// is 0x140 against 0x1A0 and the mark loop's temporaries are allocated
-// differently, so the operand order and spills differ throughout.
+/**
+ * @brief Whether the bits of one player's marks form a run the row shows as marks
+ *
+ * The bit indices map the 30 mark bits onto the HUD's seven mark slots; a slot
+ * that starts a run and is not followed by one, with another mark two or more
+ * slots later, makes the row draw marks instead of a numeral.
+ *
+ * @param pPlayer Player marks to test
+ */
+static DECOMP_INLINE bool hasMarkRun(const RPBowPlayerMarks* pPlayer) {
+    RPBowBitIndices bitIndices = lbl_80393398.mBitIndices;
+    u32 mask = 0;
+    for (s32 j = 0; j < pPlayer->mCount; j++) {
+        if (pPlayer->mBits[j / 30] & (1u << (j % 30))) {
+            mask |= 1u << bitIndices.mItems[j];
+        }
+    }
+    for (s32 j = 0; j < 5; j++) {
+        if ((mask & (1u << j)) && !(mask & (1u << (j + 1)))) {
+            for (s32 k = j + 2; k < 7; k++) {
+                if (mask & (1u << k)) {
+                    return true;
+                }
+            }
+        }
+    }
+    return false;
+}
+
+// TODO(fork): 90.38% registers: what is left is the lane loop, where retail
+// keeps six bases and counters (the manager, the row base, the marks base, the
+// offset pointer, the lane and the slot) in stack slots and so has a 0x1A0
+// frame against our 0x170, and the row position's VEC2, which retail stores to
+// the stack and copies word-wise into the VEC3 SetTranslate builds while we
+// store the components straight to the pane. Measured and no better: the VEC2
+// as a named local assigned per branch (304 differing), one local shared by both
+// branches (321), the row reached by subscript or reference (310/303), pState
+// and pOffset const (fewer differing instructions, lower percent), both flags as
+// BOOL (unchanged).
 /**
  * @brief Updates the lane HUD of the bowling scene
  *
@@ -136,42 +193,40 @@ static DECOMP_INLINE s32 countMarkBits(const u32* pBits, s32 count) {
  */
 extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
     s32 laneCount = pState->unk04;
-    u8 mode = pState->unkC1C;
-    u8 style = pState->unk34;
     s32 wide = sTVMode__Q23EGG6Screen != 0;
 
     pMgr->mRowCount = laneCount;
 
-    // Table entry of this lane count, style and mode, as a 2D offset
-    s32 tableIndex = wide * 32 + style * 16 + (laneCount - 1) * 4 + mode * 2;
-    f32 x = lbl_803CAA30[tableIndex];
-    f32 y = lbl_803CAA30[tableIndex + 1];
+    // Position of this lane count, style and mode, as an x/y pair
+    f32* pTable = lbl_803CAA30[wide][pState->unk34][laneCount - 1][pState->unkC1C];
+    nw4r::math::VEC2 pos;
+    pos.x = pTable[0];
+    pos.y = pTable[1];
 
     if (wide && pState->unkC5C != 0) {
         if (laneCount == 4) {
-            y = lbl_804BE970;
+            pos.y = lbl_804BE970;
         }
         if (laneCount == 3) {
-            y = 0.0f;
+            pos.y = 0.0f;
         }
     }
 
-    if (style == 0 && mode != 0 && pState->unk38 - 2 >= 7) {
-        x += lbl_804BE968[wide];
+    if (pState->unk34 == 0 && pState->unkC1C != 0 && pState->unk38 - 2 >= 7) {
+        pos.x += lbl_804BE968[wide];
     }
 
-    s32 reverse = (mode != 0 && style == 0) ? 1 : 0;
-    s16 frame = -pState->unkC34;
+    bool reverse = pState->unkC1C != 0 && pState->unk34 == 0;
+    int frame = -pState->unkC34;
 
-    pMgr->mpLayout->reverseAnmHDirection(reverse != 0);
+    pMgr->mpLayout->reverseAnmHDirection(reverse);
 
     if ((pMgr->mUnkBCC == 0 || pMgr->mUnkBCC == 3) && pMgr->mUnk04 != 0) {
         pMgr->mpLayout->startDynAnmIn(frame);
         for (s32 lane = 0; lane < 4; lane++) {
             for (s32 row = 0; row < 11; row++) {
-                RPBowLaneRow* pRow = &pMgr->mRows[lane][row];
-                pRow->mpLayout->startDynAnmIn(frame);
-                pRow->mpLayout->reverseAnmHDirection(reverse != 0);
+                pMgr->mRows[lane][row].mpLayout->startDynAnmIn(frame);
+                pMgr->mRows[lane][row].mpLayout->reverseAnmHDirection(reverse);
             }
         }
         pMgr->mUnkBCC = 1;
@@ -181,9 +236,8 @@ extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
         pMgr->mpLayout->startDynAnmOut(frame);
         for (s32 lane = 0; lane < 4; lane++) {
             for (s32 row = 0; row < 11; row++) {
-                RPBowLaneRow* pRow = &pMgr->mRows[lane][row];
-                pRow->mpLayout->startDynAnmOut(frame);
-                pRow->mpLayout->reverseAnmHDirection(reverse != 0);
+                pMgr->mRows[lane][row].mpLayout->startDynAnmOut(frame);
+                pMgr->mRows[lane][row].mpLayout->reverseAnmHDirection(reverse);
             }
         }
         pMgr->mUnkBCC = 3;
@@ -196,21 +250,15 @@ extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
         pMgr->mUnkBCC = 0;
     }
 
-    wchar_t* pNumerals[11];
-    wchar_t* pMarks[9];
-    for (s32 i = 0; i < 11; i++) {
-        pNumerals[i] = lbl_80393398.mpNumerals[i];
-    }
-    for (s32 i = 0; i < 9; i++) {
-        pMarks[i] = lbl_80393398.mpMarks[i];
-    }
+    RPBowNumeralStrings numerals = lbl_80393398.mNumerals;
+    RPBowMarkStrings marks = lbl_80393398.mMarks;
 
-    if (style != 0) {
+    if (pState->unk34 != 0) {
         pMgr->mUnkBA0 = 0;
         pMgr->mSlotCount = 10;
         for (s32 i = 0; i < 10; i++) {
             pMgr->mpRowPanes[i]->SetVisible(true);
-            pMgr->mpRowTextBoxes[i]->setText(pNumerals[i + 1], 0);
+            pMgr->mpRowTextBoxes[i]->setText(numerals.mpItems[i + 1], 0);
         }
         pMgr->mpUnkB3C->SetVisible(false);
     } else {
@@ -233,7 +281,7 @@ extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
             }
             pMgr->mpRowPanes[row]->SetVisible(true);
             pMgr->mpRowTextBoxes[row]->setText(
-                pNumerals[pMgr->mUnkBA0 + i + 1], 0);
+                numerals.mpItems[pMgr->mUnkBA0 + i + 1], 0);
         }
     }
 
@@ -246,7 +294,7 @@ extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
         }
     }
 
-    pMgr->mpUnkBBC->SetTranslate(nw4r::math::VEC3(x, y, 0.0f));
+    pMgr->mpUnkBBC->SetTranslate(pos);
     pMgr->mpLayout->calc();
 
     // f32 offset pair of this TV mode
@@ -260,18 +308,19 @@ extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
             }
 
             RPBowLaneRow* pRow = &pMgr->mRows[lane][rowIndex];
-            RPBowLaneMarks* pLaneMarks = &pState->mMarks[lane][pMgr->mUnkBA0 + slot];
 
-            if (style == 0) {
-                pRow->mpUnk8->SetTranslate(nw4r::math::VEC3(
-                    pOffset[0] + pRow->mUnkC + x, pOffset[1] + pRow->mUnk10 + y,
-                    0.0f));
+            if (pState->unk34 == 0) {
+                nw4r::math::VEC2 rowPos(pOffset[0] + pRow->mUnkC + pos.x,
+                                        pOffset[1] + pRow->mUnk10 + pos.y);
+                pRow->mpUnk8->SetTranslate(rowPos);
             } else {
-                pRow->mpUnk8->SetTranslate(nw4r::math::VEC3(
-                    pOffset[0] + pRow->mUnkC + x,
-                    pMgr->mUnkBC0 + pRow->mUnk10 + y, 0.0f));
+                nw4r::math::VEC2 rowPos(pOffset[0] + pRow->mUnkC + pos.x,
+                                        pMgr->mUnkBC0 + pRow->mUnk10 + pos.y);
+                pRow->mpUnk8->SetTranslate(rowPos);
                 pMgr->mUnkBC8 = pMgr->mUnkBC4 + pOffset[1];
             }
+
+            RPBowLaneMarks* pLaneMarks = &pState->mMarks[lane][pMgr->mUnkBA0 + slot];
 
             s32 entryCount = 2;
             if (rowIndex >= 9) {
@@ -281,98 +330,79 @@ extern "C" void fn_80350278(RPBowLaneManager* pMgr, RPBowSceneState* pState) {
 
             for (s32 i = 0; i < entryCount; i++) {
                 RPBowPlayerMarks* pPlayer = &pLaneMarks->mPlayers[i];
-                RPSysLytTextBox* pTextBox = pRow->mpTextBoxes[i];
-                nw4r::lyt::Pane* pPane = pRow->mpPanes[i];
-                nw4r::lyt::Pane* pUnkPane = pRow->mpUnkPanes[i];
-
-                if (pLaneMarks->mFlags[i] == 0) {
-                    if (pUnkPane != NULL) {
-                        pUnkPane->SetVisible(false);
-                    }
-                    if (pPane != NULL) {
-                        pPane->SetVisible(false);
-                    }
-                    pTextBox->SetVisible(false);
-                    continue;
-                }
-
-                s32 marked = countMarkBits(pPlayer->mBits, pPlayer->mCount);
-                if (marked == 0) {
-                    if (first) {
-                        if (pUnkPane != NULL) {
-                            pUnkPane->SetVisible(false);
-                        }
-                        if (pPane != NULL) {
-                            pPane->SetVisible(true);
-                        }
-                        pTextBox->SetVisible(false);
-                    } else {
-                        if (pUnkPane != NULL) {
-                            pUnkPane->SetVisible(true);
-                        }
-                        if (pPane != NULL) {
-                            pPane->SetVisible(false);
-                        }
-                        pTextBox->SetVisible(false);
-                    }
-                    first = true;
-                    continue;
-                }
-
-                s32 diff;
-                if (first) {
-                    diff = pPlayer->mCount -
-                           countMarkBits(pPlayer->mBits, pPlayer->mCount);
-                } else {
-                    RPBowPlayerMarks* pPrev = &pLaneMarks->mPlayers[i - 1];
-                    diff = countMarkBits(pPrev->mBits, pPrev->mCount) -
-                           countMarkBits(pPlayer->mBits, pPlayer->mCount);
-                }
-
-                if (pUnkPane != NULL) {
-                    pUnkPane->SetVisible(false);
-                }
-                if (pPane != NULL) {
-                    pPane->SetVisible(false);
-                }
-                pTextBox->SetVisible(true);
-
-                if (diff == 0) {
-                    if (first) {
-                        pTextBox->setMessage(pMgr->mpMessage, 0x65A6, 0, 0);
-                    } else {
-                        pTextBox->setText(L"-", 0);
-                    }
-                } else {
-                    bool showMarks = false;
-                    if (lbl_804BF998 != 0) {
-                        showMarks = true;
-                    } else if ((pPlayer->mBits[0] & 1) == 0) {
-                        u32 mask = 0;
-                        for (s32 j = 0; j < pPlayer->mCount; j++) {
-                            if (pPlayer->mBits[j / 30] & (1u << (j % 30))) {
-                                mask |= 1u << lbl_80393398.mBitIndices[j];
+                if (pLaneMarks->mFlags[i] != 0) {
+                    s32 marked = countMarkBits(pPlayer->mBits, pPlayer->mCount);
+                    if (marked == 0) {
+                        if (first) {
+                            if (pRow->mpUnkPanes[i] != NULL) {
+                                pRow->mpUnkPanes[i]->SetVisible(false);
                             }
-                        }
-                        for (s32 j = 0; j < 5 && !showMarks; j++) {
-                            if ((mask & (1u << j)) &&
-                                !(mask & (1u << (j + 1)))) {
-                                for (s32 k = j + 2; k < 7; k++) {
-                                    if (mask & (1u << k)) {
-                                        showMarks = true;
-                                        break;
-                                    }
-                                }
+                            if (pRow->mpPanes[i] != NULL) {
+                                pRow->mpPanes[i]->SetVisible(true);
                             }
+                            pRow->mpTextBoxes[i]->SetVisible(false);
+                        } else {
+                            if (pRow->mpUnkPanes[i] != NULL) {
+                                pRow->mpUnkPanes[i]->SetVisible(true);
+                            }
+                            if (pRow->mpPanes[i] != NULL) {
+                                pRow->mpPanes[i]->SetVisible(false);
+                            }
+                            pRow->mpTextBoxes[i]->SetVisible(false);
+                        }
+                        first = true;
+                        continue;
+                    }
+
+                    s32 diff;
+                    if (first) {
+                        diff = pPlayer->mCount -
+                               countMarkBits(pPlayer->mBits, pPlayer->mCount);
+                    } else {
+                        diff = countMarkBits((pPlayer - 1)->mBits,
+                                             (pPlayer - 1)->mCount) -
+                               countMarkBits(pPlayer->mBits, pPlayer->mCount);
+                    }
+
+                    if (pRow->mpUnkPanes[i] != NULL) {
+                        pRow->mpUnkPanes[i]->SetVisible(false);
+                    }
+                    if (pRow->mpPanes[i] != NULL) {
+                        pRow->mpPanes[i]->SetVisible(false);
+                    }
+                    pRow->mpTextBoxes[i]->SetVisible(true);
+
+                    if (diff == 0) {
+                        if (first) {
+                            pRow->mpTextBoxes[i]->setMessage(pMgr->mpMessage, 0x65A6, 0, 0);
+                        } else {
+                            pRow->mpTextBoxes[i]->setText(L"-", 0);
+                        }
+                    } else {
+                        bool showMarks = false;
+                        if (lbl_804BF998 != 0) {
+                            showMarks = true;
+                        } else if ((pPlayer->mBits[0] & 1) != 0) {
+                            showMarks = false;
+                        } else {
+                            showMarks = hasMarkRun(pPlayer);
+                        }
+                        if (showMarks && first) {
+                            pRow->mpTextBoxes[i]->setText(marks.mpItems[diff - 1], 0);
+                        } else {
+                            pRow->mpTextBoxes[i]->setText(numerals.mpItems[diff], 0);
                         }
                     }
-                    if (showMarks && first) {
-                        pTextBox->setText(pMarks[diff - 1], 0);
-                    } else {
-                        pTextBox->setText(pNumerals[diff], 0);
+                    first = !first;
+                } else {
+                    if (pRow->mpUnkPanes[i] != NULL) {
+                        pRow->mpUnkPanes[i]->SetVisible(false);
                     }
+                    if (pRow->mpPanes[i] != NULL) {
+                        pRow->mpPanes[i]->SetVisible(false);
+                    }
+                    pRow->mpTextBoxes[i]->SetVisible(false);
                 }
-                first = !first;
             }
 
             if (pLaneMarks->mHasSplit != 0) {

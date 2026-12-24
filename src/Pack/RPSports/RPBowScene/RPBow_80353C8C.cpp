@@ -35,14 +35,13 @@ struct Unk80353C8C {
 };
 
 // Declarations of data defined in this unit
-extern char lbl_803938C8[];
 
 /**
  * @brief Scene state read by the update
  */
 struct Unk80353CA4Arg {
     u8 pad_0x0[0x4];             // at 0x0
-    u32 field_0x4;              // at 0x4
+    s32 field_0x4;              // at 0x4
     u8 pad_0x8[0xC1C - 0x8];     // at 0x8
     u8 field_0xC1C;            // at 0xC1C
     u8 pad_0xC1D[0xC34 - 0xC1D]; // at 0xC1D
@@ -54,8 +53,8 @@ struct Unk80353CA4Arg {
 };
 
 extern "C" s32 sTVMode__Q23EGG6Screen;
-extern "C" f32 lbl_803CAE40[];
-extern "C" f32 lbl_804BFA08[];
+extern "C" f32 lbl_803CAE40[2][4];
+extern "C" f32 lbl_804BFA08[2];
 
 /**
  * @brief Destroys and optionally frees the specified object
@@ -106,38 +105,38 @@ extern "C" void fn_80354138(Unk80353C8C* pObj, RPSysLytResAccessor* pAccessor,
     int i;
 
     pObj->pMessage = pMessage;
-    pObj->pLayout = RPSysLayout::create(NULL, pAccessor, lbl_803938C8);
-    pObj->pPane_0x18 = pObj->pLayout->findPane(lbl_803938C8 + 0x14);
+    pObj->pLayout = RPSysLayout::create(NULL, pAccessor, "bwgMoveExp_00.brlyt");
+    pObj->pPane_0x18 = pObj->pLayout->findPane("RootPane");
     pObj->pAnmObj_0x1C =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_803938C8 + 0x1D);
-    pObj->pPane_0x20 = pObj->pLayout->findPane(lbl_803938C8 + 0x3A);
-    pObj->pText_0x24 = pObj->pLayout->findTextBox(lbl_803938C8 + 0x4A);
-    pObj->pText_0x28 = pObj->pLayout->findTextBox(lbl_803938C8 + 0x58);
-    pObj->pText_0x2C = pObj->pLayout->findTextBox(lbl_803938C8 + 0x66);
-    pObj->pText_0x30 = pObj->pLayout->findTextBox(lbl_803938C8 + 0x71);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "bwgMoveExp_00_blink_00.brlan");
+    pObj->pPane_0x20 = pObj->pLayout->findPane("N_plusButton_00");
+    pObj->pText_0x24 = pObj->pLayout->findTextBox("T_plusText_00");
+    pObj->pText_0x28 = pObj->pLayout->findTextBox("T_plusText_01");
+    pObj->pText_0x2C = pObj->pLayout->findTextBox("T_aText_00");
+    pObj->pText_0x30 = pObj->pLayout->findTextBox("T_aText_01");
 
     pObj->pText_0x2C->setMessage(pObj->pMessage, 0x65B9, 0, 0);
     pObj->pText_0x30->setMessage(pObj->pMessage, 0x65B9, 0, 0);
 
     pObj->pAnmObj_0x48[0] =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_803938C8 + 0x7C);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "bwgMoveExp_00_change_00.brlan");
     pObj->pAnmObj_0x48[1] =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_803938C8 + 0x7C);
-    pObj->pPane_0x50[0] = pObj->pLayout->findPane(lbl_803938C8 + 0x9A);
-    pObj->pPane_0x50[1] = pObj->pLayout->findPane(lbl_803938C8 + 0xA7);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "bwgMoveExp_00_change_00.brlan");
+    pObj->pPane_0x50[0] = pObj->pLayout->findPane("N_aButton_00");
+    pObj->pPane_0x50[1] = pObj->pLayout->findPane("N_plusText_00");
 
     for (i = 0; i < 2; i++) {
         pObj->pAnmObjs[0][i] =
-            pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_803938C8 + 0xB5);
+            pObj->pLayout->createAnmObj(NULL, pAccessor, "bwgMoveExp_00_on_00.brlan");
         pObj->pAnmObjs[1][i] =
-            pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_803938C8 + 0xCF);
+            pObj->pLayout->createAnmObj(NULL, pAccessor, "bwgMoveExp_00_off_00.brlan");
     }
 
-    pObj->pPane_0x68[0] = pObj->pLayout->findPane(lbl_803938C8 + 0xEA);
-    pObj->pPane_0x68[1] = pObj->pLayout->findPane(lbl_803938C8 + 0xFA);
-    pObj->pLayout->findTextBox(lbl_803938C8 + 0x108)
+    pObj->pPane_0x68[0] = pObj->pLayout->findPane("N_plusButton_01");
+    pObj->pPane_0x68[1] = pObj->pLayout->findPane("N_plusText_01");
+    pObj->pLayout->findTextBox("T_plusText_02")
         ->setMessage(pMessage, 0x65BA, 0, 0);
-    pObj->pLayout->findTextBox(lbl_803938C8 + 0x116)
+    pObj->pLayout->findTextBox("T_plusText_03")
         ->setMessage(pMessage, 0x65BA, 0, 0);
     pObj->field_0x14 = 0;
 }
@@ -156,6 +155,21 @@ extern "C" void fn_803540EC(Unk80353C8C* pObj) {
     pObj->field_0x40 = 0;
 }
 
+// TODO(fork): 99.85% registers: the rebinding loop is its own inline, which puts its two
+// walkers in retail's r30 and r29; what is left is `frame` and that helper's counter, which
+// this build swaps (r28 for r31), and the fused multiply-add of the pane offset, whose
+// product operands it takes the other way round. Sweeps over the helper's boundary, the
+// counter's form and the frame's type and use move none of them.
+static inline void StartAnmObjects(Unk80353C8C* pObj) {  // fabricated
+    for (int i = 0; i < 2; i++) {
+        RPSysLayout::bindAnmObjToPane(pObj->pAnmObjs[pObj->field_0x70][i],
+                                      pObj->pPane_0x68[i], true);
+
+        RPSysLytAnmObj* pAnmObj = pObj->pAnmObjs[pObj->field_0x70][i];
+        pAnmObj->play(pAnmObj->getFrameMax() - 1.0f);
+    }
+}
+
 extern "C" void fn_80353CA4(Unk80353C8C* pObj, Unk80353CA4Arg* pArg) {
     if (pArg->field_0xC54 != 0) {
         pObj->field_0x38 = 0;
@@ -172,11 +186,7 @@ extern "C" void fn_80353CA4(Unk80353C8C* pObj, Unk80353CA4Arg* pArg) {
         pObj->pAnmObj_0x1C->restart();
         pObj->field_0x70 = 1;
 
-        for (int i = 0; i < 2; i++) {
-            RPSysLytAnmObj* pAnmObj = pObj->pAnmObjs[pObj->field_0x70][i];
-            RPSysLayout::bindAnmObjToPane(pAnmObj, pObj->pPane_0x68[i], true);
-            pAnmObj->play(pAnmObj->getFrameMax() - 1.0f);
-        }
+        StartAnmObjects(pObj);
 
         pObj->pLayout->startDynAnmIn(frame);
         pObj->field_0x14 = 1;
@@ -215,11 +225,12 @@ extern "C" void fn_80353CA4(Unk80353C8C* pObj, Unk80353CA4Arg* pArg) {
         pObj->field_0x44++;
 
         if (pObj->field_0x44 >= 4) {
-            pObj->pText_0x24->setMessage(pObj->pMessage, 0x65B8, 0, 0);
+            pObj->pText_0x24->setMessage(pObj->pMessage, 0x65B8,
+                                         pObj->field_0x38, 0);
             pObj->pText_0x28->setMessage(pObj->pMessage, 0x65B8,
                                          pObj->field_0x38, 0);
-            pObj->field_0x44 = 0;
             pObj->field_0x3C = pObj->field_0x38;
+            pObj->field_0x44 = 0;
         }
     }
 
@@ -235,20 +246,18 @@ extern "C" void fn_80353CA4(Unk80353C8C* pObj, Unk80353CA4Arg* pArg) {
                                         pObj->pPane_0x68[1], true);
 
         for (int i = 0; i < 2; i++) {
-            RPSysLytAnmObj* pAnmObj = pObj->pAnmObjs[index][i];
-            RPSysLayout::bindAnmObjToPane(pAnmObj, pObj->pPane_0x68[i], true);
-            pAnmObj->play(pAnmObj->getFrameMax() - 1.0f);
+            RPSysLayout::bindAnmObjToPane(pObj->pAnmObjs[index][i],
+                                          pObj->pPane_0x68[i], true);
+            pObj->pAnmObjs[index][i]->restart();
         }
 
         pObj->field_0x70 = index;
     }
 
-    f32 x = lbl_803CAE40[(sTVMode__Q23EGG6Screen != 0) * 4 +
-                         pArg->field_0xC1C * 2];
-    f32 scale = lbl_804BFA08[sTVMode__Q23EGG6Screen != 0];
-    f32 y = scale * (pArg->field_0x4 - 1) +
-            lbl_803CAE40[(sTVMode__Q23EGG6Screen != 0) * 4 +
-                         pArg->field_0xC1C * 2 + 1];
+    s32 tv = sTVMode__Q23EGG6Screen != 0;
+    f32 x = lbl_803CAE40[tv][pArg->field_0xC1C * 2];
+    f32 y = lbl_804BFA08[tv] * (pArg->field_0x4 - 1) +
+            lbl_803CAE40[tv][pArg->field_0xC1C * 2 + 1];
 
     pObj->pPane_0x18->SetTranslate(nw4r::math::VEC2(x, y));
 

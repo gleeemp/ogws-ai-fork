@@ -381,85 +381,6 @@ extern "C" char lbl_803846D0[];
 
 typedef s32 (*RPSndStartFn)(void*, void*, u32);
 
-// TODO(fork): 99.89% registers: the sound name pointer and the sound id
-// swap r30/r31 (retail keeps the name in r30); every instruction and
-// branch agrees otherwise.
-/**
- * @brief Resets the player select scene
- *
- * @param pObj Scene
- */
-extern "C" void fn_801D4C28(RPSysPlayerSelectScene* pObj) {
-    RPSysCoreController::sceneReset();
-    RPSysCursorDrawMgr::instance()->startDpdCheck();
-
-    pObj->mUnk4C = 0;
-    pObj->mUnk4D = 0;
-    pObj->mUnk4E = 1;
-    pObj->mUnk4F = 1;
-    pObj->mUnk50 = 1;
-    pObj->mUnk51 = 1;
-    pObj->mUnk52 = 0;
-    pObj->mUnk53 = 0;
-    pObj->mPlayer = 0;
-    bool isSelect;
-    if (pObj->mPack == 0 &&
-        RPSysQueuedScene::instance()->getNextSceneID() == 0xB) {
-        isSelect = true;
-    } else {
-        isSelect = false;
-    }
-    if (isSelect) {
-        pObj->mState = 2;
-    } else {
-        pObj->mState = 0;
-    }
-    pObj->mUnk48 = -1;
-    pObj->mFrame = 0;
-    pObj->mUnk60 = -1;
-
-    if (pObj->mpUnk68 != NULL) {
-        fn_801D5888(pObj->mpUnk68);
-        fn_801EA890(pObj->mpUnk6C);
-    } else if (lbl_804BF6F8 != NULL) {
-        fn_801E4A88(lbl_804BF6F8, 9);
-    }
-
-    pObj->mpUnk74->unk0C();
-    fn_801D715C(pObj->mpUnk74);
-    if (pObj->mState == 0) {
-        fn_801D33E8(pObj, 0x191);
-    } else {
-        fn_801D33E8(pObj, 0x190);
-    }
-    pObj->mpUnk78->unk0C();
-    pObj->mpUnk7C->unk0C();
-    lbl_804BF700->VF_0x10(pObj->mpUnk74);
-    fn_801E9FF8(lbl_804BF710, pObj->mpUnk74);
-    RPSysCoreController::disableConnection();
-
-    if (pObj->mPack == 0) {
-        s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
-
-        if (sceneID == 0xA) {
-            RPSndAudioMgr::instance()->startStream(lbl_803846D0 + 0x3A);
-        } else if (sceneID == 0xB) {
-            RPSndAudioMgr::instance()->startStream(lbl_803846D0 + 0x4F);
-        } else {
-            RPSndAudioMgr::instance()->startStream(lbl_803846D0 + 0x66);
-        }
-    } else {
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        const char* pName = lbl_803846D0 + 0x7C;
-
-        if (!pMgr->isFanfareDisabled()) {
-            pMgr->startBgm(pName);
-        }
-    }
-
-    RPSysHomeMenuMgr::instance()->disable(true);
-}
-
 /**
  * @brief Sends the message of the queued scene to the message window
  *
@@ -519,6 +440,18 @@ extern "C" s32 fn_801E5348(void* pObj, s32 idx);
 extern "C" s32 fn_801E53D8(void* pObj);
 extern "C" void fn_801D67BC(void* pObj, s32 idx);
 
+// fabricated
+/**
+ * @brief Gets the sports data of a player
+ *
+ * @param player Player number
+ */
+static inline RPSportsPlayerData* GetSportsPlayerData(s32 player) {
+    return ((const Unk801D3C48_Player&)RPSysPlayerMgr::instance()->getPlayer(
+                player))
+        .mpSportsPlayerData;
+}
+
 /**
  * @brief Sets the hand of the selected player and moves to the next step
  *
@@ -532,10 +465,7 @@ extern "C" void fn_801D3C48(RPSysPlayerSelectScene* pObj) {
     fn_801D9BC0(pObj->mpUnk88);
 
     if (fn_801E53EC(pMenu)) {
-        RPSportsPlayerData* pData =
-            ((const Unk801D3C48_Player&)RPSysPlayerMgr::instance()
-                 ->getPlayer(pObj->mPlayer))
-                .mpSportsPlayerData;
+        RPSportsPlayerData* pData = GetSportsPlayerData(pObj->mPlayer);
 
         pData->setHandPrimary(
             (RPSportsPlayerData::EHand)fn_801E5348(pMenu, 0),
@@ -577,6 +507,13 @@ extern "C" u32 fn_801D6710(void* pObj);
 extern "C" void fn_801D6718(void* pObj, RPSysMessage* pMessage, s32 b, s32 c,
                            s32 d);
 
+// TODO(fork): 94.28% other: this switch gives MWCC's binary-search dispatch
+// where retail has a linear 6, 3, 4 chain, and an if/else chain lets MWCC
+// cross-jump the identical scene arms into one store where retail kept a
+// store per arm. A reference alias in the scene-4 arm keeps all four stores
+// (100%) but a meaningless temporary is a fakematch; a nested if plus a
+// repeated store reaches 99.32% and is no more plausible. The arms' form is
+// unknown.
 /**
  * @brief Starts a game from the player select scene
  *
@@ -633,14 +570,19 @@ extern "C" void fn_801D3DD0(RPSysPlayerSelectScene* pObj) {
 
     scene = RPSysQueuedScene::instance()->getNextSceneID();
 
-    if (scene == 6) {
+    switch (scene) {
+    case 6:
         pMenu->mUnk5F0 = 5;
-    } else if (scene == 3) {
+        break;
+    case 3:
         pMenu->mUnk5F0 = 5;
-    } else if (scene == 4) {
+        break;
+    case 4:
         pMenu->mUnk5F0 = 5;
-    } else {
+        break;
+    default:
         pMenu->mUnk5F0 = 5;
+        break;
     }
 
     fn_801E5398(pMenu);
@@ -658,9 +600,8 @@ extern "C" void fn_801D3DD0(RPSysPlayerSelectScene* pObj) {
 
     fn_801D67BC(pObj->mpUnk74, pObj->mPlayer);
 
-    pRecord = (u8*)fn_801D973C(pObj->mpUnk88, pObj->mPlayer);
     fn_801D6718(pObj->mpUnk74, pObj->mpMessage, 0x1C7, 0,
-                *(s32*)pRecord + 0x68);
+                *(s32*)fn_801D973C(pObj->mpUnk88, pObj->mPlayer) + 0x68);
 
     pObj->mState = 9;
 }
@@ -840,27 +781,21 @@ extern "C" void fn_801EA0D8(void* pObj);
 // Declarations of data defined in this unit
 extern "C" char lbl_803846D0[];
 
-// TODO(fork): 99.33% registers: the four loaded pointers hold r28..r31 against retail's r27..r30
-// (only r28 agrees), so every `mr` that passes an archive differs; twenty-four declaration
-// orders and accessor/breff scope forms leave the same one-slot shift.
+static void LoadMenuBg(RPSysPlayerSelectScene* pObj,
+                       EGG::Archive* pLocalArchive);
+
 /**
  * @brief Creates the resources of the player select scene
  *
  * @param pObj Scene
  */
 extern "C" void fn_801D5210(RPSysPlayerSelectScene* pObj) {
-    EGG::Archive* pCommonArchive;
-    EGG::Archive* pLocalArchive;
-    EGG::Archive* pStaticArchive;
-    void* pMessageResource;
-    void* pBreff;
-    void* pBreft;
-
-    pLocalArchive = RPSysResourceManager::LoadGameLocalArchive();
-    pStaticArchive = RPSysResourceManager::instance()->GetStaticLocalArchive();
-    pCommonArchive = RPSysResourceManager::LoadGameCommonArchive();
-    pMessageResource =
-        RPSysResourceManager::GetMessageResource(lbl_803846D0 + 0x95);
+    EGG::Archive* pLocalArchive = RPSysResourceManager::LoadGameLocalArchive();
+    EGG::Archive* pStaticArchive =
+        RPSysResourceManager::instance()->GetStaticLocalArchive();
+    EGG::Archive* pCommonArchive = RPSysResourceManager::LoadGameCommonArchive();
+    void* pMessageResource =
+        RPSysResourceManager::GetMessageResource("common_message.bmg");
 
     pObj->mpMessage = new RPSysMessage(pMessageResource, NULL);
 
@@ -871,15 +806,7 @@ extern "C" void fn_801D5210(RPSysPlayerSelectScene* pObj) {
         fn_801E4CFC(lbl_804BF6F8, pCommonArchive);
     }
 
-    if (pObj->mPack == 0) {
-        RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create();
-
-        pAccessor->mountArchive(RPSysResourceManager::GetFileFromArchive(
-            pLocalArchive, lbl_803846D0 + 0x1B));
-
-        pObj->mpLayout =
-            RPSysLayout::create(NULL, pAccessor, lbl_803846D0 + 0x2A);
-    }
+    LoadMenuBg(pObj, pLocalArchive);
 
     pObj->mpUnk74->unk08(pLocalArchive);
     pObj->mpUnk78->unk08(pStaticArchive);
@@ -891,12 +818,117 @@ extern "C" void fn_801D5210(RPSysPlayerSelectScene* pObj) {
     fn_801E6EC0(lbl_804BF700, pLocalArchive, pStaticArchive);
     fn_801EA0D8(lbl_804BF710);
 
-    pBreff = RPSysResourceManager::GetFileFromArchive(
-        pCommonArchive, lbl_803846D0 + 0xA8);
-    pBreft = RPSysResourceManager::GetFileFromArchive(
-        pCommonArchive, lbl_803846D0 + 0xBC);
+    void* pBreff = RPSysResourceManager::GetFileFromArchive(
+        pCommonArchive, "pack_sequence.breff");
+    void* pBreft = RPSysResourceManager::GetFileFromArchive(
+        pCommonArchive, "pack_sequence.breft");
 
     pObj->getEffectCreator()->setEffectResource(pBreff, pBreft);
+}
+
+/**
+ * @brief Starts the BGM unless the fanfare is disabled
+ *
+ * @param pName BGM name
+ */
+// fabricated
+static inline void StartBgm(const char* pName) {
+    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
+
+    if (!pMgr->isFanfareDisabled()) {
+        pMgr->startBgm(pName);
+    }
+}
+
+/**
+ * @brief Resets the player select scene
+ *
+ * @param pObj Scene
+ */
+extern "C" void fn_801D4C28(RPSysPlayerSelectScene* pObj) {
+    RPSysCoreController::sceneReset();
+    RPSysCursorDrawMgr::instance()->startDpdCheck();
+
+    pObj->mUnk4C = 0;
+    pObj->mUnk4D = 0;
+    pObj->mUnk4E = 1;
+    pObj->mUnk4F = 1;
+    pObj->mUnk50 = 1;
+    pObj->mUnk51 = 1;
+    pObj->mUnk52 = 0;
+    pObj->mUnk53 = 0;
+    pObj->mPlayer = 0;
+    bool isSelect;
+    if (pObj->mPack == 0 &&
+        RPSysQueuedScene::instance()->getNextSceneID() == 0xB) {
+        isSelect = true;
+    } else {
+        isSelect = false;
+    }
+    if (isSelect) {
+        pObj->mState = 2;
+    } else {
+        pObj->mState = 0;
+    }
+    pObj->mUnk48 = -1;
+    pObj->mFrame = 0;
+    pObj->mUnk60 = -1;
+
+    if (pObj->mpUnk68 != NULL) {
+        fn_801D5888(pObj->mpUnk68);
+        fn_801EA890(pObj->mpUnk6C);
+    } else if (lbl_804BF6F8 != NULL) {
+        fn_801E4A88(lbl_804BF6F8, 9);
+    }
+
+    pObj->mpUnk74->unk0C();
+    fn_801D715C(pObj->mpUnk74);
+    if (pObj->mState == 0) {
+        fn_801D33E8(pObj, 0x191);
+    } else {
+        fn_801D33E8(pObj, 0x190);
+    }
+    pObj->mpUnk78->unk0C();
+    pObj->mpUnk7C->unk0C();
+    lbl_804BF700->VF_0x10(pObj->mpUnk74);
+    fn_801E9FF8(lbl_804BF710, pObj->mpUnk74);
+    RPSysCoreController::disableConnection();
+
+    if (pObj->mPack == 0) {
+        s32 sceneID = RPSysQueuedScene::instance()->getNextSceneID();
+
+        if (sceneID == 0xA) {
+            RPSndAudioMgr::instance()->startStream("STRM_Training_Select");
+        } else if (sceneID == 0xB) {
+            RPSndAudioMgr::instance()->startStream("STRM_Measurement_Start");
+        } else {
+            RPSndAudioMgr::instance()->startStream("STRM_SportsPackSelect");
+        }
+    } else {
+        StartBgm("RP_COMMON_BGM_PARTY_MENU");
+    }
+
+    RPSysHomeMenuMgr::instance()->disable(true);
+}
+
+/**
+ * @brief Creates the background layout of the menu
+ *
+ * @param pObj Scene
+ * @param pLocalArchive Archive of the scene
+ */
+// fabricated
+static void LoadMenuBg(RPSysPlayerSelectScene* pObj,
+                       EGG::Archive* pLocalArchive) {
+    if (pObj->mPack == 0) {
+        RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create();
+
+        pAccessor->mountArchive(RPSysResourceManager::GetFileFromArchive(
+            pLocalArchive, "menuCommon.arc"));
+
+        pObj->mpLayout =
+            RPSysLayout::create(NULL, pAccessor, "menuBg_00.brlyt");
+    }
 }
 
 // Declarations of functions defined in other units
@@ -1055,11 +1087,11 @@ extern "C" void fn_801D53EC(RPSysPlayerSelectScene* pObj) {
 }
 
 extern "C" void fn_801D79F0(void* pObj);
-extern "C" void fn_801D57E4();
+extern "C" void fn_801D57E4(void* pObj);
 extern "C" void fn_801D7960(void* pOut, void* pObj);
 extern "C" void fn_801EA7CC(void* pObj, void* pArg);
 extern "C" void fn_801EA7EC(void* pObj);
-extern "C" void fn_801E49D8();
+extern "C" void fn_801E49D8(void* pObj);
 extern "C" void fn_801DDD8C(void* pObj);
 struct PairE2274 {
     int idx;
@@ -1122,26 +1154,16 @@ extern "C" void fn_801D41B0(RPSysPlayerSelectScene* pObj) {
 }
 
 extern "C" void fn_801D3A34(RPSysPlayerSelectScene* pObj);
-extern "C" void fn_801EA458(void* pObj);
-extern "C" void fn_801E9658(void* pObj, void* pArg);
+extern "C" Unk801D46A0Info* fn_801EA458(Unk801D46A0Info* pInfo);
+extern "C" void fn_801E9658(Unk801E7EB4Obj* pObj,
+                            const Unk801D46A0Info* pInfo);
 extern "C" u32 fn_801E9650(void* pObj, s32 idx);
 extern "C" void fn_801D67A8(void* pObj);
 extern "C" u32 lbl_804BF6F0;
 
-/**
- * @brief Player records passed to fn_801E9658, as seen by this unit
- */
-struct Unk801D46A0Info {
-    s32 mCount;        // at 0x0
-    s32 mEntries[4];   // at 0x4
-    s32 mChannels[4];  // at 0x14
-    s32 mUnk24;        // at 0x24
-    u8 mUnk28;         // at 0x28
-    char unk29[0x3C - 0x29];
-};
-
-// TODO(fork): 93.22% registers: retail keeps a walking pointer in r27
-// (stmw r27 saved set) where ours reuses r30/r29; frame size now matches.
+// TODO(fork): 99.24% registers: the second loop now matches; left are value and
+// the first loop's info base and counter (r30/r30/r29 here, r29/r27/r28 retail)
+// and the extra branch on the flag's zero arm.
 /**
  * @brief Calculates the player select scene
  *
@@ -1153,7 +1175,6 @@ extern "C" void fn_801D46A0(RPSysPlayerSelectScene* pObj) {
     u8* pRecord;
     u16 slot;
     s32 value;
-    s32 i;
     s32 sceneID;
 
     if (pObj->mUnk53 == 0) {
@@ -1166,12 +1187,12 @@ extern "C" void fn_801D46A0(RPSysPlayerSelectScene* pObj) {
     pObj->mpUnk74->calc();
 
     if (pObj->mpUnk68 != NULL) {
-        fn_801D57E4();
+        fn_801D57E4(pObj->mpUnk68);
         fn_801D7960(local08, pObj->mpUnk74);
         fn_801EA7CC(pObj->mpUnk6C, local08);
         fn_801EA7EC(pObj->mpUnk6C);
     } else if (lbl_804BF6F8 != NULL) {
-        fn_801E49D8();
+        fn_801E49D8(lbl_804BF6F8);
     }
 
     if (sDisconnectOccurred__19RPSysCoreController != 0) {
@@ -1228,48 +1249,56 @@ extern "C" void fn_801D46A0(RPSysPlayerSelectScene* pObj) {
         pObj->mUnk4D = 0;
         RPSysCursorDrawMgr::instance()->createActiveCursor();
         fn_801EA458(&info);
-        info.mCount = RPSysPlayerMgr::instance()->getPlayerNum();
+        info.mPlayerNum = RPSysPlayerMgr::instance()->getPlayerNum();
 
-        for (i = 0; i < info.mCount; i++) {
+        for (s32 i = 0; i < info.mPlayerNum; i++) {
             pRecord = (u8*)fn_801D973C(pObj->mpUnk88, i);
             info.mEntries[i] = *(s32*)pRecord;
             info.mChannels[i] = RPSysPlayerMgr::instance()->getChannel(i);
         }
 
-        if (pObj->mPack != 0) {
-            pObj->mUnk60 = -1;
-        } else if (lbl_804BF6F0 == 0) {
-            pObj->mUnk60 = 1;
-        } else if (RPSysQueuedScene::instance()->getNextSceneID() == 0xB) {
-            pObj->mUnk60 = 1;
-        } else if ((u32)((u32)(OSGetTime() /
-                                (s64)(*(u32*)0x800000F8 >> 2)) -
-                         lbl_804BF6F0) < 0x384) {
-            pObj->mUnk60 = 1;
+        if (pObj->mPack == 0) {
+            if (lbl_804BF6F0 == 0) {
+                pObj->mUnk60 = 1;
+            } else if (RPSysQueuedScene::instance()->getNextSceneID() == 0xB) {
+                pObj->mUnk60 = 1;
+            } else if ((u32)((u32)(OSGetTime() /
+                                    (s64)(*(u32*)0x800000F8 >> 2)) -
+                             lbl_804BF6F0) < 0x384) {
+                pObj->mUnk60 = 1;
+            } else {
+                pObj->mUnk60 = 0;
+            }
         } else {
-            pObj->mUnk60 = 0;
+            pObj->mUnk60 = -1;
         }
 
         info.mUnk24 = pObj->mUnk60;
-        info.mUnk28 = 0;
 
+        BOOL flag;
         if (pObj->mPack == 0) {
             sceneID = RPSysQueuedScene::instance()->getNextSceneID();
             if (sceneID == 6 || sceneID == 3 || sceneID == 7 || sceneID == 0xB) {
-                info.mUnk28 = 1;
+                flag = 1;
+            } else {
+                flag = 0;
             }
+        } else {
+            flag = 0;
         }
+        info.mUnk28 = flag;
 
         fn_801E9658(lbl_804BF710, &info);
         fn_801D9D44(pObj->mpUnk88);
         fn_801D9A20(pObj->mpUnk88, 2, RPSysPlayerMgr::instance()->getPlayerNum());
         fn_801D930C(pObj->mpUnk88, 1);
 
-        for (i = 0; i < RPSysPlayerMgr::instance()->getPlayerNum(); i++) {
+        for (s32 i = 0; i < RPSysPlayerMgr::instance()->getPlayerNum(); i++) {
+            Unk801E7EB4Obj* pSelect = lbl_804BF710;
             pRecord = (u8*)fn_801D973C(pObj->mpUnk88, i);
             slot = *(u16*)(pRecord + 8);
             pRecord = (u8*)fn_801D973C(pObj->mpUnk88, i);
-            fn_801D99C8(pObj->mpUnk88, fn_801E9650(lbl_804BF710, i), 0,
+            fn_801D99C8(pObj->mpUnk88, fn_801E9650(pSelect, i), 0,
                         *(s32*)(pRecord + 4), slot);
         }
 
@@ -1352,25 +1381,25 @@ extern "C" void fn_801D3140(RPSysPlayerSelectScene*, s32 player, s32 checkActive
 
     switch (channel) {
     case 0: {
-        const char* pName = lbl_803846D0;
+        const char* pName = "RP_COMMON_SE_CON_Change_01";
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
         pMgr->startSystemSeWithRemote(pName, 1);
         break;
     }
     case 1: {
-        const char* pName = lbl_803846D0;
+        const char* pName = "RP_COMMON_SE_CON_Change_01";
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
         pMgr->startSystemSeWithRemote(pName, 2);
         break;
     }
     case 2: {
-        const char* pName = lbl_803846D0;
+        const char* pName = "RP_COMMON_SE_CON_Change_01";
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
         pMgr->startSystemSeWithRemote(pName, 4);
         break;
     }
     case 3: {
-        const char* pName = lbl_803846D0;
+        const char* pName = "RP_COMMON_SE_CON_Change_01";
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
         pMgr->startSystemSeWithRemote(pName, 8);
         break;

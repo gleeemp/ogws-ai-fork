@@ -15,36 +15,40 @@ extern nw4r::math::VEC3 lbl_804A4770;
 extern nw4r::math::VEC3 lbl_804A47A0;
 extern nw4r::math::MTX33 lbl_804A47AC;
 
-// Default draw group of new models, set by another unit
-extern u32 lbl_804BF680;
+// Default draw group of new models
+u32 lbl_804BF680;
 
 /**
- * @brief Enters the model of this object into the draw list
+ * @brief Row view of a 3x3 matrix (0x24 bytes)
  *
- * @param pObj Object whose model is entered
+ * The target copies the matrix one 12-byte row at a time (a pair of words and
+ * a single), which is what an array of three 12-byte elements compiles to.
+ * nw4r::math::MTX33 is one 9-word union and copies flat.
  */
-extern "C" void fn_801BE340(Unk803C17E8* pObj) {
-    pObj->mpModel->Entry();
+struct RPUtlModelMtx {
+    f32 row0[3]; // at 0x0
+    f32 row1[3]; // at 0xC
+    f32 row2[3]; // at 0x18
+};
+
+/**
+ * @brief Sets the default draw group of new models
+ *
+ * @param drawGroup New default draw group
+ */
+extern "C" void fn_801BE514(u32 drawGroup) {
+    lbl_804BF680 = drawGroup;
 }
 
 /**
- * @brief Places the model of this object and updates it
- *
- * @param pObj Object whose model is placed
+ * @brief Constructor
  */
-extern "C" void fn_801BE348(Unk803C17E8* pObj) {
-    nw4r::math::MTX34 mtx;
+Unk803C17E8::Unk803C17E8() {
+    mpModel = NULL;
 
-    fn_801BE098(&mtx, &pObj->mPos, &pObj->mRot);
-
-    nw4r::g3d::ScnObj* pScnObj = pObj->mpModel->GetScnObj();
-    if (pScnObj != NULL) {
-        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
-    }
-
-    pObj->mpModel->SetBaseScale(pObj->mScale);
-    pObj->mpModel->UpdateFrame();
-    pObj->mpModel->Calc();
+    mPos = lbl_804A4770;
+    *(RPUtlModelMtx*)&mRot = *(RPUtlModelMtx*)&lbl_804A47AC;
+    mScale = lbl_804A47A0;
 }
 
 /**
@@ -72,34 +76,30 @@ extern "C" void fn_801BE3CC(Unk803C17E8* pObj, RPGrpHandle handle,
 }
 
 /**
- * @brief Row view of a 3x3 matrix (0x24 bytes)
+ * @brief Places the model of this object and updates it
  *
- * The target copies the matrix one 12-byte row at a time (a pair of words and
- * a single), which is what an array of three 12-byte elements compiles to.
- * nw4r::math::MTX33 is one 9-word union and copies flat.
+ * @param pObj Object whose model is placed
  */
-struct RPUtlModelMtx {
-    f32 row0[3]; // at 0x0
-    f32 row1[3]; // at 0xC
-    f32 row2[3]; // at 0x18
-};
+extern "C" void fn_801BE348(Unk803C17E8* pObj) {
+    nw4r::math::MTX34 mtx;
 
-/**
- * @brief Constructor
- */
-Unk803C17E8::Unk803C17E8() {
-    mpModel = NULL;
+    fn_801BE098(&mtx, &pObj->mPos, &pObj->mRot);
 
-    mPos = lbl_804A4770;
-    *(RPUtlModelMtx*)&mRot = *(RPUtlModelMtx*)&lbl_804A47AC;
-    mScale = lbl_804A47A0;
+    nw4r::g3d::ScnObj* pScnObj = pObj->mpModel->GetScnObj();
+    if (pScnObj != NULL) {
+        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, &mtx);
+    }
+
+    pObj->mpModel->SetBaseScale(pObj->mScale);
+    pObj->mpModel->UpdateFrame();
+    pObj->mpModel->Calc();
 }
 
 /**
- * @brief Sets the default draw group of new models
+ * @brief Enters the model of this object into the draw list
  *
- * @param drawGroup New default draw group
+ * @param pObj Object whose model is entered
  */
-extern "C" void fn_801BE514(u32 drawGroup) {
-    lbl_804BF680 = drawGroup;
+extern "C" void fn_801BE340(Unk803C17E8* pObj) {
+    pObj->mpModel->Entry();
 }

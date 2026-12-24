@@ -25,17 +25,6 @@ extern "C" int fn_801F93C4(void* pObj, int index);
 // Data of other units
 extern "C" void* lbl_804BF740;
 
-// TODO(fork): 98.84% registers: the audio manager, the sound id and the name
-// pointer land in r30/r31/r29 where retail has r29/r30/r31.
-/**
- * @brief Plays the demo-skip sound for one player
- *
- * @param player Player index
- *
- * @return Whether the skip button was pressed
- */
-extern "C" const char lbl_80387978[];
-
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <nw4r/snd/snd_SoundHandle.h>
 
@@ -136,6 +125,16 @@ extern "C" void fn_801AF58C(void* pRenderer, u32 index, void* pObj);
 extern "C" void fn_801D24DC(u8* pObj, s32 create);
 extern "C" Unk801E7290* lbl_804BF708;
 
+// Unused: only their strings are left in the pool
+const char* const sTrainingModeNames[3] = {
+    "Normal",
+    "Training",
+    "Physical",
+};
+const char* const sSportNames[5] = {
+    "TNS", "BSB", "BOW", "GOL", "BOX",
+};
+
 /**
  * @brief Configures this scene's shared resources and sub-objects
  *
@@ -196,10 +195,10 @@ extern "C" void fn_801EEC88(RPSportsBaseScene* pThis) {
     }
     pThis->unk94 = pObj;
 
-    void* pRes = RPSysResourceManager::GetMessageResource(lbl_80387978 + 0xA7);
+    void* pRes = RPSysResourceManager::GetMessageResource("sports_message.bmg");
     pThis->mpMessage = new RPSysMessage(pRes, NULL);
 
-    pRes = RPSysResourceManager::GetMessageResource(lbl_80387978 + 0xBA);
+    pRes = RPSysResourceManager::GetMessageResource("common_message.bmg");
     pThis->unk64 = new RPSysMessage(pRes, NULL);
 
     Unk801F8750DB* pDb = (Unk801F8750DB*)::operator new(0xC);
@@ -480,36 +479,34 @@ extern "C" void fn_801EE838(Unk801EE354* pObj) {
     fn_801FAC10(pObj->unk94);
 }
 
-// TODO(fork): 95.10% registers: the skipped flag reproduces retail's materialized
-// boolean, but the sound name, audio manager and sound id land in r25/r26/r27
-// rotated against retail's r27/r25/r26.
+// fabricated
+/**
+ * @brief Plays the demo skip sound on a player's Wii Remote and on the TV
+ *
+ * @param player Player number
+ */
+static inline void PlaySkipSe(s32 player) {
+    RPSndAudioMgr::instance()->startSystemSeWithPlayer(
+        "SE_TR_Common_Sports_DemoSkipButton", player);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        "SE_TR_Common_Sports_DemoSkipButton_TVSP", 0xF);
+}
+
+extern "C" s32 fn_801EE52C(void* pObj, s32 player);
+
 /**
  * @brief Skips the demo when a player presses the skip button
  *
+ * @param pObj Unknown object
  * @return Whether the demo was skipped
  */
-extern "C" s32 fn_801EE6A8() {
+extern "C" s32 fn_801EE6A8(void* pObj) {
     s32 i = fn_801F9410(lbl_804BF740);
-    bool skipped = false;
 
     while (--i >= 0) {
         s32 player = fn_801F93C4(lbl_804BF740, i);
-        bool pressed = !fn_8018CF28(RPSysPauseMgr::instance(), player)
-                           ? false
-                           : EGG::CoreControllerMgr::instance()
-                                 ->getNthController(player)
-                                 ->downTrigger(EGG::cCORE_BUTTON_MINUS);
 
-        if (pressed) {
-            const char* pName = lbl_80387978 + 0x5C;
-
-            RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 1 << player);
-
-            pName = lbl_80387978 + 0x7F;
-            RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 0xF);
-            skipped = true;
-        }
-        if (skipped) {
+        if (fn_801EE52C(pObj, player)) {
             return 1;
         }
     }
@@ -517,6 +514,12 @@ extern "C" s32 fn_801EE6A8() {
     return 0;
 }
 
+/**
+ * @brief Plays the skip sound when a player presses the skip button
+ *
+ * @param player Player number
+ * @return Whether the button is pressed
+ */
 extern "C" s32 fn_801EE52C(void*, s32 player) {
     bool pressed = !fn_8018CF28(RPSysPauseMgr::instance(), player)
                        ? false
@@ -525,11 +528,7 @@ extern "C" s32 fn_801EE52C(void*, s32 player) {
                              ->downTrigger(EGG::cCORE_BUTTON_MINUS);
 
     if (pressed) {
-        const char* pName = lbl_80387978 + 0x5C;
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 1 << player);
-
-        pName = lbl_80387978 + 0x7F;
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 0xF);
+        PlaySkipSe(player);
         return 1;
     }
 
@@ -553,24 +552,13 @@ extern "C" void fn_801EE518(Unk801EE354* pObj, s32 value) {
 /**
  * @brief Plays the two player-select sound effects on the remote speakers
  */
-// TODO(fork): 98.69% registers: the manager, sound id and name land in
-// r29/r30/r28 where retail has r28/r29/r30.
 extern "C" void fn_801EE3C8() {
     s32 player = fn_801F93C4(lbl_804BF740, fn_801F93FC(lbl_804BF740));
 
-    const char* pName = lbl_80387978 + 0x2D;
-    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-    u32 id = pMgr->changeNameToIdRP(pName);
-    if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-        pMgr->setRemote(1 << player);
-    }
-
-    pName = lbl_80387978 + 0x42;
-    pMgr = RPSndAudioMgr::instance();
-    id = pMgr->changeNameToIdRP(pName);
-    if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-        pMgr->setRemote(0xF);
-    }
+    RPSndAudioMgr::instance()->startSystemSeWithPlayer("SE_TR_Common_Jyunban",
+                                                       player);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote("SE_TR_Common_Jyunban_TVSP",
+                                                       0xF);
 }
 
 /**

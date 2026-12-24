@@ -5,11 +5,11 @@
 #include <Pack/RPSports/RPBoxScene/RPBox_803001EC.h>
 #include <nw4r/math.h>
 #include <revolution/MTX.h>
+#include <Pack/RPUtility/RPUtlFrameStep.h>
 
 // Declarations of data defined in this unit
 extern "C" const s8 lbl_804C4E08;
 extern "C" f32 lbl_804BDC2C;
-extern "C" f32 lbl_804BDC30;
 
 // Declarations of functions defined in other units
 extern "C" int fn_802D98BC(void* pObj, int value);
@@ -192,12 +192,14 @@ static inline f32 ClampInline(f32 value, f32 min, f32 max) {
 /**
  * @brief Advances the animation of the boxer's parts by one frame
  */
-// TODO(fork): 96.2% registers: state Calc load order, float register numbers
-// and the glove array index
+// TODO(fork): 99.35% registers: the frame count lands in r7 where retail has r8,
+// and the case-8 owner pointer in r6 where retail has r5, which also turns
+// retail's addi+lwzx over mpE8 into an add+lwz here. The state-B switch dispatch
+// is one instruction short: retail compares 1 then 3, this body 2 then 1.
 extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
-    pObj->mStateA.Calc(lbl_804BDC30);
+    pObj->mStateA.Calc(GetFrameStep());
 
-    if (0.0f == pObj->mStateA.mTimer) {
+    if (0.0f == pObj->mStateA.GetTimer()) {
         if (pObj->mStateA.mState == 0) {
             pObj->mUnk44 = 0;
             pObj->mStateB.Reset(ERPBoxState_0);
@@ -211,10 +213,11 @@ extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
         pObj->mUnk54 = 0.0f;
     }
 
-    pObj->mStateB.Calc(lbl_804BDC30);
+    pObj->mStateB.Calc(GetFrameStep());
 
     bool isCustom = false;
     s32 frames = pObj->mUnk4C;
+    f32 timer = pObj->mStateB.GetTimer();
 
     switch (pObj->mStateA.mState) {
     case 1:
@@ -222,7 +225,7 @@ extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
         u32 delay = 30;
         pObj->mUnk48 = 0;
         pObj->mUnk4A = 100;
-        if (pObj->mStateB.mTimer > delay) {
+        if (timer > delay) {
             pObj->mUnk58 = 1.0f;
         } else {
             pObj->mUnk58 = 0.0f;
@@ -236,7 +239,7 @@ extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
         break;
     }
     case 5: {
-        if (pObj->mStateB.mTimer == 1.0f) {
+        if (timer == 1.0f) {
             pObj->mUnk50 = pObj->mUnk4C * RPUtlRandom::getF32();
         }
         pObj->mUnk48 = 0;
@@ -265,6 +268,7 @@ extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
         s32 kind = pOwner->mpE8[pOwner->m3D4]->mPunch.mKind;
         s32 top = lbl_8038FE6C[kind];
         s32 next = lbl_8038FE6C[kind];
+        s32 delta = next - top;
         if (kind == 5) {
             rate = 0.0f;
         }
@@ -280,7 +284,7 @@ extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
                 ClampInline(rate, 0.0f, 1.0f);
                 pObj->mUnk50 = rate * top;
             } else if (rate < 2.0f) {
-                pObj->mUnk50 = top + (rate - 1.0f) * (next - top);
+                pObj->mUnk50 = top + (rate - 1.0f) * delta;
             } else {
                 pObj->mUnk50 = BlendInline(top, pObj->mUnk4C, rate - 2.0f);
             }
@@ -338,20 +342,20 @@ extern "C" void fn_802CF94C(Unk802CF94CAnim* pObj) {
     case 1: {
         if (!isCustom) {
             pObj->mUnk54 = 1.0f;
-            pObj->mUnk50 += pObj->mUnk58 * lbl_804BDC30;
+            pObj->mUnk50 += pObj->mUnk58 * GetFrameStep();
 
-            if (pObj->mStateB.mTimer < pObj->mUnk48 && pObj->mUnk48 > 0) {
-                pObj->mUnk54 = pObj->mStateB.mTimer / pObj->mUnk48;
+            if (timer < pObj->mUnk48 && pObj->mUnk48 > 0) {
+                pObj->mUnk54 = timer / pObj->mUnk48;
             } else if (frames != -1) {
-                if (pObj->mStateB.mTimer >= frames) {
+                if (timer >= frames) {
                     if (pObj->mUnk4A >= 0) {
                         pObj->mUnk54 = 0.0f;
                     }
                     pObj->mStateB.mNextState = ERPBoxState_2;
-                } else if (pObj->mStateB.mTimer >= frames - pObj->mUnk4A &&
+                } else if (timer >= frames - pObj->mUnk4A &&
                            pObj->mUnk4A > 0) {
                     pObj->mUnk54 =
-                        (frames - pObj->mStateB.mTimer) / pObj->mUnk4A;
+                        (frames - timer) / pObj->mUnk4A;
                 }
             }
         } else if (frames == 0) {
@@ -576,7 +580,11 @@ static inline void LimitOnAxisInline(nw4r::math::VEC3* pOut,
 /**
  * @brief Gets the three points the glove reaches to
  */
-// TODO(fork): 85.1% registers/stack: frame is 16 bytes short and the curves
+// TODO(fork): 85.27% layout/stack: the frame is 0x10 short (0xd0 against
+// retail's 0xe0); retail keeps one more vector local around the reach loop --
+// it builds the limited point at 0x38 and copies it word-wise to 0x14 -- plus a
+// second int-to-float conversion of the mUnk148 table byte. The three
+// column buffers and the listener cast are shaped differently, and the curves
 // are addressed one by one where retail shares a base
 extern "C" void fn_802D0E5C(Unk802CF94C* pObj, nw4r::math::VEC3* pOut) {
     Unk802CF94COwner* pOwner = pObj->mpUnk0;
@@ -596,9 +604,10 @@ extern "C" void fn_802D0E5C(Unk802CF94C* pObj, nw4r::math::VEC3* pOut) {
                              lbl_804A9624[3].mCurve.Calc(
                                  1.0f - pObj->mpUnk0->m108));
 
-    int side = pObj->mpUnk0->mpCC->m38 >= 0.0f;
-    f32 twist = lbl_804A9624[4].mCurve.Calc(__fabsf(pObj->mpUnk0->mpCC->m38));
-    twist *= pObj->mpUnk0->mpCC->m38 > 0.0f ? 1.0f : -1.0f;
+    f32 tilt = pObj->mpUnk0->mpCC->m38;
+    int side = tilt >= 0.0f;
+    f32 twist = lbl_804A9624[4].mCurve.Calc(__fabsf(tilt));
+    twist *= tilt > 0.0f ? 1.0f : -1.0f;
 
     f32 depth = stick.y * pOwner->m2C0 + 100.0f;
     f32 rise = stick.x > 0.0f ? lbl_804A9624[1].mCurve.Calc(stick.x)
@@ -662,7 +671,11 @@ extern "C" void fn_802D0E5C(Unk802CF94C* pObj, nw4r::math::VEC3* pOut) {
 /**
  * @brief Turns a stick position into the point the glove goes to
  */
-// TODO(fork): 92.8% registers: curve evaluation load order and stack slots
+// TODO(fork): 93.13% registers: retail loads stick.y into f1 and this body into
+// f2, which renumbers every FPR of the curve inline and of the roll block, and
+// the state block takes its two scratch GPRs and the axis column loads in the
+// other order. Removing the state block leaves the stick.y register in f2, so
+// the difference starts at this function's own head, not in that block.
 extern "C" void fn_802D1BD8(Unk802CF94C* pObj, nw4r::math::VEC3* pOut,
                            const nw4r::math::VEC3* pIn) {
     Unk802CF94COwner* pOwner = pObj->mpUnk0;
@@ -698,17 +711,17 @@ extern "C" void fn_802D1BD8(Unk802CF94C* pObj, nw4r::math::VEC3* pOut,
     MTX34GetColumnInline(&rMtx, 1, &axisY);
     MTX34GetColumnInline(&rMtx, 2, &axisZ);
 
-    f32 base = nw4r::math::VEC3Dot(&axisZ, &pObj->mUnk468);
+    f32 base = nw4r::math::VEC3Dot(&pObj->mUnk468, &axisZ);
     f32 reach;
     if (stick.z > 0.0f) {
         reach = stick.z *
-                (2.5f + (nw4r::math::VEC3Dot(&axisZ,
-                                             &pObj->mpUnk0->mpE0->mpBody->mPos) -
+                (2.5f + (nw4r::math::VEC3Dot(&pObj->mpUnk0->mpE0->mpBody->mPos,
+                                             &axisZ) -
                          base));
     } else {
         reach = stick.z *
-                (3.5f + (nw4r::math::VEC3Dot(&axisZ,
-                                             &pObj->mpUnk0->mpE4->mpBody->mPos) -
+                (3.5f + (nw4r::math::VEC3Dot(&pObj->mpUnk0->mpE4->mpBody->mPos,
+                                             &axisZ) -
                          base));
         if (reach < 0.0f) {
             reach = 0.0f;
@@ -750,7 +763,7 @@ extern "C" void fn_802D1BD8(Unk802CF94C* pObj, nw4r::math::VEC3* pOut,
                               pSelf->mMtx11C.m[2][2]);
         nw4r::math::VEC3Sub(&diff, &pTarget->mPos, &pObj->mpUnk140->mPos);
 
-        f32 dist = nw4r::math::VEC3Dot(&axis, &diff) - 0.0f;
+        f32 dist = nw4r::math::VEC3Dot(&axis, &diff);
         diff.x -= axis.x * dist;
         diff.y -= dist * axis.y;
         diff.z -= dist * axis.z;
@@ -883,8 +896,8 @@ extern "C" int fn_802D216C(Unk802CF94C* pObj, u32 kind) {
     case 10:
         return pObj->mState2B0.mState == 14;
     case 8: {
-        int hit = 0;
-        result = 0;
+        int hit;
+        hit = result = 0;
         if (pObj->mState2B0.mState == 12 && pObj->mState2B0.mNextState == -1) {
             hit = 1;
         }
@@ -919,10 +932,9 @@ extern "C" void fn_802D235C(Unk802CF94C* pObj, Unk802CF94C* pOther) {
     int otherState = pOther->vf14(2);
     if (otherState != 0) {
         if (pObj->mState2B0.mState == 0) {
-            void* pData =
-                ((void**)((u8*)pObj->mpUnk0 + 0xE8))[!pObj->mUnk148];
+            Unk802CF94C* pData = pObj->mpUnk0->mpE8[!pObj->mUnk148];
 
-            if (((Unk802CF94C*)pData)->mState2B0.mState == 0 &&
+            if (pData->mState2B0.mState == 0 &&
                 fn_802D98BC(pObj->mpUnk0, 0x22) != 0) {
                 pObj->mState2B0.mNextState = ERPBoxState_8;
             } else {
@@ -1146,10 +1158,10 @@ extern "C" void fn_802D2718(Unk802CF94C* pObj) {
 
     f32 len = PSVECMag(fore);
     if (len > 0.0f) {
+        nw4r::math::VEC3Scale(&fore, &fore, 1.0f / len);
         back.x *= -1.0f;
         back.y *= -1.0f;
         back.z *= -1.0f;
-        nw4r::math::VEC3Scale(&fore, &fore, 1.0f / len);
         VEC3LerpMember(&pObj->mUnk498, &back, &fore, pOwner->m338);
         nw4r::math::VEC3Normalize(&pObj->mUnk498, &pObj->mUnk498);
         f32 scale = pOwner->m334;
@@ -1270,8 +1282,9 @@ extern "C" void fn_802D2CB8(Unk802CF94C* pObj) {
 /**
  * @brief Runs the main state machine of this object
  */
-// TODO(fork): 94.4% registers: the other glove is addressed differently and
-// the hit flag keeps a saved register
+// TODO(fork): 97.08% registers: the peer array read comes out as a register add
+// plus a displaced load where retail adds 0xE8 to the base and indexes with
+// lwzx, and the tail's owner products and float registers still differ.
 extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
     Unk802CF94COwner* pOwner = pObj->mpUnk0;
 
@@ -1286,7 +1299,7 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
 
     if (pObj->mState2B0.mState == 2 || pObj->mState2B0.mState == 3) {
         Unk802CF94C* pPeer = pObj->mpUnk0->mpE8[!pObj->mUnk148];
-        if (pPeer->mState2B0.mState == 1 && 0.0f == pPeer->mState2B0.mTimer) {
+        if (pPeer->mState2B0.mState == 1 && pPeer->mState2B0.mTimer == 0.0f) {
             fn_802FD4E4(&pObj->mPunch);
         }
     }
@@ -1316,16 +1329,10 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
             pObj->mUnk680 |= 2;
         } else {
             Unk802CF94C* pPeer = pObj->mpUnk0->mpE8[!pObj->mUnk148];
-            int hit;
             if (pPeer->vf14(1) != 0 ||
                 ((lbl_804BF958->mpB4->m4A & 2) == 0 &&
                  pObj->mpUnk0->m74 == 2) ||
                 pObj->mpUnk0->m70 == 2) {
-                hit = 1;
-            } else {
-                hit = 0;
-            }
-            if (hit) {
                 pObj->mPunch.mMode = 0;
                 pObj->mPunch.mState.mNextState = ERPBoxState_3;
                 pObj->mUnk680 |= 0x400000;
@@ -1365,11 +1372,12 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
         }
         break;
     case 4: {
+        Unk802CF94COwner* pCur = pObj->mpUnk0;
         f32 k = lbl_804BDC2C * lbl_804BDC30;
         if (pObj->mState2B0.mState == 4) {
-            pObj->mUnk158 += pObj->mpUnk0->m310 * k;
+            pObj->mUnk158 += pCur->m310 * k;
         } else if (pObj->mState2B0.mState == 6) {
-            pObj->mUnk158 -= pObj->mpUnk0->m314 * k;
+            pObj->mUnk158 -= pCur->m314 * k;
         }
         if (pObj->mUnk158 < 0.0f) {
             pObj->mUnk158 = 0.0f;
@@ -1386,11 +1394,12 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
         break;
     }
     case 6: {
+        Unk802CF94COwner* pCur = pObj->mpUnk0;
         f32 k = lbl_804BDC2C * lbl_804BDC30;
         if (pObj->mState2B0.mState == 4) {
-            pObj->mUnk158 += pObj->mpUnk0->m310 * k;
+            pObj->mUnk158 += pCur->m310 * k;
         } else if (pObj->mState2B0.mState == 6) {
-            pObj->mUnk158 -= pObj->mpUnk0->m314 * k;
+            pObj->mUnk158 -= pCur->m314 * k;
         }
         if (pObj->mUnk158 < 0.0f) {
             pObj->mUnk158 = 0.0f;
@@ -1409,7 +1418,7 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
     case 7:
     case 8:
         if (t == 0.0f) {
-            fn_80306BD4(pOwner->mpDC);
+            fn_80306BD4(pObj->mpUnk0->mpDC);
             pObj->mUnk680 |= 0x800000;
         } else if (t >= (f32)pOwner->m374) {
             pObj->mState2B0.mNextState = ERPBoxState_0;
@@ -1457,7 +1466,7 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
         nw4r::math::VEC3Sub(&delta, &pObj->mPose258.mPos, &saved);
         f32 len = PSVECMag((Vec*)&delta);
         if (len > 0.0f) {
-            f32 scale = pObj->mState2B0.mState == 3 ? -1.0f : 1.0f;
+            f32 scale = pObj->mState2B0.mState != 3 ? 1.0f : -1.0f;
             scale = scale / len;
             nw4r::math::VEC3Scale(&delta, &delta, scale);
             pObj->mPunch.mAxis.x = delta.x;
@@ -1476,8 +1485,8 @@ extern "C" void fn_802D2E84(Unk802CF94C* pObj) {
     fn_802D8C94(pObj, &pObj->mPose258.mMtx, c, d);
     fn_802D0C84(pObj, 0);
 
-    nw4r::math::VEC3 v0;
     nw4r::math::VEC3 v1;
+    nw4r::math::VEC3 v0;
     MTX34GetColumnInline(&pObj->mMtx108, 0, &v0);
     MTX34GetColumnInline(&pObj->mMtx108, 2, &v1);
 
@@ -1544,8 +1553,8 @@ GetListenerInline(Unk802CF94COwner* pOwner) {
 /**
  * @brief Reacts to a glove's shape touching another shape
  */
-// TODO(fork): 97.5% registers: the flag setup at the top and the order the
-// axis is loaded in differ
+// TODO(fork): 97.8% registers: retail hoists the boxer load, keeps its flag
+// block in other registers, and subtracts a zero before the flat projection
 extern "C" void fn_802D0404(Unk802CF94CHit* pHit, RPBoxBallHitBase* pOther,
                            const RPBoxBallContact* pContact, f32 scale) {
     nw4r::math::VEC3 point;
@@ -1565,7 +1574,7 @@ extern "C" void fn_802D0404(Unk802CF94CHit* pHit, RPBoxBallHitBase* pOther,
     int canHit = false;
     int isPunching = false;
     bool isActive = false;
-    if (pPuncher->vf14(2) && pPuncher->mPunch.mMode == 0) {
+    if (pPuncher->vf14(2) && pHit->mpBoxer->mPunch.mMode == 0) {
         isPunching = true;
     }
     if (isPunching && isEnemy) {
@@ -2064,8 +2073,11 @@ static inline f32 MixAngle(f32 from, f32 to, f32 t) {
 /**
  * @brief Builds the pose of the glove from the stick position
  */
-// TODO(fork): 93.1% registers/scheduling: the stick copy order and the wrap
-// loop registers differ
+// TODO(fork): 95.4% scheduling: the arithmetic is all right; three regions keep
+// their statements in retail's other order -- the head spills and the stick
+// copy loads, the m27C copy (retail loads x, y, z, this body z, y, x because
+// the constructor arguments are evaluated right to left) and the height blend,
+// whose last term retail computes before it stores x and z
 extern "C" void fn_802D1444(Unk802CF94C* pObj, Unk802CF94CPose* pOut) {
     Unk802CF94COwner* pOwner = pObj->mpUnk0;
     nw4r::math::VEC3 stick = pObj->mUnk450;
@@ -2106,27 +2118,29 @@ extern "C" void fn_802D1444(Unk802CF94C* pObj, Unk802CF94CPose* pOut) {
         ang.x = WrapUnit(ang.x + pAdd->x);
         ang.y = WrapUnit(ang.y + pAdd->y);
         ang.z = WrapUnit(ang.z + pAdd->z);
-    } else if (pOwner->mpE8[!pObj->mUnk148]->mState4D4.mState == 2) {
+    } else if (pObj->mpUnk0->mpE8[!pObj->mUnk148]->mState4D4.mState == 2) {
         ang = nw4r::math::VEC3(pOwner->m27C.x, pOwner->m27C.y,
                                pOwner->m27C.z);
     }
 
-    f32 roll = pOwner->mpCC->m4C;
+    f32 roll = pObj->mpUnk0->mpCC->m4C;
     if ((roll < 0.0f && pObj->mUnk148 == 1) ||
         (roll > 0.0f && pObj->mUnk148 == 0)) {
-        ang.z *= BlendInline(1.0f, pOwner->m23C, __fabs(roll));
+        ang.z *= BlendInline(1.0f, pOwner->m23C, __fabsf(roll));
     }
 
     fn_802D1A30(pObj, &pOut->mMtx, &ang);
 
     f32 ratio = RangeRatioInline(pObj->mUnk42C.y, -1.0f, 1.0f);
 
+    f32 blended = BlendInline(-1.0f,
+                              BlendInline(pOwner->m214, 1.0f,
+                                          pObj->mpUnk0->mpD4->m10),
+                              ratio);
     nw4r::math::VEC3 v;
     v.x = pObj->mUnk42C.x;
     v.z = pObj->mUnk42C.z;
-    v.y = BlendInline(-1.0f,
-                      BlendInline(pOwner->m214, 1.0f, pOwner->mpD4->m10),
-                      ratio);
+    v.y = blended;
 
     fn_802D1BD8(pObj, &pOut->mPos, &v);
 }
@@ -2141,11 +2155,13 @@ extern "C" void fn_80304488(Unk802CF94COwnerCC* pObj, u8 index,
 /**
  * @brief Updates the boxer's states, stance, punch and pose every frame
  */
-// TODO(fork): 98.4% registers: the state machine timer, the style flags, the
-// glove flags and the lean blend land in other registers than retail
+// TODO(fork): 98.6% registers: the state machine timer, the style flags, the
+// glove flags and the lean blend land in other registers than retail; retail
+// also rounds the range ratio to single and reloads the glove flags for its
+// read-modify-write
 extern "C" void fn_802D3CF8(Unk802CF94C* pObj) {
     Unk802CF94COwnerCC* pCC;
-    f32 step = lbl_804BDC30;
+    f32 step = GetFrameStep();
     Unk802CF94COwner* pOwner = pObj->mpUnk0;
     Unk802CF94CStyle style;
     style = pOwner->m20[pObj->mUnk148];
@@ -2158,7 +2174,7 @@ extern "C" void fn_802D3CF8(Unk802CF94C* pObj) {
     case 1: {
         f32 t = RangeRatioInline(timer, 0.0f, 10.0f);
         f32 cube = t * (t * t);
-        pObj->mUnk58 = 1.0f - cube;
+        pObj->mUnk58 = 1.0f - t * cube;
         if (pObj->mUnk58 <= 0.0f) {
             pObj->mUnk58 = 0.0f;
             pObj->mStateA.mNextState = ERPBoxState_2;
@@ -2211,7 +2227,7 @@ extern "C" void fn_802D3CF8(Unk802CF94C* pObj) {
         break;
     }
 
-    pObj->mState4F4.Calc(lbl_804BDC30);
+    pObj->mState4F4.Calc(GetFrameStep());
     f32 frame = pObj->mState4F4.mTimer;
     switch (pObj->mState4F4.mState) {
     case 0:
@@ -2388,8 +2404,8 @@ extern "C" void fn_802D3CF8(Unk802CF94C* pObj) {
     fn_802D2468(reinterpret_cast<Mat4*>(&pObj->mPose1A4),
                 reinterpret_cast<Mat4*>(&pObj->mPose1A4),
                 reinterpret_cast<Mat4*>(&pose),
-                pObj->mUnk424 * (lbl_804BDC30 * pOwner->m208),
-                pObj->mUnk428 * (pOwner->m20C * lbl_804BDC30));
+                pObj->mUnk424 * (GetFrameStep() * pOwner->m208),
+                pObj->mUnk428 * (pOwner->m20C * GetFrameStep()));
     PSMTXConcat(pObj->mpUnk0->mpC4->mMtx34, pObj->mPose1A4.mMtx,
                 pObj->mPose168.mMtx);
     nw4r::math::VEC3Add(&pObj->mPose168.mPos, &pObj->mUnk468,

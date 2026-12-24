@@ -7,24 +7,13 @@
 //! @addtogroup rp_bsb
 //! @{
 
-/**
- * @brief Callback object the global lbl_804BF840 points to
- *
- * TODO(fork): placeholder name; RPBsbScene.cpp declares its virtual table (the
- * slots at 0x8..0x54) as its own UnkCallback, and this unit only sets the byte
- * at 0xAC and hands the object to fn_80283FE0.
- */
-struct Unk804BF840 {
-    char unk00[0xAC]; // at 0x0
-    u8 mUnkAC;        // at 0xAC
-};
-
-extern "C" Unk804BF840* lbl_804BF840;
-
 // Forward declarations
+class RPBsbEnvironment;
 class Unk8024F1FCGame;
 struct Unk8024F1FCData;
 struct Unk8024F1FCScore;
+
+extern RPBsbEnvironment* lbl_804BF840;
 
 /**
  * @brief Widget the game object below drives every frame
@@ -97,7 +86,8 @@ public:
     char unk58[0xF4 - 0x58];   // at 0x58
     u8 mUnkF4;                 // at 0xF4
     char unkF5[0x124 - 0xF5];  // at 0xF5
-    u32 mUnk124;               // at 0x124
+    u8 mUnk124;                // at 0x124
+    char unk125[0x128 - 0x125]; // at 0x125
     char unk128[0x1DC - 0x128]; // at 0x128
     f32 mUnk1DC;               // at 0x1DC
     char unk1E0[0x2A8 - 0x1E0]; // at 0x1E0
@@ -275,7 +265,7 @@ public:
     s32 mUnk224;                // at 0x224
     s32 mUnk228;                // at 0x228
     s32 mUnk22C[9];             // at 0x22C
-    s32 mUnk250[3][3];             // at 0x250
+    s32 mUnk250[9];                // at 0x250
     u8 mUnk274;                 // at 0x274
     char unk275[0x278 - 0x275]; // at 0x275
     Unk8024F1FCSeq* mpUnk278;   // at 0x278

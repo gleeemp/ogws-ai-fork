@@ -112,6 +112,11 @@ struct Unk801CB0D8State {
 
 //! Object with layout pointers used by the update helpers
 struct Unk801CB0D8 {
+    //! Gets the value at m234
+    f32 GetM234() const {
+        return m234;
+    }
+
     u8 pad00[0x4];     // at 0x0
     void* m4;          // at 0x4
     s32 m8;            // at 0x8
@@ -176,9 +181,9 @@ extern "C" s32 fn_801C9E7C(Unk801CB0D8* pObj) {
             pObj->m18 = 1;
             pObj->m14 = 1;
             pObj->mName0.flag = 0;
-            strcpy(pObj->mName0.text, lbl_80383948);
+            strcpy(pObj->mName0.text, "?????");
             pObj->mName1.flag = 0;
-            strcpy(pObj->mName1.text, lbl_80383948);
+            strcpy(pObj->mName1.text, "?????");
         }
         return (s32)alpha;
     }
@@ -249,7 +254,7 @@ extern "C" void fn_801CA18C(Unk801CB0D8* pObj, s32 value) {
 
     pObj->m23C = -30.0f;
 
-    cur.x = pObj->m234;
+    cur.x = pObj->GetM234();
     cur.y = pObj->m238;
     cur.z = pObj->m23C;
 
@@ -262,22 +267,22 @@ extern "C" void fn_801CA18C(Unk801CB0D8* pObj, s32 value) {
 
     if (pObj->m240 == 0) {
         cur.x = pObj->m234 +
-                (-(pObj->m224 * 0.5f * pObj->m22C) / limit[0]);
+                (-(pObj->m224 / 2.0f * pObj->m22C) / limit[0]);
     } else if (pObj->m240 == 1) {
         zero.x = pObj->m234;
     } else {
         cur.x = pObj->m234 +
-                ((pObj->m224 * 0.5f * pObj->m22C) / limit[0]);
+                ((pObj->m224 / 2.0f * pObj->m22C) / limit[0]);
     }
 
     if (pObj->m241 == 0) {
         cur.y = pObj->m238 +
-                (-(pObj->m228 * 0.5f * pObj->m230) / limit[1]);
+                (-(pObj->m228 / 2.0f * pObj->m230) / limit[1]);
     } else if (pObj->m241 == 1) {
         zero.y = pObj->m238;
     } else {
         cur.y = pObj->m238 +
-                ((pObj->m228 * 0.5f * pObj->m230) / limit[1]);
+                ((pObj->m228 / 2.0f * pObj->m230) / limit[1]);
     }
 
     static_cast<nw4r::lyt::Pane*>(pObj->m1B8[value])->SetTranslate(cur);
@@ -545,16 +550,15 @@ extern char lbl_80383948[];
  * @param pAccessor Layout resource accessor
  */
 extern "C" void fn_801CB418(Unk801CB0D8* pObj, void* pAccessor) {
-    fn_801C4034(pAccessor, lbl_80383948 + 0x6, pObj->m4);
+    fn_801C4034(pAccessor, "cCursorCircle.arc", pObj->m4);
     pObj->m24C = RPSysLayout::create(
         NULL, reinterpret_cast<RPSysLytResAccessor*>(pObj->m4),
-        lbl_80383948 + 0x18);
-    pObj->m1B8[0] = pObj->m24C->findWindow(lbl_80383948 + 0x2F);
+        "cCursorCircle_00.brlyt");
+    pObj->m1B8[0] = pObj->m24C->findWindow("W_cursor_00");
 
     if (!IsHidden(pObj)) {
         RPUtlLytPane* pPane =
-            reinterpret_cast<RPUtlLytPane*>(pObj->m24C->findPane(
-                lbl_80383948 + 0x3B));
+            reinterpret_cast<RPUtlLytPane*>(pObj->m24C->findPane("N_cursor_00"));
         pPane->mFlags = (pPane->mFlags & 0xFB) | 4;
     }
 }
@@ -594,9 +598,9 @@ extern "C" void fn_801CB1F8(Unk801CB0D8* pObj) {
     pObj->mC = 0;
     pObj->m14 = 1;
     pObj->mName0.flag = 0;
-    strcpy(pObj->mName0.text, lbl_80383948);
+    strcpy(pObj->mName0.text, "?????");
     pObj->mName1.flag = 0;
-    strcpy(pObj->mName1.text, lbl_80383948);
+    strcpy(pObj->mName1.text, "?????");
 
     nw4r::ut::Color color;
     color.Set(0xFF, 0xFF, 0xFF, 0xFF);
@@ -608,9 +612,9 @@ extern "C" void fn_801CB1F8(Unk801CB0D8* pObj) {
         0, color);
 
     pObj->mName1.flag = 0;
-    strcpy(pObj->mName1.text, lbl_80383948);
+    strcpy(pObj->mName1.text, "?????");
     pObj->mName0.flag = 0;
-    strcpy(pObj->mName0.text, lbl_80383948);
+    strcpy(pObj->mName0.text, "?????");
     pObj->mName2.flag = 0;
-    strcpy(pObj->mName2.text, lbl_80383948);
+    strcpy(pObj->mName2.text, "?????");
 }

@@ -67,9 +67,9 @@ public:
 // TODO(fork): 92% scheduling: the matrix math matches, the register order of
 // the PSMTX calls does not.
 extern "C" void fn_8031EFE4(nw4r::math::MTX34* pOut,
-                            Bowling::NpcLaneDataHolder* pObj) {
+                            const Bowling::NpcLaneDataHolder* pObj) {
     EGG::Matrix34f handMtx;
-    Bowling::ModelGroupPair* pPair = &pObj->groups[pObj->field_0x08];
+    const Bowling::ModelGroupPair* pPair = &pObj->groups[pObj->field_0x08];
     ((RPSysKokeshi*)pPair->groupA)->GetRightHandJointMtx(&handMtx);
 
     nw4r::math::MTX34 rotMtx;
@@ -567,7 +567,6 @@ extern "C" void fn_8031FEB8(Bowling::NpcLaneDataHolder* pObj) {
 extern "C" Unk803CA570* lbl_804BF9A8;
 
 // Declarations of data defined in other units
-extern char lbl_803929C8[];
 
 // Declarations of functions defined in other units
 extern "C" void __dt__18IRPSysHostIOSocketFv(void* pObj, int freeFlag);
@@ -575,7 +574,6 @@ extern "C" void* fn_801FFE90(void* pObj, void* pArg);
 extern "C" Unk801FE230Expression* fn_801FFE98(Unk801FE230Expression* pObj);
 
 extern "C" void* fn_80320C0C(Bowling::NpcLaneDataHolder* pObj, int freeFlag);
-extern "C" void* fn_80320C7C(Unk80320C7CObj* pObj, int freeFlag);
 
 // More declarations of functions defined in other units
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
@@ -586,55 +584,6 @@ extern "C" void __destroy_arr(void* pArray, void* pDtor, int count, int size);
 extern "C" u8 lbl_803C3E14[];
 extern "C" u8 __vt__19RPSndAudioActorBase[];
 
-/**
- * @brief Destroys this object and frees it when requested
- *
- * @param pObj Object to destroy
- * @param freeFlag Whether to free the object
- * @return Destroyed object
- */
-extern "C" void* fn_80320C7C(Unk80320C7CObj* pObj, int freeFlag) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            pObj->mVtable = lbl_803C3E14;
-            pObj->mpBaseVtable = lbl_803C3E14 + 0x8;
-            pObj->mpHandlesVtable = lbl_803C3E14 + 0x2C;
-
-            for (u32 i = 0;
-                 i < RPSndUtility::getPlayer()->GetSoundPlayerCount(); i++) {
-                RPSndUtility::getPlayer()->GetSoundPlayer(i).StopAllSound(0);
-            }
-
-            if (pObj != NULL) {
-                if (&pObj->mpBaseVtable != NULL) {
-                    if (&pObj->mpHandlesVtable != NULL) {
-                        pObj->mHandleCount = 0;
-                        pObj->unk54 = 0;
-
-                        __destroy_arr(
-                            pObj->mSoundHandles,
-                            (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4, 8);
-                    }
-
-                    if (&pObj->mpBaseVtable != NULL) {
-                        pObj->mpBaseVtable = __vt__19RPSndAudioActorBase;
-                        nw4r::ut::List_Remove(
-                            &RPSndAudioActorBase::getActorList(),
-                            &pObj->mpBaseVtable);
-                        reinterpret_cast<EGG::Disposer*>(&pObj->mpBaseVtable)
-                            ->~Disposer();
-                    }
-                }
-            }
-        }
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
 
 /**
  * @brief Empty function
@@ -653,15 +602,6 @@ extern "C" void* fn_80320D9C(Unk803CA570* pObj, const char* pName) {
                                                     pName, NULL);
 }
 
-/**
- * @brief Adjusts the this pointer for the destructor at 0x80320C7C
- *
- * @param pObj Object to adjust
- */
-extern "C" void fn_80320D94(void* pObj) {
-    // The tail call leaves the caller's r4 untouched
-    (*(void* (*)(void*))&fn_80320C7C)((u8*)pObj - 0x10);
-}
 
 /**
  * @brief Adjusts the this pointer for the destructor at 0x80320C0C
@@ -788,7 +728,7 @@ extern "C" void fn_80320E00(Unk803CA570* pObj) {
     pObj->mpCommonArchive = RPSysResourceManager::LoadGameCommonArchive(-1, NULL);
     pObj->mpLocalArchive = RPSysResourceManager::LoadGameLocalArchive(-1, NULL);
     pObj->mpTable = (f32*)RPSysResourceManager::GetFileFromArchive(
-        pObj->mpCommonArchive, lbl_803929C8, NULL);
+        pObj->mpCommonArchive, "BowExcelGlobal.bin", NULL);
 }
 
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);

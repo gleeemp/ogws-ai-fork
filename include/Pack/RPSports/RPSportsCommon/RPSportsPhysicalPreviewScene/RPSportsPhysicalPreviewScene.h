@@ -36,10 +36,23 @@ struct Unk801ED7D8Sys {
  * @brief Sports Pack Wii Fitness game preview scene
  * @details Members from the functions of RPSportsPhysicalPreviewScene.cpp:
  * 0x44 counts the preview entries, 0x48 is the layout menu object (vtable
- * lbl_803C34B8), 0x4C the screen, 0x50 the state, 0x54 a value copied from
+ * Unk803C34B8's), 0x4C the screen, 0x50 the state, 0x54 a value copied from
  * lbl_804BF5A0, 0x58 the menu background model and 0x5C the layout.
  */
 class RPSportsPhysicalPreviewScene : public RPSysScene {
+public:
+    /**
+     * @brief Destructor
+     */
+    virtual ~RPSportsPhysicalPreviewScene();
+
+    virtual void Configure() override;    // at 0x44
+    virtual void LoadResource() override; // at 0x48
+    virtual void Reset() override;        // at 0x4C
+    virtual void Calculate() override;    // at 0x50
+    virtual void Exit() override;         // at 0x54
+    virtual void UserDraw() override;     // at 0x5C
+
 public:
     u32 mUnk44;                 // at 0x44
     Unk803C34B8* mpMenu;        // at 0x48

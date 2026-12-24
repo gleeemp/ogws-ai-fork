@@ -35,23 +35,25 @@ extern "C" void fn_801C14EC(RPSysKokeshi* pKokeshi,
  * @param pKokeshi Mii avatar
  */
 extern "C" void fn_801C144C(RPSysKokeshi* pKokeshi) {
+    static f32 lbl_804BDC20 = 1.0f;
+
     RPGrpModel* pModel;
 
     pModel = pKokeshi->GetBodyModel();
     pModel->CreateBoundingInfo(RPGrpModel::BoundOption_Sphere);
-    pModel->GetBoundingInfo()->unk4 = 1.0f;
+    pModel->GetBoundingInfo()->unk4 = lbl_804BDC20;
 
     pModel = pKokeshi->GetNigaoeModel();
     pModel->CreateBoundingInfo(RPGrpModel::BoundOption_Sphere);
-    pModel->GetBoundingInfo()->unk4 = 1.0f;
+    pModel->GetBoundingInfo()->unk4 = lbl_804BDC20;
 
     pModel = pKokeshi->GetLeftHandModel();
     pModel->CreateBoundingInfo(RPGrpModel::BoundOption_Sphere);
-    pModel->GetBoundingInfo()->unk4 = 1.0f;
+    pModel->GetBoundingInfo()->unk4 = lbl_804BDC20;
 
     pModel = pKokeshi->GetRightHandModel();
     pModel->CreateBoundingInfo(RPGrpModel::BoundOption_Sphere);
-    pModel->GetBoundingInfo()->unk4 = 1.0f;
+    pModel->GetBoundingInfo()->unk4 = lbl_804BDC20;
 }
 
 /**

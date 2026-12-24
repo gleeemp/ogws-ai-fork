@@ -27,12 +27,18 @@ extern "C" void fn_80290588(RPGolMapObjBase* pObj, u16 model, u32 anm,
                             const char* pName, u32 flag);
 
 // Extern Data
-const char* lbl_804BE8C8 = "G3D/glf_matoPIN.brres";
-const char* lbl_804BE8CC = "glf_matoPIN";
 extern "C" u8 lbl_804C3F7D;
 
-// Extern Data
-extern "C" char lbl_8038FAA0[];
+// Data
+extern "C" const char lbl_8038FAA0[0x60] =
+    "G3D/glf_matoPIN.brres\0"
+    "glf_matoPIN\0"
+    "Gol_matohit_pinlight\0"
+    "Gol_matohit_glow\0"
+    "Gol_matohit_ring";
+
+const char* lbl_804BE8C8 = lbl_8038FAA0;
+const char* lbl_804BE8CC = lbl_8038FAA0 + 0x16;
 
 // Extern Functions
 extern "C" void fn_80290580(void* pObj);
@@ -58,6 +64,19 @@ extern "C" void fn_802C7234(RPGolMapObjMatoPin* pObj) {
     fn_802908E8(pObj, model, lbl_804BE8CC, 1, 0, 1, 0x108, 0, 1);
     fn_80290588(pObj, model, RPGrpModelAnm::Anm_Clr, lbl_804BE8CC, 1);
     pObj->mpModel->unk4 = lbl_804C3F7D;
+}
+
+/**
+ * @brief Clears the flag and resets the frame of the object's animation and its effects
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802C71A4(RPGolMapObjMatoPin* pObj) {
+    pObj->unk50 = 0;
+    pObj->mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
+    pObj->mpEffects[0]->forceKill();
+    pObj->mpEffects[1]->forceKill();
+    pObj->mpEffects[2]->forceKill();
 }
 
 /**
@@ -132,19 +151,6 @@ extern "C" void fn_802C6F64(RPGolMapObjMatoPin* pObj) {
         pObj->mpEffects[1]->update();
         pObj->mpEffects[2]->update();
     }
-}
-
-/**
- * @brief Clears the flag and resets the frame of the object's animation and its effects
- *
- * @param pObj Object
- */
-extern "C" void fn_802C71A4(RPGolMapObjMatoPin* pObj) {
-    pObj->unk50 = 0;
-    pObj->mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
-    pObj->mpEffects[0]->forceKill();
-    pObj->mpEffects[1]->forceKill();
-    pObj->mpEffects[2]->forceKill();
 }
 
 // Extern Data

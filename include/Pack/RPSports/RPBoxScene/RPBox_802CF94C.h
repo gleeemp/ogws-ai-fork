@@ -406,7 +406,7 @@ public:
     virtual void vf17();        // at 0x4C
     virtual void vf18();        // at 0x50
 
-    u32 mUnk148;                 // at 0x148
+    s32 mUnk148;                 // at 0x148
     s32 mUnk14C;                 // at 0x14C
     RPBoxBallUnk64* mpUnk150;    // at 0x150
     Unk802D3758Sub* mpUnk154;    // at 0x154

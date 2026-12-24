@@ -112,10 +112,8 @@ public:
     char unk60[0x64 - 0x60]; // at 0x60
     //! Pane the button animation is bound to
     nw4r::lyt::Pane* mpPane; // at 0x64
-    RPSysLytTextBox* mpUnk68; // at 0x68
-    RPSysLytTextBox* mpUnk6C; // at 0x6C
-    RPSysLytTextBox* mpUnk70; // at 0x70
-    RPSysLytTextBox* mpUnk74; // at 0x74
+    //! Message text boxes
+    RPSysLytTextBox* mpTextBoxes[4]; // at 0x68
     RPSysLytAnmObj* mpUnk78; // at 0x78
     //! Animation of the button bound to mpPane
     RPSysLytAnmObj* mpAnmObj; // at 0x7C

@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPTnsScene/RPTnsRandom.h>
 #include <Pack/types_pack.h>
 
 #include <Pack/RPAudio/RPTnsSndObject.h>
@@ -16,22 +17,17 @@ extern "C" BOOL fn_8021C4BC(void* pObj, f32 value);
 extern "C" void* lbl_803C3D08[];
 extern "C" u8 lbl_803C3CD8[];
 extern "C" f32 lbl_804A4770[3];
-extern "C" u32 lbl_804BF678;
-extern "C" u32 lbl_804BF67C;
-extern "C" f32 lbl_804C24D0;
-extern "C" f32 lbl_804C24E0;
-extern "C" f32 lbl_804C24E8;
-extern "C" void fn_80219840(u8* pObj, u8* pOther, void* pData, f32 arg1, f32 arg2);
-extern "C" void fn_80219968(u8* pObj, void* pData, u32 arg1, u8* pOther, f32 arg2, f32 arg3);
+extern "C" void fn_80219840(Unk803C3D08* pObj, RPTnsSndEntry* pEntry,
+                            nw4r::math::_VEC3* pDir, f32 value, f32 power);
+extern "C" void fn_80219968(Unk803C3D08* pObj, nw4r::math::_VEC3* pOut, s32 arg,
+                            nw4r::math::_VEC3* pPos, f32 angle, f32 rate);
 extern "C" void fn_802232F0(void* pOther, f32 value);
-extern "C" void fn_80219AFC(void* pObj);
+extern "C" void fn_80219AFC(Unk803C3C78* pObj, RPTnsSndEntry* pEntry);
 extern "C" s32 fn_8021CAD4(void* pObj);
-extern "C" void fn_8021AB58(void* pObj);
+extern "C" void fn_8021AB58(Unk803C3D08* pObj);
 
 typedef void (Unk803C3D08::*Unk803C3D08Pmf)();
 
-extern "C" f32 lbl_804C2508;
-extern "C" f32 lbl_804C250C;
 
 extern "C" void fn_8021B118(Unk803C3D08* pObj) {
     if (--pObj->mUnk10 == 0) {
@@ -172,147 +168,56 @@ extern "C" void fn_8021B8B8(Unk8021B8B8Obj* pObj) {
     pObj->mUnk74 = -1;
 }
 
-// TODO(fork): 96.17% registers: the instruction count now matches retail slot for slot; left are
-// the register homes in the LCG updates, the fcmpu/store order of the first block, and the
-// integer-to-float bias double, which retail keeps at lbl_804C24D8 but this TU cannot name.
-extern "C" void fn_8021B440(u8* pObj, u8* pOther) {
-    {
-        u32 seed = lbl_804BF678;
-        u32 x = lbl_804BF67C;
+/**
+ * @brief Blends the aim target and curves the ball at random
+ *
+ * @param pObj Object
+ * @param pEntry Ball
+ */
+extern "C" void fn_8021B440(Unk803C3D08* pObj, RPTnsSndEntry* pEntry) {
+    pObj->mUnk08 = RPTnsRandom::getF32();
 
-        seed = seed * 0x41C64E6D + 0x3039;
-        lbl_804BF678 = seed;
-        if ((x & 1) != 0) {
-            x ^= 0x11020;
-        }
-        u32 y = x >> 1;
-        u32 r = seed ^ y;
-        lbl_804BF67C = y;
-        s32 value = (r >> 16) & 0x7FFF;
-        *(f32*)(pObj + 0x8) = value / 32767.0f;
+    if (0.0f == pObj->mUnk60.z) {
+        f32 rate = pObj->mpUnk04->mpUnk14->mUnk14f;
+        f32 angle = pObj->mpUnk04->mpUnk14->mUnk0C;
+        fn_80219968(pObj, &pObj->mUnk60, pObj->mpUnk04->mpUnk14->mUnk8,
+                    &pEntry->mVec08, angle, rate);
     }
 
-    if (0.0f == *(f32*)(pObj + 0x68)) {
-        u8* pData = *(u8**)(*(u8**)(pObj + 4) + 0x14);
-
-        fn_80219968(pObj, pObj + 0x60, *(u32*)(pData + 0x8), pOther + 8, *(f32*)(pData + 0xC),
-                    *(f32*)(pData + 0x14));
+    if (RPTnsRandom::getF32() >= 0.85f) {
+        fn_80219840(pObj, pEntry, &pObj->mUnk60, pObj->mUnk08,
+                    0.5f * RPTnsRandom::getF32() + 0.5f);
+    } else {
+        fn_80219840(pObj, pEntry, &pObj->mUnk60, pObj->mUnk08,
+                    0.5f * RPTnsRandom::getF32());
     }
 
-    {
-        u32 seed1 = lbl_804BF678;
-        u32 seed2 = lbl_804BF67C;
+    RPTnsSndObject* pPlayer = pObj->mpUnk04;
+    if (RPTnsRandom::getF32() <= 0.3f) {
+        f32 curve;
 
-        seed1 = seed1 * 1103515245 + 12345;
-        if (seed2 & 1) {
-            seed2 ^= 0x11020;
-        }
-        seed2 >>= 1;
-        s32 value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-
-        if (value / 32767.0f >= 0.85f) {
-            seed1 = seed1 * 1103515245 + 12345;
-            lbl_804BF678 = seed1;
-            if (seed2 & 1) {
-                seed2 ^= 0x11020;
-            }
-            seed2 >>= 1;
-            value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-            lbl_804BF67C = seed2;
-            fn_80219840(pObj, pOther, pObj + 0x60, *(f32*)(pObj + 0x8),
-                        0.5f * (value / 32767.0f) + 0.5f);
+        if (RPTnsRandom::getF32() >= 0.5f) {
+            curve = pPlayer->mUnkA0 * RPTnsRandom::getF32();
         } else {
-            seed1 = seed1 * 1103515245 + 12345;
-            lbl_804BF678 = seed1;
-            if (seed2 & 1) {
-                seed2 ^= 0x11020;
-            }
-            seed2 >>= 1;
-            value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-            lbl_804BF67C = seed2;
-            fn_80219840(pObj, pOther, pObj + 0x60, *(f32*)(pObj + 0x8),
-                        0.5f * (value / 32767.0f));
+            curve = -pPlayer->mUnkA4 * RPTnsRandom::getF32();
         }
-    }
 
-    {
-        u32 seed1 = lbl_804BF678;
-        u32 seed2 = lbl_804BF67C;
-        u8* pData = *(u8**)(pObj + 4);
-
-        seed1 = seed1 * 1103515245 + 12345;
-        lbl_804BF678 = seed1;
-        if (seed2 & 1) {
-            seed2 ^= 0x11020;
-        }
-        seed2 >>= 1;
-        s32 value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-
-        lbl_804BF67C = seed2;
-        if (value / 32767.0f <= 0.3f) {
-            seed1 = seed1 * 1103515245 + 12345;
-            if (seed2 & 1) {
-                seed2 ^= 0x11020;
-            }
-            seed2 >>= 1;
-            value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-            f32 volume;
-
-            if (value / 32767.0f >= 0.5f) {
-                seed1 = seed1 * 1103515245 + 12345;
-                lbl_804BF678 = seed1;
-                if (seed2 & 1) {
-                    seed2 ^= 0x11020;
-                }
-                seed2 >>= 1;
-                value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-                lbl_804BF67C = seed2;
-                volume = *(f32*)(pData + 0xA0) * (value / 32767.0f);
-            } else {
-                seed1 = seed1 * 1103515245 + 12345;
-                lbl_804BF678 = seed1;
-                if (seed2 & 1) {
-                    seed2 ^= 0x11020;
-                }
-                seed2 >>= 1;
-                value = ((seed1 ^ seed2) >> 16) & 0x7FFF;
-                lbl_804BF67C = seed2;
-                volume = -*(f32*)(pData + 0xA4) * (value / 32767.0f);
-            }
-
-            fn_802232F0(pOther, volume);
-        } else {
-            fn_802232F0(pOther, 0.0f);
-        }
+        fn_802232F0(pEntry, curve);
+    } else {
+        fn_802232F0(pEntry, 0.0f);
     }
 }
 
-// TODO(fork): 97.50% registers: the 40 instructions are the retail ones and only the registers
-// differ. Retail holds the multiplier in r5 and reuses that register for the xorshifted seed, with
-// the linear seed in r6; here the multiplier takes r4 and the two seeds sit one register lower.
-// Declaration order, `x` first, a separate `y` temporary and the in-place `>>=` all measure the
-// same registers, so the band is the compiler's choice and not the source's.
 /**
- * @brief Draws the next value from the shared random generator into the object
- * @details The generator keeps two seeds: a linear congruential one and a
- * xorshifted one, and the value is the high bits of their exclusive or.
+ * @brief Draws the next value from the random generator into the object
+ *
+ * @param pObj Object
+ * @param pEntry Ball
  */
-extern "C" void fn_8021B7E0(u8* pObj) {
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
+extern "C" void fn_8021B7E0(Unk803C3D08* pObj, RPTnsSndEntry* pEntry) {
+    pObj->mUnk08 = RPTnsRandom::getF32();
 
-    seed = seed * 1103515245 + 12345;
-    lbl_804BF678 = seed;
-    if (x & 1) {
-        x ^= 0x11020;
-    }
-    x >>= 1;
-    u32 r = seed ^ x;
-    lbl_804BF67C = x;
-    s32 value = (r >> 1) & 0x7FFF;
-    *(f32*)(pObj + 0x8) = value / 32767.0f;
-
-    fn_80219AFC(pObj);
+    fn_80219AFC(pObj, pEntry);
     fn_8021AFCC(pObj, 0);
 }
 
@@ -320,142 +225,45 @@ extern "C" void* fn_8021CA94(void* pObj);
 extern "C" void* fn_8021CA74(void* pObj);
 extern "C" s32 fn_8021CAD4(void* pObj);
 extern "C" void* fn_8021CB54(void* pObj);
-extern "C" s32 fn_801BE1A8(void* pObj);
-extern "C" f32 lbl_804C24D0;
-extern "C" f32 lbl_804C24E0;
-extern "C" f32 lbl_804C24E8;
-extern "C" f32 lbl_804C2508;
+extern "C" s32 fn_801BE1A8(nw4r::math::_VEC3* pOut,
+                           const nw4r::math::_VEC3* pIn);
 
 /**
- * @brief Updates the tennis sound object's wind values from the shared random generator
+ * @brief Chooses at random where the player aims
  *
- * @param pThis Object
+ * @param pObj Object
  */
-// TODO(fork): 66.86% registers: the LCG draws and the float branches are in place;
-// left are the register homes of the draw temporaries and the sign test of the last branch.
-extern "C" void fn_8021A804(u8* pThis) {
-    f32 value = 0.0f;
-    f32 zero = 0.0f;
-    f32 angle = -125.0f;
-    f32 rnd;
+extern "C" void fn_8021A804(Unk803C3D08* pObj) {
+    nw4r::math::VEC3 target(0.0f, 0.0f, -125.0f);
 
-    void* pRes = fn_8021CA94(*(void**)(pThis + 4));
-    if (fn_8021CAD4(*(void**)(pThis + 4)) != 0) {
-        pRes = fn_8021CA74(*(void**)(pThis + 4));
+    void* pOther = fn_8021CA94(pObj->mpUnk04);
+    if (fn_8021CAD4(pOther) != 0) {
+        pOther = fn_8021CA74(pObj->mpUnk04);
     }
 
-{
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    rnd = (f32)((r >> 16) & 0x7FFF) / 32767.0f;
-}
-
-    if (rnd >= 0.5f) {
-{
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    rnd = (f32)((r >> 16) & 0x7FFF) / 32767.0f;
-}
-
-        value = 53.825f * rnd;
+    if (RPTnsRandom::getF32() >= 0.5f) {
+        target.x = 53.825f * RPTnsRandom::getSignedF32();
     } else {
-        f32 limit = *(f32*)fn_8021CB54(pRes);
-
-        if (limit >= 12.5f) {
-{
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    rnd = (f32)((r >> 16) & 0x7FFF) / 32767.0f;
-}
-
-            value = 28.825f * rnd + 25.0f;
-        } else if (limit <= -12.5f) {
-{
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    rnd = (f32)((r >> 16) & 0x7FFF) / 32767.0f;
-}
-
-            value = (-25.0f) - 28.825f * rnd;
+        if (((nw4r::math::VEC3*)fn_8021CB54(pOther))->x >= 12.5f) {
+            target.x = 28.825f * RPTnsRandom::getF32() + 25.0f;
+        } else if (((nw4r::math::VEC3*)fn_8021CB54(pOther))->x <= -12.5f) {
+            target.x = -25.0f - 28.825f * RPTnsRandom::getF32();
         } else {
-{
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    rnd = (f32)((r >> 16) & 0x7FFF) / 32767.0f;
-}
-
-            value = 28.825f * rnd + 25.0f;
-{
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    rnd = (f32)((r >> 16) & 0x7FFF) / 32767.0f;
-}
-
-            if ((rnd * 32767.0f) >= 0.0f) {
-                value = -value;
+            target.x = 28.825f * RPTnsRandom::getF32() + 25.0f;
+            if (RPTnsRandom::getS32() & 1) {
+                target.x = -target.x;
             }
         }
     }
 
-    *(f32*)(pThis + 0x18) = value;
-    *(f32*)(pThis + 0x1C) = zero;
-    *(f32*)(pThis + 0x20) = angle;
-    *(f32*)(pThis + 0x24) = value - *(f32*)(pThis + 0x3C);
-    *(f32*)(pThis + 0x28) = 0.0f;
-    *(f32*)(pThis + 0x2C) = angle - *(f32*)(pThis + 0x44);
+    pObj->mUnk18 = target;
+    pObj->mUnk24.x = pObj->mUnk18.x - pObj->mUnk3C.x;
+    pObj->mUnk24.y = 0.0f;
+    pObj->mUnk24.z = pObj->mUnk18.z - pObj->mUnk3C.z;
 
-    if (fn_801BE1A8(pThis + 0x24) == 0) {
-        *(f32*)(pThis + 0x28) = 0.0f;
-        *(f32*)(pThis + 0x24) = 0.0f;
-        *(f32*)(pThis + 0x2C) = -1.0f;
+    if (fn_801BE1A8(&pObj->mUnk24, &pObj->mUnk24) == 0) {
+        pObj->mUnk24.x = pObj->mUnk24.y = 0.0f;
+        pObj->mUnk24.z = -1.0f;
     }
 }
 
@@ -495,7 +303,7 @@ extern "C" s32 fn_8021AD38(Unk803C3D08* pObj) {
     pObj->mUnk30 = pObj->mUnk48;
     pObj->mUnk3C = pObj->mUnk54;
 
-    fn_8021A804((u8*)pObj);
+    fn_8021A804(pObj);
     fn_8021A6B0(pObj);
 
     f32 f0 = pObj->mUnk24.x * pObj->mUnk30.x + pObj->mUnk24.y * pObj->mUnk30.y +
@@ -540,7 +348,6 @@ extern "C" s32 fn_8021AD38(Unk803C3D08* pObj) {
              0.0f);
 }
 
-extern "C" f32 lbl_804C251C;
 
 /**
  * @brief Updates the shot's aim from the player position
@@ -573,23 +380,9 @@ extern "C" void fn_8021B1BC(Unk803C3D08* pObj) {
         if (id >= 0) {
             if (PSVECMag((const Vec*)((u8*)fn_8021BD48(pObj->mpUnk04) + 0x1B8)) >
                 1.1f) {
-                u32 seed1 = lbl_804BF678;
-
-                seed1 *= 1103515245;
-                lbl_804BF678 = seed1 + 12345;
-                u32 seed2 = lbl_804BF67C;
-
-                if (seed2 & 1) {
-                    seed2 ^= 0x11020;
-                }
-                seed2 >>= 1;
-                s32 rnd = ((lbl_804BF678 ^ seed2) >> 16) & 0x7FFF;
-
-                lbl_804BF67C = seed2;
-                f32 mag = 10.0f * *(f32*)((u8*)pObj->mpUnk04 + 0xB8);
-
+                pObj->mUnk70 = 10.0f * pObj->mpUnk04->mUnkB8 *
+                               RPTnsRandom::getF32();
                 pObj->mUnk60.z = 0.0f;
-                pObj->mUnk70 = mag * (rnd / 32767.0f);
             } else {
                 pObj->mUnk70 = 0;
             }
@@ -605,12 +398,6 @@ extern "C" void fn_8021B1BC(Unk803C3D08* pObj) {
     }
 }
 
-extern "C" f32 lbl_804C2510;
-extern "C" f32 lbl_804C2514;
-extern "C" f32 lbl_804C2518;
-extern "C" f32 lbl_804C251C;
-extern "C" f32 lbl_804C2520;
-extern "C" f32 lbl_804C2524;
 
 // Declarations of functions defined in other units
 extern "C" void fn_802190E0(void* pObj, f32 arg, nw4r::math::VEC3* pOut1,
@@ -622,11 +409,12 @@ extern "C" u32 fn_8021CAB4(u8* pObj);
  *
  * @param pObj Object
  */
-// TODO(fork): 83.23% registers: the structure follows retail; left are the register
-// homes (retail keeps pObj in r31 and pEntry in r30, here reversed) and the LCG's float
-// registers, which also leave our frame 0x10 short of retail's 0x50.
-extern "C" void fn_8021AB58(void* pArg) {
-    Unk803C3D08* pObj = (Unk803C3D08*)pArg;
+// TODO(fork): 96.08% registers: the structure and the LCG's statement order follow
+// retail; left are the register homes (retail keeps pObj in r31 and pEntry in r30,
+// here reversed), the mid-function float registers, and a 12-byte stack vector retail
+// keeps in memory (two stfs, no source shape reproduced it), which leaves our frame
+// 0x10 short of retail's 0x50.
+extern "C" void fn_8021AB58(Unk803C3D08* pObj) {
     RPTnsSndEntry* pEntry = fn_8021BD48(pObj->mpUnk04);
     if (pEntry == NULL) {
         pObj->mUnk14 = 0;
@@ -634,103 +422,43 @@ extern "C" void fn_8021AB58(void* pArg) {
     }
 
     nw4r::math::VEC3 vec1;
+    nw4r::math::VEC3 delta;
     f32 w;
-    fn_802190E0(pEntry->mpUnk1E0, lbl_804C250C, &vec1, &w);
+    fn_802190E0(pEntry->mpUnk1E0, 1.0f, &vec1, &w);
 
-    u8* pOther = (u8*)fn_8021CAB4((u8*)pObj->mpUnk04);
+    RPTnsSndObject* pOther = (RPTnsSndObject*)fn_8021CAB4((u8*)pObj->mpUnk04);
 
-    f32 dz = vec1.z - *(f32*)(pOther + 0x4C);
-    f32 dx = vec1.x - *(f32*)(pOther + 0x44);
-    f32 dist2 = dx * dx + dz * dz;
-    f32 dist = nw4r::math::FSqrt(dist2);
+    delta.x = vec1.x - pOther->mVecs[0].x;
+    delta.z = vec1.z - pOther->mVecs[0].z;
+    f32 dist = nw4r::math::FSqrt(delta.x * delta.x + delta.z * delta.z);
 
-    f32 ratio = dist / lbl_804C2510;
-    if (ratio > lbl_804C250C) {
-        ratio = lbl_804C250C;
+    f32 ratio = dist / 80.0f;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
     } else if (ratio < 0.0f) {
         ratio = 0.0f;
     }
 
-    f32 dy = pEntry->mVec08.z - pObj->mpUnk04->mVecs[0].z;
-    f32 scale = (lbl_804C2518 * ratio + lbl_804C2514) * pObj->mpUnk04->mUnkA8;
+    f32 scale = 0.425f * ratio + 0.075f;
+    scale *= pObj->mpUnk04->mUnkA8;
+    delta.z = pEntry->mVec08.z - pObj->mpUnk04->mVecs[0].z;
 
-    f32 frame = (nw4r::math::FAbs(dy) - lbl_804C251C) / lbl_804C2510;
-    if (frame > lbl_804C250C) {
-        frame = lbl_804C250C;
+    f32 frame = (nw4r::math::FAbs(delta.z) - 40.0f) / 80.0f;
+    if (frame > 1.0f) {
+        frame = 1.0f;
     } else if (frame < 0.0f) {
         frame = 0.0f;
     }
 
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    u32 r = seed ^ y;
-    lbl_804BF67C = y;
-    f32 limit = scale * (lbl_804C2524 * frame + lbl_804C2520);
-    f32 rnd = (f32)((r >> 1) & 0x7FFF) / lbl_804C24D0;
+    scale *= 0.8f * frame + 0.2f;
+    f32 rnd = RPTnsRandom::getF32();
 
-    if (rnd >= limit) {
+    if (rnd >= scale) {
         pObj->mUnk14 = 0;
     } else {
         pObj->mUnk14 = 1;
     }
 }
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
-
-extern "C" f32 lbl_804C252C;
-extern "C" f32 lbl_804C24D4;
 
 /**
  * @brief Moves the aim target's state machine into state @p arg
@@ -750,14 +478,7 @@ extern "C" void fn_8021AFCC(void* pArg, s32 arg) {
         pObj->mUnk74 = -1;
         break;
     case 1: {
-        u32 seed2 = lbl_804BF67C;
-
-        lbl_804BF678 = lbl_804BF678 * 1103515245 + 12345;
-        if (seed2 & 1) {
-            seed2 ^= 0x11020;
-        }
-        seed2 >>= 1;
-        lbl_804BF67C = seed2;
+        RPTnsRandom::step();
         pObj->mUnk10 = 0x78;
         break;
     }
@@ -771,16 +492,7 @@ extern "C" void fn_8021AFCC(void* pArg, s32 arg) {
             f3 = (0.1f * (f2 - 0.2f)) / 0.8f;
         }
 
-        u32 seed2 = lbl_804BF67C;
-
-        lbl_804BF678 = lbl_804BF678 * 1103515245 + 12345;
-        if (seed2 & 1) {
-            seed2 ^= 0x11020;
-        }
-        seed2 >>= 1;
-        lbl_804BF67C = seed2;
-        s32 value = ((lbl_804BF678 ^ seed2) >> 1) & 0x7FFF;
-        f32 r = value / 32767.0f;
+        f32 r = RPTnsRandom::getF32();
 
         if (r < f3) {
             pObj->mUnk10 = 0x24;

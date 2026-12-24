@@ -13,7 +13,8 @@ extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
 
 // Declarations of data defined in other units
 extern "C" BowlingPhysicsData lbl_804BCE80;
-extern u8 lbl_80392D28[];
+//! The lane's twelve 3x3 transform matrices, copied by value per lane side
+extern "C" const f32 lbl_80392D28[];
 
 /**
  * @brief Item a lane's ppItems array points at
@@ -145,9 +146,10 @@ extern "C" Unk803CA770* fn_8033B5D8(Unk803CA770* pLane, int freeFlag) {
 } // namespace Bowling
 
 namespace Bowling {
-// TODO(fork): 96.40% registers: the 0x200-byte copy spills two fewer GPR pairs and
-// moves one extra FPR pair through the stack than retail; the frame and other
-// instructions match.
+// TODO(fork): 96.40% scheduling: the frame, both save areas and the first half match; what
+// differs is inside the one struct assignment at the end, which copies the byte at 0x6 with
+// the first six where retail copies it after the 0x7c..0x88 floats, keeps its f14 scratch
+// slots 8 bytes from retail's, and starts the 0x8c..0xe4 run one member later.
 /**
  * @brief Initializes the lane's shot configuration
  *
@@ -218,8 +220,13 @@ namespace Bowling {
  *
  * @param pLane Lane object
  */
+// TODO(fork): 94.97% registers: the frame, the save area and the row construction match;
+// what is left is the register assignment (pLane r29/r30, the triangle pointer r30/r24),
+// the stack slots of the row and edge temporaries, three extra materialisations of the
+// global work block in retail, and the pFloats block's six float load order.
 extern "C" void fn_8033A564(Unk803CA770* pLane) {
     Unk804BCE80* g = (Unk804BCE80*)&lbl_804BCE80;
+    int count = 0;
 
     u32 n = pLane->field_0x294C + 1;
     if (pLane->field_0x2088 >= 1) {
@@ -228,105 +235,126 @@ extern "C" void fn_8033A564(Unk803CA770* pLane) {
 
     f32 f = (f32)(n - 1);
     g->field_0x14 =
-        (lbl_804C62E4 * (f * pLane->field_0x2080) + pLane->field_0x208C) * lbl_804C62F8;
+        (0.5f * (f * pLane->field_0x2080) + pLane->field_0x208C) * 2.0f;
     if (g->field_0x14 < pLane->field_0x2090) {
         g->field_0x14 = pLane->field_0x2090;
     }
 
-    f32 q = (f32)(pLane->field_0x294C - 3) / lbl_804C6320;
-    if (q < lbl_804C62BC) {
-        q = lbl_804C62BC;
+    f32 q = (f32)(pLane->field_0x294C - 3) / 7.0f;
+    if (q < 0.0f) {
+        q = 0.0f;
     }
-    if (q > lbl_804C62D4) {
-        q = lbl_804C62D4;
+    if (q > 1.0f) {
+        q = 1.0f;
     }
-    g->field_0xA8 = lbl_804C6328 * q + lbl_804C6324;
+    g->field_0xA8 = 0.6f * q + 1.9f;
 
-    int count = 0;
     for (int i = 0; i < (int)n; i++) {
-        f32 fi = (f32)i;
-        f32 f28 = -fi * pLane->field_0x2084 - g->field_0x18;
-        f32 f27 = lbl_804C62E4 * (-fi * pLane->field_0x2080);
+        f32 f28 = -(f32)i * pLane->field_0x2084 + -g->field_0x18;
+        f32 f27 = 0.5f * (-(f32)i * pLane->field_0x2080);
 
         for (int j = 0; j <= i; j++) {
-            f32 vec[3] = {f27, lbl_804C62BC, f28};
-            fn_8032A7E4(pLane->ppItems[count], vec, g->field_0x8C, g->field_0x90, g->field_0x94,
+            nw4r::math::VEC3 vec(f27, 0.0f, f28);
+            fn_8032A7E4(pLane->ppItems[count++], &vec.x, g->field_0x8C, g->field_0x90,
+                        g->field_0x94,
                         &g->unk_158[0x2C], &g->unk_158[0x6C], &g->unk_158[0], &g->unk_158[0x4C]);
-            count++;
             f27 += pLane->field_0x2080;
         }
     }
+    f32 f10 = g->field_0x10;
+    f32 f20 = g->field_0x20;
+    f32 f24 = g->field_0x24;
+    f32 f28 = g->field_0x28;
+    f32 f2C = g->field_0x2C;
+    f32 f34 = g->field_0x34;
+    f32* pf = pLane->pFloats;
+    pf[0] = f10;
+    pf[1] = f20;
+    pf[2] = f24;
+    pf[3] = f28;
+    pf[4] = f2C;
+    pf[5] = f34;
     pLane->field_0x14 = count;
 
-    f32* pf = pLane->pFloats;
-    pf[0] = g->field_0x10;
-    pf[1] = g->field_0x20;
-    pf[2] = g->field_0x24;
-    pf[3] = g->field_0x28;
-    pf[4] = g->field_0x2C;
-    pf[5] = g->field_0x34;
-
-    // Twelve 3x3 matrices in .rodata, copied whole
+    // Twelve 3x3 matrices in .rodata, taken by value for each lane side
     struct Table12 {
-        u32 v[108];
+        f32 mtx[12][9];
     };
-    Table12 table = *(const Table12*)lbl_80392D28;
 
-    CollisionTriangleState* pTri = pLane->field_0x20F8;
     for (int m = 0; m < 2; m++) {
+        Table12 table = *(const Table12*)lbl_80392D28;
+        CollisionTriangleState* pTri = &pLane->field_0x20F8[m * 12];
+
         for (int k = 0; k < 12; k++) {
             f32 f7 = pLane->field_0x20A4;
             f32 f9 = pLane->field_0x20A0;
             f32 f8;
             if (m == 0) {
-                f8 = -lbl_804C62E4 * g->field_0x14 + f7;
+                f8 = -(0.5f * g->field_0x14 + f7);
             } else {
-                f8 = lbl_804C62E4 * g->field_0x14 + f7;
+                f8 = 0.5f * g->field_0x14 + f7;
             }
 
-            const f32* pMtx = (const f32*)&table.v[k * 9];
-            nw4r::math::VEC3 row0(f7 * pMtx[0], f9 * pMtx[1], lbl_804C632C * pMtx[2]);
-            nw4r::math::VEC3 row1(f7 * pMtx[3], f9 * pMtx[4], lbl_804C632C * pMtx[5]);
-            nw4r::math::VEC3 row2(f7 * pMtx[6], f9 * pMtx[7], lbl_804C632C * pMtx[8]);
-            pTri->vec0 = row0;
-            pTri->vec1 = row1;
-            pTri->vec2 = row2;
+            const f32* pMtx = table.mtx[k];
+            pTri->vec0 = nw4r::math::VEC3(
+                f7 * pMtx[0], f9 * pMtx[1], 500.0f * pMtx[2]);
+            pTri->vec1 = nw4r::math::VEC3(
+                f7 * pMtx[3], f9 * pMtx[4], 500.0f * pMtx[5]);
+            pTri->vec2 = nw4r::math::VEC3(
+                f7 * pMtx[6], f9 * pMtx[7], 500.0f * pMtx[8]);
 
-            nw4r::math::VEC3 t0 = row1 - row0;
-            nw4r::math::VEC3 t1 = row2 - row0;
-            VEC3Cross(&pTri->cross0, &t0, &t1);
+            // Each vertex keeps its own side of the lane centre
+            if (m == 1) {
+                if (pTri->vec0.x > 0.0f) {
+                    pTri->vec0.x = 0.0f;
+                }
+                if (pTri->vec1.x > 0.0f) {
+                    pTri->vec1.x = 0.0f;
+                }
+                if (pTri->vec2.x > 0.0f) {
+                    pTri->vec2.x = 0.0f;
+                }
+            } else {
+                if (pTri->vec0.x < 0.0f) {
+                    pTri->vec0.x = 0.0f;
+                }
+                if (pTri->vec1.x < 0.0f) {
+                    pTri->vec1.x = 0.0f;
+                }
+                if (pTri->vec2.x < 0.0f) {
+                    pTri->vec2.x = 0.0f;
+                }
+            }
+            pTri->vec0.x += f8;
+            pTri->vec1.x += f8;
+            pTri->vec2.x += f8;
+
+            nw4r::math::VEC3 e0 = pTri->vec1 - pTri->vec0;
+            nw4r::math::VEC3 e1 = pTri->vec2 - pTri->vec0;
+            nw4r::math::VEC3 e2 = pTri->vec2 - pTri->vec1;
+            nw4r::math::VEC3 e3 = pTri->vec0 - pTri->vec2;
+            VEC3Cross(&pTri->cross0, &e0, &e1);
             VEC3Normalize(&pTri->cross0, &pTri->cross0);
-            VEC3Cross(&pTri->cross1, &t0, &pTri->cross0);
-            nw4r::math::VEC3 t2 = row2 - row1;
-            VEC3Cross(&pTri->cross2, &t2, &pTri->cross0);
-            nw4r::math::VEC3 t3 = row0 - row2;
-            VEC3Cross(&pTri->cross3, &t3, &pTri->cross0);
+            VEC3Cross(&pTri->cross1, &e0, &pTri->cross0);
+            VEC3Cross(&pTri->cross2, &e2, &pTri->cross0);
+            VEC3Cross(&pTri->cross3, &e3, &pTri->cross0);
             VEC3Normalize(&pTri->cross1, &pTri->cross1);
             VEC3Normalize(&pTri->cross2, &pTri->cross2);
             VEC3Normalize(&pTri->cross3, &pTri->cross3);
-            nw4r::math::VEC3 t4 = row0 - row1;
-            pTri->edgeBias = -nw4r::math::VEC3Dot(&t4, &pTri->cross2);
+            nw4r::math::VEC3 e4 = pTri->vec0 - pTri->vec1;
+            pTri->edgeBias = -nw4r::math::VEC3Dot(&e4, &pTri->cross2);
 
             pTri++;
         }
     }
 
-    for (u32 i = 0; i < 2; i++) {
-        for (u32 j = 0; j < 5; j++) {
-            u32 idx = i * 5 + j;
-            f32 v = (pLane->ppItems[0]->field_0x168 / lbl_804C62C4) * (f32)idx -
-                    pLane->ppItems[0]->field_0x16C;
-            pLane->field_0x2954[idx].x = lbl_804C62BC;
-            pLane->field_0x2954[idx].y = v;
-            pLane->field_0x2954[idx].z = lbl_804C62BC;
-        }
-    }
-    {
-        f32 v = (pLane->ppItems[0]->field_0x168 / lbl_804C62C4) * 10.0f -
-                pLane->ppItems[0]->field_0x16C;
-        pLane->field_0x2954[10].x = lbl_804C62BC;
-        pLane->field_0x2954[10].y = v;
-        pLane->field_0x2954[10].z = lbl_804C62BC;
+    // The eleven segment origins run down the lane from the pin deck
+    for (int i = 0; i < 11; i++) {
+        nw4r::math::VEC3 origin(0.0f,
+                                (pLane->ppItems[0]->field_0x168 / 10.0f) * (f32)i -
+                                    pLane->ppItems[0]->field_0x16C,
+                                0.0f);
+        pLane->field_0x2954[i] = origin;
     }
 }
 } // namespace Bowling

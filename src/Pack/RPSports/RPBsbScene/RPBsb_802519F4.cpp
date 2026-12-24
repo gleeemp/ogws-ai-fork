@@ -1,20 +1,26 @@
+#include <Pack/RPSports/RPBsbScene/RPBsb_80264194.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80265870.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbEnvironment.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80274BA8.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80275710.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8027B7A0.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8027D3EC.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80287E04.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8028BFD0.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbGame.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
 #include <types.h>
 
 #include <revolution/GX/GXTypes.h>
 
 // Extern Functions
-extern "C" void fn_80272908(void* pObj);
 extern "C" void fn_80265498(void* pObj);
 extern "C" void fn_80289FCC(void* pObj);
 extern "C" void fn_8028A21C(void* pObj);
-extern "C" void fn_802729E4(void* pObj);
-extern "C" void fn_80272A5C(void* pObj);
 extern "C" void fn_8025749C(void* pStack, void* pArg);
-extern "C" void* fn_80268A30(void* pObj);
 extern "C" void fn_80268894(void* pObj, void* pArg);
 extern "C" void* fn_8026DB18(void* pObj, void* pArg);
 extern "C" void* fn_8026CEA0(void* pObj);
-extern "C" void* fn_8026563C(void* pObj);
 extern "C" void fn_802655A0(void* pObj, void* pArg);
 extern "C" void* fn_8028A030(void* pObj);
 extern "C" void fn_80289FE8(void* pObj, void* pArg);
@@ -27,15 +33,12 @@ extern "C" void fn_8026DFB0(void* pObj, void* pArg);
 extern "C" void fn_80250C64(void* pObj, void* pArg);
 extern "C" void* fn_80254340(void* pObj);
 extern "C" void* fn_8027FB5C(void* pObj);
-extern "C" void fn_802848E0(void* pObj);
 extern "C" void fn_80257738(void* pObj, int arg);
 extern "C" void* fn_8027BE40(void* pObj);
-extern "C" void* fn_802759E4(void* pObj);
 extern "C" void* fn_8027D300(void* pObj);
 extern "C" void fn_8027CBC4(void* pObj, int idx, void* pArg);
 extern "C" void fn_8027CBB4(void* pObj, int idx, void* pArg);
 extern "C" void* fn_8027DC80(void* pObj);
-extern "C" void* fn_8027508C(void* pObj, u32 arg);
 extern "C" void fn_80274EDC(void* pObj, void* pArg);
 extern "C" void* fn_8028C3F4(void* pObj);
 extern "C" void* fn_8028BAD8(void* pObj);
@@ -56,7 +59,7 @@ extern "C" void SetMatColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor8_GXCol
 // Extern Data
 extern "C" void* spInstance__19RPSysKokeshiManager;
 extern "C" void* lbl_804BF740;
-extern "C" void* lbl_804BF840;
+extern RPBsbEnvironment* lbl_804BF840;
 extern "C" u32 lbl_803C5260[];
 
 /**
@@ -147,14 +150,6 @@ struct Unk2B0 {
 };
 
 /**
- * @brief Object created by fn_80252374 at 0x2B4
- */
-struct Unk2B4 {
-    u8 pad00[0x3C];      // at 0x0
-    void* field3C;       // at 0x3C
-};
-
-/**
  * @brief Object created by fn_80252374 at 0x2BC
  */
 struct Unk2BC {
@@ -239,52 +234,52 @@ struct Unk802519F4 {
     Unk118* mp118;     // at 0x118
     u8 pad_11C[0xC];   // at 0x11C
     void* mp128;       // at 0x128
-    Unk12C* mp12C;     // at 0x12C
-    Unk12C* mp130;     // at 0x130
+    Unk12C* mp12C[2];  // at 0x12C
     u8 pad_134[0x278 - 0x134]; // at 0x134
-    void* mp278;       // at 0x278
-    void* mp27C;       // at 0x27C
-    void* mp280;       // at 0x280
-    void* mp284;       // at 0x284
-    void* mp288;       // at 0x288
-    void* mp28C;       // at 0x28C
-    void* mp290;       // at 0x290
-    void* mp294;       // at 0x294
+    void* mp278;            // at 0x278
+    Unk803C66F8* mp27C;     // at 0x27C
+    void* mp280;            // at 0x280
+    Unk803C6BE8* mp284;     // at 0x284
+    Unk8027B9C0Obj* mp288;  // at 0x288
+    Unk8027C2F0Obj* mp28C;  // at 0x28C
+    void* mp290;            // at 0x290
+    Unk8028C39C* mp294;     // at 0x294
     void* mp298[2];    // at 0x298
     void* mp2A0;       // at 0x2A0
     void* mp2A4;       // at 0x2A4
     void* mp2A8;       // at 0x2A8
     void* mp2AC;       // at 0x2AC
-    Unk2B0* mp2B0;     // at 0x2B0
-    Unk2B4* mp2B4;     // at 0x2B4
-    void* mp2B8;       // at 0x2B8
-    Unk2BC* mp2BC;     // at 0x2BC
+    Unk2B0* mp2B0;          // at 0x2B0
+    Unk803C7548* mp2B4;     // at 0x2B4
+    Unk803C7560* mp2B8;     // at 0x2B8
+    Unk2BC* mp2BC;          // at 0x2BC
 };
 
 /**
  * @brief Updates the material colors of one kokeshi model
  *
+ * @param pMgr Kokeshi manager
  * @param pModel Model
  * @param color Color of the avatar
  */
-static inline void UpdateKokeshi(UnkModel* pModel, GXColor color) {
+static inline void UpdateKokeshi(void* pMgr, UnkModel* pModel, GXColor color) {
     GXColor modelColor = pModel->colorA0;
 
     if (pModel->handleA8 != 0) {
         SetMatColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor8_GXColor(
-            spInstance__19RPSysKokeshiManager, (void*)pModel->handleA8, color,
+            pMgr, (void*)pModel->handleA8, color,
             modelColor);
     }
 
     if (fn_801C1444(pModel) != 0) {
         SetMatColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor8_GXColor(
-            spInstance__19RPSysKokeshiManager, (void*)fn_801C1444(pModel), color,
+            pMgr, (void*)fn_801C1444(pModel), color,
             modelColor);
     }
 
     if (fn_801C143C(pModel) != 0) {
         SetMatColor__19RPSysKokeshiManagerFP10RPGrpModel8_GXColor8_GXColor(
-            spInstance__19RPSysKokeshiManager, (void*)fn_801C143C(pModel), color,
+            pMgr, (void*)fn_801C143C(pModel), color,
             modelColor);
     }
 }
@@ -295,167 +290,148 @@ static inline void UpdateKokeshi(UnkModel* pModel, GXColor color) {
  * @param pObj Object
  * @param pArg Argument object
  */
+// TODO(fork): 99.69% registers: the frame, pObj, the handle of fn_801F9390 and the loop
+// pointer match; pMgr and pFlags swap r27/r28 and the final local lands in r25 against r30
 extern "C" void fn_80252374(Unk802519F4* pObj, u8* pArg) {
-    int i;
-    u8 stackObj[0x1C];
-    void* p;
+    ((RPBsbGame*)pObj)->RPBsbGame::VF_0x18((RPBsbTimer*)pArg);
+
     void* pInner = *(void**)pArg;
-    Unk118* p118;
+    nw4r::math::VEC3 pos;
+    fn_8025749C(&pos, pInner);
 
-    fn_80272A5C(pObj);
-
-    fn_8025749C(stackObj, pInner);
-
-    p118 = (Unk118*)::operator new(0x18C);
-    if (p118 != NULL) {
-        p118 = (Unk118*)fn_80268A30(p118);
-    }
+    Unk118* p118 = (Unk118*)new RPBsbUmpire();
     pObj->mp118 = p118;
-    fn_80268894(pObj->mp118, stackObj);
+    fn_80268894(pObj->mp118, &pos);
     pObj->mp118->fieldF0 = pObj;
 
     void* pMgr = lbl_804BF740;
+    u8* pFlags;
     u32 h0 = fn_801F9390(pMgr, 0);
     u32 h1 = fn_801F9390(pMgr, 1);
 
     if (fn_80271EE8(pObj) != 0) {
-        if ((pObj->mp12C = (Unk12C*)::operator new(0x50)) != NULL) {
-            pObj->mp12C = (Unk12C*)fn_8026DB18(pObj->mp12C, pObj->mp110);
+        Unk12C* p12C = (Unk12C*)::operator new(0x50);
+        if (p12C != NULL) {
+            p12C = (Unk12C*)fn_8026DB18(p12C, pObj->mp110);
         }
-        pObj->mp12C->field4C = (u8)fn_801F841C(h0);
+        pObj->mp12C[0] = p12C;
+        pObj->mp12C[0]->field4C = (u8)fn_801F841C(h0);
 
-        if ((pObj->mp130 = (Unk12C*)::operator new(0x50)) != NULL) {
-            pObj->mp130 = (Unk12C*)fn_8026DB18(pObj->mp130, pObj->mp114);
+        Unk12C* p130 = (Unk12C*)::operator new(0x50);
+        if (p130 != NULL) {
+            p130 = (Unk12C*)fn_8026DB18(p130, pObj->mp114);
         }
-        pObj->mp130->field4C = (u8)fn_801F841C(h1);
+        pObj->mp12C[1] = p130;
+        pObj->mp12C[1]->field4C = (u8)fn_801F841C(h1);
     } else {
-        Unk12C** pp12C = &pObj->mp12C;
+        pFlags = pArg + 0x1C;
 
-        for (i = 0; i < 2; i++) {
-            if (pArg[i * 8 + 0x1C + 6] != 0) {
+        for (int i = 0; i < 2; i++) {
+            if (pFlags[6] != 0) {
                 Unk88* p88 = (Unk88*)::operator new(0x88);
                 if (p88 != NULL) {
                     p88 = (Unk88*)fn_8026CEA0(p88);
                 }
-                *pp12C = (Unk12C*)p88;
+                pObj->mp12C[i] = (Unk12C*)p88;
                 p88->field44 = pObj->mp118;
             } else {
-                if ((*pp12C = (Unk12C*)::operator new(0x50)) != NULL) {
-                    *pp12C = (Unk12C*)fn_8026DB18(*pp12C, pObj->mp110);
+                Unk12C* pC = (Unk12C*)::operator new(0x50);
+                if (pC != NULL) {
+                    pC = (Unk12C*)fn_8026DB18(pC, pObj->mp110);
                 }
-                (*pp12C)->field4C = (u8)fn_801F841C(h0);
+                pObj->mp12C[i] = pC;
+                pObj->mp12C[i]->field4C = (u8)fn_801F841C(h0);
             }
-            pp12C++;
+            pFlags += 8;
         }
     }
 
-    pObj->mp12C->field04 = pArg;
-    pObj->mp12C->field34 = 0;
-    pObj->mp130->field04 = pArg;
-    pObj->mp130->field34 = 1;
+    pObj->mp12C[0]->field04 = pArg;
+    pObj->mp12C[0]->field34 = 0;
+    pObj->mp12C[1]->field04 = pArg;
+    pObj->mp12C[1]->field34 = 1;
 
-    pObj->mp2B0 = (Unk2B0*)::operator new(0xE0);
-    if (pObj->mp2B0 != NULL) {
-        pObj->mp2B0 = (Unk2B0*)fn_8026563C(pObj->mp2B0);
-    }
+    pObj->mp2B0 = (Unk2B0*)new RPBsbFielders();
     fn_802655A0(pObj->mp2B0, pInner);
     pObj->mp2B0->field48 = pObj->mp118;
 
-    pObj->mp2B4 = (Unk2B4*)::operator new(0x40);
-    if (pObj->mp2B4 != NULL) {
-        pObj->mp2B4 = (Unk2B4*)fn_8028A030(pObj->mp2B4);
-    }
-    pObj->mp2B4->field3C = pObj;
+    pObj->mp2B4 = new Unk803C7548();
+    pObj->mp2B4->mpUnk3C = pObj;
     fn_80289FE8(pObj->mp2B4, pInner);
 
-    p = ::operator new(0x44);
-    if (p != NULL) {
-        p = fn_8028A28C(p);
-    }
-    pObj->mp2B8 = p;
+    pObj->mp2B8 = new Unk803C7560();
     fn_8028A244(pObj->mp2B8, pInner);
 
     fn_802512FC(pObj, pArg);
     fn_80251104(pObj, pArg);
     fn_80250F60(pObj, pArg);
 
-    fn_8026DFB0(pObj->mp12C, pObj->mp298[0]);
-    pObj->mp12C->field10 = pObj->mp298[1];
-    fn_8026DFB0(pObj->mp130, pObj->mp298[1]);
-    pObj->mp130->field10 = pObj->mp298[0];
+    fn_8026DFB0(pObj->mp12C[0], pObj->mp298[0]);
+    pObj->mp12C[0]->field10 = pObj->mp298[1];
+    fn_8026DFB0(pObj->mp12C[1], pObj->mp298[1]);
+    pObj->mp12C[1]->field10 = pObj->mp298[0];
 
     fn_80250C64(pObj, pArg);
 
-    pObj->mp128 = (void*)::operator new(0x94);
-    if (pObj->mp128 != NULL) {
-        pObj->mp128 = fn_80254340(pObj->mp128);
+    void* p128 = ::operator new(0x94);
+    if (p128 != NULL) {
+        p128 = fn_80254340(p128);
     }
-    ((UnkVirtual*)pObj->mp128)->v1();
-    ((Unk94*)pObj->mp128)->field18 = 1.0f;
-    ((Unk94*)pObj->mp128)->field1C = 1.0f;
-    ((Unk94*)pObj->mp128)->field20 = 1.0f;
+    pObj->mp128 = p128;
+    ((UnkVirtual*)p128)->v1();
 
-    pObj->mp278 = (void*)::operator new(0x1F4);
-    if (pObj->mp278 != NULL) {
-        pObj->mp278 = fn_8027FB5C(pObj->mp278);
+    Unk94* pUnk94 = (Unk94*)pObj->mp128;
+    pUnk94->field18 = 1.0f;
+    pUnk94->field1C = 1.0f;
+    pUnk94->field20 = 1.0f;
+
+    void* p278 = ::operator new(0x1F4);
+    if (p278 != NULL) {
+        p278 = fn_8027FB5C(p278);
     }
-    ((UnkVirtual28*)pObj->mp278)->v4(pObj);
+    pObj->mp278 = p278;
+    ((UnkVirtual28*)p278)->v4(pObj);
 
     if (fn_80271EE8(pObj) != 0) {
-        fn_802848E0(lbl_804BF840);
+        lbl_804BF840->resetScreens();
         fn_80257738(pInner, 0);
     } else {
         fn_80257738(pInner, 1);
     }
 
-    pObj->mp288 = (void*)::operator new(0x30);
-    if (pObj->mp288 != NULL) {
-        pObj->mp288 = fn_8027BE40(pObj->mp288);
-    }
-    ((UnkVirtual*)pObj->mp288)->v1();
+    pObj->mp288 = new Unk8027B9C0Obj();
+    pObj->mp288->create();
 
-    pObj->mp27C = (void*)::operator new(0x30);
-    if (pObj->mp27C != NULL) {
-        pObj->mp27C = fn_802759E4(pObj->mp27C);
-    }
-    ((UnkVirtual*)pObj->mp27C)->v1();
-    ((Unk30*)pObj->mp27C)->field14 = pObj->mp288;
+    pObj->mp27C = new Unk803C66F8();
+    pObj->mp27C->create();
+    pObj->mp27C->mpUnk14 = pObj->mp288;
 
-    pObj->mp28C = (void*)::operator new(0x58);
-    if (pObj->mp28C != NULL) {
-        pObj->mp28C = fn_8027D300(pObj->mp28C);
-    }
+    pObj->mp28C = new Unk8027C2F0Obj();
     fn_8027CBC4(pObj->mp28C, 0, ((Unk2A0*)pObj->mp2A0)->field3C);
     fn_8027CBC4(pObj->mp28C, 1, ((Unk2A0*)pObj->mp2A4)->field3C);
     fn_8027CBB4(pObj->mp28C, 0, ((Unk2A0*)pObj->mp2A0)->field34);
     fn_8027CBB4(pObj->mp28C, 1, ((Unk2A0*)pObj->mp2A4)->field34);
-    ((UnkVirtual*)pObj->mp28C)->v1();
+    pObj->mp28C->create();
 
-    pObj->mp284 = (void*)::operator new(0x80);
-    if (pObj->mp284 != NULL) {
-        pObj->mp284 = fn_8027DC80(pObj->mp284);
-    }
-    ((UnkVirtual*)pObj->mp284)->v1();
-    ((Unk80*)pObj->mp284)->field7C = pObj->mp28C;
+    pObj->mp284 = new Unk803C6BE8();
+    pObj->mp284->create();
+    pObj->mp284->mpLyt = pObj->mp28C;
 
-    pObj->mp280 = (void*)::operator new(0x3C);
-    if (pObj->mp280 != NULL) {
-        pObj->mp280 = fn_8027508C(pObj->mp280, pObj->mp118->field180);
-    }
-    ((UnkVirtual*)pObj->mp280)->v1();
+    RPBsbTimerGroup* p280 =
+        new RPBsbTimerGroup((RPBsbTimerGroupMgr*)pObj->mp118->field180);
+    pObj->mp280 = p280;
+    p280->create();
     fn_80274EDC(pObj->mp280, pObj->mp28C);
 
-    pObj->mp294 = (void*)::operator new(0x3C);
-    if (pObj->mp294 != NULL) {
-        pObj->mp294 = fn_8028C3F4(pObj->mp294);
-    }
-    ((UnkVirtual*)pObj->mp294)->v1();
+    pObj->mp294 = new Unk8028C39C();
+    pObj->mp294->create();
 
-    pObj->mp290 = (void*)::operator new(0x3C);
-    if (pObj->mp290 != NULL) {
-        pObj->mp290 = fn_8028BAD8(pObj->mp290);
+    void* p290 = ::operator new(0x3C);
+    if (p290 != NULL) {
+        p290 = fn_8028BAD8(p290);
     }
-    ((UnkVirtual*)pObj->mp290)->v1();
+    pObj->mp290 = p290;
+    ((UnkVirtual*)p290)->v1();
 
     fn_80257794(pInner, 0, ((Unk2A0*)pObj->mp2A0)->field3C);
     fn_80257794(pInner, 1, ((Unk2A0*)pObj->mp2A4)->field3C);
@@ -474,7 +450,7 @@ extern "C" void fn_80252374(Unk802519F4* pObj, u8* pArg) {
     }
     pObj->mp2BC = pBC;
     pBC->field28 = pObj;
-    pBC->field24 = pObj->field108;
+    pObj->mp2BC->field24 = pObj->field108;
 }
 
 /**
@@ -482,27 +458,29 @@ extern "C" void fn_80252374(Unk802519F4* pObj, u8* pArg) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.81% registers: the instruction flow, loops and colour calls all
+// match retail; only the stack slots of the inlined helper's colour temporaries
+// are interleaved where retail groups the colour locals first, and the byte
+// copies still spend spare registers.
 extern "C" void fn_80251BC8(Unk802519F4* pObj) {
-    int i;
-    int j;
     u32 vals[2];
-    GXColor color1;
-    GXColor color2;
+    UnkB* pB;
+    GXColor matColors[2];
 
-    fn_802729E4(pObj);
+    ((RPBsbGame*)pObj)->RPBsbGame::VF_0x1C();
 
     ((UnkA*)pObj->mp128)->VF_10();
 
-    for (i = 0; i < 2; i++) {
-        UnkB* pB = (UnkB*)(i == 0 ? pObj->mp2A0 : pObj->mp2A4);
+    for (int i = 0; i < 2; i++) {
+        pB = (UnkB*)(i == 0 ? pObj->mp2A0 : pObj->mp2A4);
 
-        for (j = 0; j < 9; j++) {
+        for (int j = 0; j < 9; j++) {
             pB->VF_28();
             pB = (UnkB*)((u8*)pB + 0x4F0);
         }
     }
 
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         ((UnkB*)pObj->mp298[i])->VF_28();
     }
 
@@ -513,46 +491,49 @@ extern "C" void fn_80251BC8(Unk802519F4* pObj) {
     vals[0] = (*(u32*)(*(u8**)((u8*)pObj->mp2A0 + 0x40) + 0x9C) >> 18) & 0xF;
     vals[1] = (*(u32*)(*(u8**)((u8*)pObj->mp2A4 + 0x40) + 0x9C) >> 18) & 0xF;
 
-    for (i = 0; i < 2; i++) {
-        UnkB* pB = (UnkB*)(i == 0 ? pObj->mp2A8 : pObj->mp2AC);
+    for (int i = 0; i < 2; i++) {
+        pB = (UnkB*)(i == 0 ? pObj->mp2A8 : pObj->mp2AC);
 
-        for (j = 0; j < 9; j++) {
+        for (int j = 0; j < 9; j++) {
             *(u32*)((u8*)pB + 0x110) = vals[i];
             pB->VF_28();
             pB = (UnkB*)((u8*)pB + 0x414);
         }
     }
 
-    color1 = GetFavoriteColor__11RPSysAvatarCFv(
+    matColors[0] = GetFavoriteColor__11RPSysAvatarCFv(
         *(void**)((u8*)pObj->mp2A0 + 0x40));
-    color2 = GetFavoriteColor__11RPSysAvatarCFv(
+    matColors[1] = GetFavoriteColor__11RPSysAvatarCFv(
         *(void**)((u8*)pObj->mp2A4 + 0x40));
 
-    GXColor matColor1 = color1;
-    GXColor matColor2 = color2;
-
-    for (i = 0; i < 9; i++) {
-        UpdateKokeshi(*(UnkModel**)((u8*)pObj->mp2A8 + i * 0x414 + 0x40),
-                      matColor1);
+    for (int i = 0; i < 9; i++) {
+        UpdateKokeshi(spInstance__19RPSysKokeshiManager,
+                      *(UnkModel**)((u8*)pObj->mp2A8 + i * 0x414 + 0x40),
+                      matColors[0]);
     }
 
-    for (i = 0; i < 9; i++) {
-        UpdateKokeshi(*(UnkModel**)((u8*)pObj->mp2AC + i * 0x414 + 0x40),
-                      matColor2);
+    for (int i = 0; i < 9; i++) {
+        UpdateKokeshi(spInstance__19RPSysKokeshiManager,
+                      *(UnkModel**)((u8*)pObj->mp2AC + i * 0x414 + 0x40),
+                      matColors[1]);
     }
 
-    for (i = 0; i < 9; i++) {
-        UpdateKokeshi(*(UnkModel**)((u8*)pObj->mp2A0 + i * 0x4F0 + 0x40),
-                      matColor1);
+    for (int i = 0; i < 9; i++) {
+        UpdateKokeshi(spInstance__19RPSysKokeshiManager,
+                      *(UnkModel**)((u8*)pObj->mp2A0 + i * 0x4F0 + 0x40),
+                      matColors[0]);
     }
 
-    for (i = 0; i < 9; i++) {
-        UpdateKokeshi(*(UnkModel**)((u8*)pObj->mp2A4 + i * 0x4F0 + 0x40),
-                      matColor2);
+    for (int i = 0; i < 9; i++) {
+        UpdateKokeshi(spInstance__19RPSysKokeshiManager,
+                      *(UnkModel**)((u8*)pObj->mp2A4 + i * 0x4F0 + 0x40),
+                      matColors[1]);
     }
 
-    UpdateKokeshi(*(UnkModel**)((u8*)pObj->mp298[0] + 0x40), matColor1);
-    UpdateKokeshi(*(UnkModel**)((u8*)pObj->mp298[1] + 0x40), matColor2);
+    UpdateKokeshi(spInstance__19RPSysKokeshiManager,
+                  *(UnkModel**)((u8*)pObj->mp298[0] + 0x40), matColors[0]);
+    UpdateKokeshi(spInstance__19RPSysKokeshiManager,
+                  *(UnkModel**)((u8*)pObj->mp298[1] + 0x40), matColors[1]);
 
     ((UnkA*)pObj->mp288)->VF_10();
     ((UnkA*)pObj->mp28C)->VF_10();
@@ -572,7 +553,7 @@ extern "C" void fn_80251BC8(Unk802519F4* pObj) {
 extern "C" void fn_802519F4(Unk802519F4* pObj) {
     int i;
 
-    fn_80272908(pObj);
+    ((RPBsbGame*)pObj)->RPBsbGame::VF_0x20();
 
     ((UnkA*)pObj->mp128)->VF_14();
 

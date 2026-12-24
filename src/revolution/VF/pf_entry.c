@@ -1,7 +1,9 @@
 #include <revolution/VF.h>
 
 extern PF_VOLUME_SET VFipf_vol_set;
-static u8 FAT_DELETED = 0xE5;
+// TODO(fork): a writable byte in the read-only pool: `const` lets MWCC fold the load
+// into an immediate at the use site and the linker then drops the object.
+DECL_SECTION(".sdata2") u8 FAT_DELETED = 0xE5;
 
 static u32 VFiPFENT_compareAttr(u8 attr, u8 attr_required, u8 attr_unwanted) {
     u32 is_valid;

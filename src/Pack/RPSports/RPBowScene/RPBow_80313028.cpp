@@ -5,7 +5,7 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSports/RPBowScene/RPBowScene.h>
 #include <Pack/RPSports/RPBowScene/RPBowSceneObjects.h>
-#include <Pack/RPSports/RPSportsCommon/Unk803C3860.h>
+#include <Pack/RPAudio/RPSndFxSetup.h>
 #include <Pack/RPSports/RPBowScene/RPBow_Entry.h>
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPKernel.h>
@@ -429,15 +429,22 @@ extern "C" void fn_80313F60(RPBowScene* pScene) {
 }
 
 /**
- * @brief Configures the audio effects of the object's audio manager
- *
- * @param pObj Object
- * @param arg Effect set index
+ * @brief Sound range and effects of the bowling scene
  */
-extern "C" void fn_803153C0(Unk80214E40Obj* pObj, s32 arg) {
-    switch (arg) {
+class RPBowSndFxSetup : public RPSndFxSetup {
+public:
+    virtual void setFx(s32 type); // at 0xC
+};
+
+/**
+ * @brief Sets the 3D sound range and the effects
+ *
+ * @param type Effect set
+ */
+void RPBowSndFxSetup::setFx(s32 type) {
+    switch (type) {
     case 0: {
-        RPSndAudioMgr* pAudio = pObj->mpAudioMgr;
+        RPSndAudioMgr* pAudio = mpAudioMgr;
 
         EGG::TAudioSound3DMgr<WPAD_MAX_CONTROLLERS>::TAudioSound3DMgrArg
             sndArg;
@@ -450,7 +457,7 @@ extern "C" void fn_803153C0(Unk80214E40Obj* pObj, s32 arg) {
         const nw4r::snd::FxReverbHi::ReverbHiParam* pReverb =
             EGG::AudioFxMgr::getDefaultFxReverbHi();
 
-        pAudio = pObj->mpAudioMgr;
+        pAudio = mpAudioMgr;
         if (nw4r::snd::detail::AxManager::GetInstance().GetOutputMode() ==
             nw4r::snd::OUTPUT_MODE_DPL2) {
             pAudio->setFxReverbHiDpl2(
@@ -459,7 +466,7 @@ extern "C" void fn_803153C0(Unk80214E40Obj* pObj, s32 arg) {
         } else {
             pAudio->setFxReverbHi(nw4r::snd::AUX_A, pReverb);
         }
-        EGG::AudioFxMgr& rFx = *pObj->mpAudioMgr;
+        EGG::AudioFxMgr& rFx = *mpAudioMgr;
         const nw4r::snd::FxChorus::ChorusParam* pChorus =
             EGG::AudioFxMgr::getDefaultFxChorus();
         rFx.setFxChorus(nw4r::snd::AUX_B, pChorus);
@@ -469,29 +476,6 @@ extern "C" void fn_803153C0(Unk80214E40Obj* pObj, s32 arg) {
         return;
     }
 }
-
-/**
- * @brief Sound hook allocated at RPBowScene::unkPtr_0xD0
- */
-class BowSceneSndHookBase : public Unk803C3860 {
-public:
-    BowSceneSndHookBase() {
-        field_0x14 = RPSndAudioMgr::instance();
-        field_0x10 = -1;
-    }
-
-    s32 field_0x10;               // at 0x10
-    RPSndAudioMgr* field_0x14;    // at 0x14
-};
-
-class BowSceneSndHook : public BowSceneSndHookBase {
-public:
-    virtual ~BowSceneSndHook() {}
-
-    virtual void vf0C(s32 arg) {
-        fn_803153C0((Unk80214E40Obj*)this, arg);
-    }
-};
 
 // ---- fn_80313028 / fn_803136E8 / fn_80314104 / fn_803144E0 (partial drafts) ----
 
@@ -933,13 +917,12 @@ extern "C" void fn_80347CF8(void* pObj);
  * Builds the screens, the renderer objects, the lane managers and the scene
  * sub-objects, then initializes the menu fields.
  */
-// TODO(fork): 97.98% scheduling: the isWide test folds to one unsigned range
-// compare, and Unk803CA770 misses the trailing pointer-range check before its
-// pinStatus initialization.
+// TODO(fork): 98.27% scheduling: the isWide test matches; only the
+// Unk803CA770 triangle-array construction loop and the stores it shifts differ.
 extern "C" void fn_803144E0(RPBowScene* pScene) {
     bool isWide = false;
     if (lbl_804BF708 != NULL &&
-        (lbl_804BF708->unk08 == 0 || lbl_804BF708->unk08 == 1)) {
+        !(lbl_804BF708->unk08 != 0 && lbl_804BF708->unk08 != 1)) {
         isWide = true;
     }
 
@@ -1061,7 +1044,7 @@ extern "C" void fn_803144E0(RPBowScene* pScene) {
 
     RPSndAudioMgr::instance()->configureMiniGame(2);
 
-    Unk803C3860* pHook = new BowSceneSndHook();
+    RPSndFxSetup* pHook = new RPBowSndFxSetup();
     pScene->unkPtr_0xD0 = pHook;
-    pHook->vf0C(0);
+    pHook->setFx(0);
 }

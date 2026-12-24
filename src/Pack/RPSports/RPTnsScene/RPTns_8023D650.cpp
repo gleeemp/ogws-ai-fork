@@ -6,10 +6,6 @@
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 
-// Extern Functions
-extern "C" void fn_80232A34(Unk803C4A4C* pObj); // Unk803C4668's constructor
-extern "C" u8 lbl_803C4A4C[];                   // Virtual function table
-
 /**
  * @brief Constructs one node of a node array
  *
@@ -56,8 +52,8 @@ extern "C" Unk8023D650List* fn_8023D874(Unk8023D650List* pList,
     } while (pNode < pList->mpLastNode);
 
     pNode->mpNext = NULL;
-    pList->field_0x20 = 0;
-    pList->field_0x24 = 0;
+    pList->mpIterNode = NULL;
+    pList->mpIterNext = NULL;
 
     return pList;
 }
@@ -70,61 +66,19 @@ extern "C" Unk8023D650List* fn_8023D874(Unk8023D650List* pList,
  * @param pObject Object
  */
 extern "C" void fn_8023D778(Unk803C4A40* pObject) {
-    pObject->mpNodeList[0]->Reset();
-    pObject->mpNodeList[1]->Reset();
-
-    Unk8023D650List* pList;
-    Unk8023D650Item* pItem;
-    Unk8023D650Node* pFreeNode;
-    s32 offset;
-    s32 i = pObject->mNumObject - 1;
-    offset = i * 4;
-    do {
-        pList = pObject->mpNodeList[1];
-        pFreeNode = pList->mpFreeNode;
-        // TODO(fork): R4 kept: reading the object with pObject->mpObject[i]
-        // instead of this byte offset moves the scaled index out of r8 and the
-        // function drops to 97.94%, its only difference.
-        pItem = *(Unk8023D650Item**)((u8*)pObject->mpObject + offset);
-
-        if (pFreeNode != NULL) {
-            pList->mpFreeNode = pFreeNode->mpNext;
-        }
-
-        if (pFreeNode != NULL) {
-            *pFreeNode->mpValue = pItem;
-            pFreeNode->mpNext = pList->mHead.mpNext;
-            pFreeNode->mpPrev = &pList->mHead;
-
-            if (pList->mHead.mpNext != NULL) {
-                pList->mHead.mpNext->mpPrev = pFreeNode;
-            }
-
-            pList->mHead.mpNext = pFreeNode;
-        }
-
-        i--;
-        offset -= 4;
-    } while (i >= 0);
+    pObject->Reset();
 }
 
 /**
- * @brief Constructs the object and the manager it owns
- *
- * @param pSelf Object
+ * @brief Constructor
  */
-extern "C" Unk803C4A4C* fn_8023D650(Unk803C4A4C* pSelf) {
-    fn_80232A34(pSelf);
-    ((Unk803C4A4CData*)pSelf)->mpVtbl = (void**)lbl_803C4A4C;
-
-    pSelf->mpManager = new Unk803C4A40;
+Unk803C4A4C::Unk803C4A4C() {
+    mpManager = new Unk803C4A40;
 
     s32 i = 9;
     do {
-        Unk8023D650Item* pItem = pSelf->mpManager->mpObject[i];
+        Unk8023D650Item* pItem = mpManager->mpObject[i];
 
-        pItem->mpScene = pSelf;
+        pItem->mpScene = this;
     } while (--i >= 0);
-
-    return pSelf;
 }

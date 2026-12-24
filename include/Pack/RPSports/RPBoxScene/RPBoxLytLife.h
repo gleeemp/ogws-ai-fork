@@ -10,11 +10,60 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 // Forward declarations
+class Unk80311DB8Sub;
 class RPGrpCamera;
+class RPGrpView;
 class RPSysEffect;
 
 //! @addtogroup rp_box
 //! @{
+
+/**
+ * @brief Life gauge effect group of the boxing HUD
+ *
+ * Its vtable is lbl_803CA180: RP_DEBUG_STUB_1 is the primary base and
+ * IRPSysHostIOSocket the second base at 0x4, then the five virtuals at
+ * 0x20..0x30. The last vtable word (0x34) is NULL in the retail data.
+ *
+ * TODO(fork): placeholder name; the class is not named in symbols.txt.
+ */
+class Unk80311DB8 : public RP_DEBUG_STUB_1, public IRPSysHostIOSocket {
+public:
+    /**
+     * @brief Constructor
+     */
+    Unk80311DB8() {}
+
+    /**
+     * @brief Destructor
+     */
+    virtual ~Unk80311DB8(); // at 0x8
+
+    virtual void unk20(u32 drawGroup, s32 kind); // at 0x20
+    virtual void unk24();                        // at 0x24
+    virtual void unk28(bool flag);               // at 0x28
+    virtual void unk2C();                        // at 0x2C
+    virtual void unk30(RPGrpView* pView, const nw4r::math::VEC2* pPos,
+                       f32 scale); // at 0x30
+
+    RPSysEffect* mp8;          // at 0x8
+    Unk80311DB8Sub* mpArr[10]; // at 0xC
+    u8 m34;                    // at 0x34
+    u8 m35;                    // at 0x35
+    char unk36[0x38 - 0x36];    // at 0x36
+    nw4r::math::VEC3 m38;      // at 0x38
+    f32 m44;                   // at 0x44
+    u8 m48;                    // at 0x48
+    char unk49[0x4C - 0x49];    // at 0x49
+    s32 m4C;                   // at 0x4C
+    nw4r::math::MTX34 m50;     // at 0x50
+    RPGrpCamera* mp80;         // at 0x80
+    s32 m84;                   // at 0x84
+    s32 m88;                   // at 0x88
+    s32 m8C;                   // at 0x8C
+    s32 m90;                   // at 0x90
+    s32 m94;                   // at 0x94
+};
 
 /**
  * @brief Effects of one life gauge segment
@@ -52,54 +101,6 @@ public:
     nw4r::math::VEC3 m60;    // at 0x60
     RPSysEffect** mpp6C;     // at 0x6C
     RPSysEffect** mp70;      // at 0x70
-};
-
-/**
- * @brief Life gauge effect group of the boxing HUD
- *
- * Its vtable is lbl_803CA180: RP_DEBUG_STUB_1 is the primary base and
- * IRPSysHostIOSocket the second base at 0x4, then the five virtuals at
- * 0x20..0x30. The last vtable word (0x34) is NULL in the retail data.
- *
- * TODO(fork): placeholder name; the class is not named in symbols.txt.
- */
-class Unk80311DB8 : public RP_DEBUG_STUB_1, public IRPSysHostIOSocket {
-public:
-    /**
-     * @brief Constructor
-     */
-    Unk80311DB8() {}
-
-    /**
-     * @brief Destructor
-     */
-    virtual ~Unk80311DB8(); // at 0x8
-
-    virtual void unk20(u32 drawGroup, s32 kind); // at 0x20
-    virtual void unk24();                        // at 0x24
-    virtual void unk28(bool flag);               // at 0x28
-    virtual void unk2C();                        // at 0x2C
-    virtual void unk30(class RPGrpView* pView,
-                       const nw4r::math::VEC2* pPos,
-                       f32 ratio); // at 0x30
-
-    RPSysEffect* mp8;          // at 0x8
-    Unk80311DB8Sub* mpArr[10]; // at 0xC
-    u8 m34;                    // at 0x34
-    u8 m35;                    // at 0x35
-    char unk36[0x38 - 0x36];    // at 0x36
-    nw4r::math::VEC3 m38;      // at 0x38
-    f32 m44;                   // at 0x44
-    u8 m48;                    // at 0x48
-    char unk49[0x4C - 0x49];    // at 0x49
-    s32 m4C;                   // at 0x4C
-    nw4r::math::MTX34 m50;     // at 0x50
-    RPGrpCamera* mp80;         // at 0x80
-    s32 m84;                   // at 0x84
-    s32 m88;                   // at 0x88
-    s32 m8C;                   // at 0x8C
-    s32 m90;                   // at 0x90
-    s32 m94;                   // at 0x94
 };
 
 //! @}

@@ -16,24 +16,28 @@ class RPSysLayout;
 class RPSysLytAnmObj;
 class RPSysKokeshiIcon;
 class Unk803C4230;
-struct Unk8024846C;
+class Unk803C4E38;
 
 //! @addtogroup rp_tns_scene
 //! @{
 
 /**
- * @brief Layout object of the tennis scene, vtable lbl_803C4F20
+ * @brief Layout object of the tennis scene, vtable __vt__11Unk803C4F20
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. It
- * derives from Unk8023F968 (its constructor fn_8024C3B0 calls the base
- * constructor) and its vtable slots are fn_8024C2D0 at 0xC (builds the
- * layout, the animation object and the two panes), fn_8024C230 at 0x10
- * (resets the animation), fn_8024C1CC at 0x18 (keeps the flags and the
- * visibility in step with the layout) and fn_8024C1B4 at 0x1C (draws it).
+ * derives from Unk8023F968: v0 builds the layout, the animation object and the
+ * two panes, v1 resets the animation, v3 keeps the flags and the visibility in
+ * step with the layout and v4 draws it.
  */
 class Unk803C4F20 : public Unk8023F968 {
 public:
-    virtual ~Unk803C4F20(); // at 0x8
+    Unk803C4F20();
+    virtual ~Unk803C4F20() {} // at 0x8
+
+    virtual void v0(); // at 0x0C
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
 
 public:
     RPSysLayout* mpLayout;           // at 0x8
@@ -63,8 +67,8 @@ public:
     RPSysKokeshiIcon* mpUnk8C[9];    // at 0x8C
     RPSysKokeshiIcon* mpUnkB0[5];    // at 0xB0
     RPSysKokeshiIcon* mpUnkC4[9];    // at 0xC4
-    Unk8024846C* mpUnkE8[5];         // at 0xE8
-    Unk8024846C* mpUnkFC[9];         // at 0xFC
+    Unk803C4E38* mpUnkE8[5];         // at 0xE8
+    Unk803C4E38* mpUnkFC[9];         // at 0xFC
 };
 
 /**
@@ -79,7 +83,11 @@ public:
  */
 class Unk803C4F58 : public Unk803C42A8 {
 public:
+    Unk803C4F58();
     virtual ~Unk803C4F58(); // at 0x8
+    virtual void unk0C();   // at 0xC
+    virtual void unk14();   // at 0x14
+    virtual void unk1C();   // at 0x1C
 
 public:
     s32 mUnk60; // at 0x60

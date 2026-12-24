@@ -116,9 +116,6 @@ struct Unk802CC374 {
     u8 mD4;          // at 0xD4
 };
 
-extern "C" const f32 lbl_804C4DA0;
-extern "C" const f32 lbl_804C4D78;
-
 //! @brief Object reset by fn_802CC428
 struct Unk802CC428 {
     u8 pad00[0x2C];  // at 0x00
@@ -140,7 +137,7 @@ struct Unk802CC428 {
     u16 unkDC;       // at 0xDC
 };
 
-// TODO(fork): 68.7% other: blend code and float rounding differ
+// TODO(fork): 68.65% scheduling: the instruction multiset matches retail, the order of the address computations and the register numbers do not
 extern "C" void fn_802CC428(Unk802CC428* pObj) {
     pObj->unk2C = 0.0f;
     pObj->unk30 = 0.0f;
@@ -164,36 +161,31 @@ extern "C" void fn_802CC428(Unk802CC428* pObj) {
     pObj->unkDA = 0;
 }
 
-// TODO(fork): 87.8% scheduling: instruction order
 extern "C" void fn_802CC374(Unk802CC374* pObj) {
-    f32 limit = lbl_804C4DA0;
+    f32 limit = 0.1f;
     pObj->mD4 = 2;
 
-    int below = 0;
-    int above = 0;
-    int i = 0;
-    int n = 3;
-    do {
+    int count[2] = {0, 0};
+    for (int i = 0; i < 3; i++) {
         f32 diff = pObj->m6C[i] - pObj->m9C[i];
         if (diff < -limit) {
             pObj->m3C[i] = 1;
-            below++;
+            count[0]++;
         } else if (diff > limit) {
             pObj->m3C[i] = 2;
-            above++;
+            count[1]++;
         } else {
             pObj->m3C[i] = 3;
         }
 
-        if (below == 2 || above == 2) {
+        if (count[0] == 2 || count[1] == 2) {
             pObj->mD4 = i;
         }
-        i++;
-    } while (--n != 0);
+    }
 
-    if (below == above) {
+    if (count[0] == count[1]) {
         pObj->m38 = 3;
-    } else if (below > above) {
+    } else if (count[0] > count[1]) {
         pObj->m38 = 1;
     } else {
         pObj->m38 = 2;
@@ -225,7 +217,9 @@ struct Unk804BF958_D8 {
 struct Unk804BF958_B8;
 
 struct Unk804BF958_414 {
-    u8 pad00[0xB4];           // at 0x0
+    u8 pad00[0x1E];           // at 0x0
+    u16 unk1E;                // at 0x1E
+    u8 pad20[0x94];           // at 0x20
     void* unkB4;              // at 0xB4
     Unk804BF958_B8* unkB8;    // at 0xB8
     u8 padBC[0x1C];           // at 0xBC
@@ -400,7 +394,6 @@ struct Unk802CC160 {
     u8 unkCC;      // at 0xCC
 };
 
-extern "C" const f32 lbl_804C4D80;
 extern "C" void* lbl_804BF740;
 
 extern "C" f32 fn_80304A3C(Unk804BF958_438* pObj, u32 arg);
@@ -902,8 +895,6 @@ struct Unk802CCD48 {
 
 extern void* spCurrent__13RPGrpRenderer;
 
-extern "C" const f32 lbl_804C4D7C;
-extern "C" const f32 lbl_804C4DB8;
 extern "C" const u8 lbl_804C4D60[2][4];
 extern "C" const u8 lbl_804C4D6B;
 extern "C" const u8 lbl_804C4D6C;
@@ -943,8 +934,10 @@ static inline int IsEndRound(const Unk802CCD48* pObj) {
     return pObj->unk0 == 0 || pObj->unk0 == 7;
 }
 
-// TODO(fork): 94.8% other: retail also mirrors the written colour bytes into a
-// stack colour that is never read.
+// TODO(fork): 94.8% fake-only: retail also mirrors the written colour bytes into
+// a stack colour that is never read. MWCC 3.0a5.2 deletes those stores for every
+// form that keeps one colour type; only a copy through a differently-typed alias
+// keeps them, and that pointless cast is what the rules refuse.
 extern "C" void fn_802CCD48(Unk802CCD48* pObj) {
     s32 n = (s32)pObj->unk1C;
 
@@ -1070,26 +1063,29 @@ static inline void SetColor(BoxColor* pDst, const BoxColor& rColor) {
 //! @brief Writes the fading screen colour, white or the flash of the second boxer
 static inline void FadeColor(u8* pTarget, f32 t, bool second) {
     if (second) {
-        f32 f = 1.0f - t;
         BoxColor color;
         color.a = lbl_804C4D6B;
-        color.r = (u8)(255.0f * f);
-        color.g = (u8)(255.0f * f);
-        color.b = (u8)(255.0f * f);
+        color.r = (u8)(255.0f * t);
+        color.g = (u8)(255.0f * t);
+        color.b = (u8)(255.0f * t);
         SetColor((BoxColor*)pTarget, color);
     } else {
-        f32 f = 1.0f - t;
         BoxColor color;
         color.r = lbl_804C4D6C;
         color.g = lbl_804C4D6D;
         color.b = lbl_804C4D6E;
-        color.a = (u8)(255.0f * (1.0f - f));
+        color.a = (u8)(255.0f * (1.0f - t));
         SetColor((BoxColor*)(pTarget + 8), color);
     }
 }
 
-// TODO(fork): 94.7% other: retail also mirrors the written colour bytes into a
-// stack colour that is never read (see fn_802CCD48).
+// TODO(fork): 95.7% fake-only: every instruction matches except the two 4-byte
+// colour objects retail's FadeColor leaves in the frame and fills a second time
+// (8 bytes, which pushes every local here down by 8). MWCC 3.0a5.2 deletes those
+// stores for every spelling tried: struct member, array, pointer and reference
+// argument, by value, returned by value, static instead of inline, and the body
+// written out at the call site. Only a copy of one colour type aliased as another
+// keeps them, and that pointless cast is refused.
 extern "C" void fn_802CD15C(Unk802CF438* pObj) {
     s32 n = (s32)pObj->sub.mTimer;
 
@@ -1188,16 +1184,13 @@ extern "C" void fn_802CD15C(Unk802CF438* pObj) {
         if (pObj->unk38 == 3) {
             pObj->main.mNextState = 9;
         } else {
+            s32 kind = pObj->unk38;
             f32 t = Ratio((f32)n, 0.0f, 80.0f);
 
             u8* pTarget = *(u8**)((u8*)spCurrent__13RPGrpRenderer + 0x84);
             pTarget = *(u8**)(pTarget + 0x18);
 
-            bool second = false;
-            if ((pObj->unk38 == 2 && pObj->type != 1) || pObj->unk38 == 3) {
-                second = true;
-            }
-
+            BOOL second = (kind == 2 && pObj->type != 1) || kind == 3;
 
             FadeColor(pTarget, t, second);
 
@@ -1239,8 +1232,9 @@ static inline bool IsBothSet(u8 flags) {
     return (flags & 1) && (flags & 2);
 }
 
-// TODO(fork): 95.4% register: flag byte and bool take swapped registers, and the
-// fade colour lacks the unread stack copy (see fn_802CD15C).
+// TODO(fork): 96.0% fake-only: the two dead colour objects of FadeColor (8 bytes,
+// which push every local here down by 8), plus the unkB0 ratio's FPR order (retail
+// keeps the difference in f0 and subtracts twice, ours uses f1 and f2).
 extern "C" void fn_802CD758(Unk802CF438* pObj) {
     s32 n = (s32)pObj->sub.mTimer;
 
@@ -1387,7 +1381,8 @@ extern "C" void fn_802CD758(Unk802CF438* pObj) {
 
         case 1: {
             Unk804BF958_B0* pB0 = lbl_804BF958->unkB0;
-            f32 t = ((f32)pB0->unk10 - pB0->unk8) / pB0->unkC;
+            f32 span = pB0->unkC;
+            f32 t = ((f32)pB0->unk10 - pB0->unk8) / span;
 
             if (lbl_804C4D58[pObj->unkD5] == 1) {
                 if (t <= 135.0f) {
@@ -1651,7 +1646,7 @@ extern "C" void fn_802CE3A8(Unk802CE3A8* pObj) {
 
         if (n == 0 || fn_80306F98(lbl_804BF990) == 0) {
             s32 tbl[6];
-            int cond = !(*(u16*)((u8*)lbl_804BF958->unk9C->unk414 + 0x1E) & 0x40);
+            int cond = !(lbl_804BF958->unk9C->unk414->unk1E & 0x40);
 
             tbl[0] = cond ? (SoundId)5 : (SoundId)0x11;
             tbl[1] = cond ? (SoundId)0 : (SoundId)0xC;
@@ -1679,7 +1674,7 @@ extern "C" void fn_802CE3A8(Unk802CE3A8* pObj) {
             }
         } else if (IsAnyFinished(pObj)) {
             s32 tbl[6];
-            int cond = !(*(u16*)((u8*)lbl_804BF958->unk9C->unk414 + 0x1E) & 0x40);
+            int cond = !(lbl_804BF958->unk9C->unk414->unk1E & 0x40);
 
             tbl[0] = cond ? 0xB : 0x17;
             tbl[1] = cond ? 6 : 0x12;
@@ -1792,11 +1787,15 @@ static inline bool IsKnockout(const Unk802CF438* pObj) {
     return result;
 }
 
-// TODO(fork): 97.1% register: the saved registers are colored differently, and
-// state 5 addresses the health arrays through a base register.
+// TODO(fork): 97.70% registers: n and p434 take r31/r30 where retail keeps them in
+// r29/r28, because the case 0 values (count, second) hold retail's r30/r31, so the whole
+// colouring sits two registers high and about 85 instructions are pure renames. State 5
+// also stores the health through a displacement of pObj where retail keeps &pObj->health
+// in a register and stores at 0x0 and 0x30 off it.
 extern "C" void fn_802CE89C(Unk802CF438* pObj) {
     s32 n = (s32)pObj->main.mTimer;
     void* p434 = lbl_804BF958->unk9C->unk434;
+    u8 color[4];
 
     switch (pObj->main.mState) {
     case 0:
@@ -1874,7 +1873,6 @@ extern "C" void fn_802CE89C(Unk802CF438* pObj) {
                 fn_802ECF7C(lbl_804BF958->unkA4, 0);
             }
 
-            u8 color[4];
             color[0] = lbl_804C4DE4;
             color[1] = lbl_804C4DE5;
             color[2] = lbl_804C4DE6;
@@ -1959,11 +1957,12 @@ extern "C" void fn_802CE89C(Unk802CF438* pObj) {
             fn_802ECF7C(lbl_804BF958->unkA4, 0);
         }
         if (n == 10) {
+            void* pA4 = lbl_804BF958->unkA4;
             u32 sound = 5;
             if (pObj->unkCC == 2) {
                 sound = 6;
             }
-            fn_802ECB84(lbl_804BF958->unkA4, sound);
+            fn_802ECB84(pA4, sound);
         }
         if (n == 0x3C) {
             fn_802CBBF0(pObj, 0);
@@ -1976,7 +1975,6 @@ extern "C" void fn_802CE89C(Unk802CF438* pObj) {
                 pObj->main.mNextState = 7;
             }
 
-            u8 color[4];
             color[0] = lbl_804C4DE8;
             color[1] = lbl_804C4DE9;
             color[2] = lbl_804C4DEA;

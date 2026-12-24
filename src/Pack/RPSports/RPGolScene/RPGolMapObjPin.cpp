@@ -41,19 +41,11 @@ extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, BOOL useMaterial);
 extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
 extern "C" f32 fn_8029BD90(RPGolCamera* pThis, const nw4r::math::VEC3* pPos);
 
-extern "C" const f32 lbl_804C4534;
 extern "C" const f32 lbl_804C4538;
 
 extern "C" const f32 lbl_804C44D4;
-extern "C" const f32 lbl_804C44E0;
-extern "C" const f32 lbl_804C44E4;
-extern "C" const f32 lbl_804C44E8;
-extern "C" const f32 lbl_804C44EC;
 extern "C" const f32 lbl_804C44F0;
 extern "C" const f32 lbl_804C44F4;
-extern "C" const f32 lbl_804C44F8;
-extern "C" const f32 lbl_804C452C;
-extern "C" const f32 lbl_804C4530;
 
 // Model and joint resources of the pin
 extern "C" const char* lbl_804BE860;
@@ -230,9 +222,9 @@ extern "C" void fn_802AE33C(RPGolMapObjPin* pObj) {
  * @param pObj Pin object
  */
 extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
-    pObj->mUnkB8 *= lbl_804C44E4;
+    pObj->mUnkB8 *= 0.94f;
 
-    f32 weight = lbl_804C44D4 - lbl_804C44E8 * pObj->mUnkB8;
+    f32 weight = lbl_804C44D4 - 0.7f * pObj->mUnkB8;
     u8 i = 0;
     RPGrpModelAnm* pAnm = pObj->mpModel->GetModelAnm();
     for (; i < 3; i++) {
@@ -241,7 +233,7 @@ extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
 
     f32 scale = pObj->mUnkB4 * lbl_804C44F0 + lbl_804C44F0;
     f32 x = pObj->mMtx[6] * scale;
-    f32 y = pObj->mMtx[7] - lbl_804C44EC;
+    f32 y = pObj->mMtx[7] - 0.55f;
     f32 z = pObj->mMtx[8] * scale;
 
     pObj->mUnkBC[0][0] = pObj->mMtx[0];
@@ -253,9 +245,9 @@ extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
     pObj->mUnkBC[2][1] = y;
     pObj->mUnkBC[2][0] = x;
     pObj->mUnkBC[2][2] = z;
-    pObj->mUnkBC[3][0] = x * lbl_804C44F8 + pObj->mMtx[9];
-    pObj->mUnkBC[3][1] = y * lbl_804C44F8 + (pObj->mMtx[10] + lbl_804C44F4);
-    pObj->mUnkBC[3][2] = z * lbl_804C44F8 + pObj->mMtx[11];
+    pObj->mUnkBC[3][0] = x * 3.6f + pObj->mMtx[9];
+    pObj->mUnkBC[3][1] = y * 3.6f + (pObj->mMtx[10] + lbl_804C44F4);
+    pObj->mUnkBC[3][2] = z * 3.6f + pObj->mMtx[11];
 
     BOOL flag = lbl_804BF8D0->mpUnk334->mUnk6C == 6 ||
                 lbl_804BF8D0->mpUnk334->mUnk6C == 10 ||
@@ -280,19 +272,19 @@ extern "C" void fn_802AE444(RPGolMapObjPin* pObj) {
     }
 
     if (pObj->mUnk5C == 0) {
-        f32 alpha = pObj->mUnk54 - lbl_804C4530;
-        pObj->mUnk54 = alpha < lbl_804C44E0 ? lbl_804C44E0 : alpha;
+        f32 alpha = pObj->mUnk54 - 0.02f;
+        pObj->mUnk54 = alpha < 0.0f ? 0.0f : alpha;
     }
 
     fn_80290580(pObj);
 
     RPGolCamera* pCamera = (RPGolCamera*)((RPGolCameraManager*)lbl_804BF860)->mp0C;
     f32 value = fn_8029683C(fn_8029BD90(pCamera, pObj->mpUnk4C),
-                           lbl_804C4534, lbl_804C4538);
-    f32 range = lbl_804C4538 - lbl_804C4534;
-    f32 screenScale = lbl_804C44E0 == range
+                           1000.0f, lbl_804C4538);
+    f32 range = lbl_804C4538 - 1000.0f;
+    f32 screenScale = 0.0f == range
                           ? lbl_804C44D4
-                          : lbl_804C44D4 * (value - lbl_804C4534) / range +
+                          : lbl_804C44D4 * (value - 1000.0f) / range +
                                 lbl_804C44D4;
 
     pObj->mScale.x = pObj->mScale.y = pObj->mScale.z = screenScale;

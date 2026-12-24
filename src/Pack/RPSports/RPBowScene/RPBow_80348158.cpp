@@ -55,10 +55,6 @@ struct Unk80348158 {
 extern "C" int sprintf(char* pBuf, const char* pFormat, ...);
 extern "C" void fn_801C38B8(char* pStr, int arg, f32 x, f32 y, f32 scale, int flags);
 
-extern "C" {
-char lbl_803931C0[];
-}
-
 // Declarations of functions defined in other units
 extern "C" void fn_801F5634(void* pMgr, u32 arg0, u32 arg1, u8* pColor);
 
@@ -113,12 +109,13 @@ extern "C" void fn_803486B0(Unk80348158* pObj) {
  * @param pEntry Active track entry
  * @param t Blend factor
  */
-// TODO(fork): 94.94% registers: what is left is the FPR allocation of the
-// angle block and the up-vector temporary's stack slot.
+// TODO(fork): 95.39% registers: v0/v1 built component-wise now match; what is
+// left is the FPR allocation of the angle block, the dir block's last sin
+// temporary and the two stack temporaries (up-vector and pos+dir swapped).
 extern "C" void fn_80348278(Unk80348158*, UnkBowMtx* pMtx,
                             const BowEntry* pEntry, f32 t) {
-    nw4r::math::VEC3 v0 = pEntry->field_0x24;
-    nw4r::math::VEC3 v1 = pEntry->field_0x30;
+    nw4r::math::VEC3 v0(pEntry->field_0x24.x, pEntry->field_0x24.y, pEntry->field_0x24.z);
+    nw4r::math::VEC3 v1(pEntry->field_0x30.x, pEntry->field_0x30.y, pEntry->field_0x30.z);
 
     f32 yaw0 = pEntry->field_0x3C.y / 180.0f * 3.14159f;
     f32 pitch0 = pEntry->field_0x3C.x / 180.0f * 3.14159f;
@@ -207,13 +204,13 @@ extern "C" void fn_80348158(Unk80348158* pObj) {
     char buf[0x100];
     BowEntry* pEntry = &pObj->entries[pObj->field_0x30];
 
-    sprintf(buf, lbl_803931C0, pEntry);
+    sprintf(buf, "カメラ名:%s", pEntry);
     fn_801C38B8(buf, -1, 40.0f, 50.0f, 1.0f, 0);
-    sprintf(buf, lbl_803931C0 + 0xC, pObj->field_0x17C4);
+    sprintf(buf, "レート:%3.2f", pObj->field_0x17C4);
     fn_801C38B8(buf, -1, 40.0f, 70.0f, 1.0f, 0);
-    sprintf(buf, lbl_803931C0 + 0x19, pObj->field_0x17C8 * pEntry->field_0x6C);
+    sprintf(buf, "最終レート:%3.2f", pObj->field_0x17C8 * pEntry->field_0x6C);
     fn_801C38B8(buf, -1, 40.0f, 90.0f, 1.0f, 0);
-    sprintf(buf, lbl_803931C0 + 0x2A, 1.0f / pEntry->field_0x6C);
+    sprintf(buf, "レートスケール:%3.2f", 1.0f / pEntry->field_0x6C);
     fn_801C38B8(buf, -1, 40.0f, 110.0f, 0.8f, 0);
 }
 

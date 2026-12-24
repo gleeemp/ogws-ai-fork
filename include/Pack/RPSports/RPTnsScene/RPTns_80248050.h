@@ -21,6 +21,7 @@
  */
 class Unk80248050 : public Unk803C42A8 {
 public:
+    Unk80248050();
     virtual ~Unk80248050(); // at 0x8
     virtual void unk0C();   // at 0xC
     virtual void unk10();   // at 0x10

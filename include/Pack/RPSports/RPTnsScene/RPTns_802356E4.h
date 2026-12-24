@@ -41,18 +41,42 @@ public:
 };
 
 /**
+ * @brief Score record of the running match (fabricated name)
+ *
+ * The state updates pass the two flag words to the score displays, switch
+ * state when the kind is 3 and turn the two values into milliseconds.
+ */
+struct Unk802356E4Record {
+    char unk00[0x4 - 0x0];   // at 0x0
+    s32 mKind;               // at 0x4
+    char unk08[0x38 - 0x8];  // at 0x8
+    u32 mUnk38;              // at 0x38
+    char unk3C[0x44 - 0x3C]; // at 0x3C
+    u32 mUnk44;              // at 0x44
+    f32 mUnk48;              // at 0x48
+    char unk4C[0x50 - 0x4C]; // at 0x4C
+    f32 mUnk50;              // at 0x50
+};
+
+/**
  * @brief Scene manager the context holds at 0x24 (the global lbl_804BF768)
  *
  * @details The event ids the update functions ask about (fn_802341BC,
  * fn_80234204, fn_80234160, fn_80234128, fn_80234130) are read from it, and
  * the record it points to at 0x184 holds the numbers the unit displays.
- * TODO(fork): member at 0x184 not declared yet: the typed form of the two
- * functions that read it (fn_80235850, fn_80235960) loses retail's
- * register assignment (r30/r31 swap, 100% -> 99.4%), so the sites keep their
- * offset form for now.
  */
 class Unk802356E4Mgr {
 public:
+    //! Gets the record at 0x180
+    Unk802356E4Record* GetUnk180() const {
+        return mpUnk180;
+    }
+
+    //! Gets the record at 0x184
+    Unk802356E4Record* GetUnk184() const {
+        return mpUnk184;
+    }
+
     char unk000[0x4 - 0x0]; // at 0x0
     //! The states of the match, 29 of them up to the field at 0x78
     Unk802356E4State* mppState[0x1D]; // at 0x4
@@ -66,8 +90,9 @@ public:
     Unk802356E4Event* mpEventEnd; // at 0x174, one past the last used entry
     //! Tennis scene state, allocated 0xB4 bytes and built by fn_80228164
     Unk80227C3C* mpScene;     // at 0x178
-    char unk17C[0x184 - 0x17C]; // at 0x17C
-    char unk184[0x188 - 0x184]; // at 0x184
+    char unk17C[0x180 - 0x17C]; // at 0x17C
+    Unk802356E4Record* mpUnk180; // at 0x180
+    Unk802356E4Record* mpUnk184; // at 0x184
     void* mpUnk188; // at 0x188
     //! Objects fn_802342C4 switches per variant and enters through fn_80216E14
     void* mpUnk18C[5];  // at 0x18C

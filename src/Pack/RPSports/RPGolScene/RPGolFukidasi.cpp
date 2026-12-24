@@ -42,35 +42,28 @@ static inline f32 Interp(f32 value, f32 min, f32 max, f32 start, f32 delta) {
 }
 
 /**
- * @brief Sets the scale of the balloon's joint and the face it shows
- *
- * @param pMtx Local matrix of the joint the model hands the callback
- */
-void RPGolSimulateManagerItem::EditJointLocalMtx(RPGrpModel* /* pModel */,
-                                                 u16 /* idx */,
-                                                 nw4r::math::MTX34* pMtx,
-                                                 nw4r::math::VEC3* /* pScale */) {
-    f32 scale = mUnk54 != 0 ? (-1.0f) : 1.0f;
-
-    pMtx->_22 = scale;
-    pMtx->_00 = scale;
-
-    RPGrpModel* pModel = mpModel;
-
-    // The face of the balloon is selected by name
-    u16 face = pModel->GetJointIndex(lbl_8038EC38 + 0x6F);
-    pModel->SetCallbackJointIndex(face);
-}
-
-/**
- * @brief Applies the vertical offset of the balloon's face
+ * @brief Creates the models of one player's balloon and binds its textures
  *
  * @param pItem Item
- * @param offset Offset to add to the face indices
+ * @param idx Player index
  */
-extern "C" void fn_802B0394(RPGolSimulateManagerItem* pItem, s32 offset) {
-    pItem->mpModel->unk3 = lbl_804C3F76 + offset;
-    pItem->mpModel->unk4 = lbl_804C3F7D + offset;
+extern "C" void fn_802B0798(RPGolSimulateManagerItem* pItem, s32 idx) {
+    RPGrpHandle model = RPGolResourceManager::createModel(
+        lbl_804BE870, RPGolResourceManager::EArchive_GameCommon);
+
+    fn_802908E8(pItem, model, lbl_804BE878, 1, 0, 1, 0x109, 0, 1);
+
+    u16 color[4];
+    color[0] = lbl_8038EC28[idx * 4 + 0];
+    color[1] = lbl_8038EC28[idx * 4 + 1];
+    color[2] = lbl_8038EC28[idx * 4 + 2];
+    color[3] = lbl_8038EC28[idx * 4 + 3];
+    fn_8028FD84(pItem, NULL, color);
+
+    fn_8028FBFC(pItem, lbl_8038EC38 + 0xAF,
+                lbl_804BF8D0->mPlayers[idx].mpUnk2C);
+
+    pItem->mpModel->SetCallback(pItem);
 }
 
 /**
@@ -79,10 +72,8 @@ extern "C" void fn_802B0394(RPGolSimulateManagerItem* pItem, s32 offset) {
  * @param pItem Item
  * @param pObj Simulation object whose position the balloon follows
  */
-// TODO(fork): 99.15% scheduling: the draw-group byte store is scheduled
-// before the source pointer load; retail loads the source pointer first.
 extern "C" void fn_802B03B8(RPGolSimulateManagerItem* pItem,
-                            RPGolSimulateManagerObj* pObj) {
+                            const RPGolSimulateManagerObj* pObj) {
     if (fn_8028ED9C() != 0) {
         BOOL visible = lbl_804BF8D0->mpCurrentPlayer->mUnk74 != 0.0f;
         if (visible) {
@@ -171,26 +162,33 @@ extern "C" void fn_802B03B8(RPGolSimulateManagerItem* pItem,
 }
 
 /**
- * @brief Creates the models of one player's balloon and binds its textures
+ * @brief Applies the vertical offset of the balloon's face
  *
  * @param pItem Item
- * @param idx Player index
+ * @param offset Offset to add to the face indices
  */
-extern "C" void fn_802B0798(RPGolSimulateManagerItem* pItem, s32 idx) {
-    RPGrpHandle model = RPGolResourceManager::createModel(
-        lbl_804BE870, RPGolResourceManager::EArchive_GameCommon);
+extern "C" void fn_802B0394(RPGolSimulateManagerItem* pItem, s32 offset) {
+    pItem->mpModel->unk3 = lbl_804C3F76 + offset;
+    pItem->mpModel->unk4 = lbl_804C3F7D + offset;
+}
 
-    fn_802908E8(pItem, model, lbl_804BE878, 1, 0, 1, 0x109, 0, 1);
+/**
+ * @brief Sets the scale of the balloon's joint and the face it shows
+ *
+ * @param pMtx Local matrix of the joint the model hands the callback
+ */
+void RPGolSimulateManagerItem::EditJointLocalMtx(RPGrpModel* /* pModel */,
+                                                 u16 /* idx */,
+                                                 nw4r::math::MTX34* pMtx,
+                                                 nw4r::math::VEC3* /* pScale */) {
+    f32 scale = mUnk54 != 0 ? (-1.0f) : 1.0f;
 
-    u16 color[4];
-    color[0] = lbl_8038EC28[idx * 4 + 0];
-    color[1] = lbl_8038EC28[idx * 4 + 1];
-    color[2] = lbl_8038EC28[idx * 4 + 2];
-    color[3] = lbl_8038EC28[idx * 4 + 3];
-    fn_8028FD84(pItem, NULL, color);
+    pMtx->_22 = scale;
+    pMtx->_00 = scale;
 
-    fn_8028FBFC(pItem, lbl_8038EC38 + 0xAF,
-                lbl_804BF8D0->mPlayers[idx].mpUnk2C);
+    RPGrpModel* pModel = mpModel;
 
-    pItem->mpModel->SetCallback(pItem);
+    // The face of the balloon is selected by name
+    u16 face = pModel->GetJointIndex(lbl_8038EC38 + 0x6F);
+    pModel->SetCallbackJointIndex(face);
 }

@@ -7,7 +7,6 @@
 #include <nw4r/math.h>
 
 // Data left in the retail binary, not yet reproduced from source
-extern const f32 lbl_804C24A4;
 
 // Extern Functions
 extern "C" void fn_802232F0(RPTnsSndEntry* pEntry, f32 value);
@@ -46,6 +45,24 @@ public:
 
 // Extern Data
 extern "C" Unk804BF768Head* lbl_804BF768;
+
+// The two constants the neighbouring unit RPTns_802178E0.cpp keeps in its own
+// pool; both files read them there.
+extern "C" const f32 lbl_804C24A0; // 1.0f
+extern "C" const f32 lbl_804C24A4; // 0.0f
+
+/**
+ * @brief nw4r::math::FSqrt against the shared 0.0f
+ *
+ * @details Retail reads the 0.0f of this clamp from lbl_804C24A4, not from a
+ * literal of its own pool, so the header's inline (which holds 0.0f) is
+ * written out here with the shared constant.
+ *
+ * @param x Value
+ */
+static inline f32 Sqrt(f32 x) {
+    return x <= lbl_804C24A4 ? lbl_804C24A4 : x * nw4r::math::FrSqrt(x);
+}
 
 /**
  * @brief Resets the state of this object and its timer
@@ -87,18 +104,18 @@ extern "C" void fn_8021A3BC(Unk803C3CA8* pObj) {
     fn_8024BF58(pObj->mpUnk0C, pSound->mpUnk38->mUnk8, state);
     fn_8022E534((Unk8022E534*)pObj->mpUnk10, pObj->mpUnk04->mpUnk38->mUnk8);
 
-    pObj->mUnk08 = nw4r::math::FSqrt(pObj->mpUnk0C->mUnk4434);
-    if (pObj->mUnk08 > 1.0f) {
-        pObj->mUnk08 = 1.0f;
+    pObj->mUnk08 = Sqrt(pObj->mpUnk0C->mUnk4434);
+    if (pObj->mUnk08 > lbl_804C24A0) {
+        pObj->mUnk08 = lbl_804C24A0;
     } else if (pObj->mUnk08 < lbl_804C24A4) {
         pObj->mUnk08 = lbl_804C24A4;
     }
 
-    nw4r::math::FSqrt(pObj->mpUnk0C->mUnk4434);
+    Sqrt(pObj->mpUnk0C->mUnk4434);
     pObj->mpUnk04->mpUnk14->mUnk54 =
         (f32)asin((f64)-pObj->mpUnk0C->mUnk4438);
 
-    if (pObj->mUnk14 > 0.0f) {
+    if (pObj->mUnk14 > lbl_804C24A4) {
         pObj->mUnk14--;
     }
 
@@ -115,15 +132,15 @@ extern "C" void fn_8021A3BC(Unk803C3CA8* pObj) {
             f32 f = ((Unk8022E534*)pObj->mpUnk10)->mUnk430;
 
             flag = TRUE;
-            if (f > 1.0f) {
-                f = 1.0f;
+            if (f > lbl_804C24A0) {
+                f = lbl_804C24A0;
             }
             if (f < lbl_804C24A4) {
                 f = lbl_804C24A4;
             }
         }
 
-        if (flag && fn_8021C4BC(pObj->mpUnk04, 1.0f)) {
+        if (flag && fn_8021C4BC(pObj->mpUnk04, lbl_804C24A0)) {
             pObj->mUnk14 = 0x14;
         }
     }
@@ -179,7 +196,7 @@ extern "C" void fn_8021A110(Unk803C3CA8* pObj, s32 state) {
             nw4r::math::VEC3 vec;
             fn_802233D8(pTarget, 5, &vec, 0);
             fn_8021D26C(pObj->mpUnk04, &vec, &vec);
-            if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= 0.0f) {
+            if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= lbl_804C24A4) {
                 fn_8021C9D4(pObj->mpUnk04, 0);
                 return;
             }
@@ -201,7 +218,7 @@ extern "C" void fn_8021A110(Unk803C3CA8* pObj, s32 state) {
             nw4r::math::VEC3 vec;
             fn_802233D8(pTarget, 5, &vec, 0);
             fn_8021D26C(pObj->mpUnk04, &vec, &vec);
-            if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= 0.0f) {
+            if (vec.x - fn_8021CB54(pObj->mpUnk04)->x >= lbl_804C24A4) {
                 fn_8021C9D4(pObj->mpUnk04, 0);
                 return;
             }
@@ -247,8 +264,8 @@ extern "C" void fn_80219F5C(Unk803C3CA8* pObj) {
     if (f3 > lbl_804C24A4 && f3 < 1.7f &&
         pObj->mpUnk0C->mUnk4420 / f3 > 3.0f) {
         f32 fT = (1.7f - f3) / 0.5f;
-        if (fT > 1.0f) {
-            fT = 1.0f;
+        if (fT > lbl_804C24A0) {
+            fT = lbl_804C24A0;
         }
         fValue = -fT * pSound->mUnkA4;
         if (pTarget->mpSound == pObj->mpUnk04) {
@@ -258,8 +275,8 @@ extern "C" void fn_80219F5C(Unk803C3CA8* pObj) {
         pObj->mUnk1C = fValue;
     } else if (f3 > 3.14f) {
         f32 fT = (f3 - 3.14f) / 1.8599999f;
-        if (fT > 1.0f) {
-            fT = 1.0f;
+        if (fT > lbl_804C24A0) {
+            fT = lbl_804C24A0;
         }
         fValue = fT * pSound->mUnkA0;
         if (pTarget->mpSound == pObj->mpUnk04) {

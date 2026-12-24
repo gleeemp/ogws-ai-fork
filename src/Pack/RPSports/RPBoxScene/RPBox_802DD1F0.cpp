@@ -35,7 +35,13 @@ extern "C" void fn_802DD520(RPBoxStage* pObj) {
  *
  * @param pObj Boxer
  */
-// TODO(fork): 87.66% layout: the pose assignment copies through a stack temporary (frame 0xA0 against 0x40) and the v14 loops and one store are scheduled differently
+// TODO(fork): 88.27% layout: the record copy from lbl_8038FC08 keeps a stack
+// temporary (frame 0xA0 against retail's 0x40) and its twenty dead stores; written
+// without one, the compiler copies two words at a time instead of loading all
+// twenty-one first, and a direct copy, a named source pointer, memcpy, a const
+// table and a field-wise copy all come out the same or worse. The v14 limb loops
+// still hold their counter and pointer in each other's registers, and one mUnk80
+// store lands after the mpTorso load instead of before it.
 extern "C" void fn_802DD1F0(UnkBoxer* pObj) {
     pObj->mLook.mUnk1B = (s8)-1;
     pObj->mLook.mUnk1A = (s8)-1;
@@ -114,8 +120,8 @@ extern "C" void fn_802DD1F0(UnkBoxer* pObj) {
     fn_802DD00C(pObj);
 
     UnkBoxPose pose = lbl_8038FC08;
-    pObj->mPose = pose;
     pObj->mUnk3C8 = 0;
+    pObj->mPose = pose;
     pObj->mUnk3E2 = 0;
     pObj->unk3E3 = 0x0A;
     pObj->mUnk3C4 = 0.0f;

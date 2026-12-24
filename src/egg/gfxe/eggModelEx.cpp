@@ -1,3 +1,7 @@
+// Included before gfxe.h so the weak assert strings keep retail's .data order.
+#include <egg/gfxe/eggModelEx.h>
+#include <egg/gfxe/eggAnalizeDL.h>
+#include <egg/gfxe/eggG3DUtility.h>
 #include <egg/gfxe.h>
 #include <egg/prim.h>
 
@@ -193,8 +197,8 @@ void ModelEx::getShapeMinMax(u16 shapeIndex, nw4r::math::VEC3* pMin,
     }
 
     case cType_ScnRfl: {
-        static const f32 SCNRFL_MIN[] = {-22.61115f, -55.770135f, -45.93067f};
-        static const f32 SCNRFL_MAX[] = {81.17467f, 49.677597f, 45.93065f};
+        static const f32 SCNRFL_MIN[] = {-45.93067f, -22.61115f, -55.770135f};
+        static const f32 SCNRFL_MAX[] = {45.93065f, 81.17467f, 49.677597f};
 
         *pMin = SCNRFL_MIN;
         *pMax = SCNRFL_MAX;
@@ -215,6 +219,14 @@ void ModelEx::getShapeMinMax(u16 shapeIndex, nw4r::math::VEC3* pMin,
     }
     }
 }
+
+// Retail keeps this unreferenced search-function table between the RFL bounds and the strings.
+static u16 (*const sSearchFuncs[])(const nw4r::g3d::ResMdl, const char*,
+                                   StringSearchResult*, u32) = {
+    G3DUtility::searchStringResNode,
+    G3DUtility::searchStringResMat,
+    G3DUtility::searchStringResTexPlttInfo,
+};
 
 void ModelEx::setVisible(bool enable) {
     if (mScnObj != NULL) {
@@ -578,6 +590,11 @@ nw4r::g3d::ResTexSrt ModelEx::getResTexSrt(u16 matIndex) {
     }
 
     return nw4r::g3d::ResTexSrt();
+}
+
+// Stand-in for a link-stripped function: emits the aligned-alloc assert strings in .data.
+void UnusedAllocAlignStub() {
+    G3DUtility::alloc(1, 32);
 }
 
 } // namespace EGG

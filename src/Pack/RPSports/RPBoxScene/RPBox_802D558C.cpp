@@ -10,8 +10,6 @@
 extern "C" void fn_801BA284(void* pObj, void* pIn, f32 a, f32 b, f32 c);
 extern "C" void fn_802E4538(void* pObj, u16 value);
 
-// Extern Data
-
 /**
  * @brief Scene settings reached through the global
  *
@@ -53,7 +51,7 @@ extern "C" void fn_802D8C94(RPBoxBodyPart* pThis, const Mtx pMtx, f32 a,
 extern "C" void fn_802D8CE4(RPBoxBodyPart* pThis) DECOMP_DONT_INLINE;
 extern "C" f32 fn_802D976C();
 extern "C" f32 fn_802D9790();
-extern "C" s32 fn_802D98BC(void* pObj, s32 arg) DECOMP_DONT_INLINE;
+extern "C" s32 fn_802D98BC(const void* pObj, s32 arg) DECOMP_DONT_INLINE;
 extern "C" void fn_802FC7F8(void* pObj);
 extern "C" void fn_802FCA2C(void* pObj);
 extern "C" void fn_802FCA7C(nw4r::math::MTX34* pMtx,
@@ -97,6 +95,8 @@ extern "C" void fn_802D7184(Unk802D7184* pObj,
                             void* pArg) DECOMP_DONT_INLINE;
 extern "C" void* fn_801C1314(void* pObj, s32 num);
 extern "C" RPBoxTorsoUnk370* fn_803000BC(RPBoxTorsoUnk370* pObj);
+
+static inline f32 Remap(f32 value, f32 lo, f32 hi);
 
 /**
  * @brief Stores one axis of a vector into one column of a matrix
@@ -377,9 +377,8 @@ static inline f32 Lerp(f32 a, f32 b, f32 t) {
 /**
  * @brief Interpolates between two constants
  */
-extern "C" f32 lbl_804C4E14;
-extern "C" f32 lbl_804C4DF0[2];
-extern "C" f32 lbl_804C4DF8[2];
+extern "C" const f32 lbl_804C4DF0[2];
+extern "C" const f32 lbl_804C4DF8[2];
 extern "C" f32 fn_802D9790() {
     f32 a = lbl_804C4DF8[0];
     f32 x = lbl_804BDC30;
@@ -464,8 +463,7 @@ struct Unk802D97CC {
     u8 pad00[0x1E]; // at 0x00
     u16 unk1E;      // at 0x1E
 };
-// TODO(fork): 78.9% scheduling: the flag load sits after the r31 save in ours
-extern "C" bool fn_802D97CC(Unk802D97CC* pObj) {
+extern "C" bool fn_802D97CC(const Unk802D97CC* pObj) {
     return (pObj->unk1E & 0x10) != 0 || fn_802D98BC(pObj, 0x1D) != 0;
 }
 
@@ -551,9 +549,7 @@ struct Unk802D9850 {
 };
 extern "C" void fn_802E43EC(void* pObj);
 extern "C" void fn_802E5B24(void* pObj, u8 value);
-// TODO(fork): 85.2% scheduling: retail loads the flag before saving r31; the empty
-// cases only reproduce the compare tree (values are guesses)
-extern "C" void fn_802D9850(Unk802D9850* pObj) {
+extern "C" void fn_802D9850(const Unk802D9850* pObj) {
     if ((pObj->unk0C & 1) == 0) {
         return;
     }
@@ -665,7 +661,6 @@ struct Unk802D78A8 {
     u8 pad144[0x270 - 0x144]; // at 0x144
     Unk802D78A8Sub* unk270; // at 0x270
 };
-// TODO(fork): 95.7% regalloc: a few registers
 extern "C" void fn_802D78A8(Unk802D78A8* pObj) {
     Unk802D78A8Sub* pSub = pObj->unk270;
     if (pSub->unk20 == 1) {
@@ -673,7 +668,8 @@ extern "C" void fn_802D78A8(Unk802D78A8* pObj) {
         vec.x = pSub->unk24 + pSub->unk30;
         vec.y = pSub->unk28 + pSub->unk34;
         vec.z = pSub->unk2C + pSub->unk38;
-        fn_801BA284(pObj->unk140, &vec, lbl_804C4E00[0], lbl_804C4E00[1], 1.0f);
+        f32 q = lbl_804C4E00[1];
+        fn_801BA284(pObj->unk140, &vec, lbl_804C4E00[0], q, 1.0f);
     }
 }
 
@@ -684,7 +680,6 @@ extern u8 lbl_803C8FF0[];
 extern u8 lbl_803C9040[];
 extern u8 lbl_803C904C[];
 extern u8 lbl_803C90A0[];
-extern "C" f32 lbl_804C4E10;
 struct Unk802D8FFC {
     void* unk00;  // at 0x00
     s32 unk04;    // at 0x04
@@ -845,13 +840,6 @@ extern "C" bool fn_802D9830(Unk802D9830* pObj) {
     return pObj->unk1A == lbl_804BF615;
 }
 
-
-
-
-
-
-
-
 // best 98.2838% registers
 // TODO(fork): 98.4% regalloc: a few registers
 extern "C" void fn_802D8CE4(RPBoxBodyPart* pThis) {
@@ -895,10 +883,7 @@ struct Unk802D822C {
 //! Position of a value between two bounds, clamped to 0..1
 // fabricated; TODO(fork): the double return only reproduces the frsp
 static inline f64 Normalize(f32 x, f32 min, f32 max) {
-    if (x <= min) {
-        return min;
-    }
-    return x >= max ? 1.0f : (x - min) / (max - min);
+    return x <= min ? 0.0f : x >= max ? 1.0f : (x - min) / (max - min);
 }
 
 /**
@@ -908,7 +893,7 @@ extern "C" void fn_802D822C(RPBoxBodyPart* pThis) {
     Unk802D822C* pObj = reinterpret_cast<Unk802D822C*>(pThis);
     pObj->mState.Calc(lbl_804BDC30);
     f32 x = pObj->mState.mTimer;
-    switch (pObj->mState.GetState()) {
+    switch (pObj->mState.mState) {
     case ERPBoxState_0:
         break;
     case ERPBoxState_1: {
@@ -933,7 +918,7 @@ extern "C" void fn_802D8E28(RPBoxBodyPart* pThis) {
     Unk802D822C* pObj = reinterpret_cast<Unk802D822C*>(pThis);
     pObj->mState.Calc(lbl_804BDC30);
     f32 x = pObj->mState.mTimer;
-    switch (pObj->mState.GetState()) {
+    switch (pObj->mState.mState) {
     case ERPBoxState_0:
         break;
     case ERPBoxState_1: {
@@ -953,6 +938,7 @@ extern "C" void fn_802D8E28(RPBoxBodyPart* pThis) {
 
 // best 81.1225% scheduling
 #include <Pack/RPUtility/RPUtlDohMath.h>
+#include <Pack/RPUtility/RPUtlFrameStep.h>
 /**
  * @brief Puts a body part back into its initial state
  */
@@ -1172,26 +1158,34 @@ static inline void RotateVec(nw4r::math::VEC3* pOut, const Quaternion& rQ,
     t.z = rQ.w * rV.z + (rQ.x * rV.y - rQ.y * rV.x);
     t.w = -rQ.x * rV.x - rQ.y * rV.y - rQ.z * rV.z;
 
-    pOut->x = t.w * -rQ.x + t.x * rQ.w + t.y * -rQ.z - t.z * -rQ.y;
-    pOut->y = t.w * -rQ.y + t.y * rQ.w + t.z * -rQ.x - t.x * -rQ.z;
-    pOut->z = t.w * -rQ.z + t.z * rQ.w + t.x * -rQ.y - t.y * -rQ.x;
+    pOut->x = t.w * -rQ.x + (t.x * rQ.w + t.y * -rQ.z - t.z * -rQ.y);
+    pOut->y = t.w * -rQ.y + (t.z * -rQ.x + (-t.x * -rQ.z + t.y * rQ.w));
+    pOut->z = t.w * -rQ.z + (t.z * rQ.w + (t.x * -rQ.y - t.y * -rQ.x));
 }
 
 /**
  * @brief Carries the rigid body of a part along with its matrix
  */
-// TODO(fork): 78.7% codegen: retail keeps the quaternion rotation temporaries on the stack (frame 0xB0)
+// TODO(fork): 87.2% registers: RotateVec's product terms now accumulate in
+// retail's order, which put fn_802D7B24 at 96% too. What is left is the float
+// register map: retail keeps the quaternion's z in f27 and so saves five
+// registers where we save four (its frame is 0x10 larger for that reason
+// alone), and it reads the rotated vector's three translations of `pos` in the
+// same order but assigns them f5, f3, f4; the velocity copy in the first branch
+// reads mRotSpeed through the pointer it cached for mPos where we read it
+// through the one it reloaded for the store
 extern "C" void fn_802D8848(RPBoxBodyPart* pThis, const Mtx pMtx) {
     PSMTXCopy(pMtx, pThis->mUnk94);
     fn_802FC7F8(&pThis->mUnk60);
 
     nw4r::math::MTX34& rWorld = pThis->mUnkC8;
+    nw4r::math::VEC3 pos;
     nw4r::math::VEC3 vec;
     nw4r::math::VEC3TransformNormal(&vec, &rWorld,
                                     &pThis->mpHolder->mUnkB4);
-    nw4r::math::VEC3 pos(rWorld._03 - vec.x,
-                         rWorld._13 - vec.y,
-                         rWorld._23 - vec.z);
+    pos.x = rWorld._03 - vec.x;
+    pos.y = rWorld._13 - vec.y;
+    pos.z = rWorld._23 - vec.z;
     Quaternion rot;
     C_QUATMtx(&rot, rWorld);
 
@@ -1202,15 +1196,15 @@ extern "C" void fn_802D8848(RPBoxBodyPart* pThis, const Mtx pMtx) {
         pThis->mpHolder->mRot = rot;
         PSMTXCopy(rWorld, pThis->mMtx);
     } else {
-        C_QUATSlerp(&pThis->mpHolder->mRot, &rot, &rot, pThis->mUnk50);
+        C_QUATSlerp(&rot, &pThis->mpHolder->mRot, &rot, pThis->mUnk50);
         PSMTXQuat(pThis->mMtx, &rot);
         BlendVec(&pos, pos, pThis->mpHolder->mPos, pThis->mUnk50);
 
         nw4r::math::VEC3 offset;
         RotateVec(&offset, rot, pThis->mpHolder->mUnkB4);
         pThis->mMtx._03 = pos.x + offset.x;
-        pThis->mMtx._13 = pos.y + offset.y;
         pThis->mMtx._23 = pos.z + offset.z;
+        pThis->mMtx._13 = pos.y + offset.y;
 
         pThis->mpHolder->mRot = rot;
         pThis->mpHolder->mPos = pos;
@@ -1251,10 +1245,27 @@ extern "C" void fn_802D7920(RPBoxHead* pThis) {
 }
 
 /**
+ * @brief Moves the two hit bodies with the torso
+ *
+ * @param pThis Torso
+ */
+// fabricated
+static inline void UpdateHits(RPBoxTorso* pThis) {
+    for (int i = 0; i < 2; i++) {
+        nw4r::math::VEC3 pos(0.0f, i == 0 ? pThis->mUnk4B8 : pThis->mUnk4BC,
+                             0.0f);
+        if (i == 0) {
+            PSMTXMultVec(pThis->mUnk1A8, pos, pos);
+        }
+        PSMTXMultVec(pThis->mMtx, pos, pos);
+        pThis->mpHits[i]->mPos = pos;
+        pThis->mpHits[i]->SetRadius(pThis->mUnk4B4);
+    }
+}
+
+/**
  * @brief Poses the torso from the root and places its collision shapes
  */
-// TODO(fork): 99.4% regalloc: float registers in the inlined lerps, and the
-// hits loop's index/pointer registers are swapped
 extern "C" void fn_802D5F08(RPBoxTorso* pThis) {
     fn_802D8CE4(pThis);
 
@@ -1288,22 +1299,14 @@ extern "C" void fn_802D5F08(RPBoxTorso* pThis) {
     fn_802D558C(pThis);
     fn_801C116C(pThis->mpRope, &pThis->mMtx);
 
-    for (int i = 0; i < 2; i++) {
-        nw4r::math::VEC3 pos(0.0f, i == 0 ? pThis->mUnk4B8 : pThis->mUnk4BC,
-                             0.0f);
-        if (i == 0) {
-            PSMTXMultVec(pThis->mUnk1A8, pos, pos);
-        }
-        PSMTXMultVec(pThis->mMtx, pos, pos);
-        pThis->mpHits[i]->mPos = pos;
-        pThis->mpHits[i]->SetRadius(pThis->mUnk4B4);
-    }
+    UpdateHits(pThis);
 }
 
 /**
  * @brief Turns the torso's second joint to face along the legs
  */
-// TODO(fork): 97.7% regalloc: float register allocation
+// TODO(fork): 99.2% registers: the instruction stream matches retail; the two leg
+// bodies and the legs/spine slot pointers take each other's callee-saved registers.
 extern "C" void fn_802D5B3C(RPBoxTorso* pThis) {
     RPBoxBallBody* pLegA = pThis->mpBoxer->mpLegs[0]->mpHolder;
     RPBoxBallBody* pLegB = pThis->mpBoxer->mpLegs[1]->mpHolder;
@@ -1318,8 +1321,10 @@ extern "C" void fn_802D5B3C(RPBoxTorso* pThis) {
     if (mag > 0.0f) {
         legs *= 1.0f / mag;
 
-        nw4r::math::VEC3 mid = (pLegA->mPos + pLegB->mPos) * 0.5f;
         nw4r::math::VEC3 spine;
+        nw4r::math::VEC3 mid;
+        nw4r::math::VEC3Add(&mid, &pLegA->mPos, &pLegB->mPos);
+        nw4r::math::VEC3Scale(&mid, &mid, 0.5f);
         nw4r::math::VEC3Sub(&spine, &pThis->mpHolder->mPos, &mid);
         mag = PSVECMag(spine);
         if (mag > 0.0f) {
@@ -1544,20 +1549,44 @@ extern "C" void fn_802D907C(UnkBoxer* pBoxer, nw4r::math::VEC3* pOut,
 }
 
 /**
+ * @brief Builds the collision data of one point of the torso
+ *
+ * fabricated; TODO(fork): the null check retail emits around the whole body of
+ * `new RPBoxTorsoHit` says the data is built in the constructor, and the stores
+ * of its fields sit inside it, but nothing names this constructor. The
+ * declaration is in RPBoxBody.h.
+ */
+RPBoxTorsoHit::RPBoxTorsoHit(RPBoxTorso* pOwner, u8 index) {
+    RPBoxBallHitData* pData = new RPBoxBallHitData;
+    pData->mKind = 0;
+    pData->mId = pOwner->mpBoxer->mNo;
+    pData->mUnk6 = 4;
+    pData->mUnk8 = index;
+    pData->mpOwner = pOwner;
+    unk40 = pData;
+}
+
+/**
  * @brief Creates the torso's rope body and collision shapes
  */
-// TODO(fork): 91.7% regalloc: load order of the body data copies
+// TODO(fork): 96.7% registers: retail keeps the three aggregate copies' own base
+// pointer (addi r4, base, 0x26C; lwz r5, 4(r4)) where we read the same words
+// through the pool base, so every scratch GPR of the block sits one lower; and
+// the `mr` that sets up the hits loop's virtual call comes before the store in
+// ours and after it in retail. Reading the members through a pointer local to
+// the pool and copying them through an inline that takes their address were
+// both measured: the first compiles alike, the second is far worse
 extern "C" void fn_802D6DEC(RPBoxTorso* pThis) {
     Vec vec260 = lbl_8038FBC8.mTorsoUnk260;
     pThis->mUnk43C = vec260;
     pThis->mUnk448 = 1.0f;
     pThis->mUnk44C = -0.3f;
+    pThis->mUnk474 = 0.1f;
     pThis->mUnk450 = 0.5f;
     pThis->mUnk454 = 2.0f;
     pThis->mUnk458 = 0.6f;
     Vec vec26C = lbl_8038FBC8.mTorsoUnk26C;
     pThis->mUnk468 = vec26C;
-    pThis->mUnk474 = 0.1f;
     pThis->mUnk478 = 0.15f;
     pThis->mUnk47C = 1.0f;
     pThis->mUnk480 = 0.2f;
@@ -1593,14 +1622,7 @@ extern "C" void fn_802D6DEC(RPBoxTorso* pThis) {
     fn_802D7184(reinterpret_cast<Unk802D7184*>(pRope), pThis);
 
     for (int i = 0; i < 2; i++) {
-        RPBoxTorsoHit* pHit = new RPBoxTorsoHit;
-        RPBoxBallHitData* pData = new RPBoxBallHitData;
-        pData->mKind = 0;
-        pData->mId = pThis->mpBoxer->mNo;
-        pData->mUnk6 = 4;
-        pData->mUnk8 = static_cast<u8>(i);
-        pData->mpOwner = pThis;
-        pHit->unk40 = pData;
+        RPBoxTorsoHit* pHit = new RPBoxTorsoHit(pThis, static_cast<u8>(i));
         pThis->mpHits[i] = pHit;
         pHit->unk0C();
     }
@@ -1700,9 +1722,16 @@ struct UnkBoxAttack {
 /**
  * @brief Lands a punch on a boxer
  */
-// TODO(fork): 85.2% regalloc: float register allocation across the reaction branches
+// TODO(fork): 97.6% registers: retail's compare tree and the whole case body
+// match, including its stack slots; what is left is the prologue's interleaving
+// of the punch count with the saved-register stores, and the register the near
+// call keeps its rate in (ours f21, retail the freed scale slot f31)
 extern "C" bool fn_802D930C(UnkBoxer* pBoxer, UnkBoxAttack* pAttack, f32 a,
                             f32 b) {
+    nw4r::math::VEC3 dir;
+    nw4r::math::VEC3 pos;
+    f32 scale;
+    f32 power;
     bool knocked = false;
     f32 headRate = 1.0f;
     f32 bodyRate = 1.0f;
@@ -1726,30 +1755,32 @@ extern "C" bool fn_802D930C(UnkBoxer* pBoxer, UnkBoxAttack* pAttack, f32 a,
     }
 
     f32 extra = 0.0f;
-    f32 power;
     switch (pAttack->mKind) {
+    // retail's tree sends the third punch kind into the same body
+    case 3:
     case 4:
     case 8: {
-        f32 scale;
         if (pAttack->mKind == 4) {
             scale = 0.5f;
         } else {
             scale = 1.0f;
         }
         f32 damage = pAttack->mUnk28 * pAttack->mUnkF0;
+        f32 impact = pAttack->mUnkD0 * damage + pAttack->mUnkE0;
         pBoxer->mUnk1B8 = damage;
         power = 1.0f;
-        if (pAttack->mUnkD0 * damage + pAttack->mUnkE0 > 0.0f) {
+        if (impact > 0.0f) {
             pBoxer->mUnk78 = 2;
             pBoxer->mUnk98 = 1;
             pBoxer->mUnk3E0 = pBoxer->mUnk1F8;
             if (fn_802D98BC(pBoxer, 33) &&
                 (lbl_804BF958->unkB4->mFlags & 1)) {
+                f32 first, second;
                 f32 total = pAttack->mUnkD0 * (pAttack->mUnk28 *
                                                pAttack->mUnkF0) +
                             pAttack->mUnkE0;
-                f32 first = total * fn_802FD2B8(pAttack);
-                f32 second = total * fn_802FD2B8(pAttack);
+                first = total * fn_802FD2B8(pAttack);
+                second = total * fn_802FD2B8(pAttack);
                 knocked = fn_803057C0(pBoxer->mpStrength, scale * second,
                                       first);
             }
@@ -1761,18 +1792,22 @@ extern "C" bool fn_802D930C(UnkBoxer* pBoxer, UnkBoxAttack* pAttack, f32 a,
         f32 head = 4.0f * extra + headRate;
         RPBoxBallBody* pBody = pBoxer->mpUnk3E4->mpHolder;
         f32 dirRate = b * (bodyRate + extra);
-        nw4r::math::VEC3 offset;
-        nw4r::math::VEC3Sub(&offset, &pAttack->mPos, &pBody->mPos);
-        fn_801BA41C(pBoxer->mpUnk3E4->mpHolder, offset, pAttack->mDir, 0.0f,
-                    dirRate);
-
+        nw4r::math::VEC3 offset(
+            pAttack->mPos.x - pBody->mPos.x,
+            pAttack->mPos.y - pBody->mPos.y,
+            pAttack->mPos.z - pBody->mPos.z);
         f32 rate = a * head;
+        fn_801BA41C(pBody, offset, pAttack->mDir, 0.0f, dirRate);
+
+        f32 dirX = pAttack->mDir.x;
+        f32 dirY = pAttack->mDir.y;
+        f32 dirZ = pAttack->mDir.z;
         pBody = pBoxer->mpUnk3E4->mpHolder;
-        pBody->mForce.x += rate * pAttack->mDir.x;
+        pBody->mForce.x += rate * dirX;
         pBody = pBoxer->mpUnk3E4->mpHolder;
-        pBody->mForce.y += rate * pAttack->mDir.y;
+        pBody->mForce.y += rate * dirY;
         pBody = pBoxer->mpUnk3E4->mpHolder;
-        pBody->mForce.z += rate * pAttack->mDir.z;
+        pBody->mForce.z += rate * dirZ;
         break;
     }
     case 1:
@@ -1799,10 +1834,8 @@ extern "C" bool fn_802D930C(UnkBoxer* pBoxer, UnkBoxAttack* pAttack, f32 a,
         power * (pAttack->mUnkD0 * (pAttack->mUnk28 * pAttack->mUnkF0) +
                  pAttack->mUnkE0);
     if (strength > 0.0f) {
-        nw4r::math::VEC3 dir;
         nw4r::math::VEC3TransformNormal(&dir, &pBoxer->mUnk14C,
                                         &pAttack->mUnk2C);
-        nw4r::math::VEC3 pos;
         PSMTXMultVec(pBoxer->mUnk14C, pAttack->mPos, pos);
         fn_80302AFC(pBoxer->mpRoot, &pos, &dir, strength,
                     turnRate * (4.0f * extra + headRate),
@@ -1816,14 +1849,7 @@ extern "C" bool fn_802D930C(UnkBoxer* pBoxer, UnkBoxAttack* pAttack, f32 a,
  */
 static inline f32 BoxerLean(const UnkBoxer* pBoxer) {
     if (pBoxer->mUnk70 == 0) {
-        f32 value = pBoxer->mUnk84;
-        f32 ratio = 0.0f;
-        if (value <= 0.0f) {
-        } else if (value >= 30.0f) {
-            ratio = 1.0f;
-        } else {
-            ratio = (value - 0.0f) / 30.0f;
-        }
+        f32 ratio = Remap(pBoxer->mUnk84, 0.0f, 30.0f);
         return 0.25f * ratio *
                lbl_804C4E0C[((pBoxer->mLook.mFlags >> 6) & 1) ^ 1];
     }
@@ -1833,8 +1859,15 @@ static inline f32 BoxerLean(const UnkBoxer* pBoxer) {
 /**
  * @brief Leans the torso's hit matrices after the boxer
  */
-// TODO(fork): 90.0% codegen: boxer lean and quaternion helpers allocate differently
+// TODO(fork): 94.89% registers: the frame, the slots and the instruction count
+// are retail's; what is left is the float register map of the two paired-single
+// projection blocks and of the head-lift blend, where retail loads the right
+// operand of each difference first
 extern "C" void fn_802D558C(RPBoxTorso* pThis) {
+    nw4r::math::MTX34 mtx;
+    nw4r::math::MTX34 inv;
+    nw4r::math::MTX34 rot;
+    nw4r::math::VEC3 pos;
     nw4r::math::VEC3 side;
     GetColumn(pThis->mMtx, 0, &side);
     nw4r::math::VEC3 up;
@@ -1842,26 +1875,26 @@ extern "C" void fn_802D558C(RPBoxTorso* pThis) {
     nw4r::math::VEC3 front;
     GetColumn(pThis->mMtx, 2, &front);
 
-    nw4r::math::MTX34 inv;
     PSMTXInverse(pThis->mMtx, inv);
 
+    UnkBoxer* pBoxer = pThis->mpBoxer;
     nw4r::math::VEC3 boxerSide;
-    GetColumn(pThis->mpBoxer->mMtx, 0, &boxerSide);
+    GetColumn(pBoxer->mMtx, 0, &boxerSide);
     nw4r::math::VEC3 boxerUp;
-    GetColumn(pThis->mpBoxer->mMtx, 1, &boxerUp);
+    GetColumn(pBoxer->mMtx, 1, &boxerUp);
     nw4r::math::VEC3 boxerFront;
-    GetColumn(pThis->mpBoxer->mMtx, 2, &boxerFront);
+    GetColumn(pBoxer->mMtx, 2, &boxerFront);
 
     f32 lean = BoxerLean(pThis->mpBoxer);
 
-    nw4r::math::MTX34 rot;
     PSMTXRotAxisRad(rot, boxerUp, pThis->mUnk44C * (3.1415927f * lean));
     nw4r::math::VEC3 dir;
     nw4r::math::VEC3TransformNormal(&dir, &pThis->mpBoxer->mUnk14C, &up);
     pThis->mUnk404.x = up.x;
     pThis->mUnk404.z = up.z;
 
-    f32 along = nw4r::math::VEC3Dot(&boxerUp, &side) - 0.0f;
+    f32 start = 0.0f;
+    f32 along = nw4r::math::VEC3Dot(&boxerUp, &side) - start;
     side.x -= along * boxerUp.x;
     side.y -= along * boxerUp.y;
     side.z -= along * boxerUp.z;
@@ -1871,11 +1904,11 @@ extern "C" void fn_802D558C(RPBoxTorso* pThis) {
     side.y += 0.5f * (boxerSide.y - side.y);
     side.z += 0.5f * (boxerSide.z - side.z);
 
-    nw4r::math::MTX34 mtx;
     f32 mag = PSVECMag(side);
     if (mag > 0.0f) {
         side *= 1.0f / mag;
-        along = nw4r::math::VEC3Dot(&boxerUp, &front) - 0.0f;
+        start = 0.0f;
+        along = nw4r::math::VEC3Dot(&boxerUp, &front) - start;
         front.x -= along * boxerUp.x;
         front.y -= along * boxerUp.y;
         front.z -= along * boxerUp.z;
@@ -1886,12 +1919,15 @@ extern "C" void fn_802D558C(RPBoxTorso* pThis) {
             SetMtxAxis(&mtx, &boxerUp, 1);
             SetMtxAxis(&mtx, &front, 2);
 
-            nw4r::math::VEC3 lifted(pThis->mMtx._01, pThis->mMtx._11,
-                                    pThis->mMtx._21);
-            UnkBoxTorso* pTorso = pThis->mpBoxer->mpTorso;
-            nw4r::math::VEC3 bent(pTorso->mUnk33C._01, pTorso->mUnk33C._11,
-                                  pTorso->mUnk33C._21);
-            BlendVec(&lifted, lifted, bent, 0.8f);
+            nw4r::math::VEC3 lifted;
+            lifted.x = pThis->mMtx._01;
+            lifted.y = pThis->mMtx._11;
+            lifted.z = pThis->mMtx._21;
+            nw4r::math::VEC3 spine(pThis->mpBoxer->mpTorso->mMtx._01, pThis->mpBoxer->mpTorso->mMtx._11,
+                                   pThis->mpBoxer->mpTorso->mMtx._21);
+            nw4r::math::VEC3 bent(pThis->mpBoxer->mpTorso->mUnk33C._01, pThis->mpBoxer->mpTorso->mUnk33C._11,
+                                  pThis->mpBoxer->mpTorso->mUnk33C._21);
+            BlendVec(&lifted, spine, bent, 0.8f);
             PSVECNormalize(lifted, lifted);
             SetMtxAxis(&pThis->mUnk3A4, &side, 0);
             SetMtxAxis(&pThis->mUnk3A4, &lifted, 1);
@@ -1903,9 +1939,9 @@ extern "C" void fn_802D558C(RPBoxTorso* pThis) {
     PSMTXConcat(mtx, rot, mtx);
 
     f32 height = pThis->mUnk43C.y;
-    nw4r::math::VEC3 pos(up.x * height + pThis->mpHolder->mPos.x,
-                         up.y * height + pThis->mpHolder->mPos.y,
-                         up.z * height + pThis->mpHolder->mPos.z);
+    pos.x = up.x * height + pThis->mpHolder->mPos.x;
+    pos.y = up.y * height + pThis->mpHolder->mPos.y;
+    pos.z = up.z * height + pThis->mpHolder->mPos.z;
     f32 sideOfs = pThis->mUnk43C.x * pThis->mpBoxer->mpArm->mUnk38;
     pos.x += boxerSide.x * sideOfs;
     pos.y += boxerSide.y * sideOfs;
@@ -1950,9 +1986,19 @@ static inline void MakeRotation(Quaternion* pOut,
 }
 
 /**
+ * @brief Blends two values
+ */
+static inline f32 BlendValue(f32 a, f32 b, f32 t) {
+    return a * (1.0f - t) + b * t;
+}
+
+/**
  * @brief Nods the head and turns it towards what it watches
  */
-// TODO(fork): 80.8% codegen: quaternion helpers allocate differently; larger frame in ours
+// TODO(fork): 96.02% registers: the frame matches retail's 0x150 and every
+// instruction is the right shape; retail keeps one more saved GPR live (r30,
+// the address of `dir`) across the two rotation calls and the float map of the
+// inlined MakeRotation/RotateVec block differs
 extern "C" void fn_802D7B24(RPBoxHead* pThis) {
     pThis->mUnk13C = 0;
     pThis->mUnk44 &= ~0xC;
@@ -1964,7 +2010,7 @@ extern "C" void fn_802D7B24(RPBoxHead* pThis) {
     }
 
     if (pThis->mUnk1A4 >= 0.0f) {
-        pThis->mUnk1A4 += lbl_804BDC30;
+        pThis->mUnk1A4 += GetFrameStep();
         if (pThis->mUnk1A4 >= pThis->mUnk1A8) {
             pThis->mUnk1A4 = -1.0f;
         } else {
@@ -1974,22 +2020,22 @@ extern "C" void fn_802D7B24(RPBoxHead* pThis) {
             } else if (ratio > 1.0f) {
                 ratio = 1.0f;
             }
-            pThis->mUnk1C4.x = pThis->mUnk1D0.x * (1.0f - ratio) +
-                               pThis->mUnk1DC.x * ratio;
+            pThis->mUnk1C4.x =
+                BlendValue(pThis->mUnk1D0.x, pThis->mUnk1DC.x, ratio);
         }
     } else {
-        f32 rate = pThis->mUnk158 * lbl_804BDC30;
-        pThis->mUnk1C4.x = pThis->mUnk1C4.x * (1.0f - rate) + 0.0f * rate;
+        f32 rate = pThis->mUnk158 * GetFrameStep();
+        pThis->mUnk1C4.x = BlendValue(pThis->mUnk1C4.x, 0.0f, rate);
 
         UnkGloveArm* pArm = pThis->mpBoxer->mpArm;
-        f32 lean = __fabsf(pArm->mUnk8C);
+        f32 lean = __fabsf(pArm->mUnk88);
         f32 amount = 0.0f;
         if (lean > 0.0f && __fabsf(pArm->mUnk40) > pThis->mUnk178) {
             f32 limit =
-                pArm->mUnk8C < 0.0f ? pThis->mUnk168.x : pThis->mUnk168.y;
+                pArm->mUnk88 < 0.0f ? pThis->mUnk168.x : pThis->mUnk168.y;
             f32 value = pThis->mUnk15C.x * (1.0f - lean) + limit * lean;
-            pThis->mUnk1DC.x = value * (pArm->mUnk8C > 0.0f ? 1.0f : -1.0f);
-            amount = __fabsf(pArm->mUnk8C);
+            pThis->mUnk1DC.x = value * (pArm->mUnk88 > 0.0f ? 1.0f : -1.0f);
+            amount = __fabsf(pArm->mUnk88);
         }
         if (amount > 0.0f) {
             pThis->mUnk1A4 = 0.0f;
@@ -1999,8 +2045,11 @@ extern "C" void fn_802D7B24(RPBoxHead* pThis) {
         }
     }
 
-    nw4r::math::VEC3 lean(pThis->mpBoxer->mpTorso->mMtx._01, 1.0f, 0.0f);
-    lean.x *= 0.5f;
+    nw4r::math::VEC3 lean;
+    lean.x = pThis->mpBoxer->mpTorso->mMtx._01;
+    lean.y = 1.0f;
+    lean.x *= 0.8f;
+    lean.z = 0.0f;
     PSVECNormalize(lean, lean);
     pThis->mUnk23C._01 = lean.x;
     pThis->mUnk23C._11 = lean.y;
@@ -2010,7 +2059,10 @@ extern "C" void fn_802D7B24(RPBoxHead* pThis) {
     nw4r::math::VEC3Sub(&dir, &pThis->mUnk1B8, &pThis->mpHolder->mPos);
     f32 mag = PSVECMag(dir);
     if (mag > 0.0f) {
-        dir *= 1.0f / mag;
+        f32 scale = 1.0f / mag;
+        dir.x *= scale;
+        dir.y *= scale;
+        dir.z *= scale;
 
         nw4r::math::VEC3 front;
         GetColumn(pThis->mpBoxer->mMtx, 2, &front);
@@ -2021,9 +2073,8 @@ extern "C" void fn_802D7B24(RPBoxHead* pThis) {
 
         Quaternion step;
         MakeRotation(&step, pThis->mUnk1AC, dir,
-                     pThis->mUnk19C * (pThis->mUnk154 * lbl_804BDC30));
-        nw4r::math::VEC3 prev = pThis->mUnk1AC;
-        RotateVec(&pThis->mUnk1AC, step, prev);
+                     pThis->mUnk19C * (pThis->mUnk154 * GetFrameStep()));
+        RotateVec(&pThis->mUnk1AC, step, pThis->mUnk1AC);
     }
 
     pThis->mUnk23C._02 = pThis->mUnk1AC.x;
@@ -2045,22 +2096,30 @@ extern "C" void fn_802D7B24(RPBoxHead* pThis) {
 }
 
 /**
+ * @brief Maps a value from one range into [0, 1], clamped
+ */
+static inline f32 Remap(f32 value, f32 lo, f32 hi) {
+    if (value <= lo) {
+        return 0.0f;
+    } else if (value >= hi) {
+        return 1.0f;
+    }
+    return (value - lo) / hi;
+}
+
+/**
  * @brief Updates the torso's lean and carries its joints along
  */
-// TODO(fork): 87.1% codegen: boxer lean and quaternion helpers allocate differently
+// TODO(fork): 89.83% registers: complete and plausible body with retail's
+// shapes; the frame is 0x10 under retail's 0x1e0 because our `pos` reuses the
+// second translate slot retail keeps apart, the four curve reads each rebuild
+// the table address where retail holds one base register, and the float map of
+// the three curve blocks is what is left
 extern "C" void fn_802D6230(RPBoxTorso* pThis) {
-    pThis->mAction.Calc(lbl_804BDC30);
+    pThis->mAction.Calc(GetFrameStep());
     switch (pThis->mAction.mState) {
     case 1: {
-        f32 timer = pThis->mAction.mTimer;
-        f32 ratio;
-        if (timer <= 0.0f) {
-            ratio = 0.0f;
-        } else if (timer >= 10.0f) {
-            ratio = 1.0f;
-        } else {
-            ratio = (timer - 0.0f) / 10.0f;
-        }
+        f32 ratio = Remap(pThis->mAction.mTimer, 0.0f, 10.0f);
         pThis->mUnk58 = 1.0f - ratio * (ratio * (ratio * ratio));
         if (pThis->mUnk58 <= 0.0f) {
             pThis->mUnk58 = 0.0f;
@@ -2073,18 +2132,18 @@ extern "C" void fn_802D6230(RPBoxTorso* pThis) {
         break;
     }
 
-    pThis->mState.Calc(lbl_804BDC30);
+    pThis->mState.Calc(GetFrameStep());
     switch (pThis->mState.mState) {
     case 0:
         if (pThis->mState.mTimer >= pThis->mUnk4C4) {
-            pThis->mUnk410 += pThis->mUnk4C8 * lbl_804BDC30;
+            pThis->mUnk410 += pThis->mUnk4C8 * GetFrameStep();
             if (pThis->mUnk410 >= 1.0f) {
                 pThis->mUnk410 = 1.0f;
             }
         }
         break;
     case 1:
-        pThis->mUnk410 -= pThis->mUnk4CC * lbl_804BDC30;
+        pThis->mUnk410 -= pThis->mUnk4CC * GetFrameStep();
         if (pThis->mUnk410 <= pThis->mUnk4D0) {
             pThis->mUnk410 = pThis->mUnk4D0;
         }
@@ -2122,7 +2181,7 @@ extern "C" void fn_802D6230(RPBoxTorso* pThis) {
     yaw._13 = 0.0f;
     yaw._23 = 0.25f;
 
-    f32 rate = pThis->mUnk474 * lbl_804BDC30;
+    f32 rate = pThis->mUnk474 * GetFrameStep();
     nw4r::math::VEC3 trans(pThis->mUnk148._03, pThis->mUnk148._13,
                            pThis->mUnk148._23);
     Quaternion from;
@@ -2146,19 +2205,20 @@ extern "C" void fn_802D6230(RPBoxTorso* pThis) {
     nw4r::math::VEC3 axisZ;
     GetColumn(inv, 2, &axisZ);
 
-    nw4r::math::VEC3 top(0.0f, 1.0f, 0.0f);
-    nw4r::math::VEC3 face(0.0f, 0.0f, 1.0f);
+    f32 zero = 0.0f;
+    nw4r::math::VEC3 top(zero, 1.0f, zero);
+    nw4r::math::VEC3 face(zero, zero, 1.0f);
     f32 scale = pThis->mUnk468.z * pArm->mUnk4C;
-    top.x = axisX.x * scale + 0.0f;
+    top.x = axisX.x * scale + zero;
     top.y = axisX.y * scale + 1.0f;
-    top.z = axisX.z * scale + 0.0f;
+    top.z = axisX.z * scale + zero;
     scale = pThis->mUnk468.x * pArm->mUnk44;
     top.x += axisZ.x * scale;
     top.y += axisZ.y * scale;
     top.z += axisZ.z * scale;
     scale = pThis->mUnk468.y * pArm->mUnk48;
-    face.x = axisX.x * scale + 0.0f;
-    face.y = axisX.y * scale + 0.0f;
+    face.x = axisX.x * scale + zero;
+    face.y = axisX.y * scale + zero;
     face.z = axisX.z * scale + 1.0f;
     PSVECNormalize(top, top);
     PSVECNormalize(face, face);
@@ -2168,7 +2228,7 @@ extern "C" void fn_802D6230(RPBoxTorso* pThis) {
     SetMtxAxis(&spine, &face, 2);
     RPUtlDohMath::MTX34Normalize(&spine, &spine, RPUtlDohMath::AxisOrder_YZ);
 
-    rate = pThis->mUnk478 * lbl_804BDC30;
+    rate = pThis->mUnk478 * GetFrameStep();
     nw4r::math::VEC3 offset(pThis->mUnk1D8._03, pThis->mUnk1D8._13,
                             pThis->mUnk1D8._23);
     Quaternion from2;
@@ -2201,7 +2261,7 @@ extern "C" void fn_802D6230(RPBoxTorso* pThis) {
 }
 
 //! Whether the boxer's cue can be shown, one condition on top of the next
-static inline bool IsBoxerCued(UnkBoxer* pBoxer) {
+static inline bool IsBoxerCued(const UnkBoxer* pBoxer) {
     bool stalled;
     bool arm;
     bool both;
@@ -2220,7 +2280,7 @@ static inline bool IsBoxerCued(UnkBoxer* pBoxer) {
     stalled = false;
     if (pBoxer->mUnk74 == 1) {
         f32 time = static_cast<u32>(pBoxer->mUnk84);
-        if (time * lbl_804BDC30 > 80.0f) {
+        if (time * GetFrameStep() > 80.0f) {
             stalled = true;
         }
     }
@@ -2248,12 +2308,6 @@ static inline bool IsBoxerCued(UnkBoxer* pBoxer) {
     return result;
 }
 
-//! fabricated
-static inline int AnyArmReady(const UnkBoxer* pBoxer) {
-    return 0.0f == pBoxer->mpArms[0]->mUnk4E4 ||
-           0.0f == pBoxer->mpArms[1]->mUnk4E4;
-}
-
 //! Seconds the boxer has spent in its state
 static inline f32 GetBoxerTime(const UnkBoxer* pBoxer) {
     return pBoxer->mUnk84;
@@ -2262,11 +2316,8 @@ static inline f32 GetBoxerTime(const UnkBoxer* pBoxer) {
 /**
  * @brief Answers one question about what a boxer is doing
  */
-// TODO(fork): 99% regalloc: registers of a few results, the float load order of
-// case 5, and case 19 starts its value at 1 in retail. The != false chain of
-// case 23 and AnyArmReady returning int are what reproduce the codegen.
-extern "C" s32 fn_802D98BC(void* pObj, s32 query) {
-    UnkBoxer* pBoxer = static_cast<UnkBoxer*>(pObj);
+extern "C" s32 fn_802D98BC(const void* pObj, s32 query) {
+    const UnkBoxer* pBoxer = static_cast<const UnkBoxer*>(pObj);
 
     switch (query) {
     case 0:
@@ -2274,15 +2325,17 @@ extern "C" s32 fn_802D98BC(void* pObj, s32 query) {
     case 1:
         return (pBoxer->mpArms[0]->mUnk4D4 == 2 && pBoxer->mpArms[0]->mUnk3E0 == 6) ||
                (pBoxer->mpArms[1]->mUnk4D4 == 2 && pBoxer->mpArms[1]->mUnk3E0 == 6);
-    case 2:
-        return pBoxer->mpPartner != NULL &&
-               fn_802D98BC(pBoxer->mpPartner, 1);
+    case 2: {
+        const UnkBoxer* pPartner = pBoxer->mpPartner;
+        return pPartner != NULL && fn_802D98BC(pPartner, 1);
+    }
     case 3:
         return ((pBoxer->mpArms[0]->mUnk680 & 0x20) && pBoxer->mpArms[0]->mUnk3E0 == 6) ||
                ((pBoxer->mpArms[1]->mUnk680 & 0x20) && pBoxer->mpArms[1]->mUnk3E0 == 6);
-    case 4:
-        return pBoxer->mpPartner != NULL &&
-               fn_802D98BC(pBoxer->mpPartner, 3);
+    case 4: {
+        const UnkBoxer* pPartner = pBoxer->mpPartner;
+        return pPartner != NULL && fn_802D98BC(pPartner, 3);
+    }
     case 5:
         return IsBoxerCued(pBoxer);
     case 6:
@@ -2318,7 +2371,9 @@ extern "C" s32 fn_802D98BC(void* pObj, s32 query) {
         return (pBoxer->mpArms[0]->mUnk680 & 0x2) ||
                (pBoxer->mpArms[1]->mUnk680 & 0x2);
     case 19:
-        return fn_802D98BC(pBoxer, 29) && AnyArmReady(pBoxer);
+        return fn_802D98BC(pBoxer, 29) &&
+               (pBoxer->mpArms[0]->GetUnk4E4() == 0.0f ||
+                pBoxer->mpArms[1]->GetUnk4E4() == 0.0f);
     case 20:
         return (pBoxer->mpArms[0]->mUnk680 & 0x80) ||
                (pBoxer->mpArms[1]->mUnk680 & 0x80);

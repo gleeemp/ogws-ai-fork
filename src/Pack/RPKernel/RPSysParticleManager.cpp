@@ -85,9 +85,16 @@ void RPSysParticleManager::SetParticleLife(u16 life) {
  *
  * @param rSize New size
  */
-// TODO(fork): 50% scheduling: the first mismatch is at +0x4, where the target stores the flag
-// word before its float loads and ours hoists the loads above the flag store; the reference
-// keeps that order with a scheduling pragma, which the gate refuses.
+// TODO(fork): 50% scheduling: retail keeps the flag read-modify-write contiguous
+// (lwz; ori; stw) before loading rSize; with scheduling on, every spelling tried
+// fills that window with the two independent loads. The unit's scheduling flag is
+// the only lever and it costs the unit's seven other functions their match.
+// 12 more spellings (explicit or, VEC2 copy and ctor, const refs, x/y
+// locals) all stay at 4 differing instructions; the original needed a
+// per-function scheduling-off directive, which the gate refuses.
+// Flagsweep over 310 compiler/optimisation/flag sets, -schedule off
+// included, never matched all eight functions of the unit: the flag fixes this
+// one and loses the other seven.
 void RPSysParticleManager::SetParticleSize(const nw4r::math::VEC2& rSize) {
     mModifyFlags |= EFlag_ModifySize;
     f32 y = rSize.y;

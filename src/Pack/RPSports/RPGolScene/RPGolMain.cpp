@@ -11,7 +11,7 @@
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
 #include <Pack/RPSports/RPGolScene/RPGol_802AD660.h>
-#include <Pack/RPSports/RPSportsCommon/Unk803C3860.h>
+#include <Pack/RPAudio/RPSndFxSetup.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
 #include <egg/core.h>
@@ -209,39 +209,12 @@ struct UnkGolReverbArgs {
 };
 
 /**
- * @brief Object holding the sound hook of the golf scene
+ * @brief Sound range and effects of the golf scene
  */
-class UnkGolMainFxHook : public Unk803C3860 {
+class RPGolSndFxSetup : public RPSndFxSetup {
 public:
-    /**
-     * @brief Constructor
-     */
-    UnkGolMainFxHook() {
-        mpSoundMgr = RPSndAudioMgr::instance();
-        field_0x10 = -1;
-    }
-
-    /**
-     * @brief Destructor
-     */
-    virtual ~UnkGolMainFxHook(); // at 0x8
-
-    /**
-     * @brief Configures the reverb of the golf sound effects
-     *
-     * @param flag Whether the reverb is already configured
-     */
-    virtual void vf0C(s32 flag); // at 0xC
-
-private:
-    s32 field_0x10;             // offset 0x10, size 0x4
-    RPSndAudioMgr* mpSoundMgr;  // offset 0x14, size 0x4
+    virtual void setFx(s32 type); // at 0xC
 };
-
-/**
- * @brief Destructor
- */
-UnkGolMainFxHook::~UnkGolMainFxHook() {}
 
 /**
  * @brief Creates the object owned by this unit
@@ -269,15 +242,14 @@ Unk803C77B4::~Unk803C77B4() {}
 UnkGolMainObj::~UnkGolMainObj() {}
 
 /**
- * @brief Configures the reverb used by the golf sound effects
+ * @brief Sets the 3D sound range and the effects
  *
- * @param pObj Object
- * @param flag Whether the reverb is already configured
+ * @param type Effect set
  */
-extern "C" void fn_8028E664(UnkGolMain* pObj, s32 flag) {
-    switch (flag) {
+void RPGolSndFxSetup::setFx(s32 type) {
+    switch (type) {
     case 0:
-        UnkGolMainContext* pCtx = pObj->pField_0x14;
+        UnkGolMainContext* pCtx = (UnkGolMainContext*)mpAudioMgr;
 
         pCtx->lights[0].field_0x0 = 0x20;
         pCtx->colors[0].r = 1000.0f;
@@ -335,9 +307,9 @@ extern "C" void fn_8028E664(UnkGolMain* pObj, s32 flag) {
 extern "C" void fn_8028E584(UnkGolMain* pObj) {
     RPSndAudioMgr::instance()->configureMiniGame(1);
 
-    UnkGolMainFxHook* pFx = new UnkGolMainFxHook();
+    RPGolSndFxSetup* pFx = new RPGolSndFxSetup();
     pObj->pField_0x08 = pFx;
-    pFx->vf0C(0);
+    pFx->setFx(0);
 
     fn_802BB3D4();
     fn_80294564(lbl_804BF870);
@@ -442,19 +414,15 @@ extern "C" void fn_8028E39C(void) {
  * @brief Updates the mode of the golf main scene
  *
  */
+// TODO(fork): 97.05% registers: retail keeps the config pointer in r5 and the
+// play-mode flag in r3, so it reloads field_94 for the second compare; MWCC
+// reuses r3 for the pointer and r0 for the flag.
 extern "C" void fn_8028E2EC(void*, u32 mode) {
-    bool isAiming = true;
-
-    if (lbl_804BF8C4->field_0x94 != 4 && lbl_804BF8C4->field_0x94 != 7) {
-        isAiming = false;
-    }
-
-    if (!isAiming) {
-        isAiming = (lbl_804BF8C4->field_0x94 == 3) ||
-                   (lbl_804BF8C4->field_0x94 == 6);
-    }
-
-    if (isAiming) {
+    bool isMenu = (lbl_804BF8C4->field_0x94 == 4) ||
+                  (lbl_804BF8C4->field_0x94 == 7);
+    bool isPlay;
+    if (isMenu || (isPlay = (lbl_804BF8C4->field_0x94 == 3 ||
+                            lbl_804BF8C4->field_0x94 == 6))) {
         fn_802937C8(lbl_804BF868);
     }
 

@@ -1,10 +1,13 @@
+#include <Pack/RPSports/RPBsbScene/RPBsb_80265870.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80275424.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRangeBoardData.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80283974.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80283DD4.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbGame.h>
 
 #include <types.h>
 
 // Extern Functions
-extern "C" void fn_80272908(void* pObj);
-extern "C" void fn_802729E4(void* pObj);
 extern "C" void* fn_801F93FC(void* pMgr);
 extern "C" void fn_80271A50(void* pObj, void* pArg);
 extern "C" u32 fn_801F93C4(void* pMgr, void* pArg);
@@ -49,9 +52,7 @@ public:
 };
 
 // Declarations for fn_80282F08
-extern "C" void fn_80272A5C(void* pObj);
 extern "C" void fn_8025749C(void* pOut, void* pIn);
-extern "C" void* fn_80268A30(void* pObj);
 extern "C" void fn_80268894(void* pObj, void* pArg);
 extern "C" void* fn_8026DB18(void* pObj, void* pArg);
 extern "C" void* fn_8026CEA0(void* pObj);
@@ -65,10 +66,7 @@ extern "C" void* fn_801F9390(void* pLayout, s32 index);
 extern "C" s32 fn_801F8470();
 extern "C" void fn_80271B7C(void* pObj);
 extern "C" void* fn_80254340(void* pObj);
-extern "C" void* fn_80283D90(void* pObj);
-extern "C" void* fn_80283F8C(void* pObj);
 extern "C" void* fn_8027B75C(void* pObj);
-extern "C" void* fn_802756B0(void* pObj);
 extern "C" void fn_801C1908(void* pObj);
 extern "C" char lbl_803C70C8[];
 
@@ -82,12 +80,10 @@ extern "C" void fn_80282F08(u8* pThis, u8* pArg) {
     void* pMgr = lbl_804BF740;
     s32 i;
 
-    fn_80272A5C(pThis);
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x18((RPBsbTimer*)pArg);
     fn_8025749C(&v8, *(void**)pArg);
 
-    if ((p = (u8*)::operator new(0x18C)) != NULL) {
-        p = (u8*)fn_80268A30(p);
-    }
+    p = (u8*)new RPBsbUmpire();
     *(u8**)(pThis + 0x118) = p;
     fn_80268894(p, &v8);
 
@@ -140,17 +136,13 @@ extern "C" void fn_80282F08(u8* pThis, u8* pArg) {
     *(f32*)(p + 0x1C) = value;
     *(f32*)(p + 0x20) = value;
 
-    if ((p = (u8*)::operator new(0x30)) != NULL) {
-        p = (u8*)fn_80283D90(p);
-    }
-    *(u8**)(pThis + 0x20C) = p;
-    ((VtObj2*)p)->v1();
+    RPBsbAreaHitLayout* pLayout = new RPBsbAreaHitLayout();
+    *(RPBsbAreaHitLayout**)(pThis + 0x20C) = pLayout;
+    pLayout->create();
 
-    if ((p = (u8*)::operator new(0x24)) != NULL) {
-        p = (u8*)fn_80283F8C(p);
-    }
-    *(u8**)(pThis + 0x204) = p;
-    ((VtObj2*)p)->v1();
+    RPBsbAreaHitChecker* pChecker = new RPBsbAreaHitChecker();
+    *(RPBsbAreaHitChecker**)(pThis + 0x204) = pChecker;
+    pChecker->create();
 
     *(s32*)(*(u8**)(pThis + 0x204) + 0x14) = *(s32*)(pThis + 0x20C);
 
@@ -159,11 +151,9 @@ extern "C" void fn_80282F08(u8* pThis, u8* pArg) {
     }
     *(u8**)(pThis + 0x210) = p;
 
-    if ((p = (u8*)::operator new(0x30)) != NULL) {
-        p = (u8*)fn_802756B0(p);
-    }
-    *(u8**)(pThis + 0x208) = p;
-    ((VtObj2*)p)->v1();
+    RPBsbLytTimer* pTimer = new RPBsbLytTimer();
+    *(RPBsbLytTimer**)(pThis + 0x208) = pTimer;
+    pTimer->create();
 
     *(s32*)(*(u8**)(pThis + 0x208) + 0x14) = *(s32*)(pThis + 0x210);
 
@@ -188,7 +178,7 @@ extern "C" void fn_80282F08(u8* pThis, u8* pArg) {
 extern "C" void fn_80282D6C(Unk803C6FF0* pThis) {
     s32 i;
 
-    fn_802729E4(pThis);
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x1C();
 
     pThis->mpUnk208->unk10();
     pThis->mpUnk204->unk10();
@@ -215,7 +205,7 @@ extern "C" void fn_80282BC8(Unk803C6FF0* pThis) {
     Unk803C70C8Target* pTarget;
     s32 i;
 
-    fn_80272908(pThis);
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x20();
     pThis->mpUnk128->unk14();
 
     pLayout = fn_801F93FC(lbl_804BF740);

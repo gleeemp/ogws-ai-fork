@@ -1,91 +1,69 @@
 #include <Pack/RPKernel.h>
-#include <types.h>
-#include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80272A5C.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8028BFD0.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_80201A48.h>
+
+const char* lbl_804BE7D8 = "baseball.arc";
+const char* lbl_804BE7DC = "pIBbl_00.brlyt";
+const char* lbl_804BE7E0 = "pIBbl_00_in_00.brlan";
+const char* lbl_804BE7E4 = "pIBbl_00_out_00.brlan";
+const char* lbl_804BE7E8 = "pIBbl_00_onLED_00.brlan";
+const char* lbl_804BE7EC = "pIBbl_00_offLED_00.brlan";
+const char* lbl_804BE7F0 = "pIBbl_00_pIFirstBat_00.brlan";
+const char* lbl_804BE7F4 = "pIBbl_00_pIBat_00.brlan";
+
+//! Batting order of the batter
+wchar_t lbl_804A88F0[8];
 
 /**
- * @brief Object whose flags decide the state change
+ * @brief Argument of fn_8028BE54
  */
-struct Unk8028BFD0Flags {
-    u8 pad_00[0x5]; // at 0x0
-    u8 mUnk5;       // at 0x5
+struct Unk8028BE54In {
+    u8 pad_00[0xF6];       // at 0x0
+    u8 fieldF6;            // at 0xF6
+    u8 pad_F7[0x104 - 0xF7]; // at 0xF7
+    s32 field104;          // at 0x104
+    u8 pad_108[0x4DC - 0x108]; // at 0x108
+    s32 field4DC;          // at 0x4DC
 };
 
-/**
- * @brief Object returning the flags above
- */
-struct Unk8028BFD0Inner {
-    u8 pad_00[0x4];              // at 0x0
-    Unk8028BFD0Flags* mpUnk4;    // at 0x4
+struct UnkPaneB7 {
+    u8 pad_00[0xB7]; // at 0x0
+    u8 fieldB7;      // at 0xB7
 };
-
-/**
- * @brief Scene driven by this unit
- */
-class Unk8028BFD0Scene {
-public:
-    virtual void mUnk08(); // at 0x8
-    virtual void mUnk0C(); // at 0xC
-    virtual void mUnk10(); // at 0x10
-    virtual void mUnk14(); // at 0x14
-    virtual void mUnk18(); // at 0x18
-    virtual void mUnk1C(); // at 0x1C
-    virtual void mUnk20(); // at 0x20
-    virtual void mUnk24(); // at 0x24
-    virtual void mUnk28(); // at 0x28
-
-private:
-    u8 pad_04[0x14]; // at 0x4
-
-public:
-    RPSysLayout* mpLayout; // at 0x18
-    u8 pad_1C[0x10];       // at 0x1C
-    f32 mUnk2C;            // at 0x2C
-    u32 mState;            // at 0x30
-    u8 pad_34[0x5];        // at 0x34
-    u8 mUnk39;             // at 0x39
-};
-
-// Declarations of data defined in this unit
-extern const char* lbl_804BE7D8;
-extern const char* lbl_804BE7DC;
 
 // Declarations of data defined in other units
-extern const char* lbl_804BE7E0;
-extern const char* lbl_804BE7E4;
-extern const char* lbl_804BE7E8;
-extern const char* lbl_804BE7EC;
-extern const char* lbl_804BE7F0;
-extern const char* lbl_804BE7F4;
-extern const f32 lbl_804C3E30;
-extern const f32 lbl_804C3E34;
+extern "C" Unk80201A48Mgr* lbl_804BF730;
+extern "C" s32 lbl_804BF740;
+
+// Declarations of functions defined in this unit
+extern "C" void fn_8028BD00(Unk8028C39C* pObj);
+extern "C" void fn_8028BE54(Unk8028C39C* pObj, Unk8028BE54In* pArg);
 
 // Declarations of functions defined in other units
-extern "C" int fn_801BFD0C(Unk8028BFD0Scene* pObj);
-extern "C" void fn_801BFD20(Unk8028BFD0Scene* pObj);
-extern "C" void fn_801BFD48(Unk8028BFD0Scene* pObj, u32 mask, int value);
-extern "C" void fn_801C41F0(void* pPane);
-extern "C" void fn_801C42FC(void* pPane0, void* pPane1);
-extern "C" void fn_801C43E4(Unk8028BFD0Scene* pObj, int id, const char* pName,
-                            int value);
-extern "C" void fn_801C446C(Unk8028BFD0Scene* pObj, int value, int count);
-extern "C" void* fn_801C4528(Unk8028BFD0Scene* pObj, int id);
-extern "C" void* fn_801C4538(Unk8028BFD0Scene* pObj, int id);
-extern "C" void fn_801C4548(Unk8028BFD0Scene* pObj);
-extern "C" void fn_801C45A0(Unk8028BFD0Scene* pObj);
-extern "C" void fn_801C45D4(Unk8028BFD0Scene* pObj, const char* pName0,
-                            const char* pName1);
-extern "C" void fn_8028BD00(Unk8028BFD0Scene* pObj);
-extern "C" void fn_8028BE54(Unk8028BFD0Scene* pObj, int value);
+extern "C" int fn_801BFD0C(void* pObj);
+extern "C" void fn_801BFD20(void* pObj);
+extern "C" void fn_801BFD48(void* pObj, u32 mask, int value);
+extern "C" void fn_801C41F0(RPBsbAnmEntry* pEntry);
+extern "C" void fn_801C42F0(RPBsbAnmEntry* pEntry, void* pPane);
+extern "C" void fn_801C42FC(RPBsbAnmEntry* pEntry, void* pPane);
+extern "C" void fn_801C43D0(Unk803C19A8* pObj, s32 index, void* pPane);
+extern "C" void fn_801C43E4(Unk803C19A8* pObj, s32 index, const char* pName,
+                            s32 count);
+extern "C" void fn_801C446C(Unk803C19A8* pObj, s32 numEntries, s32 numPanes);
+extern "C" void* fn_801C4528(Unk803C19A8* pObj, s32 index);
+extern "C" RPBsbAnmEntry* fn_801C4538(Unk803C19A8* pObj, s32 index);
+extern "C" void fn_801C45D4(Unk803C19A8* pObj, const char* pName,
+                            const char* pLayoutName);
+extern "C" s32 fn_801F93C4(s32 pMgr, s32 index);
+extern "C" void* fn_802593C8(void* pObj);
+extern "C" u32 fn_8025E298(u8* pObj, int index);
 
 /**
- * @brief Object of this unit that extends the layout wrapper
- *
- * TODO(fork): placeholder name, taken from the destructor's address.
+ * @brief Constructor
  */
-class Unk8028C39C : public Unk803C19A8 {
-public:
-    virtual ~Unk8028C39C(); // at 0x8
-};
+Unk8028C39C::Unk8028C39C()
+    : mUnk2C(0.0f), mState(0), mPlayer(0), mUnk38(0), mUnk39(1) {}
 
 /**
  * @brief Destructor
@@ -93,69 +71,63 @@ public:
 Unk8028C39C::~Unk8028C39C() {}
 
 /**
- * @brief Hides six panes of this scene
+ * @brief Allocates the six entries and fifteen panes
  */
-extern "C" void fn_8028C390(Unk8028BFD0Scene* pObj) {
-    fn_801C446C(pObj, 6, 0xF);
+void Unk8028C39C::create() {
+    fn_801C446C(this, 6, 0xF);
 }
 
 /**
  * @brief Sets up the panes of this scene
- *
- * @param pObj Scene to set up
  */
-extern "C" void fn_8028C2D0(Unk8028BFD0Scene* pObj) {
-    fn_801C45D4(pObj, lbl_804BE7D8, lbl_804BE7DC);
+void Unk8028C39C::init() {
+    fn_801C45D4(this, lbl_804BE7D8, lbl_804BE7DC);
 
-    fn_801C43E4(pObj, 0, lbl_804BE7E0, -1);
-    fn_801C43E4(pObj, 1, lbl_804BE7E4, -1);
-    fn_801C43E4(pObj, 2, lbl_804BE7E8, -1);
-    fn_801C43E4(pObj, 3, lbl_804BE7EC, -1);
-    fn_801C43E4(pObj, 4, lbl_804BE7F0, -1);
-    fn_801C43E4(pObj, 5, lbl_804BE7F4, -1);
+    fn_801C43E4(this, 0, lbl_804BE7E0, -1);
+    fn_801C43E4(this, 1, lbl_804BE7E4, -1);
+    fn_801C43E4(this, 2, lbl_804BE7E8, -1);
+    fn_801C43E4(this, 3, lbl_804BE7EC, -1);
+    fn_801C43E4(this, 4, lbl_804BE7F0, -1);
+    fn_801C43E4(this, 5, lbl_804BE7F4, -1);
 
-    pObj->mUnk28();
+    findPanes();
 }
 
 /**
  * @brief Resets the state of this scene
- *
- * @param pObj Scene to reset
  */
-extern "C" void fn_8028C290(Unk8028BFD0Scene* pObj) {
-    pObj->mState = 0;
+void Unk8028C39C::reset() {
+    mState = 0;
 
-    pObj->mpLayout->unbindAllAnmObj();
+    mpLayout->unbindAllAnmObj();
 
-    fn_801C45A0(pObj);
+    Unk803C19A8::calc();
 }
 
 /**
  * @brief Steps the state machine of this scene
- *
- * @param pObj Scene to step
  */
-extern "C" void fn_8028C1A4(Unk8028BFD0Scene* pObj) {
-    fn_8028BD00(pObj);
+int Unk8028C39C::calc() {
+    fn_8028BD00(this);
 
-    switch (pObj->mState) {
+    switch (mState) {
     case 0: {
-        if (((Unk8028BFD0Inner*)fn_801C4538(pObj, 0))->mpUnk4->mUnk5 & 1) {
-            pObj->mState++;
+        if (fn_801C4538(this, 0)->mpAnmObj->isFinished()) {
+            mState++;
         }
         break;
     }
     case 1: {
-        if (pObj->mUnk2C < lbl_804C3E30) {
-            fn_801BFD20(pObj);
-            pObj->mState++;
+        if (mUnk2C < 0.0f) {
+            fn_801BFD20(this);
+            mState++;
         }
         break;
     }
     case 2: {
-        if (((Unk8028BFD0Inner*)fn_801C4538(pObj, 1))->mpUnk4->mUnk5 & 1) {
-            fn_801BFD20(pObj);
-            pObj->mState++;
+        if (fn_801C4538(this, 1)->mpAnmObj->isFinished()) {
+            fn_801BFD20(this);
+            mState++;
         }
         break;
     }
@@ -164,39 +136,40 @@ extern "C" void fn_8028C1A4(Unk8028BFD0Scene* pObj) {
     }
     }
 
-    pObj->mUnk2C -= lbl_804C3E34;
+    mUnk2C -= 1.0f;
 
-    fn_801C45A0(pObj);
+    return Unk803C19A8::calc();
 }
 
 /**
  * @brief Passes the call at 0x00 to the panes of this scene
  */
-extern "C" void fn_8028C1A0(Unk8028BFD0Scene* pObj) {
-    fn_801C4548(pObj);
+int Unk8028C39C::draw() {
+    return Unk803C19A8::draw();
 }
 
 /**
  * @brief Steps the fade of this scene
  */
-extern "C" void fn_8028C19C(Unk8028BFD0Scene* pObj) {
-    fn_801BFD20(pObj);
+void Unk8028C39C::VF_0x24() {
+    fn_801BFD20(this);
 }
 
 /**
  * @brief Sets up the panes of this scene
  *
  * @param pObj Scene to set up
- * @param value Value passed to the scene setup
+ * @param pArg Batter to show
  * @param duration Value stored at 0x2C
  */
-extern "C" void fn_8028BFD0(Unk8028BFD0Scene* pObj, int value, f32 duration) {
-    pObj->mUnk14();
+extern "C" void fn_8028BFD0(Unk8028C39C* pObj, Unk8028BE54In* pArg,
+                            f32 duration) {
+    pObj->reset();
 
     pObj->mUnk2C = duration;
     pObj->mState = 0;
 
-    fn_8028BE54(pObj, value);
+    fn_8028BE54(pObj, pArg);
 
     pObj->mpLayout->unbindAllAnmObj();
 
@@ -221,4 +194,104 @@ extern "C" void fn_8028BFD0(Unk8028BFD0Scene* pObj, int value, f32 duration) {
     if (fn_801BFD0C(pObj) == 0) {
         fn_801BFD48(pObj, 0x4000, 0);
     }
+}
+
+/**
+ * @brief Fills the score text boxes and colors the picture
+ */
+extern "C" void fn_8028BE54(Unk8028C39C* pObj, Unk8028BE54In* pArg) {
+    RPSysMessage* pMsg = lbl_804BF730->mpMessage;
+
+    RPSysStringUtility::GetStringHalfSizeNumber(pArg->field4DC, lbl_804A88F0, 8,
+                                                false);
+
+    ((RPSysLytTextBox*)fn_801C4528(pObj, 9))
+        ->setText(lbl_804A88F0, 0);
+    ((RPSysLytTextBox*)fn_801C4528(pObj, 0xA))
+        ->setText(lbl_804A88F0, 0);
+    RPSysLytTextBox* pBoxB =
+        (RPSysLytTextBox*)fn_801C4528(pObj, 0xB);
+    pBoxB->setText((const wchar_t*)fn_802593C8(pArg), 0);
+
+    pObj->mUnk39 = 1;
+    for (s32 i = 0; i < 3; i++) {
+        s32 val = fn_8025E298((u8*)pArg, i);
+        RPSysLytTextBox* pBox =
+            (RPSysLytTextBox*)fn_801C4528(pObj, i + 0xC);
+        if (val < 0) {
+            pBox->setText(L"", 0);
+        } else {
+            pBox->setMessage(pMsg, 0x56C2, val, 0);
+            pObj->mUnk39 = 0;
+        }
+    }
+
+    pObj->mPlayer = pArg->field104;
+    if (pArg->fieldF6 != 0) {
+        pObj->mUnk38 = 1;
+        pObj->mpLayout->findPicture("P_playerColor_00")
+            ->applyCpuColor();
+    } else {
+        pObj->mUnk38 = 0;
+        pObj->mpLayout->findPicture("P_playerColor_00")
+            ->applyPlayerColor(pObj->mPlayer);
+    }
+}
+
+/**
+ * @brief Binds the inning LEDs and score text boxes to their animations
+ */
+extern "C" void fn_8028BD00(Unk8028C39C* pObj) {
+    UnkPaneB7* pLed;
+
+    if (pObj->mUnk38 != 0) {
+        pLed = (UnkPaneB7*)fn_801C4528(pObj, 4);
+        pLed->fieldB7 &= ~1;
+        return;
+    }
+
+    pLed = (UnkPaneB7*)fn_801C4528(pObj, 4);
+    pLed->fieldB7 = (pLed->fieldB7 & 0xFE) | 1;
+
+    s32 index = fn_801F93C4(lbl_804BF740, pObj->mPlayer);
+    s32 chan =
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(index)->getChannelID();
+
+    for (s32 i = 0; i < 4; i++) {
+        fn_801C42F0(fn_801C4538(pObj, 2),
+                    fn_801C4528(pObj, i + 5));
+        fn_801C42F0(fn_801C4538(pObj, 3),
+                    fn_801C4528(pObj, i + 5));
+    }
+
+    for (s32 i = 0; i < 4; i++) {
+        if (i == chan) {
+            fn_801C42FC(fn_801C4538(pObj, 2),
+                        fn_801C4528(pObj, i + 5));
+        } else {
+            fn_801C42FC(fn_801C4538(pObj, 3),
+                        fn_801C4528(pObj, i + 5));
+        }
+    }
+}
+
+/**
+ * @brief Finds the layout's panes and text boxes
+ */
+void Unk8028C39C::findPanes() {
+    fn_801C43D0(this, 0, mpLayout->findPane("N_pI_00"));
+    fn_801C43D0(this, 1, mpLayout->findPane("W_base_00"));
+    fn_801C43D0(this, 2, mpLayout->findPane("N_firstBat_00"));
+    fn_801C43D0(this, 3, mpLayout->findPane("N_score_00"));
+    fn_801C43D0(this, 4, mpLayout->findPane("N_LED_00"));
+    fn_801C43D0(this, 5, mpLayout->findPane("P_P1LED_00"));
+    fn_801C43D0(this, 6, mpLayout->findPane("P_P2LED_00"));
+    fn_801C43D0(this, 7, mpLayout->findPane("P_P3LED_00"));
+    fn_801C43D0(this, 8, mpLayout->findPane("P_P4LED_00"));
+    fn_801C43D0(this, 9, mpLayout->findTextBox("T_nBatting_00"));
+    fn_801C43D0(this, 10, mpLayout->findTextBox("T_nBatting_01"));
+    fn_801C43D0(this, 11, mpLayout->findTextBox("T_pName_00"));
+    fn_801C43D0(this, 12, mpLayout->findTextBox("T_score_00"));
+    fn_801C43D0(this, 13, mpLayout->findTextBox("T_score_01"));
+    fn_801C43D0(this, 14, mpLayout->findTextBox("T_score_02"));
 }

@@ -68,79 +68,108 @@ struct Unk80329658 {
  * @param drawSlices Draw the pin slices
  * @param drawBody Draw the body sphere and the state spheres
  */
-// TODO(fork): 70.51% registers: the inlined VEC3 paired-single sequences and the stack
-// slots differ; retail keeps separate matrix temporaries per draw block.
+// TODO(fork): 90.72% registers: the frame is 0x390 against retail's 0x3a0, so
+// every slot above 0x180 sits 0x10 lower and the sites A/B temporaries load in
+// another order; the paired-single temporaries of the four draws carry other
+// register numbers than retail's.
 extern "C" void fn_80329658(Bowling::PinPhysicsBody* pObj, bool drawPinVecs,
                             bool drawSlices, bool drawBody) {
+    nw4r::math::MTX34 mtx;
     nw4r::math::MTX34 bodyMtx(
         pObj->basisX.x, pObj->basisY.x, pObj->basisZ.x, pObj->position.x,
         pObj->basisX.y, pObj->basisY.y, pObj->basisZ.y, pObj->position.y,
         pObj->basisX.z, pObj->basisY.z, pObj->basisZ.z, pObj->position.z);
     nw4r::math::MTX34 invMtx;
     nw4r::math::MTX34Inv(&invMtx, &bodyMtx);
-    nw4r::math::MTX34 mtx;
+
+    GXColor color;
 
     if (drawBody) {
         EGG::DrawGX::BeginDrawSphere();
 
         if (pObj->field_0x264 != 0) {
-            GXColor color = {0xFF, 0xFF, 0x00, 0x60};
+            color.r = 0xFF;
+            color.g = 0xFF;
+            color.b = 0x00;
+            color.a = 0x60;
 
             nw4r::math::MTX34Identity(&mtx);
-            PSMTXScaleApply(mtx, mtx, 0.5f, 0.5f, 0.5f);
+            nw4r::math::VEC3 scale(0.5f, 0.5f, 0.5f);
+            nw4r::math::MTX34Scale(&mtx, &scale, &mtx);
 
             f32 factor = 0.5f + (pObj->field_0x168 - pObj->field_0x16C);
-            nw4r::math::VEC3 pos = pObj->position + pObj->basisY * factor;
-            pos -= pObj->basisX * 0.5f;
-            PSMTXTransApply(mtx, mtx, pos.x, pos.y, pos.z);
+            nw4r::math::VEC3 pos = pObj->position + pObj->basisY * factor +
+                                   pObj->basisX * -0.5f;
+            nw4r::math::MTX34Trans(&mtx, &pos, &mtx);
             EGG::DrawGX::DrawDLWorld(EGG::DrawGX::DL_SPHERE_8X16, mtx, color);
         }
 
         if (pObj->field_0x2A8 != 0) {
-            GXColor color = {0x00, 0x00, 0xFF, 0x60};
+            color.r = 0x00;
+            color.g = 0x00;
+            color.b = 0xFF;
+            color.a = 0x60;
 
             nw4r::math::MTX34Identity(&mtx);
-            PSMTXScaleApply(mtx, mtx, 0.5f, 0.5f, 0.5f);
+            nw4r::math::VEC3 scale(0.5f, 0.5f, 0.5f);
+            nw4r::math::MTX34Scale(&mtx, &scale, &mtx);
 
             f32 factor = 0.5f + (pObj->field_0x168 - pObj->field_0x16C);
-            nw4r::math::VEC3 pos = pObj->position + pObj->basisY * factor;
-            pos += pObj->basisX * 0.5f;
-            PSMTXTransApply(mtx, mtx, pos.x, pos.y, pos.z);
+            nw4r::math::VEC3 pos = pObj->position + pObj->basisY * factor +
+                                   pObj->basisX * 0.5f;
+            nw4r::math::MTX34Trans(&mtx, &pos, &mtx);
             EGG::DrawGX::DrawDLWorld(EGG::DrawGX::DL_SPHERE_8X16, mtx, color);
         }
     }
 
     if (drawPinVecs) {
         EGG::DrawGX::BeginDrawSphere();
-        GXColor color = {0x00, 0x00, 0xFF, 0xA0};
+        color.r = 0x00;
+        color.g = 0x00;
+        color.b = 0xFF;
+        color.a = 0xA0;
 
         for (int i = 0; i < 8; i++) {
-            nw4r::math::VEC3 pos = pObj->pinVecs[i].vec1;
-            f32 scale = pObj->pinVecs[i].field_0x18;
+            nw4r::math::VEC3 pos(pObj->pinVecs[i].vec1.x,
+                                 pObj->pinVecs[i].vec1.y,
+                                 pObj->pinVecs[i].vec1.z);
+            f32 size = pObj->pinVecs[i].field_0x18;
+            // TODO(fork): retail reads the second vector and never uses it;
+            // the read and its spill are what its instructions show.
+            nw4r::math::VEC3 dir(pObj->pinVecs[i].vec2.x,
+                                 pObj->pinVecs[i].vec2.y,
+                                 pObj->pinVecs[i].vec2.z);
 
             nw4r::math::MTX34Identity(&mtx);
-            PSMTXScaleApply(mtx, mtx, scale, scale, scale);
-            PSMTXTransApply(mtx, mtx, pos.x, pos.y, pos.z);
+            nw4r::math::VEC3 scale(size, size, size);
+            nw4r::math::MTX34Scale(&mtx, &scale, &mtx);
+            nw4r::math::MTX34Trans(&mtx, &pos, &mtx);
             EGG::DrawGX::DrawDLWorld(EGG::DrawGX::DL_SPHERE_8X16, mtx, color);
         }
     }
 
     if (drawSlices) {
         EGG::DrawGX::BeginDrawSphere();
-        GXColor color = {0xFF, 0xFF, 0x00, 0xFF};
-
         for (int j = 0; j < 0xB; j++) {
+            color.r = 0xFF;
+            color.g = 0xFF;
+            color.b = 0x00;
+            color.a = 0xFF;
+
             for (int i = 0; i < 0x10; i++) {
-                f32 angle = i * 0.0625f * 3.14159f * 2.0f;
+                f32 angle = i * 0.0625f * 3.14159f;
+                angle = 2.0f * angle;
 
                 nw4r::math::MTX34Identity(&mtx);
-                PSMTXScaleApply(mtx, mtx, 0.05f, 0.05f, 0.05f);
+                nw4r::math::VEC3 scale(0.05f, 0.05f, 0.05f);
+                nw4r::math::MTX34Scale(&mtx, &scale, &mtx);
 
-                f32 radius = pObj->unkPtr_0x254[j];
-                f32 y = pObj->field_0x168 / 10.0f * j - pObj->field_0x16C;
-                PSMTXTransApply(mtx, mtx, radius * cos(angle), y,
-                                radius * sin(angle));
-                nw4r::math::MTX34Mult(&mtx, &invMtx, &mtx);
+                nw4r::math::VEC3 trans(
+                    pObj->unkPtr_0x254[j] * cos(angle),
+                    pObj->field_0x168 / 10.0f * j - pObj->field_0x16C,
+                    pObj->unkPtr_0x254[j] * sin(angle));
+                nw4r::math::MTX34Trans(&mtx, &trans, &mtx);
+                nw4r::math::MTX34Mult(&mtx, &bodyMtx, &mtx);
                 EGG::DrawGX::DrawDLWorld(EGG::DrawGX::DL_SPHERE_4X8, mtx, color);
             }
         }
@@ -149,21 +178,27 @@ extern "C" void fn_80329658(Bowling::PinPhysicsBody* pObj, bool drawPinVecs,
     if (drawPinVecs || drawSlices) {
         nw4r::math::VEC3 points[2];
 
-        points[0] = pObj->position - pObj->basisX * 1.6f;
+        points[0] = pObj->position + (-pObj->basisX) * 1.6f;
         points[1] = pObj->position + pObj->basisX * 1.6f;
 
-        GXColor color = {0xFF, 0x00, 0x00, 0xFF};
+        color.r = 0xFF;
+        color.g = 0x00;
+        color.b = 0x00;
+        color.a = 0xFF;
         EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR,
                                    EGG::DrawGX::ZMODE_OPA);
         EGG::DrawGX::DrawLine(points, 2, color, 8);
 
-        points[0] = pObj->position - pObj->basisZ * 1.6f;
+        points[0] = pObj->position + (-pObj->basisZ) * 1.6f;
         points[1] = pObj->position + pObj->basisZ * 1.6f;
 
-        GXColor colorZ = {0x00, 0xFF, 0x00, 0xFF};
+        color.r = 0x00;
+        color.g = 0xFF;
+        color.b = 0x00;
+        color.a = 0xFF;
         EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR,
                                    EGG::DrawGX::ZMODE_OPA);
-        EGG::DrawGX::DrawLine(points, 2, colorZ, 8);
+        EGG::DrawGX::DrawLine(points, 2, color, 8);
     }
 }
 

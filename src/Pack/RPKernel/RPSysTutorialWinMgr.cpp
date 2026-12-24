@@ -241,8 +241,8 @@ extern "C" int fn_8019A5CC(RPSysTutorialWinMgr* pMgr, u32 x, u32 y, u32 z) {
         return 1;
     }
     if (pMgr->mFlags & 0x8) {
-        pMgr->mUnk58 = 0;
         pMgr->mFlags = (pMgr->getFlags() & ~0x8) | 0x40;
+        pMgr->mUnk58 = 0;
         pMgr->mUnk60 = 0;
         pMgr->mUnk270 = x;
         pMgr->mUnk274 = y;

@@ -21,12 +21,7 @@ extern "C" u8 lbl_803C8178[];
 
 extern "C" f32 lbl_804BE880;
 extern "C" f32 lbl_804C44A8;
-extern "C" f32 lbl_804C44AC;
-extern "C" const f32 lbl_804C4888;
-extern "C" f32 lbl_804C489C;
 extern "C" f32 lbl_804C48A8;
-extern "C" f32 lbl_804C48AC;
-extern "C" f32 lbl_804C48C8;
 
 /**
  * @brief Destructor
@@ -59,7 +54,7 @@ extern "C" u8* fn_802B6058(u8* pObj) {
     lbl_804A9278[0] = 1.0f;
     lbl_804A9278[1] = 1.0f;
     lbl_804A9278[2] = 0.6f;
-    lbl_804A9278[3] = lbl_804C48C8;
+    lbl_804A9278[3] = 0.4f;
     lbl_804A9278[4] = 1.0f;
     lbl_804A9278[5] = 1.0f;
     lbl_804A9278[6] = 1.0f;
@@ -149,7 +144,7 @@ extern "C" f32 fn_802B5EF0(f32 a, f32 b) {
     f32 result;
     f32 hi;
     f32 range;
-    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
+    f32 t = (b > 1.25f ? 1.25f : b) - a;
 
     if (t <= lbl_804C48A8) {
         return lbl_804C48A8;
@@ -159,26 +154,26 @@ extern "C" f32 fn_802B5EF0(f32 a, f32 b) {
         f32 denom = lbl_804C44A8 - lbl_804C48A8;
 
         if (lbl_804C48A8 == denom) {
-            result = lbl_804C489C;
+            result = 0.2f;
         } else {
             result =
-                lbl_804C489C + lbl_804C48AC * (t - lbl_804C48A8) / denom;
+                0.2f + 0.8f * (t - lbl_804C48A8) / denom;
         }
     } else {
-        range = lbl_804C4888;
+        range = 1.0f;
         range -= lbl_804C44A8;
         hi = lbl_804BE880;
 
         if (lbl_804C48A8 == range) {
-            result = lbl_804C4888;
+            result = 1.0f;
         } else {
-            result = lbl_804C4888 + (hi - lbl_804C4888) *
+            result = 1.0f + (hi - 1.0f) *
                                         (t - lbl_804C44A8) / range;
         }
     }
 
-    if (result < lbl_804C489C) {
-        return lbl_804C489C;
+    if (result < 0.2f) {
+        return 0.2f;
     }
 
     return result;

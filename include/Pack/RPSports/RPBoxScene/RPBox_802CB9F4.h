@@ -5,6 +5,9 @@
 //! @addtogroup rp_box
 //! @{
 
+// Forward declarations
+class RPSysKokeshiIcon;
+
 /**
  * @brief Message block filled by fn_80306A48 and submitted to fn_80306FB4
  * @details fn_80306A48 stores m0C, m10 and m24 as f32 (stfs), but every
@@ -37,13 +40,14 @@ struct Unk80306A48 {
     f32 m24;                 // at 0x24
     s32 m28;                 // at 0x28
     s32 m2C;                 // at 0x2C
-    s32 m30;                 // at 0x30
-    s32 m34;                 // at 0x34
+    RPSysKokeshiIcon* m30;   // at 0x30
+    RPSysKokeshiIcon* m34;   // at 0x34
     union {
         struct {
             s32 m38;         // at 0x38
             s32 m3C;         // at 0x3C
         };
+        const wchar_t* mText[2]; // at 0x38 (names shown under the icons)
         u32 mBlock38[2];     // at 0x38 (block copy view)
     };
     s32 m40;                 // at 0x40

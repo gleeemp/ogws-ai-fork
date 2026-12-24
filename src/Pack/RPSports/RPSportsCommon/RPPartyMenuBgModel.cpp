@@ -10,7 +10,7 @@
 #include <egg/gfxe.h>
 
 // Declarations of functions defined in other units
-extern "C" s32 fn_801E7118();
+extern "C" s32 fn_801E7118(s32 index);
 extern "C" s32 fn_801E718C(s32 idx);
 
 /**
@@ -93,7 +93,7 @@ extern "C" void fn_801E4828(Unk801E4F60* pObj) {
         pObj->pModel2->GetModelAnm()->GetFrame(RPGrpModelAnm::Anm_Chr, 0);
 
     if (pObj->field_0x64 != 9) {
-        f32 max = (f32)fn_801E7118() * 40.0f;
+        f32 max = (f32)fn_801E7118(pObj->field_0x64) * 40.0f;
 
         if ((frame <= max &&
              frame >= max - 1.01f * pObj->field_0x6C) ||
@@ -182,7 +182,7 @@ extern "C" void fn_801E4A88(Unk801E4F60* pObj, s32 index) {
         pObj->field_0x68 = 0.0f;
 
         if (pObj->field_0x64 != 9) {
-            pObj->field_0x68 = (f32)fn_801E7118() * 40.0f;
+            pObj->field_0x68 = (f32)fn_801E7118(pObj->field_0x64) * 40.0f;
         }
 
         pObj->pModel2->GetModelAnm()->Start(RPGrpModelAnm::Anm_Chr, 0,

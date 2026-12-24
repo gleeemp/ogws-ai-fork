@@ -546,11 +546,13 @@ extern "C" void fn_8029D100(RPGolConfig* pObj) {
     }
 }
 
-// TODO(fork): 95.67% registers: the loop keeps pObj in r9, sum in r10; retail has pObj r10, sum r11.
+/**
+ * @brief Gets the number of the first hole of the course that is played
+ */
 // fabricated: the switch is the file's repeated course-base lookup, but no symbol names it.
-static inline s32 GetGolConfigBase(s32 type) {
+static inline s32 GetGolConfigBase() {
     s32 base;
-    switch (type) {
+    switch (lbl_804BF8C4->field_94) {
     case 9:
         base = 0;
         break;
@@ -567,16 +569,45 @@ static inline s32 GetGolConfigBase(s32 type) {
     return base;
 }
 
+/**
+ * @brief Gets the par of a hole
+ *
+ * @param hole Hole, counted from the first one of the course
+ */
+// fabricated
+static inline s32 GetHolePar(s32 hole) {
+    s32 base = GetGolConfigBase();
+    return lbl_803C7AA0[base + hole].field_04;
+}
+
+/**
+ * @brief Gets the strokes of a player on a hole
+ *
+ * @param player Player
+ * @param hole Hole, counted from the first one of the course
+ */
+// fabricated
+static inline s32 GetHoleScore(s32 player, s32 hole) {
+    s32 base = GetGolConfigBase();
+    return lbl_804BF8C4->field_04[base + hole][player];
+}
+
+/**
+ * @brief Sums the strokes over par of a player
+ *
+ * @param idx Player
+ * @param flag Whether the current hole counts too
+ */
 extern "C" s32 fn_8029CCBC(s32 idx, s32 flag) {
+    s32 count = lbl_804BF8C4->field_98 - GetGolConfigBase();
     s32 sum = 0;
-    s32 count = lbl_804BF8C4->field_98 - GetGolConfigBase(lbl_804BF8C4->field_94);
     if (flag != 0) {
         count++;
     }
     for (s32 i = 0; i < count; i++) {
-        s32 table = lbl_803C7AA0[GetGolConfigBase(lbl_804BF8C4->field_94) + i].field_04;
-        s32 value = lbl_804BF8C4->field_04[GetGolConfigBase(lbl_804BF8C4->field_94) + i][idx];
-        sum += value - table;
+        s32 par = GetHolePar(i);
+        s32 score = GetHoleScore(idx, i);
+        sum += score - par;
     }
     return sum;
 }

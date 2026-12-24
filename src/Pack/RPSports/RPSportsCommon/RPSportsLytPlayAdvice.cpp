@@ -33,13 +33,13 @@ extern "C" void fn_801EAF84() {}
  *
  * @param pThis Advice layout
  */
-// TODO(fork): 81% registers: the sound inline keeps the label base where retail
-// keeps the label string, and retail hoists the base load into the prologue.
+// TODO(fork): 98.44% registers: the label local takes r28 where retail keeps it
+// in r31, so every callee-saved value after it shifts by one.
 extern "C" void fn_801EAE50(Unk801E7EB4Advice* pThis) {
-    RPSndAudioMgr::instance()->startSystemSeWithRemote(lbl_80387510 + 0x9C,
-                                                       pThis->mUnk24);
-    RPSndAudioMgr::instance()->startSystemSeWithRemote(lbl_80387510 + 0xB7,
-                                                       pThis->mUnk24);
+    const char* pLabel = lbl_80387510 + 0x9C;
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(pLabel, pThis->mUnk24);
+    const char* pLabel2 = lbl_80387510 + 0xB7;
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(pLabel2, pThis->mUnk24);
     pThis->mpAnmObj[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 }
 

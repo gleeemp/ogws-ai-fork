@@ -157,6 +157,9 @@ public:
         nw4r::math::MTX34Copy(&lbl_804A4608, &rMtx);
     }
 
+    //! Default value for output alpha
+    static const u8 DEFAULT_OUTPUT_ALPHA;
+
     bool IsFlagRfl(u16 flag) const {
         return mFlagsRfl & flag;
     }

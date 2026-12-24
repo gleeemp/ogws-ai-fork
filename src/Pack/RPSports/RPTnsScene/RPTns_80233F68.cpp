@@ -5,6 +5,8 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_802356E4.h>
 #include <Pack/types_pack.h>
 
+#include <egg/core.h>
+
 // Declarations of functions defined in other units
 extern "C" s32 fn_80216E00(void* pObj);
 extern "C" void fn_80216E14(void* pObj);
@@ -15,7 +17,6 @@ extern "C" void fn_80233168(void* pObj);
 extern Unk802356E4At770* lbl_804BF770;
 extern "C" u8* spInstance__13RPSndAudioMgr;
 extern "C" u8* sInstance__Q23EGG17CoreControllerMgr;
-extern "C" u8 lbl_8038B828[];
 
 /**
  * @brief Selects the state of the match and activates its entry
@@ -219,26 +220,58 @@ extern "C" s32 fn_802340D4() {
            (ppSndObject[2]->mUnk30 == 1 || ppSndObject[4]->mUnk30 == 1);
 }
 
-// TODO(fork): 98.68% registers: retail keeps the sound name in r31 and the sound
-// id in r30, ours swaps those two. fn_801EE52C shows the same three-way swap, so
-// it looks like the inlined startSystemSeWithRemote's colouring, not this body.
+// fabricated
+/**
+ * @brief Plays the demo skip sound on a player's Wii Remote and on the TV
+ *
+ * @param player Player number
+ */
+static inline void PlaySkipSe(s32 player) {
+    RPSndAudioMgr::instance()->startSystemSeWithPlayer(
+        "SE_TR_Common_Sports_DemoSkipButton", player);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        "SE_TR_Common_Sports_DemoSkipButton_TVSP", 0xF);
+}
+
 /**
  * @brief Plays the demo-skip sound for the first player pressing A or B
  *
  * @return Whether a sound was played
  */
 extern "C" s32 fn_80233F68() {
-    const char* pName;
     s32 i = lbl_804BF770->mUnk24;
 
     while (--i >= 0) {
         if (EGG::CoreControllerMgr::instance()->getNthController(i)->downTrigger(
                 EGG::cCORE_BUTTON_A | EGG::cCORE_BUTTON_B)) {
-            pName = (const char*)lbl_8038B828;
-            RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 1 << i);
+            PlaySkipSe(i);
+            return 1;
+        }
+    }
 
-            pName = (const char*)lbl_8038B828 + 0x23;
-            RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, 0xF);
+    return 0;
+}
+
+/**
+ * @brief Looks for the highest pad channel holding any of the given buttons
+ *
+ * @param buttons Button mask
+ * @param pChannel Channel of the pad that was found
+ *
+ * @return Whether a pad was found
+ */
+extern "C" s32 fn_80233EE8(void*, u32 buttons, u32* pChannel) {
+    s32 channel = lbl_804BF770->mUnk24;
+
+    while (--channel >= 0) {
+        EGG::CoreController* pController =
+            EGG::CoreControllerMgr::instance()->getNthController(channel);
+
+        if (buttons & pController->getCoreStatus()->getTrigger()) {
+            if (pChannel != NULL) {
+                *pChannel = channel;
+            }
+
             return 1;
         }
     }

@@ -12,11 +12,25 @@ struct Unk80319C98State {
     // total size: 0xDC
     u8 pad_00[0x14];      // offset 0x0, size 0x14
     f32 field_0x14;       // offset 0x14, size 0x4
-    u8 pad_18[0x10];      // offset 0x18, size 0x10
+    f32 field_0x18;       // offset 0x18, size 0x4
+    u8 pad_1C[0x8];       // offset 0x1C, size 0x8
+    s32 field_0x24;       // offset 0x24, size 0x4
     f32 field_0x28;       // offset 0x28, size 0x4
-    u8 pad_2C[0xC];       // offset 0x2C, size 0xC
+    u8 field_0x2C;        // offset 0x2C, size 0x1
+    u8 pad_2D[0x3];       // offset 0x2D, size 0x3
+    s32 field_0x30;       // offset 0x30, size 0x4
+    s32 field_0x34;       // offset 0x34, size 0x4
     f32 field_0x38;       // offset 0x38, size 0x4
-    u8 pad_3C[0x5C];      // offset 0x3C, size 0x5C
+    s32 field_0x3C;       // offset 0x3C, size 0x4
+    u8 pad_40[0x24];      // offset 0x40, size 0x24
+    f32 field_0x64;       // offset 0x64, size 0x4
+    f32 field_0x68;       // offset 0x68, size 0x4
+    f32 field_0x6C;       // offset 0x6C, size 0x4
+    u8 pad_70[0x18];      // offset 0x70, size 0x18
+    f32 field_0x88;       // offset 0x88, size 0x4
+    f32 field_0x8C;       // offset 0x8C, size 0x4
+    s32 field_0x90;       // offset 0x90, size 0x4
+    s32 field_0x94;       // offset 0x94, size 0x4
     f32 field_0x98;       // offset 0x98, size 0x4
     u8 pad_9C[0x1C];      // offset 0x9C, size 0x1C
     s32 field_0xB8;       // offset 0xB8, size 0x4
@@ -24,7 +38,7 @@ struct Unk80319C98State {
     f32 field_0xC0;       // offset 0xC0, size 0x4
     u8 pad_C4[0x10];      // offset 0xC4, size 0x10
     f32 field_0xD4;       // offset 0xD4, size 0x4
-    u8 field_0xD8;        // offset 0xD8, size 0x1
+    bool field_0xD8;      // offset 0xD8, size 0x1
     u8 pad_D9[0x3];       // offset 0xD9, size 0x3
 };
 
@@ -132,6 +146,15 @@ extern "C" s32 lbl_804C5BDC;
 extern "C" s32 lbl_804C5B80;
 
 /**
+ * @brief View of the table of camera curves
+ */
+struct Unk804BF9A8Table {
+    f32 values[0x525];                // offset 0x0, size 0x1494
+    f32 fovyCurve[0x322];             // offset 0x1494, size 0xC88
+    nw4r::math::VEC3 shakeOffsets[1]; // offset 0x211C, target offsets of the shake
+};
+
+/**
  * @brief Table holder pointed to by lbl_804BF9A8
  */
 struct Unk804BF9A8 {
@@ -141,8 +164,6 @@ struct Unk804BF9A8 {
 
 extern "C" Unk804BF9A8* lbl_804BF9A8;
 
-// TODO(fork): 99.97% registers: the operands of one paired load and add are
-// swapped in the mTarget sum; operand and statement orders do not fix it.
 /**
  * @brief Sets the initial vectors and the field of view of the object
  *
@@ -150,22 +171,22 @@ extern "C" Unk804BF9A8* lbl_804BF9A8;
  * @param mode Which pair of vectors is used
  */
 extern "C" void fn_80319C98(Unk80319C98* pObj, s32 mode) {
-    nw4r::math::VEC3 target;
     nw4r::math::VEC3 position;
+    nw4r::math::VEC3 target;
 
     if (mode == 0) {
-        position = nw4r::math::VEC3(-2.2778399f, 4.42f, -183.574f);
-        target = nw4r::math::VEC3(-6.03312f, 7.19999f, -179.143f);
+        target = nw4r::math::VEC3(-2.2778399f, 4.42f, -183.574f);
+        position = nw4r::math::VEC3(-6.03312f, 7.19999f, -179.143f);
     }
 
     if (mode == 1) {
-        position = nw4r::math::VEC3(0.0f, 4.42f, -191.9f);
-        target = nw4r::math::VEC3(0.0f, 8.08f, -197.2f);
+        target = nw4r::math::VEC3(0.0f, 4.42f, -191.9f);
+        position = nw4r::math::VEC3(0.0f, 8.08f, -197.2f);
     }
 
     if (mode == 2) {
-        position = nw4r::math::VEC3(0.0f, 1.47f, -178.1f);
-        target = nw4r::math::VEC3(0.0f, 1.69f, -174.7f);
+        target = nw4r::math::VEC3(0.0f, 1.47f, -178.1f);
+        position = nw4r::math::VEC3(0.0f, 1.69f, -174.7f);
     }
 
     pObj->mPosition =
@@ -177,9 +198,6 @@ extern "C" void fn_80319C98(Unk80319C98* pObj, s32 mode) {
     pObj->pScreen->SetFovy(45.0f);
 }
 
-// TODO(fork): 96.09% registers: the FPR free list rotates f0-f5 differently
-// around the vector temporaries and the table entry pair, the int-to-float
-// magic double sits in f2 instead of f1, and pTable/idx swap r5/r6.
 /**
  * @brief Updates the vectors and the field of view of the object
  *
@@ -209,29 +227,111 @@ extern "C" void fn_80319E94(Unk80319C98* pObj) {
     s32 idx = (s32)scaled;
     f32 frac = scaled - (f32)idx;
 
-    f32* pTable = lbl_804BF9A8->pTable;
     s32 next = idx + 1;
-    f32 lo = pTable[idx + 0x525];
-    f32 hi = pTable[next + 0x525];
-    f32 value = frac * (hi - lo) + lo;
+    f32 value = frac * (((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->fovyCurve[next] -
+                        ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->fovyCurve[idx]) +
+                ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->fovyCurve[idx];
 
     pObj->mPosition =
         v0 + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
-
-    f32 angle =
-        value * (pObj->field_0x300 - pObj->field_0x2D4) + pObj->field_0x2D4;
 
     pObj->mTarget =
         v1 + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
 
     pObj->mUp = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
 
-    RPGrpScreen* pScreen = pObj->pScreen;
-
-    pScreen->SetFovy(angle);
+    f32 angle =
+        value * (pObj->field_0x300 - pObj->field_0x2D4) + pObj->field_0x2D4;
+    pObj->pScreen->SetFovy(angle);
 }
 
-extern "C" void fn_8031A0E0(Unk80319C98*, s32) {}
+// TODO(fork): 6.9% big: the head is transcribed (the two frame counters, the
+// table entry, its clamps and case 0); the sine/cosine ramp, the
+// MTX34RotXYZFIdx and VEC3TransformNormal blocks, the four lerps and the two
+// SetFovy arms are still to write.
+/**
+ * @brief Blends the camera between the four vectors of field_0x258 by table rate
+ *
+ * @param pObj Camera operated on
+ * @param mode Which of the four mode blocks runs
+ */
+extern "C" void fn_8031A0E0(Unk80319C98* pObj, s32 mode) {
+    if (pObj->field_0x32C == 0) {
+        pObj->state.field_0x90 = 0x32;
+        pObj->state.field_0x94 = 0x32;
+        pObj->state.field_0x2C = 0;
+        pObj->state.field_0x98 = 1.0f;
+        pObj->state.field_0xB8 = 0;
+    }
+
+    if (pObj->state.field_0x2C != 0) {
+        pObj->state.field_0x94 = 0;
+        pObj->state.field_0x90++;
+    }
+
+    if (pObj->state.field_0x2C == 0) {
+        pObj->state.field_0x90 = 0;
+        pObj->state.field_0x94++;
+    }
+
+    f32* pTable = lbl_804BF9A8->pTable;
+    f32 rate;
+
+    if (pObj->state.field_0x2C != 0) {
+        s32 index = pObj->state.field_0x90;
+        if (pTable[index * 4 + 0x438] < -0.5f || index >= 0x3C) {
+            index--;
+            pObj->state.field_0x90 = index;
+        }
+        rate = pTable[index * 4 + 0x438];
+        pObj->state.field_0x98 = pTable[index * 4 + 0x436];
+    } else {
+        s32 index = pObj->state.field_0x94;
+        if (pTable[index * 4 + 0x437] < -0.5f || index >= 0x3C) {
+            index--;
+            pObj->state.field_0x94 = index;
+        }
+        rate = pTable[index * 4 + 0x437];
+        pObj->state.field_0x98 = pTable[index * 4 + 0x435];
+    }
+
+    if (pObj->state.field_0x98 > 1.0f) {
+        pObj->state.field_0x98 = 1.0f;
+    }
+
+    if (pObj->state.field_0x98 < 0.0f) {
+        pObj->state.field_0x98 = 0.0f;
+    }
+
+    if (rate > 0.99f) {
+        rate = 1.0f;
+    }
+
+    if (rate < 0.01f) {
+        rate = 0.0f;
+    }
+
+    // TODO(fork): the four lerps that rate feeds (field_0x258/0x25C/0x260/0x264
+    // against field_0x26C/0x270/0x274/0x288) and the mode bodies that use them.
+
+    switch (mode) {
+    case 0:
+        pObj->state.field_0x30 = 0;
+        pObj->state.field_0x34 = 0;
+        pObj->state.field_0x18 = 0.0f;
+        pObj->state.field_0x38 = 0.0f;
+        pObj->state.field_0x3C = 0;
+        pObj->state.field_0x64 = 0.0f;
+        pObj->state.field_0x68 = 0.0f;
+        pObj->state.field_0x6C = 0.0f;
+        pObj->state.field_0x88 = 0.0f;
+        pObj->state.field_0x8C = 0.0f;
+        pObj->state.field_0x24 = -1;
+        break;
+    default:
+        break;
+    }
+}
 
 /**
  * @brief Unknown, blend factor used while the state is 3 or 4
@@ -248,9 +348,31 @@ extern "C" f32 fn_8031B388(Unk80319C98* pObj) {
     return 1.0f;
 }
 
-// TODO(fork): 89.3% registers: the follow update is inlined in six cases and
-// the frame is 0x10 bytes shorter than retail's, so stack slots and FPR/GPR
-// allocation diverge from the second block on.
+/**
+ * @brief Advances the camera's track and copies its transform into the camera
+ *
+ * @param pObj Camera operated on
+ */
+// fabricated
+static inline void FollowTrack(Unk80319C98* pObj) {
+    fn_803484C0(pObj->pTrack);
+
+    Unk803330Track* pTrack = pObj->pTrack;
+    pObj->SetCameraType((RPGrpCamera::ECameraType)pTrack->mode);
+
+    pObj->mPosition =
+        pTrack->position + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
+    pObj->mTarget =
+        pTrack->target + nw4r::math::VEC3(pObj->state.field_0x28, 0.0f, 0.0f);
+    pObj->mUp = pTrack->up;
+
+    f32 angle = pTrack->angle;
+    pObj->pScreen->SetFovy(angle);
+
+    pObj->field_0x334 = fn_80348694(pObj->pTrack);
+    pObj->state.field_0xD8 = !(pTrack->target.z > pTrack->position.z);
+}
+
 /**
  * @brief Advances the bowling camera state machine and computes its matrix
  *
@@ -272,35 +394,20 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
     switch (pObj->field_0x328) {
     case 0: {
         if (pObj->field_0x32C == 0) {
+            Unk803330Track* pTrack = pObj->pTrack;
             s32 mode;
             if (pObj->field_0x344 == 0) {
                 mode = 1;
-            } else if (pObj->field_0x344 == 1) {
-                mode = 2;
             } else {
                 mode = 3;
+                if (pObj->field_0x344 == 1) {
+                    mode = 2;
+                }
             }
-            fn_803487C8(pObj->pTrack, mode);
+            fn_803487C8(pTrack, mode);
         }
 
-        fn_803484C0(pObj->pTrack);
-        pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        RPGrpScreen* pScreen = pObj->pScreen;
-
-        nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mPosition = pObj->pTrack->position + posOffset;
-
-        nw4r::math::VEC3 targetOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mTarget = pObj->pTrack->target + targetOffset;
-
-        pObj->mUp = pObj->pTrack->up;
-
-        f32 angle = pObj->pTrack->angle;
-        pScreen->SetFovy(angle);
-
-        pObj->field_0x334 = fn_80348694(pObj->pTrack);
-        pObj->state.field_0xD8 =
-            pObj->pTrack->target.z <= pObj->pTrack->position.z;
+        FollowTrack(pObj);
         break;
     }
 
@@ -309,34 +416,31 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
             fn_803487C8(pObj->pTrack, 4);
         }
 
-        fn_803484C0(pObj->pTrack);
-        pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        RPGrpScreen* pScreen = pObj->pScreen;
-
-        nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mPosition = pObj->pTrack->position + posOffset;
-
-        nw4r::math::VEC3 targetOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mTarget = pObj->pTrack->target + targetOffset;
-
-        pObj->mUp = pObj->pTrack->up;
-
-        f32 angle = pObj->pTrack->angle;
-        pScreen->SetFovy(angle);
-
-        pObj->field_0x334 = fn_80348694(pObj->pTrack);
-        pObj->state.field_0xD8 =
-            pObj->pTrack->target.z <= pObj->pTrack->position.z;
+        FollowTrack(pObj);
         break;
     }
 
     case 2: {
-        pObj->mPosition = nw4r::math::VEC3(6.42504f, 4.29835f, -2.00618f);
-        pObj->mTarget = nw4r::math::VEC3(5.24153f, 4.25234f, 1.9646f);
-        pObj->mUp = nw4r::math::VEC3(0.0f, 1.0f, 0.0f);
+        nw4r::math::VEC3 up;
+        nw4r::math::VEC3 target;
+        nw4r::math::VEC3 position;
 
-        f32 angle = 39.0f;
-        pObj->pScreen->SetFovy(angle);
+        position.x = 6.42504f;
+        position.y = 4.29835f;
+        position.z = -2.00618f;
+        pObj->mPosition = position;
+
+        target.x = 5.24153f;
+        target.y = 4.25234f;
+        target.z = 1.9646f;
+        pObj->mTarget = target;
+
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        pObj->mUp = up;
+
+        pObj->pScreen->SetFovy(39.0f);
         break;
     }
 
@@ -365,24 +469,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
             }
         }
 
-        fn_803484C0(pObj->pTrack);
-        pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        RPGrpScreen* pScreen = pObj->pScreen;
-
-        nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mPosition = pObj->pTrack->position + posOffset;
-
-        nw4r::math::VEC3 targetOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mTarget = pObj->pTrack->target + targetOffset;
-
-        pObj->mUp = pObj->pTrack->up;
-
-        f32 angle = pObj->pTrack->angle;
-        pScreen->SetFovy(angle);
-
-        pObj->field_0x334 = fn_80348694(pObj->pTrack);
-        pObj->state.field_0xD8 =
-            pObj->pTrack->target.z <= pObj->pTrack->position.z;
+        FollowTrack(pObj);
         break;
     }
 
@@ -391,24 +478,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
             fn_803487C8(pObj->pTrack, pObj->field_0x338 + 0xC);
         }
 
-        fn_803484C0(pObj->pTrack);
-        pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        RPGrpScreen* pScreen = pObj->pScreen;
-
-        nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mPosition = pObj->pTrack->position + posOffset;
-
-        nw4r::math::VEC3 targetOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mTarget = pObj->pTrack->target + targetOffset;
-
-        pObj->mUp = pObj->pTrack->up;
-
-        f32 angle = pObj->pTrack->angle;
-        pScreen->SetFovy(angle);
-
-        pObj->field_0x334 = fn_80348694(pObj->pTrack);
-        pObj->state.field_0xD8 =
-            pObj->pTrack->target.z <= pObj->pTrack->position.z;
+        FollowTrack(pObj);
         break;
     }
 
@@ -417,24 +487,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
             fn_803487C8(pObj->pTrack, 9);
         }
 
-        fn_803484C0(pObj->pTrack);
-        pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        RPGrpScreen* pScreen = pObj->pScreen;
-
-        nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mPosition = pObj->pTrack->position + posOffset;
-
-        nw4r::math::VEC3 targetOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mTarget = pObj->pTrack->target + targetOffset;
-
-        pObj->mUp = pObj->pTrack->up;
-
-        f32 angle = pObj->pTrack->angle;
-        pScreen->SetFovy(angle);
-
-        pObj->field_0x334 = fn_80348694(pObj->pTrack);
-        pObj->state.field_0xD8 =
-            pObj->pTrack->target.z <= pObj->pTrack->position.z;
+        FollowTrack(pObj);
         break;
     }
 
@@ -447,11 +500,11 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
     case 13:
     case 14:
     case 15: {
+        s32 mode = pObj->field_0x328 - 13;
         if (pObj->field_0x32C == 0) {
-            s32 index = pObj->field_0x328 - 13;
-            if (index == 0) {
+            if (mode == 0) {
                 fn_803487C8(pObj->pTrack, pObj->field_0x338 + 0x2A);
-            } else if (index == 1) {
+            } else if (mode == 1) {
                 fn_803487C8(pObj->pTrack, pObj->field_0x338 + 0x16);
             } else {
                 fn_803487C8(pObj->pTrack, pObj->field_0x338 + 0x20);
@@ -459,24 +512,7 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
             pObj->state.field_0xB8 = 0;
         }
 
-        fn_803484C0(pObj->pTrack);
-        pObj->SetCameraType((RPGrpCamera::ECameraType)pObj->pTrack->mode);
-        RPGrpScreen* pScreen = pObj->pScreen;
-
-        nw4r::math::VEC3 posOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mPosition = pObj->pTrack->position + posOffset;
-
-        nw4r::math::VEC3 targetOffset(pObj->state.field_0x28, 0.0f, 0.0f);
-        pObj->mTarget = pObj->pTrack->target + targetOffset;
-
-        pObj->mUp = pObj->pTrack->up;
-
-        f32 angle = pObj->pTrack->angle;
-        pScreen->SetFovy(angle);
-
-        pObj->field_0x334 = fn_80348694(pObj->pTrack);
-        pObj->state.field_0xD8 =
-            pObj->pTrack->target.z <= pObj->pTrack->position.z;
+        FollowTrack(pObj);
 
         nw4r::math::VEC3 vec(0.0f, 0.0f, 0.0f);
         if (pObj->state.field_0xB8 != 0) {
@@ -487,23 +523,29 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
             f32 frac = value - (f32)index;
 
             if (index >= 0 && index < lbl_804C5B80 - 1) {
-                nw4r::math::VEC3* pEntries =
-                    (nw4r::math::VEC3*)&lbl_804BF9A8->pTable[0x847];
+                s32 next = index + 1;
+                vec.x =
+                    ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[index].x +
+                    (((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[next].x -
+                     ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[index].x) * frac;
+                vec.y =
+                    ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[index].y +
+                    (((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[next].y -
+                     ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[index].y) * frac;
+                vec.z =
+                    ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[index].z +
+                    (((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[next].z -
+                     ((Unk804BF9A8Table*)lbl_804BF9A8->pTable)->shakeOffsets[index].z) * frac;
 
-                vec.x = pEntries[index].x +
-                        (pEntries[index + 1].x - pEntries[index].x) * frac;
-                vec.y = pEntries[index].y +
-                        (pEntries[index + 1].y - pEntries[index].y) * frac;
-                vec.z = pEntries[index].z +
-                        (pEntries[index + 1].z - pEntries[index].z) * frac;
-
-                vec *= pObj->field_0x310;
+                f32 scale = pObj->field_0x310;
+                vec *= scale;
             }
 
             pObj->state.field_0xB8++;
         }
 
-        pObj->mTarget += vec * pObj->field_0x318;
+        nw4r::math::VEC3 offset = vec * pObj->field_0x318;
+        pObj->mTarget = pObj->mTarget + offset;
         break;
     }
 
@@ -512,6 +554,9 @@ extern "C" void fn_8031B3F4(Unk80319C98* pObj) {
         break;
 
     case 17:
+        fn_80319C98(pObj, 2);
+        break;
+
     default:
         break;
     }

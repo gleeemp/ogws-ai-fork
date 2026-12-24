@@ -12,7 +12,6 @@
 //! Depth of a point along the camera's view (RPGolCamera.cpp)
 extern "C" f32 fn_8029BD90(RPGolCamera* pThis, const nw4r::math::VEC3* pPos);
 //! Copies the matrix and field of view of a camera (RPGolCamera.cpp)
-extern "C" void fn_8029BF54(RPGolCamera* pDst, const RPGolCamera* pSrc);
 //! Scales a vector into the given one (RPGolUtlMtx.cpp)
 extern "C" void fn_8029859C(nw4r::math::VEC3* pOut,
                            const nw4r::math::VEC3* pIn, f32 scale);
@@ -47,33 +46,17 @@ extern "C" Unk8029C180Root* lbl_804BF8D0;
 //! Draw manager of the golf scene (RPGolDrawManager.cpp)
 extern "C" RPGolDrawManager* lbl_804BF870;
 
-extern const f32 lbl_804C4338;
-extern const f32 lbl_804C433C;
 extern const f32 lbl_804C4340;
-extern const f32 lbl_804C4344;
-extern const f32 lbl_804C4348;
-extern const f32 lbl_804C434C;
-extern const f32 lbl_804C4350;
 extern const f32 lbl_804C4354;
-extern const f32 lbl_804C4358;
-extern const f32 lbl_804C435C;
-extern const f32 lbl_804C4360;
-extern const f32 lbl_804C4364;
-extern const f32 lbl_804C4368;
-extern const f32 lbl_804C436C;
-extern const f32 lbl_804C4370;
-extern const f32 lbl_804C4380;
-extern const f32 lbl_804C4384;
 
 // Declarations of data defined in this unit
 extern f32 lbl_804BF8F8;
-extern f32 lbl_804C4110;
 
 /**
  * @brief Initializes the scale the tilt offset is built with
  */
 extern "C" void fn_802A79EC() {
-    lbl_804BF8F8 = lbl_804C4110;
+    lbl_804BF8F8 = RPGolCamera::scDefaultFovY;
 }
 
 /**
@@ -100,9 +83,9 @@ RPGolCameraTilt::RPGolCameraTilt() {
  * @param pSrc Camera to copy
  */
 void RPGolCameraTilt::unk18(const RPGolCamera* pSrc) {
-    fn_8029BF54(this, pSrc);
+    RPGolCamera::unk18(pSrc);
 
-    mUnk48.x = lbl_804C434C;
+    mUnk48.x = 0.0f;
     mUnk48.y = mpPos->y;
 
     // Modes 6, 10 and 11 tilt the view towards the ball
@@ -111,10 +94,10 @@ void RPGolCameraTilt::unk18(const RPGolCamera* pSrc) {
     if ((u16)idx <= 5 && ((1 << idx) & 0x31) != 0) {
         flag = true;
     }
-    f32 f2 = flag ? lbl_804C4380 : lbl_804C4384;
+    f32 f2 = flag ? -18.0f : -8.0f;
 
     f32 sum = mpPos->y + f2;
-    mUnk54 = lbl_804C434C;
+    mUnk54 = 0.0f;
     mUnk48.z = sum;
 
     nw4r::math::VEC3* pPos =
@@ -142,16 +125,16 @@ void RPGolCameraTilt::unk1C() {
         flag = true;
     }
 
-    fn_802B6544(mpUnk64, lbl_804BF870->mpUnk08, lbl_804C4338);
+    fn_802B6544(mpUnk64, lbl_804BF870->mpUnk08, 0.95f);
     void* pCamera = mpCamera;
     f32 turn = fn_8029792C();
     f32 f31 = fn_802B65D0(mpUnk64, pCamera, &pObj->field_FC, turn);
 
     if (pObj->field_5C != 0) {
-        if (lbl_804C433C > mUnk54) {
-            mUnk54 = nw4r::ut::Min(mUnk54 + lbl_804C4340, lbl_804C433C);
+        if (0.05f > mUnk54) {
+            mUnk54 = nw4r::ut::Min(mUnk54 + lbl_804C4340, 0.05f);
         } else {
-            mUnk54 = nw4r::ut::Max(mUnk54 - lbl_804C4340, lbl_804C433C);
+            mUnk54 = nw4r::ut::Max(mUnk54 - lbl_804C4340, 0.05f);
         }
 
         f32 step = mUnk54;
@@ -165,7 +148,7 @@ void RPGolCameraTilt::unk1C() {
 
     f32 y = mUnk48.y;
     nw4r::math::VEC3* pPosRow = mpPos;
-    f32 rate = flag ? lbl_804C4344 : lbl_804C4348;
+    f32 rate = flag ? 0.01f : 0.06f;
     pPosRow->y += rate * (y - pPosRow->y);
 
     if (pObj->field_98 != 0) {
@@ -179,9 +162,9 @@ void RPGolCameraTilt::unk1C() {
 
     nw4r::math::VEC3 vec = *pObj->mpUnk4C;
     nw4r::math::VEC3 diff;
-    if (f30 > lbl_804C434C) {
+    if (f30 > 0.0f) {
         nw4r::math::VEC3 delta;
-        fn_8029859C(&delta, &pObj->field_78, lbl_804C4350);
+        fn_8029859C(&delta, &pObj->field_78, 4.0f);
         vec.x = delta.x * f30 + vec.x;
         vec.y = delta.y * f30 + vec.y;
         vec.z = delta.z * f30 + vec.z;
@@ -208,28 +191,28 @@ void RPGolCameraTilt::unk1C() {
     }
 
     f32 len = fn_8029605C(&diff, &diff);
-    if (len > lbl_804C434C) {
+    if (len > 0.0f) {
         nw4r::math::VEC3* pRow = &mpRow[2];
-        f32 step = f31 > lbl_804C434C ? lbl_804C4340 : lbl_804C4358;
-        mUnk48.x = nw4r::ut::Min(mUnk48.x + step, lbl_804C435C);
+        f32 step = f31 > 0.0f ? lbl_804C4340 : 0.0002f;
+        mUnk48.x = nw4r::ut::Min(mUnk48.x + step, 0.03f);
 
         // Turns the third row of the view towards the ball
         nw4r::math::VEC3Lerp(&diff, pRow, &diff, mUnk48.x);
 
-        if (fn_8029605C(&diff, &diff) > lbl_804C434C) {
+        if (fn_8029605C(&diff, &diff) > 0.0f) {
             fn_80295B78(mpRow);
         }
     }
 
-    if (len > lbl_804C434C) {
-        f32 scale = fn_802A3CF4(mpRow, lbl_804C4360, mpRow[1].y);
-        f32 rate2 = flag ? lbl_804C4364 : lbl_804C4368;
+    if (len > 0.0f) {
+        f32 scale = fn_802A3CF4(mpRow, 0.0001f, mpRow[1].y);
+        f32 rate2 = flag ? 20.0f : 40.0f;
         f32 dist = len * scale;
         f32 v = lbl_804BF8F8 * rate2 / dist;
         v = pObj->field_84 * lbl_804C4354 + v;
-        v = fn_8029683C(v, lbl_804C436C, lbl_804BF8F8);
+        v = fn_8029683C(v, 35.0f, lbl_804BF8F8);
 
-        f32 rate3 = flag ? lbl_804C4344 : lbl_804C4370;
+        f32 rate3 = flag ? 0.01f : 0.02f;
         mFovY = mFovY + rate3 * (v - mFovY);
     }
 }

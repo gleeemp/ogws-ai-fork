@@ -10,8 +10,6 @@
 
 extern "C" int sprintf(char* pBuf, const char* pFormat, ...);
 
-extern const f32 lbl_804C4AB0;
-
 extern "C" void* lbl_804BF740;
 extern "C" void* fn_801F9390(void* pObj, s32 index);
 extern "C" void* fn_801F8534(void* pObj);
@@ -144,12 +142,11 @@ extern "C" void fn_802C137C(Unk802C0C38* pObj,
     pObj->pLayout->findTextBox("T_par_00")->setMessage(pMessage, 0x5A90, 0, 0);
     RPSysLytTextBox* pBox = pObj->pLayout->findTextBox("T_parTotal_00");
 
-    pObj->field_0x388 = lbl_804C4AB0;
+    pObj->field_0x388 = 25.0f;
     pObj->pBox48C = pBox;
 
-    // TODO(fork): retail schedules the 0x48C store before this tail.
     nw4r::lyt::Pane* pPane = pObj->pPane14;
-    pObj->field_0x38C = *(f32*)((u8*)pPane + 0x30);
+    pObj->field_0x38C = pPane->GetTranslate().y;
 }
 
 /**

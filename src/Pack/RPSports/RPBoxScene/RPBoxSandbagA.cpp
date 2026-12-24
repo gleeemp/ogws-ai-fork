@@ -5,8 +5,6 @@ extern "C" {
 
 // Data left in the retail binary, not yet reproduced from source
 extern char lbl_803C9890[];  // Delete helper of the object
-extern const f32 lbl_804C53D8; // 0.0f
-extern const f32 lbl_804C53E8; // 1.0f
 extern const u16 lbl_804C53D4;
 extern const u16 lbl_804C53D6;
 extern f32 lbl_804BDC30;
@@ -20,7 +18,6 @@ extern "C" void fn_802DFA50(void* pObj, f32 value);
 
 // Extern Data
 extern "C" void* lbl_804BF958;
-extern f32 lbl_804C53DC;
 
 /**
  * @brief Object reached through lbl_804BF958
@@ -48,7 +45,6 @@ struct Unk802F6D0CTop {
     Unk802F6D0CMid* mMid;   // at 0x9C
 };
 
-
 /**
  * @brief Deletes the sandbag state and optionally frees it
  *
@@ -73,13 +69,7 @@ extern "C" void* fn_802F7170(Unk802F6CD8* pObj, int freeFlag) {
  */
 extern "C" void fn_802F7138(Unk802F6CD8* pObj) {
     pObj->ppDelete = (void**)lbl_803C9890;
-    pObj->mRequest = -1;
-    pObj->mPrevState = -1;
-    pObj->mPrevRequest = -1;
-    pObj->mState = -1;
-    pObj->mGoalTimer = lbl_804C53D8;
-    pObj->mTimer = lbl_804C53D8;
-    pObj->mCounter = 0;
+    pObj->mState.Clear();
 }
 
 /**
@@ -88,19 +78,13 @@ extern "C" void fn_802F7138(Unk802F6CD8* pObj) {
  * @param pObj Sandbag state
  */
 extern "C" void fn_802F70E8(Unk802F6CD8* pObj) {
-    pObj->mPrevState = -1;
-    pObj->mPrevRequest = -1;
-    pObj->mGoalTimer = lbl_804C53D8;
-    pObj->mTimer = lbl_804C53D8;
-    pObj->mCounter = 0;
-    pObj->mRequest = 0;
-    pObj->mState = 0;
+    pObj->mState.Reset(EUnk802F6CD8State_Idle);
     pObj->mHitCount = 0;
-    pObj->mHitTimer = lbl_804C53D8;
-    pObj->mShakeTimer = lbl_804C53D8;
+    pObj->mHitTimer = 0.0f;
+    pObj->mShakeTimer = 0.0f;
     pObj->mShakeFrames = 0;
-    pObj->mShakeStep = lbl_804C53E8;
-    pObj->mShakeOffset = lbl_804C53D8;
+    pObj->mShakeStep = 1.0f;
+    pObj->mShakeOffset = 0.0f;
     pObj->mKind = 0;
     pObj->mFlags = 0;
 }
@@ -108,36 +92,17 @@ extern "C" void fn_802F70E8(Unk802F6CD8* pObj) {
 // TODO(fork): 96.39% registers: retail reloads mState at the switch and mFlags in case 0, with old/next in f1/f2 and deg/rem conversion slots swapped
 extern "C" void fn_802F6E80(Unk802F6CD8* pObj) {
     pObj->mFlags &= ~0x4;
-    pObj->mGoalTimer = pObj->mTimer;
+    pObj->mState.Calc(1.0f);
+    s32 timer = (s32)pObj->mState.mTimer;
 
-    if (pObj->mRequest != -1) {
-        if (pObj->mRequest != pObj->mState) {
-            pObj->mPrevRequest = pObj->mState;
-            pObj->mState = pObj->mRequest;
-        }
-        pObj->mRequest = -1;
-    }
-
-    if (pObj->mState != pObj->mPrevRequest) {
-        pObj->mPrevState = pObj->mPrevRequest;
-        pObj->mGoalTimer = 0.0f;
-        pObj->mTimer = 0.0f;
-        pObj->mCounter = 0;
-    } else {
-        pObj->mTimer += 1.0f;
-    }
-
-    s32 timer = (s32)pObj->mTimer;
-    pObj->mPrevRequest = pObj->mState;
-
-    switch (pObj->mState) {
+    switch (pObj->mState.mState) {
     case 0: {
         if (timer == 0) {
             pObj->mHitCount = 0;
             pObj->mHitTimer = 0.0f;
             break;
         }
-        if (!(pObj->mFlags & 0x1)) {
+        if (!(pObj->GetFlags() & 0x1)) {
             break;
         }
         f32 old = pObj->mHitTimer;
@@ -168,14 +133,14 @@ extern "C" void fn_802F6E80(Unk802F6CD8* pObj) {
         pObj->mShakeTimer += pObj->mShakeStep;
         if (pObj->mShakeTimer >= (f32)(pObj->mShakeFrames - 1)) {
             pObj->mShakeTimer = (f32)(pObj->mShakeFrames - 1);
-            if (!(pObj->mFlags & 0x2)) {
-                pObj->mRequest = 2;
+            if (!(pObj->GetFlags() & 0x2)) {
+                pObj->mState.mNextState = EUnk802F6CD8State_End;
             }
         }
         break;
     }
     case 2:
-        pObj->mRequest = 0;
+        pObj->mState.mNextState = EUnk802F6CD8State_Idle;
         break;
     }
 }
@@ -186,7 +151,7 @@ extern "C" void fn_802F6E80(Unk802F6CD8* pObj) {
  * @param pObj Sandbag state
  */
 extern "C" void fn_802F6D0C(Unk802F6CD8* pObj) {
-    switch (pObj->mState) {
+    switch (pObj->mState.mState) {
     case 0:
         if (pObj->mFlags & 0x4) {
             for (s32 i = 0; i < 2; i++) {
@@ -204,10 +169,10 @@ extern "C" void fn_802F6D0C(Unk802F6CD8* pObj) {
         f32 v = (f32)(u16)pObj->mHitCount + pObj->mShakeTimer -
                 (f32)(u16)pObj->mShakeFrames;
         while (v < 0.0f) {
-            v += lbl_804C53DC;
+            v += 360.0f;
         }
-        while (v >= lbl_804C53DC) {
-            v -= lbl_804C53DC;
+        while (v >= 360.0f) {
+            v -= 360.0f;
         }
         pObj->mShakeOffset = v;
         for (s32 i = 0; i < 2; i++) {
@@ -243,11 +208,5 @@ extern "C" void fn_802F6D0C(Unk802F6CD8* pObj) {
  */
 extern "C" void fn_802F6CD8(Unk802F6CD8* pObj, u32 kind) {
     pObj->mKind = kind;
-    pObj->mPrevState = -1;
-    pObj->mPrevRequest = -1;
-    pObj->mGoalTimer = lbl_804C53D8;
-    pObj->mTimer = lbl_804C53D8;
-    pObj->mCounter = 0;
-    pObj->mRequest = 1;
-    pObj->mState = 1;
+    pObj->mState.Reset(EUnk802F6CD8State_Shake);
 }

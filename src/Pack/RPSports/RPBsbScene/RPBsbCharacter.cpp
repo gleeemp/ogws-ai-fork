@@ -13,6 +13,7 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRangeBoardData.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_80260314.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026C834.h>
 #include <Pack/RPUtility/RPUtlVec3.h>
 
 // Forward declarations
@@ -70,43 +71,6 @@ struct Unk8025ABEC {
 };
 
 /**
- * @brief Object whose 0x30 and 0x54 vtable slots fn_8025C1D0 reads
- */
-class Unk8025C1D0Vt {
-public:
-    virtual void VF_0x08();  // at 0x8
-    virtual void VF_0x0C();  // at 0xC
-    virtual void VF_0x10();  // at 0x10
-    virtual void VF_0x14();  // at 0x14
-    virtual void VF_0x18();  // at 0x18
-    virtual void VF_0x1C();  // at 0x1C
-    virtual void VF_0x20();  // at 0x20
-    virtual void VF_0x24();  // at 0x24
-    virtual void VF_0x28();  // at 0x28
-    virtual void VF_0x2C();  // at 0x2C
-    virtual EGG::Vector3f VF_0x30();  // at 0x30
-    virtual void VF_0x34();  // at 0x34
-    virtual void VF_0x38();  // at 0x38
-    virtual void VF_0x3C();  // at 0x3C
-    virtual void VF_0x40();  // at 0x40
-    virtual void VF_0x44();  // at 0x44
-    virtual void VF_0x48();  // at 0x48
-    virtual void VF_0x4C();  // at 0x4C
-    virtual void VF_0x50();  // at 0x50
-    virtual bool VF_0x54();  // at 0x54
-};
-
-/**
- * @brief Object with a vtable pointer read by fn_8025C1D0
- */
-struct Unk8025C1D0 {
-    u8 pad_00[0x50];             // at 0x0
-    Unk8025C1D0Vt* mpVtable;     // at 0x50
-    u8 pad_54[0xA1];             // at 0x54
-    u8 field_0xF5;               // at 0xf5
-};
-
-/**
  * @brief Object holding the vector read by fn_8025AE38
  */
 struct Unk8025AE38 {
@@ -138,16 +102,8 @@ extern f32 lbl_804BE084;
 extern f32 lbl_804BE088;
 extern f32 lbl_804BE08C;
 extern f32 lbl_804BE090;
-extern const f32 lbl_804C3430;
-extern const f32 lbl_804C3420;
 extern f32 lbl_804BDF18;
-extern f32 lbl_804C3458;
 extern const f32 lbl_804C3448;
-extern const f32 lbl_804C344C;
-extern const f32 lbl_804C3460;
-extern const f32 lbl_804C3478;
-extern const f32 lbl_804C347C;
-extern const f32 lbl_804C3474;
 extern f32 lbl_804BDF28;
 extern f32 lbl_804BDF84;
 extern f32 lbl_804BDF88;
@@ -170,12 +126,11 @@ extern f32 lbl_804BE0A8;
 extern f32 lbl_804BE0AC;
 extern f32 lbl_804BE0B0;
 extern f32 lbl_804BE0B4;
-extern f32 lbl_804BE0B8;
-extern f32 lbl_804BE0BC;
+extern const f32 lbl_804BE0B8;
+extern const f32 lbl_804BE0BC;
 extern f32 lbl_804BF7A0;
 extern f32 lbl_804BDF60;
 extern u8 lbl_804BDF5C;
-extern const f32 lbl_804C3464;
 extern f32 lbl_804BDF44;
 extern f32 lbl_804BDFBC;
 extern f32 lbl_804BDFC0;
@@ -285,7 +240,7 @@ extern "C" f32 fn_8025BCD4(UnkCharacter*, f32 f) DECOMP_DONT_INLINE {
             f = lbl_804BE08C;
         }
     } else {
-        f32 ratio = (f - lbl_804BDF40) / (lbl_804C344C - lbl_804BDF40);
+        f32 ratio = (f - lbl_804BDF40) / (1.0f - lbl_804BDF40);
 
         f = lbl_804BE08C - ratio * (lbl_804BE08C - lbl_804BE088);
     }
@@ -320,19 +275,21 @@ struct Unk8025BF00 {
  * @param f2 Lower limit
  * @param f3 Upper limit
  */
-// TODO(fork): 92.96% registers: the length product and the f3 save are
-// scheduled a slot apart from retail (fmr f31 before lfs y, retail after
-// lfs x) and the FPR names differ; the compare shape now matches.
-extern "C" void fn_8025BD6C(Unk8025BF00* pThis, Vec* pVec, f32 f1, f32 f2,
+extern "C" void fn_8025BD6C(Unk8025BF00* pThis, const Vec* pVec, f32 f1, f32 f2,
                             f32 f3) {
-    f32 x = pVec->x;
-    f32 y = pVec->y;
-    f32 z = pVec->z;
-    f32 len2 = y * y;
-    len2 += x * x;
+    f32 x;
+    f32 z;
+    f32 len2;
+    f32 prod;
+    f32 y;
+    y = pVec->y;
+    prod = y * y;
+    x = pVec->x;
+    z = pVec->z;
+    len2 = x * x + prod;
     len2 += z * z;
 
-    bool cond = len2 <= lbl_804C3458;
+    bool cond = len2 <= 1.1920929e-07f;
     if (!cond) {
         pThis->field_0x2C4.y = z;
         pThis->field_0x2C4.z = y;
@@ -358,9 +315,9 @@ extern "C" void fn_8025BD6C(Unk8025BF00* pThis, Vec* pVec, f32 f1, f32 f2,
     fn_801BF308(&d, &pThis->field_0x2B8, &c);
     pThis->field_0x2B8 = d;
 
-    f.x = lbl_804C3430;
-    f.y = lbl_804C344C;
-    f.z = lbl_804C3430;
+    f.x = 0.0f;
+    f.y = 1.0f;
+    f.z = 0.0f;
     fn_801BF32C(&e, &pThis->field_0x2B8, lbl_804C3448);
 
     fn_801BF088(&g, &e, &f);
@@ -383,18 +340,21 @@ extern "C" void fn_8025BD6C(Unk8025BF00* pThis, Vec* pVec, f32 f1, f32 f2,
  * @param p5 First matrix
  * @param p6 Second matrix
  */
-// TODO(fork): 85.88% registers: the same length-product schedule as
-// fn_8025BD6C, plus the r29/r30/r31 saves interleaved differently.
-extern "C" void fn_8025BF00(Unk8025BF00* pThis, Vec* pVec, f32 f1, f32 f2,
+extern "C" void fn_8025BF00(Unk8025BF00* pThis, const Vec* pVec, f32 f1, f32 f2,
                             f32 f3, s32 p5, s32 p6) {
-    f32 x = pVec->x;
-    f32 y = pVec->y;
-    f32 z = pVec->z;
-    f32 len2 = y * y;
-    len2 += x * x;
+    f32 x;
+    f32 z;
+    f32 len2;
+    f32 prod;
+    f32 y;
+    y = pVec->y;
+    prod = y * y;
+    x = pVec->x;
+    z = pVec->z;
+    len2 = x * x + prod;
     len2 += z * z;
 
-    bool cond = len2 <= lbl_804C3458;
+    bool cond = len2 <= 1.1920929e-07f;
     if (!cond) {
         pThis->field_0x2C4.y = z;
         pThis->field_0x2C4.z = y;
@@ -420,9 +380,9 @@ extern "C" void fn_8025BF00(Unk8025BF00* pThis, Vec* pVec, f32 f1, f32 f2,
     fn_801BF308(&d, &pThis->field_0x2B8, &c);
     pThis->field_0x2B8 = d;
 
-    f.x = lbl_804C3430;
-    f.y = lbl_804C344C;
-    f.z = lbl_804C3430;
+    f.x = 0.0f;
+    f.y = 1.0f;
+    f.z = 0.0f;
     fn_801BF32C(&e, &pThis->field_0x2B8, lbl_804C3448);
 
     fn_801BF088(&g, &e, &f);
@@ -441,15 +401,15 @@ extern "C" void fn_8025BF00(Unk8025BF00* pThis, Vec* pVec, f32 f1, f32 f2,
  * @param pVec Input vector
  */
 extern "C" void fn_8025C13C(Vec* pOut, void*, Vec* pVec) {
-    f32 c = lbl_804C3430;
+    f32 c = 0.0f;
     f32 z = pVec->z;
     pOut->x = c;
     pOut->y = c;
     pOut->z = c;
-    if (z > lbl_804C3460) {
-        z = lbl_804C3460;
-    } else if (z < lbl_804C3478) {
-        z = lbl_804C3478;
+    if (z > 0.9f) {
+        z = 0.9f;
+    } else if (z < -0.9f) {
+        z = -0.9f;
     }
     pOut->y = -z * lbl_804BDF6C;
 }
@@ -474,8 +434,6 @@ extern "C" void fn_8025C0AC(Vec* pOut, void* pA, void* pB, f32 f) {
     pOut->z = c.z;
 }
 
-// TODO(fork): 98.33% registers: the y and x locals land in f1/f2 in retail's
-// f2/f1, so the first product keeps the y register instead of using f3.
 /**
  * @brief Computes a direction vector from the object's state
  *
@@ -483,32 +441,31 @@ extern "C" void fn_8025C0AC(Vec* pOut, void* pA, void* pB, f32 f) {
  * @param pObj Object
  * @param pVec Input vector
  */
-extern "C" void fn_8025C188(Vec* pOut, UnkCharacter* pObj, Vec* pVec) {
-    f32 x = pVec->x;
-    f32 y = pVec->y;
-    pOut->z = y * lbl_804BDF64;
-    pOut->x = -x * lbl_804BDF64;
+extern "C" void fn_8025C188(Vec* pOut, UnkCharacter* pObj, const Vec* pVec) {
+    pOut->z = pVec->y * lbl_804BDF64;
+    pOut->x = -pVec->x * lbl_804BDF64;
     f32 f = pObj->field_0x2C0;
-    if (f < lbl_804C347C) {
-        f = lbl_804C347C;
+    if (f < -0.6f) {
+        f = -0.6f;
     }
     pOut->y = f * lbl_804BDF68;
 }
 
 /**
- * @brief Reads a vector from the object and transforms it
+ * @brief Reads the target's sampled direction at a fraction of its motion
  *
  * @param pOut Output vector
- * @param pObj Object
+ * @param pObj Target
+ * @param f Fraction of the recorded samples
  */
-extern "C" void fn_8025C1D0(Vec* pOut, Unk8025C1D0* pObj) {
-    Unk8025C1D0Vt* pVt = pObj->mpVtable;
-    EGG::Vector3f v = pVt->VF_0x30();
+extern "C" void fn_8025C1D0(Vec* pOut, Unk803C591C* pObj, f32 f) {
+    Unk803C5FB8* pMotion = pObj->mpUnk50;
+    nw4r::math::VEC3 v = pMotion->unk30(f);
     if (lbl_804BF798) {
         pOut->y = lbl_804C3448 * v.x;
         pOut->x = v.y;
         pOut->z = v.z;
-    } else if (pVt->VF_0x54()) {
+    } else if (pMotion->unk54()) {
         pOut->x = v.x;
         pOut->y = v.y;
         pOut->z = v.z;
@@ -517,7 +474,7 @@ extern "C" void fn_8025C1D0(Vec* pOut, Unk8025C1D0* pObj) {
         pOut->x = x;
         pOut->y = lbl_804A6EF4.y;
         pOut->z = lbl_804A6EF4.z;
-        if (pObj->field_0xF5) {
+        if (pObj->mUnkF5) {
             pOut->x = x * lbl_804C3448;
         }
     }
@@ -538,6 +495,11 @@ struct Unk8025AE54Obj {
     u8 pad00[0x70]; // at 0x0
     f32 mUnk70;     // at 0x70
     f32 mUnk74;     // at 0x74
+
+    // fabricated: the inlined getter is what numbers the callers' temporaries
+    // f30 (fn_8025B680) the way retail does.
+    f32 GetUnk70() const { return mUnk70; }
+    f32 GetUnk74() const { return mUnk74; }
 };
 
 /**
@@ -567,7 +529,7 @@ extern "C" void fn_8025AE54(Unk8025AE54* pThis, Mtx34* pMtx, Vec* pOutA,
     fn_801BF308(&t, &v, &n);
     *pOutA = t;
 
-    fn_801BF32C(&u, &a, ((Unk8025AE54Obj*)pThis->mpUnk2A8)->mUnk70);
+    fn_801BF32C(&u, &a, ((Unk8025AE54Obj*)pThis->mpUnk2A8)->GetUnk70());
     fn_801BF308(&w, pOutA, &u);
     *pOutB = w;
 }
@@ -578,15 +540,14 @@ extern "C" void fn_8025AE54(Unk8025AE54* pThis, Mtx34* pMtx, Vec* pOutA,
  * @param pObj Object
  * @param pVec Vector to copy
  */
-// TODO(fork): 81.90% registers: the 0x28 word copy now matches retail. Left:
-// retail loads the vector x, y, z before the 0x0C store and 0.0f after it;
-// here 0.0f is loaded first, then the store, then z, y, x.
-extern "C" void fn_80259FFC(UnkCharacter* pObj, Vec* pVec) {
+extern "C" void fn_80259FFC(UnkCharacter* pObj, const Vec* pVec) {
     pObj->field_0x0C = pObj->field_0x08;
 
-    pObj->field_0x34.set(pVec->x, pVec->y, pVec->z);
+    pObj->field_0x34.x = pVec->x;
+    pObj->field_0x34.y = pVec->y;
+    pObj->field_0x34.z = pVec->z;
 
-    u32 word0, word1;
+    u32 word1, word0;
     u32* pWord = (u32*)&lbl_803C5520;
     word0 = *pWord++;
     word1 = *pWord++;
@@ -606,8 +567,6 @@ struct Unk8025A04C {
     s32 field_0x18;  // at 0x18
 };
 
-// TODO(fork): 83.17% registers: the 8x unrolled ring sum schedules its index
-// adds and divides in a different order than retail's.
 /**
  * @brief Mean of the recorded values over the last window
  *
@@ -620,7 +579,9 @@ extern "C" f32 fn_8025A04C(Unk8025A04C* pObj) {
     s32 idx = pObj->field_0x18;
 
     for (s32 i = 0; i < count; i++) {
-        sum += pObj->mpValues[(idx + i) % lbl_804BDF10];
+        s32 j = idx + i;
+        j %= lbl_804BDF10;
+        sum += pObj->mpValues[j];
     }
 
     return sum / (f32)count;
@@ -652,7 +613,7 @@ extern "C" f32 fn_80259EF4(Unk80259EF4* pObj) {
         count = base - pObj->field_0x0C;
     }
     count--;
-    f32 zero, max = lbl_804C3420;
+    f32 zero, max = 0.0f;
     zero = max;
     s32 idx = pObj->field_0x0C;
 
@@ -812,12 +773,6 @@ extern "C" Unk80259C14* fn_8025A428(Unk80259C14* pObj) {
     return pObj;
 }
 
-extern u16 lbl_804BE0D8;
-extern u16 lbl_804BE0DA;
-extern u16 lbl_804BE0DC;
-extern f32 lbl_804BE014;
-extern f32 lbl_804BE0E0;
-extern f32 lbl_804BE0E4;
 extern "C" void fn_801BEB18(void* pMtx);
 extern "C" void fn_801BEB00(void* pMtx, f32 rx, f32 ry, f32 rz);
 
@@ -831,6 +786,13 @@ extern "C" void fn_801BEB00(void* pMtx, f32 rx, f32 ry, f32 rz);
 // the virtual-call setup at the first and third ReferWorldMtx calls; ours
 // schedules it between the two vtable loads.
 extern "C" void fn_8025A4D4(Unk803C591C* pThis, RPGrpModel* pModel) {
+    static f32 lbl_804BE014 = 4.2f;
+    static u16 lbl_804BE0D8 = 2;
+    static u16 lbl_804BE0DA = 19;
+    static u16 lbl_804BE0DC = 20;
+    static f32 lbl_804BE0E0 = -0.2f;
+    static f32 lbl_804BE0E4 = -0.2f;
+
     nw4r::math::MTX34* pMtx = pModel->ReferWorldMtx(lbl_804BE0D8);
 
     f32 f = pThis->mVec2D0.x;
@@ -840,7 +802,7 @@ extern "C" void fn_8025A4D4(Unk803C591C* pThis, RPGrpModel* pModel) {
 
     Mtx34 tmp;
     fn_801BEB18(&tmp);
-    fn_801BEB00(&tmp, lbl_804C3430, f * lbl_804BE0E0, f * -lbl_804BE0E4);
+    fn_801BEB00(&tmp, 0.0f, f * lbl_804BE0E0, f * -lbl_804BE0E4);
     PSMTXConcat((const f32(*)[4])pMtx, (const f32(*)[4])&tmp,
                 (f32(*)[4])pMtx);
 
@@ -849,8 +811,8 @@ extern "C" void fn_8025A4D4(Unk803C591C* pThis, RPGrpModel* pModel) {
     vTrans.set(pMtx->m[0][3], pMtx->m[1][3], pMtx->m[2][3]);
     vCol.set(pMtx->m[0][0], pMtx->m[1][0], pMtx->m[2][0]);
 
-    if (lbl_804C3430 != vCol.x || lbl_804C3430 != vCol.y ||
-        lbl_804C3430 != vCol.z) {
+    if (0.0f != vCol.x || 0.0f != vCol.y ||
+        0.0f != vCol.z) {
         PSVECNormalize((Vec*)&vCol, (Vec*)&vCol);
     }
 
@@ -877,33 +839,9 @@ extern "C" void fn_8025A4D4(Unk803C591C* pThis, RPGrpModel* pModel) {
     pMtx->m[2][3] = pos.z;
 }
 
-/**
- * @brief Object at 0x2B0 of the object operated on by fn_8025A694
- */
-class Unk8025A694Obj {
-public:
-    virtual void VF_0x08();
-    virtual void VF_0x0C();
-    virtual void VF_0x10();
-    virtual void VF_0x14();
-    virtual void VF_0x18(f32 f);
-
-    u32 field_0x04; // at 0x4
-    void* mpUnk08;  // at 0x8
-};
-
-/**
- * @brief Object operated on by fn_8025A694
- */
-struct Unk8025A694Holder {
-    u8 pad_00[0x2B0];          // at 0x0
-    Unk8025A694Obj* mpObj;     // at 0x2b0
-};
-
 extern s32 lbl_804BE0D0;
 extern f32 lbl_804BE0D4;
 extern f32 lbl_804BF7A8;
-extern const f32 lbl_804C3450;
 extern "C" void fn_80254AD0(EGG::Vector3f* pVec, void* pSource);
 extern "C" int fn_801BF1F0(EGG::Vector3f* pOut, const EGG::Vector3f* pA,
                            const EGG::Vector3f* pNormal,
@@ -913,11 +851,11 @@ extern "C" int fn_801BF1F0(EGG::Vector3f* pOut, const EGG::Vector3f* pA,
  * @brief Finds the first sample meeting the plane condition
  *
  * @param pOut Output vector
- * @param pHolder Object holding the sampled object
+ * @param pObj Target whose field is sampled
  * @param pOutF Output value
  */
-extern "C" void fn_8025A694(EGG::Vector3f* pOut,
-                            Unk8025A694Holder* pHolder, f32* pOutF) {
+extern "C" void fn_8025A694(EGG::Vector3f* pOut, Unk803C591C* pObj,
+                            f32* pOutF) {
     EGG::Vector3f cur;
     EGG::Vector3f prev;
     EGG::Vector3f hit;
@@ -925,24 +863,25 @@ extern "C" void fn_8025A694(EGG::Vector3f* pOut,
     EGG::Vector3f normal;
     EGG::Vector3f tmp;
 
-    void* pUnk8 = pHolder->mpObj->mpUnk08;
-    Unk8025A694Obj* pObj = pHolder->mpObj;
-    fn_80254AD0(&prev, pUnk8);
-    f32 factor = lbl_804C3450;
+    RPBsbFieldData* pData;
+    RPBsbField* pField = pObj->mUnk2B0;
+    pData = pField->GetData();
+    fn_80254AD0(&prev, pData);
+    f32 factor = 2.0f;
     s32 i = 0;
     pOut->set(0.0f, 0.0f, 0.0f);
 
     while (i < lbl_804BE0D0) {
-        pObj->VF_0x18(lbl_804BE0D4);
+        pField->VF_18(lbl_804BE0D4);
 
-        fn_80254AD0(&tmp, pUnk8);
+        fn_80254AD0(&tmp, pData);
         cur = tmp;
         *pOutF = cur.y - prev.y;
 
         if (cur.x + cur.z < factor * lbl_804BF7A8) {
             f32 planeVal = lbl_804BF7A8;
-            planePoint.set(planeVal, lbl_804C3430, planeVal);
-            normal.set(lbl_804C344C, lbl_804C3430, lbl_804C344C);
+            planePoint.set(planeVal, 0.0f, planeVal);
+            normal.set(1.0f, 0.0f, 1.0f);
 
             if (fn_801BF1F0(&hit, &planePoint, &normal, &cur, &prev) != 0) {
                 *pOut = hit;
@@ -963,6 +902,10 @@ extern "C" void fn_8025A694(EGG::Vector3f* pOut,
 struct Unk8025B680Obj48 {
     u8 pad00[0x10]; // at 0x0
     f32 field_0x10; // at 0x10
+
+    // fabricated: the getter's inlined body is what numbers the caller's
+    // parameter f30 and this value f31 in retail's prologue.
+    f32 GetUnk10() const { return field_0x10; }
 };
 
 /**
@@ -1003,9 +946,11 @@ struct Unk8025B680 {
     Mtx34 mtx340;               // at 0x340
 };
 
-// TODO(fork): 96.37% registers: the field scalar and the f2 parameter swap
-// callee-saved FPRs f30/f31, which shifts the scaling schedule around them;
-// the logic, stack layout and call set match.
+// TODO(fork): 96.73% registers: the getters give retail's f30/f31 for the
+// parameter and the field scalar and f30 for the mUnk70 divisor; the 79
+// instructions left are the zero against lbl_804BE09C at the fn_801BF424 call,
+// the va8 scaling's f3/f4 pair and the pVecA->y remap chain's constants. Logic,
+// stack layout and call set match.
 /**
  * @brief Computes a contact direction and angle for the character
  *
@@ -1023,7 +968,7 @@ struct Unk8025B680 {
 extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
                            Vec* pOut1, Vec* pOut2, f32* pOutAngle,
                            u8* pOutFlag, f32 f1, f32 f2) {
-    f32 f31 = pObj->mp48->field_0x10;
+    f32 f31 = pObj->mp48->GetUnk10();
     Vec v12c;
     Vec v120;
     Vec v114;
@@ -1053,7 +998,7 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
 
     fn_8025AE54((Unk8025AE54*)pObj, &pObj->mtx310, &v12c, &v120);
 
-    f8 = lbl_804C3430;
+    f8 = 0.0f;
     if (fn_801BF424(&v12c, &v120, pVecA, &f8,
                     f2 + lbl_804BE09C) != 0) {
         fn_801BF1CC(&v114, pVecA, &v12c);
@@ -1061,11 +1006,11 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
 
         f32 f28 = nw4r::math::VEC3Dot((const nw4r::math::VEC3*)&v114,
                                       (const nw4r::math::VEC3*)&v108) /
-                  pObj->mp2A8->mUnk74;
-        if (f28 > lbl_804C344C) {
-            f28 = lbl_804C344C;
-        } else if (f28 < lbl_804C3430) {
-            f28 = lbl_804C3430;
+                  pObj->mp2A8->GetUnk74();
+        if (f28 > 1.0f) {
+            f28 = 1.0f;
+        } else if (f28 < 0.0f) {
+            f28 = 0.0f;
         }
 
         fn_801BF32C(&v6c, &v108, f28);
@@ -1078,13 +1023,13 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
         if (f8 < threshold) {
             if (nw4r::math::VEC3Dot((const nw4r::math::VEC3*)&vf0,
                                     (const nw4r::math::VEC3*)pVecB) <
-                lbl_804C3430) {
+                0.0f) {
                 fn_8025AE54((Unk8025AE54*)pObj, &pObj->mtx340, &ve4, &vd8);
                 fn_801BF1CC(&vcc, &v12c, &ve4);
                 fn_801BF1CC(&vc0, &v120, &vd8);
                 fn_801BF1CC(&vb4, &vfc, &v12c);
 
-                f32 f30 = pObj->mp2A8->mUnk70;
+                f32 f30 = pObj->mp2A8->GetUnk70();
                 f30 = PSVECMag(&vb4) / f30;
                 f28 = fn_8025BCD4((UnkCharacter*)pObj, f30);
 
@@ -1093,14 +1038,14 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
                 fn_801BF308(&v48, &vcc, &v54);
                 va8 = v48;
 
-                if (PSVECMag(&va8) > lbl_804C3474) {
-                    if (lbl_804C3430 != va8.x || lbl_804C3430 != va8.y ||
-                        lbl_804C3430 != va8.z) {
+                if (PSVECMag(&va8) > 0.5f) {
+                    if (0.0f != va8.x || 0.0f != va8.y ||
+                        0.0f != va8.z) {
                         PSVECNormalize(&va8, &va8);
                     }
-                    va8.x *= lbl_804C3474;
-                    va8.y *= lbl_804C3474;
-                    va8.z *= lbl_804C3474;
+                    va8.x *= 0.5f;
+                    va8.y *= 0.5f;
+                    va8.z *= 0.5f;
                 }
 
                 if (f31 < lbl_804BDF94) {
@@ -1125,12 +1070,12 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
                 } else if (f6 > lbl_804BDFA4) {
                     f4 = (f6 - lbl_804BDFA4) /
                              (lbl_804BDFA0 - lbl_804BDFA4) *
-                             (lbl_804BDFAC - lbl_804C344C) +
-                         lbl_804C344C;
+                             (lbl_804BDFAC - 1.0f) +
+                         1.0f;
                 } else if (f6 > lbl_804BDFA8) {
                     f4 = (f6 - lbl_804BDFA8) /
                              (lbl_804BDFA4 - lbl_804BDFA8) *
-                             (lbl_804C344C - lbl_804BDFB0) +
+                             (1.0f - lbl_804BDFB0) +
                          lbl_804BDFB0;
                 } else {
                     f4 = lbl_804BDFB0;
@@ -1146,8 +1091,8 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
 
                 fn_801BF3E8(&v3c, &va8, &vf0);
                 v9c = v3c;
-                if (lbl_804C3430 != f1) {
-                    f32 inv = lbl_804C344C / f1;
+                if (0.0f != f1) {
+                    f32 inv = 1.0f / f1;
                     v9c.x *= inv;
                     v9c.y *= inv;
                     v9c.z *= inv;
@@ -1161,7 +1106,7 @@ extern "C" s32 fn_8025B680(Unk8025B680* pObj, Vec* pVecA, Vec* pVecB,
                 v90.x *= lbl_804C3448;
                 v90.y *= lbl_804C3448;
                 v90.z *= lbl_804C3448;
-                fn_801BF32C(&v24, &v90, lbl_804C344C + f5);
+                fn_801BF32C(&v24, &v90, 1.0f + f5);
                 fn_801BF308(&v18, pVecB, &v24);
                 v84 = v18;
 
@@ -1211,12 +1156,11 @@ struct Unk8025B2C0Static {
 
 Unk8025B2C0Static lbl_804A69A8;
 extern const char lbl_8038CB50[];
-extern const f32 lbl_804C345C;
-extern const f32 lbl_804C3470;
 
 extern "C" void fn_80253060(nw4r::math::VEC3* pOut, void* pSource);
 extern "C" f32 fn_80254A5C(void* pSource);
-extern "C" void fn_802548BC(void* pSource, nw4r::math::VEC3* pVec);
+extern "C" void fn_802548BC(void* pSource, f32 scale,
+                            nw4r::math::VEC3* pVec);
 extern "C" f32 fn_802734E0(void* pObj, s32 arg1, s32 arg2, f32 farg);
 
 /**
@@ -1244,8 +1188,14 @@ struct Unk8025B2C0Obj {
  * @param f1 Length scale
  * @return Whether the contact was accepted
  */
-// TODO(fork): 88.94% registers: prologue schedule and the callee-saved
-// allocation differ; the logic, call set and stack layout match.
+// TODO(fork): 99.10% instruction selection: retail forms each vector's own
+// address in a register (&lbl_804A69A8 + 0x3c and + 0xc) and reads 0x0/0x4/0x8
+// off it, where ours keeps the block's base and carries 0x3c/0x40/0x44 in the
+// load. Measured spellings, all the same code: a local pointer, a reference, a
+// getter returning a reference, explicit source and destination pointers, a
+// whole-vector copy through a cast, and RPBsbFieldData's 0x78/0x84 runs typed
+// as vectors. The type of the copy is therefore not what retail did, and
+// fn_8025A80C's read of vec0C has the same shape.
 extern "C" s32 fn_8025B2C0(Unk8025B2C0Obj* pObj, f32 f1) {
     EGG::Vector3f vec40;
     EGG::Vector3f vec34;
@@ -1259,7 +1209,7 @@ extern "C" s32 fn_8025B2C0(Unk8025B2C0Obj* pObj, f32 f1) {
     fn_80254AD0(&vec40, pData);
     fn_80253060(&vec34, pData);
     flag = 0;
-    fC = lbl_804C3430;
+    fC = 0.0f;
     if (fn_8025B680((Unk8025B680*)pObj, (Vec*)&vec40, (Vec*)&vec34,
                     (Vec*)&vec28, (Vec*)&vec1C, &fC, &flag, f1,
                     pField->mUnk14) != 0) {
@@ -1287,11 +1237,11 @@ extern "C" s32 fn_8025B2C0(Unk8025B2C0Obj* pObj, f32 f1) {
             }
             pEffect->setColor(0xA);
         } else {
-            static RPUtlVec3 sAxis(lbl_804C344C, lbl_804C3430, lbl_804C344C);
+            static RPUtlVec3 sAxis(1.0f, 0.0f, 1.0f);
             f32 dot = nw4r::math::VEC3Dot(
                 &sAxis,
                 (const nw4r::math::VEC3*)&vec1C);
-            if (dot < lbl_804C3430) {
+            if (dot < 0.0f) {
                 if (pObj->mpField54 != NULL) {
                     f32 f = fn_80254A5C(pObj->mpField54->mpData);
                     fn_802734E0(pObj->mpSound5C, 0xE, pObj->field_0x108, f);
@@ -1307,20 +1257,24 @@ extern "C" s32 fn_8025B2C0(Unk8025B2C0Obj* pObj, f32 f1) {
             pEffect->setColor(5);
         }
 
-        f32 fAngle = lbl_804C344C + (lbl_804C3470 - fC);
-        if (fAngle > lbl_804C345C) {
-            fAngle = lbl_804C345C;
-        } else if (fAngle < lbl_804C344C) {
-            fAngle = lbl_804C344C;
+        f32 fAngle = 1.0f + (3.1415927f - fC);
+        if (fAngle > 3.0f) {
+            fAngle = 3.0f;
+        } else if (fAngle < 1.0f) {
+            fAngle = 1.0f;
         }
 
         if (pObj->field_0x286 != 0 && pObj->field_0x285 != 0) {
             pData->mUnk78 = lbl_804A69A8.vec3C.x;
             pData->mUnk7C = lbl_804A69A8.vec3C.y;
             pData->mUnk80 = lbl_804A69A8.vec3C.z;
-        } else if (nw4r::math::VEC3LenSq((const nw4r::math::VEC3*)&vec28) >
-                   lbl_804C3458) {
-            fn_802548BC(pData, &vec28);
+        } else {
+            f32 lenSq = vec28.x * vec28.x + vec28.y * vec28.y +
+                        vec28.z * vec28.z;
+            bool near = lenSq <= 1.1920929e-07f;
+            if (!near) {
+                fn_802548BC(pData, fAngle, &vec28);
+            }
         }
         pData->mUnk6C = vec1C.x;
         pData->mUnk70 = vec1C.y;
@@ -1376,8 +1330,6 @@ struct Unk8025AF38 {
     u8 pad_104[0x208];     // at 0x104
     f32 mUnk30C;           // at 0x30C
 };
-
-// Extern Data
 
 // Extern Functions
 extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
@@ -1448,9 +1400,11 @@ extern "C" void fn_8025AF38(Unk8025AF38* pThis, nw4r::math::MTX34* pMtx) {
     fn_80258AC4(pThis, &mtx, pMtx);
 }
 
-// TODO(fork): 93.91% registers: the shared static block accesses still go
-// through a materialized symbol address and the FSqrt/clamp temporaries land in
-// swapped FPRs; the structure, call set and store order match.
+// TODO(fork): 95.06% registers: the shared static block reads still form their
+// base as &lbl_804A69A8 + 0 and carry the member offset in the load where
+// retail forms &vec1A4/&vec0C first (same wall as fn_8025B2C0), and the
+// FSqrt temporary and its zero sit in swapped FPRs; the structure, call set and
+// store order match.
 /**
  * @brief Updates the ball-tracking direction and offset vectors
  *
@@ -1562,18 +1516,18 @@ extern "C" void fn_8025A80C(Unk803C591C* pObj, Vec* pVec) {
 
         fn_8025ABEC(&axisOut, (Unk8025ABEC*)pObj);
         pObj->mUnk49C = axisOut.x;
+        f32 color = lbl_804BE0CC;
         pObj->mUnk4A0 = axisOut.y;
         pObj->mUnk4A4 = axisOut.z;
         pObj->mUnk4A8 = v50.x;
         pObj->mUnk4AC = v50.y;
         pObj->mUnk4B0 = v50.z;
-        f32 color = lbl_804BE0CC;
         pObj->mUnk4B4 = 0.0f;
         pObj->mUnk4B8 = color;
     }
 
-    f32 color = lbl_804BE0CC;
     pObj->mUnk478 = lbl_804A69A8.vec0C.x;
+    f32 color = lbl_804BE0CC;
     pObj->mUnk47C = lbl_804A69A8.vec0C.y;
     pObj->mUnk480 = lbl_804A69A8.vec0C.z;
     pObj->mUnk484 = vec80.x;
@@ -1615,8 +1569,6 @@ struct Unk8025B1B0Target {
     f32 field_0xB4;  // at 0xb4
 };
 
-// TODO(fork): 93.65% registers: the tail's product/store interleave and the
-// whole/rest FPRs still differ from retail; the shape and branches match.
 /**
  * @brief Scales the two inputs and writes the object's counters
  *
@@ -1625,48 +1577,48 @@ struct Unk8025B1B0Target {
  * @param f2 Second input
  */
 extern "C" void fn_8025B1B0(Unk8025B1B0* pObj, f32 f1, f32 f2) {
-    f32 maxAngle = lbl_804C345C;
+    f32 maxAngle = 3.0f;
     u8* pSub = pObj->mpSub;
 
     if (f2 > maxAngle) {
         f2 = maxAngle;
-    } else if (f2 < lbl_804C3450) {
-        f2 = lbl_804C3450;
+    } else if (f2 < 2.0f) {
+        f2 = 2.0f;
     }
 
     f32 scale;
-    if (f1 < lbl_804C3460) {
+    if (f1 < 0.9f) {
         scale = lbl_804BDF60;
     } else {
         scale = lbl_804BE0B4;
     }
 
-    f32 value = f2 - lbl_804C3450;
+    f32 value = f2 - 2.0f;
     value *= scale;
 
-    if (f1 < lbl_804C3464) {
+    if (f1 < 0.4f) {
         value *= f1;
-        if (value < lbl_804C3430) {
-            value = lbl_804C3430;
+        if (value < 0.0f) {
+            value = 0.0f;
         }
-    } else if (value < lbl_804C344C) {
-        value = lbl_804C344C;
+    } else if (value < 1.0f) {
+        value = 1.0f;
     }
 
     if (lbl_804BDF5C != 0 && pObj->field_283 != 0) {
         f32 whole = (f32)(s32)value;
-        f32 rest = whole - lbl_804C344C;
+        f32 rest = whole - 1.0f;
 
-        if (rest < lbl_804C3430) {
-            rest = lbl_804C3430;
+        if (rest < 0.0f) {
+            rest = 0.0f;
         }
 
+        f32 v274 = lbl_804BE0B8 * lbl_804BF7A0;
+        pObj->field_270 = whole;
+        pObj->field_274 = v274;
+        f32 vB4 = lbl_804BE0BC * lbl_804BF7A0;
         Unk8025B1B0Target* pTarget =
             (Unk8025B1B0Target*)((Unk8025B1B0Sub*)pSub)->mpTarget;
-        f32 vB4 = lbl_804BE0BC * lbl_804BF7A0;
-
-        pObj->field_270 = whole;
-        pObj->field_274 = lbl_804BE0B8 * lbl_804BF7A0;
         pTarget->field_0xB0 = rest;
         pTarget->field_0xB4 = vB4;
     }
@@ -1679,8 +1631,12 @@ extern f32 lbl_804BDF80;
 extern f32 lbl_804BE0C4;
 extern "C" void fn_80258978(EGG::Vector3f* pOut, void* pObj);
 
-// TODO(fork): 97.67% scheduling: the field-distance flag starts at 0 before
-// the vector loads here while retail sets its 0 on the false branch.
+// TODO(fork): 97.67% scheduling: retail materialises the direction flag as 1/0
+// in a register with the 0 behind a branch of its own and tests it again, where
+// ours sets the 0 before the loads and folds the test into the same branch.
+// Measured, all folding or lower: signed if/else, a ternary, a BOOL or bool
+// initialiser, u8, a declaration at the top, an inline test returning bool or
+// u32, and one writing the flag through a reference.
 /**
  * @brief Updates the active-character state from the field timer and position
  *

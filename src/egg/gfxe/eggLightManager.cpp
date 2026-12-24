@@ -138,21 +138,22 @@ void LightManager::CalcView(const nw4r::math::MTX34& rCameraMtx, u8 viewNo,
 void LightManager::CopyToG3D_World(nw4r::g3d::ScnRoot* pScnRoot) const {
     EGG_ASSERT_LINE(424, pScnRoot != NULL);
 
-    nw4r::g3d::LightSetting& rSetting = pScnRoot->GetLightSetting();
-    EGG_ASSERT_LINE(428, rSetting.GetNumLightObj() < m_numLight);
-    EGG_ASSERT_LINE(429, rSetting.GetNumLightSet() < m_numLightObj);
+    nw4r::g3d::LightSetting& l = pScnRoot->GetLightSetting();
+    EGG_ASSERT_LINE(428, l.GetNumLightObj() >= GetNum());
+    EGG_ASSERT_LINE(429, l.GetNumLightSet() >= GetAmbientNum());
 
     if (m_flags & 0x10) {
-        EGG_ASSERT_LINE(435, G3DUtility::setUpLightSet(rSetting, m_resAnmScn,
-                                                      m_resIndex));
+        bool is_success = G3DUtility::setUpLightSet(l, m_resAnmScn, m_resIndex);
+        EGG_ASSERT_LINE(435, is_success);
     }
 
-    for (int i = 0; i < m_numLightObj; i++) {
-        rSetting.GetAmbLightObjArray()[i] = m_pAmbientSet[i].ambObj;
+    for (int i = 0; i < GetAmbientNum(); i++) {
+        reinterpret_cast<nw4r::ut::Color*>(l.GetAmbLightObjArray())[i] =
+            m_pAmbientSet[i].color;
     }
 
     for (int i = 0; i < GetNum(); i++) {
-        m_ppLightSet[i]->CopyToG3D_World(rSetting.GetLightObjArray()[i]);
+        m_ppLightSet[i]->CopyToG3D_World(l.GetLightObjArray()[i]);
     }
 }
 
@@ -160,10 +161,19 @@ void LightManager::CopyToG3D_View(nw4r::g3d::ScnRoot* pScnRoot,
                                   const nw4r::math::MTX34& rMtx) const {
     EGG_ASSERT_LINE(459, pScnRoot != NULL);
 
+    nw4r::g3d::LightSetting& l = pScnRoot->GetLightSetting();
     for (int i = 0; i < GetNum(); i++) {
-        m_ppLightSet[i]->CopyToG3D_View(
-            pScnRoot->GetLightSetting().GetLightObjArray()[i], rMtx);
+        m_ppLightSet[i]->CopyToG3D_View(l.GetLightObjArray()[i], rMtx);
     }
+}
+
+// TODO(fork): upstream names this LightManager::SetChanAmbColor; it stays a C
+// function because RPGrpModelScene calls it by that name.
+extern "C" void fn_8009047C(const LightManager* pLightMgr) {
+    GXColor localColor = pLightMgr->GetAmbColor(0);
+
+    GXSetChanAmbColor(GX_COLOR0A0, localColor);
+    GXSetChanAmbColor(GX_COLOR1A1, DrawGX::BLACK);
 }
 
 static const GXLightID sLightId[8] = {
@@ -309,6 +319,9 @@ void LightManager::SetBinaryInner(const Bin& rBin) {
     }
 }
 
+// TODO(fork): 98.15% registers: the CopyFromG3D call sets its two default
+// arguments where retail leaves them, and the light-id loops keep their index
+// in another register pair.
 void LightManager::LoadScnLightInner(nw4r::g3d::ResAnmScn scn, f32 frame,
                                      u32 refNumber) {
     if (!scn.IsValid()) {
@@ -324,12 +337,13 @@ void LightManager::LoadScnLightInner(nw4r::g3d::ResAnmScn scn, f32 frame,
         lightSet = scn.GetResLightSetByRefNumber(refNumber);
     }
 
+    u32 ambNum;
     int ambId = -1;
     if (lightSet.IsValid()) {
         ambId = lightSet.GetAmbLightID();
     }
 
-    u32 ambNum = GetAmbientNum();
+    ambNum = GetAmbientNum();
     if (scn.GetResAnmAmbLightMaxRefNumber() < ambNum) {
         ambNum = scn.GetResAnmAmbLightMaxRefNumber();
     }

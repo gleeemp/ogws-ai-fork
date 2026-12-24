@@ -46,7 +46,7 @@ static const u32 BTN_A_B = EGG::cCORE_BUTTON_A | EGG::cCORE_BUTTON_B;
  * @return Whether a player presses A or B
  */
 // TODO(fork): 94.52% scheduling: the mUnk0 load and compare are scheduled after the prologue saves
-extern "C" bool fn_802CC03C(Unk802CC03C* pObj) {
+extern "C" bool fn_802CC03C(const Unk802CC03C* pObj) {
     bool press = false;
 
     if (pObj->mUnk0 == 0 || pObj->mUnk0 == 7) {
@@ -86,8 +86,7 @@ extern "C" bool fn_802CC03C(Unk802CC03C* pObj) {
  * @param b Player index
  * @param c Whether the first or second entry is selected
  */
-// TODO(fork): 98.36% scheduling: cmpwi on mUnk0 is scheduled before the m08 store
-extern "C" void fn_802CBE54(Unk802CC03C* pObj, s32 a, u8 b, u32 c) {
+extern "C" void fn_802CBE54(const Unk802CC03C* pObj, s32 a, u8 b, u32 c) {
     UnkBoxer* pPlayer = ((UnkBoxScene*)lbl_804BF958)->mpMgr->mpPlayers[b];
 
     if (pPlayer->mLook.mUnk1A == -1) {

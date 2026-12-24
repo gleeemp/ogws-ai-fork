@@ -2,7 +2,7 @@
 #define RP_SPORTS_8020F96C_H
 #include <Pack/types_pack.h>
 
-#include <Pack/RPUtility/RPUtlLytBase.h>
+#include <Pack/RPUtility/RPUtlLytFrameCursor.h>
 
 #include <nw4r/math.h>
 
@@ -62,7 +62,7 @@ public:
  * @brief Sports common interface object of a scene, at 0x44 of the scene
  *
  * The object is allocated with a size of 0x348 (RPSportsPhysicalResultScene,
- * fn_801ED4F8's configure step) and its vtable is lbl_803C36C8, whose six
+ * fn_801ED4F8's configure step) and its vtable is __vt__11Unk803C36C8, whose six
  * slots (0x8..0x1C) are declared below.
  *
  * TODO(fork): placeholder name, taken from the vtable. The slots' names and
@@ -74,7 +74,6 @@ public:
      * @brief Constructor
      */
     Unk803C36C8() {
-        fn_801C9C8C(&mCursor);
     }
 
     virtual void unk08();                                            // at 0x8
@@ -118,9 +117,7 @@ public:
     char unk98[0x9C - 0x98];            // at 0x98
     RPSysLytAnmObj* mpAnm9C;            // at 0x9C
     RPSysLytAnmObj* mpAnmA0;            // at 0xA0
-    RPUtlLytBase mCursor;              // at 0xA4 (RPUtlLytFrameCursor: 0x258 bytes
-                                        //   built by fn_801C9C8C, draw is slot +0x14)
-    char unkA8[0x2FC - 0xA8];           // at 0xA8
+    RPUtlLytFrameCursor mCursor;       // at 0xA4
     RPSysLytResAccessor* mpResAccessor; // at 0x2FC
     char unk300[0x304 - 0x300];         // at 0x300
     RPSysMessage* mpMessage;           // at 0x304

@@ -8,6 +8,7 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxBody.h>
 
 #include <nw4r/math.h>
+#include <Pack/RPUtility/RPUtlState.h>
 
 //! @addtogroup rp_box
 //! @{
@@ -58,7 +59,8 @@ struct UnkGloveArm {
     f32 mUnk44;      // at 0x44
     f32 mUnk48;      // at 0x48
     f32 mUnk4C;      // at 0x4C
-    u8 unk50[0x8C - 0x50]; // at 0x50
+    u8 unk50[0x88 - 0x50]; // at 0x50
+    f32 mUnk88;      // at 0x88
     f32 mUnk8C;      // at 0x8C
     u8 unk90[0x94 - 0x90]; // at 0x90
     f32 mUnk94;      // at 0x94
@@ -101,6 +103,11 @@ struct UnkBoxArm {
     virtual void unk38();             // at 0x38
     virtual void unk3C();             // at 0x3C
     virtual bool unk40(s32 kind);     // at 0x40
+
+    //! Gets the timer that is zero while the arm is free
+    f32 GetUnk4E4() const {
+        return mUnk4E4;
+    }
 
     u8 unk148[0x14C - 0x148];    // at 0x148
     s32 mUnk14C;                 // at 0x14C
@@ -538,6 +545,16 @@ struct UnkTrailSample {
 };
 
 /**
+ * @brief State of a punch trail
+ */
+enum EUnkTrailState {
+    EUnkTrailState_None = -1,
+    EUnkTrailState_0,
+    EUnkTrailState_1,
+    EUnkTrailState_2,
+};
+
+/**
  * @brief Sample ring and effect state of a punch trail
  *
  * TODO(fork): placeholder name; it ends with its own vtable pointer.
@@ -545,10 +562,7 @@ struct UnkTrailSample {
 struct UnkTrailState {
     UnkTrailState() {
         mpSamples = NULL;
-        mUnk314C = -1;
-        mUnk3148 = mUnk3150 = mUnk3154 = -1;
-        mUnk3158 = mUnk315C = 0.0f;
-        mUnk3160 = 0;
+        mState.Clear();
     }
 
     UnkTrailSample* mpSamples;   // at 0x0
@@ -565,13 +579,7 @@ struct UnkTrailState {
     u16 mUnk6A;                  // at 0x6A
     u8 mUnk6C;                   // at 0x6C
     f32 mUnk70;                  // at 0x70
-    s32 mUnk3148;                // at 0x74
-    s32 mUnk314C;                // at 0x78
-    s32 mUnk3150;                // at 0x7C
-    s32 mUnk3154;                // at 0x80
-    f32 mUnk3158;                // at 0x84
-    f32 mUnk315C;                // at 0x88
-    s32 mUnk3160;                // at 0x8C
+    RPUtlStateBase<EUnkTrailState> mState; // at 0x74
 
     virtual ~UnkTrailState() {} // at 0x8
 };

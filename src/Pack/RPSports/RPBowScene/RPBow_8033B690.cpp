@@ -29,7 +29,7 @@ struct LaneContactPoint {
 
 // Functions defined in other units
 extern "C" void fn_80324BA0(LaneContext* pLane);
-extern "C" void fn_8031630C(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, int mode,
+extern "C" void fn_8031630C(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, int mode,
                             f32 volume);
 extern "C" void fn_8032725C(LaneContext* pLane, const nw4r::math::VEC3* pPos);
 extern "C" EGG::Vector3f fn_801C4B7C(BallBody* pBall,
@@ -42,23 +42,22 @@ extern "C" void fn_801C4C38(BallBody* pBall, EGG::Vector3f* pOutVel,
 extern "C" void fn_803548A8(void* pObj, const nw4r::math::VEC3* pPos,
                             const nw4r::math::VEC3* pVel,
                             const nw4r::math::VEC3* pSpin);
-extern "C" void fn_8031617C(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, int mode,
+extern "C" void fn_8031617C(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, int mode,
                             f32 volume, f32 pitch);
 extern "C" f32 lbl_804BF9C0;
 bool CheckBallLaneIntersection(float* pBallXPos, float radius);
-extern "C" void fn_80315A88(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, u32 id,
+extern "C" void fn_80315A88(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, u32 id,
                             int mode, f32 value);
-extern "C" void fn_80315C58(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, u32 id,
+extern "C" void fn_80315C58(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, u32 id,
                             int variant, f32 value);
-extern "C" void fn_80315998(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, u32 id,
+extern "C" void fn_80315998(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, u32 id,
                             int count, f32 value);
-extern "C" void fn_80315F14(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, int mode,
+extern "C" void fn_80315F14(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, int mode,
                             f32 volume);
 extern "C" void fn_80323D0C(void* unused, f32 z, BowlingPhysicsData* pData,
                             f32* pLeft, f32* pRight);
-extern "C" u32 fn_80323734(LaneContext* pUnused,
-                           const BowlingPhysicsData* pData,
-                           const EGG::Vector3f* pPos);
+extern "C" u32 fn_80323734(LaneContext* pUnused, const EGG::Vector3f* pPos,
+                           const BowlingPhysicsData* pData);
 extern "C" void fn_80354810(void* pObj, const UnkA20* pContacts, s32 count);
 extern "C" void fn_801C5240(BallBody* pBall, s32 count, UnkA20* pContacts,
                             EGG::Vector3f* pOut, void* pOutElems, s32 flag);
@@ -74,7 +73,7 @@ extern "C" BOOL fn_803349E0(LaneContactPoint* pOut,
                             const nw4r::math::VEC3* pEdge2, f32 radius, f32 d);
 extern "C" BowBox lbl_804AA0B8[4];
 extern "C" f32 lbl_804BF9C4;
-extern "C" void fn_80316070(TRPSndObject<RP_MAX_CONTROLLERS>* pSound, int mode,
+extern "C" void fn_80316070(TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* pSound, int mode,
                             f32 volume);
 extern "C" void fn_8032A3C0(PinPhysicsBody* pPin, int index,
                             nw4r::math::VEC3* pPos, f32* pRadius,
@@ -182,7 +181,10 @@ namespace Bowling {
  * @param pInvMtx Inverse of the pin pose
  * @param isFirstPass Whether this is the first pass over the pins
  */
-// TODO(fork): 95.7% registers: register and stack slot choice differ.
+// TODO(fork): 98.1% registers: the length-squared tests are VEC3Dot(v, v) and
+// field_0x2028 is signed, both read off retail; what is left is the contacts walk,
+// where retail keeps the pointer in r24 and the index in r23 and we have them the
+// other way, a 4 to 12 byte shift on the scratch locals, and f24/f25 in the sweep.
 extern "C" void fn_8033F0DC(LaneContext* pLane, PinPhysicsBody* pPin,
                             BowlingPhysicsData* pData, ThrowContext* pThrow,
                             nw4r::math::MTX34* pMtx,
@@ -196,8 +198,9 @@ extern "C" void fn_8033F0DC(LaneContext* pLane, PinPhysicsBody* pPin,
     if (pPin->mode_0x28C == 0) {
         if (pPin->field_0x264 == 0) {
             bool isUpright = false;
-            nw4r::math::VEC3 moved = pPin->position - pPin->field_0xFC;
-            if (nw4r::math::VEC3LenSq(&moved) < lbl_804BF9C4 * lbl_804BF9C4) {
+            nw4r::math::VEC3 moved = pPin->field_0xFC - pPin->position;
+            if (nw4r::math::VEC3Dot(&moved, &moved) <
+                lbl_804BF9C4 * lbl_804BF9C4) {
                 if (pMtx->_11 > 0.9f) {
                     isUpright = true;
                 }
@@ -424,8 +427,11 @@ namespace Bowling {
  * @param pPrevMtx Previous pin pose
  * @param pInvMtx Inverse of the pin pose
  */
-// TODO(fork): 92.5% registers: register and stack slot choice in the point and
-// friction vectors differ.
+// TODO(fork): 98.27% registers: the speed dot belongs above the fn_80328918
+// impulse and the slide length tests are VEC3Dot(v, v), both read off retail;
+// what is left is one block, where retail reloads unkPtr_0x254 for the mirrored
+// slice point and we keep it in a register, with the three negated components
+// stored in retail's order.
 extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                             BowlingPhysicsData* pData, ThrowContext* pThrow,
                             nw4r::math::MTX34* pMtx,
@@ -460,10 +466,10 @@ extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                     continue;
                 }
 
-                nw4r::math::VEC3 center(
-                    0.0f,
-                    pPin->field_0x168 / 10.0f * (f32)i - pPin->field_0x16C, 0.0f);
-                nw4r::math::VEC3 point = center + fwd * pPin->unkPtr_0x254[i];
+                f32 centerY = pPin->field_0x168 / 10.0f * (f32)i - pPin->field_0x16C;
+                nw4r::math::VEC3 center(0.0f, centerY, 0.0f);
+                f32 dist = pPin->unkPtr_0x254[i];
+                nw4r::math::VEC3 point = center + fwd * dist;
                 if (j != 0) {
                     point = center + -fwd * pPin->unkPtr_0x254[i];
                 }
@@ -482,9 +488,9 @@ extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                 f32 depth = -nw4r::math::VEC3Dot(&rel, &normal);
                 if (depth > 0.0f) {
                     nw4r::math::VEC3 move = world - prev;
+                    f32 speed = -nw4r::math::VEC3Dot(&move, &normal);
                     fn_80328918(pPin, normal * depth * pData->field_154);
 
-                    f32 speed = -nw4r::math::VEC3Dot(&move, &normal);
                     if (speed < 0.0f) {
                         continue;
                     }
@@ -492,9 +498,10 @@ extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                         speed = depth;
                     }
 
-                    nw4r::math::VEC3 bounce =
-                        normal * (pData->field_98 + speed * pData->field_9C);
-                    fn_803281C4(pPin, world, bounce, 1, 1, pData->field_F8);
+                    fn_803281C4(pPin, world,
+                                normal * (pData->field_98 +
+                                          speed * pData->field_9C),
+                                1, 1, pData->field_F8);
 
                     if (!pPin->flag_0x26A && pData->field_246 && i != 0) {
                         f32 volume = (speed - pData->field_22C) /
@@ -516,8 +523,8 @@ extern "C" void fn_8033EB2C(LaneContext* pLane, PinPhysicsBody* pPin,
                         nw4r::math::VEC3Normalize(&friction, &friction);
                         friction *= pData->field_A0 * speed;
 
-                        if (nw4r::math::VEC3LenSq(&friction) >
-                            nw4r::math::VEC3LenSq(&slide)) {
+                        if (nw4r::math::VEC3Dot(&friction, &friction) >
+                            nw4r::math::VEC3Dot(&slide, &slide)) {
                             fn_803281C4(pPin, world, -slide, 1, 1, pData->field_A4);
                         } else {
                             fn_803281C4(pPin, world, friction, 1, 1,
@@ -647,8 +654,12 @@ namespace Bowling {
  * @param pLane Lane context
  * @param pData Physics parameters
  */
-// TODO(fork): 69.5% registers: retail saves four more FPRs and spills the loop
-// constants; stack layout and register assignment differ through the pair loop.
+// TODO(fork): 69.5% registers: every call in retail's body is here in the
+// same order (sqrt, four PSMTXMultVec, two fn_803281C4, fn_8031617C), so the
+// shape is right; retail keeps eighteen FPRs (f14 to f31) and eighteen GPRs
+// live, needs 39 more instructions of copies and spills than we do, and puts
+// the two near tables at 0x14 and 0x2c against our 0x144 and 0x150. The extra
+// liveness is a source difference in the inner block, not settled yet.
 extern "C" void fn_8033DB38(LaneContext* pLane, BowlingPhysicsData* pData) {
     for (int i = 0; i < pLane->pinCount - 1; i++) {
         if (!pLane->pPinManager->pPinBodies[i]->isActive) {
@@ -1160,7 +1171,11 @@ namespace Bowling {
  * @param pThrow Current throw
  * @param isFirstPass Whether this is the first pass of the frame
  */
-// TODO(fork): 90.3% registers: register, stack slot and load order differ.
+// TODO(fork): 97.7% registers: the frame and every array offset now match; what
+// is left is the pair the element and contact bases sit in (retail keeps the
+// elements in r24 and the contacts in r23, ours the other way round) and the
+// stack slots of the vectors built inside the two `if (pThrow->flag_0xB4)`
+// blocks, which retail leaves 12 bytes lower.
 extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
                             ThrowContext* pThrow, bool isFirstPass) {
     pLane->pLaneBvhData->pObj1->pEntry->field_0x10 = pData->field_3C;
@@ -1260,8 +1275,9 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
     }
 
     if (pLane->setterAnm.animOffsetZ > 0.0f) {
+        nw4r::math::VEC3 offset(0.0f, 0.0f, -0.03f);
         pLane->pBall->SetPosition(*pLane->pBall->GetPosition() +
-                                  EGG::Vector3f(0.0f, 0.0f, -0.03f));
+                                  EGG::Vector3f(offset));
     }
 
     if (pThrow->flag_0x100) {
@@ -1269,13 +1285,12 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
         f32 depth =
             -pData->field_5C + pLane->pBall->motion.field_0x0C - -posZ;
         if (depth > 0.0f) {
-            UnkA20& rElem = elems[count];
-            static_cast<BallHook&>(rElem) = pThrow->hook;
-            rElem.field_0x0C = EGG::Vector3f(0.0f, 0.0f, -1.0f);
-            rElem.field_0x18 = depth;
-            rElem.field_0x04 = 0.0f;
-            rElem.field_0x08 = 0.0f;
-            rElem.asFloat_0x00 = 0.0f;
+            static_cast<BallHook&>(elems[count]) = pThrow->hook;
+            elems[count].field_0x0C = EGG::Vector3f(0.0f, 0.0f, -1.0f);
+            elems[count].field_0x18 = depth;
+            elems[count].field_0x04 = 0.0f;
+            elems[count].field_0x08 = 0.0f;
+            elems[count].asFloat_0x00 = 0.0f;
             count++;
         }
     }
@@ -1295,12 +1310,12 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
         pLane->pBall->SetVelocity(*pLane->pBall->GetVelocity() + delta[1]);
         pLane->pBall->spin = pLane->pBall->spin + delta[2];
 
-        if (fn_80323734(pLane, pData, pLane->pBall->GetPosition()) &&
+        if (fn_80323734(pLane, pLane->pBall->GetPosition(), pData) &&
             !pThrow->flag_0xB4 && pLane->pBall->GetVelocity()->z < 0.0f) {
-            f32 speed = pLane->pBall->GetVelocity()->length();
+            f32 speed = PSVECMag((const Vec*)pLane->pBall->GetVelocity());
             if (speed == 0.0f) {
-                pLane->pBall->SetVelocity(
-                    EGG::Vector3f(0.0f, 0.0f, -pData->field_124));
+                nw4r::math::VEC3 vel(0.0f, 0.0f, -pData->field_124);
+                pLane->pBall->SetVelocity(EGG::Vector3f(vel));
             } else if (speed < pData->field_124) {
                 nw4r::math::VEC3 dir;
                 nw4r::math::VEC3Normalize(&dir, pLane->pBall->GetVelocity());
@@ -1312,13 +1327,12 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
         if (pLane->pBall->GetPosition()->z > pData->field_10) {
             f32 volume = (-velY - pData->field_214) /
                          (pData->field_218 - pData->field_214);
-            TRPSndObject<RP_MAX_CONTROLLERS>* pSound =
-                pLane->pBallSound;
             if (volume > 0.0f) {
                 if (pLane->pBall->GetPosition()->y >
                     0.1f + pLane->pBall->motion.field_0x0C) {
                     if (!pThrow->flag_0xAB) {
-                        fn_80315A88(pSound, 0x28, pLane->flag_0x2078, volume);
+                        fn_80315A88(pLane->pBallSound, 0x28,
+                                    pLane->flag_0x2078, volume);
                         pThrow->flag_0xAB = 1;
                     }
                 } else {
@@ -1331,10 +1345,11 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
                     }
                     if (isPlay) {
                         if (!pLane->flag_0x2078) {
-                            fn_80315998(pSound, 1, pThrow->field_0xCC / 4,
-                                        volume);
+                            fn_80315998(pLane->pBallSound, 1,
+                                        pThrow->field_0xCC / 4, volume);
                         }
-                        fn_80315A88(pSound, 2, pLane->flag_0x2078, volume);
+                        fn_80315A88(pLane->pBallSound, 2,
+                                    pLane->flag_0x2078, volume);
                     }
 
                     if (pLane->flag_0x2071 && volume > 0.1f) {
@@ -1357,16 +1372,19 @@ extern "C" void fn_8033B88C(LaneContext* pLane, BowlingPhysicsData* pData,
                     }
                 }
             } else {
-                volume = pLane->pBall->GetVelocity()->length() /
+                volume = PSVECMag((const Vec*)pLane->pBall->GetVelocity()) /
                          pData->field_23C;
                 if (pLane->pBall->GetPosition()->y < 0.7f) {
                     if (!pThrow->isGutterBall) {
-                        fn_80315A88(pSound, 0x22, pLane->flag_0x2078, volume);
+                        fn_80315A88(pLane->pBallSound, 0x22,
+                                    pLane->flag_0x2078, volume);
                         pThrow->isGutterBall = 1;
                     }
-                    fn_80315C58(pSound, 0x13, pLane->flag_0x2078, volume);
+                    fn_80315C58(pLane->pBallSound, 0x13,
+                                pLane->flag_0x2078, volume);
                 } else {
-                    fn_80315C58(pSound, 0x11, pLane->flag_0x2078, volume);
+                    fn_80315C58(pLane->pBallSound, 0x11,
+                                pLane->flag_0x2078, volume);
                 }
             }
         }

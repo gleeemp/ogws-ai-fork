@@ -177,15 +177,12 @@ extern const f32 lbl_804C692C;
  *
  * @param pObj Object
  */
-// TODO(fork): 99.23% registers: the centre block's paired-single registers (retail
-// packs min/max into ps2/ps0 with the 0.5f in f3) and the operand order of the two
-// adjust multiplies still differ; the slots, offsets and immediates all match.
 extern "C" void fn_8034F168(Unk803CA9D8* pObj) {
     nw4r::math::MTX34 mtx;
     PSMTXIdentity(mtx.mtx);
 
     if (pObj->mUnk3D4 == 0) {
-        pObj->mpShadowTexture->AddModel(pObj->mpModels[0], lbl_804C6900);
+        pObj->GetShadowTexture()->AddModel(pObj->mpModels[0], lbl_804C6900);
 
         nw4r::math::VEC3 min(0.0f, 0.0f, 0.0f);
         nw4r::math::VEC3 max(0.0f, 0.0f, 0.0f);
@@ -215,9 +212,9 @@ extern "C" void fn_8034F168(Unk803CA9D8* pObj) {
             if (maxDist < dist) maxDist = dist;
         }
 
-        RPGrpShadowTexture* pShadowTexture = pObj->mpShadowTexture;
+        RPGrpShadowTexture* pShadowTexture = pObj->GetShadowTexture();
 
-        pShadowTexture->SetAdjust((lbl_804C6904 + maxDist) * lbl_804C692C);
+        pShadowTexture->SetAdjust((lbl_804C6904 + maxDist) / 2.0f);
         mtx.m[0][3] = center.x;
         mtx.m[1][3] = center.y;
         mtx.m[2][3] = center.z;

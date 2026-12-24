@@ -12,9 +12,6 @@
 #include <nw4r/math/math_types.h>
 
 // Extern Functions
-extern "C" void calc__11RPSysLayoutFv(void* pLayout);
-extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pLayout);
-extern "C" void RemoveChild__Q34nw4r3lyt4PaneFPQ34nw4r3lyt4Pane(void* pPane, void* pChild);
 extern "C" void fn_801C4074(void* pObj);
 
 // Extern Data
@@ -41,6 +38,21 @@ struct UnkPane {
     u8 pad_00[0xB7]; // at 0x0
     u8 unkB7;        // at 0xB7
 };
+
+const char* lbl_804BDC40[2] = {
+    "B_backButton_00",
+    "B_backButton_01",
+};
+const char* lbl_804BDC48 = "backCommon.arc";
+const char* lbl_804BDC4C = "backCommon_00.brlyt";
+const char* lbl_803C1D18[4] = {
+    "backCommon_00_outFrame_00.brlan",
+    "backCommon_00_inFrame_00.brlan",
+    "backCommon_00_activeBack_00.brlan",
+    "backCommon_00_pushBack_00.brlan",
+};
+const char* lbl_804BDC50 = "T_caption_01";
+const char* lbl_804BDC54 = "B_backButton_00";
 
 /**
  * @brief Draws the layout when this object is visible
@@ -189,12 +201,6 @@ extern "C" void* fn_801D13BC(UnkButton* pObj, void* pArg) {
     return pObj;
 }
 
-// Extern Functions (hit test)
-extern "C" void* findPane__11RPSysLayoutFPCc(void* pLayout, const char* pName);
-
-// Extern Data (hit test)
-extern const char* lbl_804BDC40[2];
-
 /**
  * @brief Tests whether a point is inside one of the button's bounds
  */
@@ -234,112 +240,26 @@ extern "C" void fn_801D0044(UnkButtonA* pButton, EGG::Archive* pArchive,
     pButton->unk18 = pButton->unk00->findPane(lbl_80383E60 + 0x63);
 }
 
-// Extern Functions (button reset)
-extern "C" void unbindAllAnmObj__11RPSysLayoutFv(void* pLayout);
-extern "C" void bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-    void* pAnmObj, void* pPane, bool arg);
-
 // Extern Data (button reset)
-extern const u8 lbl_80383ED0[];
 extern const f32 lbl_804C1D00;
-extern const f32 lbl_804C1D10;
-extern const f32 lbl_804C1D14;
 
 /**
  * @brief Resets the button's animation state
  */
 extern "C" void fn_801D11B0(UnkButton* pButton) {
     pButton->mState = 0;
-    unbindAllAnmObj__11RPSysLayoutFv(pButton->mpLayout);
+    pButton->mpLayout->unbindAllAnmObj();
 
-    void* pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
-                                              (const char*)(lbl_80383ED0 + 0xD1));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[1], pPane, true);
+    nw4r::lyt::Pane* pPane = pButton->mpLayout->findPane("N_frameDown_00");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[1], pPane, true);
 
-    ((UnkAnmObj*)pButton->mAnm[1])->unk14 = lbl_804C1D10;
-    ((UnkAnmObj*)pButton->mAnm[1])->unk14 = (f32)((UnkAnmObj*)pButton->mAnm[1])->unk08;
-    ((UnkAnmObj*)pButton->mAnm[1])->unk05 = 0;
-    ((UnkAnmObj*)pButton->mAnm[1])->unk06 = 1;
-    ((UnkAnmObj*)pButton->mAnm[1])->unk10 = lbl_804C1D14;
-    ((UnkAnmObj*)pButton->mAnm[1])->unk04 = 0;
-    ((UnkAnmObj*)pButton->mAnm[1])->unk06 = 0;
+    pButton->mAnm[1]->setFrame(0.0f);
+    pButton->mAnm[1]->restart();
+    pButton->mAnm[1]->setRate(1.0f);
+    pButton->mAnm[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pButton->mAnm[1]->stop();
     pButton->mStep = 0;
     pButton->mController = 0;
-}
-
-// Extern Functions (button sound setup)
-
-/**
- * @brief Binds the button's animation object to every pane and resolves
- * the button's sounds
- *
- * @param pButton Button object
- */
-// TODO(fork): 96.69% registers: the sound name is recomputed from the string
-// base instead of kept in a callee-saved register, so the base stays live
-// across the sound id lookup; the six bind blocks and the frame match.
-extern "C" void fn_801D0334(UnkButton* pButton) DECOMP_DONT_INLINE {
-    pButton->mState = 5;
-    unbindAllAnmObj__11RPSysLayoutFv(pButton->mpLayout);
-
-    void* pPane = findPane__11RPSysLayoutFPCc(
-        pButton->mpLayout, (const char*)(lbl_80383ED0 + 0xE0));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[3], pPane, true);
-    pButton->mAnm[3]->setFrame(0.0f);
-    pButton->mAnm[3]->restart();
-    pButton->mAnm[3]->setRate(1.0f);
-    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-
-    pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
-                                        (const char*)(lbl_80383ED0 + 0xF1));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[3], pPane, true);
-    pButton->mAnm[3]->setFrame(0.0f);
-    pButton->mAnm[3]->restart();
-    pButton->mAnm[3]->setRate(1.0f);
-    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-
-    pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
-                                        (const char*)(lbl_80383ED0 + 0xC4));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[3], pPane, true);
-    pButton->mAnm[3]->setFrame(0.0f);
-    pButton->mAnm[3]->restart();
-    pButton->mAnm[3]->setRate(1.0f);
-    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-
-    pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
-                                        (const char*)(lbl_80383ED0 + 0x102));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[3], pPane, true);
-    pButton->mAnm[3]->setFrame(0.0f);
-    pButton->mAnm[3]->restart();
-    pButton->mAnm[3]->setRate(1.0f);
-    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-
-    pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
-                                        (const char*)(lbl_80383ED0 + 0x112));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[3], pPane, true);
-    pButton->mAnm[3]->setFrame(0.0f);
-    pButton->mAnm[3]->restart();
-    pButton->mAnm[3]->setRate(1.0f);
-    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-
-    pPane = findPane__11RPSysLayoutFPCc(pButton->mpLayout,
-                                        (const char*)(lbl_80383ED0 + 0x122));
-    bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-        pButton->mAnm[3], pPane, true);
-    pButton->mAnm[3]->setFrame(0.0f);
-    pButton->mAnm[3]->restart();
-    pButton->mAnm[3]->setRate(1.0f);
-    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-
-    RPSndAudioMgr* pSnd = RP_GET_INSTANCE(RPSndAudioMgr);
-    pSnd->startSystemSeWithRemote((const char*)(lbl_80383ED0 + 0x130), 1);
-    pSnd->startSystemSeWithRemote((const char*)(lbl_80383ED0 + 0x14E), 1);
 }
 
 /**
@@ -355,9 +275,8 @@ extern "C" void fn_801CFEA8(UnkButtonA* pButton) {
 
     case 1:
         if (*(u8*)((u8*)pButton->unk04 + 0x5) & 1) {
-            unbindAllAnmObj__11RPSysLayoutFv(pButton->unk00);
-            bindAnmObjToPane__11RPSysLayoutFP14RPSysLytAnmObjPQ34nw4r3lyt4Paneb(
-                (void*)pButton->unk0C, pButton->unk18, 1);
+            pButton->unk00->unbindAllAnmObj();
+            RPSysLayout::bindAnmObjToPane(pButton->unk0C, pButton->unk18, true);
 
             UnkAnmObj* pAnm = (UnkAnmObj*)pButton->unk0C;
 
@@ -368,25 +287,24 @@ extern "C" void fn_801CFEA8(UnkButtonA* pButton) {
             pButton->unk1C = 2;
         }
 
-        calc__11RPSysLayoutFv(pButton->unk00);
+        pButton->unk00->calc();
         pButton->unk20 = 1;
         break;
 
     case 2:
-        calc__11RPSysLayoutFv(pButton->unk00);
+        pButton->unk00->calc();
         pButton->unk20 = 1;
         break;
 
     case 3:
-        calc__11RPSysLayoutFv(pButton->unk00);
+        pButton->unk00->calc();
         pButton->unk20 = 0;
 
         if (*(u8*)((u8*)pButton->unk08 + 0x5) & 1) {
             pButton->unk1C = 0;
 
             if (pButton->unk14 != NULL) {
-                RemoveChild__Q34nw4r3lyt4PaneFPQ34nw4r3lyt4Pane(
-                    pButton->unk14, (void*)pButton->unk10);
+                pButton->unk14->RemoveChild(pButton->unk10);
             }
         }
         break;
@@ -452,44 +370,12 @@ extern "C" Vec2 fn_801D01F0(nw4r::lyt::Pane* pPane) {
 extern "C" void fn_801C4034(void* pObj, const char* pName, void* pArg);
 
 // Extern Data (message setup)
-extern const char* lbl_804BDC48;
-extern const char* lbl_804BDC4C;
-extern const char* lbl_804BDC50;
-extern const char* lbl_803C1D18[4];
 struct Unk804C1D08Entry {
     u16 unk0; // at 0x0
     u16 unk2; // at 0x2
 };
 
 extern const Unk804C1D08Entry lbl_804C1D08[2];
-
-/**
- * @brief Creates the button's message objects and binds them to the layout
- *
- * @param pButton Button object
- * @param pArg Resource manager argument
- */
-extern "C" void fn_801D1278(UnkButton* pButton, void* pArg) {
-    fn_801C4034(pArg, lbl_804BDC48, pButton->mpAccessor);
-    pButton->mpLayout = RPSysLayout::create(NULL, pButton->mpAccessor, lbl_804BDC4C);
-
-    for (u8 i = 0; i < 4; i++) {
-        pButton->mAnm[i] = pButton->mpLayout->createAnmObj(
-            NULL, pButton->mpAccessor, lbl_803C1D18[i]);
-    }
-
-    void* pMsg = RPSysResourceManager::GetMessageResource(
-        (const char*)(lbl_80383ED0 + 0x187));
-    RPSysMessage* pMessage = new RPSysMessage(pMsg, NULL);
-
-    pButton->mpMessage = pMessage;
-
-    RPSysLytTextBox* pTextBox = pButton->mpLayout->findTextBox(lbl_804BDC50);
-
-    pTextBox->setMessage(pButton->mpMessage,
-                         lbl_804C1D08[(s32)pButton->unk08].unk0,
-                         lbl_804C1D08[(s32)pButton->unk08].unk2, 0);
-}
 
 /**
  * @brief Back button controller, as seen by fn_801D06E4/fn_801D09B0/fn_801D0E64
@@ -534,17 +420,7 @@ public:
      * @param index Animation index
      * @param state New state
      */
-    void resetAnm(int index, s32 state) {
-        mState = state;
-        mpLayout->unbindAllAnmObj();
-        RPSysLayout::bindAnmObjToPane(
-            mAnm[index],
-            mpLayout->findPane((const char*)(lbl_80383ED0 + 0xD1)), true);
-        mAnm[index]->setFrame(0.0f);
-        mAnm[index]->mFrameCtrl.restart();
-        mAnm[index]->setRate(1.0f);
-        mAnm[index]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-    }
+    void resetAnm(int index, s32 state);
 
     u8 unk00[0xC];          // at 0x0
     s32 mState;             // at 0xC
@@ -554,28 +430,48 @@ public:
     s32 mController;        // at 0x28
 };
 
-/**
- * @brief Binds the caption animation to six panes and plays them backwards
- *
- * @param pButton Back button controller
- */
-extern "C" void fn_801D06E4(UnkBackButton* pButton) DECOMP_DONT_INLINE {
-    pButton->mState = 4;
-    pButton->mpLayout->unbindAllAnmObj();
-
-    pButton->bindPlay((const char*)(lbl_80383ED0 + 0xE0));
-    pButton->bindPlay((const char*)(lbl_80383ED0 + 0xF1));
-    pButton->bindPlay((const char*)(lbl_80383ED0 + 0xC4));
-    pButton->bindPlay((const char*)(lbl_80383ED0 + 0x102));
-    pButton->bindPlay((const char*)(lbl_80383ED0 + 0x112));
-    pButton->bindPlay((const char*)(lbl_80383ED0 + 0x122));
+void UnkBackButton::resetAnm(int index, s32 state) {
+    mState = state;
+    mpLayout->unbindAllAnmObj();
+    RPSysLayout::bindAnmObjToPane(
+        mAnm[index],
+        mpLayout->findPane("N_frameDown_00"), true);
+    mAnm[index]->setFrame(0.0f);
+    mAnm[index]->mFrameCtrl.restart();
+    mAnm[index]->setRate(1.0f);
+    mAnm[index]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
 }
 
 // Extern Functions (cursor sound)
 extern "C" void fn_801D0D10(f32* pDst, u8* pSrc) DECOMP_DONT_INLINE;
 
-// Extern Data (cursor sound)
-extern const char* lbl_804BDC54;
+/**
+ * @brief Creates the button's message objects and binds them to the layout
+ *
+ * @param pButton Button object
+ * @param pArg Resource manager argument
+ */
+extern "C" void fn_801D1278(UnkButton* pButton, void* pArg) {
+    fn_801C4034(pArg, lbl_804BDC48, pButton->mpAccessor);
+    pButton->mpLayout = RPSysLayout::create(NULL, pButton->mpAccessor, lbl_804BDC4C);
+
+    for (u8 i = 0; i < 4; i++) {
+        pButton->mAnm[i] = pButton->mpLayout->createAnmObj(
+            NULL, pButton->mpAccessor, lbl_803C1D18[i]);
+    }
+
+    void* pMsg = RPSysResourceManager::GetMessageResource(
+        "common_message.bmg");
+    RPSysMessage* pMessage = new RPSysMessage(pMsg, NULL);
+
+    pButton->mpMessage = pMessage;
+
+    RPSysLytTextBox* pTextBox = pButton->mpLayout->findTextBox(lbl_804BDC50);
+
+    pTextBox->setMessage(pButton->mpMessage,
+                         lbl_804C1D08[(s32)pButton->unk08].unk0,
+                         lbl_804C1D08[(s32)pButton->unk08].unk2, 0);
+}
 
 /**
  * @brief Binds the caption animation to six panes and starts the cursor sound
@@ -586,12 +482,12 @@ extern "C" void fn_801D09B0(UnkBackButton* pButton) DECOMP_DONT_INLINE {
     pButton->mState = 3;
     pButton->mpLayout->unbindAllAnmObj();
 
-    pButton->bindSetup((const char*)(lbl_80383ED0 + 0xE0));
-    pButton->bindSetup((const char*)(lbl_80383ED0 + 0xF1));
-    pButton->bindSetup((const char*)(lbl_80383ED0 + 0xC4));
-    pButton->bindSetup((const char*)(lbl_80383ED0 + 0x102));
-    pButton->bindSetup((const char*)(lbl_80383ED0 + 0x112));
-    pButton->bindSetup((const char*)(lbl_80383ED0 + 0x122));
+    pButton->bindSetup("P_captionDown_00");
+    pButton->bindSetup("P_captionDown_01");
+    pButton->bindSetup("T_caption_01");
+    pButton->bindSetup("P_backButton_01");
+    pButton->bindSetup("P_backButton_00");
+    pButton->bindSetup("P_backMark_00");
 
     u8* pSnd = (u8*)RP_GET_INSTANCE(RPSndAudioMgr);
     nw4r::math::VEC2 pos;
@@ -602,9 +498,83 @@ extern "C" void fn_801D09B0(UnkBackButton* pButton) DECOMP_DONT_INLINE {
     pos.y = pos.y / (f32)(u32)(((&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen] >> 1) & 0xFFFF);
 
     ((RPSndAudioMgr*)pSnd)->startPointCursorSe(
-        (const char*)(lbl_80383ED0 + 0x16C), pos, 0.5f, 0);
+        "RP_COMMON_SE_KEY_CURSOR_01", pos, 0.5f, 0);
     RP_GET_CORE_CTRL(pButton->mController)
         ->rumble(RPSysCoreController::ERumblePattern_Cursor);
+}
+
+/**
+ * @brief Binds the caption animation to six panes and plays them backwards
+ *
+ * @param pButton Back button controller
+ */
+extern "C" void fn_801D06E4(UnkBackButton* pButton) DECOMP_DONT_INLINE {
+    pButton->mState = 4;
+    pButton->mpLayout->unbindAllAnmObj();
+
+    pButton->bindPlay("P_captionDown_00");
+    pButton->bindPlay("P_captionDown_01");
+    pButton->bindPlay("T_caption_01");
+    pButton->bindPlay("P_backButton_01");
+    pButton->bindPlay("P_backButton_00");
+    pButton->bindPlay("P_backMark_00");
+}
+
+/**
+ * @brief Binds the button's animation object to every pane and resolves
+ * the button's sounds
+ *
+ * @param pButton Button object
+ */
+extern "C" void fn_801D0334(UnkButton* pButton) DECOMP_DONT_INLINE {
+    pButton->mState = 5;
+    pButton->mpLayout->unbindAllAnmObj();
+
+    nw4r::lyt::Pane* pPane = pButton->mpLayout->findPane("P_captionDown_00");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+
+    pPane = pButton->mpLayout->findPane("P_captionDown_01");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+
+    pPane = pButton->mpLayout->findPane("T_caption_01");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+
+    pPane = pButton->mpLayout->findPane("P_backButton_01");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+
+    pPane = pButton->mpLayout->findPane("P_backButton_00");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+
+    pPane = pButton->mpLayout->findPane("P_backMark_00");
+    RPSysLayout::bindAnmObjToPane(pButton->mAnm[3], pPane, true);
+    pButton->mAnm[3]->setFrame(0.0f);
+    pButton->mAnm[3]->restart();
+    pButton->mAnm[3]->setRate(1.0f);
+    pButton->mAnm[3]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+
+    RPSndAudioMgr* pSnd = RP_GET_INSTANCE(RPSndAudioMgr);
+    pSnd->startSystemSeWithRemote("RP_COMMON_SE_KEY_BACK_01_TVSP", 1);
+    pSnd->startSystemSeWithRemote("RP_COMMON_SE_KEY_BACK_01_CTSP", 1);
 }
 
 /**

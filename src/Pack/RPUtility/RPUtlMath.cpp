@@ -371,23 +371,23 @@ extern "C" void fn_801BF3E8(nw4r::math::VEC3* pOut,
 /**
  * @brief Orthonormalizes the interpolated basis of two 3x4 matrices
  */
-// TODO(fork): 53% scheduling: retail has the 12 interpolated elements fully
-// unrolled, each load/fmadds/store kept together; the 4-column loop here
-// unrolls only x2, so the frame and register use match but the body does not.
+// TODO(fork): 62% scheduling: retail has the interpolation fully unrolled,
+// each column's load/sub/madd/store kept together; the 4-column loop here
+// stays rolled. Explicit statements hoist the loads and end at 45%.
 extern "C" void fn_801BEDCC(nw4r::math::MTX34* pOut,
                            const nw4r::math::MTX34* pA,
                            const nw4r::math::MTX34* pB, f32 t, s32 x, s32 y,
                            s32 z) {
 
-    f32 f[12];
-    nw4r::math::VEC3* pX = (nw4r::math::VEC3*)&f[x * 3];
-    nw4r::math::VEC3* pY = (nw4r::math::VEC3*)&f[y * 3];
-    nw4r::math::VEC3* pZ = (nw4r::math::VEC3*)&f[z * 3];
+    nw4r::math::VEC3 f[4];
+    nw4r::math::VEC3* pX = &f[x];
+    nw4r::math::VEC3* pY = &f[y];
+    nw4r::math::VEC3* pZ = &f[z];
 
     for (int c = 0; c < 4; c++) {
-        f[c * 3 + 0] = t * (pB->m[0][c] - pA->m[0][c]) + pA->m[0][c];
-        f[c * 3 + 1] = t * (pB->m[1][c] - pA->m[1][c]) + pA->m[1][c];
-        f[c * 3 + 2] = t * (pB->m[2][c] - pA->m[2][c]) + pA->m[2][c];
+        f[c].x = t * (pB->m[0][c] - pA->m[0][c]) + pA->m[0][c];
+        f[c].y = t * (pB->m[1][c] - pA->m[1][c]) + pA->m[1][c];
+        f[c].z = t * (pB->m[2][c] - pA->m[2][c]) + pA->m[2][c];
     }
 
     PSVECCrossProduct((Vec*)pX, (Vec*)pY, (Vec*)pZ);
@@ -396,18 +396,18 @@ extern "C" void fn_801BEDCC(nw4r::math::MTX34* pOut,
     PSVECNormalize((Vec*)pY, (Vec*)pY);
     PSVECNormalize((Vec*)pZ, (Vec*)pZ);
 
-    pOut->m[0][0] = f[0];
-    pOut->m[1][0] = f[1];
-    pOut->m[2][0] = f[2];
-    pOut->m[0][1] = f[3];
-    pOut->m[1][1] = f[4];
-    pOut->m[2][1] = f[5];
-    pOut->m[0][2] = f[6];
-    pOut->m[1][2] = f[7];
-    pOut->m[2][2] = f[8];
-    pOut->m[0][3] = f[9];
-    pOut->m[1][3] = f[10];
-    pOut->m[2][3] = f[11];
+    pOut->m[0][0] = f[0].x;
+    pOut->m[1][0] = f[0].y;
+    pOut->m[2][0] = f[0].z;
+    pOut->m[0][1] = f[1].x;
+    pOut->m[1][1] = f[1].y;
+    pOut->m[2][1] = f[1].z;
+    pOut->m[0][2] = f[2].x;
+    pOut->m[1][2] = f[2].y;
+    pOut->m[2][2] = f[2].z;
+    pOut->m[0][3] = f[3].x;
+    pOut->m[1][3] = f[3].y;
+    pOut->m[2][3] = f[3].z;
 }
 
 /**

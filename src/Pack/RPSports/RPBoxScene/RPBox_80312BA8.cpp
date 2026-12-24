@@ -5,6 +5,9 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxLytLife.h>
 
 // Extern Data
+// The two values the reset needs are the ones the previous file keeps in its pool.
+extern const f32 lbl_804C5A50;
+extern const f32 lbl_804C5A5C;
 extern const char* lbl_804C5A30;
 extern const char* lbl_804C5A34;
 extern const char* lbl_804C5A38;
@@ -17,12 +20,72 @@ extern const char* lbl_804C5A4C;
 /**
  * @brief Destructor
  */
-Unk80311DB8Sub::~Unk80311DB8Sub() {}
+Unk80311DB8::~Unk80311DB8() {}
 
 /**
  * @brief Destructor
  */
-Unk80311DB8::~Unk80311DB8() {}
+Unk80311DB8Sub::~Unk80311DB8Sub() {}
+
+/**
+ * @brief Creates the effects held by the specified object
+ *
+ * @param pObj Object to fill
+ * @param drawGroup Drawing group of the effects
+ * @param kind Which set of effects to create
+ */
+void Unk80311DB8Sub::init(u32 drawGroup, s32 kind) {
+    mpp6C = new RPSysEffect*[2];
+    mp70 = new RPSysEffect*[2];
+
+    if (kind == 1) {
+        const char* names0[2] = {lbl_804C5A30, lbl_804C5A34};
+
+        for (int i = 0; i < 2; i++) {
+            mpp6C[i] = new RPSysEffect(names0[i], drawGroup, 0);
+        }
+
+        const char* names1[2] = {lbl_804C5A38, lbl_804C5A3C};
+
+        for (int i = 0; i < 2; i++) {
+            mp70[i] = new RPSysEffect(names1[i], drawGroup, 0);
+        }
+    } else {
+        const char* names2[2] = {lbl_804C5A40, lbl_804C5A44};
+
+        for (int i = 0; i < 2; i++) {
+            mpp6C[i] = new RPSysEffect(names2[i], drawGroup, 0);
+        }
+
+        const char* names3[2] = {lbl_804C5A48, lbl_804C5A4C};
+
+        for (int i = 0; i < 2; i++) {
+            mp70[i] = new RPSysEffect(names3[i], drawGroup, 0);
+        }
+    }
+}
+
+/**
+ * @brief Resets the state of the specified object
+ */
+extern "C" void fn_80312D0C(Unk80311DB8Sub* pObj) {
+    pObj->m38.x = lbl_804C5A5C;
+    pObj->m38.y = lbl_804C5A5C;
+    pObj->m38.z = lbl_804C5A5C;
+    pObj->m44.x = lbl_804C5A5C;
+    pObj->m44.y = lbl_804C5A5C;
+    pObj->m44.z = lbl_804C5A5C;
+    pObj->m50 = 0xFF;
+    pObj->m58 = 2;
+    pObj->m54 = lbl_804C5A50;
+    pObj->m34 = 0;
+
+    PSMTXIdentity(pObj->m4);
+
+    for (u8 i = 0; i < 2; i++) {
+        pObj->mpp6C[i]->forceKill();
+    }
+}
 
 /**
  * @brief Updates the effects held by the specified object
@@ -65,65 +128,5 @@ extern "C" void fn_80312BA8(Unk80311DB8Sub* pObj) {
 
         pObj->mp70[i]->setDisableDraw(pObj->m34 == 0);
         pObj->mp70[i]->update();
-    }
-}
-
-/**
- * @brief Resets the state of the specified object
- */
-extern "C" void fn_80312D0C(Unk80311DB8Sub* pObj) {
-    pObj->m38.x = 0.0f;
-    pObj->m38.y = 0.0f;
-    pObj->m38.z = 0.0f;
-    pObj->m44.x = 0.0f;
-    pObj->m44.y = 0.0f;
-    pObj->m44.z = 0.0f;
-    pObj->m50 = 0xFF;
-    pObj->m58 = 2;
-    pObj->m54 = 1.0f;
-    pObj->m34 = 0;
-
-    PSMTXIdentity(pObj->m4);
-
-    for (u8 i = 0; i < 2; i++) {
-        pObj->mpp6C[i]->forceKill();
-    }
-}
-
-/**
- * @brief Creates the effects held by the specified object
- *
- * @param pObj Object to fill
- * @param drawGroup Drawing group of the effects
- * @param kind Which set of effects to create
- */
-void Unk80311DB8Sub::init(u32 drawGroup, s32 kind) {
-    mpp6C = new RPSysEffect*[2];
-    mp70 = new RPSysEffect*[2];
-
-    if (kind == 1) {
-        const char* names0[2] = {lbl_804C5A30, lbl_804C5A34};
-
-        for (int i = 0; i < 2; i++) {
-            mpp6C[i] = new RPSysEffect(names0[i], drawGroup, 0);
-        }
-
-        const char* names1[2] = {lbl_804C5A38, lbl_804C5A3C};
-
-        for (int i = 0; i < 2; i++) {
-            mp70[i] = new RPSysEffect(names1[i], drawGroup, 0);
-        }
-    } else {
-        const char* names2[2] = {lbl_804C5A40, lbl_804C5A44};
-
-        for (int i = 0; i < 2; i++) {
-            mpp6C[i] = new RPSysEffect(names2[i], drawGroup, 0);
-        }
-
-        const char* names3[2] = {lbl_804C5A48, lbl_804C5A4C};
-
-        for (int i = 0; i < 2; i++) {
-            mp70[i] = new RPSysEffect(names3[i], drawGroup, 0);
-        }
     }
 }

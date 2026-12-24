@@ -141,6 +141,11 @@ extern "C" void fn_8029B91C(RPGolSimulateManager* pThis) {
     }
 }
 
+// Whether the player's shot counter is two past its ball count.
+static inline BOOL IsPlayerAtEnd(RPGolPlayer* pPlayer) { // fabricated
+    return pPlayer->mUnk7C == pPlayer->mUnk78 + 2;
+}
+
 /**
  * @brief Updates the item of every player still in the round
  *
@@ -150,9 +155,6 @@ extern "C" void fn_8029B91C(RPGolSimulateManager* pThis) {
  *
  * @param pThis Manager
  */
-// TODO(fork): 96.68% registers: the code is instruction for instruction right,
-// but allocator gives mUnk78's value a callee-saved register retail does not
-// keep, so retail reloads it in the next branch and this body reuses it.
 extern "C" void fn_8029B2FC(RPGolSimulateManager* pThis) {
     s32 count = lbl_804BF8D0->mPlayerCount;
 
@@ -166,8 +168,7 @@ extern "C" void fn_8029B2FC(RPGolSimulateManager* pThis) {
                    lbl_804BF8D0->mUnk33C == 0) {
             flag = true;
         } else if (lbl_804BF8D0->mPlayers[i].mUnk37 != 0 ||
-                   lbl_804BF8D0->mPlayers[i].mUnk7C ==
-                       lbl_804BF8D0->mPlayers[i].mUnk78 + 2) {
+                   IsPlayerAtEnd(&lbl_804BF8D0->mPlayers[i])) {
             flag = false;
         } else {
             flag = true;
@@ -222,14 +223,25 @@ extern "C" void fn_8029B43C(RPGolSimulateManager* pThis) {
     }
 }
 
+// Keeps the best distance seen so far; the boolean it returns says whether
+// the candidate won, so a caller can test it in the same expression.
+static inline BOOL UpdateBest(f32 distance, f32& rBest) { // fabricated
+    if (distance > rBest) {
+        rBest = distance;
+        return TRUE;
+    }
+
+    return FALSE;
+}
+
 /**
  * @brief Ranks the items by distance and updates each player's ball and item
  *
  * @param pThis Manager
  */
-// TODO(fork): 93.62% registers: structure and operands follow retail, but the
-// callee-saved registers are permuted from the first loop on, and the sort's
-// second comparison is not materialized the way retail's is.
+// TODO(fork): 98.73% registers: the body is retail's instruction for
+// instruction, but the allocator gives the player count and the dists walker
+// each other's callee-saved register, and every later register follows from it.
 extern "C" void fn_8029B57C(RPGolSimulateManager* pThis) {
     s32 order[4];
     f32 dists[4];
@@ -248,8 +260,7 @@ extern "C" void fn_8029B57C(RPGolSimulateManager* pThis) {
         for (s32 j = 0; j < count; j++) {
             f32 d = dists[j];
 
-            if (d != -1.0f && d > best) {
-                best = d;
+            if (d != -1.0f && UpdateBest(d, best)) {
                 bestIdx = j;
             }
         }
@@ -268,8 +279,7 @@ extern "C" void fn_8029B57C(RPGolSimulateManager* pThis) {
                    lbl_804BF8D0->mUnk33C == 0) {
             flag = true;
         } else if (lbl_804BF8D0->mPlayers[i].mUnk37 != 0 ||
-                   lbl_804BF8D0->mPlayers[i].mUnk7C ==
-                       lbl_804BF8D0->mPlayers[i].mUnk78 + 2) {
+                   IsPlayerAtEnd(&lbl_804BF8D0->mPlayers[i])) {
             flag = false;
         } else {
             flag = true;

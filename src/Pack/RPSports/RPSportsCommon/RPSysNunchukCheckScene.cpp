@@ -104,9 +104,9 @@ extern "C" void* fn_801E2C0C(RPSportsObj* pObj, UnkLytMenuFrame* pMenuFrame,
     return pObj;
 }
 
-// TODO(fork): 79.44% registers: the table base takes r31 and the loop
-// temporaries shift down one register (retail keeps the base in r26 and uses
-// r23 for the accessor, r24 for the counter and r25 for the offset).
+// TODO(fork): 89.67% registers: the name-table base and its loop pointers take
+// different callee-saved registers than retail (base r27 against r26, the
+// offset r26 against r25); the loop bodies, call set and frame already agree.
 /**
  * @brief Creates the layout objects of one player's nunchuk check display
  *
@@ -119,6 +119,8 @@ extern "C" void* fn_801E2C0C(RPSportsObj* pObj, UnkLytMenuFrame* pMenuFrame,
 extern "C" void fn_801E2C8C(RPSysNunchukCheckLyt* pLyt, u16 index,
                             RPSysLytResAccessor* pAccessor,
                             RPSysLayout* pLayout, RPSysMessage* pMessage) {
+    const char* const* pAnmNames = lbl_803C2150.mAnmNames;
+
     pLyt->mpLayout = pLayout;
     pLyt->mpMessage = pMessage;
 
@@ -126,18 +128,17 @@ extern "C" void fn_801E2C8C(RPSysNunchukCheckLyt* pLyt, u16 index,
 
     for (u16 i = 0; i < 8; i++) {
         pLyt->mpAnmObjs[i] =
-            pLayout->createAnmObj(NULL, pAccessor, names.mAnmNames[i]);
+            pLayout->createAnmObj(NULL, pAccessor, pAnmNames[i]);
     }
 
     for (u16 i = 0; i < 7; i++) {
         pLyt->mpPanes[i] = pLayout->findPane(names.mPaneNames[index][i]);
     }
 
+    const char* const* pPictureNames = names.mPictureNames[index];
     for (u16 i = 0; i < 2; i++) {
-        RPSysLytPicture* pPicture =
-            pLayout->findPicture(names.mPictureNames[index][i]);
-        pLyt->mpPictures[i] = pPicture;
-        pPicture->applyPlayerColor(index);
+        pLyt->mpPictures[i] = pLayout->findPicture(pPictureNames[i]);
+        pLyt->mpPictures[i]->applyPlayerColor(index);
     }
 
     RPSysLytTextBox* pTextBox =
@@ -539,7 +540,7 @@ void RPSysNunchukCheckScene::Reset() {
     if (RPSysProjectLocal::instance()->getPack() ==
         RPSysSceneCreator::EPackID_SportsPack) {
         s32 state = lbl_804BF708->mUnk08;
-        s32 result;
+        bool result;
 
         if (state == 2) {
             s32 sportID =
@@ -720,7 +721,7 @@ void RPSysNunchukCheckScene::Configure() {
     if (RPSysProjectLocal::instance()->getPack() ==
         RPSysSceneCreator::EPackID_SportsPack) {
         s32 state = lbl_804BF708->mUnk08;
-        s32 result;
+        bool result;
 
         if (state == 2) {
             s32 sportID =
@@ -788,7 +789,7 @@ extern "C" void fn_801E46B4(RPSysNunchukCheckScene* pObj) {
     if (RPSysProjectLocal::instance()->getPack() ==
         RPSysSceneCreator::EPackID_SportsPack) {
         s32 state = lbl_804BF708->mUnk08;
-        s32 result;
+        bool result;
 
         if (state == 2) {
             s32 sportID =
@@ -1011,10 +1012,17 @@ extern "C" void fn_801E3760(RPSysNunchukCheckScene* pObj) {
  *
  * @param pObj Scene object
  */
+// TODO(fork): 98.17% registers: every instruction, operand, immediate, call and branch matches
+// and the frame is retail's 0x70; only the callee-saved colouring differs, and it is a
+// permutation - pObj in r24 for r25 and pLyt in r25 for r24, the cached icon index in r27 for
+// r22, the controller manager in r25/r27 for r21. Declaration order (count, index, ready, the
+// pLyt block, pName's place), pLyt/index/ready moved to function scope, a named controller
+// manager local per branch and per loop body, BOOL ready, s32 or u16 count, s32 index, the
+// loop-1 form and moving the ready block into an inline helper all leave the same 129
+// register-only differences; it is the allocator wall.
 extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
-    s32 count = 0;
-
     pObj->mState = 1;
+    u8 count = 0;
     pObj->mIconIndex = 0;
 
     for (; pObj->mIconIndex < pObj->mPlayerNum; pObj->mIconIndex++) {
@@ -1033,7 +1041,7 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
         }
     }
 
-    if (pObj->mIconIndex == (u8)count) {
+    if (pObj->mIconIndex == count) {
         pObj->mUnk61 = 1;
         pObj->mState = 3;
         return;
@@ -1043,8 +1051,8 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
     RPSysCursorDrawMgr::instance()->startDpdCheck();
     RPSysCursorDrawMgr::instance()->createActiveCursor();
 
-    pObj->mpPanes[0]->SetVisible(pObj->mUnk60 == 0);
-    pObj->mpPanes[1]->SetVisible(pObj->mUnk60 != 0);
+    pObj->mpPanes[0]->SetVisible(!pObj->mUnk60);
+    pObj->mpPanes[1]->SetVisible(pObj->mUnk60);
 
     fn_801D0D78(pObj->mpButton);
     while (fn_801D0E44(pObj->mpButton) != 0) {
@@ -1052,23 +1060,23 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
     }
 
     pObj->mIconIndex = 0;
-    count = 0;
 
     while (pObj->mIconIndex < pObj->mPlayerNum) {
+        u8 index = pObj->mIconIndex;
         bool ready;
 
         if (pObj->mUnk60 != 0) {
             EGG::CoreController* pController =
                 EGG::CoreControllerMgr::instance()->getNthController(
-                    RPSysPlayerMgr::instance()->getChannel(pObj->mIconIndex));
+                    RPSysPlayerMgr::instance()->getChannel(index));
             ready = (pController->getDevType() == EGG::cDEV_FREESTYLE) ==
                     pObj->mUnk60;
         } else {
             EGG::CoreController* pController =
                 EGG::CoreControllerMgr::instance()->getNthController(
-                    RPSysPlayerMgr::instance()->getChannel(pObj->mIconIndex));
+                    RPSysPlayerMgr::instance()->getChannel(index));
             if (pController->getDevType() == EGG::cDEV_CORE) {
-                u8* pCounter = &pObj->mUnk55[pObj->mIconIndex];
+                u8* pCounter = &pObj->mUnk55[index];
                 *pCounter = (u8)(*pCounter + 1);
                 if (*pCounter >= 0x14) {
                     *pCounter = 0x14;
@@ -1077,27 +1085,27 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
                     ready = false;
                 }
             } else {
-                pObj->mUnk55[pObj->mIconIndex] = 0;
+                pObj->mUnk55[index] = 0;
                 ready = false;
             }
         }
 
-        RPSysNunchukCheckLyt* pLyt = pObj->mpLyts[pObj->mIconIndex];
-        pLyt->mUnk08 = ready;
+        pObj->mpLyts[pObj->mIconIndex]->mUnk08 = ready;
 
         u8 channel =
             RPSysPlayerMgr::instance()->getPlayer(pObj->mIconIndex).getChannel();
+        u8 connected = pObj->mpLyts[pObj->mIconIndex]->mUnk08;
+        RPSysKokeshiIcon* pIcon = pObj->mpIcons[pObj->mIconIndex];
+        const wchar_t* pName = pIcon->GetAdditionalInfo()->name;
         EGG::CoreController* pController =
             EGG::CoreControllerMgr::instance()->getNthController(channel);
 
-        pLyt = pObj->mpLyts[pObj->mIconIndex];
-        u8 connected = pLyt->mUnk08;
-        RPSysKokeshiIcon* pIcon = pObj->mpIcons[pObj->mIconIndex];
-
+        u8 channelID = (u8)pController->getChannelID();
+        RPSysNunchukCheckLyt* pLyt = pObj->mpLyts[pObj->mIconIndex];
         pLyt->mUnk00 = 1;
         pLyt->mUnk08 = connected;
         pLyt->mUnk09 = connected;
-        pLyt->mUnk01 = (u8)pController->getChannelID();
+        pLyt->mUnk01 = channelID;
 
         if (connected != 0) {
             RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[0];
@@ -1117,8 +1125,8 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
             pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
             RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
         } else {
-            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[2];
             nw4r::lyt::Pane* pPane = pLyt->mpPanes[1];
+            RPSysLytAnmObj* pAnm = pLyt->mpAnmObjs[2];
 
             pLyt->mpLayout->unbindAnmObj(pAnm);
             pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
@@ -1180,11 +1188,10 @@ extern "C" void fn_801E3A5C(RPSysNunchukCheckScene* pObj) {
             RPSysLayout::forceBindAnmObjToPane(pAnm, pPane, true);
         }
 
-        pLyt->mpTextBox->setMessage(pLyt->mpMessage, 0x366, 0,
-                                    pIcon->GetAdditionalInfo()->name);
+        pLyt->mpTextBox->setMessage(pLyt->mpMessage, 0x366, 0, pName);
         pLyt->mpPanes[0]->SetVisible(true);
 
+        count += pObj->mpLyts[pObj->mIconIndex]->mUnk08;
         pObj->mIconIndex++;
-        count += pLyt->mUnk08;
     }
 }

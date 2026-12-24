@@ -33,6 +33,17 @@ extern "C" void fn_801C4034(void* pArg, const char* pName, void* pAccessor);
 extern "C" void fn_801C4074(void* pObj);
 
 // Extern Data
+const char* lbl_804BDC68[2] = {
+    "N_frameUp_00",
+    "N_frameDown_00",
+};
+f32 lbl_804BDC70 = 80.0f;
+const char* lbl_804BDC74 = "N_backButton_00";
+const char* lbl_804BDC78 = "T_caption_01";
+const char* lbl_804BDC7C = "N_caption_00";
+const char* lbl_804BDC80 = "N_name_00";
+const char* lbl_804BDC84 = "N_training_00";
+const char* lbl_804BDC88 = "N_ptGame_00";
 const char* const lbl_80384AF8[18] = {
     "menuFrame_00_inFrame_00.brlan",
     "menuFrame_00_outFrame_00.brlan",
@@ -53,32 +64,21 @@ const char* const lbl_80384AF8[18] = {
     "menuFrame_00_tpaSports_00.brlan",
     "menuFrame_00_tpaHajimete_00.brlan",
 };
-const char* lbl_804BDC74 = "N_backButton_00";
-const char* lbl_804BDC78 = "T_caption_01";
-const char* lbl_804BDC7C = "N_caption_00";
-const char* lbl_804BDC80 = "N_name_00";
-const char* lbl_804BDC84 = "N_training_00";
-const char* lbl_804BDC88 = "N_ptGame_00";
+// Unused: only its strings are left in the pool
+const char* const sBackButtonBoundNames[2] = {
+    "B_backButton_00",
+    "B_backButton_01",
+};
 
 // Extern Data
-extern "C" u8 lbl_80384B40[];
+
 
 // Extern Data
-extern "C" const char* lbl_804BDC68;
-extern "C" const char* lbl_804BDC6C;
-f32 lbl_804BDC70 = 80.0f;
-
-// Extern Data
-extern "C" wchar_t lbl_804BDC8C[];
+extern "C" wchar_t lbl_804BDC8C;
 
 // Extern Data
 extern "C" const char* lbl_804C1DB8;
 extern "C" const char* lbl_804C1DBC;
-
-
-
-
-
 
 struct MenuFrameAnmNames {
     const char* p[18];
@@ -303,8 +303,8 @@ extern "C" RPSysLytMenuFrame* fn_801D8654(RPSysLytMenuFrame* pObj, u32 arg) {
 }
 
 extern "C" void fn_801D84CC(RPSysLytMenuFrame* pObj, void* pArg) {
-    fn_801C4034(pArg, (const char*)lbl_80384B40 + 0x3AB, pObj->mpResAccessor);
-    pObj->mpLayout = RPSysLayout::create(NULL, pObj->mpResAccessor, (const char*)lbl_80384B40 + 0x3BA);
+    fn_801C4034(pArg, "menuCommon.arc", pObj->mpResAccessor);
+    pObj->mpLayout = RPSysLayout::create(NULL, pObj->mpResAccessor, "menuFrame_00.brlyt");
 
     MenuFrameAnmNames names = *(const MenuFrameAnmNames*)lbl_80384AF8;
     for (int i = 0; i < 18; i++) {
@@ -312,7 +312,7 @@ extern "C" void fn_801D84CC(RPSysLytMenuFrame* pObj, void* pArg) {
     }
 
     for (int i = 0; i < 2; i++) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((&lbl_804BDC68)[i]);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC68[i]);
         pObj->mVecs[i].x = pPane->GetTranslate().x;
         pObj->mVecs[i].y = pPane->GetTranslate().y;
         pObj->mVecs[i].z = pPane->GetTranslate().z;
@@ -325,7 +325,7 @@ extern "C" void fn_801D84CC(RPSysLytMenuFrame* pObj, void* pArg) {
         pObj->mpBoundPanes[i] = pObj->mpLayout->findPane(paneNames[i]);
     }
 
-    void* pRes = RPSysResourceManager::GetMessageResource((const char*)lbl_80384B40 + 0x3CD);
+    void* pRes = RPSysResourceManager::GetMessageResource("common_message.bmg");
     pObj->mpMsg234 = new RPSysMessage(pRes, NULL);
 }
 
@@ -338,11 +338,10 @@ extern "C" void fn_801D8008(RPSysLytMenuFrame* pObj) {
     fn_801D8BA4(pObj->mpCb174, 0);
     fn_801D8BA4(pObj->mpCb1D4, 0);
 
-    f32 maxFrame = 0.0f;
 #define RESET_ANM(idx)                                                     \
     pObj->mAnmGroups[i].mAnms[idx]->resetFrame();                          \
     pObj->mAnmGroups[i].mAnms[idx]->stop();                                \
-    pObj->mAnmGroups[i].mAnms[idx]->setFrame(maxFrame)
+    pObj->mAnmGroups[i].mAnms[idx]->setFrame(0.0f)
     for (int i = 0; i < 3; i++) {
         RESET_ANM(0);
         RESET_ANM(1);
@@ -354,7 +353,7 @@ extern "C" void fn_801D8008(RPSysLytMenuFrame* pObj) {
 #undef RESET_ANM
 
     for (int i = 0; i < 2; i++) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((&lbl_804BDC68)[i]);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC68[i]);
         pPane->UnbindAllAnimation(true);
     }
     (pObj->mpLayout->findPane(lbl_804BDC74))
@@ -380,11 +379,11 @@ extern "C" void fn_801D8008(RPSysLytMenuFrame* pObj) {
     }
 
     for (int i = 0; i < 2; i++) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((&lbl_804BDC68)[i]);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC68[i]);
         pPane->SetVisible(true);
     }
 
-    pObj->mpPane28 = pObj->mpLayout->findPane((const char*)lbl_80384B40 + 0x34F);
+    pObj->mpPane28 = pObj->mpLayout->findPane("N_3Drogo_00");
     pObj->mUnk34 = 0;
     pObj->mUnk44 = 0;
     pObj->mUnk48 = -1;
@@ -395,8 +394,8 @@ extern "C" void fn_801D8008(RPSysLytMenuFrame* pObj) {
     pObj->mUnkA8 = 0;
     pObj->mUnkAC = -1;
 
-    pObj->mpTextBox100 = pObj->mpLayout->findTextBox((const char*)lbl_80384B40 + 0x35B);
-    pObj->mpTextBox100->setText(lbl_804BDC8C, 0);
+    pObj->mpTextBox100 = pObj->mpLayout->findTextBox("T_caption_00");
+    pObj->mpTextBox100->setText(&lbl_804BDC8C, 0);
 
     pObj->mUnk108 = 0;
     pObj->mUnk109 = 0;
@@ -404,29 +403,29 @@ extern "C" void fn_801D8008(RPSysLytMenuFrame* pObj) {
     pObj->mUnk10C = -1;
     pObj->mUnk124 = 0;
 
-    pObj->mpTextBox168 = pObj->mpLayout->findTextBox((const char*)lbl_80384B40 + 0x368);
-    pObj->mpTextBox168->setText(lbl_804BDC8C, 0);
+    pObj->mpTextBox168 = pObj->mpLayout->findTextBox("T_player_00");
+    pObj->mpTextBox168->setText(&lbl_804BDC8C, 0);
 
-    pObj->mpTextBox16C = pObj->mpLayout->findTextBox((const char*)lbl_80384B40 + 0x374);
-    pObj->mpTextBox16C->setText(lbl_804BDC8C, 0);
+    pObj->mpTextBox16C = pObj->mpLayout->findTextBox("T_playerName_00");
+    pObj->mpTextBox16C->setText(&lbl_804BDC8C, 0);
 
-    pObj->mpPane170 = pObj->mpLayout->findPane((const char*)lbl_80384B40 + 0x384);
+    pObj->mpPane170 = pObj->mpLayout->findPane("N_3dmodel_00");
 
     pObj->mUnk178 = 0;
     pObj->mUnk179 = 0;
     pObj->mUnk17A = 0;
     pObj->mUnk17C = -1;
 
-    pObj->mpTextBox1D0 = pObj->mpLayout->findTextBox((const char*)lbl_80384B40 + 0x391);
-    pObj->mpTextBox1D0->setText(lbl_804BDC8C, 0);
+    pObj->mpTextBox1D0 = pObj->mpLayout->findTextBox("T_training_00");
+    pObj->mpTextBox1D0->setText(&lbl_804BDC8C, 0);
 
     pObj->mUnk1D8 = 0;
     pObj->mUnk1D9 = 0;
     pObj->mUnk1DA = 0;
     pObj->mUnk1DC = -1;
 
-    pObj->mpTextBox230 = pObj->mpLayout->findTextBox((const char*)lbl_80384B40 + 0x39F);
-    pObj->mpTextBox230->setText(lbl_804BDC8C, 0);
+    pObj->mpTextBox230 = pObj->mpLayout->findTextBox("T_ptGame_00");
+    pObj->mpTextBox230->setText(&lbl_804BDC8C, 0);
 }
 
 extern "C" void fn_801D7DE8(RPSysLytMenuFrame* pObj) {
@@ -447,10 +446,10 @@ extern "C" void fn_801D7DE8(RPSysLytMenuFrame* pObj) {
     }
 
     if (pObj->mpCb0C->mUnk00 == 0) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((const char*)lbl_80384B40 + 0x346);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane("RootPane");
         pPane->SetVisible(false);
     } else {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((const char*)lbl_80384B40 + 0x346);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane("RootPane");
         pPane->SetVisible(true);
     }
 
@@ -497,7 +496,7 @@ extern "C" void fn_801D7DCC(RPSysLytMenuFrame* pObj) {
 
 extern "C" void fn_801D7D24(RPSysLytMenuFrame* pObj) {
     for (int i = 0; i < 2; i++) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((&lbl_804BDC68)[i]);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC68[i]);
         f32 base = lbl_804BDC70;
         f32 off = (i == 0) ? base : -base;
         nw4r::math::VEC3 pos;
@@ -525,7 +524,7 @@ extern "C" void fn_801D7BC4(RPSysLytMenuFrame* pObj) {
     }
     one = 1.0f;
     for (int i = 0; i < 2; i++) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((&lbl_804BDC68)[i]);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC68[i]);
         f32 f = fn_801C32BC(1, ratio);
         f32 base = lbl_804BDC70 * (one - f);
         f32 off = (i == 0) ? base : -base;
@@ -556,7 +555,7 @@ extern "C" void fn_801D7A74(RPSysLytMenuFrame* pObj) {
         ratio = 1.0f;
     }
     for (int i = 0; i < 2; i++) {
-        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((&lbl_804BDC68)[i]);
+        nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC68[i]);
         f32 f = fn_801C32BC(1, ratio);
         f32 base = lbl_804BDC70 * f;
         f32 off = (i == 0) ? base : -base;
@@ -580,9 +579,9 @@ extern "C" int fn_801D79F0(RPSysLytMenuFrame* pObj) {
 }
 
 extern "C" void fn_801D7960(EGG::Vector2f* pOut, RPSysLytMenuFrame* pObj) {
-    nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane((const char*)lbl_80384B40 + 0x346);
+    nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane("RootPane");
     if (pPane->IsVisible()) {
-        pPane = pObj->mpLayout->findPane(lbl_804BDC68);
+        pPane = pObj->mpLayout->findPane(lbl_804BDC68[0]);
         if (pPane->IsVisible()) {
             f32 x;
             f32 y;
@@ -631,7 +630,7 @@ extern "C" void fn_801D7744(RPSysLytMenuFrame* pObj) {
         pos[0] = pos[0] / (f32)(u32)((EGG::Screen::GetSizeXMax() >> 1) & 0xFFFF);
         pos[1] = pos[1] / (f32)(u32)((EGG::Screen::GetSizeYMax() >> 1) & 0xFFFF);
         RPSndAudioMgr::instance()->startPointCursorSe(
-            (const char*)(lbl_80384B40 + 0x32B),
+            "RP_COMMON_SE_KEY_CURSOR_01",
             *(const nw4r::math::VEC2*)pos, 0.5f, 0);
         RP_GET_CORE_CTRL(pObj->mUnk30)
             ->rumble(RPSysCoreController::ERumblePattern_Cursor);
@@ -660,7 +659,6 @@ extern "C" void fn_801D7664(RPSysLytMenuFrame* pObj) {
     }
 }
 
-// TODO(fork): 98.64% registers: instruction sequence matches; only the callee-saved register assignment differs
 extern "C" void fn_801D74C8(RPSysLytMenuFrame* pObj) {
     nw4r::lyt::Pane* pPane = pObj->mpLayout->findPane(lbl_804BDC74);
     pPane->UnbindAllAnimation(true);
@@ -668,24 +666,10 @@ extern "C" void fn_801D74C8(RPSysLytMenuFrame* pObj) {
     RPSysLytAnmObj* pAnm = pObj->mAnmObjs[5];
     pAnm->restart();
 
-    {
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        const char* pName = (const char*)(lbl_80384B40 + 0x2EF);
-        u32 remote = pObj->mUnkA0;
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-            pMgr->setRemote(remote);
-        }
-    }
-    {
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        const char* pName = (const char*)(lbl_80384B40 + 0x30D);
-        u32 remote = pObj->mUnkA0;
-        u32 id = pMgr->changeNameToIdRP(pName);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), id)) {
-            pMgr->setRemote(remote);
-        }
-    }
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        "RP_COMMON_SE_KEY_BACK_01_CTSP", pObj->mUnkA0);
+    RPSndAudioMgr::instance()->startSystemSeWithRemote(
+        "RP_COMMON_SE_KEY_BACK_01_TVSP", pObj->mUnkA0);
 }
 
 extern "C" void fn_801D7458(RPSysLytMenuFrame* pObj) {
@@ -733,24 +717,20 @@ extern "C" int fn_801D72EC(RPSysLytMenuFrame* pObj,
 }
 
 extern "C" int fn_801D7220(RPSysLytMenuFrame* pObj, u32 a, u32 b) {
-    if (fn_801D8C9C(pObj->mpCb2C, 2) == 0) {
-        if (a != 0) {
-            if (fn_801D8C9C(pObj->mpCb2C, 4) == 0) {
-                return 0;
+    if (fn_801D8C9C(pObj->mpCb2C, 2) != 0 ||
+        (a != 0 && fn_801D8C9C(pObj->mpCb2C, 4) != 0) ||
+        (a == 0 && fn_801D8C9C(pObj->mpCb2C, 3) != 0)) {
+        if (a != pObj->mUnk34) {
+            if (a != 0) {
+                pObj->mUnk30 = b;
+                fn_801D8BC8(pObj->mpCb2C, 3);
+            } else {
+                fn_801D8BC8(pObj->mpCb2C, 4);
             }
-        } else if (fn_801D8C9C(pObj->mpCb2C, 3) == 0) {
-            return 0;
         }
+        return 1;
     }
-    if (a != pObj->mUnk34) {
-        if (a != 0) {
-            pObj->mUnk30 = b;
-            fn_801D8BC8(pObj->mpCb2C, 3);
-        } else {
-            fn_801D8BC8(pObj->mpCb2C, 4);
-        }
-    }
-    return 1;
+    return 0;
 }
 
 extern "C" void fn_801D7210(RPSysLytMenuFrame* pObj, u32 value) {
@@ -758,7 +738,7 @@ extern "C" void fn_801D7210(RPSysLytMenuFrame* pObj, u32 value) {
     fn_801D8BC8(pObj->mpCb2C, 5);
 }
 
-extern "C" bool fn_801D71E0(RPSysLytMenuFrame* pObj) {
+extern "C" bool fn_801D71E0(const RPSysLytMenuFrame* pObj) {
     return fn_801D8C68(pObj->mpCb2C, 5) == 0;
 }
 
@@ -942,8 +922,8 @@ extern "C" void fn_801D6914(RPSysLytMenuFrame* pObj) {
     RPSysLayout::bindAnmObjToPane(pObj->mAnmObjs[8], pPane, true);
     RPSysLytAnmObj* pAnm = pObj->mAnmObjs[8];
     pAnm->restart();
-    pObj->mpLayout->findPicture((const char*)lbl_80384B40 + 0x2D7)->applyPlayerColor(pObj->mUnk10C);
-    pObj->mpLayout->findPicture((const char*)lbl_80384B40 + 0x2E3)->applyPlayerColor(pObj->mUnk10C);
+    pObj->mpLayout->findPicture("P_nameBg_01")->applyPlayerColor(pObj->mUnk10C);
+    pObj->mpLayout->findPicture("P_nameBg_02")->applyPlayerColor(pObj->mUnk10C);
     if ((s32)pObj->mUnk08 == 1) {
         if ((s32)pObj->mUnk10C < 2) {
             pObj->mpTextBox168->setMessage(pObj->mpMsg234, pObj->mUnk10C + 0x1C3, 0, 0);

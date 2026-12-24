@@ -91,8 +91,7 @@ struct Unk802BDEDC {
     s32 field_0x2B8;                 // at 0x2B8, A-button animation state
     nw4r::lyt::Pane* pContour;        // at 0x2BC, "N_contour_00"
     s32 field_0x2C0;                  // at 0x2C0
-    nw4r::lyt::Pane* pTHole;          // at 0x2C4, "N_tHole_00"
-    nw4r::lyt::Pane* pTPin;           // at 0x2C8, "N_tPin_00"
+    nw4r::lyt::Pane* pTPanes[2];       // at 0x2C4, "N_tHole_00", "N_tPin_00"
     RPSysLytTextBox* pTxtNWind0;      // at 0x2CC, "T_nWind_00"
     RPSysLytTextBox* pTxtNWind1;      // at 0x2D0, "T_nWind_01"
     RPSysLytTextBox* pTxtUWind0;      // at 0x2D4, "T_uWind_00"
@@ -104,12 +103,11 @@ struct Unk802BDEDC {
     RPSysLytTextBox* pTxtHole1;       // at 0x2EC, "T_hole_01"
     RPSysMessage* pMessage;           // at 0x2F0
     u8 field_0x2F4;                   // at 0x2F4, player whose panel is shown
-    u8 field_0x2F5;                   // at 0x2F5
+    bool field_0x2F5;                 // at 0x2F5
     u8 field_0x2F6;                   // at 0x2F6
 };
 
 // Extern Data
-extern "C" const char lbl_8038F058[];  // Resource names
 
 /**
  * @brief Creates the golf layout and binds its animations, panes and text
@@ -124,122 +122,122 @@ extern "C" void fn_802BEED0(Unk802BDEDC* pObj,
     char buf[0x40];
 
     pObj->pMessage = pMessage;
-    pObj->pLayout = RPSysLayout::create(NULL, pAccessor, lbl_8038F058);
+    pObj->pLayout = RPSysLayout::create(NULL, pAccessor, "golf_00.brlyt");
     pObj->pAnms[EAnm_In] = pObj->pLayout->createAnmObj(NULL, pAccessor,
-                                                      lbl_8038F058 + 0xE);
+                                                      "golf_00_in_00.brlan");
     pObj->pAnms[EAnm_Out] = pObj->pLayout->createAnmObj(NULL, pAccessor,
-                                                       lbl_8038F058 + 0x22);
+                                                       "golf_00_out_00.brlan");
     pObj->pAnms[EAnm_OutShot] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0x37);
+        NULL, pAccessor, "golf_00_outShot_00.brlan");
     pObj->pAnms[EAnm_InShot] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0x50);
+        NULL, pAccessor, "golf_00_inShot_00.brlan");
     pObj->pAnms[EAnm_ChangeText] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0x68);
+        NULL, pAccessor, "golf_00_changeText_00.brlan");
     pObj->pAnms[EAnm_TextPin] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0x84);
+        NULL, pAccessor, "golf_00_TextPin_00.brlan");
     pObj->pAnms[EAnm_InAButton] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0x9D);
+        NULL, pAccessor, "golf_00_inAButton_00.brlan");
     pObj->pAnms[EAnm_OutAButton] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0xB8);
+        NULL, pAccessor, "golf_00_outAButton_00.brlan");
     pObj->pAnms[EAnm_Wind] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0xD4);
+        NULL, pAccessor, "golf_00_wind_00.brlan");
     pObj->pAnms[EAnm_InContour] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0xEA);
+        NULL, pAccessor, "golf_00_inContour_00.brlan");
     pObj->pAnms[EAnm_OutContour] = pObj->pLayout->createAnmObj(
-        NULL, pAccessor, lbl_8038F058 + 0x105);
+        NULL, pAccessor, "golf_00_outContour_00.brlan");
 
-    pObj->panels[0].pClub = pObj->pLayout->findPane(lbl_8038F058 + 0x121);
-    pObj->panels[0].pClubIcon = pObj->pLayout->findPane(lbl_8038F058 + 0x12B);
+    pObj->panels[0].pClub = pObj->pLayout->findPane("N_club_01");
+    pObj->panels[0].pClubIcon = pObj->pLayout->findPane("P_clubIcon_01");
     pObj->panels[0].pAnmClub =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_8038F058 + 0x139);
-    pObj->panels[0].pMapWindow = pObj->pLayout->findPane(lbl_8038F058 + 0x152);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "golf_00_tpaClub_00.brlan");
+    pObj->panels[0].pMapWindow = pObj->pLayout->findPane("N_mapWindow_01");
     pObj->panels[0].pTxtClub0 =
-        pObj->pLayout->findTextBox(lbl_8038F058 + 0x161);
+        pObj->pLayout->findTextBox("T_club_02");
     pObj->panels[0].pTxtClub1 =
-        pObj->pLayout->findTextBox(lbl_8038F058 + 0x16B);
+        pObj->pLayout->findTextBox("T_club_03");
     pObj->panels[0].pMapWindowFrame =
-        pObj->pLayout->findPane(lbl_8038F058 + 0x175);
-    pObj->panels[0].pCPad = pObj->pLayout->findPane(lbl_8038F058 + 0x185);
+        pObj->pLayout->findPane("W_mapWiFrame_01");
+    pObj->panels[0].pCPad = pObj->pLayout->findPane("N_cPad_01");
     pObj->panels[0].pAnmCPad =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_8038F058 + 0x18F);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "golf_00_cPadClub_00.brlan");
 
-    pObj->panels[1].pClub = pObj->pLayout->findPane(lbl_8038F058 + 0x1A9);
-    pObj->panels[1].pClubIcon = pObj->pLayout->findPane(lbl_8038F058 + 0x1B3);
+    pObj->panels[1].pClub = pObj->pLayout->findPane("N_club_00");
+    pObj->panels[1].pClubIcon = pObj->pLayout->findPane("P_clubIcon_00");
     pObj->panels[1].pAnmClub =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_8038F058 + 0x139);
-    pObj->panels[1].pMapWindow = pObj->pLayout->findPane(lbl_8038F058 + 0x1C1);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "golf_00_tpaClub_00.brlan");
+    pObj->panels[1].pMapWindow = pObj->pLayout->findPane("N_mapWindow_00");
     pObj->panels[1].pTxtClub0 =
-        pObj->pLayout->findTextBox(lbl_8038F058 + 0x1D0);
+        pObj->pLayout->findTextBox("T_club_00");
     pObj->panels[1].pTxtClub1 =
-        pObj->pLayout->findTextBox(lbl_8038F058 + 0x1DA);
+        pObj->pLayout->findTextBox("T_club_01");
     pObj->panels[1].pMapWindowFrame =
-        pObj->pLayout->findPane(lbl_8038F058 + 0x1E4);
-    pObj->panels[1].pCPad = pObj->pLayout->findPane(lbl_8038F058 + 0x1F4);
+        pObj->pLayout->findPane("W_mapWiFrame_00");
+    pObj->panels[1].pCPad = pObj->pLayout->findPane("N_cPad_00");
     pObj->panels[1].pAnmCPad =
-        pObj->pLayout->createAnmObj(NULL, pAccessor, lbl_8038F058 + 0x18F);
+        pObj->pLayout->createAnmObj(NULL, pAccessor, "golf_00_cPadClub_00.brlan");
 
-    pObj->pBallsTBase = pObj->pLayout->findPane(lbl_8038F058 + 0x1FE);
-    pObj->pBallsBase = pObj->pLayout->findPane(lbl_8038F058 + 0x20E);
-    pObj->pBallsTotal = pObj->pLayout->findPane(lbl_8038F058 + 0x21D);
+    pObj->pBallsTBase = pObj->pLayout->findPane("N_ballsTBase_00");
+    pObj->pBallsBase = pObj->pLayout->findPane("N_ballsBase_00");
+    pObj->pBallsTotal = pObj->pLayout->findPane("N_ballsTotal_00");
 
     for (int i = 0; i < 10; i++) {
-        sprintf(buf, lbl_8038F058 + 0x22D, i);
+        sprintf(buf, "P_ball_%02d", i);
         pObj->entries[i].pPanes[EMarker_Ball] = pObj->pLayout->findPane(buf);
-        sprintf(buf, lbl_8038F058 + 0x239, i);
+        sprintf(buf, "P_ballMiss_%02d", i);
         pObj->entries[i].pPanes[EMarker_BallMiss] = pObj->pLayout->findPane(buf);
-        sprintf(buf, lbl_8038F058 + 0x249, i);
+        sprintf(buf, "P_ballOff_%02d", i);
         pObj->entries[i].pPanes[EMarker_BallOff] = pObj->pLayout->findPane(buf);
-        sprintf(buf, lbl_8038F058 + 0x258, i);
+        sprintf(buf, "P_grade_%02d", i);
         pObj->entries[i].pPanes[EMarker_Grade] = pObj->pLayout->findPane(buf);
-        sprintf(buf, lbl_8038F058 + 0x265, i);
+        sprintf(buf, "P_gradeH_%02d", i);
         pObj->entries[i].pPanes[EMarker_GradeH] = pObj->pLayout->findPane(buf);
-        sprintf(buf, lbl_8038F058 + 0x22D, i);
+        sprintf(buf, "P_ball_%02d", i);
         pObj->entries[i].pPanes[EMarker_BallShot] =
             pObj->entries[i].pPanes[EMarker_Ball];
 
         pObj->entries[i].pAnms[EMarker_Ball] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F058 + 0x273);
+            NULL, pAccessor, "golf_00_ball_00.brlan");
         pObj->entries[i].pAnms[EMarker_BallMiss] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F058 + 0x289);
+            NULL, pAccessor, "golf_00_ballMiss_00.brlan");
         pObj->entries[i].pAnms[EMarker_BallOff] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F058 + 0x2A3);
+            NULL, pAccessor, "golf_00_ballOff_00.brlan");
         pObj->entries[i].pAnms[EMarker_Grade] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F058 + 0x2BC);
+            NULL, pAccessor, "golf_00_ballGread_00.brlan");
         pObj->entries[i].pAnms[EMarker_GradeH] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F058 + 0x2D7);
+            NULL, pAccessor, "golf_00_ballGradeH_00.brlan");
         pObj->entries[i].pAnms[EMarker_BallShot] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F058 + 0x2F3);
+            NULL, pAccessor, "golf_00_ballShot_00.brlan");
     }
 
-    pObj->pWind3dPos = pObj->pLayout->findPane(lbl_8038F058 + 0x30D);
-    pObj->pTWind = pObj->pLayout->findPane(lbl_8038F058 + 0x31B);
-    pObj->pWindW3d = pObj->pLayout->findPane(lbl_8038F058 + 0x326);
-    pObj->pWind = pObj->pLayout->findPane(lbl_8038F058 + 0x333);
-    pObj->pTxtNWind0 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x33D);
-    pObj->pTxtNWind1 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x348);
-    pObj->pTxtUWind0 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x353);
-    pObj->pTxtUWind1 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x35E);
-    pObj->pTxtTotal = pObj->pLayout->findTextBox(lbl_8038F058 + 0x369);
-    pObj->pTxtPin0 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x374);
-    pObj->pTxtPin1 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x37D);
-    pObj->pTxtHole0 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x386);
-    pObj->pTxtHole1 = pObj->pLayout->findTextBox(lbl_8038F058 + 0x390);
-    pObj->pAButton = pObj->pLayout->findPane(lbl_8038F058 + 0x39A);
-    pObj->pTHole = pObj->pLayout->findPane(lbl_8038F058 + 0x3A7);
-    pObj->pTPin = pObj->pLayout->findPane(lbl_8038F058 + 0x3B2);
-    pObj->pContour = pObj->pLayout->findPane(lbl_8038F058 + 0x3BC);
+    pObj->pWind3dPos = pObj->pLayout->findPane("N_3dWindPo_00");
+    pObj->pTWind = pObj->pLayout->findPane("N_tWind_00");
+    pObj->pWindW3d = pObj->pLayout->findPane("N_windW3d_00");
+    pObj->pWind = pObj->pLayout->findPane("N_wind_00");
+    pObj->pTxtNWind0 = pObj->pLayout->findTextBox("T_nWind_00");
+    pObj->pTxtNWind1 = pObj->pLayout->findTextBox("T_nWind_01");
+    pObj->pTxtUWind0 = pObj->pLayout->findTextBox("T_uWind_00");
+    pObj->pTxtUWind1 = pObj->pLayout->findTextBox("T_uWind_01");
+    pObj->pTxtTotal = pObj->pLayout->findTextBox("T_total_00");
+    pObj->pTxtPin0 = pObj->pLayout->findTextBox("T_pin_00");
+    pObj->pTxtPin1 = pObj->pLayout->findTextBox("T_pin_01");
+    pObj->pTxtHole0 = pObj->pLayout->findTextBox("T_hole_00");
+    pObj->pTxtHole1 = pObj->pLayout->findTextBox("T_hole_01");
+    pObj->pAButton = pObj->pLayout->findPane("N_AButton_00");
+    pObj->pTPanes[0] = pObj->pLayout->findPane("N_tHole_00");
+    pObj->pTPanes[1] = pObj->pLayout->findPane("N_tPin_00");
+    pObj->pContour = pObj->pLayout->findPane("N_contour_00");
 
-    pObj->pLayout->findTextBox(lbl_8038F058 + 0x3C9)
+    pObj->pLayout->findTextBox("T_windW3d_00")
         ->setMessage(pMessage, 0x5A5C, 1, 0);
-    pObj->pLayout->findTextBox(lbl_8038F058 + 0x3D6)
+    pObj->pLayout->findTextBox("T_windW3d_01")
         ->setMessage(pMessage, 0x5A5C, 1, 0);
-    pObj->pLayout->findTextBox(lbl_8038F058 + 0x3E3)
+    pObj->pLayout->findTextBox("T_high_00")
         ->setMessage(pMessage, 0x5BCC, 0, 0);
-    pObj->pLayout->findTextBox(lbl_8038F058 + 0x3ED)
+    pObj->pLayout->findTextBox("T_high_01")
         ->setMessage(pMessage, 0x5BCC, 0, 0);
-    pObj->pLayout->findTextBox(lbl_8038F058 + 0x3F7)
+    pObj->pLayout->findTextBox("T_low_00")
         ->setMessage(pMessage, 0x5BCD, 0, 0);
-    pObj->pLayout->findTextBox(lbl_8038F058 + 0x400)
+    pObj->pLayout->findTextBox("T_low_01")
         ->setMessage(pMessage, 0x5BCD, 0, 0);
 }
 
@@ -268,14 +266,17 @@ extern "C" f32 fn_802BB588(RPGolWindParams* pThis);
 extern "C" f32 fn_802BB4BC(RPGolWindParams* pThis);
 extern "C" f32 fn_802BB508(RPGolWindParams* pThis);
 
-// TODO(fork): 91.73% registers: a few pane loops are still unrolled and the rest is register allocation
+// TODO(fork): 98.91% registers: pWind and the two transient constants the
+// inlined restart() hoists sit in r26/r27/r28 rotated against retail's
+// r28/r27/r26, and both shared-case dispatches keep a range guard where
+// retail compares the cases one by one.
 /**
  * @brief Updates the golf layout
  *
  * @param pObj Layout object
- * @param pWind Wind sound object
+ * @param pWind Wind sound object, read only
  */
-extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
+extern "C" void fn_802BE034(Unk802BDEDC* pObj, const RPGolWindSound* pWind) {
     wchar_t buf[0x40];
     wchar_t buf2[0x40];
 
@@ -286,17 +287,17 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
 
         if (pWind->m34 == 3) {
             RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
-                                          pObj->pTHole, true);
+                                          pObj->pTPanes[0], true);
             RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
-                                          pObj->pTPin, true);
+                                          pObj->pTPanes[1], true);
             pObj->pAnms[EAnm_ChangeText]->restart();
             pObj->pTxtHole0->SetVisible(true);
             pObj->pTxtHole1->SetVisible(true);
         } else {
             RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
-                                          pObj->pTHole, true);
+                                          pObj->pTPanes[0], true);
             RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
-                                          pObj->pTPin, true);
+                                          pObj->pTPanes[1], true);
             pObj->pAnms[EAnm_TextPin]->restart();
             pObj->pTxtHole0->SetVisible(false);
             pObj->pTxtHole1->SetVisible(false);
@@ -326,8 +327,8 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
         pObj->field_0x2C0 = 10;
         RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_OutContour],
                                       pObj->pContour, true);
-        pObj->pAnms[EAnm_OutContour]->play(
-            (s16)(pObj->pAnms[EAnm_OutContour]->getFrameMax() - 1.0f));
+        RPSysLytAnmObj* pAnmContour = pObj->pAnms[EAnm_OutContour];
+        pAnmContour->play((s16)(pAnmContour->getFrameMax() - 1.0f));
         pObj->field_0x2B0 = 0;
     }
 
@@ -351,40 +352,44 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
     }
 
     if (pObj->field_0x10 == 5 && pObj->pAnms[EAnm_InShot]->isFinished()) {
-        if (pWind->m34 == 3) {
-            RPSysLayout::unbindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
-                                            pObj->pTHole, true);
-            RPSysLayout::unbindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
-                                            pObj->pTPin, true);
-        } else {
-            RPSysLayout::unbindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
-                                            pObj->pTHole, true);
-            RPSysLayout::unbindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
-                                            pObj->pTPin, true);
+        for (int i = 0; i < 2; i++) {
+            if (pWind->m34 == 3) {
+                RPSysLayout::unbindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
+                                                pObj->pTPanes[i], true);
+            } else {
+                RPSysLayout::unbindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
+                                                pObj->pTPanes[i], true);
+            }
         }
 
         pObj->pLayout->unbindAnmObj(pObj->pAnms[EAnm_InShot]);
         pObj->field_0x10 = 2;
 
-        if (pWind->m34 == 3) {
-            RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
-                                          pObj->pTHole, true);
-            RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
-                                          pObj->pTPin, true);
-        } else {
-            RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
-                                          pObj->pTHole, true);
-            RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
-                                          pObj->pTPin, true);
+        for (int i = 0; i < 2; i++) {
+            if (pWind->m34 == 3) {
+                RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_ChangeText],
+                                              pObj->pTPanes[i], true);
+            } else {
+                RPSysLayout::bindAnmObjToPane(pObj->pAnms[EAnm_TextPin],
+                                              pObj->pTPanes[i], true);
+            }
         }
     }
 
     for (int i = 0; i < 2; i++) {
-        pObj->panels[i].pAnmClub->setFrame((f32)pWind->m3C);
-        pObj->panels[i].pAnmCPad->setFrame((f32)(s32)pWind->mC0);
+        bool visible;
+        f32 frameClub = (f32)pWind->m3C;
+        f32 frameCPad = (f32)(s32)pWind->mC0;
+        pObj->panels[i].pAnmClub->setFrame(frameClub);
+        pObj->panels[i].pAnmCPad->setFrame(frameCPad);
 
-        bool visible =
-            (pWind->m40 != 0 && i == 1) || (pWind->m40 == 0 && i == 0);
+        if (pWind->m40 != 0 && i == 1) {
+            visible = true;
+        } else if (pWind->m40 == 0 && i == 0) {
+            visible = true;
+        } else {
+            visible = false;
+        }
         if (pWind->m38 != 0) {
             visible = false;
         }
@@ -402,10 +407,13 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
         }
     }
 
-    if (pWind->m34 == 0 || pWind->m34 == 1) {
+    switch (pWind->m34) {
+    case 0:
+    case 1:
         pObj->pBallsBase->SetVisible(true);
         pObj->pBallsTBase->SetVisible(false);
         pObj->pBallsTotal->SetVisible(true);
+        break;
     }
 
     if (pWind->m34 == 2) {
@@ -420,7 +428,10 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
         pObj->pBallsTotal->SetVisible(false);
     }
 
-    if (pWind->m34 == 0 || pWind->m34 == 1 || pWind->m34 == 2) {
+    switch (pWind->m34) {
+    case 0:
+    case 1:
+    case 2: {
         s32 count = pWind->m34 == 2 ? 5 : 10;
         for (s32 i = 0; i < count; i++) {
             s32 index;
@@ -452,11 +463,15 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
             pEntry->pPanes[pEntry->field_0x30]->SetVisible(true);
         }
 
+        Unk802BDEDCEntry* pEntry = &pObj->entries[count];
         for (s32 i = count; i < 10; i++) {
             for (int j = 0; j < EMarker_Count; j++) {
-                pObj->entries[i].pPanes[j]->SetVisible(false);
+                pEntry->pPanes[j]->SetVisible(false);
             }
+            pEntry++;
         }
+        break;
+    }
     }
 
     for (int i = 0; i < EMarker_Count; i++) {
@@ -516,8 +531,8 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
     }
 
     s32 index = offset + plural;
-    pObj->pTxtPin0->setMessage(pObj->pMessage, 0x5A5B, 1, index, buf);
-    pObj->pTxtPin1->setMessage(pObj->pMessage, 0x5A5B, 1, index, buf);
+    pObj->pTxtPin0->setMessage(pObj->pMessage, 0x5A5B, index, 1, buf);
+    pObj->pTxtPin1->setMessage(pObj->pMessage, 0x5A5B, index, 1, buf);
 
     if ((pObj->field_0x2B8 == 0 || pObj->field_0x2B8 == 3) &&
         pWind->mB4 != 0) {
@@ -584,11 +599,12 @@ extern "C" void fn_802BE034(Unk802BDEDC* pObj, RPGolWindSound* pWind) {
         pObj->field_0x2C0 = 10;
     }
 
-    pObj->pWind->SetVisible(pWind->mC4 != 0);
-    pObj->field_0x2B0 = pWind->mC4;
+    bool windShown = pWind->mC4;
+    pObj->pWind->SetVisible(windShown);
+    pObj->field_0x2B0 = windShown;
     pObj->pLayout->calc();
     pObj->field_0x2F4 = pWind->m40;
-    pObj->field_0x2F5 = !pWind->m38;
+    pObj->field_0x2F5 = pWind->m38 == 0;
     pObj->field_0x2F6 = pWind->mCC;
 }
 

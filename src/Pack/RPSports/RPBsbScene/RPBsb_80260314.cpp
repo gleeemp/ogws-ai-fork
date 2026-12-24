@@ -1,3 +1,4 @@
+#include <Pack/RPUtility/RPUtlKokeshi.h>
 #include <Pack/RPUtility/RPUtlVec3.h>
 #include <Pack/types_pack.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
@@ -38,7 +39,7 @@ extern "C" int fn_80254B08(void* pModel, u32 arg);
 extern "C" void fn_801BEC50(Vec* pOut, const void* pMtx, const Vec* pVec);
 extern "C" void fn_801BF32C(const void* pOut, const void* pA, f32 scale);
 extern "C" void fn_801BF3E8(Vec* pOut, const Vec* pA, const Vec* pB);
-extern "C" void fn_802548BC(void* pObj, Vec* pVec);
+extern "C" void fn_802548BC(void* pObj, f32 scale, Vec* pVec);
 extern "C" void fn_80258BE4(void* pObj, nw4r::math::MTX34* pOut);
 extern "C" void fn_801BEABC(void* pOut, const void* pMtx);
 extern "C" void fn_801BEB18(void* pMtx);
@@ -46,7 +47,12 @@ extern "C" void fn_801BEFC4(nw4r::math::MTX34* pOut,
                             const nw4r::math::MTX34* pA, const nw4r::math::MTX34* pB, f32 value);
 extern "C" void fn_802588A0(void* pObj, void* pMtx, int value);
 extern "C" void fn_8025882C(void* pObj);
-extern "C" void fn_802602F8(Vec* pDst, Unk80260314Obj* pObj, int index);
+extern "C" void fn_802602F8(Vec* pDst, Unk80260314Obj* pObj,
+                            int index) DECOMP_DONT_INLINE;
+extern "C" void fn_80257470(Vec* pDst, int unused, int index);
+extern "C" f32 fn_802734E0(RPBsbSoundObject* pObj, s32 arg4, s32 arg5,
+                           f32 farg);
+extern "C" void fn_801BFD20(void* pObj);
 extern "C" int fn_80288ABC(void* pObj);
 extern "C" int fn_80288AC4(void* pObj);
 extern "C" int fn_80288ACC(void* pObj);
@@ -83,10 +89,7 @@ extern "C" void fn_80259784(void* pObj, u32 arg0, u32 arg1, u16 arg2);
 extern "C" void fn_80259688(void* pObj);
 extern "C" void fn_8026EC4C(Unk8026E8ECObj* pObj, RPGrpModel* pModel);
 extern "C" void fn_802597F4(void* pObj, void* pArg);
-extern "C" RPSysKokeshi* fn_801C1588(RPSysKokeshi* pObj,
-                                     const RPSysKokeshiGenInfo* pGenInfo);
 extern "C" void fn_80258838(void* pObj);
-extern "C" void fn_801C1908(void* pObj);
 extern "C" void fn_801BFE4C(void* pObj);
 extern "C" void* fn_80288E90(void* pObj);
 extern u32 lbl_804BE0E8;
@@ -98,14 +101,11 @@ extern u32 lbl_804BE100;
 extern u32 lbl_804BE108[2];
 extern u32 lbl_804BE110;
 extern u32 lbl_804BE114;
-extern u32 lbl_803C5BE8[];
-extern u32 lbl_803C5C10[];
 extern "C" void fn_80259A50(void* pObj, int arg);
 extern "C" void fn_801C178C(void* pObj);
 extern "C" void fn_801C177C(void* pObj);
 extern "C" s32 fn_801C1838(void* pObj, int a, int b, int c, int d, int e);
 extern "C" void fn_801C17F8(void* pObj);
-extern "C" void fn_801C18B0(void* pObj, int arg);
 extern "C" void fn_801C1794(void* pObj, void* pMtx, void* pOut);
 extern "C" void fn_801C1784(void* pObj);
 extern u32 lbl_803C5B7C[];
@@ -144,17 +144,8 @@ f32 lbl_804BE174 = 15.0f;
 GXColor lbl_804BE178 = {255, 255, 255, 255};
 f32 lbl_804BE17C = 5.0f;
 f32 lbl_804BE180 = 3.0f;
-u32 lbl_804BE184 = 2;
-f32 lbl_804BE188 = 0.5f;
-f32 lbl_804BE18C = 0.8f;
 f32 lbl_804BE190 = 0.5f;
 f32 lbl_804BE194 = 1.0f;
-f32 lbl_804BE198 = 0.1f;
-f32 lbl_804BE19C = 0.8f;
-f32 lbl_804BE1A0 = 0.3f;
-f32 lbl_804BE1A4 = -0.2f;
-f32 lbl_804BE1A8 = 1.0f;
-f32 lbl_804BE1AC = 4.0f;
 f32 lbl_804BE1B0 = 2.7f;
 f32 lbl_804BE1B4 = 2.0f;
 
@@ -246,14 +237,6 @@ s8 lbl_804BF7CC;
 s8 lbl_804BF7CD;
 
 /**
- * @brief Object of the functions of this unit
- */
-struct Unk80263878 {
-    u8 pad00[0x4];       // at 0x00
-    RPGrpModel* mpModel; // at 0x04
-};
-
-/**
  * @brief The animation object's vtable, as far as its registration slot
  * @details The object is an RPGrpModelAnm, whose vtable pointer sits after its
  * 0x68 bytes of data. Configure and Regist are declared only to reach slot
@@ -319,98 +302,44 @@ struct Unk802638D0 {
  */
 extern "C" void fn_80263CD0() {}
 
-/**
- * @brief Constructs the object
- *
- * @param pObj Object to construct
- */
-extern "C" void* fn_80263C94(void* pObj) {
-    fn_801C1908(pObj);
-    *(u32*)pObj = (u32)lbl_803C5C10;
-    return pObj;
+Unk80263878Obj::Unk80263878Obj() {}
+
+Unk80263878Obj::~Unk80263878Obj() {}
+
+void Unk80263878Obj::unk0C(u32 handle, u32 index, const char*) {
+    fn_801C1838(this, handle, index, 0, 0, 0);
+    fn_801C17F8(this);
 }
 
-/**
- * @brief Destroys the object and frees it when requested
- *
- * @param pObj Object to destroy
- * @param size Size passed to the deleting destructor
- */
-extern "C" void* fn_80263C3C(void* pObj, int size) {
-    if (pObj != NULL) {
-        fn_801C18B0(pObj, 0);
-        if (size > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
-
-/**
- * @brief Sets up the object with the given arguments
- *
- * @param pObj Object to set up
- * @param a First argument
- * @param b Second argument
- */
-extern "C" void fn_80263BFC(void* pObj, int a, int b) {
-    fn_801C1838(pObj, a, b, 0, 0, 0);
-    fn_801C17F8(pObj);
-}
-
-/**
- * @brief Sets up the animation of the object with the given arguments
- *
- * @param pObj Object to set up
- * @param a1 First argument
- * @param a2 Second argument
- * @param a3 Unused fourth argument
- * @param a4 Frame of the animation
- */
-extern "C" void fn_80263AE0(Unk80263878* pObj, s32 a1, s32 a2, s32, s32 a4) {
+void Unk80263878Obj::unk10(u32 handle, u32 index, const char*, u32 frame) {
     RPGrpModelAnm* pAnm;
     s32 idx;
 
-    idx = fn_801C1838(pObj, a1, a2, 0, 0, 0);
-    fn_801C17F8(pObj);
-    pAnm = pObj->mpModel->GetModelAnm();
+    idx = fn_801C1838(this, handle, index, 0, 0, 0);
+    fn_801C17F8(this);
+    pAnm = mpModel->GetModelAnm();
     pAnm->CreateBuffer(RPGrpModelAnm::Anm_TexPat, 1);
-    ((Unk80263AE0Anm*)pAnm)->VF_0x10(2, 0, (u16)idx, a2, 0);
+    ((Unk80263AE0Anm*)pAnm)->VF_0x10(2, 0, (u16)idx, index, 0);
     pAnm->Start(RPGrpModelAnm::Anm_TexPat, 0, 0.0f);
     pAnm->SetUpdateRate(RPGrpModelAnm::Anm_TexPat, 0, 0.0f);
-    pAnm->SetFrame(RPGrpModelAnm::Anm_TexPat, 0, (f32)a4);
+    pAnm->SetFrame(RPGrpModelAnm::Anm_TexPat, 0, (f32)(s32)frame);
 }
 
-/**
- * @brief Sets two of the bytes the model draws with
- *
- * @param pObj Object whose model to update
- */
-extern "C" void fn_80263AC8(Unk80263878* pObj) {
-    pObj->mpModel->unk3 = 12;
-    pObj->mpModel->unk4 = 12;
+void Unk80263878Obj::unk14() {
+    mpModel->unk3 = 12;
+    mpModel->unk4 = 12;
 }
 
-/**
- * @brief Sets the transform of the object
- *
- * @param pObj Object to update
- */
-extern "C" void fn_80263A44(void* pObj) {
+void Unk80263878Obj::unk18() {
     static RPUtlVec3 sVec(1.0f, 1.0f, 1.0f);
 
-    fn_801C1794(pObj, &sVec, (char*)pObj + 8);
-    fn_801C1784(pObj);
+    fn_801C1794(this, &sVec, &mMtx);
+    fn_801C1784(this);
 }
 
-/**
- * @brief Initializes the two bases of the object
- *
- * @param pObj Object to initialize
- */
-extern "C" void fn_80263A10(void* pObj) {
-    fn_801C178C(pObj);
-    fn_801C177C(pObj);
+void Unk80263878Obj::unk1C() {
+    fn_801C178C(this);
+    fn_801C177C(this);
 }
 
 /**
@@ -493,59 +422,22 @@ extern "C" void fn_80263680(Unk80260314Obj* pObj,
     pGenInfo->SetResolution((RFLResolution)0xE0);
     pGenInfo->SetExpressionFlag(0x21);
 
-    // TODO(fork): the constructor is an out-of-line wrapper (fn_801C1588), so it
-    // is called on the storage instead of written as `new RPSysKokeshi(...)`.
-    RPSysKokeshi* pKokeshi = (RPSysKokeshi*)::operator new(0xB4);
-    if (pKokeshi != NULL) {
-        pKokeshi = fn_801C1588(pKokeshi, pGenInfo);
-    }
-    pObj->mpKokeshi = pKokeshi;
+    pObj->mpKokeshi = new Unk803C1848(pGenInfo);
 
     fn_80258838(pObj);
 
-    // TODO(fork): the class at 0x258 has no symbol; its base constructor is
-    // fn_801C1908 and this stores the derived vtable, lbl_803C5C10.
-    Unk80263878Obj* pMtx = (Unk80263878Obj*)::operator new(0x38);
-    if (pMtx != NULL) {
-        fn_801C1908(pMtx);
-        *(u32*)pMtx = (u32)lbl_803C5C10;
-    }
+    pObj->mpMtx258 = new Unk80263878Obj();
 
-    s32 state = pObj->mUnk114;
-    pObj->mpMtx258 = pMtx;
-
-    if (state == 2) {
-        pMtx = (Unk80263878Obj*)::operator new(0x38);
-        if (pMtx != NULL) {
-            fn_801C1908(pMtx);
-            *(u32*)pMtx = (u32)lbl_803C5C10;
-        }
-        pObj->mpMtx28C = pMtx;
-
-        pMtx = (Unk80263878Obj*)::operator new(0x38);
-        if (pMtx != NULL) {
-            fn_801C1908(pMtx);
-            *(u32*)pMtx = (u32)lbl_803C5C10;
-        }
-        pObj->mpMtx290 = pMtx;
+    if (pObj->mUnk114 == 2) {
+        pObj->mpMtx28C = new Unk80263878Obj();
+        pObj->mpMtx290 = new Unk80263878Obj();
     }
 
     pObj->mpUnk238 = new RPSysEffect(lbl_8038CC08 + 0x127, 0, 0);
     pObj->mpUnk23C = new RPSysEffect(lbl_8038CC08 + 0x137, 0, 0);
     pObj->mpUnk240 = new RPSysEffect(lbl_8038CC08 + 0x147, 0, 0);
 
-    // TODO(fork): the class at 0x250 has no symbol; fn_801BFE4C is its base
-    // constructor and lbl_803C5BE8 the vtable these units store.
-    Unk80260314UtlObj* pUtl = (Unk80260314UtlObj*)::operator new(0x20);
-    if (pUtl != NULL) {
-        RPSysEffect* pEffect = pObj->mpUnk240;
-        fn_801BFE4C(pUtl);
-        *(u32*)pUtl = (u32)lbl_803C5BE8;
-        pUtl->mUnk14 = 0;
-        pUtl->mUnk18 = 0.0f;
-        pUtl->mpUnk1C = pEffect;
-    }
-    pObj->mpUnk250 = pUtl;
+    pObj->mpUnk250 = new Unk80260314UtlObj(pObj->mpUnk240);
 
     Unk80288E90* pUnk230 = (Unk80288E90*)::operator new(0x25C);
     if (pUnk230 != NULL) {
@@ -936,7 +828,7 @@ extern "C" void fn_80262A98(Unk80260314Obj* pThis) {
 
     if (pThis->mUnkF4) {
         if (pThis->mUnk248) {
-            if (pThis->mpUnk64->mUnk0C != pThis->mUnk24C) {
+            if (pThis->mpUnk64->mKey != pThis->mUnk24C) {
                 pThis->mpUnk238->fade();
                 pThis->mpUnk23C->fade();
 
@@ -944,7 +836,7 @@ extern "C" void fn_80262A98(Unk80260314Obj* pThis) {
                 if (pThis->mUnkF4) {
                     pThis->mUnk248 = 1;
 
-                    switch (pThis->mpUnk64->mUnk0C) {
+                    switch (pThis->mpUnk64->mKey) {
                     case 1:
                     case 2:
                     case 3:
@@ -959,7 +851,7 @@ extern "C" void fn_80262A98(Unk80260314Obj* pThis) {
                         break;
                     }
 
-                    pThis->mUnk24C = pThis->mpUnk64->mUnk0C;
+                    pThis->mUnk24C = pThis->mpUnk64->mKey;
                 }
             }
         }
@@ -1541,6 +1433,14 @@ extern "C" void fn_80261CF0(Unk80260314Obj* pObj) {
     }
 }
 
+// TODO(fork): 94.57% layout/types: retail's frame is 0xD0 (ours 0xB0) from one
+// more 12-byte slot, and its six extra instructions copy `f` into a Vec that
+// nothing reads. Only an assignment to that Vec survives: MWCC drops
+// `Vec x = f;` but keeps `x = f;`, scalarizing x into the slots 0x5C/0x0C/0x1C
+// (a 12-line toy reproduces it), so the original had a dead assignment, most
+// likely a by-value parameter of an inline whose body does not use it here.
+// The only shape at 100% declares that Vec and a declaration order no person
+// writes, so it is not source.
 extern "C" void fn_80261AF4(Unk80260314Obj* pObj, f32 value) {
     Unk80260314Model* pModel = pObj->mpUnk54;
 
@@ -1558,28 +1458,23 @@ extern "C" void fn_80261AF4(Unk80260314Obj* pObj, f32 value) {
         }
     }
 
-    Vec a;
+    Vec a, b, c, d, e, f, g;
     fn_80260A0C((f32*)&a, (u8*)pObj);
 
-    Vec b;
     fn_801BEC50(&b, &pObj->mMtx25C, &a);
 
-    Vec c = b;
+    c = b;
 
     EGG::Matrix34f mtx = pData->mMtx;
 
-    Vec g;
     g.x = mtx._03;
     g.y = mtx._13;
     g.z = mtx._23;
 
-    Vec d;
     fn_801BF1CC(&d, &c, &g);
 
-    Vec e;
     fn_801BF32C(&e, &d, value);
 
-    Vec f;
     fn_801BF308(&f, &g, &e);
 
     mtx._03 = c.x;
@@ -1631,7 +1526,11 @@ extern "C" f32 fn_802619E0(Unk80260314Obj* pObj) DECOMP_DONT_INLINE {
     return pObj->mpUnk50->VF_0x44(value, ratio);
 }
 
-extern "C" void fn_80261658(u8* pObj) {
+extern "C" void fn_80261658(Unk80260314Obj* pObj) {
+    static u32 lbl_804BE184 = 2;
+    static f32 lbl_804BE188 = 0.5f;
+    static f32 lbl_804BE18C = 0.8f;
+
     Vec a4;
     Vec b98;
     Vec c8c;
@@ -1647,13 +1546,12 @@ extern "C" void fn_80261658(u8* pObj) {
     Vec m14;
     Vec n08;
 
-    fn_801BEC2C(&a4, pObj + 0x25C, lbl_804BE184);
+    fn_801BEC2C(&a4, &pObj->mMtx25C, lbl_804BE184);
 
-    if (*(u8*)(pObj + 0xF5) != 0) {
-        f32 s = -1.0f;
-        a4.x *= s;
-        a4.y *= s;
-        a4.z *= s;
+    if (pObj->mUnkF5 != 0) {
+        a4.x *= -1.0f;
+        a4.y *= -1.0f;
+        a4.z *= -1.0f;
     }
 
     if (0.0f != a4.x || 0.0f != a4.y ||
@@ -1661,19 +1559,21 @@ extern "C" void fn_80261658(u8* pObj) {
         PSVECNormalize(&a4, &a4);
     }
 
-    fn_801BEC2C(&h50, pObj + 0x7C, 0);
-    fn_801BEC2C(&i44, pObj + 0x7C, 1);
+    fn_801BEC2C(&h50, &pObj->mMtx7C, 0);
+    fn_801BEC2C(&i44, &pObj->mMtx7C, 1);
     fn_801BF308(&b98, &h50, &i44);
     b98.y = 0.0f;
 
     fn_80258978(&c8c, pObj);
-    d80.x = *(f32*)(pObj + 0x268);
-    d80.y = *(f32*)(pObj + 0x278);
-    d80.z = *(f32*)(pObj + 0x288);
+    d80.x = pObj->mMtx25C._03;
+    d80.y = pObj->mMtx25C._13;
+    d80.z = pObj->mMtx25C._23;
     fn_801BF1CC(&e74, &d80, &c8c);
 
     fn_801BF3E8(&j38, &e74, &b98);
-    e74 = j38;
+    e74.x = j38.x;
+    e74.y = j38.y;
+    e74.z = j38.z;
     if (0.0f != j38.x || 0.0f != j38.y ||
         0.0f != j38.z) {
         PSVECNormalize(&e74, &e74);
@@ -1694,14 +1594,14 @@ extern "C" void fn_80261658(u8* pObj) {
     f32 len = a4.x * a4.x + a4.y * a4.y + a4.z * a4.z;
     bool flag = len <= 1.1920929e-07f;
     if (flag) {
-        PSVECNormalize(&a4, &a4);
-    } else {
         a4.x = 0.0f;
         a4.y = 1.0f;
         a4.z = 0.0f;
+    } else {
+        PSVECNormalize(&a4, &a4);
     }
 
-    f32* pMtx = (f32*)(*(Unk80260314Model**)(pObj + 0x54))->mpUnk08;
+    f32* pMtx = (f32*)pObj->mpUnk54->mpUnk08;
 
     fn_80253060(&f68, pMtx);
     fn_801BF3E8(&l20, &f68, &a4);
@@ -1715,20 +1615,20 @@ extern "C" void fn_80261658(u8* pObj) {
     f32 len2 = f68.x * f68.x + f68.y * f68.y + f68.z * f68.z;
     bool flag2 = len2 <= 1.1920929e-07f;
     if (flag2) {
+        fn_801BF32C(&n08, &a4, lbl_804BE18C);
+        f68 = n08;
+    } else {
         PSVECNormalize(&f68, &f68);
         f32 s2 = lbl_804BE18C;
         f68.x *= s2;
         f68.y *= s2;
         f68.z *= s2;
-    } else {
-        fn_801BF32C(&n08, &a4, lbl_804BE18C);
-        f68 = n08;
     }
 
     pMtx[27] = f68.x;
     pMtx[28] = f68.y;
     pMtx[29] = f68.z;
-    fn_802548BC(pMtx, &a4);
+    fn_802548BC(pMtx, 1.0f, &a4);
 }
 
 /**
@@ -2023,6 +1923,8 @@ extern "C" void fn_80260CD4(Unk80260314Obj* pObj, f32* pOut) {
  * @brief Advances the swing and rebuilds the three matrices that hang off it
  */
 extern "C" void fn_80260A48(Unk80260314Obj* pObj, f32 value) {
+    static f32 lbl_804BE198 = 0.1f;
+
     EGG::Matrix34f a;
     EGG::Matrix34f b;
     EGG::Matrix34f c;
@@ -2088,8 +1990,13 @@ extern "C" void fn_80260A0C(f32* pDst, u8* pSrc) DECOMP_DONT_INLINE {
 /**
  * @brief Builds an orientation frame from a direction vector
  */
-// TODO(fork): 94.5% scheduling: t's constant loads and denominator are scheduled after the pOut stores
 extern "C" void fn_802607C4(void* pObj, const Vec* pVec, f32* pOut) {
+    static f32 lbl_804BE19C = 0.8f;
+    static f32 lbl_804BE1A0 = 0.3f;
+    static f32 lbl_804BE1A4 = -0.2f;
+    static f32 lbl_804BE1A8 = 1.0f;
+    static f32 lbl_804BE1AC = 4.0f;
+
     (void)pObj;
     Vec v;
     Vec w;
@@ -2283,7 +2190,7 @@ extern "C" void fn_8026038C(Unk80260314Obj* pObj, int arg) {
     if (arg != 0) {
         pObj->mpUnk238->create();
     } else {
-        u32 state = pObj->mpUnk64->mUnk0C;
+        u32 state = pObj->mpUnk64->mKey;
 
         switch (state) {
         case 1:
@@ -2299,7 +2206,7 @@ extern "C" void fn_8026038C(Unk80260314Obj* pObj, int arg) {
         }
     }
 
-    pObj->mUnk24C = pObj->mpUnk64->mUnk0C;
+    pObj->mUnk24C = pObj->mpUnk64->mKey;
 }
 
 /**
@@ -2320,4 +2227,42 @@ extern "C" void fn_80260314(Unk80260314Obj* pObj) {
     pUtl->mUnk18 = lbl_804BE154;
     pUtl->mUnk14 = 0;
     fn_801BFD48(pUtl, 0x4000, 0);
+}
+
+/**
+ * @brief Starts the animation at the object at offset 0x5C
+ */
+extern "C" void fn_80260300(Unk80260314Obj* pObj) {
+    f32 value = 1.0f;
+    fn_802734E0(pObj->mpSound5C, 9, 0, value);
+}
+
+/**
+ * @brief Copies a vector from the object at offset 0x58
+ */
+extern "C" void fn_802602F8(Vec* pDst, Unk80260314Obj* pObj, int index) {
+    fn_80257470(pDst, pObj->mUnk58, index);
+}
+
+Unk80260314UtlObj::Unk80260314UtlObj(RPSysEffect* pEffect)
+    : mUnk14(0), mUnk18(0.0f), mpUnk1C(pEffect) {}
+
+Unk80260314UtlObj::~Unk80260314UtlObj() {}
+
+int Unk80260314UtlObj::calc() {
+    switch (mUnk14) {
+    case 0:
+        if (mUnk18 < 0.0f) {
+            mUnk18 = 0.0f;
+            mUnk14++;
+        }
+        break;
+    case 1:
+        mpUnk1C->create();
+        fn_801BFD20(this);
+        break;
+    }
+
+    mUnk18 -= 1.0f;
+    return 0;
 }

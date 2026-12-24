@@ -12,7 +12,7 @@
 /**
  * @brief Camera used by the golf scene
  * @details The base of the cameras the camera manager drives. The vtable below
- * is lbl_803C7A60, which this class's constructor emits; the slots are its
+ * is __vt__11RPGolCamera (0x803C7A60), which this class's constructor emits; the slots are its
  * entries, in order, and each names the function the vtable holds.
  *
  * It sits on RPGolStubHead, not on RP_DEBUG_STUB_1 directly: its deleting
@@ -27,6 +27,9 @@
  */
 class RPGolCamera : public RPGolStubHead {
 public:
+    //! Field of view a camera starts with, in degrees
+    static const f32 scDefaultFovY;
+
     /**
      * @brief Constructor
      */
@@ -40,17 +43,22 @@ public:
     //! at 0xC: the value the base implementation takes from fn_80297924
     virtual f32 unk0C(void* pObj);
 
-    //! at 0x10: reinitializes the matrix and the field of view (fn_8029C04C)
+    //! at 0x10: reinitializes the matrix and the field of view
     virtual void Reset();
 
-    //! at 0x14: resets the matrix and tells the camera root (fn_8029BFC0)
+    //! at 0x14: resets the matrix and tells the camera root
     virtual void unk14();
 
-    //! at 0x18: copies another camera's matrix (fn_8029BF54)
+    //! at 0x18: copies another camera's matrix
     virtual void unk18(const RPGolCamera* pSrc);
 
     //! at 0x1C
-    virtual void unk1C();
+    virtual void unk1C() {}
+
+    //! Gets the field of view in degrees
+    f32 GetFovY() const {
+        return mFovY;
+    }
 
     s32 mState; // at 0x4 (state the camera manager tests: 1, 2 or 5)
     //! View matrix by column: mMtx[0] to mMtx[2] are its x, y and z axes,
@@ -66,11 +74,8 @@ public:
 /**
  * @brief Camera of the RPGol_802C445C unit
  * @details The object the camera manager keeps at +0x24 of itself: it allocates
- * 0x80 bytes and calls fn_802C5830 on them. Its vtable is lbl_803C88B8, which
- * holds this class's destructor at 0x8 and the four slots below it at 0xC,
- * 0x14, 0x18 and 0x1C; the slot at 0x10 is the base's. The three overrides whose
- * unit is not decompiled yet (fn_802C4970, fn_802C531C) keep the base's
- * placeholder names.
+ * 0x80 bytes and constructs them. Its vtable holds this class's destructor at 0x8 and the four slots below it at 0xC,
+ * 0x14, 0x18 and 0x1C; the slot at 0x10 is the base's.
  *
  * fabricated name: the class is unnamed in the binary. It is named after its
  * unit and the address of its first function, and every member and slot below
@@ -79,9 +84,14 @@ public:
 class RPGolCameraC445C : public RPGolCamera {
 public:
     /**
+     * @brief Constructor
+     */
+    RPGolCameraC445C();
+
+    /**
      * @brief Destructor
      */
-    virtual ~RPGolCameraC445C(); // at 0x8 (the deleting destructor fn_802C5874)
+    virtual ~RPGolCameraC445C(); // at 0x8
 
     //! at 0xC: the larger of the object's and this camera's own depth
     virtual f32 unk0C(void* pObj);
@@ -95,9 +105,9 @@ public:
     //! at 0x1C
     virtual void unk1C();
 
-    //! Direction the camera looks along, negated (fn_802C445C measures it)
+    //! Direction the camera looks along, negated (unk0C measures it)
     nw4r::math::VEC3 mUnk48; // at 0x48
-    //! Point the camera is moved towards (fn_802C531C interpolates it)
+    //! Point the camera is moved towards (unk14 interpolates it)
     nw4r::math::VEC3 mUnk54; // at 0x54
     //! Offset of the point the field of view is measured with
     nw4r::math::VEC3 mUnk60; // at 0x60

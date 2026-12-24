@@ -19,7 +19,8 @@ class ResTIMG;
 }
 
 /**
- * @brief Object the player drives at +0x28 (created by fn_802B18B4)
+ * @brief Object the player drives at +0x28 (created by RPGolPlayerModel's
+ * constructor)
  *
  * TODO(fork): placeholder name; the layout the golf units reach is in
  * RPGolPlayerModel.h.
@@ -107,47 +108,14 @@ public:
 };
 
 /**
- * @brief Sound actor of the golfer, ten handles (<5, 5>)
+ * @brief Sound actor of the golfer, ten handles
  *
- * TODO(fork): placeholder name; the layout is TRPSndAudioActorBaseWithHandles<5, 5>
- * (handle count 10 in the destructor) plus the remote flag at 0x70.
+ * fabricated: unnamed in the binary.
  */
-class RPGolPlayerSoundActor : public TRPSndAudioActorBaseWithHandles<5, 5> {
+class RPGolPlayerSoundActor : public TRPSndActor<5, 5> {
 public:
-    RPGolPlayerSoundActor() : TRPSndAudioActorBaseWithHandles<5, 5>(1) {}
-
-    virtual ~RPGolPlayerSoundActor();
-
-    virtual void stopSound(u32 id, int frames);            // at 0xC
-    virtual void stopSound(unsigned int id, int frames);   // at 0x10
-    virtual void stopSound(const char* pName, int frames); // at 0x14
-    virtual void stopAllSound(int frames);                 // at 0x18
-    virtual void setActorVolume(f32 volume, int frames);   // at 0x1C
-    virtual void update();                                // at 0x20
-
-    // TODO(fork): the names of the slots from 0x38 on are placeholders
-    virtual void unk38();
-    virtual void unk3C();
-    virtual void unk40();
-    virtual void unk44();
-    virtual void unk48();
-    virtual void unk4C(s32 id); // at 0x4C
-    virtual void unk50();
-    virtual void* unk54(u32 id, u32 arg); // at 0x54
-    virtual void unk58();
-    virtual void unk5C();
-    virtual void unk60();
-
-    virtual f32 getOuterVolume(); // at 0x64
-
-    u32 mRemoteFlag; // at 0x70
-
-    bool isSilenced() const { return mIsSilenced; }
-    RPSndMoveValueF32& getVolume() { return mVolume; }
-    TRPSndAudioHandles<10>& getHandles() { return *this; }
-    s32& getHandleCount() { return mHandleCount; }
-    s32& getHandleUnkC() { return unkC; }
-    nw4r::snd::SoundHandle& getSoundHandle(s32 idx) { return mSoundHandles[idx]; }
+    RPGolPlayerSoundActor() : TRPSndActor<5, 5>(1) {}
+    virtual ~RPGolPlayerSoundActor() {} // at 0x8
 };
 
 //! @}

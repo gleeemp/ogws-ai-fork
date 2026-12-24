@@ -2,8 +2,6 @@
 
 #include <MSL/new>
 
-extern const f32 lbl_804C18DC;
-
 extern "C" void* fn_801B4608(void* pObj, int freeFlag) {
     if (pObj != NULL && freeFlag > 0) {
         ::operator delete(pObj);
@@ -36,6 +34,8 @@ extern "C" void* fn_801B4B24(void* pObj, int freeFlag) {
  *
  * @param frameNum Number of frames to capture
  */
+// TODO(fork): 93.13% scheduling: retail stores the vptr before mFrameNum; MWCC emits it after.
+// A (u16) cast on frameNum reaches 100% but only by steering the scheduler: fakematch, do not keep.
 RPGrpModelRecorder::RPGrpModelRecorder(u16 frameNum) {
     mFrameNum = frameNum;
     mpFrames = NULL;
@@ -134,7 +134,7 @@ void RPGrpModelRecord::Clear() {
     mpModelRecorder->Clear();
 
     mFlags = 0;
-    mFrame = lbl_804C18DC;
+    mFrame = 0.0f;
     mJointNum = 0;
 }
 

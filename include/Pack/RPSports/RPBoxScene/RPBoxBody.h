@@ -102,6 +102,8 @@ public:
  */
 class RPBoxTorsoHit : public Unk803C9080 {
 public:
+    RPBoxTorsoHit(class RPBoxTorso* pOwner, u8 index);
+
     virtual void unk0C(); // at 0xC
 };
 

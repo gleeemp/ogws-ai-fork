@@ -5,7 +5,6 @@
 extern "C" void fn_801A1DAC(RPSysPauseMenu* pMenu);
 extern "C" u8 fn_801A16BC(RPSysPauseMenu* pMenu);
 
-extern const char lbl_80382B10[];
 extern RPSportsBaseScene* lbl_804BF730;
 
 //! Unidentified global used to select the scene to return to
@@ -18,86 +17,49 @@ extern UnkPauseGlobal* lbl_804BF708;
 
 RP_SINGLETON_IMPL_EX(RPSysPauseMgr);
 
-void RPSysPauseMgr::draw() {
-    if (isPause()) {
-        mPauseMenu->draw();
+extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr);
+
+/**
+ * @brief Creates the pause manager singleton
+ *
+ * @param pHeap Heap to allocate from
+ */
+RPSysPauseMgr* RPSysPauseMgr::createInstance(EGG::Heap* pHeap) {
+    if (spInstance == NULL) {
+        spInstance = new (pHeap) RPSysPauseMgr(pHeap);
+        return spInstance;
     }
+    return NULL;
 }
 
 extern "C" void fn_8018D418(RPSysPauseMgr* pMgr) {
     fn_801A1DAC(pMgr->getPauseMenu());
 }
 
-BOOL fn_8018CF28(RPSysPauseMgr* pMgr, int idx) {
-    for (int i = 0; i < 30; i++) {
-        if (pMgr->mFloats_0x10[idx][i] > 0.2f) {
-            return FALSE;
+/**
+ * @brief Initializes the pause manager
+ */
+void RPSysPauseMgr::init() {
+    mPause = FALSE;
+    mUNK_0x0C = 0;
+
+    for (int i = 0; i < 4; i++) {
+        for (int j = 0; j < 30; j++) {
+            mFloats_0x10[i][j] = 0.0f;
         }
     }
-    return TRUE;
 }
 
 /**
- * @brief Enters the pause menu when a player presses the Plus button
+ * @brief Constructor
  *
- * @param pMgr Pause manager
+ * @param pHeap Heap to allocate from
  */
-extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr) {
-    if (!RP_GET_INSTANCE(RPSysSceneMgr)
-             ->getCurrentSceneRP()
-             ->isSceneChangeEnable()) {
-        return;
-    }
+RPSysPauseMgr::RPSysPauseMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
+    mPause = FALSE;
+    mPauseMenu = new RPSysPauseMenu();
 
-    s32 player = -1;
-    s32 channel = -1;
-    s32 i;
-    s32 chan;
-
-    for (i = 0; i < RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
-         i++) {
-        chan = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(i);
-        if (RP_GET_CORE_CTRL(chan)->isCoreBaseDevice() &&
-            (RP_GET_CORE_CTRL(chan)->getCoreStatus()->getTrigger() &
-             EGG::cCORE_BUTTON_PLUS) != 0) {
-            player = i;
-            channel = chan;
-            break;
-        }
-    }
-
-    if (player < 0) {
-        return;
-    }
-    if (channel < 0) {
-        return;
-    }
-
-    if (RPSysSceneCreator::instance()->getExitType(
-            RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID()) !=
-        RPSysSceneCreator::EExitType_Standard) {
-        return;
-    }
-
-    BOOL canPause;
-    if (lbl_804BF730 != NULL && lbl_804BF730->unk58 == 0) {
-        canPause = FALSE;
-    } else {
-        canPause = fn_8018CF28(pMgr, channel);
-    }
-
-    if (canPause) {
-        RP_GET_INSTANCE(RPSysSceneMgr)
-            ->getCurrentSceneRP()
-            ->pauseCallBack(true);
-        RPSysCoreController::stopMotorAll();
-        RP_GET_INSTANCE(RPSndAudioMgr)->enterPause();
-        pMgr->mPause |= 1;
-        fn_801A1A5C(pMgr->mPauseMenu);
-        pMgr->mPauseMenu->mUNK_0x80 = player;
-        RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
-            lbl_80382B10, lbl_80382B10 + 0x1D, true, player);
-    }
+    init();
 }
 
 /**
@@ -169,43 +131,82 @@ void RPSysPauseMgr::calc() {
     }
 }
 
-/**
- * @brief Initializes the pause manager
- */
-void RPSysPauseMgr::init() {
-    mPause = FALSE;
-    mUNK_0x0C = 0;
+void RPSysPauseMgr::draw() {
+    if (isPause()) {
+        mPauseMenu->draw();
+    }
+}
 
-    for (int i = 0; i < 4; i++) {
-        for (int j = 0; j < 30; j++) {
-            mFloats_0x10[i][j] = 0.0f;
+BOOL fn_8018CF28(RPSysPauseMgr* pMgr, int idx) {
+    for (int i = 0; i < 30; i++) {
+        if (pMgr->mFloats_0x10[idx][i] > 0.2f) {
+            return FALSE;
         }
     }
+    return TRUE;
 }
 
 /**
- * @brief Constructor
+ * @brief Enters the pause menu when a player presses the Plus button
  *
- * @param pHeap Heap to allocate from
+ * @param pMgr Pause manager
  */
-RPSysPauseMgr::RPSysPauseMgr(EGG::Heap* pHeap) : mpParentHeap(pHeap) {
-    mPause = FALSE;
-    mPauseMenu = new RPSysPauseMenu();
-
-    init();
-}
-
-/**
- * @brief Creates the pause manager singleton
- *
- * @param pHeap Heap to allocate from
- */
-RPSysPauseMgr* RPSysPauseMgr::createInstance(EGG::Heap* pHeap) {
-    if (spInstance == NULL) {
-        spInstance = new (pHeap) RPSysPauseMgr(pHeap);
-        return spInstance;
+extern "C" void fn_8018CCD4(RPSysPauseMgr* pMgr) {
+    if (!RP_GET_INSTANCE(RPSysSceneMgr)
+             ->getCurrentSceneRP()
+             ->isSceneChangeEnable()) {
+        return;
     }
-    return NULL;
+
+    s32 player = -1;
+    s32 channel = -1;
+    s32 i;
+    s32 chan;
+
+    for (i = 0; i < RP_GET_INSTANCE(RPSysPlayerMgr)->getPlayerNum();
+         i++) {
+        chan = RP_GET_INSTANCE(RPSysPlayerMgr)->getChannel(i);
+        if (RP_GET_CORE_CTRL(chan)->isCoreBaseDevice() &&
+            (RP_GET_CORE_CTRL(chan)->getCoreStatus()->getTrigger() &
+             EGG::cCORE_BUTTON_PLUS) != 0) {
+            player = i;
+            channel = chan;
+            break;
+        }
+    }
+
+    if (player < 0) {
+        return;
+    }
+    if (channel < 0) {
+        return;
+    }
+
+    if (RPSysSceneCreator::instance()->getExitType(
+            RP_GET_INSTANCE(RPSysSceneMgr)->getCurrentSceneID()) !=
+        RPSysSceneCreator::EExitType_Standard) {
+        return;
+    }
+
+    BOOL canPause;
+    if (lbl_804BF730 != NULL && lbl_804BF730->unk58 == 0) {
+        canPause = FALSE;
+    } else {
+        canPause = fn_8018CF28(pMgr, channel);
+    }
+
+    if (canPause) {
+        RP_GET_INSTANCE(RPSysSceneMgr)
+            ->getCurrentSceneRP()
+            ->pauseCallBack(true);
+        RPSysCoreController::stopMotorAll();
+        RP_GET_INSTANCE(RPSndAudioMgr)->enterPause();
+        pMgr->mPause |= 1;
+        fn_801A1A5C(pMgr->mPauseMenu);
+        pMgr->mPauseMenu->mUNK_0x80 = player;
+        RP_GET_INSTANCE(RPSndAudioMgr)->startPauseSe(
+            "RP_COM_GAME_SE_PAUSE_01_CTSP", "RP_COM_GAME_SE_PAUSE_01_TVSP", true, player);
+    }
 }
 
 /**

@@ -6,9 +6,9 @@
 namespace Bowling {
 
 // Extern Functions
-int fn_801C3490(int arg0, float arg1, void* pArg2);
-u32 fn_801C389C(RPGrpModel* pModel, int arg1, int arg2);
-void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, void* pColor);
+extern "C" int fn_801C3490(int arg0, float arg1, void* pArg2);
+extern "C" u32 fn_801C389C(RPGrpModel* pModel, int arg1, int arg2);
+extern "C" void fn_801C37EC(RPGrpModel* pModel, int arg1, int arg2, void* pColor);
 
 // Declarations of functions defined in other units
 extern "C" void __dt__18IRPSysHostIOSocketFv(IRPSysHostIOSocket* pSocket,
@@ -192,10 +192,10 @@ s32 RPBowBallReturnRack::GetBallSlotIndex(s32 index) {
     return mSlotIndices[index];
 }
 
-// TODO(fork): 97.48% registers: retail keeps 0.95f/0.04f/15.0f/40.0f in f5..f2 and
-// stores them late in the constant chain, mwcc here gives them f1..f4 and stores them
-// first; the four GXColor byte stores are ordered a/r/g/b against r/g/b/a. Statements,
-// offsets and values all match.
+// TODO(fork): 97.58% registers: retail's four pooled literals (0.0f, 6.28318f,
+// 40.743664f, -1.0f) take f28..f31 in the order they are first used, mwcc here rotates
+// them onto f30, f31, f28, f29, and it interleaves the four GXColor byte stores and the
+// three reflPosFinal stores differently. Statements, offsets, callees and values match.
 /**
  * @brief Main update function for the bowling scene entities
  *
@@ -238,7 +238,7 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
     pModelPair = &mModels[0];
     pBall = mBalls;
 
-    for (int i = 0; i < 4; i++, pModelPair++, pBall++) {
+    for (int i = 0; i < 4; i++, pBall++, pModelPair++) {
         if (!pBall->mIsOnRack) continue;
 
         f32 oldZ = pBall->mPos.z;
@@ -277,10 +277,10 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
             u32 colorVal = fn_801C389C(pModelPair[1].pRealModel, 0, 0);
 
             GXColor temp;
+            temp.a = 255;
             temp.r = colorVal >> 24;
             temp.g = colorVal >> 16;
             temp.b = colorVal >> 8;
-            temp.a = 255;
             GXColor color = temp;
 
             fn_801C37EC(pModelPair[1].pRealModel, 0, 0, &color);
@@ -302,9 +302,9 @@ void RPBowBallReturnRack::UpdateBallReturnRack(s32 index) {
         pModelPair[1].pReflectionModel->Calc();
 
         nw4r::math::VEC3 reflPosFinal;
-        reflPosFinal.x = reflectionMtx.m[0][3];
-        reflPosFinal.y = reflectionMtx.m[1][3];
         reflPosFinal.z = reflectionMtx.m[2][3];
+        reflPosFinal.y = reflectionMtx.m[1][3];
+        reflPosFinal.x = reflectionMtx.m[0][3];
 
         if (fn_801C3490(index, pConstants->mRepulsionThreshold, &reflPosFinal) != 0) {
             pModelPair[1].pReflectionModel->Entry();

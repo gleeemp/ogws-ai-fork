@@ -40,6 +40,18 @@ public:
         spSoundArchivePlayer = pPlayer;
     }
 
+    /**
+     * @brief Looks up a sound in the active sound archive
+     *
+     * @param pName Sound label
+     * @return Sound id, or -1 if there is no such sound
+     */
+    static u32 getSoundId(const char* pName) {
+        u32 id = getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(
+            pName);
+        return id;
+    }
+
 private:
     //! Active sound archive player
     static nw4r::snd::SoundArchivePlayer* spSoundArchivePlayer;

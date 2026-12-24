@@ -387,9 +387,6 @@ private:
     s32 GetCurrentCtrlHeap() const;
 
 private:
-    //! Default value for output alpha
-    static const u8 DEFAULT_OUTPUT_ALPHA;
-
     //! Clothing texture filenames
     static const char* CLOTHING_TEXTURE_NAMES[ClothingTexture_Max];
     //! Lightmap texture names

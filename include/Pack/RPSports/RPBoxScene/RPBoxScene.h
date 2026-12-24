@@ -8,9 +8,20 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxMainGame.h>
 
 #include <egg/gfxe/eggScreen.h>
+#include <Pack/RPUtility/RPUtlState.h>
 
 //! @addtogroup rp_box
 //! @{
+
+/**
+ * @brief State of the sandbag
+ */
+enum EUnk802F6CD8State {
+    EUnk802F6CD8State_None = -1,
+    EUnk802F6CD8State_Idle,
+    EUnk802F6CD8State_Shake,
+    EUnk802F6CD8State_End,
+};
 
 /**
  * @brief Sandbag state owned by the scene at 0xB0
@@ -19,6 +30,11 @@
  * RPBoxMainGame.cpp (which reads the shake step and the state) use it.
  */
 struct Unk802F6CD8 {
+    //! Gets the value at mFlags
+    u16 GetFlags() const {
+        return mFlags;
+    }
+
     // total size: 0x3C
     u16 mFlags;       // at 0x0
     s16 mHitCount;    // at 0x2
@@ -29,13 +45,7 @@ struct Unk802F6CD8 {
     u8 unk12[0x2];    // at 0x12
     f32 mShakeOffset; // at 0x14
     s32 mKind;        // at 0x18
-    s32 mState;       // at 0x1C
-    s32 mRequest;     // at 0x20
-    s32 mPrevRequest; // at 0x24
-    s32 mPrevState;   // at 0x28
-    f32 mTimer;       // at 0x2C
-    f32 mGoalTimer;   // at 0x30
-    s32 mCounter;     // at 0x34
+    RPUtlStateBase<EUnk802F6CD8State> mState; // at 0x1C
     void** ppDelete;  // at 0x38
 };
 
@@ -47,8 +57,15 @@ public:
     //! Destructor
     virtual ~RPBoxScene();
 
+    virtual void OnConfigure();
+    virtual void OnLoadResource();
+    virtual void OnReset();
+    virtual void OnCalculate();
+    virtual void OnUserDraw();
+    virtual void OnExit();
+
     //! Owned sub-objects and per-frame state, driven by RPBoxMainGame.cpp
-    //! Entries owner created by fn_802CB7F4 (0x43C bytes, table at 0x414)
+    //! Entries owner created by RPBoxScene::OnConfigure (0x43C bytes, table at 0x414)
     RPBoxMainGameObj9C* mp9C; // at 0x9C
     RPBoxMainGameObjA0* mpA0; // at 0xA0
     void* mpA4;              // at 0xA4

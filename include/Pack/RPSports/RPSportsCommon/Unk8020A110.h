@@ -16,10 +16,8 @@
  * destructor is the function that vtable carries at 0x8, written here as the
  * class's own. No function of this unit reads the word at 0x44.
  *
- * TODO(fork): placeholder name, taken from the constructor, which is the only
- * place the object is named. The constructor is declared here but stays the C
- * function fn_8020A110, because the scene and this unit build the object by
- * that name: giving it the class's own body renames the symbol.
+ * TODO(fork): placeholder name, taken from its code address, which is the only
+ * place the object is named.
  */
 class Unk8020A110 : public Unk803C17E8 {
 public:

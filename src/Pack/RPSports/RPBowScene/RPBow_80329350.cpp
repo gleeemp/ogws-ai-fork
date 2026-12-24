@@ -45,6 +45,22 @@ struct Unk80329480 {
     void* pData;  // offset 0x1C
 };
 
+
+/**
+ * @brief Creates the two BVH entries of the lane data
+ *
+ * @param pBvhData Lane BVH data
+ * @param pArg1 Build argument for the first entry
+ * @param pArg2 Build argument for the second entry
+ */
+void fn_803295D0(LaneBvhData* pBvhData, void* pArg1, void* pArg2) {
+    pBvhData->pObj1 = new BvhEntryHeader;
+    fn_80335CE4(pBvhData->pObj1, pArg1);
+
+    pBvhData->pObj2 = new BvhEntryHeader;
+    fn_80335CE4(pBvhData->pObj2, pArg2);
+}
+
 /**
  * @brief Packs the lane records into the output buffer
  *
@@ -76,11 +92,6 @@ extern "C" s32 fn_80329480(Unk80329480* pObj, LaneRecordPacked* pOut,
 
     return n;
 }
-
-/**
- * @brief Unused
- */
-extern "C" void fn_80329350() {}
 
 /**
  * @brief Object the lane records are read from
@@ -170,18 +181,8 @@ extern "C" s32 fn_80329354(Unk80329354* pObj, LaneRecordOut* pOut, s32 max,
 }
 
 /**
- * @brief Creates the two BVH entries of the lane data
- *
- * @param pBvhData Lane BVH data
- * @param pArg1 Build argument for the first entry
- * @param pArg2 Build argument for the second entry
+ * @brief Unused
  */
-void fn_803295D0(LaneBvhData* pBvhData, void* pArg1, void* pArg2) {
-    pBvhData->pObj1 = new BvhEntryHeader;
-    fn_80335CE4(pBvhData->pObj1, pArg1);
-
-    pBvhData->pObj2 = new BvhEntryHeader;
-    fn_80335CE4(pBvhData->pObj2, pArg2);
-}
+extern "C" void fn_80329350() {}
 
 } // namespace Bowling

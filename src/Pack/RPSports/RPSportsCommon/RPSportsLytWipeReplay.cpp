@@ -8,6 +8,7 @@
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
+#include <Pack/RPUtility/RPUtlState.h>
 
 // Declarations of functions defined in other units
 struct WipeObj;
@@ -38,13 +39,7 @@ public:
 struct WipeObj {
     // total size: 0x5C
     u8 pad_0x00[0x4];   // offset 0x0, size 0x4
-    s32 field_0x04;    // offset 0x4, size 0x4
-    s32 field_0x08;    // offset 0x8, size 0x4
-    s32 field_0x0C;    // offset 0xC, size 0x4
-    s32 field_0x10;    // offset 0x10, size 0x4
-    f32 field_0x14;    // offset 0x14, size 0x4
-    f32 field_0x18;    // offset 0x18, size 0x4
-    s32 field_0x1C;    // offset 0x1C, size 0x4
+    RPUtlStateBase<EWipeState> mState; // at 0x4
     u8 pad_0x20[0x4];   // offset 0x20, size 0x4
     s16 field_0x24;    // offset 0x24, size 0x2
     s8 field_0x26;     // offset 0x26, size 0x1
@@ -87,7 +82,10 @@ struct WipeObj {
         u8 pad_0x41[3]; // at 0x41
     };
     s32 field_0x44;    // offset 0x44, size 0x4
-    WipeModel* field_0x48; // offset 0x48, size 0x4
+    union {
+        WipeModel* field_0x48;  // offset 0x48, size 0x4
+        RPSysEffect* mpEffect;  // at 0x48
+    };
     u8 pad_0x4C[0x8];   // offset 0x4C, size 0x8
     union {
         struct {
@@ -98,7 +96,10 @@ struct WipeObj {
             RPGrpScreen* mppScreens[2]; // at 0x54
         };
     };
-    RPSysEffect* mppEffects[6]; // at 0x5C
+    union {
+        RPSysEffect* mppEffects[6];       // at 0x5C
+        RPGrpModel* mppModels[2][10][8]; // at 0x5C
+    };
 };
 
 /**
@@ -138,7 +139,6 @@ extern u8 lbl_804C2044;
 extern u8 lbl_804C2045;
 extern u8 lbl_804C2046;
 extern u8 lbl_804C2047;
-extern const f32 lbl_804C204C;
 
 /**
  * @brief Updates the wipe target flags for the current entry
@@ -150,7 +150,7 @@ extern "C" void fn_801F4070(WipeObj* pObj) {
     s32 index;
     s32 flag;
 
-    if (pObj->field_0x04 != 1) {
+    if (pObj->mState.mState != EWipeState_Active) {
         return;
     }
     if (lbl_804BDC0C != 1) {
@@ -206,17 +206,10 @@ extern "C" void fn_801F3A34(WipeObj* pObj, s32 arg) {
  * @param pObj Object
  */
 extern "C" void fn_801F3C78(WipeObj* pObj) {
-    f32 value = lbl_804C204C;
     RPSportsWipeId id;
     s32 i;
 
-    pObj->field_0x10 = -1;
-    pObj->field_0x0C = -1;
-    pObj->field_0x18 = value;
-    pObj->field_0x14 = value;
-    pObj->field_0x1C = 0;
-    pObj->field_0x08 = 0;
-    pObj->field_0x04 = 0;
+    pObj->mState.Reset(EWipeState_Idle);
     pObj->field_0x24 = -1;
     pObj->field_0x26 = -1;
     pObj->field_0x2C16 = 0;
@@ -225,7 +218,7 @@ extern "C" void fn_801F3C78(WipeObj* pObj) {
     id.mData[2] = lbl_804C2046;
     id.mData[3] = lbl_804C2047;
     pObj->mId = id;
-    pObj->field_0x34 = value;
+    pObj->field_0x34 = 0.0f;
     pObj->field_0x3E = 0;
 
     for (i = 0; i < 2; i++) {
@@ -312,13 +305,7 @@ extern "C" void fn_801F27A4(WipeObj* pObj) {
  * @param pObj Wipe object
  */
 extern "C" void fn_801F23E8(WipeObj* pObj) {
-    pObj->field_0x10 = -1;
-    pObj->field_0x0C = -1;
-    pObj->field_0x18 = 0.0f;
-    pObj->field_0x14 = 0.0f;
-    pObj->field_0x1C = 0;
-    pObj->field_0x08 = 0;
-    pObj->field_0x04 = 0;
+    pObj->mState.Reset(EWipeState_Idle);
     pObj->field_0x24 = -1;
     pObj->field_0x26 = -1;
     pObj->field_0x34 = 0.0f;
@@ -329,13 +316,7 @@ extern "C" void fn_801F23E8(WipeObj* pObj) {
 }
 
 extern "C" void fn_801F27A8(WipeObj* pObj) {
-    pObj->field_0x10 = -1;
-    pObj->field_0x0C = -1;
-    pObj->field_0x18 = 0.0f;
-    pObj->field_0x14 = 0.0f;
-    pObj->field_0x1C = 0;
-    pObj->field_0x08 = 0;
-    pObj->field_0x04 = 0;
+    pObj->mState.Reset(EWipeState_Idle);
     pObj->field_0x24 = -1;
     pObj->field_0x26 = -1;
     pObj->field_0x34 = 0.0f;
@@ -350,9 +331,6 @@ extern "C" s32 fn_801F2B1C(WipeObj* pObj) {
 extern s32 sTVMode__Q23EGG6Screen;
 extern u16 sTVModeWidths__Q23EGG6Screen;
 extern const f32 lbl_804C2050;
-extern const f32 lbl_804C2060;
-extern const f32 lbl_804C2064;
-extern const f32 lbl_804C2068;
 
 /**
  * @brief Gets the entry at an index of the wipe object's layout table
@@ -393,7 +371,7 @@ extern "C" void fn_801F29E8(WipeObj* pObj) {
             pTarget->field_0x08 &= ~1;
         }
     }
-    if (pObj->field_0x04 == 1 && pObj->field_0x44 == 0) {
+    if (pObj->mState.mState == EWipeState_Active && pObj->field_0x44 == 0) {
         index = pObj->field_0x24;
         found = GetWipeEntry(pObj, index) != NULL &&
                 spCurrentView__13RPGrpRenderer == GetWipeEntry(pObj, index);
@@ -401,13 +379,13 @@ extern "C" void fn_801F29E8(WipeObj* pObj) {
     }
 }
 
-// TODO(fork): 95.98% registers: retail loads the 1.0f constant twice, once for the outer
-// product before the sTVMode load and once for the blend, so the source read it once early;
-// that body matches byte for byte after the sTVMode load and gets f6/f4/f5 for the three
-// hoisted constants when 1.0f is declared after 22.0f and tvRatio, but the compiler then
-// schedules the sTVMode load first. One load came out of asking for it only in the blend.
+// TODO(fork): 95.87% registers: retail loads the 1.0 constant twice, once hoisted to the
+// top for the outer product (f6) and once for the blend (f0), and this compiler keeps a
+// single load for both uses. A literal `1.0f * expr` folds into `22.0f * expr` and loses a
+// multiply, and a named local for the factor reloads it at every use, so the outer factor
+// stays the shared constant and only the extra load and its product are missing.
 extern "C" f32 fn_801F2B30(WipeObj* pObj) {
-    f32 scale = lbl_804C2060;
+    f32 scale = 22.0f;
     f32 tvRatio;
     f32 ratio;
     u16 width;
@@ -417,9 +395,9 @@ extern "C" f32 fn_801F2B30(WipeObj* pObj) {
     f32 value;
 
     if (sTVMode__Q23EGG6Screen == 1) {
-        tvRatio = lbl_804C2064;
+        tvRatio = 0.625f;
     } else {
-        tvRatio = lbl_804C2068;
+        tvRatio = 0.25f;
     }
 
     width = (&sTVModeWidths__Q23EGG6Screen)[sTVMode__Q23EGG6Screen];
@@ -459,12 +437,12 @@ extern "C" f32 fn_801F31C4(WipeObj* pObj) {
     u8* pScale;
     f32 value;
 
-    scale = lbl_804C2060;
+    scale = 22.0f;
 
     if (sTVMode__Q23EGG6Screen == 1) {
-        tvRatio = lbl_804C2064;
+        tvRatio = 0.625f;
     } else {
-        tvRatio = lbl_804C2068;
+        tvRatio = 0.25f;
     }
 
     width = (&sTVModeWidths__Q23EGG6Screen)[sTVMode__Q23EGG6Screen];
@@ -483,13 +461,7 @@ extern "C" f32 fn_801F31C4(WipeObj* pObj) {
     return (tvRatio * (lbl_804C2050 - ratio) + lbl_804C2050 * ratio) * scale;
 }
 extern "C" void fn_801F2F74(WipeObj* pObj) {
-    pObj->field_0x10 = -1;
-    pObj->field_0x0C = -1;
-    pObj->field_0x18 = 0.0f;
-    pObj->field_0x14 = 0.0f;
-    pObj->field_0x1C = 0;
-    pObj->field_0x08 = 0;
-    pObj->field_0x04 = 0;
+    pObj->mState.Reset(EWipeState_Idle);
     pObj->field_0x24 = -1;
     pObj->field_0x26 = -1;
     pObj->field_0x34 = 0.0f;
@@ -502,13 +474,7 @@ extern "C" s32 fn_801F3638() {
 }
 
 extern "C" void fn_801F3640(WipeObj* pObj) {
-    pObj->field_0x10 = -1;
-    pObj->field_0x0C = -1;
-    pObj->field_0x18 = 0.0f;
-    pObj->field_0x14 = 0.0f;
-    pObj->field_0x1C = 0;
-    pObj->field_0x08 = 0;
-    pObj->field_0x04 = 0;
+    pObj->mState.Reset(EWipeState_Idle);
     pObj->field_0x24 = -1;
     pObj->field_0x26 = -1;
     pObj->field_0x34 = 0.0f;
@@ -600,10 +566,8 @@ extern "C" {
 extern void* spInstance__20RPSysResourceManager;
 extern void* spCurrent__20RPGrpModelResManager;
 
-extern void* lbl_804BDCD8[2];
 extern void** lbl_804BDCE0[2];
-extern char* lbl_804BDCE8[2];
-extern char* lbl_804BDCF0;
+extern char* const lbl_804BDCF0;
 extern char* lbl_804BDCF8[2];
 
 extern const u16 lbl_804C2048[2];
@@ -631,10 +595,12 @@ extern bool HasFile__20RPGrpModelResManagerCFQ220RPGrpModelResManager4TypeUsPCc(
     void* pSelf, u32 type, u16 handle, const char* pName);
 }
 
-// TODO(fork): 86.05% registers: the init stores and the callee-saved register
-// allocation still differ; the model and animation calls use the real classes.
 extern "C" void* fn_801F27E8(RPSportsWipeObj* pObj, RPSportsWipeEntry* pEntries,
                              s32 mode) {
+    static const char* sModelFiles[] = {"G3D/box_round_model.brres",
+                                        "G3D/box_count10.brres"};
+    static const char* sAnmNames[] = {"round", "count10"};
+
     void* pFile;
     RPGrpModelAnm* pAnm;
     RPGrpHandle handle;
@@ -647,8 +613,8 @@ extern "C" void* fn_801F27E8(RPSportsWipeObj* pObj, RPSportsWipeEntry* pEntries,
     pObj->mUnk10 = -1;
     pObj->mUnkC = -1;
     pObj->mUnk4 = -1;
-    pObj->mUnk18 = lbl_804C204C;
-    pObj->mUnk14 = lbl_804C204C;
+    pObj->mUnk18 = 0.0f;
+    pObj->mUnk14 = 0.0f;
     pObj->mUnk1C = 0;
     pObj->mUnk24 = -1;
     pObj->mUnk26 = -1;
@@ -659,12 +625,13 @@ extern "C" void* fn_801F27E8(RPSportsWipeObj* pObj, RPSportsWipeEntry* pEntries,
     pObj->mUnk44 = mode;
     pObj->mppModels = NULL;
 
-    if (lbl_804BDCD8[mode] != NULL) {
+    if (sModelFiles[mode] != NULL) {
         pObj->mppModels = new RPGrpModel*[lbl_804C2048[mode]];
+        RPGrpModelResManager* pMgr = RPGrpModelResManager::GetCurrent();
         pFile = RPSysResourceManager::GetFileFromArchive(
             RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive(),
-            (const char*)lbl_804BDCD8[mode], NULL);
-        handle = RPGrpModelResManager::GetCurrent()->CreateData(
+            sModelFiles[mode], NULL);
+        handle = pMgr->CreateData(
             RPGrpModelResManager::Type_ResFile, pFile, 0);
 
         for (i = 0; i < lbl_804C2048[pObj->mUnk44]; i++) {
@@ -675,10 +642,10 @@ extern "C" void* fn_801F27E8(RPSportsWipeObj* pObj, RPSportsWipeEntry* pEntries,
             for (j = 0; j <= 5; j++) {
                 if (RPGrpModelResManager::GetCurrent()->HasFile(
                         (RPGrpModelResManager::Type)lbl_80387E88[j], handle,
-                        lbl_804BDCE8[mode])) {
+                        sAnmNames[mode])) {
                     pAnm->CreateBuffer((RPGrpModelAnm::Anm)j, 1);
                     pAnm->RegistFromResFile((RPGrpModelAnm::Anm)j, 0, handle,
-                                            lbl_804BDCE8[mode]);
+                                            sAnmNames[mode]);
                     s32 n = pAnm->GetNumFrame((RPGrpModelAnm::Anm)j, 0);
                     if (pObj->mUnk3C > n) {
                         n = pObj->mUnk3C;
@@ -691,9 +658,11 @@ extern "C" void* fn_801F27E8(RPSportsWipeObj* pObj, RPSportsWipeEntry* pEntries,
     return pObj;
 }
 
-// TODO(fork): 88.01% registers: the init stores and the 2x10x8 model loop's
-// register allocation still differ; the model and animation calls use the real
-// classes and the model name table is indexed as the 2D array it is.
+// TODO(fork): 96.62% registers: the cast grouping gives retail's outer and mid
+// offsets, but the inner index still becomes a walking pointer and the base
+// folds the 0x5C member offset, so the loop is two instructions short; the
+// model and animation calls use the real classes and the name table stays the
+// 2D array.
 extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     u8* p = (u8*)pObj;
     void* pFile;
@@ -704,7 +673,7 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     s32 mid;
     s32 inner;
     s32 i;
-    u8 anmIdx;
+    s32 anmIdx;
 
     *(void**)(p + 0x28) = lbl_803C2CF0;
     *(void**)p = arg1;
@@ -713,8 +682,8 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     *(s32*)(p + 0x10) = -1;
     *(s32*)(p + 0x0C) = -1;
     *(s32*)(p + 0x04) = -1;
-    *(f32*)(p + 0x18) = lbl_804C204C;
-    *(f32*)(p + 0x14) = lbl_804C204C;
+    *(f32*)(p + 0x18) = 0.0f;
+    *(f32*)(p + 0x14) = 0.0f;
     *(s32*)(p + 0x1C) = 0;
     *(s16*)(p + 0x24) = -1;
     *(s8*)(p + 0x26) = -1;
@@ -724,11 +693,11 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     *(void**)(p + 0x28) = lbl_803C2BA8;
     *(u8*)(p + 0x41) = 0;
 
+    RPGrpModelResManager* pMgr = RPGrpModelResManager::GetCurrent();
     pFile = RPSysResourceManager::GetFileFromArchive(
         RP_GET_INSTANCE(RPSysResourceManager)->GetStaticLocalArchive(),
         lbl_804BDCF0, NULL);
-    handle = RPGrpModelResManager::GetCurrent()->CreateData(
-        RPGrpModelResManager::Type_ResFile, pFile, 0);
+    handle = pMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFile, 0);
     pModel = RPGrpModel::Construct(handle, lbl_80387EA0 + 0x52A, 3, 0, 0);
     *(RPGrpModel**)(p + 0x2C) = pModel;
     pModel->SetDrawScene(7);
@@ -738,7 +707,7 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
     for (anmIdx = 0; anmIdx < 2; anmIdx++) {
         ((RPGrpModel*)*(void**)(p + 0x2C))
             ->GetModelAnm()
-            ->RegistFromResFile((RPGrpModelAnm::Anm)0, anmIdx, handle,
+            ->RegistFromResFile((RPGrpModelAnm::Anm)0, (u8)anmIdx, handle,
                                 lbl_804BDCF8[anmIdx]);
     }
     ((RPGrpModel*)*(void**)(p + 0x2C))
@@ -755,8 +724,8 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
                 pModel = RPGrpModel::Construct(
                     handle, lbl_803C2AC0[outer][mid], 3, 0,
                     0x108);
-                *(RPGrpModel**)(p + 0x5C + outer * 0x140 + mid * 0x20 +
-                                inner * 4) = pModel;
+                *(RPGrpModel**)((u8*)pObj + 0x5C + outer * 0x140 +
+                                (mid * 0x20 + inner * 4)) = pModel;
                 pModel->SetDrawScene(7);
                 pAnm = pModel->GetModelAnm();
                 pAnm->CreateBuffer((RPGrpModelAnm::Anm)1, 3);
@@ -790,83 +759,134 @@ extern "C" void* fn_801F2430(WipeObj* pObj, void* arg1) {
 
 extern "C" char lbl_80387EA0[];
 
-// TODO(fork): first draft from the disassembly; the effect blocks and the member
-// effect calls are reconstructed, the remaining diff is registers and types.
+/**
+ * @brief Creates the effect of the wipe's replay point
+ *
+ * @param pObj Object
+ */
 extern "C" void fn_801F2BE8(WipeObj* pObj) {
     fn_801F3314(pObj);
-    if (pObj->field_0x04 != 1) {
-        return;
-    }
 
-    nw4r::math::VEC3 vec;
-    u8* pTarget = (u8*)pObj->field_0x2C;
-    f32* pMtx = (f32*)(*(u8**)(pTarget + 0x40) + 8);
-    vec.x = pMtx[4];
-    vec.y = pMtx[8];
-    vec.z = pMtx[12];
+    switch (pObj->mState.mState) {
+    case EWipeState_Active:
+        switch (pObj->field_0x44) {
+        case 0: {
+            if ((u32)pObj->mState.mTimer != 0) {
+                break;
+            }
 
-    switch (pObj->field_0x44) {
-    case 0: {
-        if ((u32)pObj->field_0x14 != 0) {
+            pObj->mpEffect->create();
+            RPSysEffect* pEffect = pObj->mpEffect;
+
+            const nw4r::math::MTX34* pMtx = ((RPGrpModel*)pObj->field_0x2C)
+                                                ->GetScnObj()
+                                                ->GetMtxPtr(nw4r::g3d::ScnObj::MTX_LOCAL);
+            nw4r::math::VEC3 vec;
+            vec.x = pMtx->_03;
+            vec.y = pMtx->_13;
+            vec.z = pMtx->_23;
+
+            pEffect->setPos(vec);
+            pEffect->setScale(((RPGrpModel*)pObj->field_0x2C)->GetBaseScale());
+            pObj->mpEffect->update();
             break;
         }
-        RPSysEffect* pEff = (RPSysEffect*)pObj->field_0x48;
-        pEff->create();
-        pEff->setPos(vec);
-        pEff->setScale(*(nw4r::math::VEC3*)(pTarget + 0x20));
-        pEff->update();
-        break;
-    }
-    case 6: {
-        if ((u32)pObj->field_0x14 != 0) {
+        case 6: {
+            if ((u32)pObj->mState.mTimer != 0) {
+                break;
+            }
+
+            RPSysEffect effect(lbl_80387EA0 + 0x534, 7, 0);
+            effect.create();
+
+            const nw4r::math::MTX34* pMtx = ((RPGrpModel*)pObj->field_0x2C)
+                                                ->GetScnObj()
+                                                ->GetMtxPtr(nw4r::g3d::ScnObj::MTX_LOCAL);
+            nw4r::math::VEC3 vec;
+            vec.x = pMtx->_03;
+            vec.y = pMtx->_13;
+            vec.z = pMtx->_23;
+
+            RPSysEffect* pEffect = &effect;
+            pEffect->setPos(vec);
+            pEffect->setScale(((RPGrpModel*)pObj->field_0x2C)->GetBaseScale());
+            effect.update();
             break;
         }
-        RPSysEffect effect(lbl_80387EA0 + 0x534, 7, 0);
-        effect.create();
-        effect.setPos(vec);
-        effect.setScale(*(nw4r::math::VEC3*)(pTarget + 0x20));
-        effect.update();
-        break;
-    }
-    case 7: {
-        if ((u32)pObj->field_0x14 != 0) {
+        case 7: {
+            if ((u32)pObj->mState.mTimer != 0) {
+                break;
+            }
+
+            RPSysEffect effect(lbl_80387EA0 + 0x546, 7, 0);
+            effect.create();
+
+            const nw4r::math::MTX34* pMtx = ((RPGrpModel*)pObj->field_0x2C)
+                                                ->GetScnObj()
+                                                ->GetMtxPtr(nw4r::g3d::ScnObj::MTX_LOCAL);
+            nw4r::math::VEC3 vec;
+            vec.x = pMtx->_03;
+            vec.y = pMtx->_13;
+            vec.z = pMtx->_23;
+
+            RPSysEffect* pEffect = &effect;
+            pEffect->setPos(vec);
+            pEffect->setScale(((RPGrpModel*)pObj->field_0x2C)->GetBaseScale());
+            effect.update();
             break;
         }
-        RPSysEffect effect(lbl_80387EA0 + 0x546, 7, 0);
-        effect.create();
-        effect.setPos(vec);
-        effect.setScale(*(nw4r::math::VEC3*)(pTarget + 0x20));
-        effect.update();
-        break;
-    }
-    case 14: {
-        if ((u32)pObj->field_0x14 != 0x1F) {
+        case 14: {
+            if ((u32)pObj->mState.mTimer != 0x1F) {
+                break;
+            }
+
+            RPSysEffect effect(lbl_80387EA0 + 0x558, 7, 0);
+            effect.create();
+
+            const nw4r::math::MTX34* pMtx = ((RPGrpModel*)pObj->field_0x2C)
+                                                ->GetScnObj()
+                                                ->GetMtxPtr(nw4r::g3d::ScnObj::MTX_LOCAL);
+            nw4r::math::VEC3 vec;
+            vec.x = pMtx->_03;
+            vec.y = pMtx->_13;
+            vec.z = pMtx->_23;
+
+            RPSysEffect* pEffect = &effect;
+            pEffect->setPos(vec);
+            pEffect->setScale(((RPGrpModel*)pObj->field_0x2C)->GetBaseScale());
+            effect.update();
             break;
         }
-        RPSysEffect effect(lbl_80387EA0 + 0x558, 7, 0);
-        effect.create();
-        effect.setPos(vec);
-        effect.setScale(*(nw4r::math::VEC3*)(pTarget + 0x20));
-        effect.update();
-        break;
-    }
-    case 16: {
-        if ((u32)pObj->field_0x14 != 0) {
+        case 16: {
+            if ((u32)pObj->mState.mTimer != 0) {
+                break;
+            }
+
+            RPSysEffect effect(lbl_80387EA0 + 0x569, 7, 0);
+            effect.create();
+
+            const nw4r::math::MTX34* pMtx = ((RPGrpModel*)pObj->field_0x2C)
+                                                ->GetScnObj()
+                                                ->GetMtxPtr(nw4r::g3d::ScnObj::MTX_LOCAL);
+            nw4r::math::VEC3 vec;
+            vec.x = pMtx->_03;
+            vec.y = pMtx->_13;
+            vec.z = pMtx->_23;
+
+            RPSysEffect* pEffect = &effect;
+            pEffect->setPos(vec);
+            pEffect->setScale(((RPGrpModel*)pObj->field_0x2C)->GetBaseScale());
+            effect.update();
             break;
         }
-        RPSysEffect effect(lbl_80387EA0 + 0x569, 7, 0);
-        effect.create();
-        effect.setPos(vec);
-        effect.setScale(*(nw4r::math::VEC3*)(pTarget + 0x20));
-        effect.update();
-        break;
-    }
-    default:
+        default:
+            break;
+        }
         break;
     }
 }
 
-extern char* lbl_803C29F8[];
+extern char* const lbl_803C29F8[];
 extern char* lbl_803C2A40[];
 extern u8 lbl_803C2BF0[];
 
@@ -879,8 +899,9 @@ extern "C" int sprintf(char* pBuf, const char* pFormat, ...);
  * @param pEntries Layout entry table
  * @param mode Effect mode
  */
-// TODO(fork): 90.02% registers: the model and animation setup is written
-// through the declared API; the register allocation is not settled yet.
+// TODO(fork): 98.45% registers: the null check reads the name through
+// mUnk44, so its index is recomputed (lwz/slwi) where retail reuses the mode
+// index it already has in r31; the rest of the body is the target's.
 extern "C" void* fn_801F2FB4(RPSportsWipeObj* pObj,
                             RPSportsWipeEntry* pEntries, s32 mode) {
     char buf[0x100];
@@ -896,8 +917,8 @@ extern "C" void* fn_801F2FB4(RPSportsWipeObj* pObj,
     pObj->mUnk10 = -1;
     pObj->mUnkC = -1;
     pObj->mUnk4 = -1;
-    pObj->mUnk18 = lbl_804C204C;
-    pObj->mUnk14 = lbl_804C204C;
+    pObj->mUnk18 = 0.0f;
+    pObj->mUnk14 = 0.0f;
     pObj->mUnk1C = 0;
     pObj->mUnk24 = -1;
     pObj->mUnk26 = -1;
@@ -908,7 +929,7 @@ extern "C" void* fn_801F2FB4(RPSportsWipeObj* pObj,
     pObj->mppModels = NULL;
 
     sprintf(buf, lbl_80387EA0 + 0x57A, lbl_803C29F8[mode]);
-    if (lbl_803C29F8[mode] != NULL) {
+    if (lbl_803C29F8[pObj->mUnk44] != NULL) {
         handle = RPGrpModelResManager::GetCurrent()->CreateData(
             RPGrpModelResManager::Type_ResFile,
             RPSysResourceManager::GetFileFromArchive(
@@ -982,10 +1003,20 @@ struct WipeReplayLayout : RPSportsWipeState { // fabricated: the real class is n
  *
  * @param pObj Object
  */
-// TODO(fork): 94.51% registers: the mode-1 slot pointer induction variables and the
-// 17-register allocation are not matched; the state update and both update loops
-// are complete.
+// TODO(fork): 94.87% registers: the state update, the switch dispatch and both update
+// loops are complete and the frame matches retail's 0x130. Retail holds the object in
+// r19, this body in r18, so every callee-saved register above it is named one lower;
+// the same allocation shows in three other places. Retail loads mUnk4 twice (once for
+// the switch value, once for the copy into mUnkC) and loads mUnk4 before mUnkC in the
+// state test. In both update loops retail derives the slot address from index
+// counters (i*24, j*12 and i*6, j*3) and adds them per branch, this body walks one
+// pointer through the same loop. Reading the slot's model before its index is the one
+// change that helped (94.66 -> 94.87%). Measured and rejected: i declared inside both
+// loops, 94.51%; the countdown slot index as a selected expression, the flag as bool
+// instead of BOOL, the timer and the special index/frame locals in retail's order and
+// the mirrored state test, each one no better on the differing instructions.
 extern "C" void fn_801F1D4C(WipeReplayLayout* pObj) {
+    s32 i = 0;
     s32 state = pObj->mUnk8;
 
     pObj->mUnk18 = pObj->mUnk14;
@@ -1127,11 +1158,11 @@ extern "C" void fn_801F1D4C(WipeReplayLayout* pObj) {
             specialIdx = 9;
         }
         f32 specialFrame = 34.0f;
-        for (s32 i = 0; i < 2; i++) {
+        for (; i < 2; i++) {
             for (s32 j = 0; j < 2; j++) {
                 for (s32 k = 0; k < 3; k++) {
-                    s32 slot = i * 6 + j * 3 + k;
                     RPGrpModel* pModel = pObj->mppSlots[i][j][k];
+                    s32 slot = i * 6 + j * 3 + k;
                     const nw4r::math::MTX34* pMtx =
                         pObj->mpModel->GetWorldMtx(
                             pObj->mpModel->GetJointIndex(lbl_803C2B20[slot]));
@@ -1166,48 +1197,24 @@ extern "C" void fn_801F1D4C(WipeReplayLayout* pObj) {
     }
 }
 
-// TODO(fork): 97.25% registers: the state machine matches; retail reloads field_0x04
-// once at the switch dispatch (we reuse the store's load), loads field_0x04 before
-// field_0x0C in the state test (we do the reverse) and keeps the counter clamp's max in
-// r0 (ours r5, addi where retail has subi). The virtual interface and the wipe entry
+// TODO(fork): the state machine matches; the virtual interface and the wipe entry
 // types are reconstructed.
 extern "C" void fn_801F3314(WipeObj* pObj) {
-    s32 state = pObj->field_0x08;
+    pObj->mState.Calc(1.0f);
 
-    pObj->field_0x18 = pObj->field_0x14;
-    if (state != -1) {
-        if (state != pObj->field_0x04) {
-            pObj->field_0x0C = pObj->field_0x04;
-            pObj->field_0x04 = state;
-        }
-        pObj->field_0x08 = -1;
-    }
-
-    if (pObj->field_0x04 != pObj->field_0x0C) {
-        f32 zero = lbl_804C204C;
-        pObj->field_0x10 = pObj->field_0x0C;
-        pObj->field_0x18 = zero;
-        pObj->field_0x14 = zero;
-        pObj->field_0x1C = 0;
-    } else {
-        pObj->field_0x14 += lbl_804C2050;
-    }
-
-    pObj->field_0x0C = pObj->field_0x04;
-
-    switch (pObj->field_0x04) {
+    switch (pObj->mState.mState) {
     case 1:
-        if ((u32)pObj->field_0x14 == 0) {
+        if ((u32)pObj->mState.mTimer == 0) {
             pObj->field_0x38 = 0;
             for (s32 i = 0; i <= 5; i++) {
                 RPGrpModelAnm* pAnm = ((RPGrpModel*)pObj->field_0x2C)->GetModelAnm();
                 if (*(u16*)((u8*)pAnm + 0x2 + i * 2) != 0) { // mAnmNum[i], protected
-                    pAnm->Start((RPGrpModelAnm::Anm)i, 0, lbl_804C204C);
+                    pAnm->Start((RPGrpModelAnm::Anm)i, 0, 0.0f);
                 }
             }
         }
         if (pObj->field_0x38 >= pObj->field_0x3C || (pObj->field_0x40 & 2) != 0) {
-            pObj->field_0x08 = 0;
+            pObj->mState.mNextState = EWipeState_Idle;
             break;
         }
         if (pObj->field_0x2C == NULL) {
@@ -1221,18 +1228,8 @@ extern "C" void fn_801F3314(WipeObj* pObj) {
         }
         if (((WipeObjVt*)pObj)->vf20() != 0) {
             pObj->field_0x38 = (pObj->field_0x38 + 1) % pObj->field_0x3C;
-        } else if ((pObj->field_0x40 & 1) != 0) {
-            s32 frame = pObj->field_0x38;
-            s32 last = pObj->field_0x3C;
-            s32 max = 0x1E;
-            last -= 1;
-            if (last < 0x1E) {
-                max = last;
-            }
-            if (frame < max) {
-                pObj->field_0x38 += 1;
-            }
-        } else {
+        } else if ((pObj->field_0x40 & 1) == 0 ||
+                   pObj->field_0x38 < MIN(pObj->field_0x3C - 1, 0x1E)) {
             pObj->field_0x38 += 1;
         }
         {
@@ -1256,7 +1253,7 @@ extern "C" void fn_801F3314(WipeObj* pObj) {
         }
         break;
     case 0:
-        if ((u32)pObj->field_0x14 == 0) {
+        if ((u32)pObj->mState.mTimer == 0) {
             pObj->field_0x24 = -1;
         }
         break;
@@ -1279,9 +1276,9 @@ extern "C" bool fn_801F4104(RPSportsWipePairObj* pObj, s32 arg) {
             ((RPSndAudioMgrVt*)pMgr)->V45((u8*)pMgr->getSystemSeHandle(),
                                           pName);
         }
-        pAnm->Start(RPGrpModelAnm::Anm_Chr, 0, lbl_804C204C);
-        pAnm->Start(RPGrpModelAnm::Anm_Clr, 0, lbl_804C204C);
-        pAnm->Start(RPGrpModelAnm::Anm_TexSrt, 0, lbl_804C204C);
+        pAnm->Start(RPGrpModelAnm::Anm_Chr, 0, 0.0f);
+        pAnm->Start(RPGrpModelAnm::Anm_Clr, 0, 0.0f);
+        pAnm->Start(RPGrpModelAnm::Anm_TexSrt, 0, 0.0f);
     } else {
         pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, 0, (f32)arg);
         pAnm->SetFrame(RPGrpModelAnm::Anm_Clr, 0, (f32)arg);
@@ -1295,7 +1292,7 @@ extern "C" bool fn_801F4104(RPSportsWipePairObj* pObj, s32 arg) {
     }
 
     nw4r::math::MTX34 mtx;
-    PSMTXTrans(mtx, lbl_804C204C, lbl_804C204C, -23.0f);
+    PSMTXTrans(mtx, 0.0f, 0.0f, -23.0f);
 
     if (pObj->mpModels[pObj->mUnk26]->GetScnObj() != NULL) {
         pObj->mpModels[pObj->mUnk26]->GetScnObj()->SetMtx(
@@ -1320,8 +1317,6 @@ extern "C" bool fn_801F4104(RPSportsWipePairObj* pObj, s32 arg) {
 // ---------------------------------------------------------------------------
 
 extern u16 sTVModeHeights__Q23EGG6Screen;
-extern const f32 lbl_804C2078;
-extern const f32 lbl_804C207C;
 
 extern char* lbl_804BDCC0[2];
 extern char* lbl_804BDCC8[2];
@@ -1346,16 +1341,16 @@ static void MTX34SetBaseInline(nw4r::math::MTX34* pMtx, int axis,
     }
 }
 
-// TODO(fork): 97.57% registers: the matrix tail loads scale.y one block early
-// (retail reads it after the mtx[0][3]/[1][3] stores) and colours the mtx
-// stores f1 where retail uses f0; the rest of the function is the target's.
-// MTX34SetBase is inlined.
+// TODO(fork): 98.73% registers: the const scale fixes the earlier load order;
+// the matrix tail still loads scale.y one block early (retail reads it after
+// the mtx[0][3]/[1][3] stores) and colours the mtx stores f1 where retail uses
+// f0; the rest of the function is the target's. MTX34SetBase is inlined.
 extern "C" void fn_801F3780(WipeObj* pObj) {
     u8* p = (u8*)pObj;
     nw4r::math::MTX34 mtx;
-    nw4r::math::VEC3 scale(
-        (f32)(&sTVModeWidths__Q23EGG6Screen)[1] / lbl_804C207C,
-        (f32)(&sTVModeHeights__Q23EGG6Screen)[1] / lbl_804C2078,
+    const nw4r::math::VEC3 scale(
+        (f32)(&sTVModeWidths__Q23EGG6Screen)[1] / 42.0f,
+        (f32)(&sTVModeHeights__Q23EGG6Screen)[1] / 24.0f,
         lbl_804C2050);
     nw4r::math::VEC3 worldPos;
     f32 zero = 0.0f;
@@ -1419,15 +1414,12 @@ extern "C" void fn_801F3780(WipeObj* pObj) {
  * @param arg Frame index
  * @return Whether the wipe reached its last frame
  */
-// TODO(fork): 99.62% registers: the attach loop now keeps retail's two induction
-// pointers; retail colours its counters one register lower and writes the invalid
-// view index as -1 where this body narrows it to 0xff.
 extern "C" s32 fn_801F3A64(WipeObj* pObj, s32 arg) {
     RPGrpModel* pModel = (RPGrpModel*)pObj->mpModels[0];
     RPGrpModelAnm* pAnm = pModel->GetModelAnm();
+    s32 i;
     s32 frame;
     s32 result;
-    s32 i;
 
     if (pObj->field_0x26 == 0) {
         frame = arg;
@@ -1448,8 +1440,8 @@ extern "C" s32 fn_801F3A64(WipeObj* pObj, s32 arg) {
                 pObj->mViewIndices[i] = -1;
             }
 
-            for (i = 0; i < 6; i++) {
-                pObj->mppEffects[i]->forceKill();
+            for (s32 j = 0; j < 6; j++) {
+                pObj->mppEffects[j]->forceKill();
             }
             break;
         }
@@ -1466,8 +1458,8 @@ extern "C" s32 fn_801F3A64(WipeObj* pObj, s32 arg) {
     }
 
     if (pObj->field_0x26 == 0 && frame == 0x13) {
-        for (i = 5; i >= 0; i--) {
-            pObj->mppEffects[i]->create();
+        for (s32 j = 5; j >= 0; j--) {
+            pObj->mppEffects[j]->create();
         }
     }
 
@@ -1494,54 +1486,19 @@ extern "C" s32 fn_801F3A64(WipeObj* pObj, s32 arg) {
 }
 
 /**
- * @brief Replay wipe object as its constructor lays it out
- */
-struct WipeReplayObj { // fabricated: the real class is not identified
-    u8* mpId;                          // at 0x0
-    s32 field_0x04;                    // at 0x4
-    s32 field_0x08;                    // at 0x8
-    s32 field_0x0C;                    // at 0xC
-    s32 field_0x10;                    // at 0x10
-    f32 field_0x14;                    // at 0x14
-    f32 field_0x18;                    // at 0x18
-    s32 field_0x1C;                    // at 0x1C
-    void* field_0x20;                  // at 0x20
-    s16 field_0x24;                    // at 0x24
-    s8 field_0x26;                     // at 0x26
-    void* field_0x28;                  // at 0x28
-    u8 pad_0x2C[0x38 - 0x2C];          // at 0x2C
-    RPGrpModel* mpModel;               // at 0x38
-    s16 mNumFrame;                     // at 0x3C
-    s8 field_0x3E;                     // at 0x3E
-    s8 field_0x3F;                     // at 0x3F
-    s8 field_0x40;                     // at 0x40
-    RPGrpCaptureTexture* mpCapture[2]; // at 0x44
-    RPGrpScreen* mpScreen[2];          // at 0x4C
-    s32 field_0x54;                    // at 0x54
-    s32 field_0x58;                    // at 0x58
-    RPSysEffect* mpEffect[6];          // at 0x5C
-
-    WipeReplayObj(u8* pData);
-};
-
-/**
  * @brief Constructs a wipe layout object
  *
  * @param pObj Object
  * @param pData Layout data
  */
-// TODO(fork): 92.11% registers: the init store pair is ordered the other way
-// and the screen-loop base stays in a register; the rest is FPR/GPR allocation.
+// TODO(fork): 96.20% registers: the offset-indexed capture and effect writes
+// match retail's layout, but the screen write keeps a walking pointer and the
+// init pair plus one saved-register shift remain; the init source order was
+// already the target's.
 WipeReplayObj::WipeReplayObj(u8* pData) {
     mpId = pData;
     field_0x20 = lbl_803C2D08;
-    field_0x08 = -1;
-    field_0x10 = -1;
-    field_0x0C = -1;
-    field_0x04 = -1;
-    field_0x18 = 0.0f;
-    field_0x14 = 0.0f;
-    field_0x1C = 0;
+    mState.Clear();
     field_0x24 = -1;
     field_0x26 = -1;
     field_0x28 = lbl_803C2C38;
@@ -1565,16 +1522,16 @@ WipeReplayObj::WipeReplayObj(u8* pData) {
     mNumFrame = pAnm->GetNumFrame(RPGrpModelAnm::Anm_Chr, 0);
 
     for (int i = 0; i < 2; i++) {
-        mpScreen[i] =
+        (*(RPGrpScreen**)((u8*)this + 0x4C + i * 4)) =
             new RPGrpScreen(0.0f, 0.0f, EGG::Screen::GetSizeYMax(),
                             EGG::Screen::GetSizeYMax(), NULL,
                             EGG::Screen::CANVAS_CC);
-        mpScreen[i]->SetProjectionAbsolute();
+        (*(RPGrpScreen**)((u8*)this + 0x4C + i * 4))->SetProjectionAbsolute();
 
-        mpCapture[i] = new RPGrpCaptureTexture(mpScreen[i], (GXTexFmt)4, 0);
-        mpCapture[i]->SetEfbFlags(7);
+        (*(RPGrpCaptureTexture**)((u8*)this + i * 4 + 0x44)) = new RPGrpCaptureTexture((*(RPGrpScreen**)((u8*)this + 0x4C + i * 4)), (GXTexFmt)4, 0);
+        (*(RPGrpCaptureTexture**)((u8*)this + i * 4 + 0x44))->SetEfbFlags(7);
 
-        mpModel->ReplaceTexture(lbl_804BDCD0[i], RPGrpTexture(mpCapture[i]), false);
+        mpModel->ReplaceTexture(lbl_804BDCD0[i], RPGrpTexture((*(RPGrpCaptureTexture**)((u8*)this + i * 4 + 0x44))), false);
     }
 
     field_0x54 = 0;
@@ -1583,6 +1540,6 @@ WipeReplayObj::WipeReplayObj(u8* pData) {
     field_0x40 = -1;
 
     for (int i = 0; i < 6; i++) {
-        mpEffect[i] = new RPSysEffect(lbl_803C29E0[i], 7, 0);
+        (*(RPSysEffect**)((u8*)this + i * 4 + 0x5C)) = new RPSysEffect(lbl_803C29E0[i], 7, 0);
     }
 }

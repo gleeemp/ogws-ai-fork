@@ -21,44 +21,6 @@ extern "C" RPGolDrawManager* lbl_804BF870;
 /**
  * @brief Destructor
  */
-RPGolCameraB8474::~RPGolCameraB8474() {}
-
-/**
- * @brief Constructor
- */
-RPGolCameraB8474::RPGolCameraB8474() {
-    f32* pRow;
-    f32* pPos;
-
-    mState = 7;
-
-    pRow = (f32*)mpRow;
-    pRow[0] = 1.0f;
-    pRow[1] = 0.0f;
-    pRow[2] = 0.0f;
-    pRow[3] = 0.0f;
-    pRow[4] = 1.0f;
-    pRow[5] = 0.0f;
-    pRow[6] = 0.0f;
-    pRow[7] = 0.0f;
-    pRow[8] = 1.0f;
-
-    pPos = (f32*)mpPos;
-    pPos[0] = 0.0f;
-    pPos[1] = 0.0f;
-    pPos[2] = 100.0f;
-
-    fn_8029BE8C(this);
-}
-
-/**
- * @brief Empty override of the camera's unk1C
- */
-void RPGolCameraB8474::unk1C() {}
-
-/**
- * @brief Destructor
- */
 RPGolCameraB831C::~RPGolCameraB831C() {}
 
 /**
@@ -68,9 +30,17 @@ RPGolCameraB831C::RPGolCameraB831C() {
     mState = 8;
 }
 
-// TODO(fork): 99.32% registers: one fmadds has its multiply operands swapped
-// (retail multiplies the row by the scale, MWCC colours them the other way);
-// register allocation only.
+/**
+ * @brief Gets the point a distance along a direction from a base point
+ * fabricated: the inlined helper is inferred from the operand order
+ */
+static inline void AddScaled(nw4r::math::VEC3& rOut, const nw4r::math::VEC3& rBase,
+                             const nw4r::math::VEC3& rDir, f32 scale) {
+    rOut.x = rBase.x + rDir.x * scale;
+    rOut.y = rBase.y + rDir.y * scale;
+    rOut.z = rBase.z + rDir.z * scale;
+}
+
 /**
  * @brief Places the camera behind the object it follows
  */
@@ -94,9 +64,7 @@ void RPGolCameraB831C::Reset() {
     pPos->y = offset.y;
     pPos->z = offset.z;
 
-    pPos->x = offset.x + pRow[2].x * 120.0f;
-    pPos->y = offset.y + pRow[2].y * 120.0f;
-    pPos->z = offset.z + pRow[2].z * 120.0f;
+    AddScaled(*pPos, offset, pRow[2], 120.0f);
 
     mFovY = 20.0f;
 

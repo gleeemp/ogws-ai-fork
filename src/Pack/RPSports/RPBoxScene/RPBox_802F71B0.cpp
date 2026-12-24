@@ -181,20 +181,21 @@ extern "C" void fn_802F7320(UnkF71B0* pObj) {
     pObj->mUnk40 = p;
 }
 
-// TODO(fork): 94.86% registers: the timer and vector-branch float registers differ from retail
+// TODO(fork): 95.70% registers: the timer block's a/t values now land in
+// retail's f6/f5, but the scratch FPRs of its constants and products differ
+// (retail 0.0/1.0/12.0/16.0/6.0 in f1/f3/f2/f1/f3), and the vector/position
+// blocks inherit that permutation; the vec copy's load/store order also differs.
 /**
  * @brief Updates a thrower from a punch
  */
 extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, RPBoxBallPunch* pArg, f32 f1, f32 f2) {
-    f32 f29 = f1;
-    f32 f30 = f2;
-
     if (pObj->mpOwner->unkGame14() != 0) {
         return false;
     }
 
     f32 angularScale = 1.0f;
     f32 forceScale = 1.0f;
+    f32 t = 0.0f;
 
     if (pObj->mUnk9C > 0.0f) {
         f32 product = pArg->mUnk28 * pArg->mUnkF0;
@@ -202,23 +203,20 @@ extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, RPBoxBallPunch* pArg, f32 f1
         pObj->mUnk9C -= decrement;
         if (pObj->mUnk9C <= 0.0f) {
             if (decrement > 2.0f) {
-                f32 elapsed = pObj->mState.mTimer;
-                f32 t;
-                if (elapsed <= 60.0f) {
+                if (pObj->mState.mTimer <= 60.0f) {
                     t = 0.0f;
-                } else if (elapsed >= 300.0f) {
+                } else if (pObj->mState.mTimer >= 300.0f) {
                     t = 1.0f;
                 } else {
-                    t = (elapsed - 60.0f) / 240.0f;
+                    t = (pObj->mState.mTimer - 60.0f) / 240.0f;
                 }
-                pObj->mUnk9C = 0.0f;
                 pObj->mState.mNextState = ERPBoxState_4;
+                pObj->mUnk9C = 0.0f;
                 f32 a = 1.0f - t;
-                f32 b = 1.0f - a;
                 pObj->mpOwner->mServeCount++;
                 pObj->mpOwner->mUnk7C++;
-                forceScale = angularScale * (6.0f * b + 12.0f * a);
-                angularScale = angularScale * (6.0f * b + 16.0f * a);
+                forceScale = angularScale * (6.0f * (1.0f - a) + 12.0f * a);
+                angularScale = angularScale * (6.0f * (1.0f - a) + 16.0f * a);
                 Unk803C98D0* pOwner = pObj->mpOwner;
                 u16 count = pOwner->mServeCount;
                 pOwner->mMissCount = count;
@@ -238,38 +236,37 @@ extern "C" bool fn_802F74B4(RPBoxBallThrower* pObj, RPBoxBallPunch* pArg, f32 f1
 
     nw4r::math::VEC3 vec = pArg->mUnk124;
     if (pObj->mUnk9C > 0.0f) {
+        f32 one = 1.0f;
         f32 t = pArg->mUnkF0;
         f32 t2 = t * t;
         f32 t3 = t * t2;
         f32 t4 = t * t3;
-        f32 one = 1.0f;
         f32 a = one - t4;
-        f32 b = one - a;
         vec.x = vec.x * a * lbl_80390E14.mUnk0[pObj->mKind];
-        vec.z = vec.z * (0.5f * b + one * a);
+        vec.z = vec.z * (0.5f * (one - a) + one * a);
     }
 
     RPBoxBallBody* pBody = pObj->mpBody;
     nw4r::math::VEC3 pos(pArg->mUnk118.x - pBody->mPos.x,
                          pArg->mUnk118.y - pBody->mPos.y,
                          pArg->mUnk118.z - pBody->mPos.z);
-    fn_801BA41C(pBody, pos, vec, 0.0f, angularScale * f30);
+    fn_801BA41C(pBody, pos, vec, 0.0f, angularScale * f2);
 
-    f32 forceStep = forceScale * f29;
+    f32 forceStep = forceScale * f1;
     pObj->mpBody->mForce.x += vec.x * forceStep;
     pObj->mpBody->mForce.y += vec.y * forceStep;
     pObj->mpBody->mForce.z += vec.z * forceStep;
     return pObj->mUnk9C == 0.0f;
 }
 
-// TODO(fork): 87.66% registers: register allocation and load order differ from retail
+// TODO(fork): 99.80% registers: the rope loop's `axis` order and the prologue now compile to
+// retail's bytes; what is left is one rotation of three scratch FPRs in the tail, where retail
+// keeps the step in f6, entries[0].mPos.z in f7 and axis.z in f8 and this body gets f8, f6, f7.
 /**
  * @brief Initializes a thrower from the throw parameters
  */
 extern "C" void fn_802F77C8(RPBoxBallThrower* pObj,
                             const RPBoxBallThrow* pArg) {
-    f32 limit = lbl_80390E08[pArg->mKind];
-
     pObj->mUnk8C = pArg->mUnk0;
     pObj->mUnk8E = pArg->mUnk2;
     pObj->mUnk90 = pArg->mUnk4;
@@ -278,8 +275,8 @@ extern "C" void fn_802F77C8(RPBoxBallThrower* pObj,
     pObj->mState.mNextState = ERPBoxState_1;
     pObj->mUnkA4 = 1.0f;
     pObj->mUnkA8 = 0.05f;
-    pObj->mUnkA0 = limit;
-    pObj->mUnk9C = limit;
+    pObj->mUnkA0 = lbl_80390E08[pArg->mKind];
+    pObj->mUnk9C = lbl_80390E08[pArg->mKind];
     pObj->mUnkB8 = 1.0f;
 
     pObj->mpBody->unk0C();
@@ -313,8 +310,8 @@ extern "C" void fn_802F77C8(RPBoxBallThrower* pObj,
 
     for (s32 i = 0; i < 2; i++) {
         nw4r::math::VEC3 offset(0.0f, 7.5f, 0.0f);
-        nw4r::math::VEC3 axis(0.0f, 0.0f, 0.0f);
         offset.z = 4.2f * ((i == 0) ? 1.0f : -1.0f);
+        nw4r::math::VEC3 axis(0.0f, 0.0f, 0.0f);
         axis.z = (i == 0) ? 1.0f : -1.0f;
 
         fn_802FD1A4(pObj->mUnk4C[i]);
@@ -338,11 +335,12 @@ extern "C" void fn_802F77C8(RPBoxBallThrower* pObj,
     nw4r::math::MTX34 mtx;
     pObj->mpBody->unk18(&mtx);
 
+    nw4r::math::VEC3 axis;
     Vec offset;
+    nw4r::math::VEC3 out;
     offset.x = 0.0f;
     offset.y = 18.75f;
     offset.z = 0.0f;
-    nw4r::math::VEC3 out;
     PSMTXMultVec(mtx.mtx, &offset, (Vec*)&out);
 
     nw4r::math::VEC3Sub(&out, &pObj->mUnk54->mPos, &out);
@@ -352,20 +350,26 @@ extern "C" void fn_802F77C8(RPBoxBallThrower* pObj,
     fn_801C116C(pObj->mpBody, &mtx2);
 
     f32 step = 3.75f;
-    nw4r::math::VEC3 axis(mtx2.m[0][1], mtx2.m[1][1], mtx2.m[2][1]);
+    f32 negStep = -step;
+    axis.x = mtx2.m[0][1];
+    axis.y = mtx2.m[1][1];
+    axis.z = mtx2.m[2][1];
     pObj->mEntries[0].mPos = pObj->mUnk54->mPos;
     pObj->mEntries[0].mUnk18 = step;
     pObj->mEntries[1].mUnk18 = step;
     pObj->mEntries[2].mUnk18 = step;
-    pObj->mEntries[1].mPos.x = pObj->mUnk54->mPos.x + axis.x * -step;
-    pObj->mEntries[1].mPos.y = pObj->mUnk54->mPos.y + axis.y * -step;
-    pObj->mEntries[1].mPos.z = pObj->mUnk54->mPos.z + axis.z * -step;
-    pObj->mEntries[2].mPos.x = pObj->mEntries[1].mPos.x + axis.x * -step;
-    pObj->mEntries[2].mPos.y = pObj->mEntries[1].mPos.y + axis.y * -step;
-    pObj->mEntries[2].mPos.z = pObj->mEntries[1].mPos.z + axis.z * -step;
+    pObj->mEntries[1].mPos.x = pObj->mEntries[0].mPos.x + axis.x * negStep;
+    pObj->mEntries[1].mPos.y = pObj->mEntries[0].mPos.y + axis.y * negStep;
+    pObj->mEntries[1].mPos.z = pObj->mEntries[0].mPos.z + axis.z * negStep;
+    pObj->mEntries[2].mPos.x = pObj->mEntries[1].mPos.x + axis.x * negStep;
+    pObj->mEntries[2].mPos.y = pObj->mEntries[1].mPos.y + axis.y * negStep;
+    pObj->mEntries[2].mPos.z = pObj->mEntries[1].mPos.z + axis.z * negStep;
 }
 
-// TODO(fork): 85.14% registers: register allocation and stack offsets differ from retail
+// TODO(fork): 89.46% registers: retail's frame is 0x20 larger and it saves r21 as well
+// (r21-r31 against r22-r31 here), so this body's locals sit 0xc lower in the frame; the
+// difference left is register names and stack slots, and one 12-byte local at the top of
+// retail's frame that nothing names.
 /**
  * @brief Updates a thrower's rope and chain points
  */
@@ -394,9 +398,10 @@ extern "C" void fn_802F7C84(RPBoxBallThrower* pObj) {
     if (pObj->IsActive()) {
         pObj->mEntries[0].mPos = pObj->mUnk54->mPos;
         pObj->mEntries[2].mPos = pObj->mpBody->mpPoints[0].mpHit->mPos;
-        pObj->mEntries[1].mPos = (pObj->mEntries[0].mPos +
-                                  pObj->mEntries[2].mPos) *
-                                 0.5f;
+        nw4r::math::VEC3 mid;
+        nw4r::math::VEC3Add(&mid, &pObj->mEntries[0].mPos,
+                            &pObj->mEntries[2].mPos);
+        nw4r::math::VEC3Scale(&pObj->mEntries[1].mPos, &mid, 0.5f);
         return;
     }
 
@@ -404,13 +409,15 @@ extern "C" void fn_802F7C84(RPBoxBallThrower* pObj) {
     f32 scale = 1.0f;
 
     for (s32 n = 0; n < 20; n++) {
-        for (s32 i = 0; i < 3; i++) {
-            pObj->mEntries[i].mUnk0C *= 0.99f;
-            local[i] = nw4r::math::VEC3(0.0f, -0.001f, 0.0f);
+        RPBoxBallThrowerEntry* pPoint = pObj->mEntries;
+        for (s32 i = 0; i < 3; i++, pPoint++) {
+            pPoint->mUnk0C *= 0.99f;
+            local[i].x = 0.0f;
+            local[i].y = -0.001f;
+            local[i].z = 0.0f;
             if (i == 2) {
-                pObj->mEntries[2].mPos =
-                    pObj->mpBody->mpPoints[0].mpHit->mPos;
-                pObj->mEntries[2].mUnk0C = RPUtlDohMath::VEC3_ZERO;
+                pPoint->mPos = pObj->mpBody->mpPoints[0].mpHit->mPos;
+                pPoint->mUnk0C = RPUtlDohMath::VEC3_ZERO;
             }
         }
 
@@ -424,9 +431,7 @@ extern "C" void fn_802F7C84(RPBoxBallThrower* pObj) {
                 next = pNext->mPos;
             }
 
-            nw4r::math::VEC3 diff(pEntry->mPos.x - next.x,
-                                  pEntry->mPos.y - next.y,
-                                  pEntry->mPos.z - next.z);
+            nw4r::math::VEC3 diff = pEntry->mPos - next;
             f32 mag = PSVECMag((const Vec*)&diff);
             if (mag > 0.0f) {
                 f32 inv = 1.0f / mag;
@@ -435,25 +440,28 @@ extern "C" void fn_802F7C84(RPBoxBallThrower* pObj) {
                 diff.y *= inv;
                 diff.z *= inv;
 
+                nw4r::math::VEC3* pLocal = &local[i];
                 for (s32 j = 0; j < 2; j++) {
                     s32 k = i + j;
                     if (k >= 3) {
                         continue;
                     }
-                    local[k].x +=
+                    pLocal[j].x +=
                         diff.x * (pull * ((j == 0) ? 1.0f : -1.0f));
-                    local[k].y +=
+                    pLocal[j].y +=
                         diff.y * (pull * ((j == 0) ? 1.0f : -1.0f));
-                    local[k].z +=
+                    pLocal[j].z +=
                         diff.z * (pull * ((j == 0) ? 1.0f : -1.0f));
 
                     f32 dot = nw4r::math::VEC3Dot(
                         &diff, &pObj->mEntries[k].mUnk0C);
-                    nw4r::math::VEC3 push(diff.x * dot, diff.y * dot,
-                                          diff.z * dot);
-                    local[k].x += push.x * -0.01f;
-                    local[k].y += push.y * -0.01f;
-                    local[k].z += push.z * -0.01f;
+                    nw4r::math::VEC3 push;
+                    push.x = diff.x * dot;
+                    push.y = diff.y * dot;
+                    push.z = diff.z * dot;
+                    pLocal[j].x += push.x * -0.01f;
+                    pLocal[j].y += push.y * -0.01f;
+                    pLocal[j].z += push.z * -0.01f;
                 }
             }
         }

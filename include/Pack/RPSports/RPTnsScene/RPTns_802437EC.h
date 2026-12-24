@@ -14,19 +14,24 @@
 //! @{
 
 /**
- * @brief VS score display of the tennis scene (0x6C bytes, vtable lbl_803C4D00
- * built by fn_802440E0)
+ * @brief VS score display of the tennis scene (0x6C bytes)
  *
- * fn_80243F60 creates it from "vsScoreServer.arc": one layout, two "blink"
- * animations, nine panes and four text boxes, found by the names the unit
- * holds. fn_80243990 draws four Mii icons over the panes of the score rows and
- * fn_80243A14 writes the two scores and the row names into the text boxes.
+ * v0 creates it from "vsScoreServer.arc": one layout, two "blink" animations,
+ * nine panes and four text boxes. v4 draws four Mii icons over the panes of the
+ * score rows and fn_80243A14 writes the scores and the row names.
  *
  * TODO(fork): placeholder name; nothing in the binary names the class.
  */
-class Unk803C4D00 : public Unk802400A4 {
+class Unk803C4D00 : public Unk8023F968 {
 public:
-    s32 mState;                    // at 0x4 (the base class keeps it here)
+    Unk803C4D00();
+    virtual ~Unk803C4D00() {} // at 0x8
+
+    virtual void v0(); // at 0xC
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
+
     RPSysLayout* mpLayout;         // at 0x8
     RPSysLytAnmObj* mpAnm[2];      // at 0xC ("blink_00", "blink_01")
     nw4r::lyt::Pane* mpPane[9];    // at 0x14

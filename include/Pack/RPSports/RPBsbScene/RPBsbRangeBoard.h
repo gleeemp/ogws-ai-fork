@@ -399,10 +399,18 @@ struct RPBsbRangeBoardAlt1E0 {
 typedef void (RPBsbRangeBoard::*RPBsbRangeBoardCallback)();
 
 struct RPBsbRangeBoardState {
-    void* mpVtbl;                          // at 0x0
-    RPBsbRangeBoard* mpOwner;              // at 0x4
-    RPBsbRangeBoardCallback mpCallback;    // at 0x8
-    RPBsbRangeBoardCallback mpUpdate;      // at 0x14
+    void* mpVtbl;                       // at 0x0
+    RPBsbRangeBoard* mpOwner;           // at 0x4
+    RPBsbRangeBoardCallback mpCallback; // at 0x8
+    RPBsbRangeBoardCallback mpUpdate;   // at 0x14
+
+    //! Sets the owner and the two methods it is called through
+    void set(RPBsbRangeBoard* pOwner, RPBsbRangeBoardCallback pCallback,
+             RPBsbRangeBoardCallback pUpdate) {
+        mpOwner = pOwner;
+        mpCallback = pCallback;
+        mpUpdate = pUpdate;
+    }
 };
 
 /**

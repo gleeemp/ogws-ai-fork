@@ -1,89 +1,15 @@
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023F968.h>
-
-/**
- * @brief Constructor
- */
-Unk8023F968::Unk8023F968() {}
-
-/**
- * @brief Does nothing
- */
-void Unk8023F968::v4() {}
-
-/**
- * @brief Does nothing
- */
-void Unk8023F968::v3() {}
-
-/**
- * @brief Does nothing
- */
-void Unk8023F968::v2() {}
-
-/**
- * @brief Does nothing
- */
-void Unk8023F968::v1() {}
-
-/**
- * @brief Does nothing
- */
-void Unk8023F968::v0() {}
-
-/**
- * @brief Calls the first virtual function of the object
- */
-extern "C" void fn_80240090(Unk8023F968* pObj) {
-    pObj->v0();
-}
-
-/**
- * @brief Marks the object as running and calls its second virtual function
- */
-extern "C" void fn_80240074(Unk8023F968* pObj) {
-    pObj->mState = 1;
-    pObj->v1();
-}
-
-/**
- * @brief Calls the third virtual function of the object when it is running
- */
-extern "C" void fn_80240050(Unk8023F968* pObj) {
-    if (pObj->mState != 0) {
-        pObj->v2();
-    }
-}
-
-/**
- * @brief Calls the fourth virtual function of the object when it is running
- */
-extern "C" void fn_8024002C(Unk8023F968* pObj) {
-    if (pObj->mState != 0) {
-        pObj->v3();
-    }
-}
-
-/**
- * @brief Calls the fifth virtual function of the object when it is running
- */
-extern "C" void fn_80240008(Unk8023F968* pObj) {
-    if (pObj->mState != 0) {
-        pObj->v4();
-    }
-}
+#include <Pack/RPSports/RPTnsScene/RPTns_802437EC.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80244D94.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80247C44.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8024B734.h>
 
 // Declarations of functions defined in other units
 extern "C" void* fn_80241478(void* pObj);
 extern "C" void* fn_802424D8(void* pObj);
 extern "C" void* fn_80242FD8(void* pObj);
-extern "C" void* fn_802440E0(void* pObj);
-extern "C" void* fn_8024668C(void* pObj);
-extern "C" void* fn_802473B0(void* pObj);
-extern "C" void* fn_8024792C(void* pObj);
-extern "C" void* fn_80247FB0(void* pObj);
 extern "C" void* fn_80249D6C(void* pObj);
-extern "C" void* fn_8024C3B0(void* pObj);
 
 /**
  * @brief System objects held at lbl_804BF730 and lbl_804BF770, as this
@@ -195,31 +121,19 @@ Unk803C4B30::Unk803C4B30() : mUnkC(NULL) {
         mUnk10 = pNew10;
         Append8023F968(mpRing, pNew10);
 
-        void* pNew14 = ::operator new(0x6C);
-        if (pNew14 != NULL) {
-            pNew14 = fn_802440E0(pNew14);
-        }
+        Unk8023F968* pNew14 = new Unk803C4D00();
         mUnk14 = pNew14;
         Append8023F968(mpRing, pNew14);
 
-        void* pNew18 = ::operator new(0x2D8);
-        if (pNew18 != NULL) {
-            pNew18 = fn_8024668C(pNew18);
-        }
+        Unk8023F968* pNew18 = new Unk80244D28();
         mUnk18 = pNew18;
         Append8023F968(mpRing, pNew18);
 
-        void* pNew24 = ::operator new(0x30);
-        if (pNew24 != NULL) {
-            pNew24 = fn_80247FB0(pNew24);
-        }
+        Unk8023F968* pNew24 = new Unk803C4DE8();
         mUnk24 = pNew24;
         Append8023F968(mpRing, pNew24);
 
-        void* pNew2C = ::operator new(0x1C);
-        if (pNew2C != NULL) {
-            pNew2C = fn_8024C3B0(pNew2C);
-        }
+        Unk8023F968* pNew2C = new Unk803C4F20();
         mUnk2C = pNew2C;
         Append8023F968(mpRing, pNew2C);
         break;
@@ -264,19 +178,13 @@ Unk803C4B30::Unk803C4B30() : mUnkC(NULL) {
 
     switch (lbl_804BF730->field_44) {
     case 0: {
-        void* pNew1C = ::operator new(0x134);
-        if (pNew1C != NULL) {
-            pNew1C = fn_802473B0(pNew1C);
-        }
+        Unk8023F968* pNew1C = new Unk80244D98();
         mUnk1C = pNew1C;
         Append8023F968(mpRing, pNew1C);
         break;
     }
     case 1: {
-        void* pNew20 = ::operator new(0x138);
-        if (pNew20 != NULL) {
-            pNew20 = fn_8024792C(pNew20);
-        }
+        Unk8023F968* pNew20 = new Unk80244DC0();
         mUnk20 = pNew20;
         Append8023F968(mpRing, pNew20);
         break;

@@ -2,6 +2,8 @@
 #define RP_TNS_SCENE_80225530_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPTnsScene/RPTns_8022B7D4.h>
+
 #include <Pack/RPSports/RPTnsScene/RPTns_802178E0.h>
 
 // Forward declarations
@@ -46,10 +48,7 @@ struct UnkTns80225A00Entry {
     s32 field_00; // at 0x0
     s32 field_04; // at 0x4
     f32 field_08; // at 0x8
-    s32 field_0C; // at 0xC
-    s32 field_10; // at 0x10
-    s32 field_14; // at 0x14
-    s32 field_18; // at 0x18
+    Unk8022C11C anm; // at 0xC
     f32 field_1C; // at 0x1C
     f32 field_20; // at 0x20
 };
@@ -76,7 +75,7 @@ public:
     virtual void unk18(); // at 0x18
     virtual void unk1C(); // at 0x1C
     virtual void unk20(); // at 0x20
-    virtual void unk24(); // at 0x24
+    virtual void unk24(int mode); // at 0x24
     virtual void unk28(); // at 0x28
 
 public:

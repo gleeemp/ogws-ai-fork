@@ -39,9 +39,6 @@ extern "C" void fn_8026EA24(void* pObj, int mode, f32 f1, f32 f2);
 extern "C" void fn_8026E8EC(void* pObj, int mode, f32 f1, f32 f2);
 extern "C" void fn_802631E4(void* pObj);
 extern "C" void fn_801C4914(void* pObj);
-extern "C" void* fn_80263C94(void* pObj);
-extern "C" Unk80260314UtlObj* fn_8026029C(Unk80260314UtlObj* pObj,
-                                         RPSysEffect* pEffect);
 extern "C" void fn_802734E0(void* pObj, int mode, f32 f1, u32 arg);
 extern "C" f32 fn_80254A5C(void* pObj);
 extern "C" void fn_801BF308(Vec* pOut, const Vec* pA, const Vec* pB);
@@ -196,10 +193,14 @@ extern "C" void* fn_8026A028(void* pObj, int freeFlag) {
 /**
  * @brief Initializes the sub-objects and the state of the object
  */
-// TODO(fork): 74.35% registers: the callback blocks and their stores agree; retail keeps
-// the table base and six pmf words per pair in callee-saved registers (savegpr_25,
-// frame 0x70), where ours needs fewer.
+// TODO(fork): 78.26% registers: three separate Pair locals (declared pair0..pair2) put
+// the pmf homes at retail's frame offsets, and storing the update before the callback
+// gained 0.11. Ours still saves nine registers (savegpr_23, frame 0x80) where retail
+// saves seven (savegpr_25, frame 0x70). Interleaved, looped and six-pmf shapes scored
+// lower (74.9-78.2).
 extern "C" void fn_80269DF4(u8* pObj) {
+    Unk8026A028Pmf* pTable = (Unk8026A028Pmf*)lbl_803C5D58;
+
     fn_802638D0(pObj);
 
     *(u8**)(pObj + 0x28) = lbl_803C5DAC;
@@ -208,7 +209,6 @@ extern "C" void fn_80269DF4(u8* pObj) {
     Unk8026A028Callback* pCallback0 = (Unk8026A028Callback*)(pObj + 0x414);
     Unk8026A028Callback* pCallback1 = (Unk8026A028Callback*)(pObj + 0x434);
     Unk8026A028Callback* pCallback2 = (Unk8026A028Callback*)(pObj + 0x454);
-    Unk8026A028Pmf* pTable = (Unk8026A028Pmf*)lbl_803C5D58;
 
     pCallback0->mpVTable = lbl_803C5E30;
     pCallback0->mpObj = NULL;
@@ -233,30 +233,24 @@ extern "C" void fn_80269DF4(u8* pObj) {
     *(f32*)(pObj + 0x48C) = lbl_804BE220;
     *(u32*)(pObj + 0x490) = 0;
 
-    {
-        Unk8026A028Pair pair;
-        pair.mpCallback = pTable[2];
-        pair.mpUpdate = pTable[1];
-        pCallback0->mpObj = (Unk8026A028Obj*)pObj;
-        pCallback0->mpCallback = pair.mpCallback;
-        pCallback0->mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk8026A028Pair pair;
-        pair.mpCallback = pTable[4];
-        pair.mpUpdate = pTable[3];
-        pCallback1->mpObj = (Unk8026A028Obj*)pObj;
-        pCallback1->mpCallback = pair.mpCallback;
-        pCallback1->mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk8026A028Pair pair;
-        pair.mpCallback = pTable[6];
-        pair.mpUpdate = pTable[5];
-        pCallback2->mpObj = (Unk8026A028Obj*)pObj;
-        pCallback2->mpCallback = pair.mpCallback;
-        pCallback2->mpUpdate = pair.mpUpdate;
-    }
+    Unk8026A028Pair pair0;
+    Unk8026A028Pair pair1;
+    Unk8026A028Pair pair2;
+    pair0.mpUpdate = pTable[1];
+    pair0.mpCallback = pTable[2];
+    pair1.mpUpdate = pTable[3];
+    pair1.mpCallback = pTable[4];
+    pair2.mpUpdate = pTable[5];
+    pair2.mpCallback = pTable[6];
+    pCallback0->mpObj = (Unk8026A028Obj*)pObj;
+    pCallback0->mpUpdate = pair0.mpUpdate;
+    pCallback0->mpCallback = pair0.mpCallback;
+    pCallback1->mpObj = (Unk8026A028Obj*)pObj;
+    pCallback1->mpUpdate = pair1.mpUpdate;
+    pCallback1->mpCallback = pair1.mpCallback;
+    pCallback2->mpObj = (Unk8026A028Obj*)pObj;
+    pCallback2->mpUpdate = pair2.mpUpdate;
+    pCallback2->mpCallback = pair2.mpCallback;
 }
 
 /**
@@ -296,20 +290,9 @@ extern "C" void fn_80269C80(Unk80260314Obj* pObj) {
     pObj->mpKokeshi = new Unk803C1848(&genInfo);
     fn_80258838(pObj);
 
-    // TODO(fork): the constructors of the two objects below (fn_80263C94 and
-    // fn_8026029C) are still free functions in their units.
-    Unk80263878Obj* pMtx = (Unk80263878Obj*)::operator new(0x38);
-    if (pMtx != NULL) {
-        pMtx = (Unk80263878Obj*)fn_80263C94(pMtx);
-    }
-    pObj->mpMtx258 = pMtx;
+    pObj->mpMtx258 = new Unk80263878Obj();
     pObj->mpUnk240 = new RPSysEffect(lbl_8038CD60 + 0x3E, 0, 0);
-    Unk80260314UtlObj* pUtl =
-        (Unk80260314UtlObj*)::operator new(sizeof(Unk80260314UtlObj));
-    if (pUtl != NULL) {
-        pUtl = fn_8026029C(pUtl, pObj->mpUnk240);
-    }
-    pObj->mpUnk250 = pUtl;
+    pObj->mpUnk250 = new Unk80260314UtlObj(pObj->mpUnk240);
     pObj->mpUnk490 = new RPSysEffect(lbl_8038CD60 + 0x4E, 0, 0);
 }
 

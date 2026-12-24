@@ -29,6 +29,12 @@ const RPGrpModelAnm::AnmPlayPolicy RPGrpModelAnmG3D::FROM_G3D_POLICY[] = {
     AnmPlayPolicy_4,       // ???
 };
 
+// clang-format off
+static nw4r::g3d::AnmObjChr::BindOption TO_BIND_OPTION[RPGrpModelAnm::BindType_Max] = {
+    nw4r::g3d::AnmObjChr::BIND_ONE,     // BindType_One
+    nw4r::g3d::AnmObjChr::BIND_PARTIAL, // BindType_Partial
+};
+
 void RPGrpModelAnmG3D::RegistFromResFile(Anm anm, AnmIdx idx,
                                          RPGrpHandle handle,
                                          const char* pName, u32 /* arg4 */) {
@@ -454,7 +460,8 @@ void RPGrpModelAnmG3D::InternalSetAnmObj(Anm anm) {
     }
 }
 
-void RPGrpModelAnmG3D::Regist(Anm anm, AnmIdx idx, RPGrpHandle handle) {
+void RPGrpModelAnmG3D::Regist(Anm anm, AnmIdx idx, RPGrpHandle handle,
+                              u32 /* arg3 */) {
     InternalRegist(anm, idx);
 
     switch (anm) {
@@ -797,11 +804,6 @@ f32 RPGrpModelAnmG3D::GetBlendWeight(Anm anm, u8 arg1, u8 arg2) {
     }
 }
 
-// clang-format off
-static nw4r::g3d::AnmObjChr::BindOption TO_BIND_OPTION[RPGrpModelAnm::BindType_Max] = {
-    nw4r::g3d::AnmObjChr::BIND_ONE,     // BindType_One
-    nw4r::g3d::AnmObjChr::BIND_PARTIAL, // BindType_Partial
-};
 // clang-format on
 
 void RPGrpModelAnmG3D::ReBindChrAnmNode(u16 arg0, u16 arg1, BindType type) {

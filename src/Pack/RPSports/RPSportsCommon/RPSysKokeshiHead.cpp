@@ -5,6 +5,34 @@
 #include <revolution/MTX.h>
 
 /**
+ * @brief Constructor
+ *
+ * @param pGenInfo Mii generation parameters
+ */
+Unk803C20A0::Unk803C20A0(const RPSysKokeshiGenInfo* pGenInfo)
+    : RPSysKokeshi(pGenInfo), IRPSysHostIOSocket("Kokeshi Head"), mFlags(0) {}
+
+/**
+ * @brief Destructor
+ */
+Unk803C20A0::~Unk803C20A0() {}
+
+/**
+ * @brief Resets the joint matrix and the joint offset of this head
+ *
+ * @param pHead Mii head
+ */
+extern "C" void fn_801D8F84(Unk803C20A0* pHead) {
+    pHead->mFlags |= 1;
+
+    pHead->mOffset.x = 1.0f;
+    pHead->mOffset.y = 1.0f;
+    pHead->mOffset.z = 1.0f;
+
+    PSMTXIdentity(pHead->mMtx.m);
+}
+
+/**
  * @brief Follows both of this head's models to the head joint matrix and shows or hides them
  *
  * @param pHead Mii head
@@ -65,31 +93,3 @@ extern "C" void fn_801D8DF0(Unk803C20A0* pHead, const EGG::Matrix34f* pMtx,
     pHead->mOffset.y = pOffset->y;
     pHead->mOffset.z = pOffset->z;
 }
-
-/**
- * @brief Resets the joint matrix and the joint offset of this head
- *
- * @param pHead Mii head
- */
-extern "C" void fn_801D8F84(Unk803C20A0* pHead) {
-    pHead->mFlags |= 1;
-
-    pHead->mOffset.x = 1.0f;
-    pHead->mOffset.y = 1.0f;
-    pHead->mOffset.z = 1.0f;
-
-    PSMTXIdentity(pHead->mMtx.m);
-}
-
-/**
- * @brief Destructor
- */
-Unk803C20A0::~Unk803C20A0() {}
-
-/**
- * @brief Constructor
- *
- * @param pGenInfo Mii generation parameters
- */
-Unk803C20A0::Unk803C20A0(const RPSysKokeshiGenInfo* pGenInfo)
-    : RPSysKokeshi(pGenInfo), IRPSysHostIOSocket("Kokeshi Head"), mFlags(0) {}

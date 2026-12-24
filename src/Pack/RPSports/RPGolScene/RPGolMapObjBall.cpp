@@ -5,6 +5,7 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSportsSndObject.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
+#include <Pack/RPAudio/RPSndUtility.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
@@ -16,12 +17,10 @@
 // Declarations of functions defined in other units
 extern "C" void fn_80291044(void* pMgr, s32 index, nw4r::math::VEC3* pIn,
                            nw4r::math::VEC3* pOut);
-extern "C" void* fn_8029B0CC(void* pArg, int freeFlag);
 
 //! Small-data constants
 extern const f32 lbl_804C4030;
 extern const f32 lbl_804C4044;
-extern const f32 lbl_804C4050;
 
 //! Global pointers
 extern u8* lbl_804BF868;
@@ -40,7 +39,6 @@ extern u32 lbl_804A89CC[3];
 extern "C" f32 fn_80297924();
 extern "C" f32 fn_8029792C();
 extern "C" BOOL fn_80297074(RPGolSimulateManagerObj* pObj);
-extern "C" void fn_8029B238(void* pObj, int freeFlag);
 
 /**
  * @brief Constructor
@@ -51,7 +49,7 @@ RPGolArrayEntry12::RPGolArrayEntry12() {}
  * @brief Returns a small-data float constant
  */
 extern "C" f32 fn_80297924() {
-    return lbl_804C4050;
+    return 200.0f;
 }
 
 /**
@@ -70,15 +68,6 @@ extern "C" BOOL fn_80297074(RPGolSimulateManagerObj* pObj) {
     return pObj->field_90 == 15;
 }
 
-/**
- * @brief Destructor thunk
- *
- * @param pObj Object
- */
-extern "C" void fn_8029B238(void* pObj, int freeFlag) {
-    fn_8029B0CC((u8*)pObj - 0x10, freeFlag);
-}
-
 // Additional declarations
 // TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
 // (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
@@ -87,7 +76,6 @@ extern "C" nw4r::math::VEC3* fn_80292294(void* pCtx);
 extern "C" void fn_8029A0E0(RPGolSimulateManagerObj* pObj,
                             const nw4r::math::VEC3* pVec, f32 speed, f32 spin);
 extern "C" f32 fn_8029605C(const nw4r::math::VEC3* pIn, nw4r::math::VEC3* pOut);
-extern const f32 lbl_804C40C8;
 extern "C" void fn_8029A5EC(void* a, void* b, void* c);
 
 /**
@@ -134,7 +122,7 @@ extern "C" void fn_8029A0E0(RPGolSimulateManagerObj* pObj,
         pObj->field_1A0.z = pVec->x;
         fn_8029605C(&pObj->field_1A0, &pObj->field_1A0);
         nw4r::math::VEC3Scale(&pObj->field_1A0, &pObj->field_1A0, pObj->field_78.y);
-        pObj->field_1A0.y -= lbl_804C40C8 * spin;
+        pObj->field_1A0.y -= 2.0f * spin;
     }
 }
 
@@ -165,7 +153,7 @@ extern "C" void fn_8029A2D0(RPGolSimulateManagerObj* pObj, s32 arg1) {
         return;
     }
 
-    RPGolCameraObject* pCamera = lbl_804BF860->mp0C;
+    RPGolCamera* pCamera = lbl_804BF860->mp0C;
     f32 depth = pCamera->unk0C(pObj);
 
     f32 near = (depth < 1.0f) ? 1.0f : depth;
@@ -241,7 +229,7 @@ public:
                             RPSndAudioMgr::instance()->getSound3DManager(0),
                             FLAG_REMOTE_ALL) {}
 
-    virtual ~RPGolBallSndObject();
+    virtual ~RPGolBallSndObject() {}
 };
 
 extern "C" void fn_802908E8(void* pObj, u16 id, const char* pName, int a,
@@ -372,9 +360,7 @@ RPGolArrayEntry10::RPGolArrayEntry10()
 
 RPGolArrayEntry10::~RPGolArrayEntry10() {}
 
-
 extern "C" nw4r::math::VEC3* fn_80292294(void* pCtx);
-
 
 /**
  * @brief Resets the ball when the shot is over
@@ -422,60 +408,51 @@ public:
     virtual void v1(void* p, u16 h, f32* pA, f32* pB);
 };
 
-
 #include <egg/gfxe/eggDrawGX.h>
 #include <Pack/RPSports/RPGolScene/RPGolRemap.h>
 
 extern const f32 lbl_804C4034;
-extern const f32 lbl_804C4054;
 extern "C" void fn_80295D28(f32 a, f32 b, const Vec* pVec, Mtx pMtx);
 
-
-extern const f32 lbl_804C40BC;
-extern const f32 lbl_804C4100;
-extern const f32 lbl_804C4104;
-extern const f32 lbl_804C4048;
-extern const f32 lbl_804C40C4;
-extern const f32 lbl_804C40B4;
 extern const f32 lbl_804C4038;
 extern "C" void fn_802AA6B0();
 
 extern "C" void fn_8029ADBC(void) {
-    lbl_804A8AC0[0] = lbl_804C40BC;
-    lbl_804A8AC0[1] = lbl_804C4100;
+    lbl_804A8AC0[0] = 0.3f;
+    lbl_804A8AC0[1] = 0.4f;
     lbl_804A8AC0[2] = lbl_804C4044;
     lbl_804A8AC0[3] = lbl_804C4034;
-    lbl_804A8AC0[4] = lbl_804C40C4;
+    lbl_804A8AC0[4] = 0.7f;
     lbl_804A8AC0[5] = lbl_804C4034;
-    lbl_804A8AC0[6] = lbl_804C4048;
+    lbl_804A8AC0[6] = 0.15f;
     lbl_804A8AC0[7] = lbl_804C4034;
     lbl_804A8AC0[8] = lbl_804C4034;
-    lbl_804A8AC0[9] = lbl_804C40BC;
-    lbl_804A8AC0[10] = lbl_804C40B4;
-    lbl_804A8AC0[11] = lbl_804C40BC;
-    lbl_804A8AC0[12] = lbl_804C40BC;
+    lbl_804A8AC0[9] = 0.3f;
+    lbl_804A8AC0[10] = 0.001f;
+    lbl_804A8AC0[11] = 0.3f;
+    lbl_804A8AC0[12] = 0.3f;
     lbl_804A8AC0[13] = lbl_804C4034;
     lbl_804A8AC0[14] = lbl_804C4038;
-    lbl_804A8AC0[15] = lbl_804C4100;
+    lbl_804A8AC0[15] = 0.4f;
     lbl_804A8AC0[16] = lbl_804C4034;
     fn_802AA6B0();
     lbl_804A8B04[0] = lbl_804C4044;
     lbl_804A8B04[1] = lbl_804C4044;
-    lbl_804A8B04[2] = lbl_804C4100;
-    lbl_804A8B04[3] = lbl_804C40B4;
-    lbl_804A8B04[4] = lbl_804C40BC;
-    lbl_804A8B04[5] = lbl_804C40B4;
+    lbl_804A8B04[2] = 0.4f;
+    lbl_804A8B04[3] = 0.001f;
+    lbl_804A8B04[4] = 0.3f;
+    lbl_804A8B04[5] = 0.001f;
     lbl_804A8B04[6] = lbl_804C4044;
-    lbl_804A8B04[7] = lbl_804C40B4;
-    lbl_804A8B04[8] = lbl_804C40B4;
+    lbl_804A8B04[7] = 0.001f;
+    lbl_804A8B04[8] = 0.001f;
     lbl_804A8B04[9] = lbl_804C4044;
-    lbl_804A8B04[10] = lbl_804C4104;
+    lbl_804A8B04[10] = 0.13f;
     lbl_804A8B04[11] = lbl_804C4044;
     lbl_804A8B04[12] = lbl_804C4044;
-    lbl_804A8B04[13] = lbl_804C40B4;
+    lbl_804A8B04[13] = 0.001f;
     lbl_804A8B04[14] = lbl_804C4044;
     lbl_804A8B04[15] = lbl_804C4044;
-    lbl_804A8B04[16] = lbl_804C40B4;
+    lbl_804A8B04[16] = 0.001f;
     fn_802AA6B0();
 }
 
@@ -495,7 +472,6 @@ extern "C" void fn_80297868(void* pObj, void* pArg) {
 }
 
 extern "C" f32 fn_802B2A40(void* pPowerBar, s32 flag);
-extern const f32 lbl_804C40F4;
 
 /**
  * @brief Starts the ball's sound and animation for a new stroke
@@ -523,7 +499,7 @@ extern "C" void fn_80299ACC(RPGolSimulateManagerObj* pObj) {
     if (pPowerBar->field_0x1A4 == 3) {
         f32 value = pPowerBar->field_0x1A8;
         if ((s32)pPowerBar->field_0x1BC != 1) {
-            value *= lbl_804C40F4;
+            value *= -1.0f;
         }
         RPGolClub* pClub2 = (RPGolClub*)lbl_804BF900;
         pClub2->mItems[pClub2->mIndex]->V2(&pObj->field_8C, value);
@@ -568,7 +544,7 @@ extern "C" void fn_80297934(void* pObj) {
     GXColor color = EGG::DrawGX::WHITE;
     nw4r::math::MTX34 mtx;
 
-    fn_80295D28(lbl_804C4054, lbl_804C4034, *(const Vec**)((u8*)pObj + 0x4C), mtx);
+    fn_80295D28(500.0f, lbl_804C4034, *(const Vec**)((u8*)pObj + 0x4C), mtx);
 
     EGG::DrawGX::BeginDrawCornY();
     GXSetZMode(GX_TRUE, GX_GEQUAL, GX_FALSE);
@@ -628,16 +604,14 @@ struct Unk802973F4Ball {
     u8 unk14B; // at 0x14B
     void* unk14C; // at 0x14C
     char unk150[0x18C - 0x150];
-    f32 unk18C; // at 0x18C
-    f32 unk190; // at 0x190
-    f32 unk194; // at 0x194
+    nw4r::math::VEC3 mScale; // at 0x18C
     f32* unk198; // at 0x198
     nw4r::math::VEC3* unk19C; // at 0x19C
     nw4r::math::VEC3 mField1A0; // at 0x1A0
 };
 
-extern "C" void fn_8028FC5C(Unk802973F4Ball* __restrict pDst,
-                            Unk802973F4Ball* __restrict pSrc);
+extern "C" void fn_8028FC5C(RPGolMapObjBase* __restrict pDst,
+                            const RPGolMapObjBase* __restrict pSrc);
 
 //! Scene object holding a state field at 0x94 (fabricated)
 struct Unk802985B8Scene {
@@ -658,7 +632,7 @@ extern "C" void fn_802973F4(Unk802973F4Ball* pObj) {
     Unk802973F4Layout* pLayout =
         ((Unk802973F4Scene*)lbl_804BF8D0)->mpLayout;
     nw4r::math::VEC3 pos = pLayout->mPos;
-    pos.y += lbl_804C4048;
+    pos.y += 0.15f;
 
     pObj->mpEffect1->setPos(*pObj->mpPos);
     pObj->mpEffect2->setPos(pos);
@@ -669,7 +643,6 @@ extern "C" void fn_802973F4(Unk802973F4Ball* pObj) {
 extern "C" void fn_802B7AD0(Unk802972E0Obj* pObj, u32 type, f32 frame);
 extern "C" void fn_802B7C0C(u8* pObj, u32 type, f32 frame);
 extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
-extern const f32 lbl_804C403C;
 extern const f32 lbl_804C4040;
 
 //! Maps a value from one range to another (fabricated)
@@ -725,7 +698,7 @@ extern "C" void fn_80297190(u8* pObj, u32 type, s32 flag, f32 value) {
                 fn_802B7C0C(*(u8**)(pObj + 0x144), 0xB, lbl_804C4034);
             }
         } else if (type == 0xA) {
-            f32 ratio = RemapFrame(value, lbl_804C403C, lbl_804C4030, lbl_804C4038,
+            f32 ratio = RemapFrame(value, 0.01f, lbl_804C4030, lbl_804C4038,
                                    lbl_804C4034);
             fn_802B7C0C(*(u8**)(pObj + 0x144), type,
                         fn_8029683C(ratio, lbl_804C4030, lbl_804C4034));
@@ -767,7 +740,6 @@ extern "C" s32 fn_802A3DE4(u8* pObj, void* pA, void* pB, void* pC, void* pD,
                            s32 arg5);
 extern "C" f32 PSVECSquareDistance(const Vec* pA, const Vec* pB);
 extern u8 lbl_804BE840;
-extern const f32 lbl_804C404C;
 extern u8* lbl_804BF908;
 
 /**
@@ -800,7 +772,7 @@ extern "C" s32 fn_802974B0(u8* pObj, nw4r::math::VEC3* pOutPos, u16* pOutType) {
         *(s32*)(pBuf + 8) = 0;
     }
 
-    f32 step = lbl_804C404C;
+    f32 step = 15.0f;
     u8* pCol = lbl_804BF908;
 
     while (*(u8*)(*(u8**)lbl_804BF884 +
@@ -896,16 +868,6 @@ extern u8* lbl_804BF8C4;
 extern const f32 lbl_804C4058;
 extern const f32 lbl_804C4060;
 extern const f32 lbl_804C4064;
-extern const f32 lbl_804C4098;
-extern const f32 lbl_804C409C;
-extern const f32 lbl_804C40A0;
-extern const f32 lbl_804C40A4;
-extern const f32 lbl_804C40A8;
-extern const f32 lbl_804C40AC;
-extern const f32 lbl_804C40B0;
-extern const f32 lbl_804C40B8;
-extern const f32 lbl_804C40C0;
-extern const f32 lbl_804C40C8;
 
 /**
  * @brief Advances the ball position by the given vector and updates its
@@ -943,7 +905,7 @@ extern "C" void fn_80298A44(Unk802973F4Ball* pObj, nw4r::math::VEC3* pVec, s32 f
 
     nw4r::math::VEC3 cross;
     nw4r::math::VEC3Cross(&cross, pVec, &diff);
-    nw4r::math::VEC3Scale(&cross, &cross, lbl_804C40C8);
+    nw4r::math::VEC3Scale(&cross, &cross, 2.0f);
 
     f32 range = lbl_804C4058 - lbl_804C4030;
     f32 ratio = (lbl_804C4030 == range)
@@ -1001,17 +963,17 @@ extern "C" void fn_802988E0(Unk802973F4Ball* pObj, s32 arg1) {
         f32 negDot = -dot;
         nw4r::math::VEC3Scale(&scaled, &vec, dot);
 
-        f32 ratio = (negDot - lbl_804C4044) / lbl_804C40C0;
-        f32 curve = lbl_804C40B8 * fn_802A3CF4(lbl_804C40BC, ratio) +
-                    lbl_804C40B4;
-        if (curve < lbl_804C40B4) {
-            curve = lbl_804C40B4;
-        } else if (curve > lbl_804C40BC) {
-            curve = lbl_804C40BC;
+        f32 ratio = (negDot - lbl_804C4044) / -0.5f;
+        f32 curve = 0.29900002f * fn_802A3CF4(0.3f, ratio) +
+                    0.001f;
+        if (curve < 0.001f) {
+            curve = 0.001f;
+        } else if (curve > 0.3f) {
+            curve = 0.3f;
         }
 
         nw4r::math::VEC3 copied = vec;
-        fn_80298A44(pObj, &copied, 1, value, lbl_804C40C4, curve);
+        fn_80298A44(pObj, &copied, 1, value, 0.7f, curve);
     }
 }
 
@@ -1075,8 +1037,8 @@ extern "C" s32 fn_802985B8(Unk802973F4Ball* pObj, s32 arg1) {
         fn_802A39BC(&dir, (const Vec*)pObj->mpPos,
                     (const Vec*)fn_80292294(lbl_804BF868));
         fn_802A38E0(&dir);
-        dir.x *= lbl_804C4098;
-        dir.y *= lbl_804C4098;
+        dir.x *= 0.013f;
+        dir.y *= 0.013f;
 
         if (value < 0.0f) {
             nw4r::math::VEC3* pPos = pObj->mpPos;
@@ -1091,21 +1053,21 @@ extern "C" s32 fn_802985B8(Unk802973F4Ball* pObj, s32 arg1) {
         limit = (negDot > limit) ? limit : negDot;
         fn_80295FE0(&proj, &proj, limit);
 
-        f32 coeff = pVel->y > 0.0f ? lbl_804C4038 : lbl_804C409C;
+        f32 coeff = pVel->y > 0.0f ? lbl_804C4038 : 0.98f;
         diff.y *= coeff;
-        diff.x = Blend(diff.x, dir.x, lbl_804C40A0);
-        diff.z = Blend(diff.z, dir.y, lbl_804C40A0);
+        diff.x = Blend(diff.x, dir.x, 0.9f);
+        diff.z = Blend(diff.z, dir.y, 0.9f);
 
         pVel->x = proj.x;
         pVel->y = proj.y;
         pVel->z = proj.z;
         nw4r::math::VEC3Add(pVel, pVel, &diff);
 
-        if (pVel->y < lbl_804C40A4) {
-            pVel->y *= lbl_804C40A8;
+        if (pVel->y < -0.15f) {
+            pVel->y *= 0.95f;
         }
-        if (pVel->y < lbl_804C40AC && (pObj->unk50 == 0 || arg1 != 0)) {
-            fn_80290B44(lbl_804BF868, lbl_804C40B0);
+        if (pVel->y < -0.05f && (pObj->unk50 == 0 || arg1 != 0)) {
+            fn_80290B44(lbl_804BF868, 0.035f);
         }
         result = 1;
     }
@@ -1164,8 +1126,10 @@ struct Unk80297A00Effect {
  * @param arg1 Use the strong contact type
  * @param arg2 Whether to force the update
  */
-// TODO(fork): 69.08% big: structure follows the retail listing, but register
-// allocation and scheduling differ throughout the contact loop.
+// TODO(fork): 73.22% big: the six accumulator zeros are scalar stores now
+// (frame 0x4B0 -> 0x460 against retail's 0x420), but the post-contact block
+// retail runs at 0x80297E40 (the sumVec/mVel additions and the mField1A0
+// lerp between lbl_804C4060 and lbl_804C4034) has no counterpart here yet.
 extern "C" void fn_80297A00(Unk802973F4Ball* pObj, s32 arg1, s32 arg2) {
     u8* pCol = lbl_804BF908;
     s32 contactCount = 0;
@@ -1180,12 +1144,24 @@ extern "C" void fn_80297A00(Unk802973F4Ball* pObj, s32 arg1, s32 arg2) {
     nw4r::math::VEC3 maxScaled;
     nw4r::math::VEC3 minNeg;
     nw4r::math::VEC3 maxVec;
-    minPos = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-    maxPos = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-    minScaled = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-    maxScaled = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-    minNeg = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-    maxVec = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+    minPos.x = 0.0f;
+    minPos.y = 0.0f;
+    minPos.z = 0.0f;
+    maxPos.x = 0.0f;
+    maxPos.y = 0.0f;
+    maxPos.z = 0.0f;
+    minScaled.x = 0.0f;
+    minScaled.y = 0.0f;
+    minScaled.z = 0.0f;
+    maxScaled.x = 0.0f;
+    maxScaled.y = 0.0f;
+    maxScaled.z = 0.0f;
+    minNeg.x = 0.0f;
+    minNeg.y = 0.0f;
+    minNeg.z = 0.0f;
+    maxVec.x = 0.0f;
+    maxVec.y = 0.0f;
+    maxVec.z = 0.0f;
     f32 negMin = 0.0f;
     f32 negMax = 0.0f;
 
@@ -1193,7 +1169,9 @@ extern "C" void fn_80297A00(Unk802973F4Ball* pObj, s32 arg1, s32 arg2) {
 
     f32 sum = 0.0f;
     nw4r::math::VEC3 sumVec;
-    sumVec = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+    sumVec.x = 0.0f;
+    sumVec.y = 0.0f;
+    sumVec.z = 0.0f;
     f32 maxNeg = 0.0f;
 
     f32 value;
@@ -1493,7 +1471,7 @@ extern "C" void fn_80298C98(Unk802973F4Ball* pObj, s32 arg) {
             pObj->unk148 = 0;
         }
 
-        nw4r::math::VEC3Scale(&pObj->mVel, &pObj->mVel, lbl_804C409C);
+        nw4r::math::VEC3Scale(&pObj->mVel, &pObj->mVel, 0.98f);
     }
 }
 
@@ -1504,15 +1482,6 @@ extern "C" void fn_80296E30(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pPos,
 extern "C" void* fn_802A0CA8(void* pLayout);
 extern "C" void fn_802C7660(void* pObj, void* pData);
 extern "C" void PSVECCrossProduct(const Vec* pA, const Vec* pB, Vec* pOut);
-extern const f32 lbl_804C40CC;
-extern const f32 lbl_804C40D0;
-extern const f32 lbl_804C40D4;
-extern const f32 lbl_804C40D8;
-extern const f32 lbl_804C40DC;
-extern const f32 lbl_804C40E0;
-extern const f32 lbl_804C40E4;
-extern const f32 lbl_804C40E8;
-extern const f32 lbl_804C40EC;
 extern const u32 lbl_804C4454;
 
 /**
@@ -1521,9 +1490,9 @@ extern const u32 lbl_804C4454;
  * @param pObj Object
  * @param arg Whether to force the update
  */
-// TODO(fork): 82.79% registers: the velocity/reflection math follows the
-// retail listing, but the frame is 0xE0 where retail has 0xA0 and the float
-// temporaries are allocated differently throughout.
+// TODO(fork): 87.21% registers: the zeros are scalar stores now (frame 0xE0 ->
+// 0xB0 against retail's 0xA0), but retail keeps one stack base in r29 across
+// the cross-product temporaries where ours gives each its own slot.
 extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     pObj->unk54 += 1;
     pObj->unk58 = pObj->unk54 / 4;
@@ -1531,10 +1500,10 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     nw4r::math::VEC3 v68;
     fn_80295F3C(&pObj->mVel, &v68);
 
-    f32 scale = pObj->unk84 * (lbl_804C40CC * pObj->unk88);
+    f32 scale = pObj->unk84 * (0.0012f * pObj->unk88);
     nw4r::math::VEC3Scale(&v68, &v68, scale);
     nw4r::math::VEC3Add(&pObj->mVel, &pObj->mVel, &v68);
-    pObj->unk88 *= lbl_804C40D0;
+    pObj->unk88 *= 0.9985f;
 
     nw4r::math::VEC3 v5C;
     v5C.x = pObj->mVel.z;
@@ -1542,10 +1511,10 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     v5C.z = -pObj->mVel.x;
     fn_8029605C(&v5C, &v5C);
 
-    f32 scale2 = pObj->unk84 * (lbl_804C40B4 * pObj->unk8C);
+    f32 scale2 = pObj->unk84 * (0.001f * pObj->unk8C);
     nw4r::math::VEC3Scale(&v5C, &v5C, scale2);
     nw4r::math::VEC3Add(&pObj->mVel, &pObj->mVel, &v5C);
-    pObj->unk8C *= lbl_804C40D4;
+    pObj->unk8C *= 0.997f;
 
     s32 flag = 0;
     if ((pObj->unk54 < 8 || pObj->unk90 == 0) && pObj->unk98 != 1) {
@@ -1565,9 +1534,9 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
             nw4r::math::VEC3 diff;
             nw4r::math::VEC3Sub(&diff, &v44, &proj);
             pObj->mVel.x +=
-                lbl_804C40D8 * (diff.x + lbl_804C4084 * proj.x);
+                8e-05f * (diff.x + lbl_804C4084 * proj.x);
             pObj->mVel.z +=
-                lbl_804C40D8 * (diff.z + lbl_804C4084 * proj.z);
+                8e-05f * (diff.z + lbl_804C4084 * proj.z);
         }
     }
 
@@ -1575,13 +1544,13 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
     v20.x = pObj->unk6C.x * lbl_804C4044;
     v20.y = pObj->unk6C.y * lbl_804C4044 + lbl_804C4044;
     v20.z = pObj->unk6C.z * lbl_804C4044;
-    if (fn_80295FE0(&v20, &v20, lbl_804C40DC) == lbl_804C4030) {
+    if (fn_80295FE0(&v20, &v20, -0.002f) == lbl_804C4030) {
         nw4r::math::VEC3Scale(&v20, (const nw4r::math::VEC3*)lbl_804A89CC,
-                             lbl_804C40DC);
+                             -0.002f);
     }
     nw4r::math::VEC3Add(&pObj->mVel, &pObj->mVel, &v20);
     nw4r::math::VEC3Add(pObj->mpPos, pObj->mpPos, &pObj->mVel);
-    nw4r::math::VEC3Scale(&pObj->mVel, &pObj->mVel, lbl_804C40E0);
+    nw4r::math::VEC3Scale(&pObj->mVel, &pObj->mVel, 0.999f);
 
     if (pObj->unk50 == 0 || arg != 0) {
         nw4r::math::VEC3 v14;
@@ -1604,14 +1573,14 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
                           (const Vec*)(pObj->unk48 + 1),
                           (Vec*)(pObj->unk48 + 2));
         nw4r::math::VEC3Scale(&pObj->mField1A0, &pObj->mField1A0,
-                             lbl_804C40E4);
+                             0.998f);
     }
 
     f32 f31;
     if (pObj->unk90 == 0xE) {
         f31 = lbl_804C4040;
     } else {
-        f31 = lbl_804C40E8;
+        f31 = 0.0015f;
     }
     s32 near = (pObj->unk54 < 8 || pObj->unk90 == 0) && pObj->unk98 != 1;
     if (!near) {
@@ -1630,8 +1599,12 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
             u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
             if (*(u8*)(pCtx + 0x5D) == 0 && *(s32*)(pCtx + 0x138) == 0) {
                 pObj->unk5C = 0;
-                pObj->mVel = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-                pObj->mField1A0 = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+                pObj->mVel.x = 0.0f;
+                pObj->mVel.y = 0.0f;
+                pObj->mVel.z = 0.0f;
+                pObj->mField1A0.x = 0.0f;
+                pObj->mField1A0.y = 0.0f;
+                pObj->mField1A0.z = 0.0f;
                 if (pObj->unk50 == 0 || arg != 0) {
                     pObj->mpEffect1->fade();
                 }
@@ -1644,7 +1617,7 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
             pObj->mVel.x = pObj->unk6C.x;
             pObj->mVel.y = lbl_804C4030;
             pObj->mVel.z = pObj->unk6C.z;
-            fn_80295FE0(&pObj->mVel, &pObj->mVel, lbl_804C40EC);
+            fn_80295FE0(&pObj->mVel, &pObj->mVel, 0.02f);
         }
     }
 
@@ -1652,8 +1625,12 @@ extern "C" void fn_80298E70(Unk802973F4Ball* pObj, s32 arg) {
         u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
         if (*(u8*)(pCtx + 0x5D) == 0 && *(s32*)(pCtx + 0x138) == 0) {
             pObj->unk5C = 0;
-            pObj->mVel = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
-            pObj->mField1A0 = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+            pObj->mVel.x = 0.0f;
+            pObj->mVel.y = 0.0f;
+            pObj->mVel.z = 0.0f;
+            pObj->mField1A0.x = 0.0f;
+            pObj->mField1A0.y = 0.0f;
+            pObj->mField1A0.z = 0.0f;
             if (pObj->unk50 == 0 || arg != 0) {
                 pObj->mpEffect1->fade();
             }
@@ -1676,7 +1653,6 @@ extern "C" f32 PSVECMag(const Vec* pVec);
 extern "C" u32 fn_802AA614(u8* pObj, u8* pPos, u32 mode);
 extern "C" void fn_80295B24(f32* pMtx);
 extern "C" void fn_802904BC(void* pObj);
-extern const f32 lbl_804C40F0;
 extern u32 lbl_804A893C[9];
 
 //! One history entry of the ball's contacts (fabricated)
@@ -1691,14 +1667,16 @@ struct Unk80299528History {
  *
  * @param pObj Object
  */
-// TODO(fork): 73.65% registers: the five history entries are unrolled like
-// retail, but the big position block and the boolean materialisations still
-// differ in register allocation and scheduling.
+// TODO(fork): 91.54% registers: the four history entries and the basis copy
+// match; the history pointer is reloaded twice per entry where retail reloads
+// once, and the boolean materialisation at the end still differs.
 extern "C" void fn_80299528(Unk802973F4Ball* pObj) {
     pObj->unk84 = PSVECMag((const Vec*)&pObj->mVel);
     if (pObj->unk5C != 0) {
         pObj->unk90 = 0;
-        pObj->unk6C = nw4r::math::VEC3(0.0f, 0.0f, 0.0f);
+        pObj->unk6C.x = 0.0f;
+        pObj->unk6C.y = 0.0f;
+        pObj->unk6C.z = 0.0f;
         if (((Unk80299528History*)pObj->mpHistory)[0].type > pObj->unk90) {
             pObj->unk90 = ((Unk80299528History*)pObj->mpHistory)[0].type;
         }
@@ -1719,11 +1697,6 @@ extern "C" void fn_80299528(Unk802973F4Ball* pObj) {
         }
         nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C,
                             &((Unk80299528History*)pObj->mpHistory)[3].vec);
-        if (((Unk80299528History*)pObj->mpHistory)[4].type > pObj->unk90) {
-            pObj->unk90 = ((Unk80299528History*)pObj->mpHistory)[4].type;
-        }
-        nw4r::math::VEC3Add(&pObj->unk6C, &pObj->unk6C,
-                            &((Unk80299528History*)pObj->mpHistory)[4].vec);
         if (fn_8029605C(&pObj->unk6C, &pObj->unk6C) == lbl_804C4030) {
             pObj->unk6C = *(nw4r::math::VEC3*)lbl_804A89CC;
         }
@@ -1742,15 +1715,17 @@ extern "C" void fn_80299528(Unk802973F4Ball* pObj) {
             nw4r::math::MTX33 mtx = *(const nw4r::math::MTX33*)lbl_804A893C;
             fn_802A39E0(&v8, (const Vec*)&v28);
             fn_802A3DE4(lbl_804BF908, &v8, &v28, &v1C, NULL, 0);
-            nw4r::math::VEC3 v40 = v1C;
+            mtx._10 = v1C.x;
+            mtx._11 = v1C.y;
+            mtx._12 = v1C.z;
             fn_80295B24((f32*)&mtx);
             *pObj->unk19C = v28;
-            *(nw4r::math::MTX33*)pObj->unk198 = mtx;
-            pObj->unk18C = lbl_804C40F0;
-            pObj->unk190 = lbl_804C4084;
-            pObj->unk194 = lbl_804C40F0;
+            for (s32 i = 0; i < 9; i++) {
+                pObj->unk198[i] = mtx.a[i];
+            }
+            pObj->mScale =
+                nw4r::math::VEC3(1.35f, lbl_804C4084, 1.35f);
             fn_802904BC((u8*)pObj + 0x150);
-            (void)v40;
         }
     }
 
@@ -1858,104 +1833,57 @@ extern "C" void fn_80299890(Unk802973F4Ball* pObj, s32 arg) {
  * @param pSrc Source
  * @param arg2 Whether to copy the conditional flags
  */
-// TODO(fork): 79.33% registers: the call to fn_8028FC5C keeps MWCC from
-// hoisting the field loads above the stores; retail issues them all first.
-extern "C" void fn_8029A3FC(Unk802973F4Ball* __restrict pObj,
-                            Unk802973F4Ball* __restrict pSrc, s32 arg2) {
+extern "C" void fn_8029A3FC(RPGolSimulateManagerObj* __restrict pObj,
+                            const RPGolSimulateManagerObj* pSrc, s32 arg2) {
     fn_8028FC5C(pObj, pSrc);
 
-    s32 v54 = pSrc->unk54;
-    s32 v58 = pSrc->unk58;
-    u8 v5C = pSrc->unk5C;
-    u8 v5D = pSrc->unk5D[0];
-    f32 v_unk60_x = pSrc->unk60.x;
-    f32 v_unk60_y = pSrc->unk60.y;
-    f32 v_unk60_z = pSrc->unk60.z;
-    f32 v_unk6C_x = pSrc->unk6C.x;
-    f32 v_unk6C_y = pSrc->unk6C.y;
-    f32 v_unk6C_z = pSrc->unk6C.z;
-    f32 v_mVel_x = pSrc->mVel.x;
-    f32 v_mVel_y = pSrc->mVel.y;
-    f32 v_mVel_z = pSrc->mVel.z;
-    f32 v_1A0_x = pSrc->mField1A0.x;
-    f32 v_1A0_y = pSrc->mField1A0.y;
-    f32 v_1A0_z = pSrc->mField1A0.z;
-    f32 v_unk84 = pSrc->unk84;
-    f32 v_unk88 = pSrc->unk88;
-    f32 v_unk8C = pSrc->unk8C;
-    u16 v90 = pSrc->unk90;
-    u16 v92 = pSrc->unk92;
-    s32 v94 = pSrc->unk94;
-    s32 v98 = pSrc->unk98;
-    s32 v9C = pSrc->unk9C;
+    pObj->field_54 = pSrc->field_54;
+    pObj->field_58 = pSrc->field_58;
+    pObj->field_5C = pSrc->field_5C;
+    pObj->field_5D = pSrc->field_5D;
+    pObj->field_60 = pSrc->field_60;
+    pObj->field_6C = pSrc->field_6C;
+    pObj->field_78 = pSrc->field_78;
+    pObj->field_1A0 = pSrc->field_1A0;
+    pObj->field_84 = pSrc->field_84;
+    pObj->field_88 = pSrc->field_88;
+    pObj->field_8C = pSrc->field_8C;
+    pObj->field_90 = pSrc->field_90;
+    pObj->field_92 = pSrc->field_92;
+    pObj->field_94 = pSrc->field_94;
+    pObj->field_98 = pSrc->field_98;
+    pObj->field_9C = pSrc->field_9C;
 
-    pObj->unk54 = v54;
-    pObj->unk58 = v58;
-    pObj->unk5C = v5C;
-    pObj->unk5D[0] = v5D;
-    pObj->unk60.x = v_unk60_x;
-    pObj->unk60.y = v_unk60_y;
-    pObj->unk60.z = v_unk60_z;
-    pObj->unk6C.x = v_unk6C_x;
-    pObj->unk6C.y = v_unk6C_y;
-    pObj->unk6C.z = v_unk6C_z;
-    pObj->mVel.x = v_mVel_x;
-    pObj->mVel.y = v_mVel_y;
-    pObj->mVel.z = v_mVel_z;
-    pObj->mField1A0.x = v_1A0_x;
-    pObj->mField1A0.y = v_1A0_y;
-    pObj->mField1A0.z = v_1A0_z;
-    pObj->unk84 = v_unk84;
-    pObj->unk88 = v_unk88;
-    pObj->unk8C = v_unk8C;
-    pObj->unk90 = v90;
-    pObj->unk92 = v92;
-    pObj->unk94 = v94;
-    pObj->unk98 = v98;
-    pObj->unk9C = v9C;
-
-    Unk80299528History* pDst = (Unk80299528History*)pObj->mpHistory;
-    Unk80299528History* pSrcH = (Unk80299528History*)pSrc->mpHistory;
-    for (s32 i = 0; i < pObj->mHistoryCount; i++) {
-        pDst[i].type = pSrcH[i].type;
-        pDst[i].vec.x = pSrcH[i].vec.x;
-        pDst[i].vec.y = pSrcH[i].vec.y;
-        pDst[i].vec.z = pSrcH[i].vec.z;
+    for (s32 i = 0, ofs = 0; i < pObj->mA0.mCount; i++, ofs += 0x10) {
+        u8* pDstBase = (u8*)pObj->mA0.mpData;
+        u8* pSrcBase = (u8*)pSrc->mA0.mpData;
+        RPGolArrayEntry10* pDst = (RPGolArrayEntry10*)(pDstBase + ofs);
+        RPGolArrayEntry10* pSrcH = (RPGolArrayEntry10*)(pSrcBase + ofs);
+        pDst->mUnk0 = pSrcH->mUnk0;
+        pDst->mPos.x = pSrcH->mPos.x;
+        pDst->mPos.y = pSrcH->mPos.y;
+        pDst->mPos.z = pSrcH->mPos.z;
     }
 
-    s32 vA8 = pSrc->mHistoryIndex;
-    f32 vACx = pSrc->mLastPos.x;
-    f32 vACy = pSrc->mLastPos.y;
-    f32 vACz = pSrc->mLastPos.z;
-    u8 vB8 = pSrc->unkB8[0];
-    void* vBC = pSrc->unkBC;
-    f32 vC0x = pSrc->unkC0.x;
-    f32 vC0y = pSrc->unkC0.y;
-    f32 vC0z = pSrc->unkC0.z;
-
-    pObj->mHistoryIndex = vA8;
-    pObj->mLastPos.x = vACx;
-    pObj->mLastPos.y = vACy;
-    pObj->mLastPos.z = vACz;
-    pObj->unkB8[0] = vB8;
-    pObj->unkBC = vBC;
-    pObj->unkC0.x = vC0x;
-    pObj->unkC0.y = vC0y;
-    pObj->unkC0.z = vC0z;
+    pObj->mA0.mIndex = pSrc->mA0.mIndex;
+    pObj->field_AC = pSrc->field_AC;
+    pObj->field_B8 = pSrc->field_B8;
+    pObj->field_BC = pSrc->field_BC;
+    pObj->field_C0 = pSrc->field_C0;
 
     if (arg2 != 0) {
-        if (pSrc->unk148 == 0) {
-            pObj->unk148 = pSrc->unk148;
+        if (pSrc->field_148 == 0) {
+            pObj->field_148 = pSrc->field_148;
         }
-        if (pSrc->unk149 != 0) {
-            pObj->unk149 = pSrc->unk149;
+        if (pSrc->field_149 != 0) {
+            pObj->field_149 = pSrc->field_149;
         }
-        if (pSrc->unk14A != 0) {
-            pObj->unk14A = pSrc->unk14A;
+        if (pSrc->field_14A != 0) {
+            pObj->field_14A = pSrc->field_14A;
         }
     }
-    pObj->unk14B = pSrc->unk14B;
-    pObj->unk5E = pSrc->unk5E;
+    pObj->field_14B = pSrc->field_14B;
+    pObj->field_5E = pSrc->field_5E;
 }
 
 extern "C" void* fn_80291060(void* pField, const Vec* pPoint);
@@ -2084,8 +2012,7 @@ extern "C" void fn_80299C70(RPGolSimulateManagerObj* pObj, s32 frame, s32 flag) 
     }
 
     if (flag != 0) {
-        fn_8029A3FC((Unk802973F4Ball*)pObj, (Unk802973F4Ball*)lbl_804BF878,
-                    1);
+        fn_8029A3FC(pObj, (RPGolSimulateManagerObj*)lbl_804BF878, 1);
     }
     s32 stateOk = 0;
     Unk802985B8Scene* pScene = (Unk802985B8Scene*)lbl_804BF8C4;
@@ -2113,7 +2040,8 @@ extern "C" void fn_8029A5EC(void* pObjArg, void* pSrcArg, void* pOtherArg) {
     RPGolSimulateManagerObj& rSrc = *(RPGolSimulateManagerObj*)pSrcArg;
 
     rObj.field_50 = 1;
-    fn_8029A3FC((Unk802973F4Ball*)pObjArg, (Unk802973F4Ball*)pSrcArg, 0);
+    fn_8029A3FC((RPGolSimulateManagerObj*)pObjArg,
+                (RPGolSimulateManagerObj*)pSrcArg, 0);
 
     f32 v0 = rSrc.field_D8;
     f32 v1 = rSrc.field_DC;
@@ -2170,7 +2098,6 @@ extern "C" void fn_8029A5EC(void* pObjArg, void* pSrcArg, void* pOtherArg) {
         rObj.field_14A = pOther->field_14A;
     }
 }
-
 
 /**
  * @brief Initializes the ball object's transform and state
@@ -2234,8 +2161,6 @@ extern "C" void fn_8029A724(RPGolSimulateManagerObj* pObj) {
         pObj->field_140->create();
     }
 }
-
-
 
 extern "C" void* fn_802922EC(void* pObj);
 
@@ -2303,30 +2228,6 @@ extern "C" void fn_8029A898(RPGolSimulateManagerObj* pObj) {
     pObj->mA0.mIndex = 0;
 }
 
-
-
-// Sound handle array embedded in the sound actor (vtable at actor offset 0x3C)
-struct RPGolBall8029B0CCHandles {
-    void* mVtbl;       // at 0x0
-    u32 mCount;        // at 0x4
-    u32 mUnkC;         // at 0x8
-    u8 mHandles[0x20]; // at 0xC
-};
-
-// Sound actor embedded at 0x10 of the destroyed object
-struct RPGolBall8029B0CCActor {
-    void* mVtbl;                          // at 0x0
-    u8 pad_04[0x38];                      // at 0x4
-    RPGolBall8029B0CCHandles mHandles;    // at 0x3C
-};
-
-// Object destroyed by fn_8029B0CC (its own vtable sits after the actor)
-struct RPGolBall8029B0CCObj {
-    u8 pad_00[0x10];                      // at 0x0
-    RPGolBall8029B0CCActor mActor;        // at 0x10
-    void* mVtbl;                          // at 0x78
-};
-
 extern "C" void __destroy_arr(void* pArray, void* pDtor, int size, int count);
 extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle, int freeFlag);
 extern "C" void __dt__Q23EGG8DisposerFv(void* pObj, int freeFlag);
@@ -2337,53 +2238,3 @@ extern "C" u8 lbl_803C3E14[];
 extern "C" void* spSoundArchivePlayer__12RPSndUtility;
 extern "C" void* GetSoundPlayer__Q34nw4r3snd18SoundArchivePlayerFUl(void* pPlayer, u32 idx);
 extern "C" void StopAllSound__Q34nw4r3snd11SoundPlayerFi(void* pPlayer, int arg);
-
-/**
- * @brief Destroys the sound actor of the ball object, optionally freeing it
- *
- * @param pArg Object (the sound actor sits at +0x10)
- * @param freeFlag Frees the object when positive
- */
-extern "C" void* fn_8029B0CC(void* pArg, int freeFlag) {
-    u32 i;
-    RPGolBall8029B0CCObj* pObj = (RPGolBall8029B0CCObj*)pArg;
-
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            pObj->mVtbl = lbl_803C3E14;
-            pObj->mActor.mVtbl = lbl_803C3E14 + 8;
-            pObj->mActor.mHandles.mVtbl = lbl_803C3E14 + 0x2C;
-
-            for (i = 0; i < *(u32*)((u8*)spSoundArchivePlayer__12RPSndUtility + 0x30);
-                 i++) {
-                StopAllSound__Q34nw4r3snd11SoundPlayerFi(
-                    GetSoundPlayer__Q34nw4r3snd18SoundArchivePlayerFUl(
-                        spSoundArchivePlayer__12RPSndUtility, i),
-                    0);
-            }
-
-            if (pObj != NULL) {
-                if (&pObj->mActor != NULL) {
-                    if (&pObj->mActor.mHandles != NULL) {
-                        pObj->mActor.mHandles.mCount = 0;
-                        pObj->mActor.mHandles.mUnkC = 0;
-                        __destroy_arr(pObj->mActor.mHandles.mHandles,
-                                      (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4, 8);
-                    }
-
-                    if (&pObj->mActor != NULL) {
-                        pObj->mActor.mVtbl = __vt__19RPSndAudioActorBase;
-                        List_Remove__Q24nw4r2utFPQ34nw4r2ut4ListPv(
-                            sActorList__19RPSndAudioActorBase, &pObj->mActor);
-                        __dt__Q23EGG8DisposerFv(&pObj->mActor, 0);
-                    }
-                }
-            }
-        }
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}

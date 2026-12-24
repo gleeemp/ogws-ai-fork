@@ -1,6 +1,5 @@
 #ifndef RP_SPORTS_BSB_8026D800_H
 #define RP_SPORTS_BSB_8026D800_H
-#include <Pack/RPGraphics/RPGrpScreen.h>
 #include <Pack/RPUtility/RPUtlObject.h>
 #include <Pack/types_pack.h>
 
@@ -16,6 +15,7 @@
  ******************************************************************************/
 
 // Forward declarations
+class RPGrpScreen;
 class RPSysMiddleDB;
 
 /**
@@ -44,9 +44,13 @@ struct Unk804BF730 {
     //! Passed to fn_801EFA00 (RPTns_8024846C), as RPBow_8032ADD8 passes the
     //! player layout it keeps at 0x68 to the same function.
     void* mpUnk68;    // at 0x68
+    //! Layout fn_801F5634 recolours, as the tennis states pass it
     void* mpUnk6C;    // at 0x6C
     void* mpUnk70;    // at 0x70
-    char unk74[0x90 - 0x74];
+    //! Intro medal fn_801FBEB4 and fn_801FBE98 update (RPGol_802AAF88 and the
+    //! tennis states pass this word to them)
+    void* mpUnk74;    // at 0x74
+    char unk78[0x90 - 0x78];
     Unk804BF730DB* mpUnk90; // at 0x90
 };
 
@@ -158,6 +162,11 @@ public:
     virtual void Unk38();   // at 0x38
     virtual void Unk3C();   // at 0x3C
     virtual void Unk40();   // at 0x40
+    virtual void Unk44();   // at 0x44
+    virtual void Unk48();   // at 0x48
+    virtual void Unk4C();   // at 0x4C
+    virtual void Unk50();   // at 0x50
+    virtual void Unk54();   // at 0x54
 
 public:
     Unk803C17F8 mNode;          // at 0x2C
@@ -591,6 +600,13 @@ public:
     Unk8026E440(s32 id, const nw4r::math::VEC3& rPos,
                 const nw4r::math::VEC3& rAt, f32 fovy);
     virtual ~Unk8026E440(); // at 0x8
+
+
+    //! Sets the camera the shot moves and its screen
+    void setUp(Unk8026E440Target* pTarget, RPGrpScreen* pScreen) {
+        mpUnk30 = pTarget;
+        mpUnk34 = pScreen;
+    }
 
     s32 mUnk04;                 // at 0x4
     nw4r::math::VEC3 mUnk08;    // at 0x8

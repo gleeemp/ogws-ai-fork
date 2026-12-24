@@ -62,7 +62,7 @@ extern "C" void fn_8031F28C(void* pObj, s32 arg);
 extern "C" void fn_8031FCB4(nw4r::math::VEC3* pOut, void* pObj);
 extern "C" void fn_8031B3F4(void* pObj);
 extern "C" f32 fn_8031B388(void* pObj);
-extern "C" void fn_8031663C(void* pObj, void* pArg);
+extern "C" void fn_8031663C(void* pObj, void* pFrustum, void* pArg);
 extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj);
 extern u8 lbl_804BF9E0;
 extern u8 lbl_804BF9D9;
@@ -75,9 +75,8 @@ extern void* lbl_804BF740;
  * @param pObj Unknown object
  * @return Whether the scene is in state 8
  */
-// TODO(fork): 94.88% registers: the real virtual calls are in; what is left is
-// the constant register assignment at the top, the stack slots of the two VEC3
-// locals and the branch layout of the two bool chains.
+// TODO(fork): 99.94% scheduling: the five stores of the lane vector and of the
+// model fields still come out in another order than retail's.
 extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
     bool isReady;
     s32 i;
@@ -171,9 +170,9 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
 
     if (pObj->view_0x34.field_0x3C < 4) {
         if (pObj->bytes_0x70.field_0x72 != 0 || pObj->view_0x34.field_0x3C == 0) {
-            pObj->view_0x00.pSoundActor->holdSound(0x39);
+            pObj->view_0x00.pSoundActor->holdSound((unsigned int)0x39);
         } else {
-            pObj->view_0x00.pSoundActor->holdSound(0x3D);
+            pObj->view_0x00.pSoundActor->holdSound((unsigned int)0x3D);
         }
         pObj->view_0x00.pContext->SetNpcStateFlags(0);
     } else {
@@ -191,8 +190,8 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
     pObj->view_0x00.pLaneManager->UpdateBallsMdl(
         (Bowling::SceneObjectManager*)pObj->view_0x00.pUnk_0x08);
 
-    nw4r::math::VEC3 laneVec;
     nw4r::math::VEC3 vec;
+    nw4r::math::VEC3 laneVec;
     fn_8031FCB4(&vec, pObj->view_0x00.pUnk_0x0C);
     u8* pModel = (u8*)pObj->view_0x00.pUnk_0x10;
     *(f32*)(pModel + 0x17C) = vec.x;
@@ -201,16 +200,23 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
 
     u8* pLane = *(u8**)((u8*)pObj->view_0x00.pLaneManager + 0x4);
     u8* pModel2 = (u8*)pObj->view_0x00.pUnk_0x10;
-    laneVec.x = *(f32*)(pLane + 0x1F08);
-    laneVec.y = *(f32*)(pLane + 0x1F18);
     laneVec.z = *(f32*)(pLane + 0x1F28);
+    laneVec.y = *(f32*)(pLane + 0x1F18);
+    laneVec.x = *(f32*)(pLane + 0x1F08);
     *(f32*)(pModel2 + 0x188) = laneVec.x;
     *(f32*)(pModel2 + 0x18C) = laneVec.y;
     *(f32*)(pModel2 + 0x190) = laneVec.z;
     fn_8031B3F4((u8*)pObj->view_0x00.pUnk_0x10);
 
     s32 state = *(s32*)((u8*)pObj->view_0x00.pUnk_0x10 + 0x328);
-    int isPlayerTurn = (state >= 3 && state <= 6) || (state >= 10 && state <= 17);
+    bool isPlayerTurn;
+    if (state >= 3 && state <= 6) {
+        isPlayerTurn = true;
+    } else if (state >= 10 && state <= 17) {
+        isPlayerTurn = true;
+    } else {
+        isPlayerTurn = false;
+    }
     *(s32*)(*(u8**)((u8*)pObj->view_0x00.pUnk_0x08 + 0x4) + 0x48) =
         isPlayerTurn ? 0 : -1;
 
@@ -229,12 +235,19 @@ extern "C" bool fn_8032EB10(Bowling::Unk8032EA58* pObj) {
     *(f32*)(pTarget + 0x7C) = fn_8031B388((u8*)pObj->view_0x00.pUnk_0x10);
 
     state = *(s32*)((u8*)pObj->view_0x00.pUnk_0x10 + 0x328);
-    isPlayerTurn = (state >= 3 && state <= 6) || (state >= 10 && state <= 17);
+    if (state >= 3 && state <= 6) {
+        isPlayerTurn = true;
+    } else if (state >= 10 && state <= 17) {
+        isPlayerTurn = true;
+    } else {
+        isPlayerTurn = false;
+    }
     pObj->view_0x00.pLaneManager->UpdateLaneItems(
         (int)(u8*)pObj->view_0x00.pUnk_0x10, *(void**)((u8*)pObj->view_0x00.pUnk_0x10 + 0x178),
         (Bowling::SomeUnkManager0*)pObj->view_0x00.pUnk_0x08, isPlayerTurn);
 
-    fn_8031663C(pObj->view_0x00.pUnk_0x08, *(void**)((u8*)pObj->view_0x00.pUnk_0x10 + 0x178));
+    fn_8031663C(pObj->view_0x00.pUnk_0x08, *(void**)((u8*)pObj->view_0x00.pUnk_0x10 + 0x178),
+                pObj->view_0x00.pUnk_0x10);
     fn_8032F6F8(pObj->view_0x00.pSceneState);
 
     return pObj->view_0x34.field_0x3C == 8;
@@ -632,14 +645,18 @@ static inline void PlaySoundEffectAndFanfare(RPSndAudioMgr* pSnd, u32 id,
  *
  * @param pObj Unknown object
  */
-// TODO(fork): 94.63% registers: the members and virtual calls are typed; what is
-// left is the frame (0xA0 against retail's 0xB0, from the saved-state copy's
-// staging slots) and the callee-saved register allocation of the copy loops.
+// TODO(fork): 97.77% registers: the three pin-status copies go through
+// RPBowPinDefault already; what is left is the callee-saved registers of the
+// lane copy loop (retail numbers its base r16 and its offset r14, ours r14/r18)
+// and the frame (0xA0 against retail's 0xB0, a five-word copy the render block
+// stages on the stack and never reads). The 0x70 object's RPBowPinDefault cast
+// wants its class declared.
 extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj) {
     u8* p = (u8*)pObj;
 
     if ((s8)lbl_804BF9D0 == 0) {
-        for (u8* pEntry = lbl_804BC218 + 0x3C; pEntry < lbl_804BC218 + 0xC1C; pEntry += 0x4C) {
+        u8* pEntry = lbl_804BC218 + 0x3C;
+        do {
             *(s32*)(pEntry + 0x0C) = -1;
             *(s32*)(pEntry + 0x08) = -1;
             *(s32*)(pEntry + 0x04) = -1;
@@ -653,7 +670,8 @@ extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj) {
                 *(s32*)(pSub + 0x00) = -1;
                 *(s32*)(pSub + 0x10) = 10;
             }
-        }
+            pEntry += 0x4C;
+        } while (pEntry < lbl_804BC218 + 0xC1C);
 
         *(s32*)(lbl_804BC218 + 0xC2C) = -1;
         *(s32*)(lbl_804BC218 + 0xC28) = -1;
@@ -686,16 +704,16 @@ extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj) {
     *(u8*)(lbl_804BC218 + 0xC64) = *(u8*)(p + 0x2F);
 
     if (pObj->pLaneTable_0x68 != NULL) {
-        u8* pBase = lbl_804BC218;
-        u8* pEntry = lbl_804BC218 + 0x3C;
-        s32 index = 0;
         s32 offset = 0;
+        u8* pEntry = lbl_804BC218 + 0x3C;
+        u8* pBase = lbl_804BC218;
+        s32 index = 0;
 
         *(s32*)(pBase + 0x38) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x08);
         do {
+            s32 src = 0;
             u8* pDst = pEntry;
             s32 i = 0;
-            s32 src = 0;
 
             do {
                 memcpy(pDst, (u8*)pObj->pLaneTable_0x68 + offset + src + 0x74, 0x4C);
@@ -717,21 +735,14 @@ extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj) {
 
         s32 laneIdx = pObj->pLaneTable_0x68->VF_0x0C();
         *(u8*)(lbl_804BC218 + 0xC1C) = *(u8*)(*(u8**)((u8*)pObj->pLaneTable_0x68 + 0x28) + laneIdx);
-        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x38);
-        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x3C);
-        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x40);
-        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x44);
-        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x48);
+        *(RPBowPinDefault*)(lbl_804BC218 + 0xC20) = pObj->pLaneTable_0x68->field_0x38;
         *(u8*)(lbl_804BC218 + 0xC55) = 0;
         *(s32*)(lbl_804BC218 + 0xC58) = *(s32*)((u8*)pObj->pLaneTable_0x68 + 0x30);
     }
 
     if (pObj->pUnk_0x70 != NULL) {
-        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)(pObj->pUnk_0x70 + 0xBC);
-        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)(pObj->pUnk_0x70 + 0xC0);
-        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)(pObj->pUnk_0x70 + 0xC4);
-        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)(pObj->pUnk_0x70 + 0xC8);
-        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)(pObj->pUnk_0x70 + 0xCC);
+        RPBowPinDefault pins = *(RPBowPinDefault*)(pObj->pUnk_0x70 + 0xBC);
+        *(RPBowPinDefault*)(lbl_804BC218 + 0xC20) = pins;
 
         s32 v70 = *(s32*)(pObj->pUnk_0x70 + 0xB4);
         if (v70 < 0) {
@@ -748,11 +759,7 @@ extern "C" void fn_8032F6F8(Bowling::Unk8032EA58* pObj) {
     }
 
     if (pObj->pPinTable_0x6C != NULL) {
-        *(s32*)(lbl_804BC218 + 0xC20) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x38C);
-        *(s32*)(lbl_804BC218 + 0xC24) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x390);
-        *(s32*)(lbl_804BC218 + 0xC28) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x394);
-        *(s32*)(lbl_804BC218 + 0xC2C) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x398);
-        *(s32*)(lbl_804BC218 + 0xC30) = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x39C);
+        *(RPBowPinDefault*)(lbl_804BC218 + 0xC20) = pObj->pPinTable_0x6C->field_0x38C;
 
         s32 v6C = *(s32*)((u8*)pObj->pPinTable_0x6C + 0x3CC);
         if (v6C < 0) {

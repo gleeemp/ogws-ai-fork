@@ -1,0 +1,30 @@
+{
+  "memory": {
+    "spInstance__13RPSndAudioMgr": "0x10100000",
+    "0x10100000+0x970": {"bytes": "01"}
+  },
+  "cases": [
+    {
+      "regs": {"r5": 0, "r6": 1},
+      "memory": {
+        "@r3+0x0": {"bytes": "01"},
+        "lbl_80387EA0+0x5CC": {"bytes": "42474D"}
+      }
+    },
+    {
+      "regs": {"r5": 1, "r6": 1},
+      "memory": {
+        "@r3+0x0": {"bytes": "00"},
+        "lbl_80387EA0+0x5E0": {"bytes": "42474D"}
+      }
+    },
+    {
+      "regs": {"r5": 2, "r6": 1},
+      "memory": {
+        "@r3+0x0": {"bytes": "03"},
+        "lbl_80387EA0+0x5F5": {"bytes": "42474D"}
+      }
+    },
+    {}
+  ]
+}

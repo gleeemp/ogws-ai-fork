@@ -263,9 +263,15 @@ struct TrainingResultNodeInfo { // fabricated: read by fn_801F17D4
     const char* pAnmNameC;         // at 0x1C
 };
 
-// TODO(fork): 94.63% registers: the frame, the case-block order and the instruction stream match retail; only
-// the callee-saved allocation differs, shifted three registers (retail keeps this/pArchive/pMessage in
-// r24-r26, this body gets r27-r29).
+// TODO(fork): 94.63% registers: 276 instructions against retail's 279, and 262 of the 279 are the same
+// instruction once register names are ignored, so the loss is three address copies and one sunk store. Retail
+// keeps a caller-saved copy of each name block's base (table + 0x0, + 0x14, + 0x38) and loads every element after
+// the first through it; this front end folds that address into the table register. Tried here and refuted:
+// aggregate list, element statements, a named pointer per block, (ppName + k)[i], the extern indexed directly
+// (90.35%: the base is then no longer hoisted), indexed and walking copy loops, memcpy, a template copy helper.
+// One store moves as well: retail zeroes the node-info words 0x1c..0x34 and writes word 0x18 last, this body
+// zeroes them ascending. Those three instructions also shift the whole callee-saved map (this/pArchive/pMessage
+// land in r27-r29 where retail has r24-r26).
 /**
  * @brief Builds the layout, panes and list of the training result screen
  *

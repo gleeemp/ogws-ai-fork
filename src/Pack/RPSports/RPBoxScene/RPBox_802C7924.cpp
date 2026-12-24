@@ -39,7 +39,6 @@ extern "C" s32 lbl_804C4D08;
 extern "C" s32 lbl_804C4D0C;
 extern "C" s32 lbl_804C4D10;
 extern "C" s32 lbl_804C4D14;
-extern "C" f32 lbl_804C4D18;
 extern "C" f32 lbl_804BE8D0;
 extern "C" void fn_801BB190(Unk802C9A24Obj* pObj);
 extern "C" void fn_802C7924(Unk802C7924* pObj, f32 value);
@@ -53,9 +52,9 @@ extern "C" u8* fn_802DDF2C(void* pObj, int arg);
 extern "C" u8* fn_802F4180(void* pObj);
 extern "C" void fn_801C29F0(void* pObj);
 extern "C" void fn_801C2BEC();
-extern "C" void fn_801C2CD0();
+extern "C" void fn_801C2CD0(Unk802C7924Obj* pObj);
 extern "C" void fn_802DBEE8(void* pObj, void* pOther, int arg);
-extern "C" void fn_802DBE4C(void* pObj);
+extern "C" void fn_802DBE4C(void* pObj, void* pOther);
 extern "C" void fn_802DBC2C(void* pObj);
 extern "C" void fn_802DC1C4(void* pObj);
 extern "C" void fn_802DC27C(void* pObj);
@@ -66,8 +65,8 @@ extern "C" void fn_802E02E8(void* pObj);
 extern "C" void fn_802E8698(void* pObj);
 extern "C" void fn_802F90D0(void* pObj);
 extern "C" void fn_802F917C(void* pObj);
-extern "C" void fn_802F9260(void* pObj);
-extern "C" void fn_802F9354(void* pObj);
+extern "C" void fn_802F9260(void* pObj, void* pOther);
+extern "C" void fn_802F9354(void* pObj, void* pOther);
 extern "C" void fn_802F9404(void* pObj);
 extern "C" void fn_802FB720(void* pObj);
 extern "C" void fn_802FB7E8(void* pObj);
@@ -76,16 +75,6 @@ extern "C" void fn_802FB8EC(void* pObj, void* pOther);
 extern "C" void fn_802FB958(void* pObj);
 
 extern Unk804BF958_Mgr* lbl_804BF958;
-extern const f32 lbl_804C4CD8;
-extern const f32 lbl_804C4CA8;
-extern const f32 lbl_804C4CB0;
-extern const f32 lbl_804C4CC0;
-extern const f32 lbl_804C4CC4;
-extern const f32 lbl_804C4CC8;
-extern const f32 lbl_804C4CCC;
-extern const f32 lbl_804C4CD0;
-extern const f32 lbl_804C4D00;
-extern const f32 lbl_804C4D04;
 
 extern "C" u8 lbl_803C8994[];
 extern "C" u8 lbl_803C8988[];
@@ -198,7 +187,7 @@ extern "C" void fn_802CA774(Unk802C7924Obj* pObj) {
 
     pObj->unk430 = (Unk802C9BCC_EntryHolder*)new Unk803C98D0;
 
-    lbl_804BE8D0 = lbl_804C4D18;
+    lbl_804BE8D0 = 1.0f;
 }
 
 /**
@@ -250,14 +239,15 @@ extern "C" void fn_802CA644(Unk802C7924Obj* pObj) {
     fn_801C29F0(pObj->unk438);
 }
 
-// TODO(fork): 94.95% registers: case 6 stores an uninitialized timer (retail keeps it in r6) and the sub-object pointer stays in a register where retail reloads it
+// TODO(fork): 98.25% registers: the 0/1/7 block's a/prev/p land in r3/r4/r7 where retail has r4/r7/r3, the 2/3/4
+// timer and sub-object pointer swap r5/r6, and case 6 stores retail's uninitialized r6 timer (our -w err refuses it)
 /**
  * @brief Configures the sub-objects of this object for the current state
  *
  * @param pObj Object
  */
 extern "C" void fn_802CA3AC(Unk802C7924Obj* pObj) {
-    fn_801C2CD0();
+    fn_801C2CD0(pObj);
     fn_802E8698(pObj->unk434);
 
     switch (lbl_804BF958->unkAC->unk0) {
@@ -324,9 +314,9 @@ extern "C" void fn_802CA3AC(Unk802C7924Obj* pObj) {
         p->unk1E = timer;
 
         if (lbl_804BF958->unkAC->unk0 == 4) {
-            p->unk100 = pObj->unk430;
+            pObj->unk414->unk100 = pObj->unk430;
         } else {
-            p->unkFC = pObj->unk418;
+            pObj->unk414->unkFC = pObj->unk418;
         }
 
         Unk802C9BCC_Sub* q = pObj->unk418;
@@ -334,12 +324,12 @@ extern "C" void fn_802CA3AC(Unk802C7924Obj* pObj) {
         q->unk1B = -1;
         q->unk1C = 0;
         q->unk1E = 0x20;
-        q->unkFC = pObj->unk414;
+        pObj->unk418->unkFC = pObj->unk414;
 
         if (lbl_804BF958->unkAC->unk0 == 3) {
-            q->unk104 = pObj->unk42C;
+            pObj->unk418->unk104 = pObj->unk42C;
         } else if (lbl_804BF958->unkAC->unk0 == 4) {
-            q->unk100 = pObj->unk430;
+            pObj->unk418->unk100 = pObj->unk430;
         }
         break;
     }
@@ -396,7 +386,6 @@ extern "C" void fn_802CA314(Unk802C7924Obj* pObj) {
     fn_801C2C38(pObj);
 }
 
-// TODO(fork): 99.78% registers: retail keeps the 0x414 entry in r4 across the flags and 0x14 loads
 /**
  * @brief Updates the shadow objects of this object
  *
@@ -445,7 +434,7 @@ extern "C" void fn_802CA0A0(Unk802C7924Obj* pObj) {
             if (p->unk414->unkC & 1) {
                 if (p->unk414->unk14 == 0) {
                     if (pObj->unk430->unkC & 1) {
-                        fn_802F9260(pObj->unk430);
+                        fn_802F9260(pObj->unk430, p->unk414);
                     }
                     if (pObj->unk42C->unkC & 1) {
                         fn_802FB884(pObj->unk42C, p->unk414);
@@ -453,7 +442,7 @@ extern "C" void fn_802CA0A0(Unk802C7924Obj* pObj) {
                 }
 
                 if (((Unk802C9BCC_Sub*)pObj->unk40C)->unkC & 1) {
-                    fn_802DBE4C(p->unk414);
+                    fn_802DBE4C(p->unk414, pObj->unk40C);
                 }
 
                 fn_802DBC2C(p->unk414);
@@ -472,7 +461,7 @@ extern "C" void fn_802CA0A0(Unk802C7924Obj* pObj) {
 
         if (((Unk802C9BCC_Sub*)pObj->unk40C)->unkC & 1) {
             if (pObj->unk430->unkC & 1) {
-                fn_802F9354(pObj->unk430);
+                fn_802F9354(pObj->unk430, pObj->unk40C);
             }
             if (pObj->unk42C->unkC & 1) {
                 fn_802FB8EC(pObj->unk42C, pObj->unk40C);
@@ -502,15 +491,20 @@ extern "C" void fn_802CA0A0(Unk802C7924Obj* pObj) {
     }
 }
 
-// TODO(fork): 11.88% other: GC/3.0a5.2 sibling-calls this wrapper (`b fn_801C2B64`); retail keeps the
-// LR frame, as the MetroTRK twin built with GC/2.7 does. No return-type shape gives the frame without a conversion.
 /**
  * @brief Enters the models of the scene
  *
  * @param pObj Object
  */
+// @bug The frame in retail shows the original tested the call's result, but
+// fn_801C2B64 never sets one (its unit declares it void): the guard is dead.
 extern "C" void fn_802CA080(void* pObj) {
-    fn_801C2B64(pObj);
+    // The guard is what keeps retail's LR frame (a plain call is sibling-called);
+    // the callee's definition returns nothing, so its test reads an undefined
+    // value, the original's quirk.
+    if (!fn_801C2B64(pObj)) {
+        return;
+    }
 }
 
 /**
@@ -521,6 +515,10 @@ extern "C" void fn_802CA07C() {
 }
 
 // TODO(fork): 96.15% registers: case block order and two register swaps
+static inline Unk804BF958_State* GetState(const Unk804BF958_Mgr* pMgr) {
+    return pMgr->unkAC;
+}
+
 /**
  * @brief Sets the state of the sub-objects of this object
  *
@@ -534,33 +532,27 @@ extern "C" void fn_802C9F50(Unk802C7924Obj* pObj) {
 
     switch (pState->unk4) {
     case 0:
-        a = 1;
-        b = 1;
+        a = b = 1;
         break;
     case 1:
-        a = 2;
-        b = 2;
+        a = b = 2;
         break;
     case 2:
-        a = 3;
-        b = 3;
+        a = b = 3;
         break;
     case 3:
     case 4:
-        a = 4;
-        b = 4;
-        break;
-    case 5:
-        a = 6;
-        b = 6;
+        a = b = 4;
         break;
     case 6:
         a = 5;
         b = 5;
         break;
+    case 5:
+        a = b = 6;
+        break;
     case 8:
-        a = 7;
-        b = 7;
+        a = b = 7;
         break;
     case 9:
         if (pState->unk7 == 8 && pState->unk38 == 3) {
@@ -594,16 +586,17 @@ extern "C" void fn_802C9F50(Unk802C7924Obj* pObj) {
     }
 }
 
-// TODO(fork): 95.34% registers: the inlined fn_802C9BCC matches; the state reload before the inner switch and the a/b register order still differ
 /**
  * @brief Sets the state of the sub-objects of this object
  *
  * @param pObj Object
  */
 extern "C" void fn_802C9DB4(Unk802C7924Obj* pObj) {
-    Unk804BF958_State* pState = lbl_804BF958->unkAC;
-    s32 a = lbl_804C4D10;
-    s32 b = lbl_804C4D14;
+    s32 b;
+    s32 a;
+    Unk804BF958_State* pState = GetState(lbl_804BF958);
+    a = lbl_804C4D10;
+    b = lbl_804C4D14;
     s32 frame = (s32)pState->unk8;
 
     switch (pState->unk4) {
@@ -746,21 +739,23 @@ extern "C" Unk802C9BCC_Entry* fn_802C9BCC(Unk802C7924Obj* pObj, int kind) {
     }
     case 3: {
         Unk802C9BCC_EntryHolder* pSub = pObj->unk42C;
+        Unk802C9BCC_Entry* pEntry = (Unk802C9BCC_Entry*)pSub;
 
         if (pSub != NULL) {
-            return &pSub->entry;
+            pEntry = &pSub->entry;
         }
 
-        return (Unk802C9BCC_Entry*)pSub;
+        return pEntry;
     }
     case 4: {
         Unk802C9BCC_EntryHolder* pSub = pObj->unk430;
+        Unk802C9BCC_Entry* pEntry = (Unk802C9BCC_Entry*)pSub;
 
         if (pSub != NULL) {
-            return &pSub->entry;
+            pEntry = &pSub->entry;
         }
 
-        return (Unk802C9BCC_Entry*)pSub;
+        return pEntry;
     }
     }
 
@@ -819,10 +814,10 @@ extern "C" Unk802C9A24Obj* fn_802C9A24(Unk802C9A24Obj* pObj, u32 flags,
         pObj->unk98 = (Unk802C9830_98*)::operator new(0x3C);
     }
 
-    pObj->unk54 = lbl_804C4CD0;
+    pObj->unk54 = 0.01f;
     pObj->unk48 = 0x1E;
-    pObj->unk4C = lbl_804C4D04;
-    pObj->unk50 = lbl_804C4CC8;
+    pObj->unk4C = 0.2f;
+    pObj->unk50 = 0.1f;
 
     Unk802C9B34Socket* pSocket = new Unk802C9B34Socket();
     pObj->unk74 = pSocket;
@@ -838,7 +833,7 @@ extern "C" Unk802C9A24Obj* fn_802C9A24(Unk802C9A24Obj* pObj, u32 flags,
  */
 extern "C" void fn_802C99E0(Unk802C9A24Obj* pObj) {
     pObj->unk0 = 1;
-    pObj->unk4 = lbl_804C4CD8;
+    pObj->unk4 = 0.5f;
     fn_801BB328(pObj);
     pObj->unk88 = 0;
 }
@@ -852,28 +847,28 @@ extern "C" void fn_802C9830(Unk802C9A24Obj* pObj) {
     for (int i = 0; i < 3; i++) {
         Unk802C9830_98* p = &pObj->unk98[i];
 
-        p->unk4 = lbl_804C4CB0;
-        p->unk0 = lbl_804C4CB0;
-        p->unk8 = lbl_804C4CCC;
-        p->unkC = lbl_804C4CD0;
+        p->unk4 = 0.0f;
+        p->unk0 = 0.0f;
+        p->unk8 = 0.3f;
+        p->unkC = 0.01f;
         p->unk10 = 0;
         p->unk12 = 10;
     }
 
     Unk802C9830_A0* pA0 = pObj->unkA0;
-    pA0->unk4C = lbl_804C4CB0;
-    pA0->unk50 = lbl_804C4CB0;
+    pA0->unk4C = 0.0f;
+    pA0->unk50 = 0.0f;
     pA0->unk48 = 0;
-    pA0->unk58 = lbl_804C4CC0;
-    pA0->unk5C = lbl_804C4CC4;
-    pA0->unk54 = lbl_804C4CC8;
+    pA0->unk58 = 1.05f;
+    pA0->unk5C = 0.4f;
+    pA0->unk54 = 0.1f;
     pA0->unk60 = 0;
     pA0->unk61 = 6;
-    pA0->unk64 = lbl_804C4CB0;
+    pA0->unk64 = 0.0f;
     pA0->unk68 = 0;
-    pObj->unkA0->unk58 = lbl_804C4D00;
-    pObj->unkA0->unk5C = lbl_804C4D00;
-    pObj->unkA0->unk54 = lbl_804C4D04;
+    pObj->unkA0->unk58 = 0.6f;
+    pObj->unkA0->unk5C = 0.6f;
+    pObj->unkA0->unk54 = 0.2f;
     pObj->unkA0->unk61 = 10;
 
     PSMTXIdentity(pObj->unk9C->unk18);
@@ -881,16 +876,16 @@ extern "C" void fn_802C9830(Unk802C9A24Obj* pObj) {
     pObj->unk9C->unk0 = RPUtlDohMath::VEC3_ZERO;
     pObj->unk9C->unkC = RPUtlDohMath::VEC3_ZERO;
 
-    pObj->unk9C->unk4C = lbl_804C4CB0;
-    pObj->unk9C->unk48 = lbl_804C4CB0;
-    pObj->unk9C->unk50 = lbl_804C4CA8;
-    pObj->unk9C->unk5C = lbl_804C4CA8;
-    pObj->unk9C->unk58 = lbl_804C4CA8;
-    pObj->unk9C->unk54 = lbl_804C4CA8;
-    pObj->unk9C->unk60 = lbl_804C4CC4;
+    pObj->unk9C->unk4C = 0.0f;
+    pObj->unk9C->unk48 = 0.0f;
+    pObj->unk9C->unk50 = 1.0f;
+    pObj->unk9C->unk5C = 1.0f;
+    pObj->unk9C->unk58 = 1.0f;
+    pObj->unk9C->unk54 = 1.0f;
+    pObj->unk9C->unk60 = 0.4f;
 
     pObj->unk90 = 100;
-    pObj->unk8C = lbl_804C4CB0;
+    pObj->unk8C = 0.0f;
     pObj->unk80 = 0;
     fn_801C72A0(pObj->unk74);
 
@@ -1312,7 +1307,6 @@ extern "C" void* fn_802C7B78(void* pObj, int freeFlag) {
     return pObj;
 }
 
-// TODO(fork): 99.40% registers: .sdata2 pool is 8 bytes off retail and two float temporaries swap registers
 /**
  * @brief Advances the state machine of this object
  *
@@ -1324,7 +1318,7 @@ extern "C" void fn_802C7924(Unk802C7924* pObj, f32 value) {
     f32 d4 = value - pObj->unk4;
     pObj->unk4 = value;
 
-    f32 ad8 = __fabsf(d8);
+    f32 ad8 = nw4r::math::FAbs(d8);
     f32 k = (d8 > 0.0f) ? 1.0f : -1.0f;
 
     switch (pObj->state) {
@@ -1332,10 +1326,10 @@ extern "C" void fn_802C7924(Unk802C7924* pObj, f32 value) {
         if (pObj->unk8 != 0.0f) {
             pObj->unk8 = 0.0f;
         }
-        if (__fabsf(d4) >= pObj->unkC) {
+        if (nw4r::math::FAbs(d4) >= pObj->unkC) {
             pObj->unk8 = value;
-            pObj->unk1C = 0.0f;
             pObj->unk20 = (s8)k;
+            pObj->unk1C = 0.0f;
             pObj->state = 1;
             pObj->unk18 = 0;
         }
@@ -1345,7 +1339,7 @@ extern "C" void fn_802C7924(Unk802C7924* pObj, f32 value) {
             if (ad8 >= pObj->unk10) {
                 pObj->unk18 = 0;
                 pObj->state = 2;
-            } else if (__fabsf(d4) < pObj->unkC) {
+            } else if (nw4r::math::FAbs(d4) < pObj->unkC) {
                 pObj->state = 0;
             }
         } else {

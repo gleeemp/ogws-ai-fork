@@ -153,7 +153,7 @@ struct Unk803885C8 {
     u32 mMessages[0x10][2]; // at 0x0
 };
 
-extern "C" Unk803885C8 lbl_803885C8;
+extern "C" const Unk803885C8 lbl_803885C8;
 extern "C" void fn_801FA420(Unk801FA014Obj* pObj);
 extern "C" void fn_801D79F0(void* p);
 extern "C" void fn_801D6AE4(void* p1, s32 a, s32 b, s32 c, s32 d, ...);
@@ -614,7 +614,7 @@ extern "C" s32 fn_801F9848(Unk801FA014Obj* pObj, s32 index) {
     return index;
 }
 
-// TODO(fork): 98.64% registers: the name pointer and the audio manager swap
+// TODO(fork): 99.46% registers: the name pointer and the audio manager swap
 // r29/r30, and the VEC2 temporaries take 0x30/0x28 where retail uses 0x10/0x08.
 // The extra test on the else branch is retail's: its else body opens with a
 // branch on the flags the `index != -1` test left, which a plain `else` cannot
@@ -685,11 +685,9 @@ extern "C" void fn_801FA014(Unk801FA014Obj* pObj) {
         return;
     }
 
-    u32 point[2];
-    point[0] = *(u32*)&pObj->mCursorPos.x;
-    point[1] = *(u32*)&pObj->mCursorPos.y;
+    nw4r::math::VEC2 point = pObj->mCursorPos;
 
-    s32 index = fn_801F99C0((Unk801F99C0Obj*)pObj, point);
+    s32 index = fn_801F99C0((Unk801F99C0Obj*)pObj, (const u32*)&point);
 
     if (index != -1) {
         if (index != pObj->mUnkD0 || pObj->mUnkD5 == 1) {
@@ -759,9 +757,9 @@ extern "C" void fn_801FA014(Unk801FA014Obj* pObj) {
     }
 }
 
-// TODO(fork): 96.93% registers: one retail instruction is missing, the second of the two jumps the
-// switch makes to its end, which no `default: break;` reproduces here, and the copy of the cursor
-// position into the argument slot is scheduled one instruction later than retail's.
+// TODO(fork): 99.01% registers: the switch's out-of-range path needs a second
+// `b` to the epilogue that retail kept after the dispatch tree, and no empty or
+// returning `default:` block reproduces it here.
 /**
  * @brief Moves the cursor while the mode it is in is counting down
  * @details In mode 0 the cursor runs down the frames of the item it points at
@@ -786,11 +784,10 @@ extern "C" void fn_801FA420(Unk801FA014Obj* pObj) {
 
             fn_801F9784((Unk801F9784Obj*)pObj);
 
-            u32 point[2];
-            point[0] = *(u32*)&pObj->mCursorPos.x;
-            point[1] = *(u32*)&pObj->mCursorPos.y;
+            nw4r::math::VEC2 point = pObj->mCursorPos;
 
-            s32 index = fn_801F99C0((Unk801F99C0Obj*)pObj, point);
+            s32 index = fn_801F99C0((Unk801F99C0Obj*)pObj,
+                                    (const u32*)&point);
 
             if (index == -1) {
                 if (pObj->mUnkD0 != index) {
@@ -829,8 +826,10 @@ extern "C" void fn_801FA420(Unk801FA014Obj* pObj) {
     }
 }
 
-// TODO(fork): 86.95% registers: the setup and the stream tail match, the
-// order of the pointers and registers inside them differs.
+// TODO(fork): 99.16% registers: all instructions match; the saved registers
+// of the text box loop and the audio tail rotate among r27-r30, and no
+// declaration order tried (counter inside, outside or at the top of the
+// function, hoisted table pointers) moves them to retail's numbering.
 /**
  * @brief Initializes the cursor screen
  * @details Winds the cursor animation to its first frame, binds the text boxes
@@ -855,6 +854,9 @@ extern "C" void fn_801FA6D8(Unk801FA014Obj* pObj, Unk801FA5B8Vt* pUnk5B0) {
     s32 mode;
 
     switch (RPSysQueuedScene::instance()->getNextSceneID()) {
+    case RPSysSceneCreator::ESceneID_RPTnsScene:
+        mode = 0;
+        break;
     case RPSysSceneCreator::ESceneID_RPBsbScene:
         mode = 1;
         break;
@@ -864,9 +866,6 @@ extern "C" void fn_801FA6D8(Unk801FA014Obj* pObj, Unk801FA5B8Vt* pUnk5B0) {
     case RPSysSceneCreator::ESceneID_RPGolScene:
     case RPSysSceneCreator::ESceneID_RPGolCourseSelectScene:
         mode = 3;
-        break;
-    case RPSysSceneCreator::ESceneID_RPTnsScene:
-        mode = 0;
         break;
     case RPSysSceneCreator::ESceneID_RPBoxScene:
         mode = 4;

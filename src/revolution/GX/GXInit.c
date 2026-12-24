@@ -8,7 +8,15 @@ void __GXPEInit(void);
 void __GXAbort(void);
 void __GXSetTmemConfig(u32 config);
 
-extern u16* __memReg;
+extern volatile u16* __memReg;
+
+volatile u32* __piReg = NULL;
+volatile u16* __cpReg = NULL;
+volatile u16* __peReg = NULL;
+volatile u16* __memReg = NULL;
+
+GXData gxData;
+GXData* const __GXData = &gxData;
 
 static GXFifoObj FifoObj;
 

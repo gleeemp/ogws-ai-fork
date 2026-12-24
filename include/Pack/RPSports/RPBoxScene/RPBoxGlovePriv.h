@@ -98,11 +98,7 @@ struct UnkBoxRound {
     u32 mUnk44;               // at 0x44
     //! Tells whether a boxer is down at the end of the round
     bool IsDown(u8 no) const {
-        bool down = false;
-        if (mState == 7 && (mDownFlags & (1 << no))) {
-            down = true;
-        }
-        return down;
+        return mState == 7 && (mDownFlags & (1 << no));
     }
 
     //! Tells whether a boxer has been hit

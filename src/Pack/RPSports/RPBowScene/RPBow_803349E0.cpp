@@ -39,8 +39,6 @@ struct Unk80335CE4 {
     void* pData;             // offset 0x0, size 0x4
     Unk80335CE4Data data;    // offset 0x4, size 0x3C
 };
-// TODO(fork): 75.09% registers: frame 0xb0 vs 0xd0 and the loop registers differ; the structure matches.
-
 struct Vec3 {
     f32 x; // at 0x0
     f32 y; // at 0x4
@@ -147,61 +145,63 @@ extern "C" void fn_80335CE4(Unk80335CE4* pObj, const Unk80335CE4Data* pData) {
  * @param radius Sphere radius
  * @return Number of objects collected
  */
-// TODO(fork): 71.18% registers: the bounds clamp and the hash walk match the sibling's shape, but retail spills
-// the six clamped cell indices to its frame (0x60..0x6c) where this body keeps them in registers, so the frame is
-// 0xb0 against 0xf0 and 228 instructions against 268.
+// TODO(fork): 95.12% registers: the clamps, the facing filter, the frame (0xf0) and the pointer copy in a
+// callee-saved register match retail, and the walk scales its byte offset twice as retail does. What is left is
+// the colouring of the centre and bounds block (retail holds the centre in f3/f2, this body in f2/f7, which
+// interleaves the stores differently) and one rotation in the duplicate scan (pArray in r4 against retail's r3).
 extern "C" s32 fn_803358B4(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCount,
                            const Vec3* pCenter, f32 radius) {
     Unk3554CMgr* pMgr = *ppMgr;
     Vec3 center;
-    f32 minX, minY, minZ;
-    f32 maxX, maxY, maxZ;
+    Vec3 min;
+    Vec3* pCenterPtr = &center;
+    Vec3 max;
     s32 iMinX, iMinY, iMinZ;
     s32 iMaxX, iMaxY, iMaxZ;
+    u32 x, y, z;
     s32 count = 0;
     s32 mask;
     s32 step;
+    s32 stepX;
     s32 bestY;
     s32 bestZ;
+    s32 maxYStep;
     Unk3554CObject* pObject;
     u16* pId;
-    Unk3554CObject* pPrevObject = NULL;
     Unk3554CObject* pBestObject = NULL;
-    u32 x, y, z;
-    f32 xSplit = lbl_804C6298;
-    f32 xLimit = 0.0f;
+    Unk3554CObject* pPrevObject = NULL;
 
     center.x = pCenter->x;
     center.y = pCenter->y;
     center.z = pCenter->z;
-    minX = center.x - radius;
-    minY = center.y - radius;
-    minZ = center.z - radius;
-    maxX = center.x + radius;
-    maxY = center.y + radius;
-    maxZ = center.z + radius;
-    iMinX = (s32)(minX - pMgr->field_0x14) - 1;
-    if (iMinX < 0) {
+    min.x = center.x - radius;
+    min.y = center.y - radius;
+    min.z = center.z - radius;
+    max.x = center.x + radius;
+    max.y = center.y + radius;
+    max.z = center.z + radius;
+    iMinX = (s32)(min.x - pMgr->field_0x14);
+    if (--iMinX < 0) {
         iMinX = 0;
     }
-    iMinY = (s32)(minY - pMgr->field_0x18) - 1;
-    if (iMinY < 0) {
+    iMinY = (s32)(min.y - pMgr->field_0x18);
+    if (--iMinY < 0) {
         iMinY = 0;
     }
-    iMinZ = (s32)(minZ - pMgr->field_0x1C) - 1;
-    if (iMinZ < 0) {
+    iMinZ = (s32)(min.z - pMgr->field_0x1C);
+    if (--iMinZ < 0) {
         iMinZ = 0;
     }
-    iMaxX = (s32)(maxX - pMgr->field_0x14) + 1;
-    if (iMaxX > ~pMgr->field_0x20) {
+    iMaxX = (s32)(max.x - pMgr->field_0x14);
+    if (++iMaxX > ~pMgr->field_0x20) {
         iMaxX = ~pMgr->field_0x20;
     }
-    iMaxY = (s32)(maxY - pMgr->field_0x18) + 1;
-    if (iMaxY > ~pMgr->field_0x24) {
+    iMaxY = (s32)(max.y - pMgr->field_0x18);
+    if (++iMaxY > ~pMgr->field_0x24) {
         iMaxY = ~pMgr->field_0x24;
     }
-    iMaxZ = (s32)(maxZ - pMgr->field_0x1C) + 1;
-    if (iMaxZ > ~pMgr->field_0x28) {
+    iMaxZ = (s32)(max.z - pMgr->field_0x1C);
+    if (++iMaxZ > ~pMgr->field_0x28) {
         iMaxZ = ~pMgr->field_0x28;
     }
 
@@ -209,42 +209,46 @@ extern "C" s32 fn_803358B4(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCo
         return 0;
     }
 
+    f32 xLimit = 0.0f;
+    f32 xSplit = lbl_804C6298;
+
     z = iMinZ;
     do {
         bestZ = 0xF4240;
         y = iMinY;
         do {
             bestY = 0xF4240;
-            s32 maxYStep = 0;
+            maxYStep = 0;
             x = iMinX;
             do {
-                u32 level = pMgr->field_0x2C;
-                u32 offset = (((z >> level) << pMgr->field_0x34) |
+                u8* pNode = (u8*)pMgr->field_0x0C;
+                s32 level = pMgr->field_0x2C;
+                s32 entry;
+                s32 offset = (((z >> level) << pMgr->field_0x34) |
                               ((y >> level) << pMgr->field_0x30) |
                               (x >> level)) << 2;
-                s32* pNode = pMgr->field_0x0C;
-                s32 entry;
 
-                while ((entry = pNode[offset >> 2]) >= 0) {
-                    pNode += offset >> 2;
+                while ((entry = *(s32*)(pNode + offset)) >= 0) {
+                    pNode += offset;
                     level--;
                     offset = ((((z >> level) & 1) << 2) |
                               (((y >> level) & 1) << 1) |
                               ((x >> level) & 1)) << 2;
                 }
-                pObject = (Unk3554CObject*)((u8*)pNode + (entry & ~1));
+                pObject = (Unk3554CObject*)(pNode + ((u32)entry & 0x7FFFFFFF));
                 mask = (1 << level) - 1;
                 step = (1 << level);
-                s32 bestStep = step - (z & mask);
-                if (bestStep < bestZ) {
-                    bestZ = bestStep;
+                s32 zStep = step - (z & mask);
+                stepX = step - (x & mask);
+                s32 yStep = step - (y & mask);
+                if (zStep < bestZ) {
+                    bestZ = zStep;
                 }
-                bestStep = step - (y & mask);
-                if (bestStep < bestY) {
-                    bestY = bestStep;
+                if (yStep < bestY) {
+                    bestY = yStep;
                 }
-                if (bestStep > maxYStep && pObject->field_0x02 != 0) {
-                    maxYStep = bestStep;
+                if (yStep > maxYStep && pObject->field_0x02 != 0) {
+                    maxYStep = yStep;
                     pBestObject = pObject;
                 }
                 if (pObject != pPrevObject) {
@@ -256,13 +260,11 @@ extern "C" s32 fn_803358B4(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCo
 
                         pFound = pMgr->field_0x08 + *pId;
                         if (pFound->field_0x0E == 8) {
-                            f32 value =
-                                ((Vec3*)pMgr->field_0x04)[pFound->field_0x06].x;
-                            if (center.x < xSplit) {
-                                if (value > xLimit) {
+                            if (pCenter->x < xSplit) {
+                                if ((*ppMgr)->field_0x04[pFound->field_0x06].x > xLimit) {
                                     continue;
                                 }
-                            } else if (value < xLimit) {
+                            } else if ((*ppMgr)->field_0x04[pFound->field_0x06].x < xLimit) {
                                 continue;
                             }
                         }
@@ -274,11 +276,11 @@ extern "C" s32 fn_803358B4(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCo
                         }
                         if (found == 0) {
                             fn_80334EFC(ppMgr, pArray, &count, maxCount, pFound,
-                                        &center, radius);
+                                        pCenterPtr, radius);
                         }
                     }
                 }
-                x += step - (x & mask);
+                x += stepX;
             } while (x <= iMaxX);
             y += bestY;
             pPrevObject = pBestObject;
@@ -288,55 +290,61 @@ extern "C" s32 fn_803358B4(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCo
     return count;
 }
 
+// TODO(fork): 95.17% registers: the frame (0xd0), the centre copy held in a callee-saved register and the walk's
+// two scaled byte offsets match retail. What is left is the same centre FPR map as fn_803358B4 and the byte
+// offset landing in r5 where retail keeps r0.
 extern "C" s32 fn_8033554C(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCount,
                            const Vec3* pCenter, f32 radius) {
     Unk3554CMgr* pMgr = *ppMgr;
     Vec3 center;
-    f32 minX, minY, minZ;
-    f32 maxX, maxY, maxZ;
+    Vec3 min;
+    Vec3* pCenterPtr = &center;
+    Vec3 max;
     s32 iMinX, iMinY, iMinZ;
     s32 iMaxX, iMaxY, iMaxZ;
+    u32 x, y, z;
     s32 count = 0;
     s32 mask;
     s32 step;
+    s32 stepX;
     s32 bestY;
     s32 bestZ;
+    s32 maxYStep;
     Unk3554CObject* pObject;
     u16* pId;
-    Unk3554CObject* pPrevObject = NULL;
     Unk3554CObject* pBestObject = NULL;
-    s32 x, y, z;
+    Unk3554CObject* pPrevObject = NULL;
 
     center.x = pCenter->x;
     center.y = pCenter->y;
     center.z = pCenter->z;
-    minX = center.x - radius;
-    minY = center.y - radius;
-    minZ = center.z - radius;
-    maxX = center.x + radius;
-    maxY = center.y + radius;
-    maxZ = center.z + radius;
-    iMinX = (s32)(minX - pMgr->field_0x14);
+    min.x = center.x - radius;
+    min.y = center.y - radius;
+    min.z = center.z - radius;
+    max.x = center.x + radius;
+    max.y = center.y + radius;
+    max.z = center.z + radius;
+    iMinX = (s32)(min.x - pMgr->field_0x14);
     if (iMinX < 0) {
         iMinX = 0;
     }
-    iMinY = (s32)(minY - pMgr->field_0x18);
+    iMinY = (s32)(min.y - pMgr->field_0x18);
     if (iMinY < 0) {
         iMinY = 0;
     }
-    iMinZ = (s32)(minZ - pMgr->field_0x1C);
+    iMinZ = (s32)(min.z - pMgr->field_0x1C);
     if (iMinZ < 0) {
         iMinZ = 0;
     }
-    iMaxX = (s32)(maxX - pMgr->field_0x14);
+    iMaxX = (s32)(max.x - pMgr->field_0x14);
     if (iMaxX > ~pMgr->field_0x20) {
         iMaxX = ~pMgr->field_0x20;
     }
-    iMaxY = (s32)(maxY - pMgr->field_0x18);
+    iMaxY = (s32)(max.y - pMgr->field_0x18);
     if (iMaxY > ~pMgr->field_0x24) {
         iMaxY = ~pMgr->field_0x24;
     }
-    iMaxZ = (s32)(maxZ - pMgr->field_0x1C);
+    iMaxZ = (s32)(max.z - pMgr->field_0x1C);
     if (iMaxZ > ~pMgr->field_0x28) {
         iMaxZ = ~pMgr->field_0x28;
     }
@@ -351,36 +359,37 @@ extern "C" s32 fn_8033554C(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCo
         y = iMinY;
         do {
             bestY = 0xF4240;
-            s32 maxYStep = 0;
+            maxYStep = 0;
             x = iMinX;
             do {
+                u8* pNode = (u8*)pMgr->field_0x0C;
                 s32 level = pMgr->field_0x2C;
+                s32 entry;
                 s32 offset = (((z >> level) << pMgr->field_0x34) |
                               ((y >> level) << pMgr->field_0x30) |
                               (x >> level)) << 2;
-                s32* pNode = pMgr->field_0x0C;
-                s32 entry;
 
-                while ((entry = pNode[offset >> 2]) >= 0) {
-                    pNode += offset >> 2;
+                while ((entry = *(s32*)(pNode + offset)) >= 0) {
+                    pNode += offset;
                     level--;
                     offset = ((((z >> level) & 1) << 2) |
                               (((y >> level) & 1) << 1) |
                               ((x >> level) & 1)) << 2;
                 }
-                pObject = (Unk3554CObject*)((u8*)pNode + (entry & ~1));
+                pObject = (Unk3554CObject*)(pNode + ((u32)entry & 0x7FFFFFFF));
                 mask = (1 << level) - 1;
                 step = (1 << level);
-                s32 bestStep = step - (x & mask);
-                if (bestStep < bestZ) {
-                    bestZ = bestStep;
+                s32 zStep = step - (z & mask);
+                stepX = step - (x & mask);
+                s32 yStep = step - (y & mask);
+                if (zStep < bestZ) {
+                    bestZ = zStep;
                 }
-                bestStep = step - (y & mask);
-                if (bestStep < bestY) {
-                    bestY = bestStep;
+                if (yStep < bestY) {
+                    bestY = yStep;
                 }
-                if (bestStep > maxYStep && pObject->field_0x02 != 0) {
-                    maxYStep = bestStep;
+                if (yStep > maxYStep && pObject->field_0x02 != 0) {
+                    maxYStep = yStep;
                     pBestObject = pObject;
                 }
                 if (pObject != pPrevObject) {
@@ -399,11 +408,11 @@ extern "C" s32 fn_8033554C(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray, s32 maxCo
                         }
                         if (found == 0) {
                             fn_80334EFC(ppMgr, pArray, &count, maxCount, pFound,
-                                        &center, radius);
+                                        pCenterPtr, radius);
                         }
                     }
                 }
-                x += step - (x & mask);
+                x += stepX;
             } while (x <= iMaxX);
             y += bestY;
             pPrevObject = pBestObject;
@@ -442,12 +451,12 @@ static inline f32 Dot(const Vec3& rA, const Vec3& rB) {
  */
 static inline void SolveContact(Vec3* pOut, f32 projU, f32 projV, f32 uv,
                                 const Vec3& rU, const Vec3& rV) {
-    f32 denom = 1.0f - uv * uv;
-    f32 coefV = (projV - uv * projU) / denom;
+    f32 denom = uv * uv - 1.0f;
+    f32 coefV = (uv * projU - projV) / denom;
     f32 coefU = projU - coefV * uv;
-    pOut->x = rU.x * coefU + rV.x * coefV;
-    pOut->y = rU.y * coefU + rV.y * coefV;
-    pOut->z = rU.z * coefU + rV.z * coefV;
+    pOut->x = coefU * rU.x + coefV * rV.x;
+    pOut->y = coefU * rU.y + coefV * rV.y;
+    pOut->z = coefU * rU.z + coefV * rV.z;
 }
 
 /**
@@ -469,8 +478,9 @@ static inline void SolveContact(Vec3* pOut, f32 projU, f32 projV, f32 uv,
  * @param height Offset of the second side direction
  * @return Whether the sphere touches the pin
  */
-// TODO(fork): 92.83% registers: the control flow and stack slots match retail; the dot and contact blocks
-// still pick different FPRs.
+// TODO(fork): 97.48% registers: the axis dispatch, the out-of-line bodies and the shared sqrt tail now read as
+// retail does; what is left is the colouring of delta (retail's x/y/z in f5/f8/f25, this body's in f25/f6/f26)
+// and the load order of the three SolveContact blocks that follows it.
 extern "C" bool fn_803349E0(Unk803349E0Out* pOut, const Vec3* pA, const Vec3* pB,
                            const Vec3* pC, const Vec3* pD, const Vec3* pE,
                            const Vec3* pF, f32 radius, f32 height) {
@@ -509,73 +519,90 @@ extern "C" bool fn_803349E0(Unk803349E0Out* pOut, const Vec3* pA, const Vec3* pB
 
     if (proj[1] > proj[2]) {
         if (proj[1] > proj[3]) {
-            if (proj[1] <= 0.0f) {
-                goto output;
-            }
-            if (proj[2] > proj[3]) {
-                uv = Dot(*pD, *pF);
-                if (proj[1] * uv > proj[2]) {
-                    goto lenD;
-                }
-                goto solveDF;
-            }
-            uv = Dot(*pD, *pE);
-            if (proj[1] * uv > proj[3]) {
-                goto lenD;
-            }
-            goto solveDE;
+            goto axisD;
+        } else {
+            goto axisE;
         }
     } else if (proj[2] > proj[3]) {
-        if (proj[2] <= 0.0f) {
-            goto output;
+        goto axisF;
+    } else {
+        goto axisE;
+    }
+
+axisD:
+    if (proj[1] <= 0.0f) {
+        goto output;
+    }
+    if (proj[2] > proj[3]) {
+        uv = Dot(*pD, *pF);
+        if (uv * proj[1] > proj[2]) {
+            goto lenD;
+        } else {
+            goto solveDF;
         }
-        if (proj[3] > proj[1]) {
-            uv = Dot(*pF, *pE);
-            if (proj[2] * uv > proj[3]) {
-                goto lenF;
-            }
+    }
+    uv = Dot(*pD, *pE);
+    if (uv * proj[1] > proj[3]) {
+        goto lenD;
+    } else {
+        goto solveDE;
+    }
+
+axisF:
+    if (proj[2] <= 0.0f) {
+        goto output;
+    }
+    if (proj[3] > proj[1]) {
+        uv = Dot(*pF, *pE);
+        if (uv * proj[2] > proj[3]) {
+            goto lenF;
+        } else {
             goto solveFE;
         }
-        uv = Dot(*pF, *pD);
-        if (proj[2] * uv > proj[1]) {
-            goto lenF;
-        }
+    }
+    uv = Dot(*pF, *pD);
+    if (uv * proj[2] > proj[1]) {
+        goto lenF;
+    } else {
         goto solveDF;
     }
 
+axisE:
     if (proj[3] <= 0.0f) {
         goto output;
     }
     if (proj[1] > proj[2]) {
         uv = Dot(*pE, *pD);
-        if (proj[3] * uv > proj[1]) {
+        if (uv * proj[3] > proj[1]) {
             goto lenE;
+        } else {
+            goto solveDE;
         }
-        goto solveDE;
     }
     uv = Dot(*pE, *pF);
-    if (proj[3] * uv > proj[2]) {
+    if (uv * proj[3] > proj[2]) {
         goto lenE;
+    } else {
+        goto solveFE;
     }
-    goto solveFE;
 
 lenD:
     if (proj[1] > proj[0]) {
         return false;
     }
-    lenSq = proj[1] * proj[1];
+    lenSq = radiusSq - proj[1] * proj[1];
     goto haveLen;
 lenF:
     if (proj[2] > proj[0]) {
         return false;
     }
-    lenSq = proj[2] * proj[2];
+    lenSq = radiusSq - proj[2] * proj[2];
     goto haveLen;
 lenE:
     if (proj[3] > proj[0]) {
         return false;
     }
-    lenSq = proj[3] * proj[3];
+    lenSq = radiusSq - proj[3] * proj[3];
     goto haveLen;
 
 solveDF:
@@ -590,15 +617,13 @@ solveFE:
 contactDone:
     lenSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     len = sqrt(lenSq);
-    if (len > proj[0]) {
+    if (len > proj[0] || len >= radius) {
         return false;
     }
-    if (len >= radius) {
-        return false;
-    }
+    lenSq = radiusSq - lenSq;
 
 haveLen:
-    len = sqrt(radiusSq - lenSq);
+    len = sqrt(lenSq);
     dist = len - proj[0];
     if (dist < 0.0f) {
         return false;
@@ -624,8 +649,9 @@ output:
  * @param radius Sphere radius
  * @return Whether a contact was produced
  */
-// TODO(fork): 88.76% registers: the control flow and stack layout match retail; the dot and contact
-// blocks still pick different FPRs.
+// TODO(fork): 93.06% registers: the axis dispatch, the out-of-line bodies and the shared sqrt tail now read as
+// retail does; what is left is the colouring of delta and of the direction pointers (retail holds the array
+// base in r3 and the second direction in r30, this body derives both from one callee-saved base).
 extern "C" s32 fn_80334EFC(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray,
                            s32* pCount, s32 maxCount, Unk3554CFound* pFound,
                            const Vec3* pCenter, f32 radius) {
@@ -682,73 +708,90 @@ extern "C" s32 fn_80334EFC(Unk3554CMgr** ppMgr, Unk3554CEntry* pArray,
 
     if (proj[1] > proj[2]) {
         if (proj[1] > proj[3]) {
-            if (proj[1] <= 0.0f) {
-                goto output;
-            }
-            if (proj[2] > proj[3]) {
-                uv = Dot(*pDirA, *pDirB);
-                if (proj[1] * uv > proj[2]) {
-                    goto lenA;
-                }
-                goto solveAB;
-            }
-            uv = Dot(*pDirA, *pDirC);
-            if (proj[1] * uv > proj[3]) {
-                goto lenA;
-            }
-            goto solveAC;
+            goto axisA;
+        } else {
+            goto axisC;
         }
     } else if (proj[2] > proj[3]) {
-        if (proj[2] <= 0.0f) {
-            goto output;
+        goto axisB;
+    } else {
+        goto axisC;
+    }
+
+axisA:
+    if (proj[1] <= 0.0f) {
+        goto output;
+    }
+    if (proj[2] > proj[3]) {
+        uv = Dot(*pDirA, *pDirB);
+        if (uv * proj[1] > proj[2]) {
+            goto lenA;
+        } else {
+            goto solveAB;
         }
-        if (proj[3] > proj[1]) {
-            uv = Dot(*pDirB, *pDirC);
-            if (proj[2] * uv > proj[3]) {
-                goto lenB;
-            }
+    }
+    uv = Dot(*pDirA, *pDirC);
+    if (uv * proj[1] > proj[3]) {
+        goto lenA;
+    } else {
+        goto solveAC;
+    }
+
+axisB:
+    if (proj[2] <= 0.0f) {
+        goto output;
+    }
+    if (proj[3] > proj[1]) {
+        uv = Dot(*pDirB, *pDirC);
+        if (uv * proj[2] > proj[3]) {
+            goto lenB;
+        } else {
             goto solveBC;
         }
-        uv = Dot(*pDirB, *pDirA);
-        if (proj[2] * uv > proj[1]) {
-            goto lenB;
-        }
+    }
+    uv = Dot(*pDirB, *pDirA);
+    if (uv * proj[2] > proj[1]) {
+        goto lenB;
+    } else {
         goto solveAB;
     }
 
+axisC:
     if (proj[3] <= 0.0f) {
         goto output;
     }
     if (proj[1] > proj[2]) {
         uv = Dot(*pDirC, *pDirA);
-        if (proj[3] * uv > proj[1]) {
+        if (uv * proj[3] > proj[1]) {
             goto lenC;
+        } else {
+            goto solveAC;
         }
-        goto solveAC;
     }
     uv = Dot(*pDirC, *pDirB);
-    if (proj[3] * uv > proj[2]) {
+    if (uv * proj[3] > proj[2]) {
         goto lenC;
+    } else {
+        goto solveBC;
     }
-    goto solveBC;
 
 lenA:
     if (proj[1] > proj[0]) {
         return 0;
     }
-    lenSq = proj[1] * proj[1];
+    lenSq = radiusSq - proj[1] * proj[1];
     goto haveLen;
 lenB:
     if (proj[2] > proj[0]) {
         return 0;
     }
-    lenSq = proj[2] * proj[2];
+    lenSq = radiusSq - proj[2] * proj[2];
     goto haveLen;
 lenC:
     if (proj[3] > proj[0]) {
         return 0;
     }
-    lenSq = proj[3] * proj[3];
+    lenSq = radiusSq - proj[3] * proj[3];
     goto haveLen;
 
 solveAB:
@@ -763,15 +806,13 @@ solveBC:
 contactDone:
     lenSq = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
     len = sqrt(lenSq);
-    if (len > proj[0]) {
+    if (len > proj[0] || len >= radius) {
         return 0;
     }
-    if (len >= radius) {
-        return 0;
-    }
+    lenSq = radiusSq - lenSq;
 
 haveLen:
-    len = sqrt(radiusSq - lenSq);
+    len = sqrt(lenSq);
     dist = len - proj[0];
     if (dist < 0.0f) {
         return 0;
@@ -791,275 +832,4 @@ output:
     }
     (*pCount)++;
     return 1;
-}
-
-/**
- * @brief Animation state object reached from Unk80335DB0::p10
- */
-struct Unk80335DB0State {
-    char unk00[0x234];         // at 0x00
-    s32 field_234;            // at 0x234
-    char unk238[0x328 - 0x238]; // at 0x238
-    s32 field_328;            // at 0x328
-    s32 field_32C;            // at 0x32C
-    char unk330[0x334 - 0x330]; // at 0x330
-    u8 field_334;             // at 0x334
-};
-
-/**
- * @brief Selection object reached from Unk80335DB0::p14
- */
-struct Unk80335DB0Sel {
-    virtual void VF_0x08() = 0; // at 0x08
-    virtual void VF_0x0C() = 0; // at 0x0C
-    virtual void VF_0x10() = 0; // at 0x10
-    virtual void VF_0x14() = 0; // at 0x14
-    virtual s32 VF_0x18() = 0;  // at 0x18
-
-    u8 pad_04[0x3A0 - 0x04];    // at 0x04
-    Bowling::PinStatus pinStatus; // at 0x3A0
-    u8 pad_3B4[0x3C8 - 0x3B4];  // at 0x3B4
-    u8 field_3C8;              // at 0x3C8
-    u8 field_3C9;              // at 0x3C9
-};
-
-/**
- * @brief Object fn_80335DB0 updates
- *
- * The same object the scene state machine in RPBow_803433E4.cpp drives; only
- * the members this function touches are modeled here.
- */
-struct Unk80335DB0 {
-    u8 pad_00[0x4];            // at 0x00
-    void* p04;                // at 0x04
-    u8 pad_08[0x10 - 0x08];    // at 0x08
-    Unk80335DB0State* p10;     // at 0x10
-    Unk80335DB0Sel* p14;       // at 0x14
-    u8 pad_18[0x1C - 0x18];    // at 0x18
-    Bowling::LaneContext* p1C; // at 0x1C
-    u8 pad_20[0x24 - 0x20];    // at 0x20
-    void* p24;                // at 0x24
-    u8 pad_28[0x34 - 0x28];    // at 0x28
-    s32 state;                // at 0x34
-    s32 timer;                // at 0x38
-    u8 field_0x3C;            // at 0x3C
-    u8 pad_3D[0x48 - 0x3D];    // at 0x3D
-    s32 field_0x48;           // at 0x48
-    u8 pad_4C[0x50 - 0x4C];    // at 0x4C
-    u8 field_0x50;            // at 0x50
-    u8 field_0x51;            // at 0x51
-    u8 pad_52[0x60 - 0x52];    // at 0x52
-    u8 field_0x60;            // at 0x60
-    u8 field_0x61;            // at 0x61
-    u8 pad_62[0x68 - 0x62];    // at 0x62
-    s32 field_0x68;           // at 0x68
-};
-
-// Declarations of functions defined in other units
-extern "C" s32 fn_80347AC4(void* pObj);
-extern "C" u32 fn_80347B0C(void* pObj);
-
-namespace Bowling {
-s32 fn_80324B10(LaneContext* pLane);
-void ResetPinSetterState(LaneContext* pLane, u8 arg);
-} // namespace Bowling
-
-/**
- * @brief Updates the lane's pin state machine and sound flags
- *
- * @param p Object the scene state machine drives
- */
-// TODO(fork): 99.85% registers: the pin-count loop rotates r7-r9; everything
-// else is instruction for instruction.
-extern "C" void fn_80335DB0(Unk80335DB0* p) {
-    u8* q;
-
-    if (p->timer == 0) {
-        p->p1C->field_0x29D8 = 0;
-
-        if (p->field_0x61 == 0) {
-            Bowling::LaneContext* pLane = p->p1C;
-            pLane->throwContext.flag_0xAC = 1;
-            pLane->throwContext.flag_0x58 = 0;
-            pLane->throwContext.field_0x104 = 0;
-        }
-
-        q = (u8*)p->p04;
-        q[7] = 1;
-        q[0x22] = 0;
-        p->field_0x60 = 0;
-
-        if (p->p14->VF_0x18() == 0) {
-            q = (u8*)p->p04;
-            q[0x20] = 1;
-            q[0x22] = 0;
-            p->field_0x60 = 1;
-        }
-
-        Bowling::LaneContext* pLane = p->p1C;
-        pLane->field_0x2951 = 0;
-        pLane->field_0x2950 = 0;
-        p->field_0x68 = 0;
-    }
-
-    Bowling::LaneContext* pLane = p->p1C;
-    if ((pLane->throwContext.flag_0xF9 != 0 && p->timer != 0 &&
-         p->field_0x60 == 0) ||
-        pLane->throwContext.field_0x104 > 0x5A) {
-        q = (u8*)p->p04;
-        q[0x20] = 1;
-        q[0x22] = 0;
-        if (p->field_0x51 != 0) {
-            q = (u8*)p->p04;
-            q[0x1E] = 1;
-            q[0x22] = 0;
-        }
-    }
-
-    Bowling::ResetPinSetterState(p->p1C, 0);
-    s32 flag = 0;
-
-    if (p->field_0x61 != 0) {
-        if (p->timer == 0) {
-            q = (u8*)p->p04;
-            q[0x1A] = 1;
-            q[0x22] = 0;
-            Unk80335DB0State* pState = p->p10;
-            if (pState->field_328 != 6) {
-                pState->field_328 = 6;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-        }
-        if (p->timer > 0xB4) {
-            p->field_0x68 = 0xB4;
-        }
-    } else if (p->p14->pinStatus.GetStandingPinCount() == 0) {
-        if (p->timer == 0) {
-            Unk80335DB0State* pState = p->p10;
-            if (pState->field_328 != 0xE) {
-                pState->field_328 = 0xE;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-            Bowling::ThrowContext& rThrow = p->p1C->throwContext;
-            rThrow.flag_0xAC = 1;
-            rThrow.flag_0x58 = 0;
-            rThrow.field_0x104 = 0;
-            Bowling::LaneContext* pLane = p->p1C;
-            pLane->field_0x2951 = 0;
-            pLane->field_0x2950 = 0;
-            p->p10->field_234 = 0;
-        }
-        if (p->timer == 0x78) {
-            Bowling::ThrowContext& rThrow = p->p1C->throwContext;
-            rThrow.flag_0xAC = 1;
-            rThrow.flag_0x58 = 0;
-            rThrow.field_0x104 = 0;
-            Bowling::LaneContext* pLane = p->p1C;
-            pLane->field_0x2951 = 0;
-            pLane->field_0x2950 = 0;
-            Unk80335DB0State* pState = p->p10;
-            if (pState->field_328 != 0xF) {
-                pState->field_328 = 0xF;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-            p->p10->field_234 = 0;
-        }
-        if (p->timer == 0xF0) {
-            Bowling::ThrowContext& rThrow = p->p1C->throwContext;
-            rThrow.flag_0xAC = 1;
-            rThrow.flag_0x58 = 0;
-            rThrow.field_0x104 = 0;
-            Bowling::LaneContext* pLane = p->p1C;
-            pLane->field_0x2951 = 0;
-            pLane->field_0x2950 = 0;
-            Unk80335DB0State* pState = p->p10;
-            if (pState->field_328 != 0xD) {
-                pState->field_328 = 0xD;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-            p->p10->field_234 = 0;
-        }
-        if (p->timer > 0x168 && Bowling::fn_80324B10(p->p1C) != 0 &&
-            p->field_0x68 == 0) {
-            p->field_0x68 = 1;
-        }
-    } else {
-        if (p->timer == 0) {
-            Unk80335DB0State* pState = p->p10;
-            if (pState->field_328 != 0xD) {
-                pState->field_328 = 0xD;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-            Bowling::ThrowContext& rThrow = p->p1C->throwContext;
-            rThrow.flag_0xAC = 1;
-            rThrow.flag_0x58 = 0;
-            rThrow.field_0x104 = 0;
-            Bowling::LaneContext* pLane = p->p1C;
-            pLane->field_0x2951 = 0;
-            pLane->field_0x2950 = 0;
-        }
-        if (p->timer > 0x78 && Bowling::fn_80324B10(p->p1C) != 0 &&
-            p->field_0x68 == 0) {
-            p->field_0x68 = 1;
-        }
-    }
-
-    if (p->field_0x68 != 0) {
-        p->field_0x68++;
-        if (p->field_0x68 > 0x78) {
-            flag = 1;
-        }
-        p->p1C->throwContext.flag_0xFB = 1;
-    }
-
-    if (p->field_0x3C != 0) {
-        flag = 0;
-    }
-
-    if (p->timer > 5 && fn_80347AC4(p->p24) != 0) {
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(
-            "SET_R_Common_Sports_DemoSpinButton", fn_80347B0C(p->p24));
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(
-            "SET_R_Common_Sports_DemoSpinButtonTVSP", fn_80347B0C(p->p24));
-        flag = 1;
-    }
-
-    if (flag != 0) {
-        if (p->p14->field_3C8 != 0) {
-            p->state = 5;
-            p->timer = -1;
-        } else if (p->p14->field_3C9 != 0) {
-            p->state = 1;
-            p->timer = -1;
-        } else {
-            p->state = 2;
-            p->timer = -1;
-        }
-        p->field_0x48++;
-
-        q = (u8*)p->p04;
-        q[7] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x1E] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x17] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x20] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x1A] = 0;
-        q[0x22] = 0;
-    }
-
-    if (p->p1C->throwContext.field_0x104 != 0 && p->p10->field_234 == 0) {
-        p->p10->field_234 = 1;
-    }
 }

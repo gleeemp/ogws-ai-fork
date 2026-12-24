@@ -6,6 +6,9 @@
 //! @addtogroup rp_box
 //! @{
 
+// Declarations of functions defined in other units
+extern "C" void* fn_801C2E04(void* pObj);
+
 /**
  * @brief Base of the object at RPBoxScene::mp9C, up to its interface vtable
  *
@@ -16,8 +19,10 @@
  */
 class RPBoxMainGameObj9CBase {
 public:
-    //! Constructor
-    RPBoxMainGameObj9CBase();
+    //! Constructor, fn_801C2E04 of RPUtlDebugStub2.cpp, inline in the scene
+    RPBoxMainGameObj9CBase() {
+        fn_801C2E04(this);
+    }
 
     u8 unk0[0x408]; // at 0x0
 };
@@ -33,7 +38,7 @@ public:
 class RPBoxMainGameObj9C : public RPBoxMainGameObj9CBase {
 public:
     //! Constructor
-    RPBoxMainGameObj9C();
+    RPBoxMainGameObj9C() {}
 
     virtual void vf00(); // at 0x8
     virtual void vf01(); // at 0xC

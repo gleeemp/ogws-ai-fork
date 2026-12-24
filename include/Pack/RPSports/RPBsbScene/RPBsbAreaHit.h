@@ -4,6 +4,9 @@
 
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRangeBoard.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80275424.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80283974.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_80283DD4.h>
 
 //! @addtogroup rp_bsb
 //! @{
@@ -107,7 +110,7 @@ public:
     virtual void unk08();          // at 0x8
     virtual void unk0C();          // at 0xC
     virtual void unk10(f32 value); // at 0x10
-    virtual void unk14();          // at 0x14
+    virtual void unk14(f32 value); // at 0x14
     virtual void unk18();          // at 0x18
     virtual void unk1C();          // at 0x1C
     virtual void unk20();          // at 0x20
@@ -118,37 +121,6 @@ public:
     RPBsbField* mpField;         // at 0x14
     char unkGap18[0x2C - 0x18];  // at 0x18
     RPBsbAreaHitEffect* mpUnk2C; // at 0x2C
-};
-
-// Forward declarations
-class Unk802831B8Scene;
-
-/**
- * @brief One of the three hit checkers at 0x204/0x208/0x20C
- *
- * TODO(fork): placeholder name; no symbol in the binary names this type. The
- * unit only starts, releases and advances it, so only the slots it calls are
- * declared. fn_80283E98, fn_80283EAC, fn_80283EA4 and fn_80283EB4 in
- * RPBsbEnvironment.cpp are the rest of its interface, and they name no class
- * either. The vtable pointer sits at 0 and the members the environment unit
- * reads start at 0x14.
- */
-class RPBsbAreaHitChecker {
-public:
-    virtual void unk08(); // at 0x8
-    virtual void unk0C(); // at 0xC
-    virtual void unk10(); // at 0x10
-    virtual void unk14(); // at 0x14
-    virtual void unk18(); // at 0x18
-    virtual void unk1C(); // at 0x1C
-    virtual void unk20(); // at 0x20
-    virtual void unk24(); // at 0x24
-
-    char unk04[0x14 - 0x04]; // at 0x4
-    Unk802831B8Scene* mpUnk14; // at 0x14
-    s32 mUnk18;                // at 0x18
-    f32 mUnk1C;                // at 0x1C
-    u32 mUnk20;                // at 0x20
 };
 
 /**
@@ -287,6 +259,11 @@ public:
     virtual void unk8C(f32 value); // at 0x8C
     virtual void unk90(void* p);   // at 0x90
 
+    //! Gets the target the field is thrown at
+    RPBsbAreaHitTarget* GetTarget() const {
+        return mpUnk120;
+    }
+
     RPBsbAreaHitAction mActions[6];    // at 0x2C
     char unkEC[0xF0 - 0xEC];           // at 0xEC
     f32 mUnkF0;                        // at 0xF0
@@ -306,8 +283,8 @@ public:
     char unk134[0x144 - 0x134];        // at 0x134
     RPBsbAreaHitAction mSubActions[6]; // at 0x144
     RPBsbAreaHitChecker* mpUnk204;     // at 0x204
-    RPBsbAreaHitChecker* mpUnk208;     // at 0x208
-    RPBsbAreaHitChecker* mpUnk20C;     // at 0x20C
+    RPBsbLytTimer* mpUnk208;           // at 0x208
+    RPBsbAreaHitLayout* mpUnk20C;      // at 0x20C
     char unk210[0x248 - 0x210];        // at 0x210
     nw4r::math::VEC3 mUnk248;          // at 0x248
     s32 mUnk254;                       // at 0x254

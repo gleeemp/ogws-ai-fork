@@ -108,12 +108,12 @@ extern "C" void fn_80327F0C(void* pUnused, nw4r::math::VEC3* pRow0,
 struct RPBowBounds;
 extern "C" void fn_8032889C(RPBowBounds* pBounds,
                             const nw4r::math::VEC3* pPoint);
-extern "C" void fn_803284C4(Unk80329184* pObj, nw4r::math::VEC3* pVecB,
+extern "C" void fn_803284C4(Bowling::PhysicsBody* pBody, nw4r::math::VEC3* pVecB,
                             nw4r::math::VEC3* pVecA);
 
-// TODO(fork): 88.84% registers: the frame is 0xF0 against retail's 0xE0 (two
-// extra vector slots), the stack slots are laid out differently and the pushed
-// vector is written in place
+// TODO(fork): 95.86% registers: const on pB aligned the vector loads, but the
+// frame is still 0xF0 against retail's 0xE0 and the paired-single dot shuffle
+// uses different stack slots
 /**
  * @brief Pushes a point out of a physics body and grows its deltas
  *
@@ -125,11 +125,12 @@ extern "C" void fn_803284C4(Unk80329184* pObj, nw4r::math::VEC3* pVecB,
  * @param f1 Interaction radius override
  */
 extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
-                            nw4r::math::VEC3* pA, nw4r::math::VEC3* pB,
+                            nw4r::math::VEC3* pA, const nw4r::math::VEC3* pB,
                             s32 r6, s32 r7, f32 f1) {
     f32 scale = 1.0f / pBody->interactionRadius;
     nw4r::math::VEC3 origin = pBody->position;
     f32 radius = pBody->angularResponseScale;
+    f32 pushScale = 3.17f;
 
     if (f1 >= 0.0f) {
         radius = f1;
@@ -185,6 +186,7 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
     }
 
     f32 deltaLen = sqrt(deltaLenSq);
+    scale *= radius;
     f32 invDeltaLen = 1.0f / deltaLen;
     nw4r::math::VEC3 normDelta = delta * invDeltaLen;
 
@@ -192,12 +194,11 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
     nw4r::math::VEC3 proj = normDelta * dot2;
     nw4r::math::VEC3 perp = *pB - proj;
 
-    scale *= radius;
-    nw4r::math::VEC3 scaled = perp * scale;
+    perp *= scale;
     nw4r::math::VEC3 pushed;
-    pushed = scaled * 3.17f;
+    pushed = perp * pushScale;
 
-    fn_803284C4((Unk80329184*)pBody, &normDelta, &pushed);
+    fn_803284C4(pBody, &normDelta, &pushed);
 }
 
 extern "C" void fn_80329184(Unk80329184* pObj) {
@@ -410,98 +411,110 @@ extern "C" void fn_80329088(Unk80329088* pBody, f32 interactionRadius, f32 angul
 }
 
 /**
+ * @brief Rotation error of one basis vector against a matrix of rows
+ *
+ * @param pDelta Error of this vector
+ * @param axis Basis vector to measure
+ * @param row0 First matrix row
+ * @param row1 Second matrix row
+ * @param row2 Third matrix row
+ */
+static inline void CalcBasisDelta(nw4r::math::VEC3* pDelta,  // fabricated
+                                  const nw4r::math::VEC3& axis,
+                                  const nw4r::math::VEC3& row0,
+                                  const nw4r::math::VEC3& row1,
+                                  const nw4r::math::VEC3& row2) {
+    pDelta->x = row0.x * axis.x + row1.x * axis.y + row2.x * axis.z - axis.x;
+    pDelta->y = row0.y * axis.x + row1.y * axis.y + row2.y * axis.z - axis.y;
+    pDelta->z = row0.z * axis.x + row1.z * axis.y + row2.z * axis.z - axis.z;
+}
+
+/**
  * @brief Projects the basis of a physics body onto a rotation matrix and
  * clamps the result
  *
- * @param pObj Object operated on
+ * @param pBody Body operated on
  * @param pVecB Second input vector
  * @param pVecA First input vector
  */
-extern "C" void fn_803284C4(Unk80329184* pObj, nw4r::math::VEC3* pVecB,
+// TODO(fork): 94.85% registers. Every instruction and its order, delta's stack
+// slot (0x8/0xC/0x10) and the six clamp branches match retail; what differs is the
+// base of every axis read and the frame (0x40 here, 0x50 there). Retail materialises
+// the three basis addresses beside pBody (addi to +0x74/+0x68/+0x5C in r29/r30/r31,
+// pBody in r28) and re-reads each axis element through pBody for that axis's own
+// denominator, so it carries 246 instructions with nine more loads. This compiler
+// folds the pointer-local, local-array and reference spellings into the pBody base
+// (237 instructions); writing the delta as one inline helper and the denominator
+// with 1.0f as its first term closed everything else.
+extern "C" void fn_803284C4(Bowling::PhysicsBody* pBody, nw4r::math::VEC3* pVecB,
                             nw4r::math::VEC3* pVecA) {
-    nw4r::math::VEC3* p0 = &pObj->field_0x5C;
-    nw4r::math::VEC3* p1 = &pObj->field_0x68;
-    nw4r::math::VEC3* p2 = &pObj->field_0x74;
-
     nw4r::math::VEC3 row0(1.0f, 0.0f, 0.0f);
     nw4r::math::VEC3 row1(0.0f, 1.0f, 0.0f);
     nw4r::math::VEC3 row2(0.0f, 0.0f, 1.0f);
-    fn_80327F0C(pObj, &row0, &row1, &row2, pVecB, pVecA);
+    fn_80327F0C(pBody, &row0, &row1, &row2, pVecB, pVecA);
 
     nw4r::math::VEC3 delta;
     f32 inv;
     f32 value;
 
-    delta.x = row0.x * p0->x + row1.x * p0->y +
-              row2.x * p0->z - p0->x;
-    delta.y = row0.y * p0->x + row1.y * p0->y +
-              row2.y * p0->z - p0->y;
-    delta.z = row0.z * p0->x + row1.z * p0->y +
-              row2.z * p0->z - p0->z;
-    inv = 1.0f / (delta.x * p0->x + delta.y * p0->y +
-                  delta.z * p0->z + 1.0f);
-    value = (delta.x * p1->x + delta.y * p1->y +
-             delta.z * p1->z) * inv;
-    if (value < pObj->field_0xA4.x) {
-        pObj->field_0xA4.x = value;
-    } else if (value > pObj->field_0xB0.x) {
-        pObj->field_0xB0.x = value;
+    CalcBasisDelta(&delta, pBody->basisX, row0, row1, row2);
+    inv = 1.0f / (1.0f + delta.x * pBody->basisX.x + delta.y * pBody->basisX.y +
+                  delta.z * pBody->basisX.z);
+
+    value = (delta.x * pBody->basisY.x + delta.y * pBody->basisY.y +
+             delta.z * pBody->basisY.z) * inv;
+    if (value < pBody->minAngularDeltaXY.x) {
+        pBody->minAngularDeltaXY.x = value;
+    } else if (value > pBody->maxAngularDeltaXY.x) {
+        pBody->maxAngularDeltaXY.x = value;
     }
 
-    delta.x = row0.x * p1->x + row1.x * p1->y +
-              row2.x * p1->z - p1->x;
-    delta.y = row0.y * p1->x + row1.y * p1->y +
-              row2.y * p1->z - p1->y;
-    delta.z = row0.z * p1->x + row1.z * p1->y +
-              row2.z * p1->z - p1->z;
-    inv = 1.0f / (delta.x * p1->x + delta.y * p1->y +
-                  delta.z * p1->z + 1.0f);
-    value = (delta.x * p2->x + delta.y * p2->y +
-             delta.z * p2->z) * inv;
-    if (value < pObj->field_0xA4.y) {
-        pObj->field_0xA4.y = value;
-    } else if (value > pObj->field_0xB0.y) {
-        pObj->field_0xB0.y = value;
+    value = (delta.x * pBody->basisZ.x + delta.y * pBody->basisZ.y +
+             delta.z * pBody->basisZ.z) * inv;
+    if (value < pBody->minAngularDeltaXY.y) {
+        pBody->minAngularDeltaXY.y = value;
+    } else if (value > pBody->maxAngularDeltaXY.y) {
+        pBody->maxAngularDeltaXY.y = value;
     }
 
-    value = (delta.x * p0->x + delta.y * p0->y +
-             delta.z * p0->z) * inv;
-    if (value < pObj->field_0xBC.x) {
-        pObj->field_0xBC.x = value;
-    } else if (value > pObj->field_0xC8.x) {
-        pObj->field_0xC8.x = value;
+    CalcBasisDelta(&delta, pBody->basisY, row0, row1, row2);
+    inv = 1.0f / (1.0f + delta.x * pBody->basisY.x + delta.y * pBody->basisY.y +
+                  delta.z * pBody->basisY.z);
+
+    value = (delta.x * pBody->basisZ.x + delta.y * pBody->basisZ.y +
+             delta.z * pBody->basisZ.z) * inv;
+    if (value < pBody->minAngularDeltaYZ.x) {
+        pBody->minAngularDeltaYZ.x = value;
+    } else if (value > pBody->maxAngularDeltaYZ.x) {
+        pBody->maxAngularDeltaYZ.x = value;
     }
 
-    value = (delta.x * p1->x + delta.y * p1->y +
-             delta.z * p1->z) * inv;
-    if (value < pObj->field_0xBC.y) {
-        pObj->field_0xBC.y = value;
-    } else if (value > pObj->field_0xC8.y) {
-        pObj->field_0xC8.y = value;
+    value = (delta.x * pBody->basisX.x + delta.y * pBody->basisX.y +
+             delta.z * pBody->basisX.z) * inv;
+    if (value < pBody->minAngularDeltaYZ.y) {
+        pBody->minAngularDeltaYZ.y = value;
+    } else if (value > pBody->maxAngularDeltaYZ.y) {
+        pBody->maxAngularDeltaYZ.y = value;
     }
 
-    delta.x = row0.x * p2->x + row1.x * p2->y +
-              row2.x * p2->z - p2->x;
-    delta.y = row0.y * p2->x + row1.y * p2->y +
-              row2.y * p2->z - p2->y;
-    delta.z = row0.z * p2->x + row1.z * p2->y +
-              row2.z * p2->z - p2->z;
-    inv = 1.0f / (delta.x * p2->x + delta.y * p2->y +
-                  delta.z * p2->z + 1.0f);
-    value = (delta.x * p0->x + delta.y * p0->y +
-             delta.z * p0->z) * inv;
-    if (value < pObj->field_0xD4.x) {
-        pObj->field_0xD4.x = value;
-    } else if (value > pObj->field_0xE0.x) {
-        pObj->field_0xE0.x = value;
+    CalcBasisDelta(&delta, pBody->basisZ, row0, row1, row2);
+    inv = 1.0f / (1.0f + delta.x * pBody->basisZ.x + delta.y * pBody->basisZ.y +
+                  delta.z * pBody->basisZ.z);
+
+    value = (delta.x * pBody->basisX.x + delta.y * pBody->basisX.y +
+             delta.z * pBody->basisX.z) * inv;
+    if (value < pBody->minAngularDeltaZX.x) {
+        pBody->minAngularDeltaZX.x = value;
+    } else if (value > pBody->maxAngularDeltaZX.x) {
+        pBody->maxAngularDeltaZX.x = value;
     }
 
-    value = (delta.x * p1->x + delta.y * p1->y +
-             delta.z * p1->z) * inv;
-    if (value < pObj->field_0xD4.y) {
-        pObj->field_0xD4.y = value;
-    } else if (value > pObj->field_0xE0.y) {
-        pObj->field_0xE0.y = value;
+    value = (delta.x * pBody->basisY.x + delta.y * pBody->basisY.y +
+             delta.z * pBody->basisY.z) * inv;
+    if (value < pBody->minAngularDeltaZX.y) {
+        pBody->minAngularDeltaZX.y = value;
+    } else if (value > pBody->maxAngularDeltaZX.y) {
+        pBody->maxAngularDeltaZX.y = value;
     }
 }
 

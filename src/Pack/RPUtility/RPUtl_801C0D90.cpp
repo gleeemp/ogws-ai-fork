@@ -10,12 +10,7 @@
 // Declarations of data defined in this unit
 extern "C" u32 lbl_803C1820[10];
 
-// Declarations of functions defined in this unit
-extern "C" void fn_801C13D8();
-
 // Declarations of functions defined in other units
-extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
-                                       u32 size, u32 count);
 extern "C" int fn_801C01C8(void* pObj, void* pArg, f32 value);
 extern "C" void fn_801BAE70(void* pObj);
 
@@ -23,6 +18,8 @@ extern "C" void fn_801BAE70(void* pObj);
  * @brief Entry of the table of this unit
  */
 struct Unk801C0D90_Entry {
+    Unk801C0D90_Entry();
+
     RPBoxBallHitBase* mpObj;  // at 0x00
     nw4r::math::VEC3 mVec04; // at 0x04
     nw4r::math::VEC3 mVec10; // at 0x10
@@ -91,10 +88,7 @@ extern "C" void* fn_801C13DC(void* pBlock, int size) {
     return pBlock;
 }
 
-/**
- * @brief Unused
- */
-extern "C" void fn_801C13D8() {}
+Unk801C0D90_Entry::Unk801C0D90_Entry() {}
 
 /**
  * @brief Creates the table of the specified manager
@@ -114,9 +108,7 @@ extern "C" Unk801C0D90* fn_801C1314(Unk801C0D90* pMgr, int count) {
     pMgr->unkF4 = 0.0f;
     pMgr->unkF0 = 0.0f;
 
-    pMgr->mpEntries = (Unk801C0D90_Entry*)__construct_new_array(
-        ::operator new[](count * sizeof(Unk801C0D90_Entry) + 0x10),
-        (void*)fn_801C13D8, NULL, sizeof(Unk801C0D90_Entry), count);
+    pMgr->mpEntries = new Unk801C0D90_Entry[count];
 
     for (int i = 0; i < pMgr->mCount; i++) {
         pMgr->mpEntries[i].mpObj = NULL;
@@ -133,18 +125,15 @@ extern "C" Unk801C0D90* fn_801C1314(Unk801C0D90* pMgr, int count) {
  * @param pPos Position
  * @param scale Scale
  */
-extern "C" void fn_801C1220(Unk801C0D90* pMgr, int idx, const Vec* pPos,
-                            f32 scale) {
-    Unk801C0D90_Entry* pEntry = &pMgr->mpEntries[idx];
+extern "C" void fn_801C1220(Unk801C0D90* pMgr, int idx,
+                            const nw4r::math::VEC3* pPos, f32 scale) {
+    pMgr->mpEntries[idx].mVec10 = *pPos;
 
-    pEntry->mVec10.x = pPos->x;
-    pEntry->mVec10.y = pPos->y;
-    pEntry->mVec10.z = pPos->z;
+    RPBoxBallHitBase* pObj = pMgr->mpEntries[idx].mpObj;
 
-    RPBoxBallHitBase* pObj = pEntry->mpObj;
-    pObj->mPos.x = pPos->x;
-    pObj->mPos.y = pPos->y;
-    pObj->mPos.z = pPos->z;
+    pObj->mPos = *pPos;
+
+    pObj = pMgr->mpEntries[idx].mpObj;
     pObj->mUnk4 = 1;
     pObj->mUnk44 = scale;
 
@@ -154,19 +143,11 @@ extern "C" void fn_801C1220(Unk801C0D90* pMgr, int idx, const Vec* pPos,
         pObj->mUnk14.x = scale;
     }
 
-    pEntry->mVec28.x = RPUtlDohMath::VEC3_ZERO.x;
-    pEntry->mVec28.y = RPUtlDohMath::VEC3_ZERO.y;
-    pEntry->mVec28.z = RPUtlDohMath::VEC3_ZERO.z;
-    pEntry->unk34 = 0.0f;
-    pEntry->unk38 = 1.0f;
-
-    pEntry->mVec1C.x = RPUtlDohMath::VEC3_ZERO.x;
-    pEntry->mVec1C.y = RPUtlDohMath::VEC3_ZERO.y;
-    pEntry->mVec1C.z = RPUtlDohMath::VEC3_ZERO.z;
-
-    pEntry->mVec04.x = pPos->x;
-    pEntry->mVec04.y = pPos->y;
-    pEntry->mVec04.z = pPos->z;
+    pMgr->mpEntries[idx].mVec28 = RPUtlDohMath::VEC3_ZERO;
+    pMgr->mpEntries[idx].unk34 = 0.0f;
+    pMgr->mpEntries[idx].unk38 = 1.0f;
+    pMgr->mpEntries[idx].mVec1C = RPUtlDohMath::VEC3_ZERO;
+    pMgr->mpEntries[idx].mVec04 = *pPos;
 }
 
 /**
@@ -257,7 +238,7 @@ extern "C" void fn_801C116C(Unk801C0D90* pMgr, Mtx pMtx) {
 
         RPBoxBallHitBase* pObj = pEntry->mpObj;
 
-        pEntry->mVec1C = pos - pObj->mPos;
+        nw4r::math::VEC3Sub(&pEntry->mVec1C, &pos, &pObj->mPos);
         pObj->mPos = pos;
     }
 }

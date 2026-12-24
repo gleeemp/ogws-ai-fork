@@ -7,9 +7,7 @@ extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 size, u32 count);
 
 // Extern Functions
-extern "C" void fn_80232A34(Unk803C494C* pObj); // Unk803C4668's constructor
 extern "C" void fn_802390B0(Unk803C494C* pObj);
-extern "C" u8 lbl_803C494C[]; // Virtual function table
 
 /**
  * @brief Constructs one node of a node array
@@ -56,8 +54,8 @@ extern "C" Unk8023A484List* fn_8023A6B0(Unk8023A484List* pList, s32 numNodes) {
     } while (pNode < pList->mpLastNode);
 
     pNode->mpNext = NULL;
-    pList->field_0x20 = 0;
-    pList->field_0x24 = 0;
+    pList->mpIterNode = NULL;
+    pList->mpIterNext = NULL;
 
     return pList;
 }
@@ -70,65 +68,21 @@ extern "C" Unk8023A484List* fn_8023A6B0(Unk8023A484List* pList, s32 numNodes) {
  * @param pObject Pool
  */
 extern "C" void fn_8023A5B4(Unk803C4940* pObject) {
-    Unk8023A484List* pList;
-    Unk803C4990* pEntry;
-    Unk8023A484Node* pFreeNode;
-    s32 offset;
-    s32 i;
-
-    pObject->mpNodeList[0]->Reset();
-    pObject->mpNodeList[1]->Reset();
-
-    i = pObject->mNumObject - 1;
-    offset = i * 4;
-    do {
-        pList = pObject->mpNodeList[1];
-        pFreeNode = pList->mpFreeNode;
-        // TODO(fork): R4 kept: reading the entry with pObject->mpObject[i]
-        // instead of this byte offset moves the scaled index out of r8 and the
-        // function drops to 98.25% (35 of its 63 instructions), its only
-        // difference; a pointer walk over the array drops it to 93.32%.
-        pEntry = *(Unk803C4990**)((u8*)pObject->mpObject + offset);
-
-        if (pFreeNode != NULL) {
-            pList->mpFreeNode = pFreeNode->mpNext;
-        }
-
-        if (pFreeNode != NULL) {
-            *pFreeNode->mpValue = pEntry;
-            pFreeNode->mpNext = pList->mHead.mpNext;
-            pFreeNode->mpPrev = &pList->mHead;
-
-            if (pList->mHead.mpNext != NULL) {
-                pList->mHead.mpNext->mpPrev = pFreeNode;
-            }
-
-            pList->mHead.mpNext = pFreeNode;
-        }
-
-        i--;
-        offset -= 4;
-    } while (i >= 0);
+    pObject->Reset();
 }
 
 /**
- * @brief Constructs the object and the pool it owns
- *
- * @param pSelf Object
+ * @brief Constructor
  */
-extern "C" Unk803C494C* fn_8023A484(Unk803C494C* pSelf) {
-    fn_80232A34(pSelf);
-    ((Unk803C494CData*)pSelf)->mpVtbl = (void**)lbl_803C494C;
-
+Unk803C494C::Unk803C494C() {
     Unk803C4940* pMgr = new Unk803C4940;
-    pSelf->mpMgr = pMgr;
+    mpMgr = pMgr;
 
     // The pool's last entry, up to the first one
     s32 i = 0x4FF;
     do {
-        pSelf->mpMgr->mpObject[i]->mpOwner = pSelf;
+        mpMgr->mpObject[i]->mpOwner = this;
     } while (--i >= 0);
 
-    fn_802390B0(pSelf);
-    return pSelf;
+    fn_802390B0(this);
 }

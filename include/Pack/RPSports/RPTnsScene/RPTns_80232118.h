@@ -14,7 +14,7 @@ class Unk803C42D0;
  * @brief Scene node with an owner word, vtable lbl_803C4668
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. Its
- * constructor fn_80232A34 runs the RP_DEBUG_STUB_2 constructor and clears the
+ * constructor runs the RP_DEBUG_STUB_2 constructor and clears the
  * word at 0x4, and the sixteen slots of its vtable are the ones this scene's
  * objects override; RPTns_8023A484, RPTns_8023A7D4, RPTns_80222B40,
  * RPTns_8023D650 and the other units of the directory run its constructor to
@@ -25,6 +25,11 @@ class Unk803C42D0;
  */
 class Unk803C4668 : public RP_DEBUG_STUB_2 {
 public:
+    /**
+     * @brief Constructor
+     */
+    Unk803C4668();
+
     virtual ~Unk803C4668(); // at 0x8
     virtual void unk0C();     // at 0xC
     virtual void unk10();     // at 0x10
@@ -67,6 +72,8 @@ public:
     char unk24[0x3C - 0x24];   // at 0x24
 };
 
+struct TListNodeList; // see RPTns_80232A84.h
+
 /**
  * @brief Node whose destructor RPTns_80232118 emits, vtable lbl_803C46B0
  *
@@ -81,7 +88,7 @@ public:
 public:
     void* mpEntries[9]; // at 0x4
     void* mpSlots[9];   // at 0x28
-    void* mpList;       // at 0x4C
+    TListNodeList* mpList; // at 0x4C
 };
 
 //! @}

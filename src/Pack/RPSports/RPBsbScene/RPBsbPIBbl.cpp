@@ -32,7 +32,6 @@ extern "C" void fn_801C46AC(void* pObj);
 // Declarations of data defined in other units
 extern "C" void* lbl_803C75F8[];
 extern "C" void* lbl_8038DE10[];
-extern "C" void* lbl_8038DF20[];
 extern "C" void* lbl_804BE7C0;
 extern "C" void* lbl_804BE7C4;
 extern "C" void* lbl_804BE7C8;
@@ -43,23 +42,16 @@ extern "C" s32 fn_801BFD0C(void* pObj);
 extern "C" void fn_801BFD48(void* pObj, s32 p1, s32 p2);
 extern "C" void fn_801C41F0();
 extern "C" RPBsbAnmEntry* fn_801C4538(void* pObj, s32 p1);
-extern "C" void fn_801C42F0(void* pAnm, void* pTextBox);
-extern "C" void fn_801C42FC(void* pAnm, void* pTextBox);
 extern "C" void fn_801C40D4(RPBsbAnmEntry* pEntry);
 extern "C" void fn_801C413C(RPBsbAnmEntry* pEntry);
-extern "C" s32 fn_801F93C4(s32 pMgr, s32 index);
 extern "C" void fn_801F4D44(void* p1, s32 p2, s32* p3, s32* p4, s32 p5,
                            f32 f1, f32 f2);
-extern "C" s32 fn_802656A4(Unk80265870Score* pScore, s32 row, s32 col);
-extern "C" s32 fn_802656BC(Unk80265870Score* pScore, s32 row);
-extern "C" s32 fn_80265828(Unk80265870Score* pScore);
-extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg);
+extern "C" s32 fn_802656A4(RPBsbScore* pScore, s32 row, s32 col);
+extern "C" s32 fn_802656BC(RPBsbScore* pScore, s32 row);
+extern "C" s32 fn_80265828(RPBsbScore* pScore);
+extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, RPBsbUmpire* pArg);
 extern "C" void fn_801AF40C();
 extern "C" void fn_801F9390(s32 p1, s32 p2);
-struct Unk8028B610TextBox {
-    u8 pad_00[0xB5]; // at 0x0
-    u8 fieldB5;      // at 0xB5
-};
 extern "C" nw4r::lyt::Pane* fn_801C4528(void* pObj, s32 idx);
 extern "C" Unk80201A48Mgr* lbl_804BF730;
 f32 lbl_804BE7D0 = 30.0f;
@@ -80,17 +72,6 @@ struct Unk804A4830 {
 extern "C" Unk804A4830 lbl_804A4830;
 
 /**
- * @brief Object operated on by fn_8028B610
- */
-struct Unk8028B610 {
-    u8 pad_00[0x18];         // at 0x0
-    RPSysLayout* pLayout;   // at 0x18
-    u8 pad_1C[0x34 - 0x1C];  // at 0x1C
-    void* pIcon34;          // at 0x34
-    void* pIcon38;          // at 0x38
-};
-
-/**
  * @brief Object operated on by fn_8028B880
  */
 struct Unk20 {
@@ -104,125 +85,6 @@ struct UnkPaneB7 {
     u8 pad_00[0xB7]; // at 0x0
     u8 fieldB7;      // at 0xB7
 };
-
-/**
- * @brief Argument of fn_8028BE54
- */
-struct Unk8028BE54In {
-    u8 pad_00[0xF6];       // at 0x0
-    u8 fieldF6;            // at 0xF6
-    u8 pad_F7[0x104 - 0xF7]; // at 0xF7
-    s32 field104;          // at 0x104
-    u8 pad_108[0x4DC - 0x108]; // at 0x108
-    s32 field4DC;          // at 0x4DC
-};
-
-extern "C" wchar_t lbl_804A88F0[8];
-extern "C" wchar_t lbl_804BE7F8[4];
-extern "C" void* fn_802593C8(void* pObj);
-extern "C" u32 fn_8025E298(u8* pObj, int index);
-
-/**
- * @brief Fills the score text boxes and colors the picture
- */
-extern "C" void fn_8028BE54(RPBsbPIBblLyt* pObj, Unk8028BE54In* pArg) {
-    RPSysMessage* pMsg = lbl_804BF730->mpMessage;
-
-    RPSysStringUtility::GetStringHalfSizeNumber(pArg->field4DC, lbl_804A88F0, 8,
-                                                false);
-
-    ((RPSysLytTextBox * (*)(void*, s32))fn_801C4528)(pObj, 9)
-        ->setText(lbl_804A88F0, 0);
-    ((RPSysLytTextBox * (*)(void*, s32))fn_801C4528)(pObj, 0xA)
-        ->setText(lbl_804A88F0, 0);
-    RPSysLytTextBox* pBoxB =
-        ((RPSysLytTextBox * (*)(void*, s32))fn_801C4528)(pObj, 0xB);
-    pBoxB->setText((const wchar_t*)fn_802593C8(pArg), 0);
-
-    pObj->mUnk39 = 1;
-    for (s32 i = 0; i < 3; i++) {
-        s32 val = fn_8025E298((u8*)pArg, i);
-        RPSysLytTextBox* pBox =
-            ((RPSysLytTextBox * (*)(void*, s32))fn_801C4528)(pObj, i + 0xC);
-        if (val < 0) {
-            pBox->setText(lbl_804BE7F8, 0);
-        } else {
-            pBox->setMessage(pMsg, 0x56C2, val, 0);
-            pObj->mUnk39 = 0;
-        }
-    }
-
-    pObj->mUnk34 = pArg->field104;
-    if (pArg->fieldF6 != 0) {
-        pObj->mUnk38 = 1;
-        pObj->mpLayout->findPicture((const char*)lbl_8038DF20 + 0x155)
-            ->applyCpuColor();
-    } else {
-        pObj->mUnk38 = 0;
-        pObj->mpLayout->findPicture((const char*)lbl_8038DF20 + 0x155)
-            ->applyPlayerColor(pObj->mUnk34);
-    }
-}
-
-/**
- * @brief Binds the inning LEDs and score text boxes to their animations
- */
-extern "C" void fn_8028BD00(RPBsbPIBblLyt* pObj) {
-    UnkPaneB7* pLed;
-
-    if (pObj->mUnk38 != 0) {
-        pLed = ((UnkPaneB7 * (*)(void*, s32))fn_801C4528)(pObj, 4);
-        pLed->fieldB7 &= ~1;
-        return;
-    }
-
-    pLed = ((UnkPaneB7 * (*)(void*, s32))fn_801C4528)(pObj, 4);
-    pLed->fieldB7 = (pLed->fieldB7 & 0xFE) | 1;
-
-    s32 index = fn_801F93C4(lbl_804BF740, pObj->mUnk34);
-    s32 chan =
-        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->getNthController(index)->getChannelID();
-
-    for (s32 i = 0; i < 4; i++) {
-        fn_801C42F0(fn_801C4538(pObj, 2),
-                    ((void* (*)(void*, s32))fn_801C4528)(pObj, i + 5));
-        fn_801C42F0(fn_801C4538(pObj, 3),
-                    ((void* (*)(void*, s32))fn_801C4528)(pObj, i + 5));
-    }
-
-    for (s32 i = 0; i < 4; i++) {
-        if (i == chan) {
-            fn_801C42FC(fn_801C4538(pObj, 2),
-                        ((void* (*)(void*, s32))fn_801C4528)(pObj, i + 5));
-        } else {
-            fn_801C42FC(fn_801C4538(pObj, 3),
-                        ((void* (*)(void*, s32))fn_801C4528)(pObj, i + 5));
-        }
-    }
-}
-
-/**
- * @brief Finds the panes and text boxes of the layout and registers them
- */
-extern "C" void fn_8028BB24(RPBsbPIBblLyt* pObj) {
-    const char* pNames = (const char*)lbl_8038DF20;
-
-    fn_801C43D0(pObj, 0, pObj->mpLayout->findPane(pNames + 0xAD));
-    fn_801C43D0(pObj, 1, pObj->mpLayout->findPane(pNames + 0xB5));
-    fn_801C43D0(pObj, 2, pObj->mpLayout->findPane(pNames + 0xBF));
-    fn_801C43D0(pObj, 3, pObj->mpLayout->findPane(pNames + 0xCD));
-    fn_801C43D0(pObj, 4, pObj->mpLayout->findPane(pNames + 0xD8));
-    fn_801C43D0(pObj, 5, pObj->mpLayout->findPane(pNames + 0xE1));
-    fn_801C43D0(pObj, 6, pObj->mpLayout->findPane(pNames + 0xEC));
-    fn_801C43D0(pObj, 7, pObj->mpLayout->findPane(pNames + 0xF7));
-    fn_801C43D0(pObj, 8, pObj->mpLayout->findPane(pNames + 0x102));
-    fn_801C43D0(pObj, 9, pObj->mpLayout->findTextBox(pNames + 0x10D));
-    fn_801C43D0(pObj, 0xA, pObj->mpLayout->findTextBox(pNames + 0x11B));
-    fn_801C43D0(pObj, 0xB, pObj->mpLayout->findTextBox(pNames + 0x129));
-    fn_801C43D0(pObj, 0xC, pObj->mpLayout->findTextBox(pNames + 0x134));
-    fn_801C43D0(pObj, 0xD, pObj->mpLayout->findTextBox(pNames + 0x13F));
-    fn_801C43D0(pObj, 0xE, pObj->mpLayout->findTextBox(pNames + 0x14A));
-}
 
 /**
  * @brief Constructs the object
@@ -338,24 +200,28 @@ extern "C" void fn_8028B71C(RPBsbPIBblLyt* pObj) {
 /**
  * @brief Draws the Mii icons of the object
  */
-// TODO(fork): 93.45% registers: color temp and draw-call argument slots are assigned in the other order, and the
-// lane constants land in different registers
-extern "C" s32 fn_8028B610(Unk8028B610* pObj) {
+static inline void DrawIcons(RPBsbPIBblLyt* pObj) {
+    GXColor color = nw4r::g3d::detail::GetRGBA(
+        lbl_804C3E20, lbl_804C3E21, lbl_804C3E22,
+        fn_801C4528(pObj, 0)->GetGlbAlpha());
+    RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
+                                fn_801C4528(pObj, 1),
+                                pObj->mpIcon34, color);
+    RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
+                                fn_801C4528(pObj, 2),
+                                pObj->mpIcon38, color);
+}
+
+// TODO(fork): 94.03% scheduling: the pane 1 call's index load and `pObj` copy are
+// scheduled on either side of the red channel load in the other order
+extern "C" s32 fn_8028B610(RPBsbPIBblLyt* pObj) {
     if (lbl_804A4830.field14 == lbl_804BF615 && lbl_804BDC0C == 5 &&
-        pObj->pLayout != NULL) {
-        pObj->pLayout->draw();
+        pObj->mpLayout != NULL) {
+        pObj->mpLayout->draw();
         s32 mgr = lbl_804BF740;
         fn_801F9390(mgr, 0);
         fn_801F9390(mgr, 1);
-        GXColor color = nw4r::g3d::detail::GetRGBA(
-            lbl_804C3E20, lbl_804C3E21, lbl_804C3E22,
-            ((Unk8028B610TextBox*)fn_801C4528(pObj, 0))->fieldB5);
-        RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
-                                    fn_801C4528(pObj, 1),
-                                    (RPSysKokeshiIcon*)pObj->pIcon34, color);
-        RPSysLayout::drawKokeshiIcon(RPGrpRenderer::GetCurrentScreen(),
-                                    fn_801C4528(pObj, 2),
-                                    (RPSysKokeshiIcon*)pObj->pIcon38, color);
+        DrawIcons(pObj);
         fn_801AF40C();
     }
     return 0;
@@ -371,12 +237,12 @@ extern "C" void fn_8028B60C(void* pObj) {
 /**
  * @brief Sets up the object when it becomes active
  */
-extern "C" void fn_8028B50C(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg) {
+extern "C" void fn_8028B50C(RPBsbPIBblLyt* pObj, RPBsbUmpire* pArg) {
     pObj->reset();
     if (fn_801BFD0C(pObj) == 0) {
         pObj->mState = 0;
         pObj->mUnk2C = 0.0f;
-        Unk80265870Score* pScore = pArg->mpScore;
+        RPBsbScore* pScore = pArg->mpScore;
         s32 vals[4];
         vals[0] = fn_802656BC(pScore, 0);
         vals[1] = fn_802656BC(pScore, 1);
@@ -401,15 +267,15 @@ extern "C" s32 fn_8028B4F8(RPBsbPIBblLyt* pObj) {
 /**
  * @brief Fills the score text boxes of the two teams
  */
-extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg) {
-    Unk80265870Score* pScore;
+extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, RPBsbUmpire* pArg) {
+    RPBsbScore* pScore;
     u32 flags;
     s32 count;
     s32 offset;
     s32 index;
     pScore = pArg->mpScore;
     flags = pArg->mFlags;
-    count = pScore->mRows[1][9];
+    count = pScore->mInning;
     index = fn_80265828(pScore);
 
     {
@@ -525,7 +391,7 @@ extern "C" void fn_8028AFB4(RPBsbPIBblLyt* pObj, Unk80265870Obj* pArg) {
  * @brief Finds the five panes of the layout and registers them
  */
 extern "C" void fn_8028AEF0(RPBsbPIBblLyt* pObj) {
-    const char* pNames = (const char*)lbl_8038DE10;
+    const char* pNames = "baseball.arc";
 
     fn_801C43D0(pObj, 0, pObj->mpLayout->findPane(pNames + 0xC4));
     fn_801C43D0(pObj, 1, pObj->mpLayout->findPane(pNames + 0xCF));

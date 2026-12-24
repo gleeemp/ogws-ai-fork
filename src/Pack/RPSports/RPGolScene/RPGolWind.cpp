@@ -1,6 +1,7 @@
 #include <Pack/types_pack.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayer.h>
+#include <Pack/RPSports/RPSportsCommon/RPSportsKokeshiLyt.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
@@ -9,8 +10,6 @@
 
 // Extern Functions
 extern "C" void fn_802AB30C(void* pThis);
-extern "C" f32 lbl_804C499C;
-extern "C" u8 lbl_8038EFC8[];
 extern "C" void fn_802AC2A0(void* pObj);
 extern "C" f32 fn_8020634C(f32 value);
 
@@ -20,7 +19,6 @@ extern "C" u8* lbl_804BF868;
 extern "C" void fn_80290C48(void* pObj, s32 indexA, const Vec* pVec, s32 indexB);
 extern "C" void fn_80290BAC(void* pArg);
 
-
 extern "C" RPGolWind948* lbl_804BF948;
 
 extern "C" s32 fn_802ABD24(u8* pThis);
@@ -28,7 +26,6 @@ extern "C" void fn_80290C30(void* pArg);
 extern "C" void fn_80290BAC(void* pArg);
 extern "C" u8* lbl_804BF868;
 extern "C" u8* lbl_804BF8D0;
-extern "C" f32 lbl_804C49E8;
 
 extern "C" void fn_80290C48(void* pObj, s32 indexA, const Vec* pVec, s32 indexB);
 
@@ -44,7 +41,6 @@ extern "C" void fn_802B9688(RPGolWindField* pThis);
 extern "C" u8* lbl_804BF850;
 extern "C" u8* lbl_804BF8C4;
 
-
 // Extern Functions
 extern "C" void fn_802BDEEC(void* pObj);
 extern "C" void fn_801C4034(u32 arg1, const char* pStr, u32 value);
@@ -57,17 +53,14 @@ extern "C" u32 lbl_804BF6E8;
 extern "C" u8 lbl_8038F020[];
 extern "C" u8* lbl_804BF868;
 extern "C" u8* lbl_804BF8D0;
-extern "C" f32 lbl_804C49E8;
 
 extern "C" s32 fn_802ABD24(u8* pThis);
 extern "C" void fn_80290C30(void* pArg);
 extern "C" u8* lbl_804BF868;
 extern "C" u8* lbl_804BF8D0;
-extern "C" f32 lbl_804C49E8;
 
 extern "C" void fn_801C4034(u32 arg1, const char* pStr, u32 value);
 extern "C" u8 lbl_8038F020[];
-
 
 extern "C" void fn_802BDEEC(void* pObj);
 
@@ -89,33 +82,16 @@ extern "C" Order6 lbl_8038F008;
 
 extern "C" RPGolWind900* lbl_804BF900;
 
-extern "C" f32 lbl_804C4A38;
-extern "C" f32 lbl_804C4A3C;
-extern "C" f32 lbl_804C4A40;
-extern "C" f32 lbl_804C4A44;
-extern "C" f32 lbl_804C4A48;
-extern "C" f32 lbl_804C4A4C;
-extern "C" f32 lbl_804C4A50;
-
 extern "C" s32 fn_80297088(void* pArg);
 extern "C" void fn_801F5014(void* pArg, s32 arg1, f32 arg2, f32 arg3,
                            s32 arg4, s32 arg5);
 extern "C" u8* lbl_804BF730;
 extern "C" u8* lbl_804BF890;
-extern "C" f32 lbl_804C4A38;
-extern "C" f32 lbl_804C4A3C;
-extern "C" f32 lbl_804C4A40;
-extern "C" f32 lbl_804C4A44;
-extern "C" f32 lbl_804C4A48;
-extern "C" f32 lbl_804C4A4C;
-extern "C" f32 lbl_804C4A50;
 
 extern "C" void fn_802AB0D8(u8* pThis);
 extern "C" s32 fn_802AB0A8(u8* pThis);
 extern "C" void fn_8029F0A0(void* pArg, s32 arg1, s32 arg2);
 extern "C" void fn_802AAF88(u8* pThis, s32 arg1, s32 arg2, s32 arg3);
-
-extern "C" f32 lbl_804C49F8;
 
 extern "C" u32 fn_802B86A4();
 extern "C" u32 fn_802B8620();
@@ -150,13 +126,12 @@ public:
     static RPSysLytResAccessor* create(EGG::Heap* pHeap);
 };
 
-
 extern "C" s32 fn_802AB2F4(u8* pThis);
 extern "C" s32 fn_80290C38(void* pObj, s32 index);
 extern "C" void fn_802AC0E4(s32 arg);
 extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
 extern "C" void* fn_8028ED90();
-extern "C" void fn_802B51C4();
+extern "C" void fn_802B51C4(void* pCamera);
 extern "C" void fn_8029E62C(void* pObj, int flag);
 extern "C" void fn_802A2620(void* pObj);
 extern "C" void fn_802ABD50();
@@ -165,7 +140,7 @@ extern "C" s32 fn_802ABD38();
 extern "C" void fn_802AC0E4(s32 arg);
 extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
 extern "C" void* fn_8028ED90();
-extern "C" void fn_802B51C4();
+extern "C" void fn_802B51C4(void* pCamera);
 extern "C" void fn_8029E62C(void* pObj, int flag);
 extern "C" void fn_802A2620(void* pObj);
 extern "C" void fn_802ABD50();
@@ -247,10 +222,10 @@ extern "C" void fn_802BBD10(u8* pThis) {
 
 static s32 GetWindSum(RPGolWindField* pThis) {
     s32 sum = 0;
-    for (int i = 0; i < 10; i++) {
-        s32 value = pThis->mEntries[i];
-        if (value != -0x270F) {
-            sum += value;
+    s32* p = pThis->mEntries;
+    for (int i = 0; i < 10; i++, p++) {
+        if (*p != -0x270F) {
+            sum += *p;
         }
     }
     return sum;
@@ -286,6 +261,9 @@ extern "C" void fn_802BBACC(RPGolWind10* pThis) {
  * @param arg Whether to scale the result
  * @return Wind strength
  */
+// TODO(fork): 96.84% registers: the entry value takes f2 and pushes the
+// constants to f3-f6 (retail: entry f6, constants f2-f5); the do-while
+// compare also keeps its operands swapped.
 extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
     f32 value = 0.0f;
 
@@ -313,7 +291,6 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
         f32 minus9999 = -9999.0f;
         f32 plus9999 = 9999.0f;
         f32 minValue = 1.0f;
-        f32 scaleValue = 0.1f;
         for (u32 i = 0; i < 5; i++) {
             f32 scale = pThis->mEntries[i * 2];
             if (invalid == scale) {
@@ -328,7 +305,7 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
             } else if (scale < minValue) {
                 scale = minValue;
             }
-            f32 scaled = scaleValue * scale;
+            f32 scaled = 0.1f * scale;
             value += scaled;
 
             scale = pThis->mEntries[i * 2 + 1];
@@ -344,7 +321,7 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
             } else if (scale < minValue) {
                 scale = minValue;
             }
-            f32 scaled2 = scaleValue * scale;
+            f32 scaled2 = 0.1f * scale;
             value += scaled2;
         }
 
@@ -361,8 +338,8 @@ extern "C" f32 fn_802BB8E4(RPGolWind10* pThis, s32 arg) {
  *
  * @param pThis Object
  */
-// TODO(fork): 96.28% registers: the inlined sound helper's manager lands in r30
-// where retail reuses r29, and the m7C select still stores twice
+// TODO(fork): 99.02% registers: the inlined sound helper's manager lands in r30
+// where retail reuses r29, and the m7C flag and mD4 sum keep r3/r0 swapped
 extern "C" void fn_802BB608(RPGolWind10* pThis) {
     f32 value = pThis->mEntries[pThis->mIndex];
 
@@ -401,11 +378,11 @@ extern "C" void fn_802BB608(RPGolWind10* pThis) {
         pSound->m68 = state;
         pSound->m80 = state == 0;
         pSound->m78 = 0;
-        if (state == 0) {
-            pSound->m7C = 7;
-        } else {
-            pSound->m7C = 0;
+        s32 m7c = 7;
+        if (state != 0) {
+            m7c = 0;
         }
+        pSound->m7C = m7c;
         ((void (*)(RPGolWind948*, s32, s32))fn_802BABE8)(lbl_804BF948, 9, 1);
 
         if (9999.0f != value) {
@@ -646,20 +623,8 @@ extern "C" void fn_802BB044(RPGolWind948* pThis, u8 arg4, u8 arg5, s32 arg6, s32
     }
     pThis->mEntries[10].mpObj = (RPGolWindEntryObj*)pObj;
 
-    pObj = (u8*)::operator new(0x144);
-    if (pObj != NULL) {
-        *(void**)pObj = lbl_803C8430;
-        *(u8*)(pObj + 4) = 0;
-        struct SocketHolder {
-            char unk0[0xC];
-            IRPSysHostIOSocket mSocket;
-            SocketHolder() : mSocket() {}
-        };
-        new ((SocketHolder*)pObj) SocketHolder();
-        *(void**)pObj = lbl_803C1CD0;
-        *(void**)(pObj + 0xC) = lbl_803C1CD0 + 0x30;
-    }
-    pThis->mEntries[11].mpObj = (RPGolWindEntryObj*)pObj;
+    pThis->mEntries[11].mpObj =
+        (RPGolWindEntryObj*)new RPSportsKokeshiLyt();
 
     pObj = (u8*)::operator new(0x24);
     if (pObj != NULL) {
@@ -891,9 +856,7 @@ extern "C" RPGolWindVec2 fn_802BA930(RPGolWind948* pThis) {
     return RPGolWindVec2(m.m[3], m.m[7]);
 }
 
-// TODO(fork): 95.65% scheduling: retail schedules the r31 save after the
-// argument load of the first call.
-extern "C" s32 fn_802BA878(RPGolWind948* pThis) {
+extern "C" s32 fn_802BA878(const RPGolWind948* pThis) {
     RPGolWindMatrix m = fn_802BDD70(pThis->mEntries[2].mpObj);
     s32 value = (s32)(m.m[0] * lbl_804C4A0C);
     if (value <= 0) {
@@ -935,10 +898,10 @@ extern "C" void fn_802BA6AC(u8* pThis) {
 
     switch (((RPGolWindMode*)lbl_804BF8C4)->m94) {
     case 5:
-        fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk18);
+        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState1);
         break;
     case 8:
-        fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk2C);
+        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState2);
         break;
     }
 }
@@ -1028,7 +991,7 @@ extern "C" void fn_802BA410(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk40);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState3);
 }
 
 /**
@@ -1036,7 +999,7 @@ extern "C" void fn_802BA410(u8* pThis) {
  */
 extern "C" void fn_802BA3E0(void* pThis) {
     fn_802AB30C(pThis);
-    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk40);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState3);
 }
 
 /**
@@ -1059,7 +1022,7 @@ extern "C" void fn_802BA33C(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk54);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState4);
 }
 
 // TODO(fork): 99.68% other: the instruction stream matches retail (235 vs 235);
@@ -1133,8 +1096,7 @@ extern "C" void fn_802B9F90(u8* pThis) {
         pField->m12C = 0;
         ((RPGolWind868*)lbl_804BF868)->m6C = 1;
         ((RPGolWind868*)lbl_804BF868)->m88 = 1;
-        fn_8028ED90();
-        fn_802B51C4();
+        fn_802B51C4(fn_8028ED90());
 
         ((RPGolWind8D0*)lbl_804BF8D0)->m344 = 1;
         RPGolWind8D0* p8D0 = (RPGolWind8D0*)lbl_804BF8D0;
@@ -1184,7 +1146,7 @@ extern "C" void fn_802B9F90(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk68);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState5);
 }
 
 /**
@@ -1242,9 +1204,9 @@ extern "C" void fn_802B9D4C(u8* pThis) {
 
     if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
         if (++((RPGolWindManager*)lbl_804BF920)->mpField->mIndex >= 10) {
-            fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk90);
+            fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState7);
         } else {
-            fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk7C);
+            fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState6);
         }
     }
 }
@@ -1295,7 +1257,7 @@ extern "C" void fn_802B9BBC(u8* pThis) {
         return;
     }
 
-    fn_802AC2A0(((RPGolWindManager*)lbl_804BF920)->mpField->unk54);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpField->mState4);
 }
 
 /**
@@ -1303,6 +1265,9 @@ extern "C" void fn_802B9BBC(u8* pThis) {
  *
  * @param pThis Object
  */
+// TODO(fork): 98.54% registers: the second inlined GetWindSum accumulates in
+// r3 where retail uses r0, which moves the field pointer to r4 and swaps the
+// compare operands.
 extern "C" void fn_802B98E8(u8* pThis) {
     fn_802AB30C(pThis);
 
@@ -1329,7 +1294,7 @@ extern "C" void fn_802B98E8(u8* pThis) {
     if (fn_802AB2D4(pThis) != 0 && fn_802AB2B8(pThis) != 0) {
         RPGolWindField* pField = ((RPGolWindManager*)lbl_804BF920)->mpField;
         s32 sumArg = GetWindSum(pField);
-        s32 value = (s32)(lbl_804C49F8 * (f32)GetWindSum(pField));
+        s32 value = (s32)(0.9f * (f32)GetWindSum(pField));
         s32 range = 100 - (((RPGolWind8D0*)lbl_804BF8D0)->m348 << 2);
         value += range < 0 ? 0 : range;
 
@@ -1348,23 +1313,23 @@ extern "C" void fn_802B98E8(u8* pThis) {
  *
  * @param pThis Object
  */
-// TODO(fork): 75.59% registers: the structure matches (shrinking range over a
-// used counter, signed decrement-and-test); the eight taken flags allocate from
-// r18 upward where retail has them at r15-r21 plus r29, and used/i land low
+// TODO(fork): 75.95% registers: the eight-block shuffle is structurally exact;
+// retail keeps t1-t7 at r15-r21 ascending with pThis at r22, i at r23 and t0
+// at r29, while ours allocates pThis first and rotates the flag block up one
 extern "C" void fn_802B9688(RPGolWindField* pThis) {
-    pThis->mD8[1] = 0;
-    pThis->mD8[0] = 0;
-
-    bool t1 = false;
-    bool t2 = false;
-    bool t3 = false;
-    bool t4 = false;
-    bool t5 = false;
-    bool t6 = false;
-    bool t7 = false;
     bool t0 = false;
     u32 used = 0;
-    for (s32 i = 0; i < 8; i++) {
+    s32 i = 0;
+    pThis->mD8[1] = 0;
+    bool t4 = false;
+    pThis->mD8[0] = 0;
+    bool t7 = false;
+    bool t6 = false;
+    bool t5 = false;
+    bool t1 = false;
+    bool t3 = false;
+    bool t2 = false;
+    for (i = 0; i < 8; i++) {
         s32 n = (u32)((8 - used) * RPUtlRandom::getF32());
 
         if (!t0 && --n < 0) {
@@ -1519,36 +1484,4 @@ extern "C" void fn_802B8FDC(RPGolWindField* pThis) {
     }
 
     pSound->mBC = 0;
-}
-
-/**
- * @brief Constructor
- */
-RPGolWindStubObj::RPGolWindStubObj() {
-    mpEffect = new RPSysEffect((const char*)lbl_8038EFC8 + 0x30, 0, 0);
-    mUnk04 = 0.0f;
-    mUnk0C = 0.0f;
-    mUnk10 = 0;
-    mUnk08 = 0.0f;
-    mpAction = new RPGolPlayerSoundActor();
-}
-
-/**
- * @brief Sets the wind direction and speed from integer angles
- *
- * @param pThis Object
- * @param angleA First angle
- * @param angleB Second angle
- */
-// TODO(fork): 98.91% registers: retail's last multiply lands in f1 and its int result in r4
-extern "C" void fn_802B8D98(RPGolWindStubObj* pThis, s32 angleA, s32 angleB) {
-    f32 value = 6.2831855f * (f32)angleA * 0.125f;
-
-    pThis->mUnk04 = value;
-    pThis->mUnk08 = value;
-
-    pThis->mUnk0C = (f32)angleB;
-    pThis->mUnk10 = (s32)pThis->mUnk0C;
-
-    fn_80290BAC(lbl_804BF868);
 }

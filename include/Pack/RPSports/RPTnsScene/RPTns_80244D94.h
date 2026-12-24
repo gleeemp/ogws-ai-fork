@@ -7,6 +7,8 @@
 #include <Pack/RPKernel/RPSysLytTextBox.h>
 #include <Pack/RPKernel/RPSysLytWindow.h>
 
+#include <Pack/RPSports/RPTnsScene/RPTns_8023F968.h>
+
 #include <egg/core/eggController.h>
 #include <egg/math/eggVector.h>
 
@@ -19,125 +21,288 @@ class Unk803C4D00;
 struct RPTnsSndSub;
 class RPSysMessage;
 
-// fabricated: the classes whose functions live in RPTns_80244D94.cpp are
-// unnamed in the binary. The layouts below are the ones its functions read and
-// write; each class names the vtable that identifies it in the .data of the
-// unit, and each member sits at the offset every one of those functions uses.
+//! Zero vector (RPUtlDirMath.cpp)
+extern nw4r::math::VEC2 lbl_804BF670;
 
-//! Object prefix of every widget of the unit: their constructors all call
-//! fn_802400A4 (another unit, no name yet) and then store their vtable at +0x0,
-//! so the vptr is carried as data rather than as a base class with a
-//! constructor. The destructors pass the object to __dt__15RP_DEBUG_STUB_2Fv,
-//! which places this family under RP_DEBUG_STUB_2 in the real hierarchy.
-class Unk802400A4 {
+/**
+ * @brief Widget of one player's record (0x160 bytes)
+ *
+ * v0 builds it from "posSelect_01.brlyt"; v3 writes the player's name and
+ * number and colours the window.
+ *
+ * TODO(fork): placeholder name; nothing in the binary names the class.
+ */
+class Unk80244D70 : public Unk8023F968 {
 public:
-    void** mpVtbl; // at 0x0
+    //! Constructor
+    Unk80244D70(s32 index) : mFlags(0) {
+        mIndex = index;
+    }
+    virtual ~Unk80244D70() {} // at 0x8
+
+    virtual void v0(); // at 0xC
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
+
+    //! Starts the closing animation, once
+    void StartOut() {
+        if (!(mFlags & 1)) {
+            mpAnm[2]->setRate(1.0f);
+            mpAnm[2]->restart();
+            mFlags |= 1;
+        }
+    }
+
+    //! Tests whether the closing animation has run
+    bool IsFinishedOut() const {
+        return !(mFlags & 1) ? false : mpAnm[2]->isFinished();
+    }
+
+    s32 mIndex;                    // at 0x8
+    RPSysLayout* mpLayout;         // at 0xC
+    RPSysLytAnmObj* mpAnm[5];      // at 0x10
+    nw4r::lyt::Pane* mpPane[9];    // at 0x24
+    RPSysLytTextBox* mpTextBox[2]; // at 0x48
+    nw4r::math::VEC2 mPos;         // at 0x50
+    RPSysLytWindow* mpWindow;      // at 0x58
+    u32 mFlags;                    // at 0x5C
+    wchar_t mText[0x80];           // at 0x60
 };
 
-//! Per-player cursor entry of Unk80244D28, 0x34 bytes each: fn_8024668C clears
-//! four of them at +0x7C and counts them in the word at +0x14C; fn_80244D94
-//! runs the state machine (0 honours the pointer, 1 follows it), and the blend
-//! at +0x24 is the 0..1 weight it interpolates the two position pairs with.
-struct Unk80244D28Entry {
-    s32 mState;    // at 0x0
-    void* mpUnk04; // at 0x4 (the object the pointer slides between)
-    s32 mPadIndex; // at 0x8 (index of the controller that drives it)
-    union {
-        f32 mUnk0C; // at 0xC
-        u32 mUnk0CU;
-    };
-    union {
-        f32 mUnk10; // at 0x10
-        u32 mUnk10U;
-    };
-    union {
-        f32 mUnk14; // at 0x14
-        u32 mUnk14U;
-    };
-    union {
-        f32 mUnk18; // at 0x18
-        u32 mUnk18U;
-    };
-    union {
-        f32 mUnk1C; // at 0x1C
-        u32 mUnk1CU;
-    };
-    union {
-        f32 mUnk20; // at 0x20
-        u32 mUnk20U;
-    };
-    f32 mBlend;    // at 0x24
-    s32 mTimer;    // at 0x28
-    s32 mUnk2C;    // at 0x2C
-    s32 mUnk30;    // at 0x30
-};
-
-//! The small widget behind one player's marker (0x2C bytes, vtable
-//! lbl_803C4D4C built by fn_8024668C): fn_80245FC0 gives it the layout at
-//! +0xC, two animations at +0x10/+0x14 and the two panes at +0x18/+0x1C.
-class Unk80244D4C : public Unk802400A4 {
+/**
+ * @brief Marker next to one player (0x2C bytes)
+ *
+ * v0 builds it from "posSelect_02.brlyt".
+ *
+ * TODO(fork): placeholder name; nothing in the binary names the class.
+ */
+class Unk80244D4C : public Unk8023F968 {
 public:
-    char unk04[0x8 - 0x4];      // at 0x4
-    s32 mPadIndex;              // at 0x8
+    //! Constructor
+    Unk80244D4C(s32 index) : mIndex(index) {}
+    virtual ~Unk80244D4C() {} // at 0x8
+
+    virtual void v0(); // at 0xC
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
+
+    s32 mIndex;                 // at 0x8
     RPSysLayout* mpLayout;      // at 0xC
     RPSysLytAnmObj* mpAnm[2];   // at 0x10
     nw4r::lyt::Pane* mpPane[2]; // at 0x18
-    EGG::Vector2f mPos;         // at 0x20
-    s32 mUnk28;                 // at 0x28
+    nw4r::math::VEC2 mPos;      // at 0x20
+    s32 mIsVisible;             // at 0x28
 };
 
-//! The larger widget of one player (0x160 bytes, vtable lbl_803C4D70 built by
-//! fn_8024668C): fn_802460B4 fills it with the layout at +0xC, five animations
-//! at +0x10, nine panes from +0x24, two text boxes at +0x48 and the window at
-//! +0x58; fn_802454C8 gives it the text at +0x60.
-class Unk80244D70 : public Unk802400A4 {
-public:
-    char unk04[0x8 - 0x4];             // at 0x4
-    s32 mPadIndex;                     // at 0x8
-    RPSysLayout* mpLayout;             // at 0xC
-    RPSysLytAnmObj* mpAnm[5];          // at 0x10
-    nw4r::lyt::Pane* mpPane[9];        // at 0x24 (nine panes, fn_802460B4)
-    RPSysLytTextBox* mpTextBox[2];     // at 0x48
-    EGG::Vector2f mPos;                // at 0x50
-    RPSysLytWindow* mpWindow;          // at 0x58
-    u32 mUnk5C;                        // at 0x5C
-    wchar_t mBuf[0x80];                // at 0x60
+/**
+ * @brief Place a cursor can rest on: the four players and the four buttons
+ *
+ * TODO(fork): placeholder name; nothing in the binary names it.
+ */
+struct Unk80244D28Target {
+    //! Constructor
+    Unk80244D28Target()
+        : mpRight(NULL), mpLeft(NULL), mpUp(NULL), mpDown(NULL),
+          mPos(lbl_804BF670), mState(0), mIsForced(0) {}
+
+    //! Sets the targets the direction buttons lead to
+    void SetNeighbours(Unk80244D28Target* pRight, Unk80244D28Target* pLeft,
+                       Unk80244D28Target* pUp, Unk80244D28Target* pDown) {
+        mpRight = pRight;
+        mpLeft = pLeft;
+        mpUp = pUp;
+        mpDown = pDown;
+    }
+
+    Unk80244D28Target* mpRight; // at 0x0
+    Unk80244D28Target* mpLeft;  // at 0x4
+    Unk80244D28Target* mpUp;    // at 0x8
+    Unk80244D28Target* mpDown;  // at 0xC
+    nw4r::math::VEC2 mPos;      // at 0x10
+    s32 mState;                 // at 0x18 (off, pointed at, pushed)
+    RPSysLytAnmObj* mpAnm[3];   // at 0x1C (one per state)
+    s32 mIsForced;              // at 0x28
 };
 
-//! The value/number widget (0x134 bytes, vtable lbl_803C4D98 built by
-//! fn_802473B0): fn_8024720C fills it with the layout at +0x8, one animation at
-//! +0xC, one pane at +0x10 and six text boxes from +0x14; fn_80246FD0 writes
-//! the number at +0x30 into the buffer at +0x34.
-class Unk80244D98 : public Unk802400A4 {
-public:
-    char unk04[0x8 - 0x4];           // at 0x4
-    RPSysLayout* mpLayout;           // at 0x8
-    RPSysLytAnmObj* mpAnm;           // at 0xC
-    nw4r::lyt::Pane* mpPane;         // at 0x10
-    RPSysLytTextBox* mpTextBox[6];   // at 0x14
-    u32 mFlags;                      // at 0x2C
-    s32 mNumber;                     // at 0x30
-    wchar_t mBuf[0x80];              // at 0x34
+/**
+ * @brief Cursor of one player
+ *
+ * In state 0 it moves between the targets with the buttons, in state 1 it
+ * follows the pointer.
+ *
+ * TODO(fork): placeholder name; nothing in the binary names it.
+ */
+struct Unk80244D28Entry {
+    //! Constructor
+    Unk80244D28Entry()
+        : mState(1), mpTarget(NULL), mPadIndex(0), mPos(lbl_804BF670),
+          mStartPos(lbl_804BF670), mDrawPos(lbl_804BF670), mBlend(0.0f),
+          mTimer(0), mpHover(NULL) {}
+
+    //! Moves to another target, from where the cursor is drawn now
+    void MoveTo(Unk80244D28Target* pTarget) {
+        mpTarget = pTarget;
+        mStartPos = mDrawPos;
+        mBlend = 0.0f;
+    }
+
+    s32 mState;                  // at 0x0
+    Unk80244D28Target* mpTarget; // at 0x4
+    s32 mPadIndex;               // at 0x8
+    nw4r::math::VEC2 mPos;       // at 0xC
+    nw4r::math::VEC2 mStartPos;  // at 0x14
+    nw4r::math::VEC2 mDrawPos;   // at 0x1C
+    f32 mBlend;                  // at 0x24
+    s32 mTimer;                  // at 0x28
+    Unk80244D28Target* mpHover;  // at 0x2C
+    s32 mIsValid;                // at 0x30
 };
 
-//! The second value widget, the one fn_8024792C builds (0x138 bytes, vtable
-//! lbl_803C4DC0): fn_80247740 fills its layout at +0x8, and fn_802479FC uses
-//! the panes at +0x18/+0x1C and the text boxes at +0x20/+0x24.
-class Unk80244DC0 : public Unk802400A4 {
+/**
+ * @brief Player selection screen (0x2D8 bytes)
+ *
+ * v0 builds it from "posSelect_00.brlyt"; it owns the widget and the marker of
+ * every player, the cursors and the places they can rest on.
+ *
+ * TODO(fork): placeholder name; nothing in the binary names the class.
+ */
+class Unk80244D28 : public Unk8023F968 {
 public:
-    char unk04[0x8 - 0x4];        // at 0x4
-    RPSysLayout* mpLayout;        // at 0x8
-    char unk0C[0x10 - 0xC];       // at 0xC
-    RPSysLytAnmObj* mpAnm;        // at 0x10
-    char unk14[0x18 - 0x14];      // at 0x14
-    nw4r::lyt::Pane* mpPane;      // at 0x18
-    char unk1C[0x20 - 0x1C];      // at 0x1C
-    RPSysLytTextBox* mpTextBox0;  // at 0x20
-    RPSysLytTextBox* mpTextBox1;  // at 0x24
-    char unk28[0x30 - 0x28];      // at 0x28
-    u32 mFlags;                   // at 0x30
-    s32 mIndex;                   // at 0x34
-    char unk38[0x138 - 0x38];     // at 0x38
+    Unk80244D28();
+    virtual ~Unk80244D28() {} // at 0x8
+
+    virtual void v0();           // at 0xC
+    virtual void v1();           // at 0x10
+    virtual void v2();           // at 0x14
+    virtual void v3();           // at 0x18
+    virtual void v4();           // at 0x1C
+    virtual void v5(void* pArg); // at 0x20
+
+    //! Tests whether the layout has closed
+    bool IsClosed() const {
+        return !(mFlags & 2) && (mFlags & 4);
+    }
+
+    //! Tests whether there is nothing left to update
+    bool IsHidden() const {
+        return IsClosed() && !(mFlags & 0x20);
+    }
+
+    RPSysLayout* mpLayout;          // at 0x8
+    nw4r::lyt::Pane* mpPane[8];     // at 0xC
+    RPSysLytTextBox* mpTextBox[11]; // at 0x2C
+    u32 mFlags;                     // at 0x58
+    Unk80244D70* mpWidget[4];       // at 0x5C
+    Unk80244D4C* mpMarker[4];       // at 0x6C
+    Unk80244D28Entry mEntry[4];     // at 0x7C
+    s32 mNumEntries;                // at 0x14C
+    Unk80244D28Target mTarget[8];   // at 0x150
+    nw4r::math::VEC2 mPlayerPos[4]; // at 0x2B0
+    s32 mSelected;                  // at 0x2D0 (target being pushed)
+    s32 mDecided;                   // at 0x2D4 (target whose push has ended)
+};
+
+/**
+ * @brief Point display of the training (0x134 bytes)
+ *
+ * TODO(fork): placeholder name; nothing in the binary names the class.
+ */
+class Unk80244D98 : public Unk8023F968 {
+public:
+    Unk80244D98();
+    virtual ~Unk80244D98() {} // at 0x8
+
+    virtual void v0(); // at 0xC
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
+
+    //! Tests whether the layout has closed
+    bool IsClosed() const {
+        return !(mFlags & 2) && (mFlags & 4);
+    }
+
+    //! Sets the number, with an animation when it changes
+    void SetNumber(s32 number) {
+        if (mNumber != number) {
+            mpLayout->unbindAllAnmObj();
+            RPSysLayout::bindAnmObjToPane(mpAnm[0], mpPane[0], true);
+            mpAnm[0]->restart();
+        }
+
+        mNumber = number;
+    }
+
+    RPSysLayout* mpLayout;         // at 0x8
+    RPSysLytAnmObj* mpAnm[1];      // at 0xC
+    nw4r::lyt::Pane* mpPane[1];    // at 0x10
+    RPSysLytTextBox* mpTextBox[6]; // at 0x14
+    u32 mFlags;                    // at 0x2C
+    s32 mNumber;                   // at 0x30
+    wchar_t mText[0x80];           // at 0x34
+};
+
+/**
+ * @brief Display of the balls that remain in the training (0x138 bytes)
+ *
+ * TODO(fork): placeholder name; nothing in the binary names the class.
+ */
+class Unk80244DC0 : public Unk8023F968 {
+public:
+    Unk80244DC0();
+    virtual ~Unk80244DC0() {} // at 0x8
+
+    virtual void v0(); // at 0xC
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
+
+    //! Tests whether the layout has closed
+    bool IsClosed() const {
+        return !(mFlags & 2) && (mFlags & 4);
+    }
+
+    //! Sets the number, with an animation when it changes
+    void SetNumber(s32 number) {
+        if (mNumber != number) {
+            mpLayout->unbindAllAnmObj();
+            RPSysLayout::bindAnmObjToPane(mpAnm[1], mpPane[0], true);
+            mpAnm[1]->restart();
+        }
+
+        mNumber = number;
+    }
+
+    RPSysLayout* mpLayout;         // at 0x8
+    RPSysLytAnmObj* mpAnm[3];      // at 0xC
+    nw4r::lyt::Pane* mpPane[2];    // at 0x18
+    RPSysLytTextBox* mpTextBox[4]; // at 0x20
+    u32 mFlags;                    // at 0x30
+    s32 mNumber;                   // at 0x34
+    wchar_t mText[0x80];           // at 0x38
+};
+
+//! A player's record. The state updates pass its word at 0x4 to fn_801F9150 as
+//! the player whose data they store.
+struct Unk80244D94Record {
+    //! Gets the name
+    wchar_t* GetName() const {
+        return mpName;
+    }
+
+    //! Gets the controller, negative for a computer player
+    s32 GetPadIndex() const {
+        return mPadIndex;
+    }
+
+    char unk00[0x4 - 0x0];  // at 0x0
+    s32 mPlayer;            // at 0x4
+    s32 mPadIndex;          // at 0x8 (negative for a computer player)
+    wchar_t* mpName;        // at 0xC
+    char unk10[0x18 - 0x10]; // at 0x10
+    f32 mSkill;             // at 0x18
 };
 
 //! One player as the sports context holds it: fn_80245358 reads the word at
@@ -145,16 +310,30 @@ public:
 //! +0x38 (the player's record) and the position it keeps at +0x5C..+0x64.
 class Unk80244D94Player {
 public:
+    //! Gets the player's record
+    Unk80244D94Record* GetRecord() const {
+        return mpRecord;
+    }
+
     char unk00[0x2C - 0x0]; // at 0x0
     u32 mUnk2C;             // at 0x2C
     char unk30[0x38 - 0x30]; // at 0x30
-    void* mpRecord;         // at 0x38
+    Unk80244D94Record* mpRecord; // at 0x38
     char unk3C[0x5C - 0x3C]; // at 0x3C
-    f32 mUnk5C;             // at 0x5C
-    f32 mUnk60;             // at 0x60
-    f32 mUnk64;             // at 0x64
+    EGG::Vector3f mUnk5C;   // at 0x5C
     char unk68[0x74 - 0x68]; // at 0x68
     EGG::Vector3f mUnk74;   // at 0x74
+    char unk80[0xC0 - 0x80]; // at 0x80
+    u32 mUnkC0;             // at 0xC0
+};
+
+//! Players of the match and their target marks, as this unit sees the object the
+//! sports context holds at 0x18
+struct Unk80244D94Players {
+    char unk00[0x4 - 0x0];           // at 0x0
+    Unk80244D94Player* mpPlayer[4];  // at 0x4
+    char unk14[0x1E8 - 0x14];        // at 0x14
+    void* mpMark[4];                 // at 0x1E8
 };
 
 //! View of the object at 0x28 of the Sports context, as far as its readers go
@@ -162,6 +341,11 @@ public:
 // to the position code and its 0x48 to the swing code (RPTns_80235CD0,
 // RPTns_8024846C).
 struct Unk80244BF768At28 {
+    //! Gets the object at 0x28
+    void* GetUnk28() const {
+        return mpUnk28;
+    }
+
     char unk00[0x28 - 0x0];  // at 0x0
     void* mpUnk28;           // at 0x28
     void* mpUnk2C;           // at 0x2C
@@ -172,7 +356,7 @@ struct Unk80244BF768At28 {
 //! View of the object at 0x30 of the Sports context, as far as its readers go
 // TODO(fork): placeholder; nothing in the binary names it. The pointers at 0x10
 // and 0x14 are passed to the layout update functions (RPTns_80235CD0), and
-// RPTns_8024B084 passes the one at 0x2C to the swing code.
+// RPTns_8024B0A4 passes the one at 0x2C to the swing code.
 struct Unk80244BF768At30 {
     char unk00[0x8 - 0x0];         // at 0x0
     void* mpUnk08;                 // at 0x8
@@ -180,7 +364,8 @@ struct Unk80244BF768At30 {
     void* mpUnk10;                 // at 0x10
     Unk803C4D00* mpUnk14;          // at 0x14 (the VS score display, RPTns_80227C3C)
     void* mpUnk18;                 // at 0x18
-    char unk1C[0x24 - 0x1C];       // at 0x1C
+    void* mpUnk1C;                 // at 0x1C
+    void* mpUnk20;                 // at 0x20
     void* mpUnk24;                 // at 0x24
     void* mpUnk28;                 // at 0x28
     void* mpUnk2C;                 // at 0x2C
@@ -191,7 +376,44 @@ struct Unk80244BF768At30 {
 //! and the object at +0x14 is the one fn_8023191C adjusts a position with.
 class Unk80244BF768 {
 public:
-    char unk00[0x14 - 0x0];        // at 0x0
+    //! Gets the screen object at 0x14
+    Unk803C4658* GetUnk14() const {
+        return mpUnk14;
+    }
+
+    //! Gets the table of players
+    Unk80244D94Player** GetPlayers() const {
+        return mppPlayer;
+    }
+
+    //! Gets the players and their marks
+    // TODO(fork): the other units still see the object as a table of pointers.
+    Unk80244D94Players* GetMatchPlayers() const {
+        return reinterpret_cast<Unk80244D94Players*>(mppPlayer);
+    }
+
+    //! Gets the target mark of a player
+    void* GetPlayerMark(s32 index) const {
+        return GetMatchPlayers()->mpMark[index];
+    }
+
+    //! Gets the message file of the scene
+    RPSysMessage* GetMessage() const {
+        return mpMessage;
+    }
+
+    //! Gets the manager of the match states
+    Unk802356E4Mgr* GetMgr() const {
+        return mpMgr;
+    }
+
+    //! Gets the object at 0x30
+    Unk80244BF768At30* GetUnk30() const {
+        return mpUnk30;
+    }
+
+    char unk00[0x10 - 0x0];        // at 0x0
+    s32 mUnk10;                    // at 0x10
     Unk803C4658* mpUnk14;          // at 0x14
     Unk80244D94Player** mppPlayer; // at 0x18
     void* mpUnk1C;                 // at 0x1C
@@ -203,49 +425,6 @@ public:
     RPSysMessage* mpMessage;      // at 0x34
     char unk38[0x3C - 0x38];       // at 0x38
     void* mpUnk3C;                // at 0x3C
-};
-
-//! One of the eight 0x2C-byte entries of Unk80244D28 from +0x150, the objects a
-//! cursor entry follows: fn_802445D8 reads the position at +0x10/+0x14,
-//! fn_8024471C stores the pointer at +0x18 in a cursor, and fn_802449D4 sets
-//! the flag at +0x28.
-// TODO(fork): placeholder; nothing in the binary names it.
-struct Unk80244D28Target {
-    s32 mUnk00;              // at 0x0
-    s32 mUnk04;              // at 0x4
-    s32 mUnk08;              // at 0x8
-    s32 mUnk0C;              // at 0xC
-    union {
-        f32 mUnk10;          // at 0x10
-        u32 mUnk10U;
-    };
-    union {
-        f32 mUnk14;          // at 0x14
-        u32 mUnk14U;
-    };
-    void* mpUnk18;          // at 0x18
-    char unk1C[0x28 - 0x1C]; // at 0x1C
-    u32 mUnk28;             // at 0x28
-};
-
-//! The whole training scene's per-player display (0x2D8 bytes, vtable
-//! lbl_803C4D28 built by fn_8024668C): the layout at +0x8, the flags at +0x58,
-//! the four large widgets at +0x5C, the four small ones at +0x6C, the four
-//! cursor entries from +0x7C, counted at +0x14C, and the eight targets the
-//! cursors follow from +0x150.
-class Unk80244D28 : public Unk802400A4 {
-public:
-    char unk04[0x8 - 0x4];           // at 0x4
-    RPSysLayout* mpLayout;           // at 0x8
-    char unk0C[0x58 - 0xC];          // at 0xC (the panes and text boxes of
-                                     // fn_80246254 are not recovered here)
-    u32 mFlags;                      // at 0x58
-    Unk80244D70* mpWidget[4];        // at 0x5C
-    Unk80244D4C* mpIndicator[4];     // at 0x6C
-    Unk80244D28Entry mEntry[4];      // at 0x7C
-    s32 mNumEntries;                 // at 0x14C
-    Unk80244D28Target mTarget[8];    // at 0x150
-    char unk2B0[0x2D8 - 0x2B0];      // at 0x2B0
 };
 
 #endif

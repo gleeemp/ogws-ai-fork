@@ -9,7 +9,7 @@
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 
 // Forward declarations
-template <int N> class TRPSndObject;
+template <int N1, int N2> class TRPSndObject;
 
 class RPGrpModel;
 class RPGrpShadowTexture;
@@ -25,7 +25,7 @@ struct Unk803547A4;
  */
 class ISceneSubObject : public RP_DEBUG_STUB_1 {
 public:
-    virtual ~ISceneSubObject();       // at 0x8
+    virtual ~ISceneSubObject() {}     // at 0x8
     virtual void VF_0x0C();             // at 0xC
     virtual void VF_0x10(void* pArg);   // at 0x10
     virtual void VF_0x14();             // at 0x14
@@ -41,7 +41,7 @@ public:
  * `__nw__FUl(0x50)`, runs `__ct__15RP_DEBUG_STUB_1Fv` and stores lbl_803CA430 at 0x0, so
  * RP_DEBUG_STUB_1 is its base. The vtable has seven slots: fn_8031EF84 (the deleting destructor)
  * at 0x8, then fn_8031EF2C, fn_8031ECB4 and fn_8031ECB0 at 0xC-0x14 (the first two are matched
- * as free functions in RPBow_8031C388.cpp), and fn_80316418, fn_803165D4, fn_803165D0 at 0x18-0x20,
+ * as free functions in RPBow_8031C388.cpp), and VF_0x18, VF_0x1C, VF_0x20 at 0x18-0x20,
  * the same functions ISceneSubObject's vtable lbl_803CA3C4 holds. fn_8031ECB4 positions and
  * submits the models, fn_8031EF48 and fn_8031EF5C fill the arrays, fn_8031EF2C resets the flags.
  */
@@ -80,7 +80,7 @@ struct RPBowJoint {
  * 0x2230 bytes, vtable lbl_803CA7C0: the constructor at 0x80318360 in RPBow_8031641C allocates
  * 0x2230, runs __ct__15RP_DEBUG_STUB_1Fv and stores lbl_803CA7C0 at 0x0 and lbl_803CA7C0 + 0x24
  * at 0x4, so the primary base is ISceneSubObject and the second one IRPGrpModelCallback. Its
- * primary vtable continues with ISceneSubObject's slots (fn_80316418, fn_803165D4, fn_803165D0)
+ * primary vtable continues with ISceneSubObject's slots (VF_0x18, VF_0x1C, VF_0x20)
  * after the three overrides, and the second vtable holds IRPGrpModelCallback's slots with
  * fn_803402F4 at EditWorldMtx and a new virtual at 0x1C. RPBow_8033FD0C.cpp fills and reads the
  * joints, and fn_80340220 of that unit registers the callback on both models.
@@ -258,7 +258,7 @@ struct LaneContact {
     // total size: 0x20
     nw4r::math::VEC3 normal;  // offset 0x0, size 0xC
     f32 depth;                // offset 0xC, size 0x4
-    u32 type;                 // offset 0x10, size 0x4
+    s32 type;                 // offset 0x10, size 0x4
     nw4r::math::VEC3 point;   // offset 0x14, size 0xC
 };
 
@@ -290,7 +290,7 @@ struct PinPhysicsBody : public PhysicsBody {
     int mode_0x28C;                 // offset 0x28C, size 0x4
     u8 flag_0x290;                  // offset 0x290, size 0x1
     f32 field_0x294;                // offset 0x294, size 0x4
-    TRPSndObject<RP_MAX_CONTROLLERS>* unkPtr_0x298; // offset 0x298, size 0x4
+    TRPSndObject<RP_MAX_CONTROLLERS, RP_MAX_CONTROLLERS>* unkPtr_0x298; // offset 0x298, size 0x4
     u8 flag_0x29C;                  // offset 0x29C, size 0x1
     RPSysEffect* pShadow;           // offset 0x2A0, size 0x4
     int unkCounter_0x2A4;           // offset 0x2A4, size 0x4
@@ -300,7 +300,10 @@ struct PinPhysicsBody : public PhysicsBody {
 
     // fabricated
     bool IsRecentlyHit() const {
-        return unkCounter_0x2AC != 0 && unkCounter_0x2AC < 20;
+        if (unkCounter_0x2AC == 0) {
+            return false;
+        }
+        return unkCounter_0x2AC < 20;
     }
 };
 
@@ -497,7 +500,7 @@ struct ThrowContext {
     int animationMode;          // offset 0xC0, size 0x4
     int field_0xC4;             // offset 0xC4, size 0x4
     u8 flag_0xC8;               // offset 0xC8, size 0x1
-    u32 field_0xCC;             // offset 0xCC, size 0x4
+    int field_0xCC;             // offset 0xCC, size 0x4
     u8 flag_0xD0;               // offset 0xD0, size 0x1
     u8 flag_0xD1;               // offset 0xD1, size 0x1
     nw4r::math::VEC3 direction; // offset 0xD4, size 0xC
@@ -514,17 +517,6 @@ struct ThrowContext {
     int field_0xFC;             // offset 0xFC, size 0x4
     u8 flag_0x100;              // offset 0x100, size 0x1
     int field_0x104;            // offset 0x104, size 0x4
-};
-
-/**
- * @brief Raw POD view of the fifteen saved throw contexts
- */
-struct ThrowContextArray {
-    char mData[0xF78]; // at 0x0
-
-    operator ThrowContext*() {
-        return (ThrowContext*)mData;
-    }
 };
 
 struct PinStatus {
@@ -638,7 +630,7 @@ public:
 
     //! Items handed to the lane; their own destructors (0x80315520, 0x803154C4) free them
     Unk80315520 unk20[15];   // at 0x20
-    ThrowContextArray unkDB8; // at 0xDB8
+    ThrowContext unkDB8[15];  // at 0xDB8
 
     char unk_1D30[0x1F88 - 0x1D30];  // at 0x1D30
     f32 field_1F88;                   // at 0x1F88
@@ -695,7 +687,7 @@ public:
 
     PinStatus pinStatus;              // at 0x2938
     //! Lane segments, one more than the count fn_8033A564 clamps
-    u32 field_0x294C;                // at 0x294C
+    int field_0x294C;                // at 0x294C
     char unk_2950[0x2954 - 0x2950];  // at 0x2950
     //! Origins of the eleven segments fn_8033A564 places
     nw4r::math::VEC3 field_0x2954[11];  // at 0x2954
@@ -772,7 +764,7 @@ struct LaneContext : public RPBowBase {
     BallBody* pBall;                 // offset 0x18, size 0x4
     RPBowBallSndObject* pBallSound;  // offset 0x1C, size 0x4
     Unk80315520 unk20[15];           // offset 0x20, size 0xD98
-    ThrowContextArray unkDB8;        // offset 0xDB8, size 0xF78
+    ThrowContext unkDB8[15];         // offset 0xDB8, size 0xF78
     PinPhysicsBody* pPinHistory[10]; // offset 0x1D30, size 0x28
     u8 pad_0x1D58[0x1EC0 - 0x1D58];  // offset 0x1D58, size 0x168
     int field_1EC0;                  // offset 0x1EC0, size 0x4
@@ -782,7 +774,7 @@ struct LaneContext : public RPBowBase {
     PinStatus pinStatus;             // offset 0x2000, size 0x4
     float laneXOffset;               // offset 0x2014, size 0x4
     PinSetterAnimation setterAnm;    // offset 0x2018, size 0x10
-    u32 field_0x2028;                // offset 0x2028, size 0x4
+    s32 field_0x2028;                // offset 0x2028, size 0x4
     void* unkPtr_0x202C;             // offset 0x202C, size 0x4
     RPSysEffect* pHitEffects[16];    // offset 0x2030, size 0x40
     bool flag_0x2070;                // offset 0x2070, size 0x1
@@ -816,7 +808,7 @@ struct LaneContext : public RPBowBase {
     u8 obstacleHitFlags[0x30];       // offset 0x20D1, size 0x30
     u8 pad_0x2101[0x2938 - 0x2101];  // offset 0x2101, size 0x837
     PinStatus pinFlags;             // offset 0x2938: one bit per pin, 30 per word
-    u32 field_0x294C;                // offset 0x294C, size 0x4
+    int field_0x294C;                // offset 0x294C, size 0x4
     u8 field_0x2950;                 // offset 0x2950, size 0x1
     u8 field_0x2951;                 // offset 0x2951, size 0x1
     u8 pad_0x2952[0x2];                // offset 0x2952, size 0x2
@@ -1000,11 +992,12 @@ public:
 /**
  * @brief Unnamed base level between the Bowling NPC classes and RP_DEBUG_STUB_1
  *
- * The deleting destructors of NpcContext (0x8033457C) and RPBowPlayerLaneNpc
- * (0x803474F4) test `this` before they destroy the RP_DEBUG_STUB_1 base, and
- * MWCC only emits that test when a base with an inlined destructor sits between
- * the class and RP_DEBUG_STUB_1. The binary has no symbol or vtable for it (an
- * abstract base would emit neither), so the name is a placeholder (R7).
+ * The deleting destructors of NpcContext (0x8033457C), RPBowPlayerLaneNpc
+ * (0x803474F4) and RPBowBackgroundNpcManager (0x8034E8EC) test `this` before
+ * they destroy the RP_DEBUG_STUB_1 base, and MWCC only emits that test when a
+ * base with an inlined destructor sits between the class and RP_DEBUG_STUB_1.
+ * The binary has no symbol or vtable for it (an abstract base would emit
+ * neither), so the name is a placeholder (R7).
  * // fabricated
  */
 class NpcContextBase : public RP_DEBUG_STUB_1 {
@@ -1046,11 +1039,17 @@ struct NpcContext : public NpcContextBase {
     u8 pad_0xA6[0x2];                 // offset 0xA6, size 0x2
 };
 
-class RPBowPlayerLaneNpc : public NpcContextBase,
+class RPBowPlayerLaneNpc : public ISceneSubObject,
                            public IRPSysHostIOSocket {
 public:
     // total size: 0x78
-    virtual ~RPBowPlayerLaneNpc();  // offset 0x0, size 0x4
+    virtual ~RPBowPlayerLaneNpc();  // at 0x8
+
+    //! ISceneSubObject overrides
+    virtual void VF_0x0C();            // at 0xC
+    virtual void VF_0x10(void* pArg);  // at 0x10
+    virtual void VF_0x14();            // at 0x14
+
     RPSysKokeshi* mKokeshis[2];     // offset 0x8, size 0x8
     u32 index;                      // offset 0x10, size 0x4
     nw4r::math::VEC3 pos;           // offset 0x14, size 0xC
@@ -1060,9 +1059,7 @@ public:
     NpcIdleState npcIdleState;      // offset 0x30, size 0x48
 
     void Init(RPSysKokeshi* kokeshi1, RPSysKokeshi* kokeshi2, int index);
-    void SetSeatPosition();
     void HideActiveBowler();
-    void UpdateModels();
 };
 
 struct BallReturnBall {
@@ -1109,7 +1106,7 @@ struct BackgroundNpcMovement {
     int animationState;         // offset 0x2C, size 0x4
 };
 
-class RPBowBackgroundNpcManager : public RP_DEBUG_STUB_1,
+class RPBowBackgroundNpcManager : public NpcContextBase,
                                    public IRPSysHostIOSocket {
 public:
     // total size: 0x9C

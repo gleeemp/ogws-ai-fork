@@ -22,12 +22,12 @@ struct RPGolCameraC7384Param {
 
 /**
  * @brief Camera of the RPGol_802C7384 unit
- * @details The object the camera manager keeps at +0x20: fn_8028F7D8
+ * @details The object the camera manager keeps at +0x20: the manager's constructor
  * (RPGolCameraManager.cpp) allocates 0x48 bytes and calls this constructor,
  * which sets the state to 3 and makes the camera orbit its target. It adds
  * no data member. Its vtable is __vt__16RPGolCameraC7384 (0x803C8938): the
- * deleting destructor at 0x8, fn_802C7384 at 0xC, the base's Reset at 0x10,
- * fn_802C740C at 0x14, fn_802C738C at 0x18 and fn_802C739C at 0x1C.
+ * deleting destructor at 0x8, unk0C at 0xC, the base's Reset at 0x10,
+ * unk14 at 0x14, unk18 at 0x18 and unk1C at 0x1C.
  *
  * fabricated: the class is unnamed in the binary. It is named after its unit
  * and the address of its first function, like RPGolCameraC445C.
@@ -44,10 +44,6 @@ public:
      */
     virtual ~RPGolCameraC7384(); // at 0x8 (the deleting destructor fn_802C7600)
 
-    // TODO(fork): the overrides at 0xC, 0x14, 0x18 and 0x1C are still free
-    // functions in the unit (fn_802C7384, fn_802C740C, fn_802C738C and
-    // fn_802C739C): nothing in the binary names their slots, and the vtable
-    // holds the base's Reset at 0x10 rather than an override.
     virtual f32 unk0C(void* pObj);             // at 0xC
     virtual void unk14();                     // at 0x14
     virtual void unk18(const RPGolCamera* pSrc); // at 0x18

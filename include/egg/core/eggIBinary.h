@@ -82,33 +82,9 @@ public:
 
 
 
-    void SetBinary(const void* bin) DECOMP_DONT_INLINE {
-        EGG_ASSERT_MSG(bin, "bin\0\0\0\0\0\0\0\0\0\0\0\0");
-        Bin* pBinary = (Bin*)bin;
+    void SetBinary(const void* bin) DECOMP_DONT_INLINE;
 
-        EGG_ASSERT_MSG(GetBinaryType()[0] == pBinary->magic[0]
-                && GetBinaryType()[1] == pBinary->magic[1]
-                && GetBinaryType()[2] == pBinary->magic[2]
-                && GetBinaryType()[3] == pBinary->magic[3],
-                "Not for this class.");
-
-        SetBinaryInner(*pBinary);
-    }
-
-    void GetBinary(void* bin) const DECOMP_DONT_INLINE {
-#line 105
-        EGG_ASSERT(bin);
-        Bin* pBinary = (Bin*)bin;
-
-        pBinary->version = GetVersion();
-        pBinary->size = GetBinarySize();
-
-        for (int i = 0; i < 4; i++) {
-            pBinary->magic[i] = GetBinaryType()[i];
-        }
-
-        GetBinaryInner(pBinary);
-    }
+    void GetBinary(void* bin) const DECOMP_DONT_INLINE;
 
     static void SetBinaryExtension(const char* pExtension) {
         spExtension = pExtension;
@@ -117,6 +93,41 @@ public:
 private:
     static const char* spExtension;
 };
+
+// Outside the class on purpose: retail pools the strings of its asserts with
+// those of the file that uses it, which it does not do for an inline function.
+template <typename T> void IBinary<T>::SetBinary(const void* bin) {
+#line 86
+    EGG_ASSERT_MSG(bin, "bin");
+    Bin* pBinary = (Bin*)bin;
+
+    EGG_ASSERT_MSG(GetBinaryType()[0] == pBinary->magic[0]
+            && GetBinaryType()[1] == pBinary->magic[1]
+            && GetBinaryType()[2] == pBinary->magic[2]
+            && GetBinaryType()[3] == pBinary->magic[3],
+            "Not for this class.");
+
+    SetBinaryInner(*pBinary);
+}
+
+// Outside the class on purpose: retail pools the strings of its asserts with
+// those of the file that uses it, which it does not do for an inline function.
+// TODO(fork): 99.96% other: the pool has no "LGHT" (GetBinaryType returns
+// sLightManagerType.type), so the file and "bin" strings sit 5 bytes early.
+template <typename T> void IBinary<T>::GetBinary(void* bin) const {
+#line 105
+    EGG_ASSERT(bin);
+    Bin* pBinary = (Bin*)bin;
+
+    pBinary->version = GetVersion();
+    pBinary->size = GetBinarySize();
+
+    for (int i = 0; i < 4; i++) {
+        pBinary->magic[i] = GetBinaryType()[i];
+    }
+
+    GetBinaryInner(pBinary);
+}
 
 } // namespace EGG
 

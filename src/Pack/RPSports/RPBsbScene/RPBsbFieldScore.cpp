@@ -27,16 +27,10 @@ extern "C" u16 fn_801C1838(void* pObj, const char* pName,
 extern "C" u32 lbl_803C5440[];
 extern "C" void fn_80258978(nw4r::math::VEC3* pOut, RPBsbFieldCloud* pObj);
 extern "C" void fn_8025892C(RPBsbFieldCloud* pObj, nw4r::math::VEC3* pArg);
-extern "C" void fn_80259124(RPBsbFieldCloud* pObj, RPBsbFieldData2* pArg);
-extern "C" void __register_global_object(void* pObj, void* pDtor,
-                                        void* pChain);
-extern "C" void* fn_80256850(void* pObj, int flags);
+extern "C" void fn_80259124(RPBsbFieldCloud* pObj, const RPBsbFieldData2* pArg);
 extern "C" void fn_80256834(nw4r::math::VEC3* pDst, RPBsbFieldCloud* pSrc)
     __attribute__((never_inline));
 extern "C" f32 lbl_804BDEE8;
-extern "C" s8 lbl_804BF790;
-extern "C" u8 lbl_804A6980[];
-extern "C" RPBsbFieldData2 lbl_804A6990;
 
 /**
  * @brief View of RPGrpModelAnm's vtable for the one slot the game code calls
@@ -150,18 +144,9 @@ extern "C" void fn_80256890(RPBsbFieldCloud* pObj) {
 }
 
 /**
- * @brief Deleting destructor
- *
- * @param pObj Object
- * @param flags Delete flags
- * @return Object
+ * @brief Destructor
  */
-extern "C" void* fn_80256850(void* pObj, int flags) {
-    if (pObj && flags > 0) {
-        ::operator delete(pObj);
-    }
-    return pObj;
-}
+RPBsbFieldData2::~RPBsbFieldData2() {}
 
 /**
  * @brief Copies the position from the source object
@@ -194,21 +179,14 @@ extern "C" void fn_802566C8(RPBsbFieldCloud* pObj, RPBsbFieldCloud* pArg) {
     pos2.z = pos.z;
     pos2.y = pos.y + lbl_804BDEE8;
 
-    if (!lbl_804BF790) {
-        lbl_804A6990.mUnk10 = 0xD;
-        lbl_804A6990.mUnk14 = 1;
-        lbl_804A6990.mUnk15 = 0;
-        __register_global_object(&lbl_804A6990, (void*)fn_80256850,
-                                 lbl_804A6980);
-        lbl_804BF790 = 1;
-    }
+    static RPBsbFieldData2 sHit;
 
-    lbl_804A6990.mUnk10 = 2;
+    sHit.mUnk10 = 2;
 
-    if (pObj->TestFieldState(&lbl_804A6990, &pos2, lbl_804BDEE8) != 0) {
-        pos.x += lbl_804A6990.mUnk00;
-        pos.y += lbl_804A6990.mUnk04;
-        pos.z += lbl_804A6990.mUnk08;
+    if (pObj->TestFieldState(&sHit, &pos2, lbl_804BDEE8) != 0) {
+        pos.x += sHit.mUnk00;
+        pos.y += sHit.mUnk04;
+        pos.z += sHit.mUnk08;
         fn_8025892C(pArg, &pos);
 
         nw4r::math::VEC3 pos3;
@@ -219,7 +197,7 @@ extern "C" void fn_802566C8(RPBsbFieldCloud* pObj, RPBsbFieldCloud* pArg) {
         pArg->mUnk164[2] = pos3.z;
     }
 
-    fn_80259124(pArg, &lbl_804A6990);
+    fn_80259124(pArg, &sHit);
 }
 
 /**

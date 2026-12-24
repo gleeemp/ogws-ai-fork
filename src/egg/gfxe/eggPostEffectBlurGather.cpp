@@ -3,7 +3,6 @@
 #include "eggCapTexture.h"
 #include <revolution/GX.h>
 
-extern "C" const f32 lbl_804C07E0;
 
 namespace EGG
 {
@@ -20,7 +19,7 @@ namespace EGG
 
         mNumBlurGatherData = 1;
         mFlags = 0x1;
-        FLOAT_0x24 = 0.0f;
+        FLOAT_0x24 = 0.5f;
     }
 
     // https://decomp.me/scratch/7ue6S
@@ -45,10 +44,10 @@ namespace EGG
             }
         }
 
-        GXColor color = {(u8)(lbl_804C07E0 * FLOAT_0x24),
-                         (u8)(lbl_804C07E0 * FLOAT_0x24),
-                         (u8)(lbl_804C07E0 * FLOAT_0x24),
-                         (u8)(lbl_804C07E0 * FLOAT_0x24)};
+        GXColor color = {(u8)(255.0f * FLOAT_0x24),
+                         (u8)(255.0f * FLOAT_0x24),
+                         (u8)(255.0f * FLOAT_0x24),
+                         (u8)(255.0f * FLOAT_0x24)};
 
         setMatInd();
         GXSetNumTevStages(tevStageNum);

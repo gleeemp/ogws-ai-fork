@@ -13,7 +13,20 @@ extern "C" void fn_80259A50(void* pObj, int arg);
 extern "C" void fn_80259AAC(void* pObj, int arg);
 
 // Extern Data
-extern "C" u8 lbl_803C5548[];
+
+/**
+ * @brief Static table the target's eight states take their callbacks from
+ *
+ * The same blob opens with the seven name pointers RPBsbBatAnim.cpp reads.
+ *
+ * TODO(fork): placeholder name and placeholder owner.
+ */
+struct Unk803C5548Table {
+    char unk00[0x1c - 0x0];         // at 0x0 (seven name pointers)
+    Unk803C591CStatePair mPairs[8]; // at 0x1c
+};
+
+extern "C" Unk803C5548Table lbl_803C5548;
 extern "C" u8 lbl_803C591C[];
 extern "C" u8 lbl_803C59C0[];
 extern "C" u8 lbl_803C59CC[];
@@ -86,7 +99,6 @@ struct Unk8025F3D4 {
     f32 mFloats40[0x0E]; // at 0x40
 };
 
-extern const f32 lbl_804C344C;
 extern "C" void fn_801C1794(void* pObj, void* pVec, void* pFloats);
 extern "C" void fn_801C1784(void* pObj);
 
@@ -137,7 +149,7 @@ extern "C" void fn_8025F390(Unk8025F254* pObj, int visible) {
  * @param pObj Unknown object
  */
 extern "C" void fn_8025F2AC(Unk8025F3D4* pObj) {
-    static RPUtlVec3 sVec6F0C(lbl_804C344C, lbl_804C344C, lbl_804C344C);
+    static RPUtlVec3 sVec6F0C(1.0f, 1.0f, 1.0f);
 
     fn_801C1794(pObj, (f32*)&sVec6F0C, pObj->mFloats);
     fn_801C1784(pObj);
@@ -176,8 +188,22 @@ extern "C" void* fn_8025F214(void* pObj, int freeFlag) {
     return pObj;
 }
 
-// TODO(fork): 87.39% registers: retail keeps the table base in r31 and computes
-// a base address per callback entry; our register allocation and schedule differ.
+// TODO(fork): 87.74% registers: retail keeps the callback table's base in r31 as
+// a full address from the prologue, the constant zero in r20, and forms one
+// source address per callback half (two per state, 16 of them) where we fold each
+// half into a displacement off a volatile base; every register below r30 is then
+// one off. The callbacks are handed to the state by value, which is what makes
+// this compiler copy each one through the frame and take its address: an inline
+// filling the pair from two callback references, one taking the two callback
+// addresses, and one taking the pair by reference all compile back to plain
+// displacements, so the address form is not reachable by spelling.
+// Worse: the table through a top-level const pointer 82.57 (both with whole-pair
+// copies and with member-wise copies: the copies stop using the frame), the pair
+// copy-initialised from the table 85.13, the table declared const 67.83, eight
+// state initialisations as a loop 65.65, the members assigned without a pair
+// local 63.19, the callback and update arguments swapped 87.39, a per-state
+// pointer to the pair 60.90. Every GC/Wii compiler and optimisation level swept
+// for the unit: none makes this function byte-identical.
 /**
  * @brief Constructs a range target
  *
@@ -263,70 +289,22 @@ extern "C" Unk803C591C* fn_8025EBE8(Unk803C591C* pObj) {
     pObj->mUnk4D0[1] = -1;
     pObj->mUnk4D0[2] = -1;
 
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0x1c);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0x28);
-        pObj->mStates[0].mpOwner = pObj;
-        pObj->mStates[0].mpCallback = pair.mpCallback;
-        pObj->mStates[0].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0x34);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0x40);
-        pObj->mStates[1].mpOwner = pObj;
-        pObj->mStates[1].mpCallback = pair.mpCallback;
-        pObj->mStates[1].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0x4c);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0x58);
-        pObj->mStates[2].mpOwner = pObj;
-        pObj->mStates[2].mpCallback = pair.mpCallback;
-        pObj->mStates[2].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0x64);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0x70);
-        pObj->mStates[3].mpOwner = pObj;
-        pObj->mStates[3].mpCallback = pair.mpCallback;
-        pObj->mStates[3].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0x7c);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0x88);
-        pObj->mStates[4].mpOwner = pObj;
-        pObj->mStates[4].mpCallback = pair.mpCallback;
-        pObj->mStates[4].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0x94);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0xa0);
-        pObj->mStates[5].mpOwner = pObj;
-        pObj->mStates[5].mpCallback = pair.mpCallback;
-        pObj->mStates[5].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0xac);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0xb8);
-        pObj->mStates[6].mpOwner = pObj;
-        pObj->mStates[6].mpCallback = pair.mpCallback;
-        pObj->mStates[6].mpUpdate = pair.mpUpdate;
-    }
-    {
-        Unk803C591CStatePair pair;
-        pair.mpUpdate = *(Unk803C591CPmf*)(lbl_803C5548 + 0xc4);
-        pair.mpCallback = *(Unk803C591CPmf*)(lbl_803C5548 + 0xd0);
-        pObj->mStates[7].mpOwner = pObj;
-        pObj->mStates[7].mpCallback = pair.mpCallback;
-        pObj->mStates[7].mpUpdate = pair.mpUpdate;
-    }
+    pObj->mStates[0].set(pObj, lbl_803C5548.mPairs[0].mpUpdate,
+                         lbl_803C5548.mPairs[0].mpCallback);
+    pObj->mStates[1].set(pObj, lbl_803C5548.mPairs[1].mpUpdate,
+                         lbl_803C5548.mPairs[1].mpCallback);
+    pObj->mStates[2].set(pObj, lbl_803C5548.mPairs[2].mpUpdate,
+                         lbl_803C5548.mPairs[2].mpCallback);
+    pObj->mStates[3].set(pObj, lbl_803C5548.mPairs[3].mpUpdate,
+                         lbl_803C5548.mPairs[3].mpCallback);
+    pObj->mStates[4].set(pObj, lbl_803C5548.mPairs[4].mpUpdate,
+                         lbl_803C5548.mPairs[4].mpCallback);
+    pObj->mStates[5].set(pObj, lbl_803C5548.mPairs[5].mpUpdate,
+                         lbl_803C5548.mPairs[5].mpCallback);
+    pObj->mStates[6].set(pObj, lbl_803C5548.mPairs[6].mpUpdate,
+                         lbl_803C5548.mPairs[6].mpCallback);
+    pObj->mStates[7].set(pObj, lbl_803C5548.mPairs[7].mpUpdate,
+                         lbl_803C5548.mPairs[7].mpCallback);
     return pObj;
 }
 

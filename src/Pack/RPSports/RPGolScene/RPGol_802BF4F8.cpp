@@ -1017,11 +1017,12 @@ extern "C" void fn_802BF510(Unk802BF4F8* pObj, RPGolWindParams* pOther) {
         pObj->field_0x10 = 0;
     }
 
-    pObj->pTxtLie00->setMessage(pObj->pMessage, 0x5A64, pOther->m7C, 0);
-    pObj->pTxtLie01->setMessage(pObj->pMessage, 0x5A64, pOther->m7C, 0);
+    pObj->pTxtLie00->setMessage(pObj->pMessage, 0x5A64, pOther->GetM7C(), 0);
+    pObj->pTxtLie01->setMessage(pObj->pMessage, 0x5A64, pOther->GetM7C(), 0);
 
+    s32 msgId;
     u8 old = pOther->m68;
-    if (pOther->m34 == 0 || pOther->m34 == 1 || pOther->m34 == 2) {
+    if (pOther->GetM34() == 0 || pOther->GetM34() == 1 || pOther->GetM34() == 2) {
         pOther->m68 = 1;
     }
 
@@ -1034,7 +1035,6 @@ extern "C" void fn_802BF510(Unk802BF4F8* pObj, RPGolWindParams* pOther) {
     u32 plural =
         !RPSysStringUtility::IsSingular(RPSysStringUtility::GetFloat(buf));
 
-    s32 msgId;
     if (pOther->m80 != 0) {
         msgId = 0x5B0F;
         plural = 1;
@@ -1051,16 +1051,12 @@ extern "C" void fn_802BF510(Unk802BF4F8* pObj, RPGolWindParams* pOther) {
 
     pOther->m68 = old;
 
-    switch (pOther->m7C) {
-    case 5:
-    case 6:
+    if (pOther->GetM7C() == 5 || pOther->GetM7C() == 6) {
         pObj->pTxtPin00->SetVisible(false);
         pObj->pTxtPin01->SetVisible(false);
-        break;
-    default:
+    } else {
         pObj->pTxtPin00->SetVisible(true);
         pObj->pTxtPin01->SetVisible(true);
-        break;
     }
 
     pObj->pLayout->calc();

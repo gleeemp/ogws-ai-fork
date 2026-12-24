@@ -98,7 +98,7 @@ extern "C" void fn_80295B24(f32* pMtx) {
  * @param pMtxA Matrix transposed in the product
  * @param pMtxB Matrix multiplied on the right
  */
-// TODO(fork): 89.79% registers: the statement order is the best known; the FPR allocation still differs
+// TODO(fork): 89.79% registers: FPR allocation inside the products; sequential statement order scored 80.40%, so this order stays
 extern "C" void fn_802959D0(f32* pOut, const f32* pMtxA, const f32* pMtxB) {
     pOut[2] = pMtxB[0] * pMtxA[2] + pMtxB[3] * pMtxA[5] + pMtxB[6] * pMtxA[8];
 
@@ -320,7 +320,7 @@ extern "C" void fn_80295680(f32* pMtx, const Vec* pVecA, const Vec* pVecB) {
  * @param pVecA Axis vector
  * @param pVecB Vector projected on the plane of the axis
  */
-// TODO(fork): 86.75% registers: the row registers differ; the VEC3 calls are the rest of the draft
+// TODO(fork): 86.75% registers: FPR allocation inside the VEC3 inlines; a 48-combination sweep (member order, dot local, scale inline, sub spelling) found nothing better
 extern "C" void fn_802955D0(nw4r::math::VEC3* pMtx, const Vec* pVecA, const Vec* pVecB) {
     pMtx[1].x = pVecA->x;
     pMtx[1].y = pVecA->y;
@@ -372,7 +372,7 @@ extern "C" void fn_80295520(f32* pMtx, const nw4r::math::VEC3* pVec, Mtx pOut) {
  * @param pMtx Destination and left matrix, nine floats
  * @param pMtx2 Right matrix, 3x3 with a 0x10 row stride
  */
-// TODO(fork): 83.64% registers: the statement order follows retail's compute order; the FPR allocation of the products still differs (an order search reached 83.86%)
+// TODO(fork): 85.25% registers: the input copy's FPR allocation; MTX member style and four statement orders scored lower
 extern "C" void fn_80295388(f32* pMtx, const f32* pMtx2) {
     f32 a[9];
 
@@ -390,15 +390,25 @@ extern "C" void fn_80295388(f32* pMtx, const f32* pMtx2) {
     f32 b4 = pMtx2[4], b5 = pMtx2[5], b6 = pMtx2[6];
     f32 b8 = pMtx2[8], b9 = pMtx2[9], b10 = pMtx2[10];
 
-    pMtx[1] = a[3] * b0 + a[4] * b4 + a[5] * b8;
-    pMtx[2] = a[6] * b0 + a[7] * b4 + a[8] * b8;
-    pMtx[0] = a[0] * b0 + a[1] * b4 + a[2] * b8;
-    pMtx[4] = a[3] * b1 + a[4] * b5 + a[5] * b9;
-    pMtx[5] = a[6] * b1 + a[7] * b5 + a[8] * b9;
-    pMtx[3] = a[0] * b1 + a[1] * b5 + a[2] * b9;
-    pMtx[8] = a[6] * b2 + a[7] * b6 + a[8] * b10;
-    pMtx[6] = a[0] * b2 + a[1] * b6 + a[2] * b10;
-    pMtx[7] = a[3] * b2 + a[4] * b6 + a[5] * b10;
+    f32 o1 = a[3] * b0 + a[4] * b4 + a[5] * b8;
+    f32 o2 = a[6] * b0 + a[7] * b4 + a[8] * b8;
+    f32 o0 = a[0] * b0 + a[1] * b4 + a[2] * b8;
+    f32 o4 = a[3] * b1 + a[4] * b5 + a[5] * b9;
+    f32 o5 = a[6] * b1 + a[7] * b5 + a[8] * b9;
+    f32 o3 = a[0] * b1 + a[1] * b5 + a[2] * b9;
+    f32 o8 = a[6] * b2 + a[7] * b6 + a[8] * b10;
+    f32 o6 = a[0] * b2 + a[1] * b6 + a[2] * b10;
+    f32 o7 = a[3] * b2 + a[4] * b6 + a[5] * b10;
+
+    pMtx[1] = o1;
+    pMtx[2] = o2;
+    pMtx[0] = o0;
+    pMtx[4] = o4;
+    pMtx[5] = o5;
+    pMtx[3] = o3;
+    pMtx[8] = o8;
+    pMtx[6] = o6;
+    pMtx[7] = o7;
 }
 
 /**

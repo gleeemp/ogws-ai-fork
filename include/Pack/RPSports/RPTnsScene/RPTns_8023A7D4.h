@@ -1,5 +1,6 @@
 #ifndef RP_TNS_SCENE_8023A7D4_H
 #define RP_TNS_SCENE_8023A7D4_H
+#include <Pack/RPSports/RPTnsScene/RPTnsObjectPool.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802178E0.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80232118_inline.h>
@@ -34,7 +35,6 @@ public:
 };
 
 // The pool's node lists, declared in RPTns_8023A484.h.
-class Unk8023A484List;
 
 /**
  * @brief Entry the draw path of RPTns_8023A484 hands out, vtable lbl_803C4990
@@ -50,6 +50,11 @@ class Unk8023A484List;
  */
 class Unk803C4990 : public RP_DEBUG_STUB_2 {
 public:
+    //! Gets the value at mUnk0C
+    f32 GetUnk0C() const {
+        return mUnk0C;
+    }
+
     Unk803C4990();
     virtual ~Unk803C4990(); // at 0x8
 
@@ -82,10 +87,10 @@ public:
     virtual void unk0C();   // at 0xC
     virtual void unk14();   // at 0x14
     virtual void unk1C();   // at 0x1C
-    virtual void unk28();   // at 0x28
+    virtual void unk28(RPTnsSndEntry* pEntry); // at 0x28
     virtual void unk2C();   // at 0x2C
     virtual void unk30();   // at 0x30
-    virtual void unk3C();   // at 0x3C
+    virtual void unk3C(RPTnsSndEntry* pEntry);   // at 0x3C
     virtual void unk48();   // at 0x48
     virtual int unk50(f32* pX); // at 0x50
 
@@ -105,6 +110,13 @@ public:
  */
 class Unk803C49F8 : public Unk803C4668 {
 public:
+    /**
+     * @brief Constructor
+     *
+     * @param type Kind of model, sets the scale
+     */
+    Unk803C49F8(int type);
+
     virtual ~Unk803C49F8(); // at 0x8
     virtual void unk10();   // at 0x10
     virtual void unk1C();   // at 0x1C
@@ -118,7 +130,7 @@ public:
 };
 
 /**
- * @brief Pool object RPTns_8023A484 fills, vtable lbl_803C4940
+ * @brief Pool object RPTns_8023A484 fills, vtable __vt__11Unk803C4940
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. Its
  * destructor fn_8023BA78 is emitted by this unit, and RPTns_8023A484
@@ -126,20 +138,16 @@ public:
  * the class adds no virtual of its own. The constructor is the inlined one of
  * RPTns_8023A484.h: it allocates the entries and the two node lists.
  */
-class Unk803C4940 : public RP_DEBUG_STUB_2 {
+class Unk803C4940 : public RP_DEBUG_STUB_2, public RPTnsObjectPoolBase<Unk803C4990> {
 public:
     Unk803C4940();
 
 public:
     virtual ~Unk803C4940(); // at 0x8
-
-    Unk803C4990** mpObject;         // at 0x4 (0x500 entries)
-    s32 mNumObject;                 // at 0x8 (0x500)
-    Unk8023A484List* mpNodeList[2]; // at 0xC
 };
 
 /**
- * @brief Object that owns the pool of Unk803C4940, vtable lbl_803C494C
+ * @brief Object that owns the pool of Unk803C4940, vtable __vt__11Unk803C494C
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. Its
  * constructor is fn_8023A484 and its destructor fn_8023BAD0, both emitted
@@ -150,6 +158,11 @@ public:
  */
 class Unk803C494C : public Unk803C4668 {
 public:
+    /**
+     * @brief Constructor
+     */
+    Unk803C494C();
+
     virtual ~Unk803C494C(); // at 0x8
 
 public:

@@ -32,13 +32,13 @@ extern char lbl_803920E8[];
  * @param drawGroup Drawing group of the effect
  * @param kind Which set of effects to create
  */
-extern "C" void fn_80312AF0(Unk80311DB8* pObj, u32 drawGroup, s32 kind) {
-    pObj->m84 = kind;
-    pObj->mp8 = new RPSysEffect(lbl_803920E8 + 0x96, drawGroup, 0);
+void Unk80311DB8::unk20(u32 drawGroup, s32 kind) {
+    m84 = kind;
+    mp8 = new RPSysEffect(lbl_803920E8 + 0x96, drawGroup, 0);
 
     for (int i = 0; i < 10; i++) {
         Unk80311DB8Sub* pSub = new Unk80311DB8Sub;
-        pObj->mpArr[i] = pSub;
+        mpArr[i] = pSub;
         pSub->init(drawGroup, kind);
     }
 }
@@ -46,49 +46,59 @@ extern "C" void fn_80312AF0(Unk80311DB8* pObj, u32 drawGroup, s32 kind) {
 /**
  * @brief Resets the life gauge and its segments
  */
-extern "C" void fn_803129C4(Unk80311DB8* pObj) {
-    PSMTXIdentity(pObj->m50);
-    pObj->m88 = -1;
-    pObj->m4C = 0;
-    pObj->m34 = 0;
-    pObj->mp8->setDisableDraw(pObj->m34 == 0);
+void Unk80311DB8::unk24() {
+    PSMTXIdentity(m50);
+    m88 = -1;
+    m4C = 0;
+    m34 = 0;
+    mp8->setDisableDraw(m34 == 0);
 
     for (int i = 0; i < 10; i++) {
-        pObj->mpArr[i]->m34 = 0;
+        mpArr[i]->m34 = 0;
     }
 
-    pObj->m35 = 0;
-    pObj->m48 = 0;
-    pObj->m34 = 0;
-    pObj->mp8->forceKill();
-    pObj->mp8->create();
-    pObj->mp8->setDisableDraw(pObj->m34 == 0);
+    m35 = 0;
+    m48 = 0;
+    m34 = 0;
+    mp8->forceKill();
+    mp8->create();
+    mp8->setDisableDraw(m34 == 0);
 
     for (int i = 0; i < 10; i++) {
-        fn_80312D0C(pObj->mpArr[i]);
+        fn_80312D0C(mpArr[i]);
     }
 }
 
 /**
  * @brief Does nothing
  */
-extern "C" void fn_803129C0() {}
+void Unk80311DB8::unk2C() {}
+
+// fabricated
+/**
+ * @brief Shows or hides the effects of one segment
+ *
+ * @param pSub Segment
+ * @param mode Whether the effects are shown
+ */
+static inline void ShowSegment(Unk80311DB8Sub* pSub, s32 mode) {
+    u32 j;
+
+    for (j = 0; j < 2; j++) {
+        pSub->mpp6C[(u8)j]->setDisableDraw(
+            (pSub->m58 == (u8)j) * (mode * pSub->m34) == 0);
+    }
+    for (j = 0; j < 2; j++) {
+        pSub->mp70[(u8)j]->setDisableDraw((mode * pSub->m34) == 0);
+    }
+}
 
 /**
  * @brief Enables or disables the effects of all segments
  */
 extern "C" void fn_803128EC(Unk80311DB8* pObj, s32 mode) {
-    u32 j;
-    Unk80311DB8Sub* pSub;
     for (int i = 0; i < 10; i++) {
-        pSub = pObj->mpArr[i];
-        for (j = 0; j < 2; j++) {
-            pSub->mpp6C[(u8)j]->setDisableDraw(
-                (pSub->m58 == (u8)j) * (mode * pSub->m34) == 0);
-        }
-        for (j = 0; j < 2; j++) {
-            pSub->mp70[(u8)j]->setDisableDraw((mode * pSub->m34) == 0);
-        }
+        ShowSegment(pObj->mpArr[i], mode);
     }
 }
 
@@ -143,24 +153,24 @@ extern "C" void fn_803126B8(Unk80311DB8* pObj, s32 mode) {
 /**
  * @brief Projects the gauge into screen space
  */
-extern "C" void fn_803124C0(Unk80311DB8* pObj, RPGrpView* pView,
-                            const nw4r::math::VEC2& rPos, f32 scale) {
-    nw4r::math::VEC2 pos = rPos;
+void Unk80311DB8::unk30(RPGrpView* pView,
+                        const nw4r::math::VEC2* pPos, f32 scale) {
+    nw4r::math::VEC2 pos = *pPos;
     nw4r::math::VEC2 scaled;
 
-    pObj->mp80 = pView->GetEnableCamera();
+    mp80 = pView->GetEnableCamera();
     RPGrpCamera* pCamera = pView->GetEnableCamera();
-    pObj->m50 = pCamera->mWorldMtx;
+    m50 = pCamera->mWorldMtx;
 
     if (scale > 0.0f) {
-        pObj->m48 = 1;
-        scaled.x = pObj->m44 * 1.1f * 110.0f * 0.85f;
-        scaled.y = pObj->m44 * 1.1f * 110.0f * 0.85f;
+        m48 = 1;
+        scaled.x = m44 * 1.1f * 110.0f * 0.85f;
+        scaled.y = m44 * 1.1f * 110.0f * 0.85f;
         pos.x += 0.5f * scaled.x + scale;
     } else {
-        pObj->m48 = 0;
-        scaled.x = 121.0f * pObj->m44;
-        scaled.y = 121.0f * pObj->m44;
+        m48 = 0;
+        scaled.x = 121.0f * m44;
+        scaled.y = 121.0f * m44;
         pos.x += scale - 0.5f * scaled.x;
     }
 
@@ -169,29 +179,22 @@ extern "C" void fn_803124C0(Unk80311DB8* pObj, RPGrpView* pView,
     center.x = 0.5f * pScreen->GetWidth();
     center.y = 0.5f * pScreen->GetHeight();
 
-    pObj->m35 = fn_8031241C(pObj, &pos.x, &scaled.x, &center.x);
-    pView->GetScreenToWorld(&pObj->m38, pos);
+    m35 = fn_8031241C(this, &pos.x, &scaled.x, &center.x);
+    pView->GetScreenToWorld(&m38, pos);
 }
 
+// TODO(fork): 95.61% registers: the 0.5/3.0 constant load order and the FPR colouring still differ from retail.
 /**
  * @brief Clamps a point to the box around a center
  */
 extern "C" s32 fn_8031241C(void*, f32* pOut, f32* pIn, f32* pCenter) {
-    f32 cx = pCenter[0];
-    f32 cy = pCenter[1];
-    f32 nx = -cx;
-    f32 ny = -cy;
-    f32 a = 10.0f + nx;
-    f32 s = 0.5f;
-    f32 t = 3.0f;
-    f32 ym = cy - t;
-    f32 xmin = s * pIn[0] + a;
-    f32 b = 60.0f + ny;
-    f32 w = -1.0f;
+    f32 nx = -pCenter[0];
+    f32 ny = -pCenter[1];
+    f32 xmin = 0.5f * pIn[0] + (10.0f + nx);
+    f32 ymax = (pCenter[1] - 3.0f) - 0.5f * pIn[1];
+    f32 ymin = 0.5f * pIn[1] + (60.0f + ny);
+    f32 xmax = -1.0f * xmin;
     f32 x0 = pOut[0];
-    f32 ymax = ym - s * pIn[1];
-    f32 xmax = w * xmin;
-    f32 ymin = s * pIn[1] + b;
     s32 res;
 
     if (x0 > xmax) {
@@ -527,124 +530,131 @@ extern "C" void fn_80311A34(Unk80311DB8* pObj) {
     }
 }
 
-// TODO(fork): 88.03% scheduling: the segment vector writes and stack temporaries are ordered differently from retail.
+// TODO(fork): 92.39% layout/types: keeping the angle in the rotation vector and the two sine/cosine
+// results in scalars, as retail reloads them from the frame, lifted this from 89.91%; naming the
+// setScale vector in each branch instead of passing a temporary moved those two argument slots up to
+// 0x50 and 0x5C, where retail keeps them. What is left is the way each vector reaches its member:
+// retail copies the rotation and the two segment sums into a second temporary word by word and then
+// stores the three components, which is also why retail's frame is 0x1A0 against our 0x180, and the
+// registers of the two fade loops differ throughout.
 /**
  * @brief Updates the life gauge state and animates its segments
  *
- * @param pObj Object to update
  * @param flag Gauge mode
  */
-extern "C" void fn_8031125C(Unk80311DB8* pObj, bool flag) {
-    s32 timer = pObj->m88;
-    pObj->m94 = flag;
+void Unk80311DB8::unk28(bool flag) {
+    s32 timer = m88;
+    m94 = flag;
     if (timer > 0) {
-        pObj->m88 = timer - 1;
+        m88 = timer - 1;
     }
 
-    switch (pObj->m4C) {
+    switch (m4C) {
     case 0:
         break;
     case 1:
-        if (pObj->m88 == 0) {
-            pObj->m4C = 0;
+        if (m88 == 0) {
+            m4C = 0;
         }
         break;
     case 2:
-        fn_80311BC4(pObj);
+        fn_80311BC4(this);
         break;
     case 3:
-        fn_80311A34(pObj);
+        fn_80311A34(this);
         break;
     case 4:
-        if (pObj->m88 > 0) {
-            u8 alpha = (u8)((pObj->m88 * 255) / 25);
-            pObj->mp8->setColor(alpha);
+        if (m88 > 0) {
+            u8 alpha = (u8)((m88 * 255) / 25);
+            mp8->setColor(alpha);
             for (int i = 0; i < 10; i++) {
-                Unk80311DB8Sub* pSub = pObj->mpArr[i];
+                Unk80311DB8Sub* pSub = mpArr[i];
                 pSub->m50 = alpha;
                 for (u8 j = 0; j < 2; j++) {
                     pSub->mp70[(u8)j]->setColor(0xFF, 0xFF, 0xFF, alpha);
                 }
             }
         } else {
-            pObj->mp8->setColor(0xFF);
+            mp8->setColor(0xFF);
             for (int i = 0; i < 10; i++) {
-                Unk80311DB8Sub* pSub = pObj->mpArr[i];
+                Unk80311DB8Sub* pSub = mpArr[i];
                 pSub->m50 = 0xFF;
                 for (u8 j = 0; j < 2; j++) {
                     pSub->mp70[(u8)j]->setColor(0xFF, 0xFF, 0xFF, 0xFF);
                 }
             }
-            pObj->m34 = 0;
-            pObj->mp8->setDisableDraw(pObj->m34 == 0);
+            m34 = 0;
+            mp8->setDisableDraw(m34 == 0);
             for (int i = 0; i < 10; i++) {
-                pObj->mpArr[i]->m34 = 0;
+                mpArr[i]->m34 = 0;
             }
-            pObj->m4C = 0;
+            m4C = 0;
         }
         break;
     }
 
     f32 scale = 1.0f;
     nw4r::math::MTX34 mtx;
-    if (pObj->m34 != 0) {
-        RPGrpCamera* pCamera = pObj->mp80;
-        pObj->m50 = pCamera->mWorldMtx;
-        PSMTXCopy(pCamera->mWorldMtx, pObj->m50);
-        PSMTXCopy(pObj->m50, mtx);
-        mtx.m[0][3] = pObj->m38.x;
-        mtx.m[1][3] = pObj->m38.y;
-        mtx.m[2][3] = pObj->m38.z;
-        pObj->mp8->setMtx(mtx);
-        if (pObj->m48 != 0) {
-            scale = 0.85f * pObj->m44;
+    if (m34 != 0) {
+        RPGrpCamera* pCamera = mp80;
+        m50 = pCamera->mWorldMtx;
+        PSMTXCopy(pCamera->mWorldMtx, m50);
+        PSMTXCopy(m50, mtx);
+        mtx.m[0][3] = m38.x;
+        mtx.m[1][3] = m38.y;
+        mtx.m[2][3] = m38.z;
+        mp8->setMtx(mtx);
+        if (m48 != 0) {
+            scale = 0.85f * m44;
             f32 v = 110.0f * scale;
-            pObj->mp8->setScale(nw4r::math::VEC3(v, v, v));
+            nw4r::math::VEC3 vec(v, v, v);
+            mp8->setScale(vec);
         } else {
-            scale = pObj->m44;
+            scale = m44;
             f32 v = 110.0f * scale;
-            pObj->mp8->setScale(nw4r::math::VEC3(v, v, v));
+            nw4r::math::VEC3 vec(v, v, v);
+            mp8->setScale(vec);
         }
-        pObj->mp8->update();
+        mp8->update();
     }
 
     for (int i = 0; i < 10; i++) {
-        pObj->mpArr[i]->m54 = scale;
-        f32 angle =
-            (360.0f - 36.0f * (f32)i - 18.0f) * 0.017453292f;
-        nw4r::math::VEC3 rot;
-        rot = nw4r::math::VEC3(0.0f, 0.0f, angle);
-        pObj->mpArr[i]->m44 = rot;
-        mtx.m[0][3] = pObj->m38.x;
-        mtx.m[1][3] = pObj->m38.y;
-        mtx.m[2][3] = pObj->m38.z;
+        mpArr[i]->m54 = scale;
+        nw4r::math::VEC3 rot(
+            0.0f, 0.0f, (360.0f - 36.0f * (f32)i - 18.0f) * 0.017453292f);
+        mpArr[i]->m44 = rot;
+        mtx.m[0][3] = m38.x;
+        mtx.m[1][3] = m38.y;
+        mtx.m[2][3] = m38.z;
 
         nw4r::math::VEC3 vec0;
-        vec0.y = 110.0f *
-                 (scale * (0.185f * nw4r::math::CosFIdx(40.743664f * angle)));
-        vec0.x = 110.0f *
-                 (scale * (0.185f * nw4r::math::SinFIdx(40.743664f * angle)));
+        f32 innerY =
+            110.0f * (scale * (0.185f * nw4r::math::CosFIdx(40.743664f * rot.z)));
+        f32 innerX =
+            110.0f * (scale * (0.185f * nw4r::math::SinFIdx(40.743664f * rot.z)));
+        vec0.y = innerY;
+        vec0.x = innerX;
         vec0.z = 0.0f;
         nw4r::math::VEC3 vec1;
-        vec1.y = 110.0f *
-                 (scale * (0.25f * nw4r::math::CosFIdx(40.743664f * angle)));
-        vec1.x = 110.0f *
-                 (scale * (0.25f * nw4r::math::SinFIdx(40.743664f * angle)));
+        f32 outerY =
+            110.0f * (scale * (0.25f * nw4r::math::CosFIdx(40.743664f * rot.z)));
+        f32 outerX =
+            110.0f * (scale * (0.25f * nw4r::math::SinFIdx(40.743664f * rot.z)));
+        vec1.y = outerY;
+        vec1.x = outerX;
         vec1.z = 0.0f;
 
-        pObj->mpArr[i]->m4 = mtx;
-        nw4r::math::VEC3TransformNormal(&vec0, &pObj->m50, &vec0);
-        nw4r::math::VEC3TransformNormal(&vec1, &pObj->m50, &vec1);
-        nw4r::math::VEC3 a0;
-        nw4r::math::VEC3 a1;
-        a0 = pObj->m38 + vec1;
-        a1 = pObj->m38 + vec0;
-        pObj->mpArr[i]->m38 = a0;
-        pObj->mpArr[i]->m60 = a1;
+        mpArr[i]->m4 = mtx;
+        nw4r::math::VEC3TransformNormal(&vec0, &m50, &vec0);
+        nw4r::math::VEC3TransformNormal(&vec1, &m50, &vec1);
+        nw4r::math::VEC3 outer = m38 + vec1;
+        nw4r::math::VEC3 inner = m38 + vec0;
+        mpArr[i]->m38 = outer;
+        mpArr[i]->m60 = inner;
     }
 
     for (int i = 0; i < 10; i++) {
-        Unk80311DB8Sub* pSub = pObj->mpArr[i];
+        Unk80311DB8Sub* pSub = mpArr[i];
         s32 state = pSub->m58;
         if (state != 2) {
             u8 st = (u8)state;
@@ -661,6 +671,6 @@ extern "C" void fn_8031125C(Unk80311DB8* pObj, bool flag) {
     }
 
     for (int i = 0; i < 10; i++) {
-        fn_80312BA8(pObj->mpArr[i]);
+        fn_80312BA8(mpArr[i]);
     }
 }

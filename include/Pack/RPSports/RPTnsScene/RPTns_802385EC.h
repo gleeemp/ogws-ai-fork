@@ -21,6 +21,8 @@
  */
 class Unk803C48D0 : public Unk803C38D8 {
 public:
+    Unk803C48D0();
+
     virtual ~Unk803C48D0(); // at 0x8
 
 public:
@@ -48,5 +50,17 @@ public:
 };
 
 //! @}
+
+struct Unk80238A18At30 {
+    char unk00[0x18]; // at 0x0
+    s32 mUnk18;       // at 0x18
+};
+
+struct Unk80238A18At28 {
+    char unk00[0x30]; // at 0x0
+    Unk80238A18At30* mpUnk30; // at 0x30
+    char unk34[0x44 - 0x34]; // at 0x34
+    void* mpUnk44;    // at 0x44
+};
 
 #endif

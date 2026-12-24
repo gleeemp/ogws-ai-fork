@@ -260,6 +260,85 @@ void LightObject::CopyToG3D_View(nw4r::g3d::LightObj& rLightObj,
     }
 }
 
+void LightObject::CopyFromG3D(const nw4r::g3d::ResAnmLight& rAnmLight, f32 frame,
+                              LightObject*, bool) {
+    nw4r::g3d::LightAnmResult result;
+    rAnmLight.GetAnmResult(&result, frame);
+
+    if (result.flags & nw4r::g3d::LightAnmResult::FLAG_LIGHT_ENABLE) {
+        nw4r::g3d::LightAnmResult::LightType type =
+            static_cast<nw4r::g3d::LightAnmResult::LightType>(
+                result.flags & nw4r::g3d::LightAnmResult::FLAG_LIGHT_TYPE_MASK);
+        Reset();
+
+        switch (type) {
+        case nw4r::g3d::LightAnmResult::LIGHTTYPE_POINT: {
+            mLightType = cLightType_Pos;
+            mBrightnessColor = result.color;
+            SetPos(result.pos);
+            CalcDirDist();
+            SetDir(nw4r::math::VEC3(0.0f, 0.0f, 0.0f));
+            mSpotFn = GX_SP_OFF;
+            mCutoff = 0.0f;
+            mRefDistance = result.refDistance;
+            mRefBrightness = result.refBrightness;
+            mDistAttnFn = result.distFunc;
+            break;
+        }
+        case nw4r::g3d::LightAnmResult::LIGHTTYPE_DIRECTIONAL: {
+            mLightType = cLightType_Dir;
+            mBrightnessColor = result.color;
+            SetPos(result.pos);
+            CalcDirDist();
+            SetAt(result.aim);
+            CalcDirDist();
+            mAttnAA = 1.0f;
+            mAttnAB = 0.0f;
+            mAttnAC = 0.0f;
+            mFlags |= 0x80 | 0x100;
+            mAttnKA = 1.0f;
+            mAttnKB = 0.0f;
+            mAttnKC = 0.0f;
+            break;
+        }
+        case nw4r::g3d::LightAnmResult::LIGHTTYPE_SPOT: {
+            mLightType = cLightType_Spot;
+            mBrightnessColor = result.color;
+            SetPos(result.pos);
+            CalcDirDist();
+            SetAt(result.aim);
+            CalcDirDist();
+            mSpotFn = result.spotFunc;
+            mCutoff = result.cutoff;
+            mDistAttnFn = result.distFunc;
+            mRefDistance = result.refDistance;
+            mRefBrightness = result.refBrightness;
+            break;
+        }
+        default: {
+            EGG_ASSERT_LINE(493, 0);
+            break;
+        }
+        }
+
+        if (result.flags & nw4r::g3d::LightAnmResult::FLAG_COLOR_ENABLE) {
+            mFlags |= cFlag_9;
+        } else {
+            mFlags &= ~cFlag_9;
+        }
+
+        if (result.flags & nw4r::g3d::LightAnmResult::FLAG_ALPHA_ENABLE) {
+            mFlags |= cFlag_10;
+        } else {
+            mFlags &= ~cFlag_10;
+        }
+
+        mFlags |= cFlag_0;
+    } else {
+        mFlags &= ~cFlag_0;
+    }
+}
+
 void LightObject::CalcDirDist() {
     mDir.x = mAt.x - mPos.x;
     mDir.y = mAt.y - mPos.y;
@@ -281,13 +360,8 @@ void LightObject::CalcAt() {
     mAt.z = mPos.z + mDir.z * mDistance;
 }
 
-static const struct {
-    char pad[0x56];
-    char type[5];
-} sLightObjectType = {{0}, "LOBJ"};
-
 const char* LightObject::GetBinaryType() const {
-    return sLightObjectType.type;
+    return "LOBJ";
 }
 
 u8 LightObject::GetVersion() const {
@@ -345,9 +419,6 @@ void LightObject::SetBinaryInner(const Bin& rBin) {
     Calc();
 }
 
-// TODO(fork): 99.99% layout/types: the assert's "pData" string sits 7 bytes early
-// in this unit's string pool; retail's pool also holds CopyFromG3D's "0" and
-// GetBinaryType's "LOBJ" strings, so this reaches 100% once those are ported.
 void LightObject::GetBinaryInner(Bin* pData) const {
     EGG_ASSERT_LINE(624, pData);
 

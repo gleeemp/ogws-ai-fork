@@ -6,6 +6,7 @@
 #include <Pack/RPSports/RPTnsScene/RPTns_8022B7D4.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 
+#include <egg/math.h>
 #include <nw4r/math.h>
 
 //! @addtogroup rp_tns_scene
@@ -44,33 +45,25 @@ public:
     virtual void unk14();   // at 0x14
     virtual void unk18();   // at 0x18
     virtual void unk1C();   // at 0x1C
-    virtual void unk20();   // at 0x20
+    virtual void unk20(RPTnsSndEntry* pEntry); // at 0x20
     virtual void unk24(void* pArg); // at 0x24
-    virtual void unk28();   // at 0x28
+    virtual void unk28(RPTnsSndEntry* pEntry); // at 0x28
     virtual void unk2C();   // at 0x2C
     virtual void unk30();   // at 0x30
     virtual void unk34();   // at 0x34
-    virtual void unk38();   // at 0x38
-    virtual void unk3C();   // at 0x3C
+    virtual void unk38(RPTnsSndEntry* pEntry); // at 0x38
+    virtual void unk3C(RPTnsSndEntry* pEntry); // at 0x3C
     virtual void unk40();   // at 0x40
-    virtual void unk44();   // at 0x44
+    virtual void unk44(int mode); // at 0x44
     virtual void unk48();   // at 0x48
     virtual void unk4C();   // at 0x4C
     virtual int unk50(f32* pX); // at 0x50
 
 public:
-    RPTnsSndObject* mpSound;      // at 0x4
-    nw4r::math::_VEC3 mPos;       // at 0x8
-    nw4r::math::_VEC3 mPos2;      // at 0x14
-    nw4r::math::_VEC3 mRow20;     // at 0x20
-    nw4r::math::_VEC3 mRow2C;     // at 0x2C
-    nw4r::math::_VEC3 mRow38;     // at 0x38
-    f32 mUnk44;                 // at 0x44
-    f32 mUnk48;                 // at 0x48
     nw4r::math::_VEC3 mUnk4C;   // at 0x4C
     TrailEntry mTrail[32];      // at 0x58
     TrailEntry* mpTrail;        // at 0x2D8
-    nw4r::math::_VEC3 mUnk2DC;  // at 0x2DC
+    EGG::Vector3f mUnk2DC;      // at 0x2DC
     f32 mUnk2E8;                // at 0x2E8
     nw4r::math::VEC3 mUnk2EC;  // at 0x2EC
     s32 mUnk2F8;                // at 0x2F8
@@ -100,7 +93,7 @@ public:
     virtual void unk18();   // at 0x18
     virtual void unk1C();   // at 0x1C
     virtual void unk20();   // at 0x20
-    virtual void unk24();   // at 0x24
+    virtual void unk24(int mode); // at 0x24
     virtual void unk28();   // at 0x28
     virtual void unk2C();   // at 0x2C
 
@@ -146,10 +139,10 @@ public:
     virtual void unk14();   // at 0x14
     virtual void unk18();   // at 0x18
     virtual void unk1C();   // at 0x1C
-    virtual void unk20();   // at 0x20
-    virtual void unk24();   // at 0x24
-    virtual void unk28();   // at 0x28
-    virtual void unk2C();   // at 0x2C
+    virtual void unk20(RPTnsSndEntry* pEntry); // at 0x20
+    virtual void unk24(RPTnsSndEntry* pEntry); // at 0x24
+    virtual void unk28(RPTnsSndEntry* pEntry); // at 0x28
+    virtual void unk2C(); // at 0x2C
 
 public:
     RPTnsSndObject* mpUnk04; // at 0x4

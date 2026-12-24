@@ -404,6 +404,25 @@ public:
 
         return success;
     }
+
+    /**
+     * @brief Attempts to start the specified system sound effect through the
+     * specified player's remote speaker
+     *
+     * @param pName Sound name
+     * @param player Player number
+     * @return Success
+     */
+    // fabricated
+    bool startSystemSeWithPlayer(const char* pName, s32 player) {
+        bool success = startSound(&mHandleSystemSe, changeNameToIdRP(pName));
+        if (success) {
+            setRemote(1 << player);
+        }
+
+        return success;
+    }
+
     /**
      * @brief Attempts to start the specified system sound effect through the
      * remote speaker(s)
@@ -412,10 +431,14 @@ public:
      * @param playerFlag Player output line flags
      * @return Success
      */
-    bool startSystemSeWithRemote(const char* pName, u32 playerFlag) {
-        bool success = startSound(&mHandleSystemSe, changeNameToIdRP(pName));
+    bool startSystemSeWithRemote(const char* const pName,
+                                 const u32 playerFlag) {
+        u32 flag = playerFlag;
+        const char* pSeName = pName;
+        bool success =
+            startSound(&mHandleSystemSe, changeNameToIdRP(pSeName));
         if (success) {
-            setRemote(playerFlag);
+            setRemote(flag);
         }
 
         return success;

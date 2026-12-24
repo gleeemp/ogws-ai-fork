@@ -19,7 +19,7 @@ void fn_80290778(void* pMapObj, void* pArg1, void* pArg2, u16 model, const char*
  * @param index Tree index
  */
 extern "C" void fn_80296EAC(void* pMapObj, void* pArg1, void* pArg2, int index) {
-    const char* pModelName = fn_802AAD34(lbl_804BF918, 0, "G3D/gle_tree%d.brres", index);
+    const char* pModelName = fn_802AAD34(lbl_804BF918, 0, "G3D/glf_tree%d.brres", index);
     RPGrpHandle model =
         RPGolResourceManager::createModel(pModelName, RPGolResourceManager::EArchive_GameCommon);
 

@@ -40,10 +40,10 @@ extern "C" s32 fn_801C0834(RPUtlCollisionGrid* pGrid, RPUtlCollisionTri* pTri,
                            const nw4r::math::VEC3* pPoint, f32 radius,
                            f32* pOutDist, void** ppOutFace);
 
-// TODO(fork): 93.38% registers: the frame is 0x60 where retail's is 0x70 (one
-// saved register fewer: retail keeps &point in r30) and the accumulators sit
-// 4 bytes lower, so the float register allocation and scheduling differ after
-// the first half.
+// TODO(fork): 98.17% layout/types: the frame (0x70) and the saved registers now
+// match; retail has one 4-byte local between point and the extents, so both
+// extents sit 4 bytes lower here and every extent access, plus the closing
+// paired-single register choice, still differs.
 /**
  * @brief Tests a sphere against the collision grid of another shape
  *
@@ -54,10 +54,13 @@ extern "C" s32 fn_801C0834(RPUtlCollisionGrid* pGrid, RPUtlCollisionTri* pTri,
  */
 extern "C" void fn_801BFEA8(RPBoxBallHitBase* pObj, nw4r::math::VEC3* pPoint,
                            f32* pRadius, RPBoxBallHitBase* pOther) {
-    nw4r::math::VEC3 extentMax(0.0f, 0.0f, 0.0f);
-    nw4r::math::VEC3 extentMin(0.0f, 0.0f, 0.0f);
-    nw4r::math::VEC3 point = -(*pPoint);
+    nw4r::math::VEC3 extentMax;
+    nw4r::math::VEC3 extentMin;
+    extentMax.x = extentMax.y = extentMax.z = 0.0f;
+    extentMin.x = extentMin.y = extentMin.z = 0.0f;
     RPUtlCollisionGrid* pData = pOther->mpGrid;
+    nw4r::math::VEC3 point = -(*pPoint);
+    nw4r::math::VEC3* pPoint2 = &point;
 
     u32 x = (s32)(point.x - pData->mOrigin.x);
     if (x & pData->mMask[0]) {
@@ -92,7 +95,7 @@ extern "C" void fn_801BFEA8(RPBoxBallHitBase* pObj, nw4r::math::VEC3* pPoint,
         nw4r::math::VEC3* pFace;
         f32 dist;
 
-        if (!fn_801C0834(pData, pEntry, &point, *pRadius, &dist,
+        if (!fn_801C0834(pData, pEntry, pPoint2, *pRadius, &dist,
                          (void**)&pFace)) {
             continue;
         }

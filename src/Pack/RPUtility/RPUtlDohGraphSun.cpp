@@ -134,6 +134,20 @@ void RPUtlDohGraphSun::Reset() {
 }
 
 /**
+ * @brief Computes the projected screen radius of the sun
+ *
+ * @param tanFovy Tangent of the vertical field of view
+ * @param sizeY Screen height
+ * @param sunRadius Radius of the sun
+ * @param depth View-space depth
+ */
+// fabricated: inline helper grouping the radius factors; registers only match with it
+static inline f32 SolarRadius(f32 tanFovy, f32 sizeY, f32 sunRadius, f32 depth) {
+    f32 cot = 1.0f / tanFovy;
+    return 0.5f * sizeY * (sunRadius * cot) / nw4r::math::FAbs(depth);
+}
+
+/**
  * @brief Updates the models of every view
  *
  * @param rPosition World position of the sun
@@ -206,10 +220,8 @@ void RPUtlDohGraphSun::Calc(const nw4r::math::VEC3& rPosition) {
             pNode->mGlare = 0.0f;
         }
 
-        f32 cot = 1.0f / pScreen->GetTanFovy();
-        f32 sunRadius = mSunRadius;
-        f32 depth = viewPos.z;
-        f32 radius = 0.5f * pScreen->GetSize().y * (sunRadius * cot) / nw4r::math::FAbs(depth);
+        f32 radius = SolarRadius(pScreen->GetTanFovy(), pScreen->GetSize().y,
+                                 mSunRadius, viewPos.z);
         if (radius > 0.0f) {
             f32 scale = mScreenRadius / radius;
             if (scale < 0.01f) {

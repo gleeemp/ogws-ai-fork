@@ -10,8 +10,30 @@
 
 #define nullptr 0
 
-//! @brief Strap string table
-extern "C" char lbl_80384560[];
+//! @brief Strap strings: the warning text, the sound archive, the archive and
+//! the layout and animation names of every language, in one pool
+extern "C" const char lbl_80384560[0x170] = "ストラップ警告画面\0"
+                                            "rp_Health_sound.brsar\0"
+                                            "strap.arc\0"
+                                            "strap_00_U.brlyt\0"
+                                            "strap_00_U.brlan\0"
+                                            "strap_00_J.brlyt\0"
+                                            "strap_00_J.brlan\0"
+                                            "strap_00_F.brlyt\0"
+                                            "strap_00_F.brlan\0"
+                                            "strap_00_S_US.brlyt\0"
+                                            "strap_00_S_US.brlan\0"
+                                            "strap_00_G.brlyt\0"
+                                            "strap_00_G.brlan\0"
+                                            "strap_00_I.brlyt\0"
+                                            "strap_00_I.brlan\0"
+                                            "strap_00_S.brlyt\0"
+                                            "strap_00_S.brlan\0"
+                                            "strap_00_D.brlyt\0"
+                                            "strap_00_D.brlan\0"
+                                            "strap_00_E.brlyt\0"
+                                            "strap_00_E.brlan";
+
 //! @brief Compressed strap archive
 extern "C" u8 lbl_80355280[];
 
@@ -20,7 +42,7 @@ extern "C" u8 lbl_804BF615;
 //! @brief Unknown state
 extern "C" int lbl_804BDC0C;
 //! @brief Whether the boot scene runs its asynchronous task
-extern "C" u8 lbl_804BDC60;
+extern "C" u8 lbl_804BDC60 = 1;
 
 //! @brief Unknown objects
 extern "C" void* lbl_804BF560;
@@ -33,7 +55,6 @@ extern "C" void fn_801B0004(u8 r, u8 g, u8 b);
 extern "C" void fn_801AF58C(RPGrpRenderer* pRenderer, int idx,
                             RPGrpScreen* pScreen);
 extern "C" void fn_801AF454(RPGrpRenderer* pRenderer);
-extern "C" void* __dt__Q23EGG5SceneFv(EGG::Scene* pScene, int freeFlag);
 
 /**
  * @brief Runtime project localization, as laid out in memory
@@ -55,18 +76,6 @@ struct UnkHomeMenuMgr {
 };
 
 /**
- * @brief Object operated on by this unit
- */
-struct UnkBootScene {
-    u8 pad_00[0x44];                  // at 0x0
-    UnkProjectLocal* pProjectLocal;   // at 0x44
-    RPSysLayout* pLayout;             // at 0x48
-    RPSysLytAnmObj* pAnmObj;          // at 0x4C
-    s32 state;                        // at 0x50
-    s32 timer;                        // at 0x54
-};
-
-/**
  * @brief Core controller manager, as laid out in memory
  */
 struct UnkCoreControllerMgr {
@@ -77,11 +86,7 @@ struct UnkCoreControllerMgr {
 extern "C" UnkCoreControllerMgr* spInstance__22RPSysCoreControllerMgr;
 
 //! @brief Undecompiled functions of this unit
-extern "C" void fn_801D2C80(UnkBootScene* pScene);
-
-//! @brief Functions of this unit
-extern "C" void* fn_801D30D4(UnkBootScene* pScene,
-                             int freeFlag) DECOMP_DONT_INLINE;
+extern "C" void fn_801D2C80(RPSysBootScene* pScene);
 
 /**
  * @brief Screen, as laid out in memory
@@ -107,214 +112,14 @@ struct UnkLytAnmObj {
 };
 
 /**
- * @brief Loads the resources every scene needs
- *
- * @param pScene Boot scene
+ * @brief Destroys the boot scene
  */
-extern "C" void fn_801D29D8(UnkBootScene* /* pScene */) {
-    RPSysResourceManager* pResourceMgr = RPSysResourceManager::instance();
-
-    pResourceMgr->LoadStaticArchives();
-
-    RPSysSystem::instance()->createTimeStamp();
-    fn_8019A268(lbl_804BF560);
-    fn_801A3AD8(RPSysSystemWinMgr::instance());
-
-    RPSysKokeshiManager::instance()->LoadStaticResource();
-    RPSysEffectMgr::instance()->LoadResource();
-
-    fn_8018D418(RPSysPauseMgr::instance());
-
-    RPSysHomeMenuMgr::instance()->initHomeButtonInfo();
-    RPSysSaveDataMgr::instance()->initBanner();
-
-    pResourceMgr->LoadCacheArchives();
-}
-
-/**
- * @brief Prepares the scene for its exit
- *
- * @param pScene Boot scene
- */
-extern "C" void fn_801D2A50(UnkBootScene* pScene) {
-    fn_801B0004(0, 0, 0);
-
-    if (pScene->pProjectLocal->pack != RPSysSceneCreator::EPackID_HealthPack) {
-        spInstance__22RPSysCoreControllerMgr->field_0x60 = 0;
-    }
-}
-
-/**
- * @brief Draws the boot scene's layout
- *
- * @param pScene Boot scene
- */
-extern "C" void fn_801D2AA4(UnkBootScene* pScene) {
-    if (lbl_804BF615 != 1) {
-        return;
-    }
-
-    if (lbl_804BDC0C != 5) {
-        return;
-    }
-
-    switch (((UnkProjectLocal*)RPSysProjectLocal::instance())->pack) {
-    case RPSysSceneCreator::EPackID_SportsPack:
-    case RPSysSceneCreator::EPackID_PartyPack: {
-        if (pScene->pLayout != nullptr) {
-            pScene->pLayout->draw();
-        }
-        break;
-    }
-
-    default: {
-        RPSysTextWriter::instance()->Begin();
-
-        RPSysTextWriter::instance()->SetDrawFlag(0);
-        RPSysTextWriter::instance()->SetScale(1.5f, 1.5f);
-
-        nw4r::ut::Color color = nw4r::ut::Color::BLACK;
-        RPSysTextWriter::instance()->SetTextColor(color);
-
-        RPSysTextWriter::instance()->PrintfZeroCenter(-0.4f, 0.0f,
-                                                      lbl_80384560);
-
-        RPSysTextWriter::instance()->End();
-        break;
-    }
-    }
-}
-
-/**
- * @brief Updates the boot scene's state
- *
- * @param pScene Boot scene
- */
-extern "C" void fn_801D2B64(UnkBootScene* pScene) {
-    if (pScene->pLayout != nullptr) {
-        pScene->pLayout->calc();
-    }
-
-    switch (pScene->state) {
-    case 0: {
-        if (!((RPSysScene*)pScene)->isSceneDisplay()) {
-            break;
-        }
-
-        pScene->state = 1;
-        pScene->timer = 0;
-
-        nw4r::ut::Color color = nw4r::ut::Color::ELEMENT_MAX;
-        ((RPSysScene*)pScene)->setFadeColor(color);
-
-        UnkLytAnmObj* pAnmObj = (UnkLytAnmObj*)pScene->pAnmObj;
-        pAnmObj->frame = (f32)pAnmObj->startFrame;
-        pAnmObj->flags = 0;
-        pAnmObj->isEnabled = 1;
-        break;
-    }
-
-    case 1: {
-        if (++pScene->timer >= 60) {
-            pScene->state = 2;
-            pScene->timer = 0;
-        }
-        break;
-    }
-
-    case 2: {
-        fn_801D2C80(pScene);
-        break;
-    }
-
-    case 3: {
-        lbl_804BDC60 = 0;
-        break;
-    }
-    }
-}
-
-/**
- * @brief Waits for the scene's asynchronous task and leaves the scene
- *
- * @param pScene Boot scene
- */
-extern "C" void fn_801D2C80(UnkBootScene* pScene) {
-    bool isTaskFinish = lbl_804BDC60 != 0
-                            ? ((RPSysScene*)pScene)->isTaskAsyncFinish()
-                            : true;
-
-    if (pScene->timer < 1200) {
-        pScene->timer++;
-    }
-
-    if (!isTaskFinish) {
-        return;
-    }
-
-    bool isStart = false;
-
-    for (int i = 0; i < 4; i++) {
-        EGG::CoreController* pController =
-            EGG::CoreControllerMgr::instance()->getNthController(i);
-
-        if (pController->getCoreStatus()->trig & 0x1F1F) {
-            isStart = true;
-            break;
-        }
-    }
-
-    if (pScene->timer >= 1200) {
-        isStart = true;
-    }
-
-    if (!isStart) {
-        return;
-    }
-
-    RPSysSceneCreator::ESceneID bootSceneID =
-        RPSysSystem::instance()->getBootScene();
-
-    if (RPSysSceneCreator::instance()->changeSceneAfterFade(bootSceneID,
-                                                            false)) {
-        pScene->state = 3;
-        pScene->timer = 0;
-    }
-}
-
-/**
- * @brief Restarts the boot scene
- *
- * @param pScene Boot scene
- */
-extern "C" void fn_801D2D68(UnkBootScene* pScene) {
-    fn_801B0004(0xFF, 0xFF, 0xFF);
-    ((RPSysScene*)pScene)->setFadeFrame(30);
-
-    if (pScene->pProjectLocal->pack == RPSysSceneCreator::EPackID_HealthPack) {
-        nw4r::ut::Color color = nw4r::ut::Color::BLACK;
-        ((RPSysScene*)pScene)->setFadeColor(color);
-
-        ((UnkHomeMenuMgr*)RPSysHomeMenuMgr::instance())->isDisabled = true;
-    } else {
-        nw4r::ut::Color color = nw4r::ut::Color::ELEMENT_MAX;
-        ((RPSysScene*)pScene)->setFadeColor(color);
-    }
-
-    pScene->state = 0;
-    pScene->timer = 0;
-
-    if (pScene->pLayout != nullptr) {
-        pScene->pLayout->reset();
-    }
-}
+RPSysBootScene::~RPSysBootScene() {}
 
 /**
  * @brief Sets up the boot scene
- *
- * @param pScene Boot scene
  */
-extern "C" void fn_801D2E40(UnkBootScene* pScene) {
+void RPSysBootScene::Configure() {
     RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
 
     RPGrpScreen* pScreen = new RPGrpScreen();
@@ -327,12 +132,11 @@ extern "C" void fn_801D2E40(UnkBootScene* pScene) {
     fn_801AF58C(pRenderer, 1, pScreen);
     fn_801AF454(pRenderer);
 
-    pScene->state = 0;
-    pScene->timer = 0;
-    pScene->pProjectLocal =
-        (UnkProjectLocal*)RPSysProjectLocal::instance();
-    pScene->pLayout = nullptr;
-    pScene->pAnmObj = nullptr;
+    mState = 0;
+    mTimer = 0;
+    mpProjectLocal = RPSysProjectLocal::instance();
+    mpLayout = nullptr;
+    mpAnmObj = nullptr;
 
     s32 expandSize = EGG::Decomp::getExpandSize(lbl_80355280);
     u8* pExpandData = new (32) u8[expandSize];
@@ -349,7 +153,7 @@ extern "C" void fn_801D2E40(UnkBootScene* pScene) {
     const char* pLayoutName = lbl_80384560 + 0x33;
     const char* pAnmName = lbl_80384560 + 0x44;
 
-    switch (pScene->pProjectLocal->region) {
+    switch (((UnkProjectLocal*)mpProjectLocal)->region) {
     case RPSysProjectLocal::ERegion_NTSC_J: {
         pLayoutName = lbl_80384560 + 0x55;
         pAnmName = lbl_80384560 + 0x66;
@@ -357,7 +161,7 @@ extern "C" void fn_801D2E40(UnkBootScene* pScene) {
     }
 
     case RPSysProjectLocal::ERegion_NTSC_U: {
-        switch (pScene->pProjectLocal->language) {
+        switch (((UnkProjectLocal*)mpProjectLocal)->language) {
         case RPSysProjectLocal::EArea_France: {
             pLayoutName = lbl_80384560 + 0x77;
             pAnmName = lbl_80384560 + 0x88;
@@ -380,7 +184,7 @@ extern "C" void fn_801D2E40(UnkBootScene* pScene) {
     }
 
     case RPSysProjectLocal::ERegion_PAL: {
-        switch (pScene->pProjectLocal->language) {
+        switch (((UnkProjectLocal*)mpProjectLocal)->language) {
         case RPSysProjectLocal::EArea_France: {
             pLayoutName = lbl_80384560 + 0x77;
             pAnmName = lbl_80384560 + 0x88;
@@ -421,27 +225,25 @@ extern "C" void fn_801D2E40(UnkBootScene* pScene) {
     }
     }
 
-    pScene->pLayout = RPSysLayout::create(nullptr, pAccessor, pLayoutName);
-    pScene->pAnmObj =
-        pScene->pLayout->createAnmObj(nullptr, pAccessor, pAnmName);
+    mpLayout = RPSysLayout::create(nullptr, pAccessor, pLayoutName);
+    mpAnmObj = mpLayout->createAnmObj(nullptr, pAccessor, pAnmName);
 
-    pScene->pLayout->bindAnmObj(pScene->pAnmObj);
+    mpLayout->bindAnmObj(mpAnmObj);
 
-    ((UnkLytAnmObj*)pScene->pAnmObj)->playMode = 0;
-    ((UnkLytAnmObj*)pScene->pAnmObj)->isEnabled = 0;
+    ((UnkLytAnmObj*)mpAnmObj)->playMode = 0;
+    ((UnkLytAnmObj*)mpAnmObj)->isEnabled = 0;
 
     if (lbl_804BDC60 != 0) {
-        ((RPSysScene*)pScene)->setTaskAsync();
+        setTaskAsync();
     }
 }
 
 /**
  * @brief Loads the boot scene's sound archive
- *
- * @param pScene Boot scene
  */
-extern "C" void fn_801D2E10(UnkBootScene* pScene) {
-    if (pScene->pProjectLocal->pack != RPSysSceneCreator::EPackID_HealthPack) {
+void RPSysBootScene::LoadResource() {
+    if (((UnkProjectLocal*)mpProjectLocal)->pack !=
+        RPSysSceneCreator::EPackID_HealthPack) {
         return;
     }
 
@@ -450,43 +252,195 @@ extern "C" void fn_801D2E10(UnkBootScene* pScene) {
 }
 
 /**
- * @brief Destroys and optionally frees the specified boot scene
- *
- * @param pScene Boot scene to destroy
- * @param freeFlag Whether the scene should be freed
- * @return Destroyed scene
+ * @brief Restarts the boot scene
  */
-extern "C" void* fn_801D30D4(UnkBootScene* pScene,
-                             int freeFlag) DECOMP_DONT_INLINE {
-    if (pScene != nullptr) {
-        if (pScene != nullptr) {
-            __dt__Q23EGG5SceneFv((EGG::Scene*)pScene, 0);
-        }
+void RPSysBootScene::Reset() {
+    fn_801B0004(0xFF, 0xFF, 0xFF);
+    setFadeFrame(30);
 
-        if (freeFlag > 0) {
-            ::operator delete(pScene);
+    if (((UnkProjectLocal*)mpProjectLocal)->pack ==
+        RPSysSceneCreator::EPackID_HealthPack) {
+        nw4r::ut::Color color = nw4r::ut::Color::BLACK;
+        setFadeColor(color);
+
+        ((UnkHomeMenuMgr*)RPSysHomeMenuMgr::instance())->isDisabled = true;
+    } else {
+        nw4r::ut::Color color = nw4r::ut::Color::ELEMENT_MAX;
+        setFadeColor(color);
+    }
+
+    mState = 0;
+    mTimer = 0;
+
+    if (mpLayout != nullptr) {
+        mpLayout->reset();
+    }
+}
+
+/**
+ * @brief Waits for the scene's asynchronous task and leaves the scene
+ *
+ * @param pScene Boot scene
+ */
+extern "C" void fn_801D2C80(RPSysBootScene* pScene) {
+    bool isTaskFinish =
+        lbl_804BDC60 != 0 ? pScene->isTaskAsyncFinish() : true;
+
+    if (pScene->mTimer < 1200) {
+        pScene->mTimer++;
+    }
+
+    if (!isTaskFinish) {
+        return;
+    }
+
+    bool isStart = false;
+
+    for (int i = 0; i < 4; i++) {
+        EGG::CoreController* pController =
+            EGG::CoreControllerMgr::instance()->getNthController(i);
+
+        if (pController->getCoreStatus()->trig & 0x1F1F) {
+            isStart = true;
+            break;
         }
     }
 
-    return pScene;
+    if (pScene->mTimer >= 1200) {
+        isStart = true;
+    }
+
+    if (!isStart) {
+        return;
+    }
+
+    RPSysSceneCreator::ESceneID bootSceneID =
+        RPSysSystem::instance()->getBootScene();
+
+    if (RPSysSceneCreator::instance()->changeSceneAfterFade(bootSceneID,
+                                                            false)) {
+        pScene->mState = 3;
+        pScene->mTimer = 0;
+    }
+}
+
+/**
+ * @brief Updates the boot scene's state
+ */
+void RPSysBootScene::Calculate() {
+    if (mpLayout != nullptr) {
+        mpLayout->calc();
+    }
+
+    switch (mState) {
+    case 0: {
+        if (!isSceneDisplay()) {
+            break;
+        }
+
+        mState = 1;
+        mTimer = 0;
+
+        nw4r::ut::Color color = nw4r::ut::Color::ELEMENT_MAX;
+        setFadeColor(color);
+
+        UnkLytAnmObj* pAnmObj = (UnkLytAnmObj*)mpAnmObj;
+        pAnmObj->frame = (f32)pAnmObj->startFrame;
+        pAnmObj->flags = 0;
+        pAnmObj->isEnabled = 1;
+        break;
+    }
+
+    case 1: {
+        if (++mTimer >= 60) {
+            mState = 2;
+            mTimer = 0;
+        }
+        break;
+    }
+
+    case 2: {
+        fn_801D2C80(this);
+        break;
+    }
+
+    case 3: {
+        lbl_804BDC60 = 0;
+        break;
+    }
+    }
 }
 
 /**
  * @brief Draws the boot scene's layout
- *
- * @param pDrawObject Drawing interface of the boot scene
  */
-extern "C" void fn_801D3130(u8* pDrawObject) {
-    fn_801D2AA4((UnkBootScene*)(pDrawObject - 0x24));
+void RPSysBootScene::UserDraw() {
+    if (lbl_804BF615 != 1) {
+        return;
+    }
+
+    if (lbl_804BDC0C != 5) {
+        return;
+    }
+
+    switch (((UnkProjectLocal*)RPSysProjectLocal::instance())->pack) {
+    case RPSysSceneCreator::EPackID_SportsPack:
+    case RPSysSceneCreator::EPackID_PartyPack: {
+        if (mpLayout != nullptr) {
+            mpLayout->draw();
+        }
+        break;
+    }
+
+    default: {
+        RPSysTextWriter::instance()->Begin();
+
+        RPSysTextWriter::instance()->SetDrawFlag(0);
+        RPSysTextWriter::instance()->SetScale(1.5f, 1.5f);
+
+        nw4r::ut::Color color = nw4r::ut::Color::BLACK;
+        RPSysTextWriter::instance()->SetTextColor(color);
+
+        RPSysTextWriter::instance()->PrintfZeroCenter(-0.4f, 0.0f,
+                                                      lbl_80384560);
+
+        RPSysTextWriter::instance()->End();
+        break;
+    }
+    }
 }
 
 /**
- * @brief Destroys and optionally frees the specified boot scene
- *
- * @param pDrawObject Drawing interface of the boot scene
- * @param freeFlag Whether the scene should be freed
- * @return Destroyed scene
+ * @brief Prepares the scene for its exit
  */
-extern "C" void* fn_801D3138(u8* pDrawObject, int freeFlag) {
-    return fn_801D30D4((UnkBootScene*)(pDrawObject - 0x24), freeFlag);
+void RPSysBootScene::Exit() {
+    fn_801B0004(0, 0, 0);
+
+    if (((UnkProjectLocal*)mpProjectLocal)->pack !=
+        RPSysSceneCreator::EPackID_HealthPack) {
+        spInstance__22RPSysCoreControllerMgr->field_0x60 = 0;
+    }
+}
+
+/**
+ * @brief Loads the resources every scene needs, on the DVD thread
+ */
+void RPSysBootScene::taskAsync() {
+    RPSysResourceManager* pResourceMgr = RPSysResourceManager::instance();
+
+    pResourceMgr->LoadStaticArchives();
+
+    RPSysSystem::instance()->createTimeStamp();
+    fn_8019A268(lbl_804BF560);
+    fn_801A3AD8(RPSysSystemWinMgr::instance());
+
+    RPSysKokeshiManager::instance()->LoadStaticResource();
+    RPSysEffectMgr::instance()->LoadResource();
+
+    fn_8018D418(RPSysPauseMgr::instance());
+
+    RPSysHomeMenuMgr::instance()->initHomeButtonInfo();
+    RPSysSaveDataMgr::instance()->initBanner();
+
+    pResourceMgr->LoadCacheArchives();
 }

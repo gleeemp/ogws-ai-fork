@@ -13,7 +13,6 @@ extern "C" void fn_801AF628(RPGrpRenderer* pRenderer, u8 viewNo,
 extern "C" void* fn_801ADE90(RPGrpModelManager* pManager, u8 index);
 
 // Declarations of data defined in this unit
-extern "C" char lbl_803847A0[];
 
 /**
  * @brief Destroys the background model of a sport's menu
@@ -52,47 +51,55 @@ RPSportsMenuBgModel::RPSportsMenuBgModel(u8 viewNo, u8 scene, u8 unk6) {
     pLightMgr->GetAmbientSet(0).color = color;
 }
 
+static inline RPGrpHandle CreateResource(RPGrpModelResManager* pManager,
+                                         RPGrpModelResManager::Type type,
+                                         void* pData) {
+    return pManager->CreateData(type, pData, 0);
+}
+
+static inline void* GetResource(RPGrpModelResManager* pManager,
+                                RPGrpModelResManager::Type type,
+                                RPGrpHandle file, const char* pName) {
+    return pManager->GetPtr(type, file, pName);
+}
+
 /**
  * @brief Creates the model of this object from the given archive
  *
  * @param pObj Unknown object
  * @param pArchive Archive holding the model resources, or NULL for the common one
  */
-// TODO(fork): 90.79% layout/types: retail's three Regist calls pass a fourth
-// argument (r7 = 0) that RPGrpModelAnm::Regist does not declare, and the argument
-// pairs of the GetPtr calls are scheduled in the other order. Adding the parameter
-// needs the definition in RPGrpModelAnmImplement.cpp, which this ticket may not edit.
 extern "C" void fn_801D59B8(RPSportsMenuBgModel* pObj, EGG::Archive* pArchive) {
     if (pArchive == NULL) {
         pArchive = RPSysResourceManager::LoadGameCommonArchive(-1, NULL);
     }
 
     RPGrpModelResManager* pMgr = RPGrpModelResManager::GetCurrent();
-    void* pFile = RPSysResourceManager::GetFileFromArchive(pArchive, lbl_803847A0,
+    void* pFile = RPSysResourceManager::GetFileFromArchive(pArchive, "G3D/menu_BG_model.brres",
                                                            NULL);
 
     RPGrpHandle resFile =
-        pMgr->CreateData(RPGrpModelResManager::Type_ResFile, pFile, 0);
+        CreateResource(pMgr, RPGrpModelResManager::Type_ResFile, pFile);
 
-    void* pData = pMgr->GetPtr(RPGrpModelResManager::Type_ResMdl, resFile,
-                               lbl_803847A0 + 0x18);
+    void* pData = GetResource(pMgr, RPGrpModelResManager::Type_ResMdl, resFile,
+                              "menu_BG_model");
     RPGrpHandle resMdl =
-        pMgr->CreateData(RPGrpModelResManager::Type_ResMdl, pData, 0);
+        CreateResource(pMgr, RPGrpModelResManager::Type_ResMdl, pData);
 
-    pData = pMgr->GetPtr(RPGrpModelResManager::Type_ResAnmChr, resFile,
-                         lbl_803847A0 + 0x18);
+    pData = GetResource(pMgr, RPGrpModelResManager::Type_ResAnmChr, resFile,
+                        "menu_BG_model");
     RPGrpHandle resAnmChr =
-        pMgr->CreateData(RPGrpModelResManager::Type_ResAnmChr, pData, 0);
+        CreateResource(pMgr, RPGrpModelResManager::Type_ResAnmChr, pData);
 
-    pData = pMgr->GetPtr(RPGrpModelResManager::Type_ResAnmTexSrt, resFile,
-                         lbl_803847A0 + 0x18);
+    pData = GetResource(pMgr, RPGrpModelResManager::Type_ResAnmTexSrt, resFile,
+                        "menu_BG_model");
     RPGrpHandle resAnmTexSrt =
-        pMgr->CreateData(RPGrpModelResManager::Type_ResAnmTexSrt, pData, 0);
+        CreateResource(pMgr, RPGrpModelResManager::Type_ResAnmTexSrt, pData);
 
-    pData = pMgr->GetPtr(RPGrpModelResManager::Type_ResAnmClr, resFile,
-                         lbl_803847A0 + 0x18);
+    pData = GetResource(pMgr, RPGrpModelResManager::Type_ResAnmClr, resFile,
+                        "menu_BG_model");
     RPGrpHandle resAnmClr =
-        pMgr->CreateData(RPGrpModelResManager::Type_ResAnmClr, pData, 0);
+        CreateResource(pMgr, RPGrpModelResManager::Type_ResAnmClr, pData);
 
     pObj->mpModel = RPGrpModel::Construct(resMdl, 1, 0, 0);
 

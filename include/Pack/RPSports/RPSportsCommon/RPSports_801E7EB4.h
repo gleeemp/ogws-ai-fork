@@ -29,8 +29,9 @@ typedef void (RPSportsLogoModelCallback::*Callback)(void);
 
 /**
  * @brief Callback list with three parallel pointer-to-member-function arrays
- * @details The same definition as in RPSportsLogoModel.cpp, shared here so
- * this unit's state objects are the declared class instead of offset views.
+ * @details Built by RPSportsLogoModel.cpp, whose entry setters and runners
+ * take it; shared here so this unit's state objects are the declared class
+ * instead of offset views.
  */
 struct RPSportsLogoModelCallback {
     s32 m0;     // at 0x0
@@ -168,6 +169,33 @@ struct Unk801E7EB4Press {
     s32 mUnk110;                                   // at 0x110
     char unk114[0x15C - 0x114];
     s32 mUnk15C;                                   // at 0x15C
+};
+
+/**
+ * @brief Player-select data handed to Unk801E7EB4Obj by the player select scene
+ * @details fn_801D46A0 (RPSysPlayerSelectScene) fills one of these and passes
+ * it to fn_801E9658, which copies it member by member, in order, onto the ten
+ * words at 0x8..0x2C of Unk801E7EB4Obj and the byte at 0x30. fn_801EA458 resets
+ * it to the defaults those copies need. Its first three members are the ones
+ * the scene fills from RPSysPlayerMgr and the kokeshi records.
+ *
+ * TODO(fork): placeholder name, from the function that fills it; no symbol,
+ * string or other project names the record. 0x38 bytes by the frame of
+ * fn_801D46A0's local (a 0x3C body puts that frame at 0x70 instead of
+ * retail's 0x60); only 0x0..0x2C is read by the reconstructed code.
+ */
+struct Unk801D46A0Info {
+    //! Number of players taking part (RPSysPlayerMgr::getPlayerNum())
+    s32 mPlayerNum;   // at 0x0
+    //! Leading word of each player's kokeshi record (fn_801D973C)
+    s32 mEntries[4];  // at 0x4
+    //! Remote channel of each player (RPSysPlayerMgr::getChannel)
+    s32 mChannels[4]; // at 0x14
+    //! Mode the object is asked for: -1 for a pack game, otherwise 0 or 1
+    s32 mUnk24;       // at 0x24
+    //! Set when the next scene is a multiplayer one (6, 3, 7 or 0xB)
+    u8 mUnk28;        // at 0x28
+    char unk29[0x38 - 0x29]; // at 0x29
 };
 
 /**

@@ -12,7 +12,7 @@
  *
  * Evidence: the game view allocates 0x4C bytes for it with ::operator new and keeps a
  * pointer to it beside its screen (see RPTns_802281FC.h), and this unit's four
- * functions own it: fn_801BE9BC clears every member, fn_801BE810 builds the four side
+ * functions own it: the constructor clears every member, fn_801BE810 builds the four side
  * planes at 0x8 from the corners of the field of view and stores the two half extents
  * at 0x0 and 0x4, fn_801BE7C0 transforms a point into the direction at 0x38 and stores
  * the extent radius at 0x44, and fn_801BE574 walks the planes from the state at 0x48.
@@ -21,6 +21,9 @@
  * string or symbol carries them.
  */
 struct UnkViewClipper {
+    //! @brief Clears every member
+    UnkViewClipper();
+
     f32 m00;                  // at 0x0, half width of the field of view
     f32 m04;                  // at 0x4, half height of the field of view
     nw4r::math::VEC3 mPt0;    // at 0x8

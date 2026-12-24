@@ -60,8 +60,6 @@ static const u32 sMsgParams[3][2] = {
     {0x2F0, 0},
 };
 
-// TODO(fork): 99.55% scheduling: two loop increment addis are ordered
-// differently from retail (pane loop and message loop).
 extern "C" void fn_801A1DAC(RPSysPauseMenu* pMenu) {
     if (pMenu->mUNK_0x00 != NULL) {
         return;
@@ -81,12 +79,15 @@ extern "C" void fn_801A1DAC(RPSysPauseMenu* pMenu) {
     pMenu->mUNK_0x14 = pMenu->mLayout->findPane(lbl_80383078 + 0x1D0);
     pMenu->mUNK_0x18 = pMenu->mLayout->findPane(lbl_80383078 + 0x1DC);
 
-    for (int i = 0; i < 3; i++) {
-        pMenu->mAnm[i].mPane = pMenu->mLayout->findPane(sPaneNames[i]);
+    const char** ppNull = sPaneNames;
+    const char** ppBound = sBoundingNames;
+    const char** ppText = sTextBoxNames;
+    int nullIndex = 0;
+    for (int i = 0; i < 3; i++, nullIndex++) {
+        pMenu->mAnm[i].mPane = pMenu->mLayout->findPane(ppNull[nullIndex]);
         pMenu->mAnm[i].mBounding = RPSysLayout::castToBounding(
-            pMenu->mLayout->findPane(sBoundingNames[i]));
-        pMenu->mAnm[i].mTextBox =
-            pMenu->mLayout->findTextBox(sTextBoxNames[i]);
+            pMenu->mLayout->findPane(ppBound[i]));
+        pMenu->mAnm[i].mTextBox = pMenu->mLayout->findTextBox(ppText[i]);
     }
 
     pMenu->mUNK_0x08 = pMenu->mLayout->createAnmObj(
@@ -108,9 +109,12 @@ extern "C" void fn_801A1DAC(RPSysPauseMenu* pMenu) {
         lbl_80383078 + 0x20F);
     RPSysMessage* pMessage = new (pHeap) RPSysMessage(pMessageBinary, pHeap);
 
-    for (int i = 0; i < 3; i++) {
-        pMenu->mAnm[i].mTextBox->setMessage(pMessage, sMsgParams[i][0],
-                                            sMsgParams[i][1], 0);
+    int messageIndex = 0;
+    for (int buttonIndex = 0; buttonIndex < 3;
+         buttonIndex++, messageIndex++) {
+        pMenu->mAnm[buttonIndex].mTextBox->setMessage(
+            pMessage, sMsgParams[messageIndex][0], sMsgParams[messageIndex][1],
+            0);
     }
 
     fn_801C9B40(pMenu->mUtlCursor, pArchive, pHeap);

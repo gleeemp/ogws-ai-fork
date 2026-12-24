@@ -500,45 +500,48 @@ extern "C" int fn_801BC854(Unk801BC7C8* pSelf, u32* pUnk44, u32 unk) {
  * @param pExt Box extents
  * @return Whether the center could be located
  */
-// TODO(fork): 65.07% registers: the corner math and its CSE match retail's exactly (same
-// fadds/fsubs/fmuls counts); what is left is the allocator's schedule, retail keeping six
-// half-corner floats in f26-f31 (frame 0x90) and spilling the three half extents.
+// TODO(fork): 76.35% registers: the half extents are a VEC3 (its three dead stack slots give
+// retail's frame, 0x90), the corner statements are in retail's store order, and the order of
+// the six corner-offset declarations is a register lever. What is left is the FPR allocation
+// and scheduling: retail keeps the scaled half extents in f12/f9/f0 and assigns f26-f31 to the
+// long-lived corner offsets differently.
 extern "C" int fn_801BC564(Unk801BC7C8* pSelf, const Unk801BC7C8_Vec* pPos, const f32* pBasis,
                            const f32* pExt) {
     if (!fn_801BD3C4(pSelf, pPos)) {
         return 0;
     }
 
-    f32 ax = pBasis[0] * (0.5f * pExt[0]);
-    f32 ay = pBasis[1] * (0.5f * pExt[0]);
-    f32 az = pBasis[2] * (0.5f * pExt[0]);
-    f32 bx = pBasis[3] * (0.5f * pExt[1]);
-    f32 by = pBasis[4] * (0.5f * pExt[1]);
-    f32 bz = pBasis[5] * (0.5f * pExt[1]);
-    f32 cx = pBasis[6] * (0.5f * pExt[2]);
-    f32 cy = pBasis[7] * (0.5f * pExt[2]);
-    f32 cz = pBasis[8] * (0.5f * pExt[2]);
+    nw4r::math::VEC3 half(pExt[0], pExt[1], pExt[2]);
+    f32 ax = pBasis[0] * (half.x * 0.5f);
+    f32 ay = pBasis[1] * (half.x * 0.5f);
+    f32 az = pBasis[2] * (half.x * 0.5f);
+    f32 bx = pBasis[3] * (half.y * 0.5f);
+    f32 by = pBasis[4] * (half.y * 0.5f);
+    f32 bz = pBasis[5] * (half.y * 0.5f);
+    f32 cx = pBasis[6] * (half.z * 0.5f);
+    f32 cy = pBasis[7] * (half.z * 0.5f);
+    f32 cz = pBasis[8] * (half.z * 0.5f);
 
     f32 x0 = pPos->x - ax;
+    f32 y1 = pPos->y + ay;
+    f32 x1 = pPos->x + ax;
     f32 y0 = pPos->y - ay;
     f32 z0 = pPos->z - az;
-    f32 x1 = pPos->x + ax;
-    f32 y1 = pPos->y + ay;
     f32 z1 = pPos->z + az;
 
-    pSelf->unk5C[0].unk0.x = cx + (bx + x0);
-    pSelf->unk5C[0].unk0.y = cy + (by + y0);
-    pSelf->unk5C[0].unk0.z = cz + (bz + z0);
     pSelf->unk5C[1].unk0.x = cx + (bx + x1);
-    pSelf->unk5C[1].unk0.y = cy + (by + y1);
-    pSelf->unk5C[1].unk0.z = cz + (bz + z1);
+    pSelf->unk5C[0].unk0.x = cx + (bx + x0);
+    pSelf->unk5C[3].unk0.x = (bx + x0) - cx;
     pSelf->unk5C[2].unk0.x = (bx + x1) - cx;
+    pSelf->unk5C[4].unk0.x = cx + (x0 - bx);
+    pSelf->unk5C[1].unk0.y = cy + (by + y1);
+    pSelf->unk5C[0].unk0.y = cy + (by + y0);
+    pSelf->unk5C[1].unk0.z = cz + (bz + z1);
+    pSelf->unk5C[0].unk0.z = cz + (bz + z0);
     pSelf->unk5C[2].unk0.y = (by + y1) - cy;
     pSelf->unk5C[2].unk0.z = (bz + z1) - cz;
-    pSelf->unk5C[3].unk0.x = (bx + x0) - cx;
     pSelf->unk5C[3].unk0.y = (by + y0) - cy;
     pSelf->unk5C[3].unk0.z = (bz + z0) - cz;
-    pSelf->unk5C[4].unk0.x = cx + (x0 - bx);
     pSelf->unk5C[4].unk0.y = cy + (y0 - by);
     pSelf->unk5C[4].unk0.z = cz + (z0 - bz);
     pSelf->unk5C[5].unk0.x = cx + (x1 - bx);

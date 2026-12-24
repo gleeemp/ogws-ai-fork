@@ -84,7 +84,7 @@ public:
     //! Countdown until the nunchuk check continues
     s32 mUnk5C; // at 0x5C
     //! Whether the active player owns the Nunchuk
-    u8 mUnk60; // at 0x60
+    bool mUnk60; // at 0x60
     //! Whether the check is already done
     u8 mUnk61; // at 0x61
     char unk62[0x64 - 0x62]; // at 0x62

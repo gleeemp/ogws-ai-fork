@@ -5,17 +5,11 @@
 #include <egg/gfxe/eggPostEffectMask.h>
 #include <egg/gfxe/eggPostEffectMaskDOF.h>
 
-extern "C" const f32 lbl_804C0698;
-extern "C" const f32 lbl_804C069C;
-extern "C" const f32 lbl_804C06A0;
-extern "C" const f32 lbl_804C06A4;
-extern "C" const f32 lbl_804C06A8;
-
 namespace EGG {
 
 DrawPathDOF::DrawPathDOF()
-    : mFlags(0x111), unk80(1), mFocusDepth(lbl_804C0698), mFocusRange(lbl_804C069C),
-      unk8C(lbl_804C069C), unk90(lbl_804C06A0), unk9C(0), mpBlurSimple(NULL),
+    : mFlags(0x111), unk80(1), mFocusDepth(30.0f), mFocusRange(20.0f),
+      unk8C(20.0f), unk90(1.6f), unk9C(0), mpBlurSimple(NULL),
       mpBlur(NULL), mpDOF(NULL), mpMask(NULL) {
     mpDOF = new PostEffectMaskDOF();
     EGG_ASSERT_LINE(66, mpDOF);
@@ -25,7 +19,7 @@ DrawPathDOF::DrawPathDOF()
     EGG_ASSERT_LINE(70, mpBlur);
     mpBlur->configure();
     mpBlur->mNumBlurData = 1;
-    mpBlur->mBlurData[0].mRadius = lbl_804C06A4;
+    mpBlur->mBlurData[0].mRadius = 2.0f;
 
     mpBlurSimple = new PostEffectBlurSimple();
     EGG_ASSERT_LINE(76, mpBlurSimple);
@@ -39,7 +33,7 @@ DrawPathDOF::DrawPathDOF()
     EGG_ASSERT_LINE(84, mpMask);
     mpMask->configure();
     mpMask->setBlendMode(PostEffectBase::cBlendMode_None);
-    mpMask->mIntensity = lbl_804C06A8;
+    mpMask->mIntensity = 0.0f;
     mpMask->unk20 = 0;
 
     mpTextureBuffer = NULL;

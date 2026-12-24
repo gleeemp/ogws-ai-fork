@@ -59,8 +59,6 @@ DECL_DTOR_TWIN(fn_80302288)
 DECL_DTOR_TWIN(fn_803022D4)
 
 // Extern Data
-extern const f32 lbl_804C5688;
-extern const f32 lbl_804C5698;
 extern const f32 lbl_804C56A4;
 extern const s8 lbl_804C4E08[];
 extern "C" f32 fn_802D97B0(void* pObj);
@@ -101,8 +99,6 @@ extern "C" void fn_802D8C18(void* pObj);
 extern "C" void fn_802D8E0C(void* pObj);
 extern "C" void fn_802D87F4(void* pObj, s32 id, s32 force, f32 value);
 extern "C" void fn_802D8820(void* pObj, s32 value, f32 f);
-extern const f32 lbl_804C5688;
-extern const f32 lbl_804C5698;
 extern const f32 lbl_804C56A4;
 
 extern "C" void fn_803002A4(Unk803002A4* pObj, f32 value) {
@@ -187,25 +183,21 @@ static inline void SetColumn(nw4r::math::MTX34& rMtx, int column,
 /**
  * @brief Holds the arm's glove below the shoulder until the arm is reset
  */
-// TODO(fork): 89% the float registers of the offset and the shoulder column
 extern "C" void fn_80301990(RPBoxArm* pArm) {
     if (!(pArm->mFlags & 0x20)) {
-        nw4r::math::VEC3 pos;
-        pos.y = lbl_8039152C.y;
-        pos.z = lbl_8039152C.z;
-        pos.x = lbl_8039152C.x + lbl_804C56A4;
+        nw4r::math::VEC3 pos(lbl_8039152C);
+        pos.x += lbl_804C56A4;
         pos.x *= static_cast<f32>(lbl_804C4E08[pArm->mSide]);
         PSMTXMultVec(GetTorso(pArm)->mUnk33C, pos, pos);
 
-        f32 length = -(lbl_804BF984 + lbl_804BF988);
         const nw4r::math::MTX34& rMtx = GetTorso(pArm)->mUnk3A4;
         nw4r::math::VEC3 up;
         up.x = rMtx._01;
         up.y = rMtx._11;
         up.z = rMtx._21;
-        pos.x = up.x * length + pos.x;
-        pos.y = up.y * length + pos.y;
-        pos.z = up.z * length + pos.z;
+        pos.x = up.x * -(lbl_804BF984 + lbl_804BF988) + pos.x;
+        pos.y = up.y * -(lbl_804BF984 + lbl_804BF988) + pos.y;
+        pos.z = up.z * -(lbl_804BF984 + lbl_804BF988) + pos.z;
 
         if (pos.y <= fn_802D97B0(pArm->mpBoxer)) {
             pos.y = fn_802D97B0(pArm->mpBoxer);
@@ -221,7 +213,7 @@ extern "C" void fn_80301990(RPBoxArm* pArm) {
         pSub[7] = pos.z;
         f32 a = lbl_80391550[4];
         f32 b = lbl_80391550[5];
-        fn_802FCE9C(pArm->mpUnk14C, pSub, a, b, a, b, lbl_804C5698,
+        fn_802FCE9C(pArm->mpUnk14C, pSub, a, b, a, b, 1.0f,
                     lbl_80391550[6]);
     }
 }
@@ -231,19 +223,16 @@ extern "C" void fn_802D8F34(void* pObj);
 extern "C" void fn_801C1220(void* pObj, u8 idx, nw4r::math::VEC3* pVec, f32 value);
 extern "C" void fn_802FD1A4(void* pObj);
 
-// Extern Data
-extern const f32 lbl_804C569C;
-extern const f32 lbl_804C56D0;
-
 /**
  * @brief Puts an arm back into its state at the start of a bout
  */
-// TODO(fork): 94% the float registers of the constants
+// TODO(fork): 99.88% registers: only the 1.0f + mPos.z add and the later 0.0f
+// timers swap f0/f1 (the add takes f1 where retail takes f0).
 extern "C" void fn_80301BE4(RPBoxArm* pArm) {
     fn_802D8F34(pArm);
     pArm->mpRope->unk0C();
-    fn_801BA6B0(pArm->mpRope, lbl_804C56D0, lbl_804C5698, lbl_804C56D0,
-                lbl_804C5698);
+    fn_801BA6B0(pArm->mpRope, 0.5f, 1.0f, 0.5f,
+                1.0f);
 
     for (s32 i = 0; i < 3; i++) {
         nw4r::math::VEC3 vec(0.0f, 0.0f, 0.0f);
@@ -267,7 +256,10 @@ extern "C" void fn_80301BE4(RPBoxArm* pArm) {
     }
 
     const nw4r::math::MTX34& rMtx = pArm->mpBoxer->mMtx;
-    nw4r::math::VEC3 facing(rMtx._02, rMtx._12, rMtx._22);
+    nw4r::math::VEC3 facing;
+    facing.x = rMtx._02;
+    facing.y = rMtx._12;
+    facing.z = rMtx._22;
     pArm->mUnk184 = 0.0f;
     pArm->mUnk18C = 0.0f;
     pArm->mUnk194 = 0.0f;
@@ -305,7 +297,7 @@ extern "C" void fn_80301BE4(RPBoxArm* pArm) {
 
     fn_802FD1A4(pArm->mpUnk14C);
     pArm->mpUnk14C[21] = 0.0f;
-    pArm->mpUnk14C[23] = lbl_804C569C;
+    pArm->mpUnk14C[23] = 0.2f;
     pArm->mUnk1A4 = 0.0f;
     pArm->mFlags = 0;
     pArm->mFlags |= 0x20;
@@ -321,21 +313,7 @@ extern "C" void fn_80302090(Unk80302090* pObj, void* pArg);
 
 // Extern Data
 extern f32 lbl_804A9CC8[];
-extern const f32 lbl_804C569C;
 extern const f32 lbl_804C56A4;
-extern const f32 lbl_804C56B0;
-extern const f32 lbl_804C56B4;
-extern const f32 lbl_804C56C0;
-extern const f32 lbl_804C56C4;
-extern const f32 lbl_804C56D0;
-extern const f32 lbl_804C56D4;
-extern const f32 lbl_804C56D8;
-extern const f32 lbl_804C56DC;
-extern const f32 lbl_804C56E0;
-extern const f32 lbl_804C56E4;
-extern const f32 lbl_804C56E8;
-extern const f32 lbl_804C56EC;
-extern const f32 lbl_804C56F0;
 
 /**
  * @brief Inner object holding a value at 0x140
@@ -373,27 +351,27 @@ extern "C" void fn_80301F0C(Unk803002A4* pObj) {
     f32 v[3] = {0.0f, 0.0f, 0.0f};
     pObj->unk14C = (u32)pSub;
 
-    *(f32*)lbl_804A9CC8 = lbl_804C56D4;
+    *(f32*)lbl_804A9CC8 = 1.5f;
     lbl_804A9CC8[1] = lbl_804C56A4;
-    lbl_804A9CC8[2] = lbl_804C56B0;
-    lbl_804A9CC8[3] = lbl_804C56D8;
-    lbl_804A9CC8[4] = lbl_804C56DC;
-    lbl_804A9CC8[5] = lbl_804C56E0;
-    lbl_804A9CC8[6] = lbl_804C56E4;
-    lbl_804A9CC8[10] = lbl_804C56E8;
+    lbl_804A9CC8[2] = -0.2f;
+    lbl_804A9CC8[3] = 1.1f;
+    lbl_804A9CC8[4] = -0.64f;
+    lbl_804A9CC8[5] = 1.55f;
+    lbl_804A9CC8[6] = 0.6f;
+    lbl_804A9CC8[10] = -0.05f;
     lbl_804A9CC8[7] = v[0];
     lbl_804A9CC8[8] = v[1];
     lbl_804A9CC8[9] = v[2];
-    lbl_804A9CC8[11] = lbl_804C56B4;
-    lbl_804A9CC8[12] = lbl_804C5698;
-    lbl_804A9CC8[13] = lbl_804C56EC;
-    lbl_804A9CC8[14] = lbl_804C56F0;
-    lbl_804A9CC8[15] = lbl_804C569C;
-    lbl_804A9CC8[16] = lbl_804C56D0;
-    lbl_804A9CC8[17] = lbl_804C56B4;
-    lbl_804A9CC8[18] = lbl_804C56C4;
-    lbl_804A9CC8[19] = lbl_804C56C0;
-    lbl_804A9CC8[20] = lbl_804C5698;
+    lbl_804A9CC8[11] = 2.0f;
+    lbl_804A9CC8[12] = 1.0f;
+    lbl_804A9CC8[13] = 4.0f;
+    lbl_804A9CC8[14] = 0.3f;
+    lbl_804A9CC8[15] = 0.2f;
+    lbl_804A9CC8[16] = 0.5f;
+    lbl_804A9CC8[17] = 2.0f;
+    lbl_804A9CC8[18] = 1.2f;
+    lbl_804A9CC8[19] = 0.7f;
+    lbl_804A9CC8[20] = 1.0f;
 }
 
 struct Unk803037E4Vec {
@@ -420,7 +398,6 @@ extern "C" void fn_80300214(Unk803002A4* pObj) {
     pObj->unk40 = pSub;
 }
 
-extern const f32 lbl_804C56A8;
 extern "C" void fn_802D8C24(void* pObj);
 
 /**
@@ -490,12 +467,12 @@ extern "C" void fn_8030031C(Unk803002A4* pObj) {
 
     if (pObj->unk13C & 0x1000) {
         if (!(pObj->unk394 & 0x10)) {
-            f32 mag = PSVECMag((Vec*)pObj->unk250) * lbl_804C56A8;
+            f32 mag = PSVECMag((Vec*)pObj->unk250) * 2.5f;
             pObj->unk1A4 = mag;
             if (mag < 0.0f) {
                 pObj->unk1A4 = 0.0f;
-            } else if (mag > lbl_804C5698) {
-                pObj->unk1A4 = lbl_804C5698;
+            } else if (mag > 1.0f) {
+                pObj->unk1A4 = 1.0f;
             }
         } else {
             pObj->unk1A4 = 0.0f;
@@ -605,7 +582,7 @@ struct Unk80302090 {
 };
 
 extern "C" void fn_80302090(Unk80302090* pObj, void* pArg) {
-    f32 value = lbl_804C5688;
+    f32 value = 0.0f;
     for (s32 i = 0; i < pObj->unkE8; i++) {
         Unk80302090Elem* pElem = (Unk80302090Elem*)::operator new(0x6C);
         if (pElem != NULL) {
@@ -772,9 +749,8 @@ static inline void CalcReachTarget(RPBoxArm* pArm) {
     shoulder.y = pTorso->mUnk374._13;
     shoulder.z = pTorso->mUnk374._23;
 
-    const Vec* pLean = reinterpret_cast<const Vec*>(lbl_803914D8);
-    f32 leanX = Ratio(pTorso->mUnk404.x, pLean[0].x, pLean[1].x);
-    f32 leanZ = Ratio(pTorso->mUnk404.z, pLean[0].z, pLean[1].z);
+    f32 leanX = Ratio(pTorso->mUnk404.x, lbl_803914D8[0], lbl_803914D8[3]);
+    f32 leanZ = Ratio(pTorso->mUnk404.z, lbl_803914D8[2], lbl_803914D8[5]);
 
     f32 top = fn_80302A2C(
         reinterpret_cast<const RPBoxRoot*>(pArm->mpBoxer->mpRoot));
@@ -796,8 +772,9 @@ static inline void CalcReachTarget(RPBoxArm* pArm) {
 /**
  * @brief Calculates one frame of an arm
  */
-// TODO(fork): 85% the order of the stack slots and of the saved registers in
-// the reach target, and the second half of the rope updates
+// TODO(fork): 87.53% registers: one callee-saved GPR fewer than retail (no
+// _savegpr of r27, so `this` lands in r28), the reach table's base is re-read
+// instead of kept, and local slots sit 12 bytes lower
 extern "C" void fn_803007D0(RPBoxArm* pArm) {
     nw4r::math::MTX34 mtx;
 

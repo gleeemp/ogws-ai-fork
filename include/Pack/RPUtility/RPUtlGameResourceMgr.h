@@ -20,10 +20,10 @@ public:
      * @brief Constructor
      */
     RPUtlGameResourceMgr() {
-        EGG::Archive** pp = &mppArchives[ARCHIVE_MAX - 1];
-        for (int i = ARCHIVE_MAX - 1; i >= 0; i--) {
-            *pp-- = NULL;
-        }
+        int i = ARCHIVE_MAX - 1;
+        do {
+            mppArchives[i] = NULL;
+        } while (--i >= 0);
     }
 
     virtual ~RPUtlGameResourceMgr(); // at 0x8

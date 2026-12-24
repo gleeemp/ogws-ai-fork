@@ -19,8 +19,6 @@ extern RPGolPlayerManager* lbl_804BF8D0;
 f32 lbl_804A9230[18];
 extern "C" u8 lbl_803C8138[];
 
-extern "C" f32 lbl_804C4878;
-
 /**
  * @brief Gets a constant scale factor
  */
@@ -30,14 +28,8 @@ extern "C" f32 lbl_804A9230[];
 extern "C" f32 lbl_804BE880;
 
 // Shared curve constants, owned by other units
-extern "C" f32 lbl_804C44A8;
-extern "C" f32 lbl_804C44AC;
 
 // Curve constants owned by this unit
-extern "C" f32 lbl_804C4840;
-extern "C" f32 lbl_804C4854;
-extern "C" f32 lbl_804C485C;
-extern "C" f32 lbl_804C4860;
 
 /**
  * @brief Destructor
@@ -107,7 +99,7 @@ extern "C" void fn_802B5AD8(f32 value, void* p1, void* p2, void* p3, void* p4,
     fn_802A7A64(p1, p2, p4, p5,
                 fn_802A3CF4(0.656f,
                             value > 1.0f ? 1.0f : value),
-                0.02f, 2.3f, lbl_804C4878, 0.5f);
+                0.02f, 2.3f, 25.0f, 0.5f);
 }
 
 /**

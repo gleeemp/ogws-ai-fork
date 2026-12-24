@@ -14,7 +14,6 @@
 // Data left in the retail binary, not yet reproduced from source
 extern const char lbl_803851F8[]; // Resource and pane names
 extern char lbl_803C2110[];       // Virtual function table
-extern char lbl_80384FE0[];       // Pane name tables
 
 // Declarations of functions defined in other units
 extern "C" void fn_801C4074(RPSysLytRimoconEntry* pEntry);
@@ -29,17 +28,15 @@ extern "C" void fn_801DB35C(RPSysLytRimoconEntry* pEntry);
  * @param idx Button index
  * @param value Animation of the button to play
  */
-// TODO(fork): 79.09% scheduling: pane-name tables are read through the
-// rodata blob offsets; the compiler copies and the loop schedules differ.
-// Ours saves one general register more than retail (_savegpr_17 against
-// _savegpr_18) and passes a stack local where retail passes
-// &lbl_80384FE0+0x178.
+// TODO(fork): 96.35% layout: 8 of the 27 differing instructions load the four
+// pane-name tables, which this unit's pool starts at 0x0 where retail has them
+// 0x178 in, behind the animation-name list and the tables of the four layout
+// helpers below (this compiler emits each function's tables in source order,
+// retail's run the other way). A table moved to file scope does lead the pool,
+// but its own function stops matching (the animation-name list fell to 79.17%),
+// so the order cannot be steered from source. The other 19 are the last block:
+// our code keeps the scaled index of the loop above alive, retail scales again.
 extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
-    nw4r::lyt::Pane* pPane = NULL;
-    nw4r::lyt::Pane* pPanes[4] = {NULL, NULL, NULL, NULL};
-    RPSysLytAnmObj* pAnmObj;
-    s32 anmIdx[2];
-
     s32 channel =
         EGG::CoreControllerMgr::instance()->getNthController(idx)
             ->getChannelID();
@@ -47,74 +44,55 @@ extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
         channel = 0;
     }
 
+    nw4r::lyt::Pane* pPane = NULL;
+    nw4r::lyt::Pane* pPanes[4] = {NULL, NULL, NULL, NULL};
+    RPSysLytAnmObj* pAnmObj;
+    s32 anmIdx[2];
+
     if (pEntry->mUnk08 != 0) {
         const char* pNames[4] = {
-            *(const char**)(lbl_80384FE0 + 0x178),
-            *(const char**)(lbl_80384FE0 + 0x17C),
-            *(const char**)(lbl_80384FE0 + 0x180),
-            *(const char**)(lbl_80384FE0 + 0x184),
+            "P_rimocon_00", // P_rimocon_00
+            "P_rimocon_01", // P_rimocon_01
+            "P_rimocon_02", // P_rimocon_02
+            "P_rimocon_03", // P_rimocon_03
         };
 
         pPane = pEntry->mpLayout->findPane(pNames[idx]);
 
-        const char* pNames2[16] = {
-            *(const char**)(lbl_80384FE0 + 0x188),
-            *(const char**)(lbl_80384FE0 + 0x18C),
-            *(const char**)(lbl_80384FE0 + 0x190),
-            *(const char**)(lbl_80384FE0 + 0x194),
-            *(const char**)(lbl_80384FE0 + 0x198),
-            *(const char**)(lbl_80384FE0 + 0x19C),
-            *(const char**)(lbl_80384FE0 + 0x1A0),
-            *(const char**)(lbl_80384FE0 + 0x1A4),
-            *(const char**)(lbl_80384FE0 + 0x1A8),
-            *(const char**)(lbl_80384FE0 + 0x1AC),
-            *(const char**)(lbl_80384FE0 + 0x1B0),
-            *(const char**)(lbl_80384FE0 + 0x1B4),
-            *(const char**)(lbl_80384FE0 + 0x1B8),
-            *(const char**)(lbl_80384FE0 + 0x1BC),
-            *(const char**)(lbl_80384FE0 + 0x1C0),
-            *(const char**)(lbl_80384FE0 + 0x1C4),
+        const char* pNames2[4][4] = {
+            {"P_lamp_00", "P_lamp_01", "P_lamp_02", "P_lamp_03"},
+            {"P_lamp_04", "P_lamp_05", "P_lamp_06", "P_lamp_07"},
+            {"P_lamp_08", "P_lamp_09", "P_lamp_10", "P_lamp_11"},
+            {"P_lamp_12", "P_lamp_13", "P_lamp_14", "P_lamp_15"},
         };
 
         for (s32 i = 0; i < 4; i++) {
             pPanes[i] =
-                pEntry->mpLayout->findPane(pNames2[idx * 4 + i]);
+                pEntry->mpLayout->findPane(pNames2[idx][i]);
         }
     } else {
         const char* pNames[4] = {
-            *(const char**)(lbl_80384FE0 + 0x1C8),
-            *(const char**)(lbl_80384FE0 + 0x1CC),
-            *(const char**)(lbl_80384FE0 + 0x1D0),
-            *(const char**)(lbl_80384FE0 + 0x1D4),
+            "P_rimocon_04", // P_rimocon_04
+            "P_rimocon_05", // P_rimocon_05
+            NULL,
+            NULL,
         };
 
         if (pNames[idx] != NULL) {
             pPane = pEntry->mpLayout->findPane(pNames[idx]);
         }
 
-        const char* pNames2[16] = {
-            *(const char**)(lbl_80384FE0 + 0x1D8),
-            *(const char**)(lbl_80384FE0 + 0x1DC),
-            *(const char**)(lbl_80384FE0 + 0x1E0),
-            *(const char**)(lbl_80384FE0 + 0x1E4),
-            *(const char**)(lbl_80384FE0 + 0x1E8),
-            *(const char**)(lbl_80384FE0 + 0x1EC),
-            *(const char**)(lbl_80384FE0 + 0x1F0),
-            *(const char**)(lbl_80384FE0 + 0x1F4),
-            *(const char**)(lbl_80384FE0 + 0x1F8),
-            *(const char**)(lbl_80384FE0 + 0x1FC),
-            *(const char**)(lbl_80384FE0 + 0x200),
-            *(const char**)(lbl_80384FE0 + 0x204),
-            *(const char**)(lbl_80384FE0 + 0x208),
-            *(const char**)(lbl_80384FE0 + 0x20C),
-            *(const char**)(lbl_80384FE0 + 0x210),
-            *(const char**)(lbl_80384FE0 + 0x214),
+        const char* pNames2[4][4] = {
+            {"P_lamp_16", "P_lamp_17", "P_lamp_18", "P_lamp_19"},
+            {"P_lamp_20", "P_lamp_21", "P_lamp_22", "P_lamp_23"},
+            {NULL, NULL, NULL, NULL},
+            {NULL, NULL, NULL, NULL},
         };
 
-        if (pNames2[idx * 4] != NULL) {
+        if (pNames2[idx][0] != NULL) {
             for (s32 i = 0; i < 4; i++) {
                 pPanes[i] =
-                    pEntry->mpLayout->findPane(pNames2[idx * 4 + i]);
+                    pEntry->mpLayout->findPane(pNames2[idx][i]);
             }
         }
     }
@@ -135,21 +113,24 @@ extern "C" void fn_801DAD24(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
     }
 
     if (pPanes[0] != NULL) {
-        for (s32 i = 0; i < 4; i++) {
-            RPSysLayout::unbindAnmObjToPane(
-                pEntry->mpAnmObjs[idx * 4 + 33 + i], pPanes[i], true);
-            RPSysLayout::forceBindAnmObjToPane(
-                pEntry->mpAnmObjs[idx * 4 + 33 + i], pPanes[i], true);
+        s32 i;
+        s32 anmBase = (idx << 2) + 33;
+
+        for (i = 0; i < 4; i++) {
+            RPSysLayout::unbindAnmObjToPane(pEntry->mpAnmObjs[anmBase + i],
+                                            pPanes[i], true);
+            RPSysLayout::forceBindAnmObjToPane(pEntry->mpAnmObjs[anmBase + i],
+                                               pPanes[i], true);
         }
 
         if (value == 1) {
-            pAnmObj = pEntry->mpAnmObjs[idx * 4 + 33 + channel];
+            pAnmObj = pEntry->mpAnmObjs[anmBase + channel];
             pAnmObj->mFrameCtrl.restart();
         } else {
-            for (s32 i = 0; i < 4; i++) {
-                pAnmObj = pEntry->mpAnmObjs[idx * 4 + 33 + i];
+            for (i = 0; i < 4; i++) {
+                pAnmObj = pEntry->mpAnmObjs[anmBase + i];
                 pAnmObj->mFrameCtrl.restart();
-                pEntry->mpAnmObjs[idx * 4 + 33 + i]->stop();
+                pEntry->mpAnmObjs[anmBase + i]->stop();
             }
         }
     }
@@ -168,17 +149,17 @@ extern "C" void fn_801DB1D8(RPSysLytRimoconEntry* pEntry, s32 idx, s32 sel) {
 
     if (pEntry->mUnk08 != 0) {
         const char* pNames[4] = {
-            lbl_803851F8 + 0x270, // P_rimo_00
-            lbl_803851F8 + 0x27A, // P_rimo_01
-            lbl_803851F8 + 0x284, // P_rimo_02
-            lbl_803851F8 + 0x28E, // P_rimo_03
+            "P_rimo_00", // P_rimo_00
+            "P_rimo_01", // P_rimo_01
+            "P_rimo_02", // P_rimo_02
+            "P_rimo_03", // P_rimo_03
         };
 
         pPane = pEntry->mpLayout->findPane(pNames[idx]);
     } else {
         const char* pNames[4] = {
-            lbl_803851F8 + 0x298, // P_rimo_04
-            lbl_803851F8 + 0x2A2, // P_rimo_05
+            "P_rimo_04", // P_rimo_04
+            "P_rimo_05", // P_rimo_05
             NULL,
             NULL,
         };
@@ -341,12 +322,12 @@ extern "C" nw4r::lyt::Pane* fn_801DB768(RPSysLytRimoconEntry* pEntry, s32 idx) {
     if (idx >= 0 && idx < 6) {
         if (pEntry->mUnk08 != 0) {
             const char* pNames[6] = {
-                lbl_803851F8 + 0x210, // B_button_00
-                lbl_803851F8 + 0x21C, // B_button_01
-                lbl_803851F8 + 0x228, // B_button_02
-                lbl_803851F8 + 0x234, // B_button_03
-                lbl_803851F8 + 0x240, // B_button_06
-                lbl_803851F8 + 0x24C, // B_button_07
+                "B_button_00", // B_button_00
+                "B_button_01", // B_button_01
+                "B_button_02", // B_button_02
+                "B_button_03", // B_button_03
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
             };
 
             if (pNames[idx] != NULL) {
@@ -354,12 +335,12 @@ extern "C" nw4r::lyt::Pane* fn_801DB768(RPSysLytRimoconEntry* pEntry, s32 idx) {
             }
         } else {
             const char* pNames[6] = {
-                lbl_803851F8 + 0x258, // B_button_04
-                lbl_803851F8 + 0x264, // B_button_05
+                "B_button_04", // B_button_04
+                "B_button_05", // B_button_05
                 NULL,
                 NULL,
-                lbl_803851F8 + 0x240, // B_button_06
-                lbl_803851F8 + 0x24C, // B_button_07
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
             };
 
             if (pNames[idx] != NULL) {
@@ -387,12 +368,12 @@ extern "C" bool fn_801DB854(RPSysLytRimoconEntry* pEntry, s32 idx,
 
         if (pEntry->mUnk08 != 0) {
             const char* pNames[6] = {
-                lbl_803851F8 + 0x210, // B_button_00
-                lbl_803851F8 + 0x21C, // B_button_01
-                lbl_803851F8 + 0x228, // B_button_02
-                lbl_803851F8 + 0x234, // B_button_03
-                lbl_803851F8 + 0x240, // B_button_06
-                lbl_803851F8 + 0x24C, // B_button_07
+                "B_button_00", // B_button_00
+                "B_button_01", // B_button_01
+                "B_button_02", // B_button_02
+                "B_button_03", // B_button_03
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
             };
 
             if (pNames[idx] != NULL) {
@@ -400,12 +381,12 @@ extern "C" bool fn_801DB854(RPSysLytRimoconEntry* pEntry, s32 idx,
             }
         } else {
             const char* pNames[6] = {
-                lbl_803851F8 + 0x258, // B_button_04
-                lbl_803851F8 + 0x264, // B_button_05
+                "B_button_04", // B_button_04
+                "B_button_05", // B_button_05
                 NULL,
                 NULL,
-                lbl_803851F8 + 0x240, // B_button_06
-                lbl_803851F8 + 0x24C, // B_button_07
+                "B_button_06", // B_button_06
+                "B_button_07", // B_button_07
             };
 
             if (pNames[idx] != NULL) {
@@ -607,23 +588,23 @@ extern "C" void fn_801DB97C(RPSysLytRimoconEntry* pEntry, s32 idx, s32 value) {
 
     if (pEntry->mUnk08 != 0) {
         const char* pNames[6] = {
-            lbl_803851F8 + 0x1B0,
-            lbl_803851F8 + 0x1BC,
-            lbl_803851F8 + 0x1C8,
-            lbl_803851F8 + 0x1D4,
-            lbl_803851F8 + 0x1E0,
-            lbl_803851F8 + 0x1EC,
+            "P_button_00",
+            "P_button_01",
+            "P_button_02",
+            "P_button_03",
+            "P_button_06",
+            "P_button_07",
         };
 
         pPane = pEntry->mpLayout->findPane(pNames[idx]);
     } else {
         const char* pNames[6] = {
-            lbl_803851F8 + 0x1F8,
-            lbl_803851F8 + 0x204,
+            "P_button_04",
+            "P_button_05",
             NULL,
             NULL,
-            lbl_803851F8 + 0x1E0,
-            lbl_803851F8 + 0x1EC,
+            "P_button_06",
+            "P_button_07",
         };
 
         if (pNames[idx] != NULL) {

@@ -3,28 +3,56 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPAudio/RPSndObject.h>
+#include <Pack/RPAudio/RPSndUtility.h>
 
 //! @addtogroup rp_audio
 //! @{
 
 /**
- * @brief Sound object the sports derive theirs from (fabricated name)
+ * @brief Sound object the sports derive theirs from
  *
- * @details Its table is the sound object's plus three slots, which pick a sound by an offset
- * from a base sound. Tennis, baseball, golf and bowling all destroy one.
+ * Its three slots pick a sound by an offset from a base sound.
+ *
+ * TODO(fork): placeholder name; no symbol names the class.
  */
-class RPSportsSndObject : public TRPSndObject<4> {
+template <int N1, int N2 = N1>
+class TRPSportsSndObject : public TRPSndObject<N1, N2> {
 public:
-    RPSportsSndObject(nw4r::snd::SoundArchivePlayer& rPlayer,
-                      nw4r::snd::Sound3DManager& rManager, u32 remoteFlag)
-        : TRPSndObject<4>(rPlayer, rManager, remoteFlag) {}
+    TRPSportsSndObject(nw4r::snd::SoundArchivePlayer& rPlayer,
+                       nw4r::snd::Sound3DManager& rManager, u32 remoteFlag)
+        : TRPSndObject<N1, N2>(rPlayer, rManager, remoteFlag) {}
 
-    virtual ~RPSportsSndObject();
+    virtual ~TRPSportsSndObject() { // at 0x40
+        for (u32 i = 0; i < RPSndUtility::getPlayer()->GetSoundPlayerCount();
+             i++) {
+            RPSndUtility::getPlayer()->GetSoundPlayer(i).StopAllSound(0);
+        }
+    }
 
-    virtual u32 getOffsetId(u32 id, u32 offset);                       // at 0xD0
-    virtual const char* getOffsetLabel(const char* pName, u32 offset); // at 0xD4
-    virtual u32 getOffsetId(unsigned int id, u32 offset);              // at 0xD8
+    virtual u32 getOffsetId(u32 id, u32 offset) { // at 0xD0
+        return id + offset;
+    }
+
+    virtual const char* getOffsetLabel(const char* pName,
+                                       u32 offset) { // at 0xD4
+        u32 id = RPSndUtility::getPlayer()
+                     ->GetSoundArchive()
+                     .ConvertLabelStringToSoundId(pName);
+        if (id == (u32)-1) {
+            return NULL;
+        }
+        return RPSndUtility::getPlayer()
+            ->GetSoundArchive()
+            .GetSoundLabelString(id + offset);
+    }
+
+    virtual u32 getOffsetId(unsigned int id, u32 offset) { // at 0xD8
+        return getOffsetId((u32)id, offset);
+    }
 };
+
+//! Sound object of tennis, baseball, golf and bowling
+typedef TRPSportsSndObject<4> RPSportsSndObject;
 
 //! @}
 

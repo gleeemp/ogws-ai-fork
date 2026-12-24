@@ -517,7 +517,6 @@ extern "C" void fn_801E6D18(Unk801E51B4* pObj) {
 }
 
 extern "C" {
-extern const f32 lbl_804C1EE8;
 }
 
 /**
@@ -531,8 +530,8 @@ extern "C" u8 fn_801E5400(Unk801E51B4* pObj) {
         EGG::CoreControllerMgr::instance()->getNthController(pObj->field_5F4);
     EGG::CoreStatus status = *pController->getCoreStatus();
 
-    pObj->field_118.x = lbl_804C1EE8;
-    pObj->field_118.y = lbl_804C1EE8;
+    pObj->field_118.x = -5000.0f;
+    pObj->field_118.y = -5000.0f;
 
     if (status.dpd_valid_fg > 0) {
         const EGG::Vector2f& rPos = RPSysCursorDrawMgr::instance()->getPlayerCursorPos(
@@ -553,7 +552,6 @@ extern "C" u8 fn_801E5400(Unk801E51B4* pObj) {
 }
 
 extern "C" {
-extern const f32 lbl_804C1F00;
 }
 
 extern "C" void fn_801CBA0C(void* pAnmObj, RPSysLayout* pLayout);
@@ -602,7 +600,7 @@ extern "C" void fn_801E6014(Unk801E51B4* pObj) {
     pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
     pAnm->mFrameCtrl.mFlags = 0;
     pAnm->mFrameCtrl.mIsEnabled = 1;
-    pObj->field_130->mFrameCtrl.mFrame = lbl_804C1F00;
+    pObj->field_130->mFrameCtrl.mFrame = 0.0f;
 
     pObj->field_004 = 3;
     pObj->field_FC = 12;
@@ -910,8 +908,6 @@ const char* lbl_803C2598[12] = {
 const char* lbl_804BDCB8 = "playerSelect_01_activeBar_00.brlan";
 const char* lbl_804BDCBC = "playerSelect_01_onOffSports_00.brlan";
 
-// TODO(fork): 88.36% registers: the loop's induction pointers and the object
-// register differ from retail; the structure and the call set match.
 /**
  * @brief Rebinds the animation objects of the inactive player slots
  *
@@ -930,28 +926,25 @@ extern "C" void fn_801E59FC(Unk801E51B4* pObj) {
             pAnmObj->mFrameCtrl.mFrame = (f32)pAnmObj->getFrameCtrl().mEndFrame;
             RPSysLayout::bindAnmObjToPane(pAnmObj, pPane, true);
 
-            s32 idx = i * 2;
-            RPSportsAnmEntry** pAnm = pObj->anmObjs;
-
             if (i == 0) {
-                pAnm[idx]->field_30 = 0;
-                pAnm[idx + 1]->field_30 = 0;
-                fn_801CBA0C(pAnm[idx], pObj->pLayout);
-                fn_801CBA0C(pAnm[idx + 1], pObj->pLayout);
+                pObj->anmObjs[i << 1]->field_30 = 0;
+                pObj->anmObjs[(i << 1) + 1]->field_30 = 0;
+                fn_801CBA0C(pObj->anmObjs[i << 1], pObj->pLayout);
+                fn_801CBA0C(pObj->anmObjs[(i << 1) + 1], pObj->pLayout);
             } else if (i == 1) {
-                pAnm[idx]->field_30 = 0;
-                pAnm[idx + 1]->field_30 = 0;
-                fn_801CBA0C(pAnm[idx], pObj->pLayout);
-                fn_801CBA0C(pAnm[idx + 1], pObj->pLayout);
-                pAnm[idx + 2]->field_30 = 0;
-                pAnm[idx + 3]->field_30 = 0;
-                fn_801CBA0C(pAnm[idx + 2], pObj->pLayout);
-                fn_801CBA0C(pAnm[idx + 3], pObj->pLayout);
+                pObj->anmObjs[i << 1]->field_30 = 0;
+                pObj->anmObjs[(i << 1) + 1]->field_30 = 0;
+                fn_801CBA0C(pObj->anmObjs[i << 1], pObj->pLayout);
+                fn_801CBA0C(pObj->anmObjs[(i << 1) + 1], pObj->pLayout);
+                pObj->anmObjs[(i + 1) << 1]->field_30 = 0;
+                pObj->anmObjs[((i + 1) << 1) + 1]->field_30 = 0;
+                fn_801CBA0C(pObj->anmObjs[(i + 1) << 1], pObj->pLayout);
+                fn_801CBA0C(pObj->anmObjs[((i + 1) << 1) + 1], pObj->pLayout);
             } else {
-                pAnm[idx + 2]->field_30 = 0;
-                pAnm[idx + 3]->field_30 = 0;
-                fn_801CBA0C(pAnm[idx + 2], pObj->pLayout);
-                fn_801CBA0C(pAnm[idx + 3], pObj->pLayout);
+                pObj->anmObjs[(i + 1) << 1]->field_30 = 0;
+                pObj->anmObjs[((i + 1) << 1) + 1]->field_30 = 0;
+                fn_801CBA0C(pObj->anmObjs[(i + 1) << 1], pObj->pLayout);
+                fn_801CBA0C(pObj->anmObjs[((i + 1) << 1) + 1], pObj->pLayout);
             }
         }
     }
@@ -980,9 +973,11 @@ extern "C" void fn_801CB574(Unk801CBB00* pObj, nw4r::lyt::Pane* pPane);
 extern "C" void fn_801CB56C(Unk801CBB00* pObj, nw4r::lyt::Pane* pPane);
 extern "C" void fn_801CE404(void* pObj, s32 index, Unk801CBB00* pAnm);
 
-// TODO(fork): 95.42% registers: the state-5 index math keeps the field in a
-// different register and the cursor sound calls use different stack slots and
-// scratch registers; the logic and call set match.
+// TODO(fork): 97.90% registers: the condition and call set match; what is left
+// is the slot order of the VEC2 temporaries (retail gives the four cursor-sound
+// ones 0x08..0x20 and the later ones 0x28..0x58, ours the reverse), the r29/r31
+// swap for the sound name, the hoisted field_100 load in state 5, and retail's
+// extra word-copy of the cursor position before the last sound call.
 /**
  * @brief Updates the player-select menu
  *
@@ -1006,15 +1001,15 @@ extern "C" void fn_801E63B8(Unk801E51B4* pObj) {
             return;
         }
         pObj->field_06C = 0;
-        if (pObj->field_5F0 == 5 || pObj->field_5F0 == 1) {
+        if (pObj->field_5F0 != 5 && pObj->field_5F0 != 1) {
+            index = 0xC;
+        } else {
             index = pObj->field_100 % 2;
             s32 part = fn_801E54D0(pObj, pObj->field_100 / 2 + 1);
             index += part * 2;
             if (part == 6) {
                 index = part * 2;
             }
-        } else {
-            index = 0xC;
         }
         fn_801E61BC(pObj, index);
         pObj->field_FC = index;
@@ -1035,15 +1030,15 @@ extern "C" void fn_801E63B8(Unk801E51B4* pObj) {
         }
         pObj->field_06C = 0;
         nw4r::math::VEC2 pos = *(const nw4r::math::VEC2*)&pObj->field_118;
-        index = fn_801E5880(pObj, &pos);
-        if (index == pObj->field_100) {
+        s32 hit = fn_801E5880(pObj, &pos);
+        if (hit == pObj->field_100) {
             pObj->field_100 = -1;
-            fn_801E61BC(pObj, index);
+            fn_801E61BC(pObj, hit);
         } else {
             pObj->field_105 = 1;
-            fn_801E61BC(pObj, index);
+            fn_801E61BC(pObj, hit);
         }
-        pObj->field_100 = index;
+        pObj->field_100 = hit;
         return;
     }
 
@@ -1057,7 +1052,7 @@ extern "C" void fn_801E63B8(Unk801E51B4* pObj) {
     EGG::CoreController* pController =
         EGG::CoreControllerMgr::instance()->getNthController(pObj->field_5F4);
     if ((pController->getCoreStatus()->getTrigger() &
-         (EGG::cCORE_BUTTON_A | EGG::cCORE_BUTTON_B)) != 0 &&
+         (EGG::cCORE_BUTTON_B | EGG::cCORE_BUTTON_MINUS)) != 0 &&
         fn_801D7374(pObj->field_12C) != 0) {
         fn_801E61BC(pObj, -1);
         fn_801C9778(&pObj->sub_134, 0);
@@ -1148,14 +1143,13 @@ extern "C" void fn_801E63B8(Unk801E51B4* pObj) {
     }
 
     index = pObj->field_100;
-    s32 other = index;
+    s32 step = 1;
     if (index % 2 == 1) {
-        other = index - 1;
-    } else {
-        other = index + 1;
+        step = -1;
     }
-    pObj->flags[index].mSelected = 1;
-    pObj->flags[other].mSelected = 0;
+    s32 other = index + step;
+    pObj->flagBytes[index] = 1;
+    pObj->flagBytes[other] = 0;
     pObj->anmObjs[index]->field_30 = 2;
     pObj->anmObjs[other]->field_30 = 6;
     fn_801CBA0C(pObj->anmObjs[other], pObj->pLayout);
@@ -1165,7 +1159,7 @@ extern "C" void fn_801E63B8(Unk801E51B4* pObj) {
     s32 mode;
     if (index >= 12) {
         mode = 3;
-    } else if (pObj->flags[index].mSelected == 1) {
+    } else if (pObj->flagBytes[index] == 1) {
         mode = 3;
     } else {
         mode = 7;
@@ -1253,7 +1247,6 @@ done:
 extern "C" void* fn_801CBB00(void* pObj);
 extern "C" void* fn_801CE528(void* pObj);
 extern "C" void fn_801CB57C(Unk801CBB00* pObj, s32 index, RPSysLytAnmObj* pAnm);
-
 
 extern "C" void fn_801E5D3C(Unk801E51B4* pObj, RPSysLayout* pLayout) {
     void* p = ::operator new(0x324);

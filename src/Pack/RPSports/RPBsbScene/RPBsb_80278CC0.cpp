@@ -5,6 +5,7 @@
 #include <Pack/RPSports/RPBsbScene/RPBsb_80272A5C.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
 #include <Pack/RPUtility/RPUtlVec3.h>
+#include <Pack/RPUtility/RPUtlBaseSequence.h>
 #include <Pack/RPUtility/RPUtlObject.h>
 
 class RPBsbObject;
@@ -53,6 +54,14 @@ struct Unk80278CC0CallbackPair {
     Unk80278CC0Callback mpCallback; // at 0xC
 };
 
+/**
+ * @brief The callbacks at 0x74 of the unit's first run-time table
+ */
+struct Unk803C6720 {
+    char unk00[0x74];                            // at 0x0
+    Unk80278CC0CallbackPair mPairs[14];          // at 0x74
+};
+
 // Extern Functions
 extern "C" void fn_801C4994(void* pObj);
 extern "C" void fn_801BFE4C(void* pObj);
@@ -60,7 +69,7 @@ extern "C" u8 lbl_803C68E8[];
 extern "C" u8 lbl_803C69B0[];
 extern "C" u8 lbl_803C1A4C[];
 extern "C" f32 lbl_804BE4FC;
-extern "C" u8 jumptable_803C6720[];
+extern "C" Unk803C6720 jumptable_803C6720;
 extern "C" Unk80278CC0Callback __ptmf_null;
 extern "C" u8 lbl_804A7D00[];
 extern "C" void fn_8027895C(u8* p);
@@ -81,7 +90,7 @@ extern "C" void* lbl_804BF740;
  *
  * TODO(fork): placeholder name; merge with Unk8026F108 when that is a class.
  */
-class Unk80278CC0 : public Unk801C4994, public Unk803C17F8 {
+class Unk80278CC0 : public RPUtlBaseSequence, public Unk803C17F8 {
 public:
     virtual ~Unk80278CC0(); // at 0x8
 
@@ -98,13 +107,34 @@ Unk80278CC0::~Unk80278CC0() {}
 /**
  * @brief Constructs the sequence object at the scene object's 0x108
  *
- * TODO(fork): 72.79% scheduling: the prologue keeps fewer callee-saved
- * registers than retail's, and the member init below still uses offsets.
+ * The fourteen states at 0x40 are one member's default construction, which
+ * the compiler unrolled: each gets its table pointer, a NULL owner and two
+ * null member pointers. The table pointer at 0x28 and the one at 0x2C pair up
+ * as the two virtual tables of the bases.
+ *
+ * The frame is right (0x190) and no float register is saved, because the zero
+ * and one are literal stores: retail reloads 0.0f on both sides of the two
+ * Unk8026E440 constructors, and names the callback table's address at the top
+ * of the body.
+ *
+ * The callback table the states read is the unit's first run-time table at
+ * 0x803C6720, whose 0x74-byte prefix holds its own switch data; naming that
+ * prefix as a member of the table is what lets the callback pairs be reached
+ * as offsets of the symbol itself, as retail reaches them from r30.
+ *
+ * TODO(fork): 83.44% scheduling: every instruction is in place, and the last
+ * points are the schedule of the fourteen state writes. Retail copies each
+ * state's two member pointers into its own 0x18-byte stack slot (0x8-0x158 of
+ * the frame) and takes the pair's address as a separate register before the
+ * six loads, so a group of addresses is hoisted and `this` and the three
+ * arguments hold r26-r29; this body keeps one table base, folds the offset
+ * into each load and reuses the same stack slot offsets from 0x10 up. That
+ * shape is an inlined setter taking the two twelve-byte pointers by value,
+ * which needs the state to be RPUtlSequenceState; the members here are still
+ * written by offset, as the class's name is not in the binary (R7).
  */
-extern "C" void fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec, void* arg3) {
+extern "C" void fn_80278D34(u8* pThis, void* arg1, const nw4r::math::VEC3* pVec, void* arg3) {
     Unk80278CC0State* pStates;
-    Unk80278CC0CallbackPair* pPairs;
-    f32 x, y, z;
 
     fn_801C4994(pThis);
     fn_801BFE4C(pThis + 0x2C);
@@ -112,7 +142,6 @@ extern "C" void fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec, void*
     *(u8**)(pThis + 0x2C) = lbl_803C68E8 + 0x18;
 
     pStates = (Unk80278CC0State*)(pThis + 0x40);
-// BEGIN fn_80278D34
     pStates[0].mpVtbl = lbl_803C69B0;
     pStates[0].mpOwner = NULL;
     pStates[0].mpCallback = __ptmf_null;
@@ -161,8 +190,8 @@ extern "C" void fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec, void*
     pStates[11].mpOwner = NULL;
     pStates[11].mpCallback = __ptmf_null;
     pStates[11].mpUpdate = __ptmf_null;
-    // @bug state 12's table pointer is written twice
     pStates[12].mpVtbl = lbl_803C1A4C;
+    // @bug state 12 is given the template's table over the base one
     pStates[12].mpVtbl = lbl_803C69B0;
     pStates[12].mpOwner = NULL;
     pStates[12].mpCallback = __ptmf_null;
@@ -171,7 +200,10 @@ extern "C" void fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec, void*
     pStates[13].mpOwner = NULL;
     pStates[13].mpCallback = __ptmf_null;
     pStates[13].mpUpdate = __ptmf_null;
-// END fn_80278D34
+
+    f32 x = pVec->x;
+    f32 y = pVec->y;
+    f32 z = pVec->z;
 
     *(void**)(pThis + 0x200) = arg3;
     *(s32*)(pThis + 0x204) = 0;
@@ -187,13 +219,11 @@ extern "C" void fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec, void*
     *(s32*)(pThis + 0x278) = 0;
     *(s32*)(pThis + 0x27C) = 0;
     *(s32*)(pThis + 0x280) = 0;
-    x = pVec->x;
-    y = pVec->y;
-    z = pVec->z;
     *(f32*)(pThis + 0x290) = x;
     *(f32*)(pThis + 0x294) = y;
     *(f32*)(pThis + 0x298) = z;
-    *(u8*)(pThis + 0x2A8) = 1;
+    u8 flag = 1;
+    *(u8*)(pThis + 0x2A8) = flag;
     *(s32*)(pThis + 0x2AC) = 0;
     *(f32*)(pThis + 0x2B0) = 0.0f;
     *(f32*)(pThis + 0x2F0) = 0.0f;
@@ -215,121 +245,119 @@ extern "C" void fn_80278D34(u8* pThis, void* arg1, nw4r::math::VEC3* pVec, void*
     *(s32*)(pThis + 0x208) = 0;
     *(f32*)(pThis + 0x3AC) = lbl_804BE4FC;
 
-    pPairs = (Unk80278CC0CallbackPair*)(jumptable_803C6720 + 0x74);
-// BEGIN fn_80278D34 pass 2
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[0].mpUpdate;
-        pair.mpCallback = pPairs[0].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[0].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[0].mpCallback;
+
         pStates[0].mpOwner = (Unk8026F108*)pThis;
-        pStates[0].mpCallback = pair.mpCallback;
-        pStates[0].mpUpdate = pair.mpUpdate;
+        pStates[0].mpCallback = enter;
+        pStates[0].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[1].mpUpdate;
-        pair.mpCallback = pPairs[1].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[1].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[1].mpCallback;
+
         pStates[1].mpOwner = (Unk8026F108*)pThis;
-        pStates[1].mpCallback = pair.mpCallback;
-        pStates[1].mpUpdate = pair.mpUpdate;
+        pStates[1].mpCallback = enter;
+        pStates[1].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[2].mpUpdate;
-        pair.mpCallback = pPairs[2].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[2].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[2].mpCallback;
+
         pStates[2].mpOwner = (Unk8026F108*)pThis;
-        pStates[2].mpCallback = pair.mpCallback;
-        pStates[2].mpUpdate = pair.mpUpdate;
+        pStates[2].mpCallback = enter;
+        pStates[2].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[3].mpUpdate;
-        pair.mpCallback = pPairs[3].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[3].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[3].mpCallback;
+
         pStates[3].mpOwner = (Unk8026F108*)pThis;
-        pStates[3].mpCallback = pair.mpCallback;
-        pStates[3].mpUpdate = pair.mpUpdate;
+        pStates[3].mpCallback = enter;
+        pStates[3].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[4].mpUpdate;
-        pair.mpCallback = pPairs[4].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[4].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[4].mpCallback;
+
         pStates[4].mpOwner = (Unk8026F108*)pThis;
-        pStates[4].mpCallback = pair.mpCallback;
-        pStates[4].mpUpdate = pair.mpUpdate;
+        pStates[4].mpCallback = enter;
+        pStates[4].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[5].mpUpdate;
-        pair.mpCallback = pPairs[5].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[5].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[5].mpCallback;
+
         pStates[5].mpOwner = (Unk8026F108*)pThis;
-        pStates[5].mpCallback = pair.mpCallback;
-        pStates[5].mpUpdate = pair.mpUpdate;
+        pStates[5].mpCallback = enter;
+        pStates[5].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[6].mpUpdate;
-        pair.mpCallback = pPairs[6].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[6].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[6].mpCallback;
+
         pStates[6].mpOwner = (Unk8026F108*)pThis;
-        pStates[6].mpCallback = pair.mpCallback;
-        pStates[6].mpUpdate = pair.mpUpdate;
+        pStates[6].mpCallback = enter;
+        pStates[6].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[7].mpUpdate;
-        pair.mpCallback = pPairs[7].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[7].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[7].mpCallback;
+
         pStates[7].mpOwner = (Unk8026F108*)pThis;
-        pStates[7].mpCallback = pair.mpCallback;
-        pStates[7].mpUpdate = pair.mpUpdate;
+        pStates[7].mpCallback = enter;
+        pStates[7].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[8].mpUpdate;
-        pair.mpCallback = pPairs[8].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[8].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[8].mpCallback;
+
         pStates[8].mpOwner = (Unk8026F108*)pThis;
-        pStates[8].mpCallback = pair.mpCallback;
-        pStates[8].mpUpdate = pair.mpUpdate;
+        pStates[8].mpCallback = enter;
+        pStates[8].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[9].mpUpdate;
-        pair.mpCallback = pPairs[9].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[9].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[9].mpCallback;
+
         pStates[9].mpOwner = (Unk8026F108*)pThis;
-        pStates[9].mpCallback = pair.mpCallback;
-        pStates[9].mpUpdate = pair.mpUpdate;
+        pStates[9].mpCallback = enter;
+        pStates[9].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[10].mpUpdate;
-        pair.mpCallback = pPairs[10].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[10].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[10].mpCallback;
+
         pStates[10].mpOwner = (Unk8026F108*)pThis;
-        pStates[10].mpCallback = pair.mpCallback;
-        pStates[10].mpUpdate = pair.mpUpdate;
+        pStates[10].mpCallback = enter;
+        pStates[10].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[11].mpUpdate;
-        pair.mpCallback = pPairs[11].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[11].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[11].mpCallback;
+
         pStates[11].mpOwner = (Unk8026F108*)pThis;
-        pStates[11].mpCallback = pair.mpCallback;
-        pStates[11].mpUpdate = pair.mpUpdate;
+        pStates[11].mpCallback = enter;
+        pStates[11].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[12].mpUpdate;
-        pair.mpCallback = pPairs[12].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[12].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[12].mpCallback;
+
         pStates[12].mpOwner = (Unk8026F108*)pThis;
-        pStates[12].mpCallback = pair.mpCallback;
-        pStates[12].mpUpdate = pair.mpUpdate;
+        pStates[12].mpCallback = enter;
+        pStates[12].mpUpdate = calc;
     }
     {
-        Unk80278CC0CallbackPair pair;
-        pair.mpUpdate = pPairs[13].mpUpdate;
-        pair.mpCallback = pPairs[13].mpCallback;
+        Unk80278CC0Callback calc = jumptable_803C6720.mPairs[13].mpUpdate;
+        Unk80278CC0Callback enter = jumptable_803C6720.mPairs[13].mpCallback;
+
         pStates[13].mpOwner = (Unk8026F108*)pThis;
-        pStates[13].mpCallback = pair.mpCallback;
-        pStates[13].mpUpdate = pair.mpUpdate;
+        pStates[13].mpCallback = enter;
+        pStates[13].mpUpdate = calc;
     }
-// END fn_80278D34 pass 2
+
 }
 
 /**
@@ -493,22 +521,22 @@ extern "C" void fn_8027A3C4(void* /* unused */, RPBsbTimer* pTimer) {
     if (lbl_804BF708 != NULL) {
         state = lbl_804BF708->mMode;
         mode = lbl_804BF708->mUnk0C;
-        pTimer->mUnk20 = fn_801F8470(fn_801F9390(pMgr, 0));
-        pTimer->mUnk21 = fn_801F8494(fn_801F9390(pMgr, 0));
-        pTimer->mUnk28 = fn_801F8470(fn_801F9390(pMgr, 1));
-        pTimer->mUnk29 = fn_801F8494(fn_801F9390(pMgr, 1));
+        pTimer->mEntries[0].mUnk04 = fn_801F8470(fn_801F9390(pMgr, 0));
+        pTimer->mEntries[0].mUnk05 = fn_801F8494(fn_801F9390(pMgr, 0));
+        pTimer->mEntries[1].mUnk04 = fn_801F8470(fn_801F9390(pMgr, 1));
+        pTimer->mEntries[1].mUnk05 = fn_801F8494(fn_801F9390(pMgr, 1));
         switch (state) {
         case 2:
             pTimer->mUnk10 = 0;
             if (fn_801F9410(pMgr) <= 1) {
-                pTimer->mUnk22 = 0;
+                pTimer->mEntries[0].mUnk06 = 0;
                 pTimer->mUnk14 = 1;
-                pTimer->mUnk2A = 1;
+                pTimer->mEntries[1].mUnk06 = 1;
                 return;
             }
             pTimer->mUnk14 = 0;
-            pTimer->mUnk22 = 0;
-            pTimer->mUnk2A = 0;
+            pTimer->mEntries[0].mUnk06 = 0;
+            pTimer->mEntries[1].mUnk06 = 0;
             break;
         case 0:
         case 1:

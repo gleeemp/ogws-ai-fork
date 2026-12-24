@@ -7,6 +7,12 @@
 #include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolWind.h>
 
+#include <Pack/RPSports/RPGolScene/RPGolPowerBar.h>
+#include <Pack/RPSports/RPGolScene/RPGolSimulateManager.h>
+#include <Pack/RPGraphics/RPGrpModel.h>
+
+#include <egg/core/eggController.h>
+
 #include <egg/gfxe/eggDrawGX.h>
 #include <nw4r/math.h>
 #include <revolution/MTX/vec.h>
@@ -402,8 +408,7 @@ extern "C" void fn_802A27E0(RPGolPlayerManager* pObj) {
     }
 }
 
-extern "C" u8* fn_802A0CA8(void* pObj);
-extern "C" void* lbl_804BF890;
+extern "C" EGG::CoreController* fn_802A0CA8(RPGolPlayer* pObj);
 extern "C" int fn_8029EA9C(void* pObj);
 extern "C" void fn_8029ED2C(void* pObj, u32 a, u32 b);
 extern "C" void fn_802912AC(void* pObj);
@@ -418,37 +423,39 @@ extern "C" int fn_8029EB80(void* pObj, int flag);
 extern "C" void fn_8029E63C(void* pObj);
 extern "C" int fn_8029EC30(void* pObj);
 extern "C" void fn_8029EAC0(void* pObj);
-extern "C" void fn_80297868(void* pMgr, u32 id);
+extern "C" void fn_80297868(void* pObj, void* pArg);
 extern "C" void fn_802A8FE4(void* pObj, u16 mode, f32 value, int a, int b);
 extern "C" void fn_802A0318(void* pObj);
 extern "C" void fn_8029EACC(void* pObj);
 
-// TODO(fork): 97.56% registers: the (v >> 1) & 1 extract encodes as one form
-// where retail uses extrwi's mask, and the 0x340 tail block still loads its
-// bool one instruction later than retail.
+// TODO(fork): 99.11% registers: every remaining instruction is the same one with
+// another register. The two "mode 5 or 8" blocks hold the loaded mode in r3 and
+// the flag in r4 where retail has them r4/r3, and the "playing" block numbers
+// mode r4, active r6, sum r7 against retail's r5, r4, r6; declaring the flags
+// before the mode, as s32 or BOOL, and the expression form were all measured.
 /**
  * @brief Updates the current player entry
  *
  * @param pObj Object
  */
-extern "C" void fn_802A28DC(u8* pObj) {
-    u8* pCtx = fn_802A0CA8((*(u8**)(pObj + 0x334)));
-    u8* pSnd = *(u8**)((u8*)lbl_804BF890 + 0x6B4);
+extern "C" void fn_802A28DC(RPGolPlayerManager* pObj) {
+    EGG::CoreController* pCtx = fn_802A0CA8(pObj->mpCurrentPlayer);
+    RPGolSimulateManagerObj* pSim = lbl_804BF890->pCurrent;
 
-    if (*(u8*)(pObj + 0x33C) != 0) {
-        u32 v = *(u32*)(pCtx + 0x14);
+    if (pObj->mUnk33C != 0) {
+        u32 v = pCtx->getCoreStatus()->getHold();
         u32 flagA = v & 1;
         u32 flagB = (v >> 1) & 1;
 
-        if (*(u8*)(pObj + 0x33D) != 0) {
-            if (fn_8029EA9C((*(u8**)(pObj + 0x334))) != 0) {
-                bool ne = 0.0f != *(f32*)((*(u8**)(pObj + 0x334)) + 0x74);
+        if (pObj->mUnk33D != 0) {
+            if (fn_8029EA9C(pObj->mpCurrentPlayer) != 0) {
+                bool ne = 0.0f != pObj->mpCurrentPlayer->mUnk74;
 
                 if (!ne) {
-                    fn_8029ED2C((*(u8**)(pObj + 0x334)), flagA, flagB);
+                    fn_8029ED2C(pObj->mpCurrentPlayer, flagA, flagB);
 
-                    if (*(u32*)(pCtx + 0x18) & 0x200) {
-                        s32 gameMode = *(s32*)((u8*)lbl_804BF8C4 + 0x94);
+                    if (pCtx->getCoreStatus()->getTrigger() & 0x200) {
+                        s32 gameMode = lbl_804BF8C4->m94;
                         s32 inMode = 0;
                         if (gameMode == 5 || gameMode == 8) {
                             inMode = 1;
@@ -458,12 +465,16 @@ extern "C" void fn_802A28DC(u8* pObj) {
                         }
                     }
 
-                    u32 mode = *(u16*)((*(u8**)(pObj + 0x334)) + 0x6C) + 0xFFFA;
-                    bool inList = (u16)mode <= 5 && ((1 << mode) & 0x31) != 0;
+                    bool inList = false;
+                    u32 mode = pObj->mpCurrentPlayer->mUnk6C + 0xFFFA;
+
+                    if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
+                        inList = true;
+                    }
 
                     if (inList) {
-                        if (*(u32*)(pCtx + 0x18) & 0x100) {
-                            s32 gameMode = *(s32*)((u8*)lbl_804BF8C4 + 0x94);
+                        if (pCtx->getCoreStatus()->getTrigger() & 0x100) {
+                            s32 gameMode = lbl_804BF8C4->m94;
                             s32 inMode = 0;
                             if (gameMode == 5 || gameMode == 8) {
                                 inMode = 1;
@@ -474,11 +485,11 @@ extern "C" void fn_802A28DC(u8* pObj) {
                         }
                     }
 
-                    if ((*(u32*)(pCtx + 0x14) & 3) == 0) {
-                        if (*(u32*)(pCtx + 0x18) & 8) {
+                    if ((pCtx->getCoreStatus()->getHold() & 3) == 0) {
+                        if (pCtx->getCoreStatus()->getTrigger() & 8) {
                             fn_802A9BC8(lbl_804BF900, 0);
                         }
-                        if (*(u32*)(pCtx + 0x18) & 4) {
+                        if (pCtx->getCoreStatus()->getTrigger() & 4) {
                             fn_802A9BC8(lbl_804BF900, 1);
                         }
                     }
@@ -487,75 +498,84 @@ extern "C" void fn_802A28DC(u8* pObj) {
                 fn_802A8850(lbl_804BF900);
             }
 
-            if (*(s32*)(pObj + 0x4F4) > 0) {
-                *(s32*)(pObj + 0x4F4) -= 1;
+            if (pObj->mUnk4F4 > 0) {
+                pObj->mUnk4F4 -= 1;
             }
 
-            if (*(s32*)(pObj + 0x4F4) == 0 &&
-                (*(u32*)(pCtx + 0x14) & 0x800) && fn_8029EB80((*(u8**)(pObj + 0x334)), 1)) {
+            if (pObj->mUnk4F4 == 0 &&
+                (pCtx->getCoreStatus()->getHold() & 0x800) &&
+                fn_8029EB80(pObj->mpCurrentPlayer, 1)) {
                 fn_8028E098(lbl_804BF850);
                 fn_80291294(lbl_804BF868);
                 fn_8028EDF8();
-                *(s32*)(pObj + 0x340) += 1;
+                pObj->mUnk340 += 1;
             } else {
                 fn_8028E0A4(lbl_804BF850);
-                fn_8029EB80((*(u8**)(pObj + 0x334)), 0);
-                *(s32*)(pObj + 0x340) = 0;
+                fn_8029EB80(pObj->mpCurrentPlayer, 0);
+                pObj->mUnk340 = 0;
             }
-        } else if (*(u8*)(pObj + 0x4F0) != 0 && fn_8029EA9C((*(u8**)(pObj + 0x334))) != 0) {
-            fn_8029ED2C((*(u8**)(pObj + 0x334)), flagA, flagB);
+        } else if (pObj->mUnk4F0 != 0 &&
+                   fn_8029EA9C(pObj->mpCurrentPlayer) != 0) {
+            fn_8029ED2C(pObj->mpCurrentPlayer, flagA, flagB);
 
-            if ((*(u32*)(pCtx + 0x14) & 3) == 0) {
-                if (*(u32*)(pCtx + 0x18) & 8) {
+            if ((pCtx->getCoreStatus()->getHold() & 3) == 0) {
+                if (pCtx->getCoreStatus()->getTrigger() & 8) {
                     fn_802A9BC8(lbl_804BF900, 0);
                 }
-                if (*(u32*)(pCtx + 0x18) & 4) {
+                if (pCtx->getCoreStatus()->getTrigger() & 4) {
                     fn_802A9BC8(lbl_804BF900, 1);
                 }
             }
         }
     }
 
-    if (*(u8*)(pObj + 0x33C) != 0 && *(u8*)(pObj + 0x33D) == 0) {
-        fn_8029EB80((*(u8**)(pObj + 0x334)), 0);
-        *(s32*)(pObj + 0x340) = 0;
+    if (pObj->mUnk33C != 0 && pObj->mUnk33D == 0) {
+        fn_8029EB80(pObj->mpCurrentPlayer, 0);
+        pObj->mUnk340 = 0;
     }
 
-    if (*(s32*)(pObj + 0x340) > 0 && *(s32*)(pObj + 0x340) < 8) {
-        fn_8029E63C((*(u8**)(pObj + 0x334)));
+    if (pObj->mUnk340 > 0 && pObj->mUnk340 < 8) {
+        fn_8029E63C(pObj->mpCurrentPlayer);
     }
 
-    if (fn_8029EC30((*(u8**)(pObj + 0x334))) != 0 && *(u8*)(pObj + 0x33D) != 0) {
-        if (*(s32*)(pObj + 0x340) > 0x14) {
-            u8* pEntry = *(u8**)(pObj + 0x334);
+    if (fn_8029EC30(pObj->mpCurrentPlayer) != 0 && pObj->mUnk33D != 0) {
+        if (pObj->mUnk340 > 0x14) {
+            RPGolPlayer* pEntry = pObj->mpCurrentPlayer;
             fn_8029EAC0(pEntry);
-            fn_80297868(pSnd, *(u32*)(pEntry + 0x8C));
+            fn_80297868(pSim, pEntry->mpUnk8C);
 
-            *(u8*)(pObj + 0x33C) = 0;
-            *(u8*)(pObj + 0x33D) = 0;
+            pObj->mUnk33C = 0;
+            pObj->mUnk33D = 0;
 
-            pEntry = *(u8**)(pObj + 0x334);
-            f32 value = *(f32*)(*(u8**)(pEntry + 0x8C) + 0xC);
-            fn_802A8FE4(lbl_804BF900, *(u16*)(pEntry + 0x6C), value, 0, 0);
-            fn_802A0318((*(u8**)(pObj + 0x334)));
+            pEntry = pObj->mpCurrentPlayer;
+            f32 value = pEntry->mpUnk8C->field_0x0C;
+            fn_802A8FE4(lbl_804BF900, pEntry->mUnk6C, value, 0, 0);
+            fn_802A0318(pObj->mpCurrentPlayer);
         } else {
-            u8* pEntry = *(u8**)(pObj + 0x334);
-            u16 mode = *(u16*)(pEntry + 0x6C);
+            RPGolPlayer* pEntry = pObj->mpCurrentPlayer;
+            bool playing = true;
+            bool active = false;
+            u16 mode = pEntry->mUnk6C;
             u32 mode2 = mode + 0xFFFA;
-            bool active = (u16)mode2 <= 5 && ((1 << mode2) & 0x31) != 0;
 
-            bool playing = active || mode == 9;
-
-            if (playing && *(s32*)((u8*)lbl_804BF900 + 0x1C) == 3) {
-                f32 value = *(f32*)(*(u8**)(pEntry + 0x8C) + 0xC);
-                fn_802A8FE4(lbl_804BF900, *(u16*)(pEntry + 0x6C), value, 1, 0);
+            if ((u16)mode2 <= 5 && ((1 << mode2) & 0x31) != 0) {
+                active = true;
             }
 
-            *(s32*)(pObj + 0x348) += 1;
+            if (!active && mode != 9) {
+                playing = false;
+            }
+
+            if (playing && lbl_804BF900->mIndex == 3) {
+                f32 value = pEntry->mpUnk8C->field_0x0C;
+                fn_802A8FE4(lbl_804BF900, pEntry->mUnk6C, value, 1, 0);
+            }
+
+            pObj->mUnk348 += 1;
         }
     }
 
-    fn_8029EACC((*(u8**)(pObj + 0x334)));
+    fn_8029EACC(pObj->mpCurrentPlayer);
 }
 
 extern "C" void fn_802A0B94(void* pObj);
@@ -603,71 +623,35 @@ extern "C" void fn_802904BC(void* pObj);
 extern "C" void fn_802902CC(void* pObj);
 extern "C" void fn_802B23BC();
 extern "C" void fn_80290DA4(void* pObj);
-extern "C" void* lbl_804BF908;
+extern "C" RPGolClub7E88* lbl_804BF908;
 const f32 lbl_8038E658[4] = {1.6f, 1.9f, 2.2f, 2.2f};
-
-/**
- * @brief Non-virtual base of the object whose virtual is called at the end of fn_802A2CB4
- */
-struct Unk802A2CB4Base {
-    // total size: 0x68
-    u8 pad_0x00[0x68]; // offset 0x0, size 0x68
-};
-
-/**
- * @brief Object whose virtual is called at the end of fn_802A2CB4
- */
-class Unk802A2CB4Obj : public Unk802A2CB4Base {
-public:
-    virtual void VF_0x08(); // at 0x8
-    virtual void VF_0x0C(); // at 0xC
-    virtual void VF_0x10(); // at 0x10
-    virtual void VF_0x14(); // at 0x14
-    virtual void VF_0x18(); // at 0x18
-    virtual void VF_0x1C(); // at 0x1C
-    virtual void VF_0x20(); // at 0x20
-    virtual void VF_0x24(); // at 0x24
-    virtual void VF_0x28(); // at 0x28
-    virtual void VF_0x2C(); // at 0x2C
-    virtual void VF_0x30(); // at 0x30
-    virtual void VF_0x34(); // at 0x34
-    virtual void VF_0x38(); // at 0x38
-    virtual void VF_0x3C(); // at 0x3C
-    virtual void VF_0x40(); // at 0x40
-    virtual void VF_0x44(); // at 0x44
-    virtual void VF_0x48(); // at 0x48
-    virtual void VF_0x4C(); // at 0x4C
-    virtual void VF_0x50(); // at 0x50
-    virtual void VF_0x54(); // at 0x54
-    virtual f32 VF_0x58(int arg0, int arg1); // at 0x58
-};
 
 /**
  * @brief Draws the player's trail when the current player is active
  *
  * @param pObj Object
  */
-extern "C" void fn_802A2CB4(u8* pObj) {
-    fn_8029F41C(*(void**)(pObj + 0x334));
-    fn_80290580(*(void**)(pObj + 0x4EC));
+extern "C" void fn_802A2CB4(RPGolPlayerManager* pObj) {
+    fn_8029F41C(pObj->mpCurrentPlayer);
+    fn_80290580(pObj->mpBallObj);
 
     bool draw = false;
     bool near = false;
     bool active = false;
-    u8* p = *(u8**)(pObj + 0x334);
-    u32 mode = *(u16*)(p + 0x6C) + 0xFFFA;
+    RPGolPlayer* p = pObj->mpCurrentPlayer;
+    u32 mode = p->mUnk6C + 0xFFFA;
 
     if ((u16)mode <= 5 && ((1 << mode) & 0x31) != 0) {
         active = true;
     }
     if (active) {
-        bool ne = 0.0f != *(f32*)(p + 0x74);
+        bool ne = 0.0f != p->mUnk74;
         if (!ne) {
             near = true;
         }
     }
     if (near) {
-        if (*(u8*)(pObj + 0x33D) != 0) {
+        if (pObj->mUnk33D != 0) {
             draw = true;
         }
     }
@@ -677,32 +661,30 @@ extern "C" void fn_802A2CB4(u8* pObj) {
     }
 
     for (s32 i = 0; i < 3; i++) {
-        Vec vScale = {lbl_8038E658[i], lbl_8038E658[i], lbl_8038E658[i]};
-
-        *(Vec*)(*(u8**)(pObj + 0x4E8) + i * 0x50 + 0x3C) = vScale;
+        pObj->mTrailObjs[i].mScale =
+            nw4r::math::VEC3(lbl_8038E658[i], lbl_8038E658[i],
+                             lbl_8038E658[i]);
 
         s32 idx = (i + 1) * 8;
-        Vec pos = *(Vec*)(pObj + 0x35C + idx * 0xC);
+        nw4r::math::VEC3 pos = pObj->mTrail[idx].mPos;
         pos.y = (lbl_8038E658[i] - 1.0f) * fn_8029792C() + pos.y;
-        *(Vec*)(*(u8**)(*(u8**)(pObj + 0x4E8) + i * 0x50 + 0x4C)) = pos;
+        *pObj->mTrailObjs[i].mpUnk4C = pos;
 
-        fn_802904BC(*(u8**)(pObj + 0x4E8) + i * 0x50);
-        fn_802902CC(*(u8**)(pObj + 0x4E8) + i * 0x50);
+        fn_802904BC(&pObj->mTrailObjs[i]);
+        fn_802902CC(&pObj->mTrailObjs[i]);
     }
 
-    Vec vScale2;
-    vScale2.x = vScale2.y = vScale2.z = 3.5f;
-    *(Vec*)(*(u8**)(pObj + 0x4EC) + 0x3C) = vScale2;
+    pObj->mpBallObj->mScale = nw4r::math::VEC3(3.5f, 3.5f, 3.5f);
 
-    Vec pos2 = *(Vec*)(pObj + 0x4DC);
+    nw4r::math::VEC3 pos2 = pObj->mTrail[0x20].mPos;
     pos2.y = 6.0f * fn_8029792C() + pos2.y;
-    *(Vec*)(*(u8**)(*(u8**)(pObj + 0x4EC) + 0x4C)) = pos2;
+    *pObj->mpBallObj->mpUnk4C = pos2;
 
-    fn_802904BC(*(u8**)(pObj + 0x4EC));
-    fn_802902CC(*(u8**)(pObj + 0x4EC));
+    fn_802904BC(pObj->mpBallObj);
+    fn_802902CC(pObj->mpBallObj);
 
-    Unk802A2CB4Obj* pSub = *(Unk802A2CB4Obj**)(*(u8**)(*(u8**)(pObj + 0x4EC) + 4) + 0x2C);
-    if (pSub->VF_0x58(1, 0) == 0.0f) {
+    if (pObj->mpBallObj->mpModel->GetModelAnm()->GetFrame(
+            RPGrpModelAnm::Anm_Clr, 0) == 0.0f) {
         fn_802B23BC();
         fn_80290DA4(lbl_804BF868);
     }
@@ -713,11 +695,8 @@ extern "C" f32 fn_802A98D8();
 extern "C" void fn_802A39E0(nw4r::math::VEC2* pOut,
                            const nw4r::math::VEC3* pIn);
 extern "C" int fn_802A3DE4(void* pObj, nw4r::math::VEC2* pA,
-                           nw4r::math::VEC2* pB, int arg3, int arg4, int arg5);
+                           nw4r::math::VEC3* pB, int arg3, int arg4, int arg5);
 
-// TODO(fork): 92.81% registers: the ofs products' FPR order and the
-// mUnk54 stores' interleaving differ from retail, lbl_804BF908 is reloaded
-// per loop turn instead of hoisted, and the frame is 0x50 against 0x60.
 /**
  * @brief Updates the player's trail points
  *
@@ -755,8 +734,11 @@ extern "C" void fn_802A2F14(RPGolPlayerManager* pObj) {
         return;
     }
 
-    nw4r::math::VEC2 ofs(p->mUnk40[0], p->mUnk40[1]);
-    f32 scale = fn_802A98D8() * (0.25f * 0.125f);
+    nw4r::math::VEC2 ofs;
+    ofs.x = p->mUnk40[0];
+    ofs.y = p->mUnk40[1];
+    f32 scale = fn_802A98D8() * 0.25f;
+    scale *= 0.125f;
     ofs.x = ofs.x * scale;
     ofs.y = ofs.y * scale;
 
@@ -764,15 +746,17 @@ extern "C" void fn_802A2F14(RPGolPlayerManager* pObj) {
     pObj->mTrail[0].mPos.y = pObj->mpCurrentPlayer->mUnk54.y;
     pObj->mTrail[0].mPos.z = pObj->mpCurrentPlayer->mUnk54.z;
 
+    RPGolClub7E88* pCol = lbl_804BF908;
+
     for (s32 i = 1; i < 0x21; i++) {
         pObj->mTrail[i].mPos.x = pObj->mTrail[i - 1].mPos.x + ofs.x;
         pObj->mTrail[i].mPos.z = pObj->mTrail[i - 1].mPos.z + ofs.y;
 
-        nw4r::math::VEC2 v3;
+        nw4r::math::VEC3 v3;
         nw4r::math::VEC2 v2;
         fn_802A39E0(&v2, &pObj->mTrail[i].mPos);
 
-        if (fn_802A3DE4(lbl_804BF908, &v2, &v3, 0, 0, 0) != 0) {
+        if (fn_802A3DE4(pCol, &v2, &v3, 0, 0, 0) != 0) {
             pObj->mTrail[i].mPos.y = v3.y + fn_8029792C();
         } else {
             pObj->mTrail[i].mPos.y = pObj->mTrail[i - 1].mPos.y;

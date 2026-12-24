@@ -67,6 +67,7 @@ public:
 };
 
 class RPSysLytTextBox;
+class RPTnsSndObject;
 
 /**
  * @brief Player entry reached at +0x38 of UnkPlayerSelect54
@@ -113,22 +114,20 @@ struct UnkSceneFlags5C {
  */
 class Unk803C4E7C : public UnkDebugHead {
 public:
+    /**
+     * @brief Shows the panel for one player
+     */
+    void Bind(s32 value, RPTnsSndObject* pSound) {
+        mUnk50 = value;
+        mUnk54 = (UnkPlayerSelect54*)pSound;
+        mFlags |= 1;
+    }
+
     char unk04[0x8 - 0x4];       // at 0x4
     RPSysLayout* mpLayout;       // at 0x8
-    RPSysLytAnmObj* mpAnm0C;      // at 0xC
-    RPSysLytAnmObj* mpAnm10;      // at 0x10
-    RPSysLytAnmObj* mpAnm14;      // at 0x14
-    RPSysLytAnmObj* mpAnmObj;     // at 0x18
-    nw4r::lyt::Pane* mpPane1C;    // at 0x1C
-    nw4r::lyt::Pane* mpPane;      // at 0x20
-    nw4r::lyt::Pane* mpPane24[4]; // at 0x24
-    nw4r::lyt::Pane* mpPane34;    // at 0x34
-    nw4r::lyt::Pane* mpPane38;    // at 0x38
-    nw4r::lyt::Pane* mpPane3C;    // at 0x3C
-    nw4r::lyt::Pane* mpPane40;    // at 0x40
-    nw4r::lyt::Pane* mpPane44;    // at 0x44
-    RPSysLytTextBox* mpText48;    // at 0x48
-    RPSysLytTextBox* mpText4C;    // at 0x4C
+    RPSysLytAnmObj* mpAnm[4];    // at 0xC
+    nw4r::lyt::Pane* mpPane[11]; // at 0x1C
+    RPSysLytTextBox* mpText[2];  // at 0x48
     s32 mUnk50;                  // at 0x50
     UnkPlayerSelect54* mUnk54;    // at 0x54
     u32 mFlags;                  // at 0x58
@@ -167,19 +166,19 @@ public:
 /**
  * @brief First object of the unit, vtable lbl_803C4E38
  *
- * fn_802491A8 is its constructor; it stays a C function because the member
- * spelling schedules the float load after the vtable store (see the unit).
+ * Per-player record of the training scene, reached at +0x38 of a player.
  *
  * fabricated name and members; the class is unnamed in the binary.
  */
 class Unk803C4E38 : public RP_DEBUG_STUB_2 {
 public:
+    Unk803C4E38();
     virtual ~Unk803C4E38(); // at 0x8
 
     s32 mUnk04;   // at 0x4
-    u32 mUnk08;   // at 0x8
-    void* mp0C;   // at 0xC
-    void* mp10;   // at 0x10
+    s32 mUnk08;   // at 0x8
+    const wchar_t* mp0C; // at 0xC
+    const wchar_t* mp10; // at 0x10
     s32 mUnk14;   // at 0x14
     f32 mUnk18;   // at 0x18
     f32 mUnk1C;   // at 0x1C

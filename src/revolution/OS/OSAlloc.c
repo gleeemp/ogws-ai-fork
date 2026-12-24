@@ -94,7 +94,6 @@ void* OSAllocFromHeap(s32 handle, s32 size) {
     OSHeapCell* cell;
     u32 avail;
 
-    hd = &HeapArray[handle];
     size = ROUND_UP(size + sizeof(OSHeapCell), 32);
 
     for (cell = hd->freeList; cell != NULL; cell = cell->next) {
@@ -112,9 +111,12 @@ void* OSAllocFromHeap(s32 handle, s32 size) {
         hd->freeList = DLExtract(hd->freeList, cell);
     } else {
         OSHeapCell* adj;
-        cell->size = size;
+        u8* rest;
 
-        adj = (OSHeapCell*)((u8*)cell + size);
+        cell->size = size;
+        rest = (u8*)cell + size;
+
+        adj = (OSHeapCell*)rest;
         adj->size = avail;
         adj->prev = cell->prev;
         adj->next = cell->next;

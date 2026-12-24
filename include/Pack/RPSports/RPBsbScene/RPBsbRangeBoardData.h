@@ -13,6 +13,8 @@ class Unk8025C2A8;
 class Unk8025C2A8Color;
 class Unk8025C2FloatSrc;
 class Unk8025C2VecSrc;
+class Unk803C5FB8;
+struct RPBsbField;
 struct Unk8026E8ECObj;
 
 /******************************************************************************
@@ -123,6 +125,19 @@ struct Unk803C591CState {
     Unk803C591C* mpOwner;         // at 0x4
     Unk803C591CPmf mpCallback;    // at 0x8
     Unk803C591CPmf mpUpdate;      // at 0x14
+
+    /**
+     * @brief Points the state at an owner and its two callbacks
+     *
+     * @param pOwner Owner the callbacks are invoked on
+     * @param update Update callback
+     * @param callback Transition callback
+     */
+    void set(Unk803C591C* pOwner, Unk803C591CPmf update, Unk803C591CPmf callback) {
+        mpOwner = pOwner;
+        mpCallback = callback;
+        mpUpdate = update;
+    }
 };
 
 /**
@@ -163,8 +178,8 @@ public:
     char unk44[0x48 - 0x44];              // at 0x44
     Unk8026E8ECObj* mpUnk48;              // at 0x48
     char unk4C[0x50 - 0x4C];              // at 0x4C
-    void* mpUnk50;                        // at 0x50
-    void* mpUnk54;                        // at 0x54
+    Unk803C5FB8* mpUnk50;                 // at 0x50 (the motion the target samples)
+    void* mpUnk54;                        // at 0x54 (the field being played)
     char unk58[0x5C - 0x58];              // at 0x58
     RPBsbSoundObject* mpSound5C;          // at 0x5C (told the target position)
     char unk60[0x7C - 0x60];              // at 0x60
@@ -214,7 +229,7 @@ public:
     f32 mUnk2A4;                          // at 0x2A4
     Unk8025C2A8* mpDraw2A8;               // at 0x2A8
     void* mpUnk2AC;                       // at 0x2AC
-    u32 mUnk2B0;                          // at 0x2B0
+    RPBsbField* mUnk2B0;                  // at 0x2B0 (the field fn_802539B8 copies from 0x54)
     void* mpUnk2B4;                       // at 0x2B4
     nw4r::math::VEC3 mVec2B8;             // at 0x2B8 (position on the range)
     nw4r::math::VEC3 mVec2C4;             // at 0x2C4

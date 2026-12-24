@@ -1,6 +1,5 @@
 #include <Pack/types_pack.h>
 
-#include <Pack/RPSports/RPGolScene/RPGolCameraManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolPlayerManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolSimulateManager.h>
@@ -12,17 +11,9 @@ extern "C" void fn_802A7B80(RPGolClubItem* pObj, int arg1);
 extern "C" void fn_802A7A64(void* pObj, int arg1, int arg2, int arg3, f32 f1, f32 f2, f32 f3,
                             f32 f4, f32 f5);
 extern "C" void fn_802AA6B0();
-extern "C" nw4r::math::VEC3* fn_80292294(void* pArg);
-extern "C" void fn_80296E30(nw4r::math::VEC3* pOut, const nw4r::math::VEC3* pA,
-                            const nw4r::math::VEC3* pB);
-
-// Extern Data
-extern "C" RPGolCameraManager* lbl_804BF860;
 extern "C" RPGolPlayerManager* lbl_804BF8D0;
-extern "C" void* lbl_804BF868;
-extern "C" const f32 lbl_804C45A4;
 extern "C" const f32 lbl_804C4640;
-extern "C" const f32 lbl_804C45C8;
+extern "C" const f32 lbl_804C4390;
 f32 lbl_804A8DB0[18];
 
 // Extern Data (continued)
@@ -32,50 +23,6 @@ extern "C" u32 lbl_803C8028[];
 
 // Extern Functions (curve helpers)
 extern "C" f32 fn_8029683C(f32 value, f32 lo, f32 hi);
-
-/**
- * @brief Resets the timer fields
- */
-extern "C" void fn_802B02F8(RPGolSimulateManagerItem* pItem) {
-    pItem->mUnk58 = 0x7FFFFFFF;
-    pItem->mUnk5C = 0;
-}
-
-/**
- * @brief Sets the timer fields
- */
-extern "C" void fn_802B02A8(RPGolSimulateManagerItem* pItem, int arg1) {
-    if (arg1 != 0) {
-        if (pItem->mUnk58 == 0x80000000) {
-            return;
-        }
-        pItem->mUnk58 = 0x80000000;
-        pItem->mUnk5C = 0;
-    } else {
-        if (pItem->mUnk58 == 0x80000000) {
-            return;
-        }
-        pItem->mUnk58 = 0xB4;
-        pItem->mUnk5C = 0;
-    }
-}
-
-/**
- * @brief Tests the cross product of two transformed vectors against a limit
- *
- * @param pItem Item
- */
-extern "C" void fn_802B020C(RPGolSimulateManagerItem* pItem) {
-    nw4r::math::VEC3* pPos = fn_80292294(lbl_804BF868);
-    nw4r::math::VEC3* pTarget = lbl_804BF860->mp18->mpUnk40;
-    nw4r::math::VEC3 a;
-    nw4r::math::VEC3 b;
-
-    fn_80296E30(&a, pItem->mpUnk4C, pPos);
-    fn_80296E30(&b, pTarget, pPos);
-
-    pItem->mUnk54 = (a.z * b.x - a.x * b.z) > 0.0f;
-}
 
 /**
  * @brief Destructor
@@ -134,7 +81,7 @@ extern "C" void fn_802B00A4(void* pObj, int arg1, int, int arg2, int arg3, f32 v
     f32 scale = 0.63f;
     f32 scaled = fn_802A3CF4(scale, value);
 
-    fn_802A7A64(pObj, arg1, arg2, arg3, scaled, 0.004f, lbl_804C45C8, 0.0f,
+    fn_802A7A64(pObj, arg1, arg2, arg3, scaled, 0.004f, 0.41f, 0.0f,
                 0.0f);
 }
 
@@ -194,7 +141,7 @@ extern "C" f32 fn_802AFF4C(void* /* unused */, f32 value, u16 index) {
     if (scaled > 0.15f) {
         result = Curve(scaled, lbl_804C4640, 1.0f, lbl_804C4640, 1.0f, 0.42f);
     } else {
-        result = Curve(scaled, lbl_804C4640, 0.15f, lbl_804C4640, threshold, 0.2f);
+        result = Curve(scaled, lbl_804C4640, 0.15f, lbl_804C4640, threshold, lbl_804C4390);
     }
 
     if (index == 2) {
@@ -220,7 +167,7 @@ extern "C" f32 fn_802AFE7C(void* /* unused */, f32 value, u16 index) {
     if (value > threshold) {
         result = InverseCurve(value, lbl_804C4640, 1.0f, lbl_804C4640, 1.0f, 0.42f);
     } else {
-        result = InverseCurve(value, lbl_804C4640, threshold, lbl_804C4640, 0.15f, 0.2f);
+        result = InverseCurve(value, lbl_804C4640, threshold, lbl_804C4640, 0.15f, lbl_804C4390);
     }
 
     return result / lbl_804A8DB0[index];
@@ -265,3 +212,26 @@ extern "C" f32 fn_802AFDD8() {
     }
     return 1.0f;
 }
+
+// The vtable retail holds at lbl_803C8028, in slot order: the two-word header,
+// then the deleting destructor and the thirteen overrides the club item class
+// provides. The class itself is unnamed in the binary, so the table is written
+// out under its retail name instead of a recovered class (R7).
+extern "C" u32 lbl_803C8028[16] = {
+    0,
+    0,
+    (u32)fn_802B01B4,
+    (u32)fn_802B00A4,
+    (u32)fn_802B0098,
+    (u32)fn_802B0070,
+    (u32)fn_802AFF4C,
+    (u32)fn_802AFE7C,
+    (u32)fn_802AFE40,
+    (u32)fn_802AFE0C,
+    (u32)fn_802B0090,
+    (u32)fn_802B0088,
+    (u32)fn_802B0080,
+    (u32)fn_802B0078,
+    (u32)fn_802AFE74,
+    (u32)fn_802AFDD8,
+};

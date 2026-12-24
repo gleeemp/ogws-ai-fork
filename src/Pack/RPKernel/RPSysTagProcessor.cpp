@@ -31,9 +31,23 @@ extern "C" void fn_8019AC20(nw4r::ut::Color* pColor, const u8* pSrc)
     __attribute__((never_inline));
 extern "C" void fn_801A4014(RPSysSystemWinMgr* pWinMgr, s32 value);
 
-// TODO(fork): 99.65% layout/types: the Color temporary sits in the
-// destination slot and the argument copy in the low slot; byte-identical
-// flow otherwise
+/**
+ * @brief Changes the text color, keeping the writer's alpha
+ *
+ * @param pCtx Tag context
+ * @param pParam Color index
+ */
+// fabricated
+static inline void SetTextColor(TagProcessorBase::ContextType* pCtx,
+                                const void* pParam) {
+    nw4r::ut::Color color = lbl_804A4210[*(const u8*)pParam];
+    GXColor oldColor;
+    fn_8019AC20((nw4r::ut::Color*)&oldColor,
+                (const u8*)pCtx->writer);
+    color.a = oldColor.a;
+    pCtx->writer->SetTextColor(color);
+}
+
 extern "C" TagProcessorBase::Operation
 fn_8019AC44(RPSysTagProcessor* pProcessor, nw4r::ut::Rect* pRect, u16 ch,
             TagProcessorBase::ContextType* pCtx) {
@@ -60,12 +74,7 @@ fn_8019AC44(RPSysTagProcessor* pProcessor, nw4r::ut::Rect* pRect, u16 ch,
         break;
     }
     case 0x00FF0000: {
-        nw4r::ut::Color color = lbl_804A4210[*(u8*)pParam];
-        GXColor oldColor;
-        fn_8019AC20((nw4r::ut::Color*)&oldColor,
-                    (const u8*)pCtx->writer);
-        color.a = oldColor.a;
-        pCtx->writer->SetTextColor(color);
+        SetTextColor(pCtx, pParam);
         break;
     }
     case 0x00FF0001: {
@@ -73,7 +82,9 @@ fn_8019AC44(RPSysTagProcessor* pProcessor, nw4r::ut::Rect* pRect, u16 ch,
         if (value == 0) {
             value = 50;
         }
-        pCtx->writer->SetScale((f32)value / 100.0f, (f32)value / 100.0f);
+        f32 scaleH = (f32)value / 100.0f;
+        f32 scaleV = (f32)value / 100.0f;
+        pCtx->writer->SetScale(scaleH, scaleV);
         break;
     }
     case 0x00FF0007: {

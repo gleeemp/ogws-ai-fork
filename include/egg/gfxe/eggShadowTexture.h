@@ -32,10 +32,10 @@ public:
     };
 
     ShadowTexture(u16 size, u16 format, u16 mdlMax);
-    virtual ~ShadowTexture();
+    virtual ~ShadowTexture() {} // at 0x8
 
     static void BeginDrawQuad(Blend blend);
-    void ResetModel();
+    virtual void InitList(); // at 0x18
     void DrawQuad(const nw4r::math::MTX34& rMtx, const GXColor& rColor) const;
     static void SetMaterial(Blend blend);
     void SetUpTextureAndColor(const nw4r::math::MTX34& rMtx,
@@ -61,6 +61,15 @@ public:
         BlurParam param = mBlurParam[i];
         param.radius = radius;
         mBlurParam[i] = param;
+    }
+    // fabricated: both radii at once, the shape the box constructor's stores show
+    void SetBlurRadius(f32 radius0, f32 radius1) {
+        BlurParam param0 = mBlurParam[0];
+        BlurParam param1 = mBlurParam[1];
+        param0.radius = radius0;
+        param1.radius = radius1;
+        mBlurParam[0] = param0;
+        mBlurParam[1] = param1;
     }
     void SetBlurParam(int i, f32 radius, u8 alpha) {
         BlurParam param = {radius, alpha};

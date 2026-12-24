@@ -1,5 +1,6 @@
 #ifndef RP_UTILITY_LYT_FRAME_CURSOR_H
 #define RP_UTILITY_LYT_FRAME_CURSOR_H
+#include <Pack/RPUtility/RPUtlLytBase.h>
 #include <Pack/types_pack.h>
 
 #include <nw4r/lyt.h>
@@ -10,7 +11,6 @@
 
 // Forward declarations
 class RPSysLayout;
-class RPSysLytResAccessor;
 
 /**
  * @brief Name part of one cursor animation slot: a flag and a resource name
@@ -50,22 +50,23 @@ struct RPUtlLytAnim {
  * @brief Layout frame cursor: one layout and the panes it highlights
  *
  * TODO(fork): placeholder name, taken from the unit (no symbol carries it).
- * 0x0 is the vtable pointer of lbl_803C1B48 (eight slots); the virtuals are
- * not recovered yet, so the unit still stores it by hand in fn_801C9C8C.
  * The member names come from how the functions use them, not from a symbol.
- * 0x4 holds the accessor the cursor mounts its archive into and builds its
- * layout from: RPSysLytResAccessor::create(NULL) is what fn_801C4074 stores
- * at 0x4 of the sibling object in RPUtlLytBase.cpp.
  *
  * @details The cursor holds three animation slots at 0x20, the three panes it
  * selects between at 0x1B8 and the frame it applies at 0x1C4, which
  * fn_801C9E3C seeds from lbl_804BF6C8 (VEC2), lbl_804BF6D0 (VEC2) and
  * lbl_804A4880 (VEC3).
  */
-class RPUtlLytFrameCursor {
+class RPUtlLytFrameCursor : public RPUtlLytBase {
 public:
-    void* mpVTable;                  // at 0x0
-    RPSysLytResAccessor* mpAccessor; // at 0x4
+    RPUtlLytFrameCursor();
+
+    virtual void create(EGG::Archive* pArchive); // at 0x8
+    virtual void reset();                        // at 0xC
+    virtual void calc();                         // at 0x10
+    virtual void draw();                         // at 0x14
+
+public:
     s32 mState;                      // at 0x8
     s32 mPrevState;                  // at 0xC
     u32 mIndex;                      // at 0x10

@@ -14,13 +14,12 @@
 #include <Pack/RPSystem/RPSysResourceManager.h>
 #include <Pack/RPSystem/RPSysSceneCreator.h>
 
-struct Point3 {
-    u32 x, y, z;
-};
+struct UnkIntroMedalSequence;
 
-// Declarations of data defined in other units
-extern "C" Point3 lbl_803C2FD0[6];
-extern "C" u32 lbl_803C2FDC[3];
+/**
+ * @brief State of the intro medal sequence
+ */
+typedef void (UnkIntroMedalSequence::*IntroMedalStateFunc)();
 
 /**
  * @brief Intro medal of the intro scene
@@ -81,9 +80,7 @@ struct UnkIntroMedalEvent {
  * actions the intro medal has to perform in its event list.
  */
 struct UnkIntroMedalSequence {
-    u32 mUnk00;                    // at 0x00
-    u32 mUnk04;                    // at 0x04
-    u32 mUnk08;                    // at 0x08
+    IntroMedalStateFunc mState;    // at 0x00
     s32 mUnk0C;                    // at 0x0C
     UnkIntroMedalEvent events[30]; // at 0x10
     UnkIntroMedalEvent* pEventEnd; // at 0x100
@@ -91,6 +88,17 @@ struct UnkIntroMedalSequence {
     s32 mUnk108;                   // at 0x108
     s32 mUnk10C;                   // at 0x10C
     s32 mUnk110;                   // at 0x110
+
+    void StateEvent();
+    void StateBack();
+    void StateCourse();
+    void StateAction();
+
+    void ChangeState(IntroMedalStateFunc state, s32 phase) {
+        mUnk0C = phase;
+        mState = state;
+        mUnk104 = 1;
+    }
 };
 
 /**
@@ -168,7 +176,8 @@ extern "C" void* lbl_804BF730;
  */
 // TODO(fork): 98.96% registers: every instruction matches; retail keeps the event pointer in r7 and
 // the owner in r6, this body swaps the two.
-extern "C" void fn_801FB874(UnkIntroMedalSequence* pObj) {
+void UnkIntroMedalSequence::StateAction() {
+    UnkIntroMedalSequence* pObj = this;
     UnkIntroMedalOwner* pOwner = (UnkIntroMedalOwner*)lbl_804BF730;
     if (CheckEvent(pObj, 0x1D3)) {
         pOwner->mUnk4C = 0;
@@ -230,24 +239,6 @@ extern "C" void fn_801FCDA4(UnkIntroMedalPanes* pObj) {
 extern "C" void fn_801FCDBC(UnkIntroMedalPanes* pObj) {
     if (pObj->mUnk74 != 0) {
         pObj->mpLayout->draw();
-    }
-}
-
-extern "C" void fn_801FAC10(UnkIntroMedalSequence* pObj) {
-    if (pObj->mUnk0C == 0) {
-        Point3 pt = *(Point3*)lbl_803C2FD0;
-        pObj->mUnk0C = 2;
-        *(Point3*)&pObj->mUnk00 = pt;
-        pObj->mUnk104 = 1;
-    }
-}
-
-extern "C" void fn_801FAC60(UnkIntroMedalSequence* pObj) {
-    if (pObj->mUnk0C == 0) {
-        Point3 pt = *(Point3*)lbl_803C2FDC;
-        pObj->mUnk0C = 1;
-        *(Point3*)&pObj->mUnk00 = pt;
-        pObj->mUnk104 = 1;
     }
 }
 
@@ -340,33 +331,24 @@ extern "C" void fn_801FABB0(void) {
     lbl_804BF748 = pObj;
 }
 
-
-
 /**
  * @brief Restarts the intro medal and kills its effects
  *
  * @param pObj Medal
  */
-// TODO(fork): 96% scheduling: every instruction but the placement of the loop counter's `li r31, 0` matches.
-// Retail emits li r0, 0 / stw r0, 0x5C / li r31, 0 / stfs f0, 0x60 / stb r0, 0x64 / stb r0, 0x65; every honest
-// spelling tried emits both li's together, because the counter's zero and the stores' zero are one constant.
 extern "C" void fn_801FC378(UnkIntroMedal* pObj) {
     pObj->mpLayout->unbindAllAnmObj();
     f32 value = -1.0f;
-    int i = 0;
     pObj->mUnk5C = 0;
     pObj->mUnk60 = value;
     pObj->mUnk64 = 0;
     pObj->mUnk65 = 0;
-    while (i < 3) {
+    for (int i = 0; i < 3; i++) {
         pObj->mpEffects[i]->forceKill();
-        i++;
     }
 }
 
-
-extern "C" void fn_801F90D0(void* pObj);
-
+extern "C" void fn_801F90D0(void* pObj, s32 value);
 
 s32 lbl_804A48A0[112];
 
@@ -409,33 +391,21 @@ extern "C" UnkIntroMedal* fn_801FC57C(UnkIntroMedal* pObj) {
 /**
  * @brief Copies the medal point of the current state into the medal and arms it
  */
-// TODO(fork): 85.60% registers: every case matches except the element pointer retail computes in a
-// register before the copy and loads the last two words from.
 extern "C" void fn_801FB91C(UnkIntroMedalSequence* pObj) {
-    Point3* pTable = lbl_803C2FD0;
     UnkIntroMedalOwner* pOwner = (UnkIntroMedalOwner*)lbl_804BF730;
     switch (pOwner->mState) {
     case 2: {
-        Point3 pt = pTable[3];
-        pObj->mUnk0C = 0;
-        *(Point3*)&pObj->mUnk00 = pt;
-        pObj->mUnk104 = 1;
+        pObj->ChangeState(&UnkIntroMedalSequence::StateAction, 0);
         break;
     }
     case 0: {
         pObj->mUnk10C = pObj->mUnk110;
-        fn_801F90D0(lbl_804BF740);
-        Point3 pt = pTable[4];
-        pObj->mUnk0C = 0;
-        *(Point3*)&pObj->mUnk00 = pt;
-        pObj->mUnk104 = 1;
+        fn_801F90D0(lbl_804BF740, pObj->mUnk10C);
+        pObj->ChangeState(&UnkIntroMedalSequence::StateAction, 0);
         break;
     }
     case 1: {
-        Point3 pt = pTable[5];
-        pObj->mUnk0C = 0;
-        *(Point3*)&pObj->mUnk00 = pt;
-        pObj->mUnk104 = 1;
+        pObj->ChangeState(&UnkIntroMedalSequence::StateAction, 0);
         break;
     }
     default:
@@ -529,13 +499,9 @@ extern "C" void fn_801FC648(void) {
 extern "C" s32 lbl_804BF750;
 extern "C" const char* lbl_803C3018[];
 
-
 extern "C" s32 fn_801F93C4(void* pObj, s32 arg);
 
-
-
 extern "C" s32 fn_801F93FC(void* pObj);
-
 
 extern "C" s32 fn_801F9390(void* pObj, s32 arg);
 extern "C" u8 fn_801F7FE4(void* pObj);
@@ -553,7 +519,6 @@ struct UnkPane {
     u8 pad_B4[0xB7 - 0xB4]; // offset 0xB4
     u8 field_B7;          // offset 0xB7
 };
-
 
 extern "C" u8 lbl_803889A0[];
 
@@ -579,7 +544,6 @@ extern "C" void fn_801FC3F0(UnkIntroMedal* pObj, EGG::Archive* pArchive, void* a
     pObj->mpPanes[9] = pObj->mpLayout->findPane((const char*)(pBase + 0x191));
     pObj->mpPanes[10] = pObj->mpLayout->findPane((const char*)(pBase + 0x19D));
 }
-
 
 extern "C" u8 lbl_80388B48[];
 
@@ -687,6 +651,10 @@ struct UnkIntroMedalMgr {
     void* field_90;           // offset 0x90
     void* field_94;           // offset 0x94
     void* field_98;           // offset 0x98
+
+    RPSysMessage* GetMessage() const {
+        return field_60;
+    }
 };
 
 /**
@@ -697,22 +665,22 @@ struct UnkIntroMedalMgr {
  * @param arg2 First pane of the list
  * @param arg3 Whether the pane is bound (0: the last pane is hidden)
  */
-// TODO(fork): 98.43% with typed panes (the match is not yet 100%).
 extern "C" void fn_801FCC78(UnkIntroMedalPanes* pObj, s32 arg1, s32 arg2, s32 arg3) {
     int index = arg2 + 1;
     for (int i = 0; i < 4; i++) {
         RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPanes[index + i], true);
         RPSysLayout::unbindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPanes[index + i], true);
     }
+    index = arg2 + 1;
     if (arg3 != 0) {
         void* pMgr = lbl_804BF740;
         s32 controller = fn_801F93C4(pMgr, fn_801F93C4(pMgr, arg1));
         controller = EGG::CoreControllerMgr::instance()->getNthController(controller)->getChannelID();
         for (int i = 0; i < 4; i++) {
             if (i == controller) {
-                RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPanes[arg2 + 1 + i], true);
+                RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj0C, pObj->mpPanes[index + i], true);
             } else {
-                RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPanes[arg2 + 1 + i], true);
+                RPSysLayout::bindAnmObjToPane(pObj->mpAnmObj10, pObj->mpPanes[index + i], true);
             }
         }
     } else {
@@ -945,8 +913,6 @@ extern "C" void fn_801FBEE4(UnkIntroMedal* pObj) {
 }
 
 // Declarations of data defined in other units
-extern "C" f32 lbl_804C20E8;
-extern "C" u32 lbl_803C2FE8[3];
 extern "C" void* lbl_804BF708;
 extern "C" void* lbl_804BF760;
 
@@ -1001,7 +967,8 @@ struct Unk801FAF28Obj {
  *
  * @param pObj Object
  */
-extern "C" void fn_801FAF28(UnkIntroMedalSequence* pObj) {
+void UnkIntroMedalSequence::StateEvent() {
+    UnkIntroMedalSequence* pObj = this;
     Unk801FAF28Obj* pUnk;
     Unk801FAF28Mgr* pMgr = (Unk801FAF28Mgr*)lbl_804BF730;
     pUnk = (Unk801FAF28Obj*)pMgr->field_80;
@@ -1013,7 +980,7 @@ extern "C" void fn_801FAF28(UnkIntroMedalSequence* pObj) {
     }
 
     if (GetEventBool(pObj, 0x23A)) {
-        bool notReady = !(lbl_804C20E8 == pMgr->field_50);
+        bool notReady = !(1.0f == pMgr->field_50);
         if (notReady) {
             return;
         }
@@ -1070,10 +1037,7 @@ extern "C" void fn_801FAF28(UnkIntroMedalSequence* pObj) {
             return;
         case 2:
             if (pObj->mUnk10C + 1 == pObj->mUnk108) {
-                Point3 pt = *(Point3*)lbl_803C2FE8;
-                pObj->mUnk0C = 3;
-                *(Point3*)&pObj->mUnk00 = pt;
-                pObj->mUnk104 = 1;
+                pObj->ChangeState(&UnkIntroMedalSequence::StateCourse, 3);
                 return;
             }
             RPSndAudioMgr::instance()->setAutoFadeOnRetry();
@@ -1097,7 +1061,8 @@ extern "C" void fn_801FAF28(UnkIntroMedalSequence* pObj) {
  *
  * @param pObj Event queue object
  */
-extern "C" void fn_801FB4A8(UnkIntroMedalSequence* pObj) {
+void UnkIntroMedalSequence::StateBack() {
+    UnkIntroMedalSequence* pObj = this;
     Unk801FAF28Obj* pUnk;
     Unk801FAF28Mgr* pMgr = (Unk801FAF28Mgr*)lbl_804BF730;
     pUnk = (Unk801FAF28Obj*)pMgr->field_68;
@@ -1164,7 +1129,8 @@ extern "C" void fn_801FB4A8(UnkIntroMedalSequence* pObj) {
  *
  * @param pObj Event queue object
  */
-extern "C" void fn_801FACAC(UnkIntroMedalSequence* pObj) {
+void UnkIntroMedalSequence::StateCourse() {
+    UnkIntroMedalSequence* pObj = this;
     Unk801FAF28Obj* pUnk;
     Unk801FAF28Mgr* pMgr = (Unk801FAF28Mgr*)lbl_804BF730;
     pUnk = (Unk801FAF28Obj*)pMgr->field_84;
@@ -1337,12 +1303,19 @@ extern "C" f32 fn_801F8360(void* pObj, s32 count);
 extern "C" s32 fn_801BEBC0(s32 max);
 
 /**
+ * @brief Adds the random part of the other player's score
+ */
+static inline s32 AddScoreNoise(s32 value) {
+    return value + fn_801BEBC0(100) + 0x32;
+}
+
+/**
  * @brief Gets the medal score from the current player
  *
  * @param pObj Object
  * @return Score value
  */
-// TODO(fork): 99.07% registers: pMessage and pMgr swap r27/r28 and the score limit uses r4 instead of r0.
+// TODO(fork): 99.73% registers: the score limit uses r4 instead of r0.
 extern "C" f32 fn_801FC7F8(UnkIntroMedalPanes* pObj) {
     s32 count;
     RPSysMessage* pMessage;
@@ -1350,7 +1323,7 @@ extern "C" f32 fn_801FC7F8(UnkIntroMedalPanes* pObj) {
     s32 value;
 
     pMgr = lbl_804BF740;
-    pMessage = ((UnkIntroMedalMgr*)lbl_804BF730)->field_60;
+    pMessage = ((UnkIntroMedalMgr*)lbl_804BF730)->GetMessage();
     count = (s32)fn_801F9410(pMgr);
     void* pPlayer0 = (void*)fn_801F9390(pMgr, 0);
     value = (s32)fn_801F8360(pPlayer0, 0);
@@ -1369,7 +1342,7 @@ extern "C" f32 fn_801FC7F8(UnkIntroMedalPanes* pObj) {
         if (value > limit) {
             value = limit;
         }
-        value = value + fn_801BEBC0(100) + 0x32;
+        value = AddScoreNoise(value);
     }
 
     RPSysStringUtility::GetStringHalfSizeNumber(value, lbl_804A4A60, 0x20, false);
@@ -1402,5 +1375,17 @@ extern "C" void fn_801FBA98(UnkIntroMedal* pObj) {
                 pObj->mpPanes[6 + i]->SetVisible(false);
             }
         }
+    }
+}
+
+extern "C" void fn_801FAC60(UnkIntroMedalSequence* pObj) {
+    if (pObj->mUnk0C == 0) {
+        pObj->ChangeState(&UnkIntroMedalSequence::StateBack, 1);
+    }
+}
+
+extern "C" void fn_801FAC10(UnkIntroMedalSequence* pObj) {
+    if (pObj->mUnk0C == 0) {
+        pObj->ChangeState(&UnkIntroMedalSequence::StateEvent, 2);
     }
 }

@@ -80,7 +80,7 @@ extern "C" void fn_8025D1B0(Unk803C591C* pObj) {
 extern "C" void fn_801BEFC4(nw4r::math::MTX34* pOut, const nw4r::math::MTX34* pA,
                             const nw4r::math::MTX34* pB, f32 f);
 extern "C" void fn_802734E0(RPBsbSoundObject* pObj, int arg1, f32 arg2, int arg3);
-extern f32 lbl_804BE04C;
+extern const f32 lbl_804BE04C;
 extern f32 lbl_804BE034;
 extern const f32 lbl_804C3430;
 extern const f32 lbl_804C344C;
@@ -133,7 +133,7 @@ extern f32 lbl_804BE00C;
 extern f32 lbl_804BE010;
 extern f32 lbl_804BE068;
 extern f32 lbl_804BE06C;
-extern f32 lbl_804BE070;
+extern const f32 lbl_804BE070;
 
 /**
  * @brief Drives a range target's aim state for one frame
@@ -304,8 +304,8 @@ extern "C" f32 fn_8025E268(Unk8025E268* pObj) {
     return (hi - lo) * scale + lo;
 }
 
-extern f32 lbl_804BE058;
-extern f32 lbl_804BE05C;
+extern const f32 lbl_804BE058;
+extern const f32 lbl_804BE05C;
 extern f32 lbl_804BDFD0;
 extern "C" void fn_8025ABEC(nw4r::math::VEC3* pOut, void* pObj);
 
@@ -413,7 +413,7 @@ extern f32 lbl_804BDFB4;
 extern f32 lbl_804BDFB8;
 extern f32 lbl_804BE060;
 extern f32 lbl_804BE064;
-extern f32 lbl_804BE038;
+extern const f32 lbl_804BE038;
 extern f32 lbl_804BE034;
 extern f32 lbl_804BE050;
 extern f32 lbl_804BE054;
@@ -615,10 +615,9 @@ extern "C" void fn_8025C9F4(Unk803C591C* pObj) {
     } else if (v90 < 0.0f) {
         v90 = 0.0f;
     }
-    pObj->mUnk490 = v90;
-
     pObj->mUnk278 += dt;
     f32 alpha = lbl_804C348C - lbl_804BE038 * pObj->mUnk278;
+    pObj->mUnk490 = v90;
     if (alpha > lbl_804C348C) {
         alpha = lbl_804C348C;
     } else if (alpha < 0.0f) {
@@ -638,15 +637,22 @@ extern "C" void fn_8025C9F4(Unk803C591C* pObj) {
     if (pObj->mpUnk54 != NULL) {
         nw4r::math::VEC3 v;
         fn_80254AD0(&v, ((Unk8025C54*)pObj->mpUnk54)->unk8);
-        bool hit = v.x < lbl_804BE0C8 || v.z < lbl_804BE0C8;
+        bool hit;
+        if (v.x < lbl_804BE0C8 || v.z < lbl_804BE0C8) {
+            hit = true;
+        } else {
+            hit = false;
+        }
         if (hit) {
             goto call;
         }
     }
-    if (pObj->mpUnk54 != NULL && ((u8*)((Unk8025C54*)pObj->mpUnk54)->unk8)[0xAB] != 0) {
-        goto call;
+    if (pObj->mpUnk54 == NULL) {
+        return;
     }
-    return;
+    if (((u8*)((Unk8025C54*)pObj->mpUnk54)->unk8)[0xAB] == 0) {
+        return;
+    }
 call:
     fn_801C48F4(pObj, (u8*)pObj + 0x228);
 }
@@ -781,7 +787,7 @@ public:
     virtual void unk30(); // at 0x30
     virtual void unk34(); // at 0x34
     virtual void unk38(); // at 0x38
-    virtual void unk3C(u16 idx); // at 0x3C
+    virtual void unk3C(u16 idx, nw4r::math::MTX34* pMtx); // at 0x3C
 };
 
 extern "C" void fn_8025C1D0(nw4r::math::VEC3* pOut, void* pObj, f32 f);
@@ -791,8 +797,6 @@ extern f32 lbl_804BDF70;
 extern f32 lbl_804BDFB4;
 extern f32 lbl_804BDFB8;
 
-// TODO(fork): 96.18% registers: the 0x268 argument and dt loads swap, and the
-// v8/v20 copies keep different float registers.
 extern "C" void fn_8025D1C4(Unk803C591C* pObj) {
     nw4r::math::MTX34 mtx;  // at 0x80
     nw4r::math::VEC3 v74;   // at 0x74
@@ -806,15 +810,17 @@ extern "C" void fn_8025D1C4(Unk803C591C* pObj) {
     nw4r::math::VEC3 v14;   // at 0x14
     nw4r::math::VEC3 v8;    // at 0x8
 
+    f32 pitch = pObj->mUnk268;
     f32 dt = pObj->mUnk118;
 
-    fn_8025C1D0(&v74, pObj, pObj->mUnk268);
+    fn_8025C1D0(&v74, pObj, pitch);
     fn_8025BF00(pObj, &v74, dt, lbl_804BDFB4, lbl_804BDFB8, 1, -1);
     fn_8025C188(&v44, pObj, &v74, dt);
 
     v68 = v44;
     fn_801BF308(&v38, &lbl_804A69FC, &v68);
     v8 = v38;
+    f32 rate = lbl_804BDF70;
     if (pObj->mUnkF5 != 0) {
         v8.x = v8.x * lbl_804C3448;
     }
@@ -822,15 +828,15 @@ extern "C" void fn_8025D1C4(Unk803C591C* pObj) {
     v14.x = pObj->mMtx3D0.m[0][3];
     v14.y = pObj->mMtx3D0.m[1][3];
     v14.z = pObj->mMtx3D0.m[2][3];
-    fn_8025C0AC(&v20, &v14, &v8, lbl_804BDF70);
+    fn_8025C0AC(&v20, &v14, &v8, rate);
 
     v8 = v20;
-    pObj->mMtx3D0.m[0][3] = v20.x;
-    pObj->mMtx3D0.m[1][3] = v20.y;
-    pObj->mMtx3D0.m[2][3] = v20.z;
+    pObj->mMtx3D0.m[0][3] = v8.x;
+    pObj->mMtx3D0.m[1][3] = v8.y;
+    pObj->mMtx3D0.m[2][3] = v8.z;
 
     RPGrpModelMtxView* pModel = (RPGrpModelMtxView*)pObj->mpKokeshi->GetBodyModel();
-    pModel->unk3C((u16)pObj->mUnkF8);
+    pModel->unk3C((u16)pObj->mUnkF8, &mtx);
 
     v5c = lbl_804A6EDC;
     if (pObj->mUnkF5 != 0) {
@@ -848,7 +854,8 @@ extern "C" void fn_8025D1C4(Unk803C591C* pObj) {
 
     switch (pObj->mUnk11C) {
     case 0:
-        pObj->mUnk460 -= lbl_804C344C / lbl_804BDFFC * dt;
+        f32 step = lbl_804C344C / lbl_804BDFFC;
+        pObj->mUnk460 -= step * dt;
         if (pObj->mUnk120 > lbl_804BDFFC) {
             fn_801C48F4(pObj, (u8*)pObj + 0x168);
         }
@@ -875,7 +882,6 @@ extern f32 lbl_804BE07C;
 extern f32 lbl_804BF7BC;
 extern const f32 lbl_804C3444;
 
-// TODO(fork): 94.24% registers: the dt/mUnk268 load order and the v8/v20 copies still differ
 extern "C" void fn_8025D430(Unk803C591C* pObj) {
     nw4r::math::MTX34 mtx;  // at 0x80
     nw4r::math::VEC3 v74;   // at 0x74
@@ -889,15 +895,17 @@ extern "C" void fn_8025D430(Unk803C591C* pObj) {
     nw4r::math::VEC3 v14;   // at 0x14
     nw4r::math::VEC3 v8;    // at 0x8
 
+    f32 pitch = pObj->mUnk268;
     f32 dt = pObj->mUnk118;
 
-    fn_8025C1D0(&v74, pObj, pObj->mUnk268);
+    fn_8025C1D0(&v74, pObj, pitch);
     fn_8025BD6C(pObj, &v74, dt, lbl_804BE000, lbl_804BE004);
     fn_8025C13C(&v44, pObj, &v74, dt);
 
     v68 = v44;
     fn_801BF308(&v38, &lbl_804A69FC, &v68);
     v8 = v38;
+    f32 rate = lbl_804BDF70;
     if (pObj->mUnkF5 != 0) {
         v8.x = v8.x * lbl_804C3448;
     }
@@ -905,15 +913,15 @@ extern "C" void fn_8025D430(Unk803C591C* pObj) {
     v14.x = pObj->mMtx3D0.m[0][3];
     v14.y = pObj->mMtx3D0.m[1][3];
     v14.z = pObj->mMtx3D0.m[2][3];
-    fn_8025C0AC(&v20, &v14, &v8, lbl_804BDF70);
+    fn_8025C0AC(&v20, &v14, &v8, rate);
 
     v8 = v20;
-    pObj->mMtx3D0.m[0][3] = v20.x;
-    pObj->mMtx3D0.m[1][3] = v20.y;
-    pObj->mMtx3D0.m[2][3] = v20.z;
+    pObj->mMtx3D0.m[0][3] = v8.x;
+    pObj->mMtx3D0.m[1][3] = v8.y;
+    pObj->mMtx3D0.m[2][3] = v8.z;
 
     RPGrpModelMtxView* pModel = (RPGrpModelMtxView*)pObj->mpKokeshi->GetBodyModel();
-    pModel->unk3C((u16)pObj->mUnkF8);
+    pModel->unk3C((u16)pObj->mUnkF8, &mtx);
 
     v5c = lbl_804A6EDC;
     if (pObj->mUnkF5 != 0) {
@@ -942,7 +950,12 @@ extern "C" void fn_8025D430(Unk803C591C* pObj) {
         break;
 
     case 1: {
-        bool offTrack = pObj->mVec2B8.y < lbl_804BE07C || pObj->mVec2B8.z > lbl_804BF7BC;
+        bool offTrack;
+        if (pObj->mVec2B8.y < lbl_804BE07C || pObj->mVec2B8.z > lbl_804BF7BC) {
+            offTrack = true;
+        } else {
+            offTrack = false;
+        }
 
         if (offTrack) {
             pObj->mUnk120 = 0.0f;
@@ -955,7 +968,12 @@ extern "C" void fn_8025D430(Unk803C591C* pObj) {
         if (pObj->mUnk120 > lbl_804BDFF8) {
             fn_801C48F4(pObj, (u8*)pObj + 0x1a8);
         } else {
-            bool offTrack = pObj->mVec2B8.y < lbl_804BE07C || pObj->mVec2B8.z > lbl_804BF7BC;
+            bool offTrack;
+            if (pObj->mVec2B8.y < lbl_804BE07C || pObj->mVec2B8.z > lbl_804BF7BC) {
+                offTrack = true;
+            } else {
+                offTrack = false;
+            }
 
             if (!offTrack) {
                 pObj->mUnk11C = 1;
@@ -982,14 +1000,14 @@ extern f32 lbl_804BDF48;
 extern f32 lbl_804BDF84;
 extern f32 lbl_804BDFCC;
 extern f32 lbl_804BDFD0;
-extern f32 lbl_804BE044;
+extern const f32 lbl_804BE044;
 extern f32 lbl_804BE074;
 extern f32 lbl_804BE078;
 extern f32 lbl_804BF79C;
 extern f32 lbl_804BF7B8;
 extern const f32 lbl_804C3494;
 extern const f32 lbl_804C3458;
-extern f32 lbl_804BE048;
+extern const f32 lbl_804BE048;
 
 extern "C" void fn_8025D7D8(Unk803C591C* pObj) {
     nw4r::math::VEC3 v6c;   // at 0x6c
@@ -1117,7 +1135,7 @@ struct Unk804A69A8 {
     u8 pad_18[0x24 - 0x18];   // at 0x18
     f32 vec24[3];            // at 0x24
     u8 pad_30[0x54 - 0x30];   // at 0x30
-    f32 vec54[3];            // at 0x54
+    nw4r::math::VEC3 vec54;   // at 0x54
     u8 pad_60[0x138 - 0x60];  // at 0x60
     nw4r::math::MTX34 mtx138;            // at 0x138
     nw4r::math::MTX34 mtx168;            // at 0x168
@@ -1134,7 +1152,7 @@ extern "C" Unk804A69A8 lbl_804A69A8;
 extern "C" void fn_8025ABEC(nw4r::math::VEC3* pOut, void* pObj);
 extern "C" void fn_801BF088(Quaternion* pOut, nw4r::math::VEC3* pA, nw4r::math::VEC3* pB);
 extern "C" void fn_801BEB14(nw4r::math::MTX34* pMtx, Quaternion* pQuat);
-extern "C" void fn_801BEAF4(nw4r::math::MTX34* pMtx, f32* pVec);
+extern "C" void fn_801BEAF4(nw4r::math::MTX34* pMtx, f32* pVec, f32 angle);
 extern "C" void fn_801BF308(nw4r::math::VEC3* pOut, nw4r::math::VEC3* pA, nw4r::math::VEC3* pB);
 extern f32 lbl_804BE040;
 extern f32 lbl_804BE03C;
@@ -1366,9 +1384,7 @@ extern "C" void fn_8025DC58(Unk803C591C* pObj) {
     pObj->mUnk460 = lbl_804C3430;
     pObj->mUnk287 = 1;
 
-    v8.x = pData->vec54[0];
-    v8.y = pData->vec54[1];
-    v8.z = pData->vec54[2];
+    v8 = pData->vec54;
     if (pObj->mUnkF5 != 0) {
         v8.x = v8.x * lbl_804C3448;
     }
@@ -1427,8 +1443,7 @@ extern "C" void fn_8025DF10(Unk803C591C* pObj, f32 dt) {
 
     fn_8025ABEC(&scale, pObj);
     savedScale = scale;
-    v = pObj->mVecSrc498.unk08();
-    offset = v;
+    offset = pObj->mVecSrc498.unk08();
     fn_801BF088(&q, &savedScale, &offset);
     fn_801BEB14(&mtx110, &q);
 
@@ -1438,7 +1453,7 @@ extern "C" void fn_8025DF10(Unk803C591C* pObj, f32 dt) {
     pObj->mUnk4C8 = CLAMP(0.0f, lbl_804C344C, pObj->mUnk4C8);
 
     f31 = pObj->mFloatSrc4BC.unk08();
-    fn_801BEAF4(&mtxE0, (f32*)&sVec5AC);
+    fn_801BEAF4(&mtxE0, (f32*)&sVec5AC, f31);
     v14 = pObj->mVecSrc474.unk08();
 
     v38 = v14;

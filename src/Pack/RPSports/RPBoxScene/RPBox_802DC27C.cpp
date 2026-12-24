@@ -57,7 +57,6 @@ extern "C" void fn_802DA574(void* pObj);
 
 // Extern Data
 extern f32 lbl_8038FBFC[3];
-extern const f32 lbl_804C4E10;
 
 /**
  * @brief Object referenced by the scene object at 0xD0
@@ -345,7 +344,7 @@ extern "C" void fn_802DC27C(Unk802DC27CObj* pObj) {
 
         int r4 = 0;
         if (pObj->field_D0->field_00 == 3 &&
-            pObj->field_D0->GetField10() == lbl_804C4E10) {
+            pObj->field_D0->GetField10() == 0.0f) {
             r4 = 1;
         }
         pObj->field_3E2 = (pObj->field_3E2 | r4) != 0;

@@ -79,8 +79,6 @@ struct Unk80220994 {
  *
  * @param pObj Object to initialize
  */
-// TODO(fork): 98.86% other: retail has a dead 17-iteration counter loop after the 0x2CC block
-// (an inlined empty helper, most likely) that no plain C spelling keeps; the rest matches.
 extern "C" void fn_802210D0(Unk80220994* pObj) {
     s32 i;
 
@@ -153,6 +151,11 @@ extern "C" void fn_802210D0(Unk80220994* pObj) {
     pObj->field_2CC[2] = fn_8024C4B8(pObj->field_14, 6);
     pObj->field_2CC[3] = fn_8024C4B8(pObj->field_14, 7);
     pObj->field_2CC[4] = fn_8024C4B8(pObj->field_14, 8);
+
+    // TODO(fork): the body of this spin left no trace in the binary.
+    i = 0;
+    while (++i <= 17) {
+    }
 
     pObj->field_208[0] = fn_8024C4A8(pObj->field_14, 4);
     pObj->field_208[1] = fn_8024C4A8(pObj->field_14, 0);
@@ -236,7 +239,8 @@ extern "C" void fn_8024C728(void* pObj);
 // TODO(fork): 99.02% registers: the two pointer walks of the field_138 and
 // field_168 loops are in r28/r29 swapped against retail (outer should be r29,
 // inner r28); every other instruction matches. Declaration order, row
-// pointers, inline helpers and pointer walks all keep the same band.
+// pointers, inline helpers, pointer walks, the element read into a local and a
+// do/while inner loop all keep the band (2026-12-24: 4 shapes, 10 or 14 differ).
 /**
  * @brief Resets the sub objects and relinks the sound objects
  *
@@ -413,8 +417,11 @@ extern "C" void fn_80220C08(Unk80220994* pObj, s32 index, s32 index2) {
     pChild->field_38 = pObj->field_298[index2];
 }
 
-// TODO(fork): 99.09% registers: same as fn_80220BB0, the copy of pObj is in r6,
-// retail has r8.
+// TODO(fork): 99.09% registers: the copy of pObj kept for the field_138 row address sits in r6
+// where retail has r8, as it also does in fn_80220BB0; the callers set r3, r4 and r5 only, so no
+// hidden argument explains it. Row pointer, index locals, an argument local, pointer arithmetic,
+// a reload, a flat index, inline getters, an inline field setter and a const child pointer all
+// keep it (2026-12-24: 14 shapes).
 extern "C" void fn_80220BDC(Unk80220994* pObj, s32 index, s32 index2) {
     Unk80220994Child* pChild = pObj->children[index];
 

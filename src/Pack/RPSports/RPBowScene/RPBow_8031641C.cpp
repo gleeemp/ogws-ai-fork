@@ -19,11 +19,6 @@ extern "C" void fn_801B1AAC(RPGrpModelScene* pScene,
                             RPGrpProjectionObject* pObj);
 extern "C" void fn_801C3574(void* pObj);
 
-// Declarations of data defined in this unit
-extern f32 lbl_804C5B48;
-extern f32 lbl_804C5B4C;
-
-
 /**
  * @brief Host I/O socket of the bowling scene
  * @details Its vtable at lbl_803CA3B0 has the socket's three slots only.
@@ -54,14 +49,19 @@ struct SceneObjectManagerView {
 };
 
 /**
- * @brief Unused stub
+ * @brief Does nothing unless a subclass overrides it
  */
-extern "C" void fn_803165D0() {}
+void ISceneSubObject::VF_0x18() {}
 
 /**
- * @brief Unused stub
+ * @brief Does nothing unless a subclass overrides it
  */
-extern "C" void fn_803165D4() {}
+void ISceneSubObject::VF_0x20(u32) {}
+
+/**
+ * @brief Does nothing unless a subclass overrides it
+ */
+void ISceneSubObject::VF_0x1C(u32) {}
 
 /**
  * @brief Unused stub
@@ -73,6 +73,16 @@ extern "C" void fn_80316638() {}
 typedef void (*Fn801C3574)(void* pObj, void* pFrustum, void* pCamera);
 
 /**
+ * @brief Gets the position of the ball in the world
+ *
+ * @param pBall Ball
+ */
+// fabricated
+static inline nw4r::math::VEC3 GetBallPosition(const Bowling::RPBowActiveBall* pBall) {
+    return nw4r::math::VEC3(pBall->mtx._03, pBall->mtx._13, pBall->mtx._23);
+}
+
+/**
  * @brief Sets the light direction of the scene's shadow textures and updates
  * their shadow model lists
  *
@@ -80,14 +90,11 @@ typedef void (*Fn801C3574)(void* pObj, void* pFrustum, void* pCamera);
  * @param pFrustum View frustum the culling directions are built from
  * @param pCamera Camera the directions are transformed with
  */
-// TODO(fork): 99.97% frame-only: the three inlined temporaries get swapped
-// r1 slots (0x8, 0x14, 0x20), all instructions match.
 extern "C" void fn_8031663C(Bowling::SceneObjectManager* pMgr, void* pFrustum,
                             void* pCamera) {
     if (pMgr->isComplete != 0) {
         Bowling::RPBowActiveBall* pBall = pMgr->entities.balls[0];
-        nw4r::math::VEC3 pos(pBall->mtx._03, pBall->mtx._13, pBall->mtx._23);
-        f32 scale = pos.x / pMgr->field_0x210;
+        f32 scale = GetBallPosition(pBall).x / pMgr->field_0x210;
 
         if (scale < -1.0f) {
             scale = -1.0f;
@@ -96,12 +103,11 @@ extern "C" void fn_8031663C(Bowling::SceneObjectManager* pMgr, void* pFrustum,
             scale = 1.0f;
         }
 
-        ((RPGrpShadowTexture*)pMgr->obj208Data)
-            ->SetLightDir(
-                nw4r::math::VEC3(scale * pMgr->field_0x214, -0.5f, 0.2f));
+        nw4r::math::VEC3 lightDir(scale * pMgr->field_0x214, -0.5f, 0.2f);
+        ((RPGrpShadowTexture*)pMgr->obj208Data)->SetLightDir(lightDir);
     } else {
-        ((RPGrpShadowTexture*)pMgr->obj208Data)
-            ->SetLightDir(nw4r::math::VEC3(0.0f, -0.5f, 0.2f));
+        nw4r::math::VEC3 lightDir(0.0f, -0.5f, 0.2f);
+        ((RPGrpShadowTexture*)pMgr->obj208Data)->SetLightDir(lightDir);
     }
 
     ((RPGrpShadowTexture*)pMgr->obj208Data)->ResetList();
@@ -241,7 +247,7 @@ extern "C" void fn_8031641C(SceneObjectManagerView* pMgr, u32 state, f32 value) 
     }
 
     if (state == 1) {
-        if (value < lbl_804C5B48) {
+        if (value < 0.95f) {
             pMgr->pObjects[1]->VF_0x20(1);
             pMgr->pObjects[11]->VF_0x20(1);
         }
@@ -250,10 +256,10 @@ extern "C" void fn_8031641C(SceneObjectManagerView* pMgr, u32 state, f32 value) 
     pPathMgr = RPGrpModelManager::GetCurrent()->GetDrawPathManager(0);
     pPath = pPathMgr->GetDrawPathXluSnap();
 
-    if (state == 1 && value < lbl_804C5B48) {
+    if (state == 1 && value < 0.95f) {
         pPath->On();
 
-        pPath->GetXluSnap()->BYTE_0x7D = (u8)(s32)(lbl_804C5B4C * value);
+        pPath->GetXluSnap()->BYTE_0x7D = (u8)(s32)(255.0f * value);
         pPath->GetXluSnap()->BYTE_0x7C |= 4;
     } else {
         pPath->Off();
@@ -344,11 +350,6 @@ extern "C" void fn_80316C04(SceneObjectManagerView* pMgr, u32 flag) {
                     pMgr->unkPtr_0x1F8);
     }
 }
-
-/**
- * @brief Destructor
- */
-ISceneSubObject::~ISceneSubObject() {}
 
 /**
  * @brief Destructor

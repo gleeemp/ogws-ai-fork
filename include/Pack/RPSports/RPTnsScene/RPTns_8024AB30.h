@@ -26,11 +26,25 @@ union U12 {
  * Unk803C42D0 keeps it in its actor list as an Unk803C42A8*, so it extends
  * that class. The vtable at lbl_803C4EA0 overrides the destructor at 0x8 and
  * the slots at 0xC (fn_8024AEDC), 0x14 (fn_8024AEA4) and 0x1C (fn_8024A5CC).
- * fn_80228BA8 allocates 0xBC bytes for it at Unk803C42D0 + 0x68.
+ * the scene constructor allocates 0xBC bytes for it at Unk803C42D0 + 0x68.
  */
 class Unk8024AB30 : public Unk803C42A8 {
 public:
+    //! Gets the value at field_0x64
+    f32 GetField64() const {
+        return field_0x64;
+    }
+
+    //! Gets the value at field_0x60
+    f32 GetField60() const {
+        return field_0x60;
+    }
+
+    Unk8024AB30();
     virtual ~Unk8024AB30(); // at 0x8
+    virtual void unk0C();   // at 0xC
+    virtual void unk14();   // at 0x14
+    virtual void unk1C();   // at 0x1C
 
 public:
     f32 field_0x60;            // at 0x60

@@ -8,10 +8,8 @@
 
 // Declarations of data defined in other units
 extern "C" Unk801ED7D8Sys* lbl_804BF708;
-extern "C" char lbl_803878D8[];
 
 // Declarations of functions defined in other units
-extern "C" void __dt__Q23EGG5SceneFv(void* pObj, int freeFlag);
 extern "C" u8 fn_801CEA8C();
 extern "C" s32 fn_801CEA94();
 extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, void* p1,
@@ -27,64 +25,18 @@ extern "C" void fn_80205E98(Unk803C34B8* pObj, s32 index);
 extern "C" bool fn_80205E84(Unk803C34B8* pObj);
 extern "C" void fn_80205D10(Unk803C34B8* pObj);
 
-//! Destructor of the main object of this unit
-extern "C" void* fn_801EE2E8(RPSportsPhysicalPreviewScene* pObj, int freeFlag);
-
-//! Destructor of the second object of this unit
-extern "C" void fn_801ED7EC(RPSportsPhysicalPreviewScene* pObj);
-
-/**
- * @brief Destructor at the secondary base offset
- *
- * @param pObj Object
- * @param freeFlag Whether to free the object
- */
-extern "C" void* fn_801EE34C(u8* pObj, int freeFlag) {
-    void* (*pDtor)(RPSportsPhysicalPreviewScene*, int) = fn_801EE2E8;
-    return pDtor((RPSportsPhysicalPreviewScene*)(pObj - 0x24), freeFlag);
-}
-
-/**
- * @brief Destructor at the secondary base offset
- *
- * @param pObj Object
- */
-extern "C" void fn_801EE344(u8* pObj) {
-    void (*pDraw)(RPSportsPhysicalPreviewScene*) = fn_801ED7EC;
-    pDraw((RPSportsPhysicalPreviewScene*)(pObj - 0x24));
-}
+//! Gets the preview slot index of the current selection
+extern "C" int fn_801ED930(void*);
 
 /**
  * @brief Destructor
- *
- * @param pObj Object
- * @param freeFlag Whether to free the object
  */
-extern "C" void* fn_801EE2E8(RPSportsPhysicalPreviewScene* pObj,
-                            int freeFlag) {
-    // The destructive destructor rechecks the pointer it receives
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            // TODO(fork): R13 kept, retail's generated deleting destructor
-            // calls the base D0 with flag 0; an explicit destructor call
-            // (p->~T(), qualified or not) passes -1.
-            __dt__Q23EGG5SceneFv(pObj, 0);
-        }
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
+RPSportsPhysicalPreviewScene::~RPSportsPhysicalPreviewScene() {}
 
 /**
  * @brief Creates this scene's objects
- *
- * @param pObj Scene
  */
-extern "C" void fn_801EE18C(RPSportsPhysicalPreviewScene* pObj) {
+void RPSportsPhysicalPreviewScene::Configure() {
     RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
     RPGrpModelResManager* pResMgr = RPGrpModelResManager::GetCurrent();
 
@@ -92,14 +44,14 @@ extern "C" void fn_801EE18C(RPSportsPhysicalPreviewScene* pObj) {
     fn_801AE1B4(RPGrpModelManager::GetCurrent(), 0, NULL, (void*)1, NULL, NULL);
 
     RPGrpScreen* pScreen = new RPGrpScreen();
-    pObj->mpScreen = pScreen;
+    mpScreen = pScreen;
     pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
-    fn_801AF58C(pRenderer, 1, pObj->mpScreen);
+    fn_801AF58C(pRenderer, 1, mpScreen);
 
-    pObj->mpMenu = new Unk803C34B8();
-    pObj->mpMenu->createAccessor();
+    mpMenu = new Unk803C34B8();
+    mpMenu->createAccessor();
 
-    pObj->mpMenuBgModel = new RPSportsMenuBgModel(0, 0, 1);
+    mpMenuBgModel = new RPSportsMenuBgModel(0, 0, 1);
 
     fn_801AF454(pRenderer);
 
@@ -110,28 +62,68 @@ extern "C" void fn_801EE18C(RPSportsPhysicalPreviewScene* pObj) {
     p->mUnk0C = p->mUnkC0[idx];
     idx = p->mUnkB0 + 1;
     p->mUnkB0 = idx;
-    pObj->mUnk44 = idx;
+    mUnk44 = idx;
 }
 
 /**
  * @brief Loads this scene's resources
- *
- * @param pObj Scene
  */
-extern "C" void fn_801EE0C8(RPSportsPhysicalPreviewScene* pObj) {
+void RPSportsPhysicalPreviewScene::LoadResource() {
     EGG::Archive* pLocal = RPSysResourceManager::LoadGameLocalArchive(-1, NULL);
 
-    pObj->mpMenu->create(
-        pLocal, RPSysResourceManager::instance()->mpStaticLocalArchive);
+    mpMenu->create(pLocal, RPSysResourceManager::instance()->mpStaticLocalArchive);
 
-    fn_801D59B8(pObj->mpMenuBgModel, NULL);
+    fn_801D59B8(mpMenuBgModel, NULL);
 
     RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
     void* pFile = RPSysResourceManager::GetFileFromArchive(
-        pLocal, lbl_803878D8 + 0x80 /* "menuCommon.arc" */, NULL);
+        pLocal, "menuCommon.arc" /* "menuCommon.arc" */, NULL);
     pAccessor->mountArchive(pFile, NULL);
-    pObj->mpLayout = RPSysLayout::create(
-        NULL, pAccessor, lbl_803878D8 + 0x8F /* "menuBg_00.brlyt" */);
+    mpLayout = RPSysLayout::create(NULL, pAccessor,
+                                   "menuBg_00.brlyt" /* "menuBg_00.brlyt" */);
+}
+
+/**
+ * @brief Sets up the preview menu and starts its stream sound
+ */
+void RPSportsPhysicalPreviewScene::Reset() {
+    mpMenu->init();
+    fn_801D5888(mpMenuBgModel);
+
+    int index = fn_801ED930(this);
+    fn_80206030(mpMenu, mUnk44 - 1);
+    fn_80205E98(mpMenu, index);
+
+    mState = 1;
+    mpWinMgr = RPSysSystemWinMgr::instance();
+
+    if (lbl_804BF708->mUnkB0 != 1) {
+        switch (index / 3) {
+        case 0:
+            RPSndAudioMgr::instance()->startStream(
+                "STRM_Measurement_Tns" /* "STRM_Measurement_Tns" */);
+            break;
+        case 1:
+            RPSndAudioMgr::instance()->startStream(
+                "STRM_Measurement_Bsb" /* "STRM_Measurement_Bsb" */);
+            break;
+        case 2:
+            RPSndAudioMgr::instance()->startStream(
+                "STRM_Measurement_Bow" /* "STRM_Measurement_Bow" */);
+            break;
+        case 3:
+            RPSndAudioMgr::instance()->startStream(
+                "STRM_Measurement_Gol" /* "STRM_Measurement_Gol" */);
+            break;
+        case 4:
+            RPSndAudioMgr::instance()->startStream(
+                "STRM_Measurement_Box" /* "STRM_Measurement_Box" */);
+            break;
+        }
+    } else {
+        RPSndAudioMgr::instance()->startStream(
+            "STRM_Measurement_Start" /* "STRM_Measurement_Start" */);
+    }
 }
 
 /**
@@ -173,62 +165,15 @@ extern "C" int fn_801ED930(void*) {
 }
 
 /**
- * @brief Sets up the preview menu and starts its stream sound
- *
- * @param pObj Scene
- */
-extern "C" void fn_801ED9DC(RPSportsPhysicalPreviewScene* pObj) {
-    pObj->mpMenu->init();
-    fn_801D5888(pObj->mpMenuBgModel);
-
-    int index = fn_801ED930(pObj);
-    fn_80206030(pObj->mpMenu, pObj->mUnk44 - 1);
-    fn_80205E98(pObj->mpMenu, index);
-
-    pObj->mState = 1;
-    pObj->mpWinMgr = RPSysSystemWinMgr::instance();
-
-    if (lbl_804BF708->mUnkB0 != 1) {
-        switch (index / 3) {
-        case 0:
-            RPSndAudioMgr::instance()->startStream(
-                lbl_803878D8 + 0x00 /* "STRM_Measurement_Tns" */);
-            break;
-        case 1:
-            RPSndAudioMgr::instance()->startStream(
-                lbl_803878D8 + 0x15 /* "STRM_Measurement_Bsb" */);
-            break;
-        case 2:
-            RPSndAudioMgr::instance()->startStream(
-                lbl_803878D8 + 0x2A /* "STRM_Measurement_Bow" */);
-            break;
-        case 3:
-            RPSndAudioMgr::instance()->startStream(
-                lbl_803878D8 + 0x3F /* "STRM_Measurement_Gol" */);
-            break;
-        case 4:
-            RPSndAudioMgr::instance()->startStream(
-                lbl_803878D8 + 0x54 /* "STRM_Measurement_Box" */);
-            break;
-        }
-    } else {
-        RPSndAudioMgr::instance()->startStream(
-            lbl_803878D8 + 0x69 /* "STRM_Measurement_Start" */);
-    }
-}
-
-/**
  * @brief Updates this scene
- *
- * @param pObj Scene
  */
-extern "C" void fn_801ED84C(RPSportsPhysicalPreviewScene* pObj) {
-    fn_801D57E4(pObj->mpMenuBgModel);
-    pObj->mpLayout->calc();
+void RPSportsPhysicalPreviewScene::Calculate() {
+    fn_801D57E4(mpMenuBgModel);
+    mpLayout->calc();
 
-    s32 state = pObj->mState;
+    s32 state = mState;
     if (state == 2) {
-        pObj->mState = 6;
+        mState = 6;
     } else if (state == 3) {
         return;
     } else if (state == 4) {
@@ -240,35 +185,31 @@ extern "C" void fn_801ED84C(RPSportsPhysicalPreviewScene* pObj) {
             (RPSysSceneCreator::ESportID)lbl_804BF708->mUnk04);
         RPSysSceneCreator::instance()->changeSceneAfterFade(scene, false);
     } else {
-        if (fn_80205E84(pObj->mpMenu)) {
+        if (fn_80205E84(mpMenu)) {
             RPSysSceneCreator::instance()->getSceneID(
                 (RPSysSceneCreator::ESportID)lbl_804BF708->mUnk04);
             RPSysSceneCreator::instance()->changeSceneAfterFade(2, false);
         } else {
-            pObj->mpMenu->calc();
-            fn_80205D10(pObj->mpMenu);
+            mpMenu->calc();
+            fn_80205D10(mpMenu);
         }
     }
 }
 
 /**
  * @brief Draws the preview when the current scene is active
- *
- * @param pObj Scene
  */
-extern "C" void fn_801ED7EC(RPSportsPhysicalPreviewScene* pObj) {
+void RPSportsPhysicalPreviewScene::UserDraw() {
     if ((u8)fn_801CEA8C() == 1 && fn_801CEA94() == 5) {
-        pObj->mpLayout->draw();
+        mpLayout->draw();
 
-        pObj->mpMenu->draw();
+        mpMenu->draw();
     }
 }
 
 /**
  * @brief Dispatches the menu object at 0x48
- *
- * @param pObj Scene
  */
-extern "C" void fn_801ED7D8(RPSportsPhysicalPreviewScene* pObj) {
-    pObj->mpMenu->unk1C();
+void RPSportsPhysicalPreviewScene::Exit() {
+    mpMenu->unk1C();
 }

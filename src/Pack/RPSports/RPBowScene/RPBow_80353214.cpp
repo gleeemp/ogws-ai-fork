@@ -87,12 +87,13 @@ extern "C" void fn_803534F4(Unk803CADC8* pObj) {
 }
 
 /**
- * @brief Updates the layout and the lane animations of the count layout
+ * @brief Advances the in and out animation of the count layout
  *
  * @param pObj Count layout to update
  * @param pState Scene state
  */
-extern "C" void fn_80353214(Unk803CADC8* pObj, RPBowSceneState* pState) {
+// fabricated
+static inline void UpdateInOut(Unk803CADC8* pObj, RPBowSceneState* pState) {
     int frame = -pState->unkC34;
 
     if ((pObj->mState == 0 || pObj->mState == 3) && pObj->unk04) {
@@ -118,6 +119,16 @@ extern "C" void fn_80353214(Unk803CADC8* pObj, RPBowSceneState* pState) {
     if (pObj->mState == 3 && pObj->mpLayout->isFinishedDynAnmOut()) {
         pObj->mState = 0;
     }
+}
+
+/**
+ * @brief Updates the layout and the lane animations of the count layout
+ *
+ * @param pObj Count layout to update
+ * @param pState Scene state
+ */
+extern "C" void fn_80353214(Unk803CADC8* pObj, RPBowSceneState* pState) {
+    UpdateInOut(pObj, pState);
 
     for (int i = 0; i < 5; i++) {
         s32 index = 1;

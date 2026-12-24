@@ -7,8 +7,8 @@
 #include <revolution/MTX.h>
 
 // Declarations of data defined in this unit
-nw4r::math::VEC3 lbl_804A4750;
-extern "C" GXColor lbl_804A4760[4];
+nw4r::math::VEC3 lbl_804A4750(0.0f, -1.0f, 0.0f);
+extern "C" const GXColor lbl_804A4760[4] = { EGG::DrawGX::RED, EGG::DrawGX::GREEN, EGG::DrawGX::BLUE, EGG::DrawGX::ORANGE };
 extern "C" u8 lbl_804BDC18[8];
 
 
@@ -164,28 +164,53 @@ extern "C" RPUtlVecRing* fn_801BB57C(RPUtlVecRing* pRing, u32 count) DECOMP_DONT
 extern "C" RPUtlByteRing* fn_801BB4A8(RPUtlByteRing* pRing, u32 size) DECOMP_DONT_INLINE;
 
 /**
+ * @brief Blends a point and its change into the last tracked ones
+ *
+ * @param pAnalyzer Analyzer
+ * @param p0 Last position
+ * @param p1 Last change of position
+ * @param[out] delta New change of position
+ * @param[out] pos New position
+ * @param x X position
+ * @param y Y position
+ * @param z Z position
+ */
+// fabricated
+static inline void Blend(RPUtlAccAnalyzer* pAnalyzer,
+                         const nw4r::math::VEC3* p0,
+                         const nw4r::math::VEC3* p1, nw4r::math::VEC3& delta,
+                         nw4r::math::VEC3& pos, f32 x, f32 y, f32 z) {
+    f32 dz = z - p0->z;
+    f32 dy = y - p0->y;
+    f32 dx = x - p0->x;
+    delta.z = dz;
+    delta.x = dx;
+    delta.y = dy;
+
+    f32 blend0 = pAnalyzer->mBlend0;
+    f32 pz = p0->z * (1.0f - blend0) + z * blend0;
+    f32 py = p0->y * (1.0f - blend0) + y * blend0;
+    f32 px = p0->x * (1.0f - blend0) + x * blend0;
+    pos.x = px;
+    pos.y = py;
+    pos.z = pz;
+
+    delta.x = p1->x * (1.0f - pAnalyzer->mBlend1) + delta.x * pAnalyzer->mBlend1;
+    delta.y = p1->y * (1.0f - pAnalyzer->mBlend1) + delta.y * pAnalyzer->mBlend1;
+    delta.z = p1->z * (1.0f - pAnalyzer->mBlend1) + delta.z * pAnalyzer->mBlend1;
+}
+
+/**
  * @brief Blends the specified point into the tracked state
  */
 extern "C" void fn_801BAF60(RPUtlAccAnalyzer* pAnalyzer, f32 x, f32 y, f32 z) {
     nw4r::math::VEC3* p0 = ((RPUtlVecRingVirt*)pAnalyzer->mpRing0)->get(0);
     nw4r::math::VEC3* p1 = ((RPUtlVecRingVirt*)pAnalyzer->mpRing1)->get(0);
 
-    nw4r::math::VEC3 pos;
     nw4r::math::VEC3 delta;
+    nw4r::math::VEC3 pos;
 
-    delta.x = x - p0->x;
-    delta.y = y - p0->y;
-    delta.z = z - p0->z;
-
-    f32 blend0 = pAnalyzer->mBlend0;
-    pos.x = p0->x * (1.0f - blend0) + x * blend0;
-    pos.y = p0->y * (1.0f - blend0) + y * blend0;
-    pos.z = p0->z * (1.0f - blend0) + z * blend0;
-
-    f32 blend1 = pAnalyzer->mBlend1;
-    delta.x = p1->x * (1.0f - blend1) + delta.x * blend1;
-    delta.y = p1->y * (1.0f - blend1) + delta.y * blend1;
-    delta.z = p1->z * (1.0f - blend1) + delta.z * blend1;
+    Blend(pAnalyzer, p0, p1, delta, pos, x, y, z);
 
     ((RPUtlVecRingVirt*)pAnalyzer->mpRing1)->push(&delta);
     ((RPUtlVecRingVirt*)pAnalyzer->mpRing0)->push(&pos);
@@ -195,28 +220,21 @@ extern "C" void fn_801BAF60(RPUtlAccAnalyzer* pAnalyzer, f32 x, f32 y, f32 z) {
 /**
  * @brief Pushes a byte into the ring buffer
  */
-extern "C" void fn_801BB0F0(RPUtlByteRing* pRing, u8* pValue) {
-    u8 value = *pValue;
-    u32 index = pRing->mIndex + 1;
-    index %= pRing->mCapacity;
-    pRing->mIndex = index;
-    pRing->mpEntries[index] = value;
+extern "C" void fn_801BB0F0(RPUtlByteRing* pRing, const u8* pValue) {
+    pRing->mIndex = (pRing->mIndex + 1) % pRing->mCapacity;
+    pRing->mpEntries[pRing->mIndex] = *pValue;
 }
 
 /**
  * @brief Pushes a vector into the ring buffer
  */
-extern "C" void fn_801BB11C(RPUtlVecRing* pRing, nw4r::math::VEC3* pValue) {
-    f32 x = pValue->x;
-    f32 y = pValue->y;
-    f32 z = pValue->z;
-    u32 index = pRing->mIndex + 1;
-    index %= pRing->mCapacity;
-    pRing->mIndex = index;
-    nw4r::math::VEC3* pEntry = &pRing->mpEntries[index];
-    pEntry->x = x;
-    pEntry->y = y;
-    pEntry->z = z;
+extern "C" void fn_801BB11C(RPUtlVecRing* pRing,
+                            const nw4r::math::VEC3* pValue) {
+    pRing->mIndex = (pRing->mIndex + 1) % pRing->mCapacity;
+    nw4r::math::VEC3* pEntry = &pRing->mpEntries[pRing->mIndex];
+    pEntry->x = pValue->x;
+    pEntry->y = pValue->y;
+    pEntry->z = pValue->z;
 }
 
 /**
@@ -228,6 +246,7 @@ extern "C" nw4r::math::VEC3* fn_801BB160(RPUtlVecRing* pRing, u32 index) {
     return &pRing->mpEntries[i];
 }
 
+// TODO(fork): 87.35% registers: FPR colouring and paired-single statement order in the delta block
 /**
  * @brief Updates the tracked position
  */
@@ -432,7 +451,7 @@ extern "C" u32 fn_801BB70C(RPUtlVecRing* pRing) {
 /**
  * @brief Sets the vector at the specified age
  */
-extern "C" void fn_801BB714(RPUtlVecRing* pRing, nw4r::math::VEC3* pValue,
+extern "C" void fn_801BB714(RPUtlVecRing* pRing, const nw4r::math::VEC3* pValue,
                            u32 index) {
     nw4r::math::VEC3* pEntries = pRing->mpEntries;
     u32 i = pRing->mIndex - index +
@@ -514,18 +533,4 @@ extern "C" void fn_801BB8BC(RPUtlByteRing* pRing, u8* pValue, u32 index) {
     u32 i = pRing->mIndex - index +
              (index > pRing->mIndex ? pRing->mCapacity : 0);
     pRing->mpEntries[i] = *pValue;
-}
-
-/**
- * @brief Static initializer for this unit
- */
-extern "C" void fn_801BB8EC() {
-    lbl_804A4750.x = 0.0f;
-    lbl_804A4750.y = -1.0f;
-    lbl_804A4750.z = 0.0f;
-
-    lbl_804A4760[0] = EGG::DrawGX::RED;
-    lbl_804A4760[1] = EGG::DrawGX::GREEN;
-    lbl_804A4760[2] = EGG::DrawGX::BLUE;
-    lbl_804A4760[3] = EGG::DrawGX::ORANGE;
 }

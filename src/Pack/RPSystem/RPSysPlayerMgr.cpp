@@ -155,10 +155,6 @@ static inline bool IsOldAddressEqual(const RPSysCoreAddress& rAddress,
 /**
  * @brief Tests whether the old data configuration for the current player
  * count is usable
- *
- * TODO(fork): 94.00% registers: the body agrees instruction for instruction,
- * but mwcc colours the saved GPR band one register higher than retail (r16 up
- * against r15 up) and the frame is 0x70 against 0x80.
  */
 bool RPSysPlayerMgr::isValidOldData() {
     // Can't use old data when people are sharing remotes
@@ -175,7 +171,7 @@ bool RPSysPlayerMgr::isValidOldData() {
         s32 relIdx = mPlayerNum;
         s32 absIdx = rel2Abs[--relIdx];
 
-        for (int i = absIdx; i < absIdx + mPlayerNum; i++) {
+        for (s32 i = absIdx; i < absIdx + mPlayerNum; i++) {
             if (mpOldData[i].dataSource != RFLDataSource_Official) {
                 continue;
             }
@@ -190,8 +186,8 @@ bool RPSysPlayerMgr::isValidOldData() {
         s32 player = 0;
         s32 found = 0;
 
-        for (int i = absIdx; i < absIdx + mPlayerNum; i++, player++) {
-            for (int j = absIdx; j < absIdx + mPlayerNum; j++) {
+        for (s32 i = absIdx; i < absIdx + mPlayerNum; i++, player++) {
+            for (s32 j = absIdx; j < absIdx + mPlayerNum; j++) {
                 if (!mpOldData[j].address.isValid()) {
                     continue;
                 }
@@ -208,7 +204,7 @@ bool RPSysPlayerMgr::isValidOldData() {
             }
         }
 
-        return found == mPlayerNum;
+        return mPlayerNum == found;
     }
 
     return false;

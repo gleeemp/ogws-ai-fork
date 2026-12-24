@@ -29,8 +29,6 @@ extern "C" void fn_8026E440(Unk8026E440* pObj, f32 f);
 
 // Extern Data
 extern "C" u8 lbl_804A7EB0[];
-extern "C" float lbl_804C3918;
-extern "C" float lbl_804C391C;
 u8 lbl_804BE3B0 = 1;
 float lbl_804BE3B4 = 20.0f;
 u8 lbl_804BE3CC = 1;

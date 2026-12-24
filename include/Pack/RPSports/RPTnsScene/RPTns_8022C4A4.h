@@ -1,5 +1,6 @@
 #ifndef RP_SPORTS_TNS_8022C4A4_H
 #define RP_SPORTS_TNS_8022C4A4_H
+#include <Pack/RPSports/RPTnsScene/RPTnsObjectPool.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
 #include <Pack/types_pack.h>
 
@@ -312,15 +313,12 @@ public:
 };
 
 /**
- * @brief Array of the two node lists fn_8022C708 moves nodes between
+ * @brief Pool whose lists fn_8022C708 moves entries between
  */
-class Unk8022C708Array {
+class Unk8022C708Array : public RPTnsObjectPool<Unk8022C708Obj> {
 public:
-    char unk00[0xC - 0x0];    // at 0x0
-    TListNodeList* mpListA; // at 0xC
-    TListNodeList* mpListB; // at 0x10
     char unk14[0x18 - 0x14]; // at 0x14
-    void* mpUnk18;          // at 0x18
+    void* mpUnk18;           // at 0x18
 };
 
 /**

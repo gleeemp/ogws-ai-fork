@@ -9,20 +9,20 @@ extern "C" nw4r::math::VEC3 lbl_804A4770;
 /**
  * @brief Initializes the basis vectors of the specified clipper
  */
-extern "C" void fn_801BE9BC(UnkViewClipper* pObj) {
-    nw4r::math::VEC3* p = &pObj->mPt3;
-    nw4r::math::VEC3* pRows = &pObj->mPt0;
+UnkViewClipper::UnkViewClipper() {
+    nw4r::math::VEC3* p = &mPt3;
+    nw4r::math::VEC3* pRows = &mPt0;
 
-    pObj->m00 = 0.0f;
-    pObj->m04 = 0.0f;
+    m00 = 0.0f;
+    m04 = 0.0f;
 
     do {
         *p = lbl_804A4770;
     } while (--p >= pRows);
 
-    pObj->mNormal = lbl_804A4770;
-    pObj->m44 = 0.0f;
-    pObj->mState = 0;
+    mNormal = lbl_804A4770;
+    m44 = 0.0f;
+    mState = 0;
 }
 
 /**
@@ -45,8 +45,8 @@ extern "C" void fn_801BE810(UnkViewClipper* pObj, f32 fov, f32 aspect, f32 angle
     pObj->m00 = halfW;
     pObj->m04 = halfH;
 
-    f32 tanFov =
-        tan(0.5f * angle * 0.7111111f * 0.024543693f);
+    f32 halfAngle = 0.5f * angle;
+    f32 tanFov = tan(halfAngle * 0.7111111f * 0.024543693f);
     f32 t = pObj->m00 * tanFov;
 
     f32 tx = t * fov / aspect;

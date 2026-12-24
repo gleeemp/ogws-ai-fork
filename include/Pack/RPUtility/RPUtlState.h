@@ -39,6 +39,11 @@ public:
         return mState;
     }
 
+    //! Gets the frames spent in the current state
+    f32 GetTimer() const {
+        return mTimer;
+    }
+
     //! Starts over in a state
     void Reset(T state = static_cast<T>(0)) {
         mPrevState = static_cast<T>(-1);

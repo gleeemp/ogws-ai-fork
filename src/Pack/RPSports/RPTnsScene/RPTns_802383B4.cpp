@@ -1,4 +1,5 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80234488.h>
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSystem/RPSysScene.h>
@@ -71,7 +72,7 @@ extern u32 lbl_804A6000[];
 /**
  * @brief Updates the tennis scene
  */
-extern "C" void fn_802383B4(void) {
+void Unk803C4888::unk0C() {
     Unk802383B4Ctx* pCtx = lbl_804BF768;
     Unk802383B4At30* p30 = pCtx->mpUnk30;
     void* p18 = pCtx->mpUnk18;

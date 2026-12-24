@@ -15,17 +15,7 @@ extern "C" void fn_801C46AC(void* pObj);
 extern "C" void fn_8028C598(Unk803C76C8* pThis);
 
 // Extern Data
-extern const f32 lbl_804C3E30;
-extern const f32 lbl_804C3E64;
-extern const f32 lbl_804C3E50;
-extern const f32 lbl_804C3E6C;
-extern const f32 lbl_804C3E70;
-extern const f32 lbl_804C3E40;
-extern const f32 lbl_804C3E60;
-extern const f32 lbl_804C3E38;
-extern const f32 lbl_804C3E3C;
 const u16 lbl_8038E088[10] = {22800, 22810, 22811, 22820, 22821, 22830, 22840, 22841, 22850, 22851};
-extern u8 lbl_803C7628[];
 extern const u8 lbl_8038E09C[];
 const char* lbl_803C7658[20] = {
     "bblGuide_00_inTitle_00.brlan",
@@ -56,22 +46,9 @@ DECL_SECTION(".sdata") extern const char* const lbl_804BE80C;
 DECL_SECTION(".sdata") extern const char* const lbl_804BE810;
 DECL_SECTION(".sdata2") extern u16 lbl_804C3E68;
 
-/**
- * @brief Object operated on by fn_8028C3F4
- */
-struct Unk8028C3F4 {
-    void* unk00;    // at 0x00
-    u8 pad04[0x28]; // at 0x04
-    f32 unk2C;      // at 0x2C
-    s32 unk30;      // at 0x30
-    s32 unk34;      // at 0x34
-    u8 unk38;       // at 0x38
-    u8 unk39;       // at 0x39
-};
-
 #define BSB_ANM_INIT(k)                                                       \
     mppAnmObj[k]->mFrameCtrl.mPlayMode = 0;                                    \
-    mppAnmObj[k]->mFrameCtrl.mUpdateRate = lbl_804C3E40;                       \
+    mppAnmObj[k]->mFrameCtrl.mUpdateRate = 1.0f;                       \
     {                                                                         \
         RPSysLytAnmObj* pAnm = mppAnmObj[k];                                   \
         pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;           \
@@ -159,9 +136,9 @@ void Unk803C76F0::unk20() {
                 switch (msg) {
                 case 0:
                     mpLayout->unbindAnmObj(mppAnmObj[0]);
-                    mppAnmObj[0]->mFrameCtrl.mUpdateRate = lbl_804C3E6C;
+                    mppAnmObj[0]->mFrameCtrl.mUpdateRate = -1.0f;
                     RPSysLytAnmObj* pAnm = mppAnmObj[0];
-                    pAnm->play((s16)(pAnm->getFrameMax() - lbl_804C3E70));
+                    pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
                     mppAnmObj[0]->mFrameCtrl.mPlayMode = 1;
                     RPSysLayout::bindAnmObjToPane(mppAnmObj[0], mppPane[0],
                                                   true);
@@ -187,7 +164,7 @@ void Unk803C76F0::unk20() {
 /**
  * @brief Restarts the guide animation with a message
  *
- * TODO(fork): a free function, not a member: RPBsb_80270474.cpp calls it by
+ * TODO(fork): a free function, not a member: RPBsbGame.cpp calls it by
  * this name, so renaming it would break the link.
  *
  * @param pThis Guide object
@@ -202,7 +179,7 @@ extern "C" void fn_8028DAC4(Unk803C76F0* pThis, s32 arg1, s32 arg2) {
     case 0:
         pThis->mpLayout->unbindAnmObj(pThis->mppAnmObj[0]);
         pThis->mppAnmObj[0]->mFrameCtrl.mPlayMode = 0;
-        pThis->mppAnmObj[0]->mFrameCtrl.mUpdateRate = lbl_804C3E70;
+        pThis->mppAnmObj[0]->mFrameCtrl.mUpdateRate = 1.0f;
         {
             RPSysLytAnmObj* pAnm = pThis->mppAnmObj[0];
             pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
@@ -233,7 +210,7 @@ extern "C" void fn_8028DAC4(Unk803C76F0* pThis, s32 arg1, s32 arg2) {
 /**
  * @brief Restarts the guide animation
  *
- * TODO(fork): a free function, not a member: RPBsb_80270474.cpp calls it by
+ * TODO(fork): a free function, not a member: RPBsbGame.cpp calls it by
  * this name, so renaming it would break the link.
  *
  * @param pThis Guide object
@@ -243,9 +220,9 @@ extern "C" void fn_8028D9E8(Unk803C76F0* pThis, s32 arg) {
     switch (arg) {
     case 0:
         pThis->mpLayout->unbindAnmObj(pThis->mppAnmObj[0]);
-        pThis->mppAnmObj[0]->mFrameCtrl.mUpdateRate = lbl_804C3E6C;
+        pThis->mppAnmObj[0]->mFrameCtrl.mUpdateRate = -1.0f;
         RPSysLytAnmObj* pAnm = pThis->mppAnmObj[0];
-        pAnm->play((s16)(pAnm->getFrameMax() - lbl_804C3E70));
+        pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
         pThis->mppAnmObj[0]->mFrameCtrl.mPlayMode = 1;
         RPSysLayout::bindAnmObjToPane(pThis->mppAnmObj[0], pThis->mppPane[0],
                                       true);
@@ -317,8 +294,8 @@ void Unk803C76C8::unk18() {
     f32 b;
     f32 a;
 
-    a = lbl_804C3E64;
-    b = lbl_804C3E50;
+    a = -1.0f;
+    b = 0.0f;
     mUnk2C = a;
     mUnk28 = 0;
     mUnk29 = 0;
@@ -352,20 +329,20 @@ void Unk803C76C8::unk20() {
         return;
     }
 
-    if (mUnk2C > lbl_804C3E50) {
-        mUnk2C -= lbl_804C3E40;
+    if (mUnk2C > 0.0f) {
+        mUnk2C -= 1.0f;
     }
 
     if (mUnk24 == 7) {
         for (i = 0; i < 7; i++) {
-            mppPane[i]->SetAlpha((u8)(lbl_804C3E38 * mUnk2C / lbl_804C3E3C));
+            mppPane[i]->SetAlpha((u8)(255.0f * mUnk2C / 20.0f));
         }
     }
 
-    if (lbl_804C3E50 == mUnk2C) {
+    if (0.0f == mUnk2C) {
         switch (mUnk24) {
         case 0:
-            mUnk2C = lbl_804C3E64;
+            mUnk2C = -1.0f;
             break;
         case 1:
             mUnk24 = 2;
@@ -577,63 +554,45 @@ void Unk803C76C8::unkC790(s32 mode, s32 arg) {
     mppTextBox[1]->setMessage(mpMessage, msgId, 0, 0);
 
     if (arg >= 0) {
-        f32 h = lbl_804C3E60 * (f32)arg - mUnk2C -
+        f32 h = 0.5f * (f32)arg - mUnk2C -
                 (f32)(mppAnmObj[7]->getFrameCtrl().mEndFrame -
                       mppAnmObj[7]->getFrameCtrl().mStartFrame);
         mUnk30 = h;
-        if (h < lbl_804C3E50) {
-            mUnk30 = lbl_804C3E50;
+        if (h < 0.0f) {
+            mUnk30 = 0.0f;
         }
     }
 }
 
 /**
- * @brief Constructor
- *
- * @param pObj Object to construct
- */
-extern "C" Unk8028C3F4* fn_8028C3F4(Unk8028C3F4* pObj) {
-    fn_801C46AC(pObj);
-    pObj->unk2C = lbl_804C3E30;
-    pObj->unk00 = lbl_803C7628;
-    pObj->unk30 = 0;
-    pObj->unk34 = 0;
-    pObj->unk38 = 0;
-    pObj->unk39 = 1;
-    return pObj;
-}
-
-/**
  * @brief Starts or ends the guide animation
- *
- * @param pObj Guide object
  */
-extern "C" void fn_8028C450(Unk803C76C8* pObj) {
+void Unk803C76C8::unkC450() {
     u8 i;
 
-    if (pObj->mUnk24 == 3) {
-        pObj->mUnk29 = 1;
-        pObj->mpLayout->unbindAnmObj(pObj->mppAnmObj[1]);
-        pObj->mppAnmObj[1]->mFrameCtrl.mPlayMode = 0;
-        pObj->mppAnmObj[1]->mFrameCtrl.mUpdateRate = lbl_804C3E40;
+    if (mUnk24 == 3) {
+        mUnk29 = 1;
+        mpLayout->unbindAnmObj(mppAnmObj[1]);
+        mppAnmObj[1]->mFrameCtrl.mPlayMode = 0;
+        mppAnmObj[1]->mFrameCtrl.mUpdateRate = 1.0f;
         {
-            RPSysLytAnmObj* pAnm = pObj->mppAnmObj[1];
+            RPSysLytAnmObj* pAnm = mppAnmObj[1];
             pAnm->mFrameCtrl.mFrame = (f32)pAnm->getFrameCtrl().mStartFrame;
             pAnm->mFrameCtrl.mFlags = 0;
             pAnm->mFrameCtrl.mIsEnabled = 1;
         }
-        RPSysLayout::bindAnmObjToPane(pObj->mppAnmObj[1], pObj->mppPane[0],
+        RPSysLayout::bindAnmObjToPane(mppAnmObj[1], mppPane[0],
                                       true);
-        pObj->mUnk18 = pObj->mppAnmObj[1]->getFrameCtrl().mEndFrame -
-                       pObj->mppAnmObj[1]->getFrameCtrl().mStartFrame;
-        pObj->mUnk2C = (f32)pObj->mUnk18;
-    } else if (pObj->mUnk24 == 6) {
-        pObj->mUnk29 = 1;
+        mUnk18 = mppAnmObj[1]->getFrameCtrl().mEndFrame -
+                       mppAnmObj[1]->getFrameCtrl().mStartFrame;
+        mUnk2C = (f32)mUnk18;
+    } else if (mUnk24 == 6) {
+        mUnk29 = 1;
     } else {
-        pObj->mUnk24 = 7;
-        pObj->mUnk2C = lbl_804C3E3C;
+        mUnk24 = 7;
+        mUnk2C = 20.0f;
         for (i = 0; i < 8; i++) {
-            pObj->mpLayout->unbindAnmObj(pObj->mppAnmObj[i]);
+            mpLayout->unbindAnmObj(mppAnmObj[i]);
         }
     }
 }
@@ -703,7 +662,7 @@ extern "C" void fn_8028C598(Unk803C76C8* pObj) {
 
     pObj->mUnk18 = 0;
     pObj->mpLayout->unbindAnmObj(pObj->mppAnmObj[anmIdx]);
-    pObj->mppAnmObj[anmIdx]->mFrameCtrl.mUpdateRate = lbl_804C3E50;
+    pObj->mppAnmObj[anmIdx]->mFrameCtrl.mUpdateRate = 0.0f;
     pObj->mppAnmObj[anmIdx]->mFrameCtrl.mFrame = (f32)frame;
     RPSysLayout::bindAnmObjToPane(pObj->mppAnmObj[anmIdx],
                                   pObj->mppPane[paneIdx], true);

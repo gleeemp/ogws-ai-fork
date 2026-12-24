@@ -12,6 +12,7 @@
 // Forward declarations
 class RPGrpCaptureTexture;
 class RPGrpModel;
+class RPGrpShadowTexture;
 class RPSysKokeshi;
 class RPSysKokeshiIcon;
 class RPUtlModelDebugObj;
@@ -95,8 +96,8 @@ public:
     };
 
     void* mpUnk4C;            // at 0x4C
-    void* mpUnk50;            // at 0x50
-    void* mpUnk54;            // at 0x54
+    RPGrpShadowTexture* mpUnk50; // at 0x50
+    RPGrpShadowTexture* mpUnk54; // at 0x54
     f32 mUnk58;               // at 0x58
     u8 mUnk5C;                // at 0x5C
     RPUtlModelDebugObj* mpUnk60;  // at 0x60

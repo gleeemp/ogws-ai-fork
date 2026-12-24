@@ -270,7 +270,8 @@ void RPSysStringUtility::GetStringHalfSizeDate(u32 year, u32 month, u32 day,
  * @param[out] pBuffer String buffer
  */
 void RPSysStringUtility::GetStringHalfSizeTime(u32 hour, u32 min,
-                                               wchar_t* pBuffer) {
+                                               wchar_t* pBuffer,
+                                               u32 /* maxLen */) {
     RPSysProjectLocal::EArea locale =
         RP_GET_INSTANCE(RPSysProjectLocal)->getLocale();
 

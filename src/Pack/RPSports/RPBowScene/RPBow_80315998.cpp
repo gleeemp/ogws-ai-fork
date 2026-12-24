@@ -2,27 +2,6 @@
 #include <Pack/RPSports/RPBowScene/RPBowSound.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
-// Declarations of data defined in other units
-extern u32 lbl_804BE960;
-extern f32 lbl_804C5B00;
-extern f32 lbl_804C5B04;
-extern f32 lbl_804C5B0C;
-extern f32 lbl_804C5B10;
-extern f32 lbl_804C5B08;
-extern f32 lbl_804C5B14;
-extern f32 lbl_804C5B28;
-extern f32 lbl_804C5B2C;
-extern f32 lbl_804C5B30;
-extern f32 lbl_804C5B34;
-extern f32 lbl_804C5B38;
-extern f32 lbl_804C5B3C;
-extern f32 lbl_804C5B40;
-
-/**
- * @brief Unused stub
- */
-extern "C" void fn_80316418() {}
-
 /**
  * @brief Writes a volume and a pitch into one of two sounds of the lane
  *
@@ -30,35 +9,35 @@ extern "C" void fn_80316418() {}
  * @param mode Chooses the sound, 0 for the first
  * @param value Blend input
  */
-extern "C" void fn_8031630C(TRPSndObject<4>* pObj, int mode, f32 value) {
+extern "C" void fn_8031630C(TRPSndObject<4, 4>* pObj, int mode, f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
     }
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
     nw4r::snd::SoundHandle* pHandle;
 
     if (mode == 0) {
-        pHandle = pObj->startSound(0x15UL, 0);
+        pHandle = pObj->startSound(0x15u, 0);
     } else {
-        pHandle = pObj->startSound(0x16UL, 0);
+        pHandle = pObj->startSound(0x16u, 0);
     }
 
     if (pHandle == NULL) {
         return;
     }
 
-    f32 alpha = lbl_804C5B0C * value + lbl_804C5B0C;
+    f32 alpha = 0.5f * value + 0.5f;
 
-    if (alpha > lbl_804C5B10) {
-        alpha = lbl_804C5B10;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
 
-    if (alpha < lbl_804C5B00) {
-        alpha = lbl_804C5B00;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
 
     pHandle->SetVolume(alpha, 0);
@@ -66,7 +45,7 @@ extern "C" void fn_8031630C(TRPSndObject<4>* pObj, int mode, f32 value) {
     nw4r::snd::detail::BasicSound* pSound =
         pHandle->detail_GetAttachedSound();
     if (pSound != NULL) {
-        pSound->SetPitch(lbl_804C5B3C * value + lbl_804C5B38);
+        pSound->SetPitch(0.2f * value + 0.9f);
     }
 }
 
@@ -77,20 +56,20 @@ extern "C" void fn_8031630C(TRPSndObject<4>* pObj, int mode, f32 value) {
  * @param mode Chooses the sound, 0 for the first
  * @param value Blend input
  */
-extern "C" void fn_8031617C(TRPSndObject<4>* pObj, int mode, f32 value) {
+extern "C" void fn_8031617C(TRPSndObject<4, 4>* pObj, int mode, f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
     }
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
     f32 blend;
 
-    if (lbl_804C5B10 == value && lbl_804C5B10 == lbl_804BF9A0) {
+    if (1.0f == value && 1.0f == lbl_804BF9A0) {
         f32 rnd = RPUtlRandom::getF32();
-        rnd = lbl_804C5B40 * rnd;
+        rnd = 0.15f * rnd;
         blend = value - rnd;
     } else {
         blend = value;
@@ -101,23 +80,23 @@ extern "C" void fn_8031617C(TRPSndObject<4>* pObj, int mode, f32 value) {
     nw4r::snd::SoundHandle* pHandle;
 
     if (mode == 0) {
-        pHandle = pObj->startSound(0x19UL, 0);
+        pHandle = pObj->startSound(0x19u, 0);
     } else {
-        pHandle = pObj->startSound(0x1aUL, 0);
+        pHandle = pObj->startSound(0x1au, 0);
     }
 
     if (pHandle == NULL) {
         return;
     }
 
-    f32 alpha = lbl_804C5B0C * blend + lbl_804C5B0C;
+    f32 alpha = 0.5f * blend + 0.5f;
 
-    if (alpha > lbl_804C5B10) {
-        alpha = lbl_804C5B10;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
 
-    if (alpha < lbl_804C5B00) {
-        alpha = lbl_804C5B00;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
 
     pHandle->SetVolume(alpha, 0);
@@ -125,7 +104,7 @@ extern "C" void fn_8031617C(TRPSndObject<4>* pObj, int mode, f32 value) {
     nw4r::snd::detail::BasicSound* pSound =
         pHandle->detail_GetAttachedSound();
     if (pSound != NULL) {
-        pSound->SetPitch(lbl_804C5B3C * blend + lbl_804C5B38);
+        pSound->SetPitch(0.2f * blend + 0.9f);
     }
 }
 
@@ -136,35 +115,35 @@ extern "C" void fn_8031617C(TRPSndObject<4>* pObj, int mode, f32 value) {
  * @param mode Chooses the sound, 0 for the first
  * @param value Blend input
  */
-extern "C" void fn_80316070(TRPSndObject<4>* pObj, int mode, f32 value) {
+extern "C" void fn_80316070(TRPSndObject<4, 4>* pObj, int mode, f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
     }
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
     nw4r::snd::SoundHandle* pHandle;
 
     if (mode == 0) {
-        pHandle = pObj->startSound(0x1bUL, 0);
+        pHandle = pObj->startSound(0x1bu, 0);
     } else {
-        pHandle = pObj->startSound(0x1cUL, 0);
+        pHandle = pObj->startSound(0x1cu, 0);
     }
 
     if (pHandle == NULL) {
         return;
     }
 
-    f32 alpha = lbl_804C5B0C * value + lbl_804C5B0C;
+    f32 alpha = 0.5f * value + 0.5f;
 
-    if (alpha > lbl_804C5B10) {
-        alpha = lbl_804C5B10;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
 
-    if (alpha < lbl_804C5B00) {
-        alpha = lbl_804C5B00;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
 
     pHandle->SetVolume(alpha, 0);
@@ -172,7 +151,7 @@ extern "C" void fn_80316070(TRPSndObject<4>* pObj, int mode, f32 value) {
     nw4r::snd::detail::BasicSound* pSound =
         pHandle->detail_GetAttachedSound();
     if (pSound != NULL) {
-        pSound->SetPitch(lbl_804C5B3C * value + lbl_804C5B38);
+        pSound->SetPitch(0.2f * value + 0.9f);
     }
 }
 
@@ -183,28 +162,28 @@ extern "C" void fn_80316070(TRPSndObject<4>* pObj, int mode, f32 value) {
  * @param mode Chooses the sound within the pair, 0 for the first
  * @param value Blend input
  */
-extern "C" void fn_80315F14(TRPSndObject<4>* pObj, int mode, f32 value) {
+extern "C" void fn_80315F14(TRPSndObject<4, 4>* pObj, int mode, f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
     }
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
     nw4r::snd::SoundHandle* pHandle;
 
-    if (value > lbl_804C5B2C) {
+    if (value > 0.7f) {
         if (mode == 0) {
-            pHandle = pObj->startSound(0x1eUL, 0);
+            pHandle = pObj->startSound(0x1eu, 0);
         } else {
-            pHandle = pObj->startSound(0x1fUL, 0);
+            pHandle = pObj->startSound(0x1fu, 0);
         }
     } else {
         if (mode == 0) {
-            pHandle = pObj->startSound(0x20UL, 0);
+            pHandle = pObj->startSound(0x20u, 0);
         } else {
-            pHandle = pObj->startSound(0x21UL, 0);
+            pHandle = pObj->startSound(0x21u, 0);
         }
     }
 
@@ -212,14 +191,14 @@ extern "C" void fn_80315F14(TRPSndObject<4>* pObj, int mode, f32 value) {
         return;
     }
 
-    f32 alpha = lbl_804C5B0C * value + lbl_804C5B0C;
+    f32 alpha = 0.5f * value + 0.5f;
 
-    if (alpha > lbl_804C5B10) {
-        alpha = lbl_804C5B10;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
 
-    if (alpha < lbl_804C5B00) {
-        alpha = lbl_804C5B00;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
 
     pHandle->SetVolume(alpha, 0);
@@ -227,7 +206,7 @@ extern "C" void fn_80315F14(TRPSndObject<4>* pObj, int mode, f32 value) {
     nw4r::snd::detail::BasicSound* pSound =
         pHandle->detail_GetAttachedSound();
     if (pSound != NULL) {
-        pSound->SetPitch(lbl_804C5B3C * value + lbl_804C5B38);
+        pSound->SetPitch(0.2f * value + 0.9f);
     }
 }
 
@@ -241,6 +220,8 @@ extern "C" void fn_80315F14(TRPSndObject<4>* pObj, int mode, f32 value) {
  * @param value Volume
  */
 extern "C" void fn_80315DB0(RPBowBallSndObject* pObj, f32 value) {
+    static u32 lbl_804BE960 = 0x12345678;
+
     if (lbl_804BF9A4 == 1) {
         return;
     }
@@ -272,18 +253,18 @@ extern "C" void fn_80315DB0(RPBowBallSndObject* pObj, f32 value) {
     pObj->field_0x84++;
 
     nw4r::snd::SoundHandle* pHandle =
-        pObj->startSoundWithRemotePlayer(index + 0x23, 0);
+        pObj->startSound((u32)(index + 0x23), 0);
 
     if (pHandle == NULL) {
         return;
     }
 
-    if (value > lbl_804C5B10) {
-        value = lbl_804C5B10;
+    if (value > 1.0f) {
+        value = 1.0f;
     }
 
-    if (value < lbl_804C5B00) {
-        value = lbl_804C5B00;
+    if (value < 0.0f) {
+        value = 0.0f;
     }
 
     pHandle->SetVolume(value, 0);
@@ -297,7 +278,7 @@ extern "C" void fn_80315DB0(RPBowBallSndObject* pObj, f32 value) {
  * @param variant Chooses within the pair
  * @param value Blend input
  */
-extern "C" void fn_80315C58(TRPSndObject<4>* pObj, u32 soundId, int variant,
+extern "C" void fn_80315C58(TRPSndObject<4, 4>* pObj, u32 soundId, int variant,
                             f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
@@ -305,23 +286,23 @@ extern "C" void fn_80315C58(TRPSndObject<4>* pObj, u32 soundId, int variant,
 
     nw4r::snd::SoundHandle* pHandle = NULL;
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
     if (soundId == 0x11) {
         if (variant == 0) {
-            pHandle = pObj->VF_0x80(0x11UL, 0);
+            pHandle = pObj->holdSound(0x11u, 0);
         } else {
-            pHandle = pObj->VF_0x80(0x12UL, 0);
+            pHandle = pObj->holdSound(0x12u, 0);
         }
     }
 
     if (soundId == 0x13) {
         if (variant == 0) {
-            pHandle = pObj->VF_0x80(0x13UL, 0);
+            pHandle = pObj->holdSound(0x13u, 0);
         } else {
-            pHandle = pObj->VF_0x80(0x14UL, 0);
+            pHandle = pObj->holdSound(0x14u, 0);
         }
     }
 
@@ -329,14 +310,14 @@ extern "C" void fn_80315C58(TRPSndObject<4>* pObj, u32 soundId, int variant,
         return;
     }
 
-    f32 alpha = lbl_804C5B34 * value;
+    f32 alpha = 2.0f * value;
 
-    if (alpha > lbl_804C5B10) {
-        alpha = lbl_804C5B10;
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
     }
 
-    if (alpha < lbl_804C5B00) {
-        alpha = lbl_804C5B00;
+    if (alpha < 0.0f) {
+        alpha = 0.0f;
     }
 
     pHandle->SetVolume(alpha, 0);
@@ -350,16 +331,16 @@ extern "C" void fn_80315C58(TRPSndObject<4>* pObj, u32 soundId, int variant,
  * @param mode Chooses the upper clamp bound, 0 for the lower one
  * @param value Blend input
  */
-extern "C" void fn_80315A88(TRPSndObject<4>* pObj, u32 id, int mode, f32 value) {
+extern "C" void fn_80315A88(TRPSndObject<4, 4>* pObj, u32 id, int mode, f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
     }
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
-    nw4r::snd::SoundHandle* pHandle = pObj->startSoundWithRemotePlayer(id, 0);
+    nw4r::snd::SoundHandle* pHandle = pObj->startSound(id, 0);
 
     if (pHandle == NULL) {
         return;
@@ -367,52 +348,52 @@ extern "C" void fn_80315A88(TRPSndObject<4>* pObj, u32 id, int mode, f32 value) 
 
     if (mode == 0) {
         if (id == 2) {
-            f32 alpha = lbl_804C5B2C * value + lbl_804C5B28;
+            f32 alpha = 0.7f * value + 0.3f;
 
-            if (alpha > lbl_804C5B10) {
-                alpha = lbl_804C5B10;
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
             }
 
-            if (alpha < lbl_804C5B00) {
-                alpha = lbl_804C5B00;
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
             }
 
             pHandle->SetVolume(alpha, 0);
         } else {
-            f32 alpha = lbl_804C5B2C * value + lbl_804C5B28;
+            f32 alpha = 0.7f * value + 0.3f;
 
-            if (alpha > lbl_804C5B10) {
-                alpha = lbl_804C5B10;
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
             }
 
-            if (alpha < lbl_804C5B00) {
-                alpha = lbl_804C5B00;
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
             }
 
             pHandle->SetVolume(alpha, 0);
         }
     } else {
         if (id == 2) {
-            f32 alpha = lbl_804C5B2C * value + lbl_804C5B28;
+            f32 alpha = 0.7f * value + 0.3f;
 
-            if (alpha > lbl_804C5B10) {
-                alpha = lbl_804C5B10;
+            if (alpha > 1.0f) {
+                alpha = 1.0f;
             }
 
-            if (alpha < lbl_804C5B00) {
-                alpha = lbl_804C5B00;
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
             }
 
             pHandle->SetVolume(alpha, 0);
         } else {
-            f32 alpha = lbl_804C5B2C * value + lbl_804C5B28;
+            f32 alpha = 0.7f * value + 0.3f;
 
-            if (alpha > lbl_804C5B30) {
-                alpha = lbl_804C5B30;
+            if (alpha > 0.8f) {
+                alpha = 0.8f;
             }
 
-            if (alpha < lbl_804C5B00) {
-                alpha = lbl_804C5B00;
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
             }
 
             pHandle->SetVolume(alpha, 0);
@@ -428,17 +409,17 @@ extern "C" void fn_80315A88(TRPSndObject<4>* pObj, u32 id, int mode, f32 value) 
  * @param count Number of items, clamped to 20
  * @param value Blend input
  */
-extern "C" void fn_80315998(TRPSndObject<4>* pObj, u32 id, int count,
+extern "C" void fn_80315998(TRPSndObject<4, 4>* pObj, u32 id, int count,
                             f32 value) {
     if (lbl_804BF9A4 == 1) {
         return;
     }
 
-    if (value < lbl_804C5B04) {
+    if (value < 0.002f) {
         return;
     }
 
-    nw4r::snd::SoundHandle* pHandle = pObj->startSoundWithRemotePlayer(id, 0);
+    nw4r::snd::SoundHandle* pHandle = pObj->startSound(id, 0);
 
     if (pHandle == NULL) {
         return;
@@ -448,16 +429,16 @@ extern "C" void fn_80315998(TRPSndObject<4>* pObj, u32 id, int count,
         count = 0x14;
     }
 
-    f32 alpha = lbl_804C5B0C * value + lbl_804C5B0C;
-    f32 scale = lbl_804C5B14 * (f32)count + lbl_804C5B10;
-    f32 result = alpha * scale + lbl_804C5B08;
+    f32 alpha = 0.5f * value + 0.5f;
+    f32 scale = (-0.05f) * (f32)count + 1.0f;
+    f32 result = alpha * scale + 0.1f;
 
-    if (result > lbl_804C5B10) {
-        result = lbl_804C5B10;
+    if (result > 1.0f) {
+        result = 1.0f;
     }
 
-    if (result < lbl_804C5B00) {
-        result = lbl_804C5B00;
+    if (result < 0.0f) {
+        result = 0.0f;
     }
 
     pHandle->SetVolume(result, 0);

@@ -88,6 +88,7 @@ struct RPGolClubState {
 //! sampled club value tables behind the icon index at +0x1C.
 class RPGolClub : public RP_DEBUG_STUB_1 {
 public:
+    RPGolClub();
     virtual ~RPGolClub() {} // at 0x8
 
     RPGolClubSound* mpSound; // at 0x4
@@ -159,6 +160,11 @@ class RPGolClub7E88 : public RP_DEBUG_STUB_1 {
 public:
     virtual ~RPGolClub7E88() {} // at 0x8
     virtual void V0();          // at 0xC
+
+    //! Gets the radius of the circle the search tests
+    f32 GetRadius() const {
+        return mUnk29C;
+    }
 
     u8* mp4;                   // at 0x4 (0xC-byte vertex array indexed by RPGolKColEntry::m4)
     u8* mp8;                   // at 0x8 (0xC-byte vertex array indexed by m6/m8/mA/mC)

@@ -720,8 +720,9 @@ void Unk802EB22CCam::Reset() {
 
 // Extern Data
 
-// TODO(fork): 92.88% registers and frame: the curve evaluation's float registers differ and
-// our frame is 0x40 against retail's 0x50 because retail keeps one temporary in f31.
+// TODO(fork): 95.03% registers: the curve evaluation's FPR map differs; retail has all 14
+// volatile FPRs live at `a` and spills it to f31, ours coalesces y0 - y1 into the dying y1
+// register, leaving one free. Expression, member and declaration orders were swept.
 /**
  * @brief Computes the glove's blend factor and stores it as a byte
  */
@@ -737,13 +738,13 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
     f32 vec[3];
     nw4r::math::VEC3 dotVec;
     f32 z;
-    f32 lo;
+    f32 lo = pCam->mUnk3F0;
     f32 hi;
-    f32 t;
-    f32 s;
     f32 angle;
     f32 dot;
+    f32 t;
     f32 r;
+    f32 s;
     f32 blend;
     f32 m;
 
@@ -753,7 +754,6 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
         (Vec*)vec);
 
     z = -vec[2];
-    lo = pCam->mUnk3F0;
     hi = pCam->mUnk3F4;
     if (z <= lo) {
         t = lbl_804C50F0;
@@ -769,9 +769,9 @@ extern "C" void fn_802E9774(void* pObj, u8* pOut) {
         f32 u = p / (sCameraCurve4.mX1 - sCameraCurve4.mX0);
         f32 u2 = u * u;
         f32 v = u2 - u;
+        f32 y0 = sCameraCurve4.mY0;
         f32 slope0 = sCameraCurve4.mSlope0;
         f32 slope1 = sCameraCurve4.mSlope1;
-        f32 y0 = sCameraCurve4.mY0;
         f32 y1 = sCameraCurve4.mY1;
         f32 a = slope0 * v + slope0;
         f32 b = (u + u) * v - u2;
@@ -832,7 +832,12 @@ static inline void RotateByQuat(const nw4r::math::QUAT& rQuat,
 /**
  * @brief Places the fight camera
  */
-// TODO(fork): 90.49% vector temporaries, the quaternion rotation and register order
+// TODO(fork): 92.89% registers: the manager pointer's scratch register in the
+// opening block and the two curve evaluations' float registers. Retail keeps a
+// branch for the boxer's type, but a ternary, a default plus if and an if/else
+// all fold to one select, so that branch is not reachable from source; the
+// quaternion's scalar part is assigned before its vector parts, which is the
+// one shape that moved.
 extern "C" void fn_802E9974(Unk802EB22CCam* pCam) {
     f32 time = static_cast<UnkBoxScene*>(lbl_804BF958)->mpRound->mUnk14;
     pCam->mUnk46C = pCam->mUp;
@@ -849,10 +854,7 @@ extern "C" void fn_802E9974(Unk802EB22CCam* pCam) {
             UnkBoxer* pBoxer = static_cast<UnkBoxScene*>(lbl_804BF958)
                                    ->mpMgr->mpPlayers[far];
 
-            u32 type = 6;
-            if (pBoxer->mUnk3D4 == 0) {
-                type = 5;
-            }
+            u32 type = pBoxer->mUnk3D4 == 0 ? 5 : 6;
             fn_802E8CD4(pCam, far, type, &pCam->mUnk460);
 
             nw4r::math::VEC3 target;
@@ -917,14 +919,14 @@ extern "C" void fn_802E9974(Unk802EB22CCam* pCam) {
                 NW4R_MATH_RAD_TO_FIDX(0.5f * (0.7853982f * turn)));
 
             nw4r::math::QUAT quat;
+            quat.w = cos;
             quat.x = pCam->mUnk454.x * sin;
             quat.y = pCam->mUnk454.y * sin;
             quat.z = pCam->mUnk454.z * sin;
-            quat.w = cos;
 
             RotateByQuat(quat, offset, offset);
 
-            pCam->mUnk43C = pCam->mTarget + offset;
+            nw4r::math::VEC3Add(&pCam->mUnk43C, &pCam->mTarget, &offset);
         }
 
         pCam->mUnk448 += 0.05f;
@@ -960,7 +962,7 @@ extern "C" void fn_802E9974(Unk802EB22CCam* pCam) {
         pCam->mUnk49C = pCam->mUnk43C;
         pCam->mUnk484 = pCam->mUnk424;
 
-        if (pRound->mUnk29 &
+        if (static_cast<UnkBoxScene*>(lbl_804BF958)->mpRound->mUnk29 &
             (1 << pCam->mpStage->mNo)) {
             pCam->mUnk40C = 1.0f;
         }
@@ -1041,13 +1043,17 @@ static inline void LerpPos(nw4r::math::VEC3* pOut,
 /**
  * @brief Moves the fight camera after the boxer it follows
  */
-// TODO(fork): 85.78% registers and stack slots, the order of the curve and
-// matrix operations, and the inline forms of the round flag tests
+// TODO(fork): 91.52% registers: the round's hit queries now inline without
+// IsDown's own result local, which is what moved, and the first few hundred
+// instructions are identical to retail's; what is left is one float register
+// at the head (ours takes f0 where retail starts at f1) and the curve and
+// matrix blocks that inherit that shift.
 extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
+    f32 step = lbl_804BDC30;
+
     pCam->mUnk3FC = pCam->mUnk3FC * (1.0f - pCam->mUnk288) +
                     pCam->mUnk400 * pCam->mUnk288;
 
-    f32 step = lbl_804BDC30;
     UnkViewParam* pParam = pCam->mpViewParam;
     UnkBoxer* pBoxer = pCam->mpStage;
 
@@ -1086,34 +1092,34 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
                           pCam->mViewBase.mValue[1] * speed,
                           pCam->mViewBase.mValue[2] * speed);
 
+    f32 rateDown = 0.4f;
     fn_801C734C(&pCam->mValue0, &input.x, pCam->mViewBase.mValue[3], rate.x,
-                rate.x * 0.4f);
+                rate.x * rateDown);
     fn_801C734C(&pCam->mValue1, &input.y, pCam->mViewBase.mValue[4], rate.y,
-                rate.y * 0.4f);
+                rate.y * rateDown);
     fn_801C734C(&pCam->mValue2, &input.z, pCam->mViewBase.mValue[5], rate.z,
-                rate.z * 0.4f);
+                rate.z * rateDown);
 
     nw4r::math::VEC3 center;
     nw4r::math::VEC3 target(pCam->mValue0.mValue, pCam->mValue1.mValue,
                             pCam->mpStage
                                 ->mpArm->mUnk40);
 
-    f32 heightGoal;
-    f32 baseGoal;
-    f32 sideGoal;
-    f32 pitchGoal;
+    f32 sideGoal = pParam->mPair1.x;
+    f32 heightGoal = pParam->mPair5.x;
+    f32 baseGoal = pParam->mPair3.x;
+    f32 pitchGoal = pParam->mPair7.x;
     if (target.z < 0.0f) {
         f32 amount = -target.z;
-        heightGoal = pParam->mPair5.x + amount * pParam->mPair6.x;
-        baseGoal = pParam->mPair3.x + amount * pParam->mPair4.x;
-        sideGoal = pParam->mPair1.x + amount * pParam->mPair2.x;
-        pitchGoal = pParam->mPair7.x + amount * pParam->mPair8.x;
+        heightGoal += amount * pParam->mPair6.x;
+        baseGoal += amount * pParam->mPair4.x;
+        sideGoal += amount * pParam->mPair2.x;
+        pitchGoal += amount * pParam->mPair8.x;
     } else {
-        heightGoal =
-            pParam->mPair5.x + target.z * pParam->mPair5.y;
-        baseGoal = pParam->mPair3.x + target.z * pParam->mPair3.y;
-        sideGoal = pParam->mPair1.x + target.z * pParam->mPair1.y;
-        pitchGoal = pParam->mPair7.x + target.z * pParam->mPair7.y;
+        heightGoal += target.z * pParam->mPair5.y;
+        baseGoal += target.z * pParam->mPair3.y;
+        sideGoal += target.z * pParam->mPair1.y;
+        pitchGoal += target.z * pParam->mPair7.y;
     }
 
     pCam->mUnk284 = pCam->mUnk284 * (1.0f - pParam->mPair2.y) +
@@ -1130,13 +1136,12 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
         pCam->mUnk404 = 1.0f;
     }
 
-    f32 curve = sCameraCurve1.Eval(
-        pCam->mpStage->mUnk3CC / 3.0f);
-
     center.x = axisY.x * pCam->mUnk284 + basePos.x;
     center.y = axisY.y * pCam->mUnk284 + basePos.y;
     center.z = axisY.z * pCam->mUnk284 + basePos.z;
 
+    f32 curve = sCameraCurve1.Eval(
+        pCam->mpStage->mUnk3CC / 3.0f);
     nw4r::math::VEC3 offset(target.x * pParam->mPair0.x,
                             target.y * pParam->mPair0.y,
                             target.z * pParam->mUnkC.x);
@@ -1161,8 +1166,9 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
         weight = 1.0f;
     }
 
-    f32 follow = pCam->mUnk418 > weight ? 0.1f : 0.95f;
-    pCam->mUnk418 = pCam->mUnk418 * (1.0f - follow) + weight * follow;
+    f32 current = pCam->mUnk418;
+    f32 follow = current > weight ? 0.1f : 0.95f;
+    pCam->mUnk418 = current * (1.0f - follow) + weight * follow;
 
     UnkBoxRound* pRound = static_cast<UnkBoxScene*>(lbl_804BF958)->mpRound;
     u8 no = pCam->mpStage->mNo;
@@ -1248,8 +1254,9 @@ extern "C" void fn_802EA170(Unk802EB22CCam* pCam) {
     rootAxis.y = rootMtx.m[1][2];
     rootAxis.z = rootMtx.m[2][2];
 
-    f32 angle = 0.024543693f * nw4r::math::Atan2FIdx(rootAxis.z, rootAxis.y) -
-                1.5707964f;
+    f32 spin = 0.024543693f *
+                nw4r::math::Atan2FIdx(rootAxis.z, rootAxis.y);
+    f32 angle = spin - 1.5707964f;
     if (angle < -1.5707964f) {
         angle = -1.5707964f;
     } else if (angle > 1.5707964f) {

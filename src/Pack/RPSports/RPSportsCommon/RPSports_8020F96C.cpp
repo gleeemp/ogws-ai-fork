@@ -38,7 +38,8 @@ extern "C" void fn_801D017C(Vec2* pDst, const Vec2* pSrc);
 extern "C" bool fn_801CEAC8(void* pObj, s32 playerNo);
 extern "C" void fn_801CEA9C(void* pObj, s32 playerNo);
 extern "C" void fn_802131C8(Unk80213E14Socket* pObj, s32* pRing, void* pArg,
-                            s32 a, s32 b, s32 c, void* pMode, void* pArg2);
+                            s32 a, s32 b, s32 c, void* pMode,
+                            const void* pArg2);
 extern "C" void fn_80213E14(void* pObj, s32* pRing, void* pArg, s32 mode,
                             void* pMode, s32 flag);
 extern "C" void fn_80213B60(void* pObj, s32* pRing, void* pArg, s32 a,
@@ -209,13 +210,11 @@ extern "C" void fn_80212000(Unk803C36C8* pObj, u8* pArg) {
     fn_80211B60((Unk80213E14Socket*)pObj, pArg, a, b, c, 0);
 }
 
-// TODO(fork): 99.05% scheduling: the pRecord->mpArg0 load sits after the
-// prologue saves where retail has it before them; the rest matches.
 /**
  * @brief Appends one event of a completed physical test to the socket ring
  */
 extern "C" void fn_80211CB4(Unk80213E14Socket* pObj,
-                            Unk80211CB4Record* pRecord) {
+                            const Unk80211CB4Record* pRecord) {
     Unk80211CB4RecordArg* pArg0 = pRecord->mpArg0;
     pObj->mCount = 0;
     pObj->mUnk14 = 0;
@@ -1023,8 +1022,11 @@ extern "C" u32 fn_8021010C(int kind) {
     return width + 0x28;
 }
 
-// TODO(fork): 96.78% registers: the four pNames base-pointer temporaries and the
-// callee-saved band (pNames r31, loop pointers r29/r30) still differ from retail.
+// TODO(fork): 96.78% registers: retail materialises four `pNames + k` group bases
+// (and so keeps pNames in r31 and the walk pointers in r29/r30). This MWCC folds
+// every spelling tried into the table's own base register: a local const char**
+// per group, a pointer for the loop, the table indexed directly (much worse, the
+// loop loses its walk pointer), and const element types. The body and score stand.
 /**
  * @brief Creates the layout animation objects used by the sports common screen
  *

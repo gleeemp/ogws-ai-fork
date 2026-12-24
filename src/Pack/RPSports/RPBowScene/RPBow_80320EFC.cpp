@@ -37,11 +37,13 @@ static inline f32 InterpolateTable(f32 value, const f32* pTable, s32 count,
     }
 
     if (index >= count - 1) {
-        return pTable[(count - 1) + ofs];
+        index = count - 1;
+        return pTable[index + ofs];
     }
 
+    s32 next = index + 1;
     f32 lo = pTable[index + ofs];
-    f32 hi = pTable[index + 1 + ofs];
+    f32 hi = pTable[next + ofs];
     return frac * (hi - lo) + lo;
 }
 
@@ -55,11 +57,13 @@ static inline f32 InterpolateTablePair(f32 value, const f32* pTable,
     }
 
     if (index >= count - 1) {
-        return pTable[(count - 1) * stride + ofs];
+        index = count - 1;
+        return pTable[index * stride + ofs];
     }
 
+    s32 next = index + 1;
     f32 lo = pTable[index * stride + ofs];
-    f32 hi = pTable[(index + 1) * stride + ofs];
+    f32 hi = pTable[next * stride + ofs];
     return frac * (hi - lo) + lo;
 }
 
@@ -87,36 +91,6 @@ static inline f32 NormalizeAngle(f32 angle) {
     }
 
     return angle;
-}
-
-/**
- * @brief Destroys and optionally frees the specified sound actor
- *
- * @param pObj Object to destroy
- * @param freeFlag Whether the object should be freed
- * @return Destroyed object
- *
- * TODO(fork): the nested null tests and the two explicit base destructors are
- * the destructor body the compiler inlined for the original's own `~T()`:
- * retail keeps four null tests (three before the handle set, one before the
- * base) and `pObj->~RPBowSoundActor()` cannot spell them, because it dispatches
- * through the vtable (50.09%) and the single-test form lands at 97.78%.
- */
-extern "C" void* fn_80323680(RPBowSoundActor* pObj, int freeFlag) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            if (pObj != NULL) {
-                pObj->TRPSndAudioHandles<8>::~TRPSndAudioHandles();
-                pObj->RPSndAudioActorBase::~RPSndAudioActorBase();
-            }
-        }
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
 }
 
 /**
@@ -302,21 +276,43 @@ extern "C" void fn_801C39E4();
 extern "C" char lbl_803929E0[];
 extern "C" f32 lbl_804BF9B0[2];
 
+// TODO(fork): 85.44% big: naming the trig results of the arm line and the five
+// marks moved 78.30 to 81.99, the two table inlines clamping on a named `index`
+// added 0.55 more, and 85.44 came from writing the guide loops' and the two
+// flag-11/12 blocks' constants as the c570/c200/c350/c330 locals this function
+// already declares: a folded literal (`350.0f - 330.0f` -> 20.0f) and a named
+// local compile to different pool entries, which is what the 696 line difference
+// was mostly made of. What is left is one float register map over the whole
+// body: 413 differing instructions at the same count as retail's 1028 and the
+// same 0x520 frame, no differing call or immediate. The worst region is the
+// 32-turn loop, where retail keeps the first sin result in f18 and this body
+// keeps the mapped angle there instead. Refuted here, each measured on its own:
+// x1 declared before x0 (486 differing), the first mark as a bare 0.0f literal
+// for sin and cos (484), 0.03125f * (f32)i in the loop's angle (481), MapAngle
+// called once for both the turn loop's cos and its sin (605), the locals in the
+// axis, flag-10 and label-call blocks as well (82.99, worse than 83.92), and a
+// hi-before-lo declaration order in the two table inlines (82.63).
 extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
     if (pObj->field_0x498 == 0) {
         return;
     }
 
-    f32 f23 = 0.5f * (300.0f + 430.0f);
-    f32 f24 = 0.5f * (50.0f + 180.0f);
+    f32 x0 = 50.0f;
+    f32 x1 = 180.0f;
+    f32 y0 = 300.0f;
+    f32 y1 = 430.0f;
 
-    fn_801C3B94(0x60FFFFFF, 8, 50.0f, f23, 180.0f, f23);
-    fn_801C3B94(0x60FFFFFF, 8, f24, 300.0f, f24, 430.0f);
-    fn_801C3D40(0x60FFFFFF, 8, 50.0f, 300.0f, 180.0f, 430.0f);
+    f32 f24 = 0.5f * (x0 + x1);
+    f32 f23 = 0.5f * (y0 + y1);
 
-    fn_801C3B94(-0x100, 0x18, f24, f23,
-                60.0f * (f32)cos(pObj->mpUnk518->mAngle24) + f24,
-                60.0f * (f32)sin(pObj->mpUnk518->mAngle24) + f23);
+    fn_801C3B94(0x60FFFFFF, 8, x0, f23, x1, f23);
+    fn_801C3B94(0x60FFFFFF, 8, f24, y0, f24, y1);
+    fn_801C3D40(0x60FFFFFF, 8, x0, y0, x1, y1);
+
+    f32 sinArm = (f32)sin(pObj->mpUnk518->mAngle24);
+    f32 cosArm = (f32)cos(pObj->mpUnk518->mAngle24);
+    fn_801C3B94(-0x100, 0x18, f24, f23, 60.0f * cosArm + f24,
+                60.0f * sinArm + f23);
 
     for (s32 i = 0; i < 32; i++) {
         f32 angle = 2.0f * (3.14159f * ((f32)i * 0.03125f)) - 3.14159f;
@@ -333,26 +329,37 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
                     cy - 15.0f * (f32)sin(mapped2));
     }
 
-    fn_801C38B8(lbl_803929E0, -1, 80.0f * (f32)cos(0.0f) + f24,
-                80.0f * (f32)sin(0.0f) + f23, 1.0f, 1);
-    fn_801C38B8(lbl_803929E0 + 2, -1,
-                80.0f * (f32)cos(1.570795f) + f24,
-                80.0f * (f32)sin(1.570795f) + f23 - 5.0f, 1.0f, 1);
-    fn_801C38B8(lbl_803929E0 + 5, -1,
-                80.0f * (f32)cos(-1.570795f) + f24,
-                80.0f * (f32)sin(-1.570795f) + f23, 1.0f, 1);
-    fn_801C38B8(lbl_803929E0 + 9, -1,
-                80.0f * (f32)cos(-2.967057f) + f24,
-                80.0f * (f32)sin(-2.967057f) + f23 - 3.0f, 1.0f, 1);
-    fn_801C38B8(lbl_803929E0 + 0xE, -1,
-                80.0f * (f32)cos(3.14159f) + f24,
-                80.0f * (f32)sin(3.14159f) + f23, 1.0f, 1);
+    f32 mark0 = 0.0f;
+    f32 sin0 = (f32)sin(mark0);
+    f32 cos0 = (f32)cos(mark0);
+    fn_801C38B8(lbl_803929E0, -1, 80.0f * cos0 + f24,
+                80.0f * sin0 + f23, 1.0f, 1);
+    f32 mark1 = 1.570795f;
+    f32 sin1 = (f32)sin(mark1);
+    f32 cos1 = (f32)cos(mark1);
+    fn_801C38B8(lbl_803929E0 + 2, -1, 80.0f * cos1 + f24,
+                80.0f * sin1 + f23 - 5.0f, 1.0f, 1);
+    f32 mark2 = -1.570795f;
+    f32 sin2 = (f32)sin(mark2);
+    f32 cos2 = (f32)cos(mark2);
+    fn_801C38B8(lbl_803929E0 + 5, -1, 80.0f * cos2 + f24,
+                80.0f * sin2 + f23, 1.0f, 1);
+    f32 mark3 = -2.967057f;
+    f32 sin3 = (f32)sin(mark3);
+    f32 cos3 = (f32)cos(mark3);
+    fn_801C38B8(lbl_803929E0 + 9, -1, 80.0f * cos3 + f24,
+                80.0f * sin3 + f23 - 3.0f, 1.0f, 1);
+    f32 mark4 = 3.14159f;
+    f32 sin4 = (f32)sin(mark4);
+    f32 cos4 = (f32)cos(mark4);
+    fn_801C38B8(lbl_803929E0 + 0xE, -1, 80.0f * cos4 + f24,
+                80.0f * sin4 + f23, 1.0f, 1);
 
     for (s32 i = 0; i < 64; i++) {
         f32 angle = 2.0f * (3.14159f * ((f32)i * 0.015625f)) - 3.14159f;
         f32 cx = 50.0f * (f32)cos(angle) + f24;
         f32 cy = 50.0f * (f32)sin(angle) + f23;
-        s32 value = (s32)(255.0f * fn_80321F0C(pObj, angle));
+        s32 value = (s32)(255.0f * ((f32 (*)(Unk80320EFC*, f32))fn_80321F0C)(pObj, angle));
         u32 color = 0xFF000000 | (((u32)value & 0xFF) << 16) |
                     (((u32)value & 0xFF) << 8) | ((u32)value & 0xFF);
 
@@ -360,16 +367,14 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
     }
 
     if (pObj->mpUnk518->mFlag10 != 0) {
+        f32 armAngle = NormalizeAngle(pObj->mpUnk518->mAngle28);
         fn_801C3B94(0xFFA00000, 0x10, f24, f23,
-                    80.0f * (f32)cos(NormalizeAngle(pObj->mpUnk518->mAngle28)) +
-                        f24,
-                    80.0f * (f32)sin(NormalizeAngle(pObj->mpUnk518->mAngle28)) +
-                        f23);
-        fn_801C3B94(0xFFFFFFFF, 0x10, f24, f23,
-                    80.0f * (f32)cos(NormalizeAngle(pObj->mpUnk518->mAngle2C)) +
-                        f24,
-                    80.0f * (f32)sin(NormalizeAngle(pObj->mpUnk518->mAngle2C)) +
-                        f23);
+                    80.0f * (f32)cos(armAngle) + f24,
+                    80.0f * (f32)sin(armAngle) + f23);
+        f32 aimAngle = NormalizeAngle(pObj->mpUnk518->mAngle2C);
+        fn_801C3B94(0xFFFFFF00, 0x10, f24, f23,
+                    80.0f * (f32)cos(aimAngle) + f24,
+                    80.0f * (f32)sin(aimAngle) + f23);
     }
 
     f32 c570 = 570.0f;
@@ -391,8 +396,8 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
         for (s32 i = 0; i < 16; i++) {
             f32 pos = 16.0f * ((f32)i * 0.0625f);
             f32 value = fn_80321FB0(f, pos);
-            y = -(28.0f * value - 350.0f);
-            x = 12.0f * pos + 570.0f;
+            y = -(28.0f * value - c350);
+            x = 12.0f * pos + c570;
             fn_801C39CC(x, y);
         }
 
@@ -407,57 +412,57 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
     for (s32 i = 0; i < 16; i++) {
         f32 pos = 16.0f * ((f32)i * 0.0625f);
         f32 value = InterpolateTablePair(pos, lbl_804BF9A8->pTable,
-                                        lbl_804C5DC8, 64, 0x5F4);
-        fn_801C39CC(12.0f * pos + 570.0f, -(28.0f * (10.0f * value) - 350.0f));
+                                        lbl_804C5DC8, 16, 0x5F4);
+        fn_801C39CC(12.0f * pos + c570, -(28.0f * (10.0f * value) - c350));
     }
     fn_801C39E4();
 
-    if (pObj->mpUnk518->mFlag11 != 0) {
-        f32 x = 12.0f * (10.0f * pObj->mpUnk518->mField5C) + 570.0f;
-        fn_801C3B94(0xFFFF00FF, 8, x, 30.0f + 350.0f, x, 350.0f - 330.0f);
+    char text[0x100];
 
-        char text[0x100];
+    if (pObj->mpUnk518->mFlag11 != 0) {
+        f32 x = 12.0f * (10.0f * pObj->mpUnk518->mField5C) + c570;
+        fn_801C3B94(0xFFFF00FF, 8, x, 30.0f + c350, x, c350 - c330);
+
         sprintf(text, lbl_803929E0 + 0x1A, 10.0f * pObj->mpUnk518->mField5C);
         fn_801C38B8(text, 0xFFFF00FF,
-                    12.0f * (10.0f * pObj->mpUnk518->mField5C) + 570.0f,
-                    36.0f + 350.0f, 1.0f, 1);
+                    12.0f * (10.0f * pObj->mpUnk518->mField5C) + c570,
+                    36.0f + c350, 1.0f, 1);
 
         RPUtlLytBase::beginDrawLine(0xFFFFFF00, 0x10, 8);
         for (s32 i = 0; i < 16; i++) {
             f32 pos = 16.0f * ((f32)i * 0.0625f);
             f32 value = fn_80321FB0(pObj->mpUnk518->mField58, pos);
-            fn_801C39CC(12.0f * pos + 570.0f, -(28.0f * value - 350.0f));
+            fn_801C39CC(12.0f * pos + c570, -(28.0f * value - c350));
         }
         fn_801C39E4();
 
         f32 value =
             fn_80321FB0(pObj->mpUnk518->mField58, 10.0f * pObj->mpUnk518->mField5C);
-        f32 y = -(28.0f * value - 350.0f);
-        fn_801C3B94(0xFFFF00FF, 8, 570.0f - 20.0f, y, 570.0f + 200.0f, y);
+        f32 y = -(28.0f * value - c350);
+        fn_801C3B94(0xFFFF00FF, 8, c570 - 20.0f, y, c570 + c200, y);
 
         sprintf(text, lbl_803929E0 + 0x1A, value);
-        fn_801C38B8(text, 0xFFFF00FF, 570.0f - 42.0f,
-                    -(28.0f * value - 350.0f), 1.0f, 1);
+        fn_801C38B8(text, 0xFFFF00FF, c570 - 42.0f,
+                    -(28.0f * value - c350), 1.0f, 1);
 
         sprintf(text, lbl_803929E0 + 0x20, pObj->mpUnk518->mField58);
-        fn_801C38B8(text, 0xFFFF00FF, 0.8f * 200.0f + 570.0f, 350.0f - 30.0f,
+        fn_801C38B8(text, 0xFFFF00FF, 0.8f * c200 + c570, c350 - 30.0f,
                     1.0f, 1);
     }
 
     if (pObj->mpUnk518->mFlag12 != 0 && pObj->mpUnk518->mState14 == 2) {
         f32 value = InterpolateTablePair(10.0f * pObj->mpUnk518->mField5C,
-                                        lbl_804BF9A8->pTable, lbl_804C5DC8, 64,
+                                        lbl_804BF9A8->pTable, lbl_804C5DC8, 16,
                                         0x5F4);
-        char text[0x100];
         sprintf(text, lbl_803929E0 + 0x2D, value);
-        fn_801C38B8(text, 0xFF40FF40, 200.0f * 0.5f + 570.0f,
-                    -(330.0f * 0.5f - 350.0f) - 80.0f, 1.0f, 1);
+        fn_801C38B8(text, 0xFF40FF40, c200 * 0.5f + c570,
+                    -(c330 * 0.5f - c350) - 80.0f, 1.0f, 1);
 
         value = InterpolateTablePair(10.0f * pObj->mpUnk518->mField5C,
-                                    lbl_804BF9A8->pTable, lbl_804C5DC8, 64,
+                                    lbl_804BF9A8->pTable, lbl_804C5DC8, 16,
                                     0x5F4);
         f32 y = -(28.0f * (10.0f * value) - 350.0f);
-        fn_801C3B94(0xFF40FF40, 8, 570.0f - 20.0f, y, 570.0f + 200.0f, y);
+        fn_801C3B94(0xFF40FF40, 8, c570 - 20.0f, y, c570 + c200, y);
     }
 
     fn_801C3CB0(0xA0000000, 0.0f, -30.0f, 330.0f, 245.0f);
@@ -469,7 +474,7 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
         f32 pos = 16.0f * ((f32)i * 0.03125f);
         f32 value = InterpolateTable(pos, lbl_804BF9A8->pTable,
                                      lbl_804C5DCC, 0x6ED);
-        fn_801C39CC(12.0f * pos + 80.0f, -(17.0f * value - 200.0f));
+        fn_801C39CC(12.0f * pos + 80.0f, -(17.0f * value - c200));
     }
     fn_801C39E4();
 
@@ -534,6 +539,9 @@ extern "C" void fn_80320EFC(Unk80320EFC* pObj) {
  * @param b Position inside the row
  * @return Interpolated value
  */
+// TODO(fork): 98.54% registers: every instruction agrees; MWCC colours idx,
+// pLoBase, pHiBase and i1 differently (idx r8 vs r6, pLo r6 vs r8, pHi r4 vs r9,
+// i1 r9 vs r3), while n (r7) and the destination pointer (r5) already agree.
 extern "C" f32 fn_80321FB0(f32 a, f32 b) {
     f32 t = a - 1.0f;
     s32 idx = (s32)t;
@@ -557,11 +565,17 @@ extern "C" f32 fn_80321FB0(f32 a, f32 b) {
         f32* pHiBase = lbl_804BF9A8->pTable;
 
         for (s32 i = 0; i < n; i++) {
-            s32 i0 = idx < 6 ? idx : 6;
-            s32 i1 = idx + 1 < 6 ? idx + 1 : 6;
+            s32 i0 = idx;
+            s32 i1 = idx + 1;
+            if (i0 >= 6) {
+                i0 = 6;
+            }
+            if (i1 >= 6) {
+                i1 = 6;
+            }
 
-            f32 lo = pLoBase[i0 + 0x5ED];
             f32 hi = pHiBase[i1 + 0x5ED];
+            f32 lo = pLoBase[i0 + 0x5ED];
 
             if (lo < 0.0f) {
                 lo = 0.0f;
@@ -584,11 +598,14 @@ extern "C" f32 fn_80321FB0(f32 a, f32 b) {
         j = 0;
     }
 
-    if (j >= n - 1) {
-        return values[n - 1];
+    s32 last = n - 1;
+
+    if (j >= last) {
+        return values[last];
     }
 
-    return frac2 * (values[j + 1] - values[j]) + values[j];
+    s32 next = j + 1;
+    return frac2 * (values[next] - values[j]) + values[j];
 }
 
 extern "C" s32 fn_80324584(Bowling::LaneContext* pLane, nw4r::math::VEC3* pPos,
@@ -600,6 +617,20 @@ extern "C" void fn_80324B50(Bowling::LaneContext* pLane, nw4r::math::VEC3* pA,
 namespace Bowling {
 void fn_80324DD0(LaneContext* pLane, nw4r::math::VEC3* pDirection, u8 arg2);
 } // namespace Bowling
+
+/**
+ * @brief Starts a throw along the given direction
+ *
+ * @param pLane Lane context
+ * @param dir Throw direction
+ * @param flag Stored in the throw context
+ */
+// fabricated: the two call sites hand the callee a copy of the vector, which is
+// what a by-value parameter of an inline that takes the vector's address gives.
+static inline void StartThrow(Bowling::LaneContext* pLane, nw4r::math::VEC3 dir,
+                              u8 flag) {
+    Bowling::fn_80324DD0(pLane, &dir, flag);
+}
 
 extern "C" s32 fn_8031C3C0(void* pObj);
 extern "C" s32 fn_8031C388(void* pObj, f32* pOut, u32* pIndex);
@@ -622,9 +653,27 @@ extern "C" u32 fn_80347B0C(BowPad* pPad);
  *
  * @param pObj Object to update
  *
- * TODO(fork): 86.69% registers: retail copies the VEC3 arguments into fresh
- * stack slots before the fn_80324DD0/fn_80324B18 calls and allocates the FPRs
- * differently; every call and referent otherwise agrees.
+ * TODO(fork): 94.47% registers: the position update copies
+ * throwContext.field_0x40 into a stack temporary of its own (`base`), as retail
+ * does twice, the throw block's angle is this file's MapAngle inline, the last
+ * block hands the sum of its two vectors straight to the call so it gets the
+ * temporary retail reserves for it, and the three npc-data stores read their
+ * members into locals first the way retail loads them. 94.39 came from declaring
+ * the npc-data pointer after the three members read off the state object, and
+ * 94.47 from naming the `interp * mapped` product before the vec multiply,
+ * which is the temporary retail keeps. What is left is the stack-slot map and
+ * the register colouring of the vector temporaries: 195 instructions against
+ * retail's 655, the whole upper block of stack objects 8 bytes low, the first
+ * block's two vectors and the flag-10 block's 12 bytes low, the loop's vector
+ * temporary 0x30 the other way, and the throw block's temps in the opposite
+ * order. Measured and no better: the npc-data pointer read off the object at
+ * each store, the three stores in another order, the throw block's mapped angle
+ * declared before the branch, the loop writing straight into vecs[i], the lane
+ * pointer before the two vectors, `int` for the count, pos before dir, sin
+ * before cos, the offset ternary before the lane pointer, `dir *= -1.0f`, the
+ * sum into a named vector, the throw block stepped through named vectors, and
+ * the limit of the slowdown product in its own local. Every call, referent and
+ * instruction kind agrees.
  */
 extern "C" void fn_8032212C(Unk80320EFC* pObj) {
     if (pObj->mBlock.mUnk4F8 == 0) {
@@ -634,10 +683,10 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
         nw4r::math::VEC3 dir(sinVal, 0.0f, cosVal);
         nw4r::math::VEC3 pos(pObj->mBlock.mUnk4F0, 0.0f, pObj->mBlock.mField4E8);
 
+        Bowling::LaneContext* pLane = pObj->mpLane;
         f32 offset =
             pObj->mBlock.mUnk4FE != 0 ? -pObj->field_0x4E4 : pObj->field_0x4E4;
-        pObj->mBlock.mUnk508 =
-            fn_80324584(pObj->mpLane, &pos, &dir, offset);
+        pObj->mBlock.mUnk508 = fn_80324584(pLane, &pos, &dir, offset);
     }
 
     fn_8034771C(pObj->mpPad, 0.0f, pObj->field_0x464);
@@ -677,20 +726,21 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
         fn_8031FDA8(pObj->mpNpcLaneData);
         pObj->mBlock.mUnk4F8 = 1;
 
-        u32 remote = fn_80347B0C(pObj->mpPad);
-        RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)9)) {
-            pMgr->setRemote(remote);
-        }
-        remote = fn_80347B0C(pObj->mpPad);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)10)) {
-            pMgr->setRemote(remote);
-        }
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            (unsigned int)9, fn_80347B0C(pObj->mpPad));
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            (unsigned int)10, fn_80347B0C(pObj->mpPad));
     }
 
-    pObj->mpNpcLaneData->subData.field_0x8 = pObj->mpUnk518->mField4C;
-    pObj->mpNpcLaneData->subData.flag_0xC = pObj->mpUnk518->mState1C <= 2;
-    pObj->mpNpcLaneData->subData.flag_0xD = pObj->mpUnk518->mFlag10;
+    Unk80320EFCState* pState = pObj->mpUnk518;
+    s32 state = pState->mState1C;
+    u8 flag10 = pState->mFlag10;
+    f32 value4C = pState->mField4C;
+    Bowling::NpcLaneDataHolder* pNpcData = pObj->mpNpcLaneData;
+
+    pNpcData->subData.field_0x8 = value4C;
+    pNpcData->subData.flag_0xC = state <= 2;
+    pNpcData->subData.flag_0xD = flag10;
 
     if (pObj->mpUnk518->mState1C >= 4) {
         f32 angle = pObj->mpUnk518->mAngle24;
@@ -714,15 +764,7 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
                     angle = 3.0543237f;
                 }
 
-                f32 f31;
-                if (angle > 1.570795f) {
-                    f32 temp = 1.570795f + angle;
-                    f31 = pObj->field_0x0C * (3.14159f - temp) + temp;
-                } else if (angle < -1.570795f) {
-                    f31 = pObj->field_0x08;
-                } else {
-                    f31 = -(1.570795f - angle) * pObj->field_0x04 + 3.14159f;
-                }
+                f32 f31 = MapAngle(pObj, angle);
 
                 f32 cosA = (f32)cos(f31);
                 f32 sinA = (f32)sin(f31);
@@ -730,7 +772,7 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
                 nw4r::math::VEC3 dir(0.0f, sinA, cosA);
                 if (pObj->mpUnk518->mFlag18 != 0) {
                     pObj->mBlock.mUnk4FA = 1;
-                    dir = nw4r::math::VEC3(-0.0f, -sinA, -cosA);
+                    dir = -dir;
                 }
 
                 f32 scale = InterpolateTable(pObj->mpUnk518->mField58,
@@ -745,19 +787,17 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
                                 40.743664f * -pObj->mBlock.mField4EC, 0.0f);
                 VEC3TransformNormal(&pos, &rotMtx, &pos);
 
-                Bowling::fn_80324DD0(pObj->mpLane, &pos,
-                                     pObj->mBlock.mUnk4FA);
+                StartThrow(pObj->mpLane, pos, pObj->mBlock.mUnk4FA);
             } else {
                 nw4r::math::VEC3 dir(0.0f, -0.0001f, 0.0f);
                 pObj->mBlock.mUnk4FA = 1;
-                Bowling::fn_80324DD0(pObj->mpLane, &dir,
-                                     pObj->mBlock.mUnk4FA);
+                StartThrow(pObj->mpLane, dir, pObj->mBlock.mUnk4FA);
             }
 
             // TODO(fork): pObj->mpBallSndObject's sound sub-object (member at
             // 0x78) gets the calls at its vtable slots 0x60 (3, 0) and (4, 0).
-            pObj->mpBallSndObject->startSound((u32)3, (u32)0);
-            pObj->mpBallSndObject->startSound((u32)4, (u32)0);
+            pObj->mpBallSndObject->startSound(3u, 0);
+            pObj->mpBallSndObject->startSound(4u, 0);
             pObj->mBlock.mUnk4F9 = 1;
         }
     }
@@ -773,7 +813,8 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
                 ((f32 (*)(Unk80320EFC*, f32))fn_80321F0C)(pObj, angle);
             f32 interp = ((f32 (*)(f32, f32))fn_80321FB0)(value58, value5C);
 
-            nw4r::math::VEC3 vec = pObj->field_0x48C * (interp * mapped);
+            f32 scale = interp * mapped;
+            nw4r::math::VEC3 vec = pObj->field_0x48C * scale;
             nw4r::math::VEC3 normal = pObj->field_0x480;
 
             if (pObj->mBlock.mUnk4FE == 0) {
@@ -790,8 +831,8 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
             nw4r::math::MTX34 rotMtx;
             MTX34RotXYZFIdx(&rotMtx, 0.0f,
                             40.743664f * -pObj->mBlock.mField4EC, 0.0f);
-            VEC3TransformNormal(&normal, &rotMtx, &normal);
             VEC3TransformNormal(&vec, &rotMtx, &vec);
+            VEC3TransformNormal(&normal, &rotMtx, &normal);
 
             fn_80324B50(pObj->mpLane, &normal, &vec);
             pObj->mBlock.mUnk4FB = 1;
@@ -806,8 +847,8 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
             if (mag / pObj->mpUnk518->mField58 > pObj->field_0x47C) {
                 PSVECNormalize((const Vec*)&pos, (Vec*)&pos);
 
-                f32 magDiff = pObj->field_0x47C *
-                                  pObj->mpUnk518->mField58 -
+                f32 magDiff = pObj->mpUnk518->mField58 *
+                                  pObj->field_0x47C -
                               mag;
                 f32 scale = pObj->field_0x4DC * magDiff + mag;
                 pos *= scale;
@@ -816,26 +857,23 @@ extern "C" void fn_8032212C(Unk80320EFC* pObj) {
                     10.0f * pObj->mpUnk518->mField5C,
                     lbl_804BF9A8->pTable, lbl_804C5DC8, 16, 0x5F4);
 
-                nw4r::math::VEC3 dir = pObj->mpLane->throwContext.field_0x40;
-                nw4r::math::VEC3 vec = pos - dir;
-                vec *= tableScale;
-                vec += dir;
+                nw4r::math::VEC3 base = pObj->mpLane->throwContext.field_0x40;
+                pos = (pos - base) * tableScale + base;
 
-                fn_80324B18(pObj->mpLane, &vec);
+                fn_80324B18(pObj->mpLane, &pos);
             }
         }
 
         pObj->mBlock.mUnk4FD = 1;
     }
 
-    nw4r::math::VEC3 offset(0.0f, 4.0f, 0.0f);
     nw4r::math::VEC3 pos;
+    nw4r::math::VEC3 offset(0.0f, 4.0f, 0.0f);
     fn_8031FCB4(&pos, pObj->mpNpcLaneData);
-    pos += offset;
 
     // TODO(fork): pObj->mpBallSndObject's sound sub-object (member at 0x78)
-    // takes pos at its vtable slot 0x48.
-    pObj->mpBallSndObject->set3DPosition(pos);
+    // takes the position at its vtable slot 0x48.
+    pObj->mpBallSndObject->set3DPosition(pos + offset);
 }
 
 extern "C" u32 fn_80347B0C(BowPad* pPad);
@@ -853,16 +891,20 @@ extern "C" s32 fn_80347960(BowPad* pPad);
  * @param f1 Sideways bound (a negative value takes the object's own)
  * @param f2 Depth bound (a negative value takes the object's own)
  *
- * TODO(fork): layout/types. The 0x4xx settings block has no named type yet,
- * so most of its fields are still read by offset, and the actor's
- * startSoundWithRemotePlayer slot is unverified.
+ * TODO(fork): 97.57% registers: the bound tests and the sound blocks agree; what
+ * is left is the arg != 0 block, where retail truncates cos and keeps the
+ * negated value in a second register (fneg then a copy) and fuses the sideways
+ * offset with a plain multiply-add, while we negate the raw result and contract
+ * it into one instruction, and the u8 flip of mUnk50C where retail shifts the
+ * bool result and we rotate it. The 0x4xx settings block has no named type yet,
+ * so its fields are still read by offset (layout work for a later pass).
  */
 extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
     u8* p = (u8*)pObj;
     f32 f30 = f1;
     f32 f31 = f2;
 
-    pObj->mpSoundActor->field_0x68 = fn_80347B0C(pObj->mpPad);
+    pObj->mpSoundActor->mRemoteFlag = fn_80347B0C(pObj->mpPad);
     pObj->mpBallSndObject->mRemoteFlag = fn_80347B0C(pObj->mpPad);
 
     if (f30 < 0.0f) {
@@ -877,35 +919,31 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
         return;
     }
 
-    RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
-
     if (fn_80347A38(pObj->mpPad)) {
         pObj->mBlock.mUnk4F4 = 1 - pObj->mBlock.mUnk4F4;
 
-        u32 flag = fn_80347B0C(pObj->mpPad);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0xB)) {
-            pMgr->setRemote(flag);
-        }
-
-        flag = fn_80347B0C(pObj->mpPad);
-        if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0xC)) {
-            pMgr->setRemote(flag);
-        }
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            (unsigned int)0xB, fn_80347B0C(pObj->mpPad));
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(
+            (unsigned int)0xC, fn_80347B0C(pObj->mpPad));
     }
 
     bool b29 = true;
     bool b30 = true;
 
     if (arg != 0) {
-        f32 s = sin(*(f32*)(p + 0x4ec));
-        f32 c = -cos(*(f32*)(p + 0x4ec));
-        f32 x = *(f32*)(p + 0x4f0) + (s / -c) * 20.0f;
+        f32 cosVal = -cos(*(f32*)(p + 0x4ec));
+        f32 sinVal = sin(*(f32*)(p + 0x4ec));
 
-        if (x < -(f30 - *(f32*)(p + 0x4e0))) {
+        nw4r::math::VEC3 dir(sinVal, 0.0f, cosVal);
+        f32 limit = f30 - *(f32*)(p + 0x4e0);
+        f32 x = *(f32*)(p + 0x4f0) - (dir.x / dir.z) * 20.0f;
+
+        if (x < -limit) {
             b29 = false;
         }
 
-        if (x > f30 - *(f32*)(p + 0x4e0)) {
+        if (x > limit) {
             b30 = false;
         }
     }
@@ -954,13 +992,13 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
         }
     }
 
-    if (*(f32*)(p + 0x4f0) < pObj->mBlock.mUnk500 - f30) {
-        *(f32*)(p + 0x4f0) = pObj->mBlock.mUnk500 - f30;
+    if (*(f32*)(p + 0x4f0) < -f30 + pObj->mBlock.mUnk500) {
+        *(f32*)(p + 0x4f0) = -f30 + pObj->mBlock.mUnk500;
         b27 = true;
     }
 
-    if (*(f32*)(p + 0x4f0) > pObj->mBlock.mUnk500 + f30) {
-        *(f32*)(p + 0x4f0) = pObj->mBlock.mUnk500 + f30;
+    if (*(f32*)(p + 0x4f0) > f30 + pObj->mBlock.mUnk500) {
+        *(f32*)(p + 0x4f0) = f30 + pObj->mBlock.mUnk500;
         b27 = true;
     }
 
@@ -979,29 +1017,20 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
 
     if (b27) {
         if (old514 == 0) {
-            u32 flag = fn_80347B0C(pObj->mpPad);
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0x29)) {
-                pMgr->setRemote(flag);
-            }
-
-            flag = fn_80347B0C(pObj->mpPad);
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0x2A)) {
-                pMgr->setRemote(flag);
-            }
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                (unsigned int)0x29, fn_80347B0C(pObj->mpPad));
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                (unsigned int)0x2A, fn_80347B0C(pObj->mpPad));
         }
 
         pObj->mBlock.mUnk514 = 1;
     } else if (b28) {
-        u32 flag = fn_80347B0C(pObj->mpPad);
-
         if (pObj->mBlock.mUnk4F4 == 0) {
-            pObj->mpSoundActor->startSoundWithRemotePlayer(5, flag);
-            flag = fn_80347B0C(pObj->mpPad);
-            pObj->mpSoundActor->startSoundWithRemotePlayer(6, flag);
+            pObj->mpSoundActor->holdSound((u32)5, fn_80347B0C(pObj->mpPad));
+            pObj->mpSoundActor->holdSound((u32)6, fn_80347B0C(pObj->mpPad));
         } else {
-            pObj->mpSoundActor->startSoundWithRemotePlayer(7, flag);
-            flag = fn_80347B0C(pObj->mpPad);
-            pObj->mpSoundActor->startSoundWithRemotePlayer(8, flag);
+            pObj->mpSoundActor->holdSound((u32)7, fn_80347B0C(pObj->mpPad));
+            pObj->mpSoundActor->holdSound((u32)8, fn_80347B0C(pObj->mpPad));
         }
     }
 
@@ -1015,35 +1044,27 @@ extern "C" void fn_80322B68(Unk80320EFC* pObj, s32 arg, f32 f1, f32 f2) {
                 pObj->mBlock.mUnk510 = 0;
             }
         }
-    } else if (fn_80347850(pObj->mpPad)) {
+    }
+
+    if (pObj->mBlock.mUnk50C == 0 && fn_80347850(pObj->mpPad)) {
         b27b = true;
     }
 
     if (b27b) {
         u8 s50c = pObj->mBlock.mUnk50C;
         pObj->mBlock.mUnk510 = 0;
-        pObj->mBlock.mUnk50C = s50c ? 0 : 1;
+        pObj->mBlock.mUnk50C = (s50c == 0);
 
-        if (s50c) {
-            u32 flag = fn_80347B0C(pObj->mpPad);
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0xD)) {
-                pMgr->setRemote(flag);
-            }
-
-            flag = fn_80347B0C(pObj->mpPad);
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0xE)) {
-                pMgr->setRemote(flag);
-            }
+        if (pObj->mBlock.mUnk50C) {
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                (unsigned int)0xD, fn_80347B0C(pObj->mpPad));
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                (unsigned int)0xE, fn_80347B0C(pObj->mpPad));
         } else {
-            u32 flag = fn_80347B0C(pObj->mpPad);
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0xF)) {
-                pMgr->setRemote(flag);
-            }
-
-            flag = fn_80347B0C(pObj->mpPad);
-            if (pMgr->startSound(pMgr->getSystemSeHandle(), (unsigned int)0x10)) {
-                pMgr->setRemote(flag);
-            }
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                (unsigned int)0xF, fn_80347B0C(pObj->mpPad));
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(
+                (unsigned int)0x10, fn_80347B0C(pObj->mpPad));
         }
     }
 

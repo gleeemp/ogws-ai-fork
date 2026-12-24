@@ -13,7 +13,9 @@ Every page in this folder, one line each, grouped by the task that reaches it.
 | Task | Page |
 | --- | --- |
 | Write code, headers and comments in the project style | [contributing.md](contributing.md) |
-| Find out why a function does not match, or a unit does not link | [matching.md](matching.md) |
+| Find out why a function does not match | [matching.md](matching.md) |
+| Look up what the compiler does with a source form | [compiler-behaviour.md](compiler-behaviour.md) |
+| Find out why a unit does not link, or fix a file border | [linking.md](linking.md) |
 | Read or edit a module's file splits | [splits.md](splits.md) |
 | Read or edit a module's symbol list | [symbols.md](symbols.md) |
 | Follow the rules for agents that change code | [../AGENTS.md](../AGENTS.md) |

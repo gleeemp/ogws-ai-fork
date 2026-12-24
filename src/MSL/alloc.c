@@ -156,7 +156,7 @@ void SubBlock_merge_next(SubBlock* pBlock, SubBlock** pStart) {
     }
 }
 
-static void Block_unlink(__mem_pool_obj* pool_obj, Block* bp) {
+static inline void Block_unlink(__mem_pool_obj* pool_obj, Block* bp) {
     Block* next = bp->next;
     if (next == bp)
         next = 0;
@@ -169,7 +169,7 @@ static void Block_unlink(__mem_pool_obj* pool_obj, Block* bp) {
     bp->prev = bp->next = 0;
 }
 
-static void deallocate_from_var_pools(__mem_pool_obj* pool_obj, void* ptr) {
+static inline void deallocate_from_var_pools(__mem_pool_obj* pool_obj, void* ptr) {
     SubBlock* sb = SubBlock_from_pointer(ptr);
     SubBlock* _sb;
     Block* bp = SubBlock_block(sb);
@@ -228,11 +228,11 @@ void deallocate_from_fixed_pools(__mem_pool_obj* pool_obj, void* ptr, unsigned l
     }
 }
 
-static void __init_pool_obj(__mem_pool* pool_obj) {
+static inline void __init_pool_obj(__mem_pool* pool_obj) {
     memset(pool_obj, 0, sizeof(__mem_pool_obj));
 }
 
-static __mem_pool* get_malloc_pool(void) {
+static inline __mem_pool* get_malloc_pool(void) {
     static __mem_pool protopool;
     static unsigned char init = 0;
 

@@ -104,10 +104,10 @@ extern "C" void* fn_802A7B24(RPGolClubItem* pObj, int freeFlag) {
  * @param d Angle, in units of the constant
  * @param e Value scaled by the first parameter
  */
-// TODO(fork): 91.67% scheduling: the scale is a VEC3Scale (ps_muls0) in retail; the prologue order is left.
 extern "C" void fn_802A7A64(void*, const Vec* pObj, Vec* pVec, f32* pOut, f32 a,
                             f32 b, f32 c, f32 d, f32 e) {
-    fn_802A3758(pObj, pVec, 0.017453292f * d);
+    f32 angle = 0.017453292f * d;
+    fn_802A3758(pObj, pVec, angle);
 
     f32 scale = a * (c - b) + b;
     nw4r::math::VEC3Scale((nw4r::math::VEC3*)pVec, (nw4r::math::VEC3*)pVec, scale);
@@ -135,10 +135,8 @@ extern "C" RPGolClubSide* fn_802A7A40(RPGolClubItem* pObj) {
  * @param pObj Camera object whose position is measured
  * @return Nonzero when the squared distance is greater than 2500
  */
-// TODO(fork): 86.44% scheduling: retail hoists the load of pObj->mpUnk40 above the
-// prologue store (stw r0); every plain spelling keeps the store first.
-extern "C" s32 fn_802A7A00(void*, RPGolCameraStatic* pObj) {
-    const Vec* pPos = (const Vec*)pObj->mpUnk40;
+extern "C" s32 fn_802A7A00(void*, const RPGolCameraStatic* pObj) {
+    const Vec* pPos = (const Vec*)pObj->mpPos;
     const Vec* pShot = (const Vec*)lbl_804BF890->mpCtx->mpUnk4C;
     f32 dist = PSVECSquareDistance(pPos, pShot);
     return dist > 2500.0f;

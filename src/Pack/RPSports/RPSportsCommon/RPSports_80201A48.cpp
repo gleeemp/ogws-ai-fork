@@ -93,6 +93,19 @@ struct Unk80201A48 {
     u8 field_0x25D;        // offset 0x25D, size 0x1
     u8 pad_25E[0x318 - 0x25E]; // offset 0x25E, size 0xBA
     void* field_0x318;     // offset 0x318, size 0x4
+
+    void KillEffects() {
+        for (int i = 0; i < 9; i++) {
+            mEffects[i]->forceKill();
+        }
+    }
+
+    void UpdateEffects(const nw4r::math::VEC3& rPos) {
+        for (int i = 0; i < 9; i++) {
+            mEffects[i]->setPos(rPos);
+            mEffects[i]->update();
+        }
+    }
 };
 
 /**
@@ -162,6 +175,13 @@ struct Unk802030CCSub {
     Unk802030CCObj* mpObj;                       // at 0x4
     void (Unk802030CCObj::*mpFunc1)();           // at 0x8
     void (Unk802030CCObj::*mpFunc2)();           // at 0x14
+
+    void set(Unk802030CCObj* pObj, void (Unk802030CCObj::*pFunc1)(),
+             void (Unk802030CCObj::*pFunc2)()) {
+        mpObj = pObj;
+        mpFunc1 = pFunc1;
+        mpFunc2 = pFunc2;
+    }
 };
 
 /**
@@ -195,11 +215,6 @@ extern char lbl_803C33B0[];
 
 extern "C" void fn_801C4994(void* pObj);
 extern "C" void* fn_801F1CF0(void* pObj);
-
-// Extern Data
-extern f32 lbl_804C21B4;
-extern f32 lbl_804C21B8;
-extern f32 lbl_804C21BC;
 
 // Extern Functions
 extern "C" void fn_801C8A08(void* pObj, u32 arg);
@@ -297,19 +312,16 @@ extern u8 lbl_804C21B0;
 extern u8 lbl_804C21B1;
 extern u8 lbl_804C21B2;
 
-// Extern Data
-
 // Extern Functions
 extern "C" u8 fn_801F7FE4();
 
-// Extern Data
-extern s32 lbl_80389928[];
-
 /**
- * @brief Table of message and color IDs
+ * @brief Message and color IDs of one training result
  */
-struct Unk802023B0Table {
-    s32 values[12]; // at 0x0
+struct TrainingResultEntry {
+    s32 msg0;  // at 0x0
+    s32 msg1;  // at 0x4
+    s32 color; // at 0x8
 };
 
 // Extern Functions
@@ -1100,8 +1112,21 @@ extern "C" void* fn_802036BC(void* pObj, int freeFlag) {
     return pObj;
 }
 
-// TODO(fork): 59.17% scheduling: the prototype-table loads are hoisted and
-// spilled by the retail compiler; the assignments here interleave them.
+// TODO(fork): 78.86% registers: the body is 361 instructions against retail's
+// 380 and every call, referent and member offset agrees. The nineteen missing
+// ones are the source address of each of the eighteen prototype entries (retail
+// steps `addi rS, r31, 0xd4` and then loads at 0, 4 and 8 of it, folding only
+// the first load) plus one; holding those addresses is what keeps retail's
+// values in r21..r29 where this body uses r3..r12, so the saved-register count
+// and the load order follow from the same cause. The nine per-site 24-byte copy
+// temps are already on retail's frame words. Tried and measurably worse: the
+// entries as direct member assignments (the inline set() is what creates the
+// frame temps; 59.64), the entries copied into two locals, the prototype table
+// declared const (418 differing instructions), `new RPSysEffect(...)` in place
+// of the explicit allocator (78.36), the pairs in local structs, by-reference
+// and by-pointer set(), the calls or the initialisers as loops, the counter as
+// a walking pointer. A per-unit compiler version is not a lever either: the
+// other 31 functions of this unit are at 100%.
 /**
  * @brief Constructs the object: builds the base at offset 0 and the list at
  * offset 0x2C, sets up the nine sub-objects from the prototype table and
@@ -1111,6 +1136,7 @@ extern "C" void* fn_802036BC(void* pObj, int freeFlag) {
  * @return Object
  */
 extern "C" void* fn_802030CC(Unk80201A48* pThis) {
+    Unk802030CCProto* pProto = &lbl_803C3198;
     Unk802030CCView* pView = (Unk802030CCView*)pThis;
 
     fn_801C4994(pThis);
@@ -1163,33 +1189,24 @@ extern "C" void* fn_802030CC(Unk80201A48* pThis) {
     pThis->field_0x25C = 0;
     pThis->field_0x25D = 0;
 
-    pView->mSubs[0].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[0].mpFunc1 = lbl_803C3198.mpFuncs[1];
-    pView->mSubs[0].mpFunc2 = lbl_803C3198.mpFuncs[0];
-    pView->mSubs[1].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[1].mpFunc1 = lbl_803C3198.mpFuncs[3];
-    pView->mSubs[1].mpFunc2 = lbl_803C3198.mpFuncs[2];
-    pView->mSubs[2].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[2].mpFunc1 = lbl_803C3198.mpFuncs[5];
-    pView->mSubs[2].mpFunc2 = lbl_803C3198.mpFuncs[4];
-    pView->mSubs[3].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[3].mpFunc1 = lbl_803C3198.mpFuncs[7];
-    pView->mSubs[3].mpFunc2 = lbl_803C3198.mpFuncs[6];
-    pView->mSubs[4].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[4].mpFunc1 = lbl_803C3198.mpFuncs[9];
-    pView->mSubs[4].mpFunc2 = lbl_803C3198.mpFuncs[8];
-    pView->mSubs[5].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[5].mpFunc1 = lbl_803C3198.mpFuncs[11];
-    pView->mSubs[5].mpFunc2 = lbl_803C3198.mpFuncs[10];
-    pView->mSubs[6].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[6].mpFunc1 = lbl_803C3198.mpFuncs[13];
-    pView->mSubs[6].mpFunc2 = lbl_803C3198.mpFuncs[12];
-    pView->mSubs[7].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[7].mpFunc1 = lbl_803C3198.mpFuncs[15];
-    pView->mSubs[7].mpFunc2 = lbl_803C3198.mpFuncs[14];
-    pView->mSubs[8].mpObj = (Unk802030CCObj*)pThis;
-    pView->mSubs[8].mpFunc1 = lbl_803C3198.mpFuncs[17];
-    pView->mSubs[8].mpFunc2 = lbl_803C3198.mpFuncs[16];
+    pView->mSubs[0].set((Unk802030CCObj*)pThis, pProto->mpFuncs[1],
+                         pProto->mpFuncs[0]);
+    pView->mSubs[1].set((Unk802030CCObj*)pThis, pProto->mpFuncs[3],
+                         pProto->mpFuncs[2]);
+    pView->mSubs[2].set((Unk802030CCObj*)pThis, pProto->mpFuncs[5],
+                         pProto->mpFuncs[4]);
+    pView->mSubs[3].set((Unk802030CCObj*)pThis, pProto->mpFuncs[7],
+                         pProto->mpFuncs[6]);
+    pView->mSubs[4].set((Unk802030CCObj*)pThis, pProto->mpFuncs[9],
+                         pProto->mpFuncs[8]);
+    pView->mSubs[5].set((Unk802030CCObj*)pThis, pProto->mpFuncs[11],
+                         pProto->mpFuncs[10]);
+    pView->mSubs[6].set((Unk802030CCObj*)pThis, pProto->mpFuncs[13],
+                         pProto->mpFuncs[12]);
+    pView->mSubs[7].set((Unk802030CCObj*)pThis, pProto->mpFuncs[15],
+                         pProto->mpFuncs[14]);
+    pView->mSubs[8].set((Unk802030CCObj*)pThis, pProto->mpFuncs[17],
+                         pProto->mpFuncs[16]);
 
     s32 count = 0;
     while (lbl_804A4AA0[count].field_0x0 >= 0) {
@@ -1197,17 +1214,30 @@ extern "C" void* fn_802030CC(Unk80201A48* pThis) {
     }
     lbl_804BF75C = count;
 
+    const char** ppName = pProto->mpNames;
+
     for (s32 i = 0; i < 9; i++) {
         RPSysEffect* pEffect;
         pThis->mEffects[i] = NULL;
         pEffect = (RPSysEffect*)::operator new(0x80);
         if (pEffect != NULL) {
-            pEffect = new (pEffect) RPSysEffect(lbl_803C3198.mpNames[i], 0, 0);
+            pEffect = new (pEffect) RPSysEffect(ppName[i], 0, 0);
         }
         pThis->mEffects[i] = pEffect;
     }
 
     return pThis;
+}
+
+/**
+ * @brief Allocates and constructs one list node
+ */
+static inline Unk80202F04Node* CreateNode(Unk80202F04NodeInfo& rInfo) {
+    Unk80202F04Node* pNode = (Unk80202F04Node*)::operator new(0x44);
+    if (pNode != NULL) {
+        pNode = (Unk80202F04Node*)fn_801F17D4(pNode, &rInfo);
+    }
+    return pNode;
 }
 
 /**
@@ -1217,7 +1247,6 @@ extern "C" void* fn_802030CC(Unk80201A48* pThis) {
  * @param pArchive Archive holding the layout resources
  * @param pMessage Message holder
  */
-// TODO(fork): 99.78% registers: the first list node lands in r28 where retail uses r29.
 extern "C" void fn_80202F04(Unk80202F04View* pObj, EGG::Archive* pArchive,
                             RPSysMessage* pMessage) {
     pObj->pMessage = pMessage;
@@ -1255,19 +1284,13 @@ extern "C" void fn_80202F04(Unk80202F04View* pObj, EGG::Archive* pArchive,
     info.pAnmNameA = lbl_80389958 + 0xB1;
     info.pAnmNameC = lbl_80389958 + 0xD9;
 
-    pNodeA = (Unk80202F04Node*)::operator new(0x44);
-    if (pNodeA != NULL) {
-        pNodeA = (Unk80202F04Node*)fn_801F17D4(pNodeA, &info);
-    }
+    pNodeA = CreateNode(info);
 
     info.field_0x00 = 1;
     info.pPaneName = lbl_80389958 + 0x176;
     info.pBoundingName = lbl_80389958 + 0x578;
 
-    Unk80202F04Node* pNodeB = (Unk80202F04Node*)::operator new(0x44);
-    if (pNodeB != NULL) {
-        pNodeB = (Unk80202F04Node*)fn_801F17D4(pNodeB, &info);
-    }
+    Unk80202F04Node* pNodeB = CreateNode(info);
 
     pNodeA->field_0x10 = pNodeB;
     pNodeB->field_0x14 = pNodeA;
@@ -1284,7 +1307,6 @@ extern "C" void fn_80202F04(Unk80202F04View* pObj, EGG::Archive* pArchive,
 extern "C" void fn_80202E20(Unk80201A48* pObj) {
     s32 cursor;
     s32 state;
-    int i;
 
     fn_801F1C2C((u8*)pObj + 0x2C);
     pObj->pLayout->unbindAllAnmObj();
@@ -1313,9 +1335,7 @@ extern "C" void fn_80202E20(Unk80201A48* pObj) {
         break;
     }
 
-    for (i = 0; i < 9; i++) {
-        pObj->mEffects[i]->forceKill();
-    }
+    pObj->KillEffects();
 }
 
 /**
@@ -1330,7 +1350,6 @@ public:
     virtual void unk0C(); // at 0xC
 };
 
-// TODO(fork): 99.24% registers: the loop index and the effect pointer swap r30/r31.
 /**
  * @brief Sets the position of the entries and forwards the cursor position
  *
@@ -1343,10 +1362,7 @@ extern "C" void fn_80202D34(Unk80201A48* pObj) {
     nw4r::math::VEC3 pos(pPos->field_0x90 + lbl_804BDD30,
                         pPos->field_0xA0 + lbl_804BDD34, pPos->field_0xB0);
 
-    for (int i = 0; i < 9; i++) {
-        pObj->mEffects[i]->setPos(pos);
-        pObj->mEffects[i]->update();
-    }
+    pObj->UpdateEffects(pos);
 
     if (pObj->field_0x25C != 0) {
         nw4r::math::_VEC2 cursor =
@@ -1356,8 +1372,6 @@ extern "C" void fn_80202D34(Unk80201A48* pObj) {
     }
 }
 
-// TODO(fork): 99.91% registers: the GXColor argument copy takes the other stack
-// slot (r1+8 where retail has r1+0xC).
 /**
  * @brief Draws the training result screen
  *
@@ -1371,10 +1385,8 @@ extern "C" void fn_80202C08(Unk80201A48* pObj) {
         void* pPlayer = fn_801F9390(lbl_804BF740, -1);
 
         RPGrpScreen* pScreen = spCurrentScreen__13RPGrpRenderer;
-        GXColor color = { 0xFF, 0xFF, 0xFF, pObj->pPane194->GetGlbAlpha() };
-
         RPSysLayout::drawKokeshiIcon(pScreen, pObj->pIcon,
-                                    (RPSysKokeshiIcon*)fn_801F84B8(pPlayer), color);
+                                    (RPSysKokeshiIcon*)fn_801F84B8(pPlayer), (GXColor){255, 255, 255, pObj->pPane194->GetGlbAlpha()});
         fn_801AF40C();
         pObj->pPane194->SetVisible(false);
         pObj->pPane1A4->SetVisible(true);
@@ -1499,9 +1511,9 @@ extern "C" void fn_80202708(Unk80201A48* pObj) {
     pObj->field_0x258 = 0.0f;
 
     pObj->pLayout->findTextBox((const char*)lbl_803C31E4[0x14 / 4])
-        ->setMessage(lbl_804BF730->mpMessage, 0x7405, 0, 0);
+        ->setMessage(lbl_804BF730->GetMessage(), 0x7405, 0, 0);
     pObj->pLayout->findTextBox((const char*)lbl_803C31E4[0x18 / 4])
-        ->setMessage(lbl_804BF730->mpMessage, 0x7405, 0, 0);
+        ->setMessage(lbl_804BF730->GetMessage(), 0x7405, 0, 0);
 
     if (((Unk80201A48Entry*)fn_801F9390(lbl_804BF740, -1))->mUnk28 == 0) {
         RPSndAudioMgr* pMgr = RPSndAudioMgr::instance();
@@ -1510,8 +1522,6 @@ extern "C" void fn_80202708(Unk80201A48* pObj) {
         pMgr->startSystemSe(pName);
     }
 }
-
-// Extern Data
 
 /**
  * @brief Advances the state of the training result screen
@@ -1571,7 +1581,6 @@ extern "C" void fn_80202538(Unk80201A48* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 91.80% registers: index*12 is recomputed after calls instead of kept in a register
 extern "C" void fn_802023B0(Unk80201A48* pObj) {
     pObj->field_0x258 = 0.0f;
     pObj->field_0x248 = 0;
@@ -1591,24 +1600,24 @@ extern "C" void fn_802023B0(Unk80201A48* pObj) {
     ((RPSysLytAnmObj*)pObj->field_0x184)->play((s16)count);
     ((RPSysLytAnmObj*)pObj->field_0x184)->mFrameCtrl.mUpdateRate = 0.0f;
 
-    Unk802023B0Table table = *(Unk802023B0Table*)lbl_80389928;
-    RPSysMessage* pMessage = lbl_804BF730->mpMessage;
-    s32 idx = pObj->field_0x254 * 3;
-    s32 id0 = table.values[idx];
-    s32 id1 = table.values[idx + 1];
+    s32 idx = pObj->field_0x254;
+    RPSysMessage* pMessage = lbl_804BF730->GetMessage();
+    TrainingResultEntry table[4] = {
+        {0x74C5, 0, 3},
+        {0x74C4, 0, 2},
+        {0x74C3, 0, 1},
+        {0x74C2, 0, 0},
+    };
+    s32 id0 = table[idx].msg0;
+    s32 id1 = table[idx].msg1;
     RPSysLytTextBox* pTextBox = pObj->pLayout->findTextBox(lbl_80389958 + 0x4EE);
 
     pTextBox->setMessage(pMessage, id0, id1, 0);
-    pObj->pLayout->changeFontColor(pTextBox, table.values[idx + 2]);
+    pObj->pLayout->changeFontColor(pTextBox, table[idx].color);
     pTextBox = pObj->pLayout->findTextBox(lbl_80389958 + 0x4FA);
     pTextBox->setMessage(pMessage, id0, id1, 0);
 }
 
-// Extern Data
-
-// TODO(fork): 99.14% scheduling: only the case 0 position stores differ
-// (retail slots +0xC/+0x20/+0x1C in y/x/z order, ours scalarized differently);
-// the position local is never read in the retail code either.
 /**
  * @brief Advances the training result screen
  *
@@ -1618,10 +1627,8 @@ extern "C" void fn_80201E78(Unk80201A48* pObj) {
     switch (pObj->field_0x248) {
     case 0:
         if (pObj->field_0x258 > lbl_804BF758) {
-            nw4r::math::VEC3 pos;
-            pos.x = pObj->pPane1A0->GetGlobalMtx()._03 + lbl_804BDD30;
-            pos.y = pObj->pPane1A0->GetGlobalMtx()._13 + lbl_804BDD34;
-            pos.z = pObj->pPane1A0->GetGlobalMtx()._23;
+            const nw4r::math::MTX34& mtx = pObj->pPane1A0->GetGlobalMtx();
+            nw4r::math::VEC3 pos(mtx._03 + lbl_804BDD30, mtx._13 + lbl_804BDD34, mtx._23);
 
             switch (pObj->field_0x254) {
             case 0: {
@@ -1795,8 +1802,6 @@ extern "C" void fn_80201C80(Unk80201A48* pObj) {
     fn_801FF9D0(pAnmObj, pObj->pLayout->findPane(lbl_80389958 + 0x3C4), 0.0f, 0.0f, 1);
 }
 
-// Extern Data
-
 /**
  * @brief Updates the animation state used while playing an animation
  *
@@ -1837,29 +1842,31 @@ extern "C" void fn_80201B94(Unk80201A48* pObj) {
 }
 
 /**
+ * @brief Plays the object's animation backwards from its last frame
+ */
+static inline void PlayReverse(Unk80201A48* pObj) {
+    pObj->pAnmObj->mFrameCtrl.mUpdateRate = -1.0f;
+    RPSysLytAnmObj* pAnm = pObj->pAnmObj;
+    pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
+}
+
+/**
  * @brief Advances the state of the training result screen
  *
  * @param pObj Object
  */
-// TODO(fork): 99.52% registers: the effect-loop index and base pointer get swapped registers
 extern "C" void fn_80201A48(Unk80201A48* pObj) {
     switch (pObj->field_0x248) {
     case 0:
         if (pObj->field_0x258 > lbl_804BDD1C) {
-            RPSysLytAnmObj* pAnm;
-
-            pObj->pAnmObj->mFrameCtrl.mUpdateRate = -1.0f;
-            pAnm = pObj->pAnmObj;
-            pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
+            PlayReverse(pObj);
             pObj->field_0x258 = 0.0f;
             pObj->field_0x248++;
         }
         break;
     case 1:
         if (pObj->field_0x258 > lbl_804BDD20) {
-            for (int i = 0; i < 9; i++) {
-                pObj->mEffects[i]->forceKill();
-            }
+            pObj->KillEffects();
 
             pObj->pPane1A0->SetVisible(false);
             pObj->field_0x248++;

@@ -25,19 +25,19 @@ extern "C" void fn_80225A00(void* pObj, int arg1, int arg2);
 extern "C" s32 fn_8021C480(RPTnsSndObject* pObj);
 extern "C" void fn_801BDDE0(f32* pOut, f32* pA, nw4r::math::MTX34* pB);
 extern "C" int fn_801BE1A8(f32* pDst, f32* pSrc);
-extern "C" void* fn_8021BD48();
+extern "C" void* fn_8021BD48(void* pObj);
 extern "C" s32 fn_80216D84(void* pObj);
 extern "C" f64 asin(f64 x);
 extern "C" f32 lbl_804A4770[3];
 extern "C" f32 lbl_804A477C[3];
 extern "C" f32 lbl_804A4794[3];
 extern "C" void fn_801BE348(void* pObj);
-extern "C" void fn_80225F10(void* pObj, s32 arg);
+extern "C" void fn_80225F10(void* pObj);
 extern "C" void fn_802263E4(void* pObj);
 extern "C" void fn_80225530(void* pObj);
 extern "C" void fn_8024929C(void* pObj, nw4r::math::VEC3* pVec);
 extern "C" void fn_801BD8C0(void* pDst0, void* pDst1, void* pSrc);
-extern "C" void fn_801FFE90(void* pObj);
+extern "C" void fn_801FFE90(void* pObj, void* pModel);
 extern "C" void fn_801FFCF8(void* pObj, f32 arg);
 extern "C" void fn_801FFD00(void* pObj);
 extern "C" void fn_801C7E80(void* pObj, s32 arg0, void* pArg, void* pAction);
@@ -158,15 +158,6 @@ extern "C" void fn_80226BCC(Unk803C4230* pObj) {
 Unk803C4230::~Unk803C4230() {}
 
 /**
- * @brief Vector of three floats
- */
-struct UnkTnsVec3 {
-    f32 x; // offset 0x0, size 0x4
-    f32 y; // offset 0x4, size 0x4
-    f32 z; // offset 0x8, size 0x4
-};
-
-/**
  * @brief Object operated on by this unit
  */
 struct UnkTns80227BD8 {
@@ -191,36 +182,17 @@ struct UnkTns80227BD8Arg {
     u32 field_BC;     // offset 0xBC, size 0x4
 };
 
-extern "C" const f32 lbl_804C26F8;
-extern "C" const f32 lbl_804C26FC;
 extern "C" const f32 lbl_804C26E8[2];
 extern "C" void fn_8022A17C(void* pObj0, void* pObj1, void* pObj2, void* pObj3,
                             f32 value);
-extern "C" void fn_80225D14(void* pObj);
-extern "C" const f32 lbl_804C2778;
-extern "C" UnkTnsVec3 lbl_804A6030[3];
+extern "C" void fn_80225D14(Unk803C4230* pThis);
 
 /**
- * @brief Initialises the three skill vectors
+ * @brief The three skill vectors, initialised before main
  */
-// TODO(fork): 80.33% registers: retail materialises one address per element
-// (addi r5/r4/r3 off the base) for the y/z stores and keeps the base for x;
-// mwcc folds the three element addresses into the base (15 instructions
-// against retail's 18).
-extern "C" void fn_802278D0() {
-    UnkTnsVec3& rVec0 = lbl_804A6030[0];
-    UnkTnsVec3& rVec1 = lbl_804A6030[1];
-    UnkTnsVec3& rVec2 = lbl_804A6030[2];
-    rVec0.x = 0.875f;
-    rVec0.y = 0.0f;
-    rVec0.z = lbl_804C2778;
-    rVec1.x = 0.0f;
-    rVec1.y = 0.0f;
-    rVec1.z = 0.0f;
-    rVec2.x = 0.0f;
-    rVec2.y = 0.0f;
-    rVec2.z = 0.0f;
-}
+nw4r::math::VEC3 lbl_804A6030(0.875f, 0.0f, 0.25f);
+nw4r::math::VEC3 lbl_804A603C(0.0f, 0.0f, 0.0f);
+nw4r::math::VEC3 lbl_804A6048(0.0f, 0.0f, 0.0f);
 
 extern Unk804BF768* lbl_804BF768;
 extern void* lbl_804BF770;
@@ -531,7 +503,6 @@ struct UnkTns802263E4Model {
     UnkTns802263E4Vtbl* mpVtbl;      // offset 0x44, size 0x4
 };
 
-extern "C" const f32 lbl_804C2718;
 extern "C" void fn_801BDA58(nw4r::math::MTX33* pOut,
                             const nw4r::math::MTX33* pA,
                             const nw4r::math::MTX33* pB, f32 t);
@@ -558,9 +529,6 @@ struct Unk802263E4Obj {
  *
  * @param pObj Object
  */
-// TODO(fork): 92.38% registers: the table call is now a real RPGrpModel
-// method (r12), but the scene pointer and the paired stores are still
-// allocated and scheduled differently.
 extern "C" void fn_802263E4(void* pArg) {
     Unk802263E4Obj* pObj = (Unk802263E4Obj*)pArg;
     nw4r::math::VEC3 pos;
@@ -581,44 +549,54 @@ extern "C" void fn_802263E4(void* pArg) {
     rotA.a[7] = mtx.m[1][2];
     rotA.a[8] = mtx.m[2][2];
 
-    pos.x = mtx.m[0][3] + mtx.m[0][0] * lbl_804A6030[0].x +
-            mtx.m[0][1] * lbl_804A6030[0].y +
-            mtx.m[0][2] * lbl_804A6030[0].z;
-    pos.y = mtx.m[1][3] + mtx.m[1][0] * lbl_804A6030[0].x +
-            mtx.m[1][1] * lbl_804A6030[0].y +
-            mtx.m[1][2] * lbl_804A6030[0].z;
-    pos.z = mtx.m[2][3] + mtx.m[2][0] * lbl_804A6030[0].x +
-            mtx.m[2][1] * lbl_804A6030[0].y +
-            mtx.m[2][2] * lbl_804A6030[0].z;
+    pos.x = mtx.m[0][3] + mtx.m[0][0] * lbl_804A6030.x +
+            mtx.m[0][1] * lbl_804A6030.y +
+            mtx.m[0][2] * lbl_804A6030.z;
+    pos.y = mtx.m[1][3] + mtx.m[1][0] * lbl_804A6030.x +
+            mtx.m[1][1] * lbl_804A6030.y +
+            mtx.m[1][2] * lbl_804A6030.z;
+    pos.z = mtx.m[2][3] + mtx.m[2][0] * lbl_804A6030.x +
+            mtx.m[2][1] * lbl_804A6030.y +
+            mtx.m[2][2] * lbl_804A6030.z;
 
     u8* pScene = *(u8**)(pObj->field_4 + 0x14);
-    rotB = *(nw4r::math::MTX33*)(pScene + 0x30);
+    UnkRow* pRotB = (UnkRow*)&rotB.m[0][0];
+    const UnkRow* pRotSrc = (const UnkRow*)(pScene + 0x30);
+    pRotB[0] = pRotSrc[0];
+    pRotB[1] = pRotSrc[1];
+    pRotB[2] = pRotSrc[2];
 
     if (*(s32*)(pObj->field_AC + 0x14) != 0) {
-        nw4r::math::VEC3Scale((nw4r::math::VEC3*)&rotB.a[0],
-                              (nw4r::math::VEC3*)&rotB.a[0], lbl_804C2718);
-        nw4r::math::VEC3Scale((nw4r::math::VEC3*)&rotB.a[6],
-                              (nw4r::math::VEC3*)&rotB.a[6], lbl_804C2718);
         rotA.a[0] = -rotA.a[0];
         rotA.a[1] = -rotA.a[1];
         rotA.a[2] = -rotA.a[2];
+        nw4r::math::VEC3Scale((nw4r::math::VEC3*)&rotB.a[0],
+                              (nw4r::math::VEC3*)&rotB.a[0], -1.0f);
+        nw4r::math::VEC3Scale((nw4r::math::VEC3*)&rotB.a[6],
+                              (nw4r::math::VEC3*)&rotB.a[6], -1.0f);
     }
 
-    nw4r::math::VEC3Lerp((nw4r::math::VEC3*)(pObj->field_8 + 8), &pos,
+    u8* pDst = pObj->field_8;
+    nw4r::math::VEC3Lerp((nw4r::math::VEC3*)(pDst + 8), &pos,
                          (nw4r::math::VEC3*)(pScene + 0x24), pObj->field_60);
-    fn_801BDA58((nw4r::math::MTX33*)(pObj->field_8 + 0x14), &rotA, &rotB,
+    fn_801BDA58((nw4r::math::MTX33*)(pDst + 0x14), &rotA, &rotB,
                 pObj->field_60);
 }
 
 /**
  * @brief Advances the object's leaning state for one frame
  */
-// TODO(fork): 76.37% jump table: the mode switch's blocks are laid out in
-// another order than retail's and its jump table is a named external symbol;
-// the saved FPR assignment differs (retail keeps f25..f31).
-extern "C" void fn_80225F10(void* pObj, s32) {
+// TODO(fork): the object is still reached by offset.
+extern "C" void fn_80225F10(void* pObj) {
     u8* pBytes = (u8*)pObj;
+    const f32* pEntry;
     RPGrpModel* pModel = *(RPGrpModel**)((u8*)*(void**)(pBytes + 0x50) + 4);
+    f32 len;
+    f32 threshold;
+    f32 zero;
+    f32 lenSq;
+    f32 rampValue;
+    f32 limit;
     RPGrpModelAnm* pAnm = pModel->GetModelAnm();
     f32 ratio = (*(f32*)((u8*)*(void**)((u8*)*(void**)(pBytes + 4) + 0xC) +
                          0x48) -
@@ -631,43 +609,12 @@ extern "C" void fn_80225F10(void* pObj, s32) {
     *(s32*)(pBytes + 0xBC) += 1;
 
     f32* pVec = (f32*)fn_8021CB48(*(void**)(pBytes + 4));
-    f32 len = nw4r::math::FSqrt(pVec[0] * pVec[0] + pVec[2] * pVec[2]);
+    lenSq = pVec[0] * pVec[0] + pVec[2] * pVec[2];
+    len = nw4r::math::FSqrt(lenSq);
 
     switch (*(s32*)(pBytes + 0xD0)) {
-    case 0:
-        if (*(s32*)(pBytes + 0xBC) < 5) {
-            break;
-        }
-        *(f32*)(pBytes + 0xDC) = ratio;
-        if (len < 0.01f) {
-            fn_80225A00(pObj, 0, 0);
-        } else if (pVec[0] > 0.0f) {
-            fn_80225A00(pObj, 1, 1);
-        } else {
-            fn_80225A00(pObj, 2, 1);
-        }
-        break;
-    case 1:
-        *(f32*)(pBytes + 0xDC) = ratio;
-        if (len > 0.009f) {
-            if (pVec[0] < (-0.005f)) {
-                fn_80225A00(pObj, 0, 1);
-            } else {
-                fn_80225A00(pObj, 1, 0);
-            }
-        } else {
-            fn_80225A00(pObj, 0, 1);
-        }
-        break;
-    case 2:
-        *(f32*)(pBytes + 0xDC) = ratio;
-        if (len > 0.009f) {
-            if (pVec[0] > 0.005f) {
-                fn_80225A00(pObj, 0, 1);
-            } else {
-                fn_80225A00(pObj, 2, 0);
-            }
-        } else {
+    case 6:
+        if (*(s32*)((u8*)*(void**)(pBytes + 4) + 0xC8) == 0) {
             fn_80225A00(pObj, 0, 1);
         }
         break;
@@ -677,55 +624,75 @@ extern "C" void fn_80225F10(void* pObj, s32) {
         if (*(s32*)(pBytes + 0xBC) < 30) {
             break;
         }
+        // fall through: the trial aims with the standing pose
+    case 0:
         if (*(s32*)(pBytes + 0xBC) < 5) {
             break;
         }
         *(f32*)(pBytes + 0xDC) = ratio;
-        if (len < 0.01f) {
-            fn_80225A00(pObj, 0, 0);
-        } else if (pVec[0] > 0.0f) {
-            fn_80225A00(pObj, 1, 1);
+        if (len >= 0.01f) {
+            if (pVec[0] > 0.0f) {
+                fn_80225A00(pObj, 1, 1);
+            } else {
+                fn_80225A00(pObj, 2, 1);
+            }
         } else {
-            fn_80225A00(pObj, 2, 1);
+            fn_80225A00(pObj, 0, 0);
         }
         break;
-    case 6:
-        if (*(s32*)((u8*)*(void**)(pBytes + 4) + 0xC8) == 0) {
+    case 1:
+        *(f32*)(pBytes + 0xDC) = ratio;
+        if (len <= 0.009f) {
             fn_80225A00(pObj, 0, 1);
+        } else if (pVec[0] < (-0.005f)) {
+            fn_80225A00(pObj, 0, 1);
+        } else {
+            fn_80225A00(pObj, 1, 0);
+        }
+        break;
+    case 2:
+        *(f32*)(pBytes + 0xDC) = ratio;
+        if (len <= 0.009f) {
+            fn_80225A00(pObj, 0, 1);
+        } else if (pVec[0] > 0.005f) {
+            fn_80225A00(pObj, 0, 1);
+        } else {
+            fn_80225A00(pObj, 2, 0);
         }
         break;
     }
 
     {
+        u16 idx2;
         Unk8022C11C* pRamp = (Unk8022C11C*)(pBytes + 0xE0);
-        s32 mode = *(s32*)(pBytes + 0xD0);
 
-        if ((u32)(mode - 1) <= 1) {
+        if ((u32)(*(s32*)(pBytes + 0xD0) - 1) <= 1) {
             pRamp->mRate =
                 *(f32*)(pBytes + 0xB4) * (9.5f * len);
             {
-                f32 rampValue = pRamp->mValue;
-                f32 limit = pRamp->mLimit;
+                rampValue = pRamp->mValue;
+                limit = pRamp->mLimit;
 
                 if (*(f32*)(pBytes + 0xC4) >= 0.0f) {
-                    f32 threshold = 0.5f * limit;
-                    const f32* pEntry = &lbl_804C26E8[1];
+                    zero = 0.0f;
+                    threshold = 0.5f * limit;
+                    pEntry = &lbl_804C26E8[1];
                     s32 i = 1;
                     do {
                         f32 a = *pEntry - *(f32*)(pBytes + 0xC4);
-                        if (a < 0.0f) {
+                        if (a < zero) {
                             a += limit;
                         }
                         f32 b = rampValue - *pEntry;
-                        if (b < 0.0f) {
+                        if (b < zero) {
                             b += limit;
                         }
                         if (a + b < threshold) {
                             f32 t = len / 0.23f;
                             if (t > 1.0f) {
                                 t = 1.0f;
-                            } else if (t < 0.0f) {
-                                t = 0.0f;
+                            } else if (t < zero) {
+                                t = zero;
                             }
                             fn_8022A17C(
                                 *(void**)((u8*)*(void**)(pBytes + 4) + 4),
@@ -744,29 +711,37 @@ extern "C" void fn_80225F10(void* pObj, s32) {
         }
 
         if (pRamp->IsArrived()) {
-            if (mode == 5) {
-                fn_80225A00(pObj, 6, 1);
-            } else if ((mode >= 3 && mode <= 4) || mode == 7) {
+            switch (*(s32*)(pBytes + 0xD0)) {
+            case 3:
+            case 4:
+            case 7:
                 fn_80225A00(pObj, 0, 1);
+                break;
+            case 5:
+                fn_80225A00(pObj, 6, 1);
+                break;
             }
         }
         pRamp->Update();
 
         {
-            s32 idx = fn_80225C60((Unk803C4230*)pObj, *(s32*)(pBytes + 0xD4));
-            pAnm->Start(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
-            pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
-            pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, (u16)idx, pRamp->mValue);
+            u16 idx = fn_80225C60((Unk803C4230*)pObj, *(s32*)(pBytes + 0xD4));
+            pAnm->Start(RPGrpModelAnm::Anm_Chr, idx, 0.0f);
+            pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, idx, 0.0f);
+            f32 value = pRamp->mValue;
+            pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, idx, value);
         }
         {
-            s32 idx = fn_80225C60((Unk803C4230*)pObj, *(s32*)(pBytes + 0xD8));
-            pAnm->Start(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
-            pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, (u16)idx, 0.0f);
-            pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, (u16)idx, pRamp->mValue);
+            idx2 = fn_80225C60((Unk803C4230*)pObj,
+                               ((Unk803C4230*)pObj)->mHistory[0].field_04);
+            pAnm->Start(RPGrpModelAnm::Anm_Chr, idx2, 0.0f);
+            pAnm->SetUpdateRate(RPGrpModelAnm::Anm_Chr, idx2, 0.0f);
+            f32 value = pRamp->mValue;
+            pAnm->SetFrame(RPGrpModelAnm::Anm_Chr, idx2, value);
         }
     }
 
-    fn_80225D14(pObj);
+    fn_80225D14((Unk803C4230*)pObj);
 }
 
 /**
@@ -856,7 +831,7 @@ extern "C" void fn_802265B4(UnkTns802265B4* pObj) {
         target[1] = *(f32*)(pTargetObj + 0xC);
         target[2] = *(f32*)(pTargetObj + 0x10);
     } else {
-        void* pFound = fn_8021BD48();
+        void* pFound = fn_8021BD48(pObj->mpOwner);
         if (pFound != NULL) {
             target[0] = *(f32*)((u8*)pFound + 8);
             target[1] = *(f32*)((u8*)pFound + 0xC);
@@ -1033,9 +1008,10 @@ struct UnkTns80226DA0 {
 /**
  * @brief Updates the scene object for one frame
  */
-// TODO(fork): 89.10% registers: the material loop is a pointer walk where
-// retail indexes from count-1, and the action-loop temporaries are scheduled
-// differently; the paired stores at the start are false positives.
+// TODO(fork): 92.26% registers: the material loop indexes from count - 1 as
+// retail does, but one more callee-saved GPR is live here than in retail (the
+// mode object stays in a register where retail reloads it), so every register
+// shifts and the frame is 0x10 larger.
 extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
     if (pObj->field_B8 != 0) {
         ((RPSysKokeshiManager*)spInstance__19RPSysKokeshiManager)
@@ -1053,17 +1029,15 @@ extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
 
         RPGrpModel* pModel =
             *(RPGrpModel**)((u8*)pObj->field_8->field_48 + 4);
-        u16 count = pModel->GetMaterialNum();
-        RPGrpModelMaterial** ppMaterial = pModel->mppMaterials + count;
-        while (ppMaterial > pModel->mppMaterials) {
-            --ppMaterial;
-            RPGrpModelMaterial* pMaterial = *ppMaterial;
+        s32 i = (s32)pModel->GetMaterialNum() - 1;
+        do {
+            RPGrpModelMaterial* pMaterial = pModel->mppMaterials[i];
             pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].a = 0;
             pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].r = 0x46;
             pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].g = 0x46;
             pMaterial->mTevColors[RPGrpModelMaterial::ETevColor_Reg0].b = 0x5A;
             pMaterial->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
-        }
+        } while (--i >= 0);
     }
 
     UnkTns802265B4Node* pNode50 = pObj->mpNode50;
@@ -1071,7 +1045,7 @@ extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
     pNode50->mPos.x = pObj->field_C;
     pNode50->mPos.y = pObj->field_10;
     pNode50->mPos.z = pObj->field_14;
-    fn_80225F10(pObj, *(s32*)&pObj->field_18._20);
+    fn_80225F10(pObj);
 
     void* pModeObj = *(void**)((u8*)lbl_804BF768 + 0x2C);
     u16 modeWord = *(u16*)((u8*)pModeObj + 8);
@@ -1149,7 +1123,7 @@ extern "C" void fn_80226DA0(UnkTns80226DA0* pObj) {
     pObj->field_44 = *(f32*)((u8*)pPosObj + 0x38);
 
     if (pObj->field_B0 != NULL) {
-        fn_801FFE90(*(void**)((u8*)pObj->mpNode4C + 4));
+        fn_801FFE90(pObj->field_B0, *(void**)((u8*)pObj->mpNode4C + 4));
         fn_801FFCF8(pObj->field_B0, 1.0f);
         fn_801FFD00(pObj->field_B0);
     }
@@ -1238,29 +1212,34 @@ extern "C" void fn_80218F9C(Unk803C4230* pObj);
 extern "C" void fn_801BE444(void* pObj);
 
 // Extern Data
+extern "C" void* lbl_803C4230[];             // vtable of Unk803C4230
 extern "C" const char lbl_8038B4A0[];        // joint name table
 extern "C" const char* lbl_803C4150[]; // animation name table
 extern "C" const char* lbl_804BDDE0;   // trial model archive
 extern "C" const char* lbl_804C26F0;   // first effect name
 extern "C" const char* lbl_804C26F4;   // second effect name
 
+static inline void SetModels(Unk803C4230* pObj, RPGrpModel* pFace,
+                             RPGrpModel* pBody, RPGrpModel* pHand) {
+    pObj->mpUnk4C->mpModel = pFace;
+    pObj->mpUnk50->mpModel = pBody;
+    pObj->mpUnk54->mpModel = pHand;
+}
+
 /**
  * @brief Loads the models, the animation and the effects of the trial
  */
-// TODO(fork): 97.18% registers: the model-anm pointer and the name table swap
-// two callee-saved registers; the two stores at 0x38 of the models still have
-// no named member in RPGrpModel.h.
-extern "C" void fn_8022750C(Unk803C4230* pObj) {
+extern "C" void fn_8022750C(Unk803C4230* pObj,
+                            const RPSysKokeshiOverloadInfo* pOverloadInfo) {
     RPGrpModelResManager* pModelResMgr = RPGrpModelResManager::GetCurrent();
     RPUtlGameResourceMgr* pGameResMgr = RPUtlGameResourceMgr::instance();
 
     if (pObj->mpKokeshi != NULL) {
-        pObj->mpKokeshi->LoadResource();
+        pObj->mpKokeshi->LoadResource(pOverloadInfo);
 
         RPSysKokeshi* pKokeshi = pObj->mpKokeshi;
-        pObj->mpUnk4C->mpModel = pKokeshi->GetNigaoeModel();
-        pObj->mpUnk50->mpModel = pKokeshi->GetBodyModel();
-        pObj->mpUnk54->mpModel = pKokeshi->GetLeftHandModel();
+        SetModels(pObj, pKokeshi->GetNigaoeModel(), pKokeshi->GetBodyModel(),
+                  pKokeshi->GetLeftHandModel());
 
         pObj->mpKokeshi->ApplyLightTexture(0);
     }
@@ -1281,10 +1260,11 @@ extern "C" void fn_8022750C(Unk803C4230* pObj) {
     RPGrpModelAnm* pModelAnm = pObj->mpUnk50->mpModel->GetModelAnm();
     pModelAnm->CreateBuffer(RPGrpModelAnm::Anm_Chr, 0x16);
 
-    for (s32 i = 0x16 - 1; i >= 0; i--) {
+    s32 i = 0x16 - 1;
+    do {
         pModelAnm->RegistFromResFile(RPGrpModelAnm::Anm_Chr, i, handle,
                                      lbl_803C4150[i]);
-    }
+    } while (--i >= 0);
 
     pModelAnm->SetEnableQuaternionBlend(true);
 
@@ -1300,7 +1280,7 @@ extern "C" void fn_8022750C(Unk803C4230* pObj) {
         *(s32*)((u8*)pObj->mpUnk04 + 0x28);
 
     const char* pEffectNames[2] = {lbl_804C26F0, lbl_804C26F4};
-    for (s32 i = 1; i >= 0; i--) {
+    for (i = 1; i >= 0; i--) {
         pObj->mpEffects[i] = new RPSysEffect(pEffectNames[i], 0, 0);
     }
 }
@@ -1316,19 +1296,21 @@ extern "C" void fn_8022750C(Unk803C4230* pObj) {
  * @param pOwner Owner handed in by the caller
  * @return The object
  */
-// TODO(fork): 84.89% other: the vtable store at 0x0 is missing. It comes from
-// the class's real constructor, and this placeholder is a free function whose
-// symbol must stay fn_80227778 to pair; the four Unk8022C11C ramps are built
-// with placement new in a loop, as retail does.
+// TODO(fork): 97.46% other: the last two instructions are the null check MWCC
+// puts before a placement new; retail's loop is the compiler constructing the
+// history array as a member of the real constructor, whose base constructor
+// fn_80218F9C lives in another unit. The vptr store is written out here, as in
+// the neighbouring units that keep their fn_ symbol.
 extern "C" Unk803C4230* fn_80227778(Unk803C4230* pObj,
                                     const RPSysKokeshiGenInfo* pGenInfo,
                                     Unk803C4230Owner* pOwner) {
     fn_80218F9C(pObj);
+    *(void**)pObj = lbl_803C4230;
 
-    Unk8022C11C* pRamp = (Unk8022C11C*)((u8*)pObj + 0xE0);
-    for (s32 i = 0; i < 4; i++, pRamp = (Unk8022C11C*)((u8*)pRamp + 0x24)) {
-        new (pRamp) Unk8022C11C();
-    }
+    UnkTns80225A00Entry* p = pObj->mHistory;
+    do {
+        new (&p->anm) Unk8022C11C();
+    } while (++p < &pObj->mHistory[4]);
 
     pObj->mpKokeshi = NULL;
     if (pGenInfo != NULL) {
@@ -1400,7 +1382,7 @@ extern "C" void fn_80225530(void* pObj) {
                 effect.setPos(pos);
                 effect.update();
 
-                pThis->mpUnk04->mpSndObject->startSound((u32)0x22, (u32)0);
+                pThis->mpUnk04->mpSndObject->startSound(0x22u, 0);
 
                 f32 mtx2[3][4];
                 void* pModeMgr = lbl_804BF768->mpUnk2C;
@@ -1415,7 +1397,6 @@ extern "C" void fn_80225530(void* pObj) {
 }
 
 // Extern Data
-extern "C" const f32 lbl_804C2718;
 const s32 lbl_8038B448[22] = {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0};
 
 /**
@@ -1579,27 +1560,25 @@ extern "C" void fn_8022569C(Unk803C4230* pThis, s32 mode, s32* pOutValue,
     *pOutFrame = frame;
 }
 
-// TODO(fork): 85.43% registers: the descending blend loop is a do-while now;
-// the callee-saved allocation still spans fewer registers than retail's
-// r22..r31, and the stack array order differs.
 /**
  * @brief Blends the four history poses onto the model's animation slots
  *
- * @param pObj Object
+ * @param pThis Object
  */
-extern "C" void fn_80225D14(void* pObj) {
-    Unk803C4230* pThis = (Unk803C4230*)pObj;
-    u8* pBytes = (u8*)pThis;
+extern "C" void fn_80225D14(Unk803C4230* pThis) {
     RPGrpModelAnm* pAnm = pThis->mpUnk50->mpModel->GetModelAnm();
 
-    f32 max = 1.0f;
-    f32 remaining = max;
+    f32 max;
+    f32 remaining;
+    remaining = 1.0f;
+    max = remaining;
     s32 anms1[4];
     s32 anms2[4];
     f32 weights[4];
+    s32 i;
 
-    UnkTns80225A00Entry* pEntry = (UnkTns80225A00Entry*)(pBytes + 0xD4);
-    for (s32 i = 0; i < 4; i++, pEntry++) {
+    for (i = 0; i < 4; i++) {
+        UnkTns80225A00Entry* pEntry = &pThis->mHistory[i];
         pEntry->field_1C += pEntry->field_20;
         if (pEntry->field_1C > max) {
             pEntry->field_1C = max;
@@ -1611,29 +1590,25 @@ extern "C" void fn_80225D14(void* pObj) {
         anms2[i] = fn_80225C60(pThis, pEntry->field_04);
     }
 
-    UnkTns80225A00Entry* pEntries = (UnkTns80225A00Entry*)(pBytes + 0xD4);
-    s32 i = 3;
+    i = 3;
     do {
         f32 blend;
-        if (anms2[i] != anms1[i]) {
-            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, i * 2 + 1, (u8)anms1[i]);
-            blend = pEntries[i].field_08;
-            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, i * 2 + 1,
-                                 (1.0f - blend) * weights[i], 0);
-        } else {
-            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, i * 2 + 1, 0);
+        u8 idx0 = i * 2;
+        u8 idx1 = i * 2 + 1;
+        if (anms1[i] == anms2[i]) {
+            pAnm->RemoveBlendAnm(RPGrpModelAnm::Anm_Chr, idx1, 0);
             blend = 1.0f;
+        } else {
+            blend = pThis->mHistory[i].field_08;
+            pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, idx1, (u8)anms2[i]);
+            pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, idx1,
+                                 (1.0f - blend) * weights[i], 0);
         }
-        pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, i * 2, anms2[i]);
-        pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, i * 2, blend * weights[i],
+        pAnm->SetBlendAnm(RPGrpModelAnm::Anm_Chr, idx0, (u8)anms1[i]);
+        pAnm->SetBlendWeight(RPGrpModelAnm::Anm_Chr, idx0, blend * weights[i],
                              0);
     } while (--i >= 0);
 }
-
-// Extern Data
-extern "C" const f32 lbl_804C2770;
-f32 lbl_804A603C[3];
-f32 lbl_804A6048[4];
 
 /**
  * @brief One of the two entries at 0x64, as fn_802273AC resets it
@@ -1718,17 +1693,17 @@ extern "C" void fn_802273AC(Unk803C4230* pObj) {
     }
 
     pView->hit[0].field_0C = 0.0f;
-    pView->hit[0].field_10 = lbl_804A603C[0];
-    pView->hit[0].field_14 = lbl_804A603C[1];
-    pView->hit[0].field_18 = lbl_804A603C[2];
+    pView->hit[0].field_10 = lbl_804A603C.x;
+    pView->hit[0].field_14 = lbl_804A603C.y;
+    pView->hit[0].field_18 = lbl_804A603C.z;
 
     pView->hit[0].field_1C =
         pObj->mpUnk50->mpModel->GetJointIndex(lbl_8038B4A0 + 0x134);
 
     pView->hit[1].field_0C = 3.0f;
-    pView->hit[1].field_10 = lbl_804A6048[0];
-    pView->hit[1].field_14 = lbl_804A6048[1];
-    pView->hit[1].field_18 = lbl_804A6048[2];
+    pView->hit[1].field_10 = lbl_804A6048.x;
+    pView->hit[1].field_14 = lbl_804A6048.y;
+    pView->hit[1].field_18 = lbl_804A6048.z;
 
     pView->hit[1].field_1C =
         pObj->mpUnk50->mpModel->GetJointIndex(lbl_8038B4A0 + 0x13D);
@@ -1743,10 +1718,7 @@ extern "C" void fn_802273AC(Unk803C4230* pObj) {
  * @param mode Pose mode
  * @param force Restart even when the mode is already active
  */
-// TODO(fork): 96.34% registers: the entry-history shift is strength-reduced
-// onto a different base pointer than retail's (r3 = &entry[3] against
-// r4 = &entry[3] - 0xD4), which shifts the loop's registers. The object is
-// still reached by offset because no class of this unit owns 0xD4.
+// TODO(fork): the object is still reached by offset.
 extern "C" void fn_80225A00(void* pObj, int mode, int force) {
     u8* pBytes = (u8*)pObj;
     f32 blend;
@@ -1806,20 +1778,23 @@ extern "C" void fn_80225A00(void* pObj, int mode, int force) {
 
     *(s32*)(pBytes + 0xD0) = mode;
 
-    UnkTns80225A00Entry* pEntries = (UnkTns80225A00Entry*)(pBytes + 0xD4);
-    s32 i = 3;
-    do {
-        pEntries[i] = pEntries[i - 1];
-    } while (--i >= 1);
+    {
+        Unk803C4230* pThis = (Unk803C4230*)pObj;
+        s32 i = 3;
+        do {
+            pThis->mHistory[i] = pThis->mHistory[i - 1];
+        } while (--i >= 1);
+    }
 
     u8* pModel = *(u8**)((u8*)*(void**)(pBytes + 0x50) + 4);
     RPGrpModelAnm* pModelAnm = *(RPGrpModelAnm**)(pModel + 0x2C);
     s32 anmIdx = fn_80225C60((Unk803C4230*)pObj, value);
     u16 idx = (u16)anmIdx;
 
-    s32 numFrame = pModelAnm->GetNumFrame(RPGrpModelAnm::Anm_Chr, idx);
+    f32 numFrame =
+        (f32)pModelAnm->GetNumFrame(RPGrpModelAnm::Anm_Chr, idx);
     ((Unk8022C11C*)(pBytes + 0xE0))
-        ->Set(0.0f, (f32)numFrame, *(f32*)(pBytes + 0xB4),
+        ->Set(0.0f, numFrame, ((Unk803C4230*)pObj)->mUnkB4,
               lbl_8038B448[idx]);
 
     *(s32*)(pBytes + 0xD4) = value;

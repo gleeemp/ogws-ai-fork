@@ -83,14 +83,19 @@ struct RPBowLaneEntry {
  *
  * 0x3D8 bytes, vtable lbl_803CA9D8: the constructor in RPBow_8031641C allocates
  * 0x3D8 and stores lbl_803CA9D8 at 0x0 and lbl_803CA9D8 + 0x24 at 0x4. The
- * primary vtable continues with ISceneSubObject's slots (fn_80316418,
- * fn_803165D4, fn_803165D0) after the three overrides this class adds, and the
+ * primary vtable continues with ISceneSubObject's slots (VF_0x18,
+ * VF_0x1C, VF_0x20) after the three overrides this class adds, and the
  * second vtable is IRPGrpModelCallback's. RPBow_8034E974.cpp's fn_8034F070
  * copies the models' world matrices into mMtx, fn_8034F168 fits the shadow
  * texture to them, and fn_8034F4D0 is the deleting destructor.
  */
 class Unk803CA9D8 : public ISceneSubObject, public IRPGrpModelCallback {
 public:
+    //! Gets the shadow texture of the pins
+    RPGrpShadowTexture* GetShadowTexture() const {
+        return mpShadowTexture;
+    }
+
     virtual ~Unk803CA9D8(); // at 0x8
 
     //! ISceneSubObject overrides
@@ -183,6 +188,11 @@ struct RPBowLaneMarks {
  * between them are untouched by it.
  */
 struct RPBowSceneState {
+    //! Gets the value at unkC50
+    s32 GetUnkC50() const {
+        return unkC50;
+    }
+
     u8 unk00[0x4];                  // at 0x0
     s32 unk04;                      // at 0x4
     u8 unk08[0x34 - 0x8];            // at 0x8

@@ -1,7 +1,9 @@
 #ifndef RP_TNS_SCENE_8022B7D4_H
 #define RP_TNS_SCENE_8022B7D4_H
 #include <Pack/RPKernel/RPSysKokeshi.h>
+#include <Pack/RPSports/RPTnsScene/RPTnsObjectPool.h>
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
 #include <Pack/types_pack.h>
 
@@ -12,11 +14,10 @@
 
 // Forward declarations
 class Unk801BE444;
-class Unk8021BE50;
-class Unk8022C32C;
+class RPTnsSndEntry;
+class RPTnsSndObject;
 class Unk803C4308;
-struct TListNodeList;
-struct Unk8022B438Outer;
+class Unk803C4314;
 
 /**
  * @brief One of the nodes the middle-database pool of RPTns_8022B438 hands
@@ -42,41 +43,42 @@ public:
     u32 mUnk18;                // at 0x18
     u32 mUnk1C;                // at 0x1C
     nw4r::math::VEC3 mUnk20;   // at 0x20
-    Unk8022B438Outer* mpOwner; // at 0x2C
+    Unk803C4314* mpOwner; // at 0x2C
 };
 
 /**
- * @brief Object that owns the pool of nodes, built by fn_8022B438 (vtable
- * lbl_803C4314)
+ * @brief Object that owns the pool of nodes, vtable 803C4314
  *
  * TODO(fork): placeholder name; this unit only reaches the middle database
  * at 0xC and the pool at 0x8. Declared here once, for the units that model
  * the object.
  */
-struct Unk8022B438Outer {
-    void** ppVtbl;             // at 0x0
-    char unk04[0x8 - 0x4];     // at 0x4
-    Unk803C4308* mpPool;      // at 0x8
+class Unk803C4314 : public Unk803C4668 {
+public:
+    /**
+     * @brief Constructor
+     */
+    Unk803C4314();
+
+    virtual ~Unk803C4314(); // at 0x8
+
+public:
+    Unk803C4308* mpPool;       // at 0x8
     RPSysMiddleDB* mpMiddleDB; // at 0xC
 };
 
 /**
- * @brief Pool of the middle-database nodes Unk8022B438Outer hands out, vtable
- * lbl_803C4308
+ * @brief Pool of the middle-database nodes Unk803C4314 hands out, vtable
+ * __vt__11Unk803C4308
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. It
  * derives straight from RP_DEBUG_STUB_2, allocates its node array and the two
  * node lists (fn_8022B438), and its constructor is inlined at its only use.
  */
-class Unk803C4308 : public RP_DEBUG_STUB_2 {
+class Unk803C4308 : public RP_DEBUG_STUB_2, public RPTnsObjectPoolBase<Unk803C4358> {
 public:
     inline Unk803C4308(s32 count);
     virtual ~Unk803C4308(); // at 0x8
-
-public:
-    Unk803C4358** mpObject;       // at 0x4
-    s32 mNumObject;               // at 0x8
-    TListNodeList* mpNodeList[2]; // at 0xC
 };
 
 /**
@@ -115,11 +117,26 @@ public:
  */
 class Unk803C4368 : public Unk803C42A8 {
 public:
+    Unk803C4368();
     virtual ~Unk803C4368(); // at 0x8
     virtual void unk0C();   // at 0xC
     virtual void unk10();   // at 0x10
     virtual void unk14();   // at 0x14
     virtual void unk1C();   // at 0x1C
+};
+
+/**
+ * @brief One 12-byte row of the block at lbl_804A47AC, copied as words
+ *
+ * TODO(fork): placeholder name; the rows are copied as words from
+ * lbl_804A47AC, and the first and last word of Unk803C4390's copy are then
+ * overwritten as floats.
+ */
+struct UnkTnsRow {
+    union {
+        u32 words[3];
+        f32 values[3];
+    };
 };
 
 /**
@@ -138,30 +155,32 @@ public:
     virtual void unk14();   // at 0x14
     virtual void unk18();   // at 0x18
     virtual void unk1C();   // at 0x1C
-    virtual void unk20();   // at 0x20
+    virtual void unk20(RPTnsSndEntry* pEntry); // at 0x20
     virtual void unk24(void* pArg); // at 0x24
-    virtual void unk28();   // at 0x28
+    virtual void unk28(RPTnsSndEntry* pEntry); // at 0x28
     virtual void unk2C();   // at 0x2C
     virtual void unk30();   // at 0x30
     virtual void unk34();   // at 0x34
-    virtual void unk38();   // at 0x38
-    virtual void unk3C();   // at 0x3C
+    virtual void unk38(RPTnsSndEntry* pEntry); // at 0x38
+    virtual void unk3C(RPTnsSndEntry* pEntry); // at 0x3C
     virtual void unk40();   // at 0x40
-    virtual void unk44();   // at 0x44
-};
+    virtual void unk44(int mode); // at 0x44
 
-/**
- * @brief One 12-byte row of the block at lbl_804A47AC, copied as words
- *
- * TODO(fork): placeholder name; the rows are copied as words from
- * lbl_804A47AC, and the first and last word of Unk803C4390's copy are then
- * overwritten as floats.
- */
-struct UnkTnsRow {
+public:
+    RPTnsSndObject* mpSound; // at 0x4
+    nw4r::math::_VEC3 mPos;  // at 0x8
+    nw4r::math::_VEC3 mPos2; // at 0x14
     union {
-        u32 words[3];
-        f32 values[3];
+        struct {
+            nw4r::math::_VEC3 mRow20; // at 0x20
+            nw4r::math::_VEC3 mRow2C; // at 0x2C
+            nw4r::math::_VEC3 mRow38; // at 0x38
+        };
+        nw4r::math::_MTX33 mMtx20; // at 0x20
+        UnkTnsRow mRows[3];        // at 0x20
     };
+    f32 mUnk44; // at 0x44
+    f32 mUnk48; // at 0x48
 };
 
 /**
@@ -184,42 +203,12 @@ public:
     virtual ~Unk803C4390(); // at 0x8
     virtual void unk0C();   // at 0xC
     virtual void unk1C();   // at 0x1C
-    virtual void unk28();   // at 0x28
+    virtual void unk28(RPTnsSndEntry* pEntry); // at 0x28
     virtual void unk2C();   // at 0x2C
     virtual void unk30();   // at 0x30
 
 public:
-    Unk8021BE50* mpUnk04;        // at 0x4
-    nw4r::math::VEC3 mPos;       // at 0x8
-    char unk14[0x20 - 0x14];     // at 0x14
-    UnkTnsRow mRows[3];          // at 0x20
-    char unk44[0x4C - 0x44];     // at 0x44
     u8* mpBuffer;                // at 0x4C
-};
-
-/**
- * @brief Object Unk803C4390 keeps at 0x4
- *
- * TODO(fork): placeholder name and layout; fn_8022C32C reaches the word at
- * 0x14 of what this object points at from 0x38, and fn_8022C304 hands the
- * object itself to fn_8021BE50.
- */
-class Unk8021BE50 {
-public:
-    char unk00[0x38];     // at 0x0
-    Unk8022C32C* mpUnk38; // at 0x38
-};
-
-/**
- * @brief Object Unk8021BE50 points at from 0x38
- *
- * TODO(fork): placeholder name and layout; fn_8022C32C only tests the word at
- * 0x14, which decides whether it mirrors its own value at 0x8.
- */
-class Unk8022C32C {
-public:
-    char unk00[0x14]; // at 0x0
-    s32 mUnk14;       // at 0x14
 };
 
 //! @}

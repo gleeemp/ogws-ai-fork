@@ -7,23 +7,19 @@
 // Forward declarations
 class RPSysLayout;
 class RPSysLytAnmObj;
-class RPSysLytResAccessor;
 
 //! @addtogroup rp_bsb
 //! @{
 
 /**
  * @brief Results screen layout object
- * @details Extends the layout base RPUtlLytBase: its constructor fn_801C4074
- * stores the base vtable and creates the resource accessor at 0x4, and the
- * vtable of this class overrides create/reset/calc/draw and adds a destructor.
  *
- * TODO(fork): placeholder name; no symbol in the binary names the class, and
- * create/reset/calc/draw are still defined as the fn_ functions of
- * RPBsbResults.cpp instead of members of this class.
+ * TODO(fork): placeholder name; no symbol in the binary names the class.
  */
 class Unk8027B300 : public RPUtlLytBase {
 public:
+    Unk8027B300();
+
     virtual void create(EGG::Archive* pArchive); // at 0x8
     virtual void reset();                        // at 0xC
     virtual void calc();                         // at 0x10
@@ -31,7 +27,6 @@ public:
     virtual ~Unk8027B300();                      // at 0x1C
 
 public:
-    RPSysLytResAccessor* mpAccessor; // at 0x4 (stored by fn_801C4074)
     s32 mInitialized;                // at 0x8
     RPSysLayout* mpLayout;           // at 0xC
     RPSysLytAnmObj* mpAnm0;          // at 0x10

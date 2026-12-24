@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPTnsScene/RPTnsRandom.h>
 #include <Pack/RPGraphics/RPGrpModelRecord.h>
 #include <Pack/RPSports/RPTnsScene.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802178E0.h>
@@ -42,7 +43,7 @@ extern "C" s32 fn_8021C4BC(void* pObj, f32 value);
 extern "C" void fn_8021C9D4(void* pObj, s32 arg);
 extern "C" void fn_80222D6C(void* pObj);
 extern "C" void fn_80222E48(void* pObj);
-extern "C" void fn_80222E98(void* pObj);
+extern "C" void fn_80222E98(void* pObj, void* pOther);
 extern "C" void fn_802231CC(void* pObj);
 extern "C" void fn_80223598(void* pObj);
 extern "C" void fn_80224174(void* pObj);
@@ -55,12 +56,6 @@ extern "C" void fn_8022C4C8(Unk8022C4A4Loop* pObj);
 extern "C" void fn_8022D590(void* pObj, s32 arg);
 extern "C" void fn_80224778(void* pObj);
 extern "C" void fn_8022E3F8(Unk8022E534* pObj, const nw4r::math::VEC3* pAccel);
-extern "C" const f32 lbl_804C2988;
-extern "C" const f32 lbl_804C298C;
-extern "C" const f32 lbl_804C2990;
-extern "C" const f32 lbl_804C2994;
-extern "C" const f32 lbl_804C2998;
-extern "C" const f32 lbl_804C299C;
 
 // Declarations of data defined in other units
 extern "C" float lbl_804A6068[3];
@@ -69,37 +64,10 @@ extern void* lbl_804BF768;
 
 // Declarations of data defined in other units
 extern void* lbl_803C43E4[];
-extern "C" const f32 lbl_804C2914;
-extern "C" const f32 lbl_804C2918;
-extern "C" const f32 lbl_804C291C;
-extern "C" const f32 lbl_804C2920;
 extern "C" Unk802356E4At770* lbl_804BF770;
 
 // Roll state and the constants fn_8022D950 uses
-extern "C" u32 lbl_804BF678;
-extern "C" u32 lbl_804BF67C;
 extern "C" Unk803C4418Entry* lbl_804BDDF0;
-extern "C" const f32 lbl_804C2928;
-extern "C" const f32 lbl_804C2938;
-extern "C" const f32 lbl_804C293C;
-extern "C" const f32 lbl_804C2940;
-extern "C" const f32 lbl_804C2944;
-extern "C" const f32 lbl_804C2984;
-extern "C" const f32 lbl_804C2948;
-extern "C" const f32 lbl_804C294C;
-extern "C" const f32 lbl_804C2950;
-extern "C" const f32 lbl_804C2954;
-extern "C" const f32 lbl_804C2958;
-extern "C" const f32 lbl_804C295C;
-extern "C" const f32 lbl_804C2960;
-extern "C" const f32 lbl_804C2964;
-extern "C" const f32 lbl_804C2968;
-extern "C" const f32 lbl_804C296C;
-extern "C" const f32 lbl_804C2970;
-extern "C" const f32 lbl_804C2974;
-extern "C" const f32 lbl_804C2978;
-extern "C" const f32 lbl_804C297C;
-extern "C" const f32 lbl_804C2980;
 extern "C" const f32 lbl_804C1A20;
 
 // Declarations of functions defined in other units (fn_8022D950's tail)
@@ -108,10 +76,6 @@ extern "C" void fn_80224030(void* pObj, const Vec* pVec, void* pArg);
 extern "C" void fn_802232F0(void* pObj, f32 value);
 
 // Floats initialized by fn_8022E310
-static const float kE310A = 1.0f;
-static const float kE310B = 2.0f;
-static const float kE310C = 3.0f;
-static const float kE310D = 4.0f;
 
 /**
  * @brief Object operated on by this unit
@@ -186,38 +150,44 @@ struct Unk8022C4A4Loop {
  * @brief Initializes the floats of this unit
  */
 extern "C" void fn_8022C4A4() {
-    lbl_804A6068[0] = 1.0f;
-    lbl_804A6068[1] = 2.0f;
-    lbl_804A6068[2] = 3.0f;
+    lbl_804A6068[0] = -5.0f;
+    lbl_804A6068[1] = 0.0f;
+    lbl_804A6068[2] = 100.0f;
 }
 
-// TODO(fork): 97.66% registers: all 62 instructions and the frame match, and the
-// slot kept across the inner call is a plain local; retail colours i, j, the two
-// walking offsets and that slot as 27/28/29/30, this source as 27/29/30/27.
+/**
+ * @brief Gets an entry of the object's array
+ *
+ * @param pObj Object
+ * @param i Entry number
+ */
+// fabricated
+static inline Unk8022C708Obj* GetEntry(Unk8022C4A4Loop* pObj, s32 i) {
+    return pObj->mpArray->mpEntries[i];
+}
+
 /**
  * @brief Calls every slot of the array, then pairs the active ones
  *
  * @param pObj Object
  */
 extern "C" void fn_8022C4C8(Unk8022C4A4Loop* pObj) {
-    Unk8022C708Obj* pSlot;
     s32 i;
-    s32 j;
 
     i = pObj->mCount - 1;
     do {
-        fn_80222E48(pObj->mpArray->mpEntries[i]);
+        fn_80222E48(GetEntry(pObj, i));
     } while (--i >= 0);
 
     i = pObj->mCount - 1;
     do {
-        pSlot = pObj->mpArray->mpEntries[i];
+        Unk8022C708Obj* pSlot = GetEntry(pObj, i);
         if (pSlot->mUnk1B0 != 0 && pSlot->mUnk1C4 == 4) {
-            j = i - 1;
+            s32 j = i - 1;
             do {
-                if (pObj->mpArray->mpEntries[j]->mUnk1B0 != 0 &&
-                    pObj->mpArray->mpEntries[j]->mUnk1C4 == 4) {
-                    fn_80222E98(pSlot);
+                if (GetEntry(pObj, j)->mUnk1B0 != 0 &&
+                    GetEntry(pObj, j)->mUnk1C4 == 4) {
+                    fn_80222E98(pSlot, GetEntry(pObj, j));
                 }
             } while (--j >= 0);
         }
@@ -225,7 +195,7 @@ extern "C" void fn_8022C4C8(Unk8022C4A4Loop* pObj) {
 
     i = pObj->mCount - 1;
     do {
-        fn_80222D6C(pObj->mpArray->mpEntries[i]);
+        fn_80222D6C(GetEntry(pObj, i));
     } while (--i >= 0);
 }
 
@@ -281,22 +251,22 @@ extern "C" void* fn_8022E310(Unk803C4438* pObj) {
 
     pObj->mpVtbl = lbl_803C4438;
 
-    pObj->mUnk34 = kE310B;
-    pObj->mUnk38 = kE310A;
-    pObj->mUnk3C = kE310B;
-    pObj->mUnk40 = kE310A;
-    pObj->mUnk48 = kE310B;
-    pObj->mUnk4C = kE310C;
-    pObj->mUnk50 = kE310B;
-    pObj->mUnk54 = kE310A;
-    pObj->mUnk5C = kE310A;
-    pObj->mUnk60 = kE310A;
-    pObj->mUnk64 = kE310D;
-    pObj->mUnk68 = kE310A;
-    pObj->mUnk70 = kE310C;
-    pObj->mUnk74 = kE310A;
-    pObj->mUnk78 = kE310B;
-    pObj->mUnk7C = kE310D;
+    pObj->mUnk34 = 0.0f;
+    pObj->mUnk38 = 1.0f;
+    pObj->mUnk3C = 0.0f;
+    pObj->mUnk40 = 1.0f;
+    pObj->mUnk48 = 0.0f;
+    pObj->mUnk4C = 0.3f;
+    pObj->mUnk50 = 0.0f;
+    pObj->mUnk54 = 1.0f;
+    pObj->mUnk5C = 1.0f;
+    pObj->mUnk60 = 1.0f;
+    pObj->mUnk64 = 0.5f;
+    pObj->mUnk68 = 1.0f;
+    pObj->mUnk70 = 0.3f;
+    pObj->mUnk74 = 1.0f;
+    pObj->mUnk78 = 0.0f;
+    pObj->mUnk7C = 0.5f;
 
     return pObj;
 }
@@ -418,117 +388,55 @@ struct Unk80222B40 {
  * @brief Rolls this widget's sound and starts it at the rolled position
  */
 extern "C" void fn_8022D950(Unk803C4438* pThis, Unk80222B40* pSnd) {
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-    u32 y;
-    u32 r;
-    s32 v;
-    u32 x2;
-    u32 seed2;
-    u32 y2;
-    u32 r2;
-    s32 v2;
-    u32 seed4;
-    u32 x4;
-    u32 y4;
-    u32 r4;
-    s32 v4;
-    f32 t2;
-    f32 t4;
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    y = x >> 1;
-    r = seed ^ y;
-    lbl_804BF67C = y;
-    v = (r >> 1) & 0x7FFF;
-    pThis->mUnk08 = (f32)v / lbl_804C2928;
+    pThis->mUnk08 = RPTnsRandom::getF32();
 
-    f32 scale = pSnd->mUnkC / lbl_804C2960;
-    if (scale > lbl_804C293C) {
-        scale = lbl_804C293C;
-    } else if (scale < lbl_804C2940) {
-        scale = lbl_804C2940;
+    f32 scale = pSnd->mUnkC / 29.0f;
+    if (scale > 1.0f) {
+        scale = 1.0f;
+    } else if (scale < 0.0f) {
+        scale = 0.0f;
     }
 
     f32 roll = pThis->mUnk58 * (lbl_804BDDF0->mUnk0C - lbl_804BDDF0->mUnk08) +
                lbl_804BDDF0->mUnk08;
 
-    x2 = lbl_804BF67C;
-    seed2 = lbl_804BF678 * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed2;
-    if ((x2 & 1) != 0) {
-        x2 ^= 0x11020;
-    }
-    y2 = x2 >> 1;
-    r2 = seed2 ^ y2;
-    lbl_804BF67C = y2;
-    v2 = (r2 >> 1) & 0x7FFF;
-    t2 = (f32)v2 / lbl_804C2928;
-
     f32 pan;
-    if (t2 <= lbl_804C2964) {
-        u32 seed3 = lbl_804BF678 * 0x41C64E6D + 0x3039;
-        lbl_804BF678 = seed3;
-        u32 x3 = lbl_804BF67C;
-        if ((x3 & 1) != 0) {
-            x3 ^= 0x11020;
-        }
-        u32 y3 = x3 >> 1;
-        u32 r3 = seed3 ^ y3;
-        lbl_804BF67C = y3;
-
-        if (((r3 >> 1) & 1) != 0) {
+    if (RPTnsRandom::getF32() <= 0.3f) {
+        if ((RPTnsRandom::getS32() & 1) != 0) {
             pan = pThis->mUnk6C;
         } else {
             pan = -pThis->mUnk6C;
         }
 
-        roll *= lbl_804C2968;
+        roll *= 0.5f;
     } else {
-        pan = lbl_804C2940;
+        pan = 0.0f;
     }
 
-    f32 fDown = lbl_804C295C - pThis->mUnk1C;
-    f32 fShare = fDown / lbl_804C295C;
-    if (fShare < lbl_804C2940) {
-        fShare = lbl_804C2940;
-    } else if (fShare > lbl_804C293C) {
-        fShare = lbl_804C293C;
+    f32 fShare = (12.0f - pThis->mUnk1C) / 12.0f;
+    if (fShare < 0.0f) {
+        fShare = 0.0f;
+    } else if (fShare > 1.0f) {
+        fShare = 1.0f;
     }
     f32 fHi = roll * fShare + pThis->mUnk1C;
 
-    f32 fUp = pThis->mUnk1C + lbl_804C295C;
-    f32 fShare2 = fUp / lbl_804C295C;
-    if (fShare2 < lbl_804C2940) {
-        fShare2 = lbl_804C2940;
-    } else if (fShare2 > lbl_804C293C) {
-        fShare2 = lbl_804C293C;
+    f32 fShare2 = (pThis->mUnk1C + 12.0f) / 12.0f;
+    if (fShare2 < 0.0f) {
+        fShare2 = 0.0f;
+    } else if (fShare2 > 1.0f) {
+        fShare2 = 1.0f;
     }
     f32 fLo = pThis->mUnk1C - roll * fShare2;
 
-    if (fHi > lbl_804C2940) {
-        fHi = lbl_804C2940;
+    if (fHi > 12.0f) {
+        fHi = 12.0f;
     }
-    if (fLo < lbl_804C296C) {
-        fLo = lbl_804C296C;
+    if (fLo < -12.0f) {
+        fLo = -12.0f;
     }
 
-    seed4 = lbl_804BF678 * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed4;
-    x4 = lbl_804BF67C;
-    if ((x4 & 1) != 0) {
-        x4 ^= 0x11020;
-    }
-    y4 = x4 >> 1;
-    r4 = seed4 ^ y4;
-    lbl_804BF67C = y4;
-    v4 = (r4 >> 1) & 0x7FFF;
-    t4 = (f32)v4 / lbl_804C2928;
-
-    f32 fRolled = (fHi - fLo) * t4 + fLo;
+    f32 fRolled = (fHi - fLo) * RPTnsRandom::getF32() + fLo;
     pThis->mUnk1C = fRolled;
     f32 fAngle = fRolled * lbl_804C1A20;
 
@@ -537,17 +445,16 @@ extern "C" void fn_8022D950(Unk803C4438* pThis, Unk80222B40* pSnd) {
                  ->mpUnk24)
              ->mpUnk1A0)
             ->mUnkC == 0) {
-        vec.x = -nw4r::math::SinFIdx(lbl_804C2970 * fAngle);
+        vec.x = -nw4r::math::SinRad(fAngle);
     } else {
-        vec.x = nw4r::math::SinFIdx(lbl_804C2970 * fAngle);
+        vec.x = nw4r::math::SinRad(fAngle);
     }
-    f32 c = -nw4r::math::CosFIdx(lbl_804C2970 * fAngle);
+    vec.z = -nw4r::math::CosRad(fAngle);
 
-    f32 fRange = lbl_804C2980 * scale + lbl_804C297C;
-
-    vec.x = vec.x * fRange;
-    vec.y = lbl_804C2978 * scale + lbl_804C2974;
-    vec.z = c * fRange;
+    vec.y = -0.652f * scale + 0.415f;
+    f32 fRange = 1.7f * scale + 0.36f;
+    vec.x *= fRange;
+    vec.z *= fRange;
 
     fn_8021D26C(pThis->mpUnk04, &vec, &vec);
     fn_80224030(pSnd, &vec, pThis->mpUnk04);
@@ -587,49 +494,49 @@ extern "C" void fn_8022E100(Unk8022C4A4* pObj) {
 /**
  * @brief Clamps t into [start, end] and returns the position as a 0..1 ratio
  */
-static inline f32 getRatio(f32 t, f32 start, f32 end) {
+static inline f32 getRatio(f32 t, const f32& start, const f32& end) {
     f32 r;
     f32 range = end - start;
 
-    if (lbl_804C2940 == range) {
+    if (0.0f == range) {
         if (t > start) {
-            r = lbl_804C293C;
+            r = 1.0f;
         } else {
-            r = lbl_804C2940;
+            r = 0.0f;
         }
     } else {
         r = (t - start) / range;
 
-        if (r >= lbl_804C293C) {
-            r = lbl_804C293C;
-        } else if (r < lbl_804C2940) {
-            r = lbl_804C2940;
+        if (r >= 1.0f) {
+            r = 1.0f;
+        } else if (r < 0.0f) {
+            r = 0.0f;
         }
     }
 
     return r;
 }
 
-// TODO(fork): 96.48% registers: all 128 instructions match in opcode and referent, only the FPR
-// colouring differs (retail keeps start in f0 and the ratio in f5, ours start and ratio in f3).
-// Swept in batch 1108: helper declaration order, helper parameter order, delta-first blend,
-// named ratio and shift temps - every one equal or worse.
 /**
  * @brief Initializes the animation ranges and blends the four tracked values
  */
 extern "C" void fn_8022E110(Unk803C4438* pObj) {
-    pObj->mUnk18 = lbl_804C2984;
-    pObj->mUnk1C = lbl_804C2940;
+    pObj->mUnk18 = 19.0f;
+    pObj->mUnk1C = 0.0f;
     pObj->mUnk14 = 150;
-    pObj->mUnk24 = lbl_804C2944;
+    pObj->mUnk24 = 0.22f;
     pObj->mUnk28 = 0;
     pObj->mUnk2C = 0;
-    pObj->mUnk20 = lbl_804C2940;
+    pObj->mUnk20 = 0.0f;
 
-    pObj->mUnk30 = pObj->mUnk3C + getRatio(pObj->mUnk20, pObj->mUnk34, pObj->mUnk38) * (pObj->mUnk40 - pObj->mUnk3C);
-    pObj->mUnk44 = pObj->mUnk50 + getRatio(pObj->mUnk20, pObj->mUnk48, pObj->mUnk4C) * (pObj->mUnk54 - pObj->mUnk50);
-    pObj->mUnk58 = pObj->mUnk64 + getRatio(pObj->mUnk20, pObj->mUnk5C, pObj->mUnk60) * (pObj->mUnk68 - pObj->mUnk64);
-    pObj->mUnk6C = pObj->mUnk78 + getRatio(pObj->mUnk20, pObj->mUnk70, pObj->mUnk74) * (pObj->mUnk7C - pObj->mUnk78);
+    f32 ratio30 = getRatio(pObj->mUnk20, pObj->mUnk34, pObj->mUnk38);
+    pObj->mUnk30 = ratio30 * (pObj->mUnk40 - pObj->mUnk3C) + pObj->mUnk3C;
+    f32 ratio44 = getRatio(pObj->mUnk20, pObj->mUnk48, pObj->mUnk4C);
+    pObj->mUnk44 = ratio44 * (pObj->mUnk54 - pObj->mUnk50) + pObj->mUnk50;
+    f32 ratio58 = getRatio(pObj->mUnk20, pObj->mUnk5C, pObj->mUnk60);
+    pObj->mUnk58 = ratio58 * (pObj->mUnk68 - pObj->mUnk64) + pObj->mUnk64;
+    f32 ratio6C = getRatio(pObj->mUnk20, pObj->mUnk70, pObj->mUnk74);
+    pObj->mUnk6C = ratio6C * (pObj->mUnk7C - pObj->mUnk78) + pObj->mUnk78;
 
     fn_8022D590(pObj, 0);
 }
@@ -779,13 +686,13 @@ extern "C" Unk803C43E4* fn_8022D0EC(Unk803C43E4* pThis) {
         pThis->mpContainer->mpArray[k]->mpOwner = pThis;
     } while (--k >= 0);
 
-    pThis->mUnkC = lbl_804C2914;
-    pThis->mUnk10 = lbl_804C2914 * lbl_804C2914;
-    pThis->mUnk14 = lbl_804C2918;
-    pThis->mUnk18 = lbl_804C2918 * lbl_804C2918;
+    pThis->mUnkC = 1.25f;
+    pThis->mUnk10 = pThis->mUnkC * pThis->mUnkC;
+    pThis->mUnk14 = 2.5f;
+    pThis->mUnk18 = pThis->mUnk14 * pThis->mUnk14;
     pThis->mUnk24 = 0;
-    pThis->mUnk1C = lbl_804C291C * lbl_804C2914 / lbl_804C2920;
-    pThis->mUnk20 = lbl_804C2920 / (lbl_804C291C * lbl_804C2914);
+    pThis->mUnk1C = 2.0f * NW4R_MATH_PI * pThis->mUnkC / 360.0f;
+    pThis->mUnk20 = 360.0f / (2.0f * NW4R_MATH_PI * pThis->mUnkC);
 
     return pThis;
 }
@@ -1046,8 +953,6 @@ extern "C" void fn_8022CECC(Unk8022C5E8Obj* pObj) {
     } while (--j >= 0);
 }
 
-// TODO(fork): 98.02% registers: all 186 instructions are the target's; pObj and the
-// sample counter land in r29/r30 the other way round, and the y/x sample loads swap.
 extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
     int saved = pObj->mUnk428;
     pObj->mUnk428 = 0;
@@ -1077,20 +982,19 @@ extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
         } while (--i >= 0);
 
         Unk8022E534Point* pPoint = pObj->mpUnk404;
-        Unk8022E534Point* pEnd = &pObj->mPoints[127];
 
         for (;;) {
             Unk8022E534Point* pNext = pPoint + 1;
-            if (pNext > pEnd) {
+            if (pNext > &pObj->mPoints[127]) {
                 pNext = &pObj->mPoints[0];
             }
             if (pNext == pObj->mpUnk404) {
                 break;
             }
 
-            f32 dy = pPoint->y - pNext->y;
             f32 dx = pPoint->x - pNext->x;
-            f32 dist = nw4r::math::FSqrt(dy * dy + dx * dx);
+            f32 dy = pPoint->y - pNext->y;
+            f32 dist = nw4r::math::FSqrt(dx * dx + dy * dy);
 
             int j = 5;
             do {
@@ -1111,7 +1015,7 @@ extern "C" void fn_8022E534(Unk8022E534* pObj, int chan) {
         do {
             sum += nw4r::math::FSqrt(pObj->mValues[i]);
         } while (--i >= 0);
-        pObj->mUnk430 = sum / lbl_804C299C;
+        pObj->mUnk430 = sum / 6.0f;
     }
 }
 
@@ -1132,23 +1036,23 @@ extern "C" void fn_8022E3F8(Unk8022E534* pObj, const nw4r::math::VEC3* pAccel) {
         pObj->mpUnk404 = pObj->mPoints;
     }
 
-    pObj->mUnk410 = lbl_804C2988 * (pAccel->x - pObj->mUnk408);
-    pObj->mUnk414 = lbl_804C2988 * (pAccel->y - pObj->mUnk40C);
+    pObj->mUnk410 = 0.015f * (pAccel->x - pObj->mUnk408);
+    pObj->mUnk414 = 0.015f * (pAccel->y - pObj->mUnk40C);
     pObj->mUnk408 = pObj->mUnk408 + pObj->mUnk410;
     pObj->mUnk40C = pObj->mUnk40C + pObj->mUnk414;
 
     if (fn_801BE0FC((nw4r::math::VEC2*)&pObj->mUnk420,
                     (nw4r::math::VEC2*)&pObj->mUnk408) == 0) {
-        pObj->mUnk420 = lbl_804C298C;
-        pObj->mUnk424 = lbl_804C2990;
+        pObj->mUnk420 = 0.0f;
+        pObj->mUnk424 = -1.0f;
     }
 
-    pObj->mUnk418 *= lbl_804C2994;
-    pObj->mUnk41C *= lbl_804C2994;
+    pObj->mUnk418 *= 0.98f;
+    pObj->mUnk41C *= 0.98f;
 
     f32 dot = pObj->mUnk410 * pObj->mUnk420 + pObj->mUnk414 * pObj->mUnk424;
 
-    if (dot >= lbl_804C298C) {
+    if (dot >= 0.0f) {
         pObj->mUnk418 += dot;
     } else {
         pObj->mUnk41C -= dot;
@@ -1157,249 +1061,77 @@ extern "C" void fn_8022E3F8(Unk8022E534* pObj, const nw4r::math::VEC3* pAccel) {
         }
     }
 
-    if (pObj->mUnk41C > lbl_804C2998) {
+    if (pObj->mUnk41C > 0.15f) {
         pObj->mUnk428 = 1;
     }
 }
 
 /**
- * @brief Takes the node holding pTarget out of the list, and says whether it was there
+ * @brief Gives pTarget back to the pool
  *
- * TODO(fork): retail has this body inlined; its flag comes back in a register.
+ * @param pObj Object owning the pool
+ * @param pTarget Entry
  */
-static inline int releaseNode(TListNodeList* pList, TListNode* pNode,
-                             Unk8022C708Obj* pTarget) {
-    while (pNode != NULL) {
-        if ((Unk8022C708Obj*)*pNode->mpValue == pTarget) {
-            if (pNode->mpNext != NULL) {
-                pNode->mpNext->mpPrev = pNode->mpPrev;
-            }
-            if (pNode->mpPrev != NULL) {
-                pNode->mpPrev->mpNext = pNode->mpNext;
-            }
-            if (pNode == (TListNode*)pList->field_0x24) {
-                pList->field_0x24 = (u32)((TListNode*)pList->field_0x24)->mpNext;
-            }
-            pNode->mpNext = pList->mpFreeNode;
-            pList->mpFreeNode = pNode;
-            return 1;
-        }
-        pNode = pNode->mpNext;
-    }
-
-    return 0;
-}
-
-// TODO(fork): 98.96% registers: the loop is the file's releaseNode helper, whose inlined
-// return value retail keeps in r3, but MWCC then numbers the three pointers r6, r5, r4
-// where retail has pHolder r4, pList r5, pNode r6.
-/**
- * @brief Hands pTarget back to the queue once its node is out of the list
- */
-extern "C" void fn_8022C5E8(Unk8022C5E8Obj* pObj, Unk8022C708Obj* pTarget) {
-    TListNode* pNode;
-    TListNodeList* pList;
-    Unk8022C5E8Holder* pHolder;
-    TListNodeList* pQueue;
-    TListNode* pFree;
-
+extern "C" void fn_8022C5E8(Unk8022C708* pObj, Unk8022C708Obj* pTarget) {
     pTarget->mUnk1B0 = 0;
     fn_80220A60(((Unk804BF768*)lbl_804BF768)->mpUnk18, pTarget, NULL);
-
-    pHolder = pObj->mpHolder;
-    pList = pHolder->mpList;
-    pNode = pList->mHead.mpNext;
-
-    if (releaseNode(pList, pNode, pTarget)) {
-        pQueue = pHolder->mpQueue;
-        pFree = pQueue->mpFreeNode;
-
-        if (pFree != NULL) {
-            pQueue->mpFreeNode = pFree->mpNext;
-        }
-        if (pFree != NULL) {
-            *pFree->mpValue = (u32)pTarget;
-            pFree->mpNext = pQueue->mHead.mpNext;
-            pFree->mpPrev = &pQueue->mHead;
-            if (pQueue->mHead.mpNext != NULL) {
-                pQueue->mHead.mpNext->mpPrev = pFree;
-            }
-            pQueue->mHead.mpNext = pFree;
-        }
-    }
+    pObj->mpArray->Release(pTarget);
 }
 
-// TODO(fork): 68.71% registers: frame 0x20 vs 0x10 and callee-saved allocation differ.
+/**
+ * @brief Takes the head object of the ready list, or picks and recycles one
+ *
+ * @param pThis Object owning the two lists
+ */
 extern "C" void* fn_8022C708(Unk8022C708* pThis) {
-    Unk8022C708Array* pArray = pThis->mpArray;
-    TListNodeList* pListB = pArray->mpListB;
-    TListNode* pNode = pListB->mHead.mpNext;
-    u32 value = pNode != NULL ? *pNode->mpValue : 0;
+    Unk8022C708Obj* pObj = pThis->mpArray->Acquire();
 
-    if (pNode != NULL) {
-        if (pNode->mpNext != NULL) {
-            pNode->mpNext->mpPrev = pNode->mpPrev;
-        }
-        if (pNode->mpPrev != NULL) {
-            pNode->mpPrev->mpNext = pNode->mpNext;
-        }
-        if ((TListNode*)pListB->field_0x24 == pNode) {
-            pListB->field_0x24 = (u32)pNode->mpNext;
-        }
-        pNode->mpNext = pListB->mpFreeNode;
-        pListB->mpFreeNode = pNode;
-    }
+    if (pObj == NULL) {
+        Unk8022C708Obj* pEntry;
 
-    if (value != 0) {
-        TListNodeList* pListA = pArray->mpListA;
-        TListNode* pNodeA = pListA->mHead.mpNext;
+        pThis->mpArray->mpActiveList->Rewind();
 
-        if (pNodeA != NULL) {
-            if (pNodeA->mpNext != NULL) {
-                pNodeA->mpNext->mpPrev = pNodeA->mpPrev;
-            }
-            if (pNodeA->mpPrev != NULL) {
-                pNodeA->mpPrev->mpNext = pNodeA->mpNext;
-            }
-            if ((TListNode*)pListA->field_0x24 == pNodeA) {
-                pListA->field_0x24 = (u32)pNodeA->mpNext;
+        while ((pEntry = pThis->mpArray->mpActiveList->Next()) != NULL) {
+            if (pObj == NULL || (pEntry->mUnk1C4 == 4 && pEntry->mUnk1D8 < 0.1f &&
+                                 pEntry->mUnk10 < pObj->mUnk10)) {
+                pObj = pEntry;
             }
         }
 
-        if (pNodeA != NULL) {
-            *pNodeA->mpValue = value;
-            pNodeA->mpNext = pListA->mHead.mpNext;
-            pNodeA->mpPrev = &pListA->mHead;
-            if (pListA->mHead.mpNext != NULL) {
-                pListA->mHead.mpNext->mpPrev = pNodeA;
-            }
-            pListA->mHead.mpNext = pNodeA;
-        }
-    }
-
-    if (value != 0) {
-        goto finish;
-    }
-
-    {
-        TListNodeList* pListA = pArray->mpListA;
-        Unk8022C708Obj* pBest = NULL;
-
-        pListA->field_0x20 = 0;
-        pListA->field_0x24 = (u32)pListA->mHead.mpNext;
-
-        for (;;) {
-            TListNode* pEntry = (TListNode*)pListA->field_0x24;
-            Unk8022C708Obj* pObj;
-
-            if (pEntry == NULL) {
-                pObj = NULL;
-            } else {
-                pListA->field_0x20 = (u32)pEntry;
-                pListA->field_0x24 = (u32)pEntry->mpNext;
-                pObj = (Unk8022C708Obj*)*pEntry->mpValue;
-            }
-
-            if (pObj == NULL) {
-                break;
-            }
-
-            if (pBest == NULL ||
-                (pObj->mUnk1C4 == 4 && pObj->mUnk1D8 < 0.0f &&
-                 pObj->mUnk10 < pBest->mUnk10)) {
-                pBest = pObj;
-            }
-        }
-
-        if (pBest == NULL) {
+        if (pObj == NULL) {
             return NULL;
         }
 
-        pBest->mUnk1B0 = 0;
-        fn_80220A60(pArray->mpUnk18, pBest, NULL);
-
-        pNode = pListA->mHead.mpNext;
-        while (pNode != NULL) {
-            if ((Unk8022C708Obj*)*pNode->mpValue == pBest) {
-                if (pNode->mpNext != NULL) {
-                    pNode->mpNext->mpPrev = pNode->mpPrev;
-                }
-                if (pNode->mpPrev != NULL) {
-                    pNode->mpPrev->mpNext = pNode->mpNext;
-                }
-                if ((TListNode*)pListA->field_0x24 == pNode) {
-                    pListA->field_0x24 = (u32)pNode->mpNext;
-                }
-                pNode->mpNext = pListA->mpFreeNode;
-                pListA->mpFreeNode = pNode;
-                break;
-            }
-            pNode = pNode->mpNext;
-        }
-
-        if (pNode != NULL) {
-            pListB = pArray->mpListB;
-            TListNode* pFree = pListB->mpFreeNode;
-
-            if (pFree != NULL) {
-                pListB->mpFreeNode = pFree->mpNext;
-            }
-            if (pFree != NULL) {
-                *pFree->mpValue = (u32)pBest;
-                pFree->mpNext = pListB->mHead.mpNext;
-                pFree->mpPrev = &pListB->mHead;
-                if (pListB->mHead.mpNext != NULL) {
-                    pListB->mHead.mpNext->mpPrev = pFree;
-                }
-                pListB->mHead.mpNext = pFree;
-            }
-        }
-
-        pListB = pArray->mpListB;
-        pNode = pListB->mHead.mpNext;
-        value = pNode != NULL ? *pNode->mpValue : 0;
-
-        if (pNode != NULL) {
-            if (pNode->mpNext != NULL) {
-                pNode->mpNext->mpPrev = pNode->mpPrev;
-            }
-            if (pNode->mpPrev != NULL) {
-                pNode->mpPrev->mpNext = pNode->mpNext;
-            }
-            if ((TListNode*)pListB->field_0x24 == pNode) {
-                pListB->field_0x24 = (u32)pNode->mpNext;
-            }
-            pNode->mpNext = pListB->mpFreeNode;
-            pListB->mpFreeNode = pNode;
-        }
-
-        if (value != 0) {
-            pListA = pArray->mpListA;
-            TListNode* pFree = pListA->mpFreeNode;
-
-            if (pFree != NULL) {
-                pListA->mpFreeNode = pFree->mpNext;
-            }
-            if (pFree != NULL) {
-                *pFree->mpValue = value;
-                pFree->mpNext = pListA->mHead.mpNext;
-                pFree->mpPrev = &pListA->mHead;
-                if (pListA->mHead.mpNext != NULL) {
-                    pListA->mHead.mpNext->mpPrev = pFree;
-                }
-                pListA->mHead.mpNext = pFree;
-            }
-        }
+        fn_8022C5E8(pThis, pObj);
+        pObj = pThis->mpArray->Acquire();
     }
 
-finish:
-    fn_80224778((void*)value);
-    ((Unk8022C708Obj*)value)->mUnk1B0 = 1;
-    return (void*)value;
+    fn_80224778(pObj);
+    pObj->mUnk1B0 = 1;
+    return pObj;
 }
 
-// TODO(fork): 86.44% registers: the mode selection is branch-folded where retail
-// keeps compare branches, and the FPR colouring of the countdown differs.
+/**
+ * @brief Picks this update's duration bonus: 1 on count 10, 2 from count 15
+ * (which restarts the count), else 0
+ */
+static inline s32 getRollMode(Unk803C4438* pThis) {
+    if (lbl_804BDDF0->mUnk00 == 0) {
+        if (pThis->mUnk28 <= 10) {
+            if (pThis->mUnk28 < 10) {
+                return 0;
+            }
+            return 1;
+        }
+        if (pThis->mUnk28 < 15) {
+            return 0;
+        }
+        pThis->mUnk28 = 0;
+        return 2;
+    }
+    return 0;
+}
+
 /**
  * @brief Advances one animation mode of this widget
  *
@@ -1411,19 +1143,8 @@ extern "C" void fn_8022D590(void* pObj, s32 arg) {
 
     switch (arg) {
     case 0:
-        pThis->mUnk10 = (s32)(lbl_804C2938 * (lbl_804C293C - pThis->mUnk30)) + 70;
-        mode = 0;
-
-        if (lbl_804BDDF0->mUnk00 == 0) {
-            if (pThis->mUnk28 > 10) {
-                if (pThis->mUnk28 >= 15) {
-                    pThis->mUnk28 = 0;
-                    mode = 2;
-                }
-            } else if (pThis->mUnk28 == 10) {
-                mode = 1;
-            }
-        }
+        pThis->mUnk10 = (s32)(80.0f * (1.0f - pThis->mUnk30)) + 70;
+        mode = getRollMode(pThis);
 
         switch (mode) {
         case 1:
@@ -1443,30 +1164,26 @@ extern "C" void fn_8022D590(void* pObj, s32 arg) {
         break;
     case 1:
         if (pThis->mUnk2C != 0) {
-            RPSndAudioMgr* pSnd = RPSndAudioMgr::instance();
-
             if (*(u32*)((u8*)pThis->mpUnk04 + 0xC0) & 1) {
-                bool isBgm = false;
-
-                if (!pSnd->isFanfareDisabled()) {
+                RPSndAudioMgr* pSnd = RPSndAudioMgr::instance();
+                if (pSnd->isFanfareDisabled()) {
                     const char* pLabel =
                         pSnd->getSoundArchive().GetSoundLabelString(0x31);
-                    isBgm = pLabel[7] == 'B' && pLabel[8] == 'G' &&
-                            pLabel[9] == 'M';
+                    if (pLabel[7] == 'B' && pLabel[8] == 'G' &&
+                        pLabel[9] == 'M') {
+                        goto skipSe;
+                    }
                 }
-
-                if (!isBgm) {
-                    ((RPSndAudioMgrVt*)pSnd)->V44(
-                        (u8*)pSnd->getSystemSeHandle(), (u32)0x31);
-                }
+                ((RPSndAudioMgrVt*)pSnd)->V44(
+                    (u8*)pSnd->getSystemSeHandle(), (u32)0x31);
             }
-
+        skipSe:
             pThis->mUnk2C = 0;
         }
 
         pThis->mUnk20 += lbl_804BDDF0->mUnk04;
-        if (pThis->mUnk20 > lbl_804C293C) {
-            pThis->mUnk20 = lbl_804C293C;
+        if (pThis->mUnk20 > 1.0f) {
+            pThis->mUnk20 = 1.0f;
         }
         break;
     case 2:
@@ -1485,52 +1202,19 @@ extern "C" nw4r::math::VEC3* fn_8021CB54(void* pObj);
 typedef void (Unk803C4438::*Unk8022DD0CCallback)();
 extern "C" Unk8022DD0CCallback lbl_803C43F0[];
 
-/**
- * @brief Normalises a value inside a range and clamps it to [0, 1]
- *
- * @param value Value to normalise
- * @param low Low end of the range
- * @param high High end of the range
- * @return Normalised value
- */
-static inline f32 CalcRollRatio(f32 value, f32 low, f32 high) {
-    f32 ratio;
-    f32 range = high - low;
-
-    if (lbl_804C2940 == range) {
-        if (value > low) {
-            ratio = lbl_804C293C;
-        } else {
-            ratio = lbl_804C2940;
-        }
-    } else {
-        ratio = (value - low) / range;
-
-        if (ratio >= lbl_804C293C) {
-            ratio = lbl_804C293C;
-        } else if (ratio < lbl_804C2940) {
-            ratio = lbl_804C2940;
-        }
-    }
-
-    return ratio;
-}
-
-// TODO(fork): 96.62% registers: all 133 instructions are the target's; only the
-// FPR colouring of the clamp's operands differs.
 // 0x8022DD0C
 extern "C" void fn_8022DD0C(Unk803C4438* pThis) {
-    f32 ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk34, pThis->mUnk38);
-    pThis->mUnk30 = pThis->mUnk3C + ratio * (pThis->mUnk40 - pThis->mUnk3C);
+    f32 ratio30 = getRatio(pThis->mUnk20, pThis->mUnk34, pThis->mUnk38);
+    pThis->mUnk30 = ratio30 * (pThis->mUnk40 - pThis->mUnk3C) + pThis->mUnk3C;
 
-    ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk48, pThis->mUnk4C);
-    pThis->mUnk44 = pThis->mUnk50 + ratio * (pThis->mUnk54 - pThis->mUnk50);
+    f32 ratio44 = getRatio(pThis->mUnk20, pThis->mUnk48, pThis->mUnk4C);
+    pThis->mUnk44 = ratio44 * (pThis->mUnk54 - pThis->mUnk50) + pThis->mUnk50;
 
-    ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk5C, pThis->mUnk60);
-    pThis->mUnk58 = pThis->mUnk64 + ratio * (pThis->mUnk68 - pThis->mUnk64);
+    f32 ratio58 = getRatio(pThis->mUnk20, pThis->mUnk5C, pThis->mUnk60);
+    pThis->mUnk58 = ratio58 * (pThis->mUnk68 - pThis->mUnk64) + pThis->mUnk64;
 
-    ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk70, pThis->mUnk74);
-    pThis->mUnk6C = pThis->mUnk78 + ratio * (pThis->mUnk7C - pThis->mUnk78);
+    f32 ratio6C = getRatio(pThis->mUnk20, pThis->mUnk70, pThis->mUnk74);
+    pThis->mUnk6C = ratio6C * (pThis->mUnk7C - pThis->mUnk78) + pThis->mUnk78;
 
     pThis->mUnk14++;
     (pThis->*lbl_803C43F0[pThis->mUnk0C])();
@@ -1539,22 +1223,20 @@ extern "C" void fn_8022DD0C(Unk803C4438* pThis) {
 /**
  * @brief Interpolates the widget's segment positions from its progress
  */
-// TODO(fork): 95.92% registers: all 120 instructions are the target's; only the
-// FPR colouring of the clamp's operands differs.
 extern "C" void fn_8022DF20(Unk803C4438* pThis) {
     pThis->mUnk20 *= 0.5f;
 
-    f32 ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk34, pThis->mUnk38);
-    pThis->mUnk30 = pThis->mUnk3C + ratio * (pThis->mUnk40 - pThis->mUnk3C);
+    f32 ratio30 = getRatio(pThis->mUnk20, pThis->mUnk34, pThis->mUnk38);
+    pThis->mUnk30 = ratio30 * (pThis->mUnk40 - pThis->mUnk3C) + pThis->mUnk3C;
 
-    ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk48, pThis->mUnk4C);
-    pThis->mUnk44 = pThis->mUnk50 + ratio * (pThis->mUnk54 - pThis->mUnk50);
+    f32 ratio44 = getRatio(pThis->mUnk20, pThis->mUnk48, pThis->mUnk4C);
+    pThis->mUnk44 = ratio44 * (pThis->mUnk54 - pThis->mUnk50) + pThis->mUnk50;
 
-    ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk5C, pThis->mUnk60);
-    pThis->mUnk58 = pThis->mUnk64 + ratio * (pThis->mUnk68 - pThis->mUnk64);
+    f32 ratio58 = getRatio(pThis->mUnk20, pThis->mUnk5C, pThis->mUnk60);
+    pThis->mUnk58 = ratio58 * (pThis->mUnk68 - pThis->mUnk64) + pThis->mUnk64;
 
-    ratio = CalcRollRatio(pThis->mUnk20, pThis->mUnk70, pThis->mUnk74);
-    pThis->mUnk6C = pThis->mUnk78 + ratio * (pThis->mUnk7C - pThis->mUnk78);
+    f32 ratio6C = getRatio(pThis->mUnk20, pThis->mUnk70, pThis->mUnk74);
+    pThis->mUnk6C = ratio6C * (pThis->mUnk7C - pThis->mUnk78) + pThis->mUnk78;
 }
 
 /**
@@ -1565,41 +1247,28 @@ extern "C" void fn_8022DF20(Unk803C4438* pThis) {
 // TODO(fork): 89.19% registers: all 68 instructions are the target's; the clamp's
 // lo takes f2 where retail takes f6, and the constant load order differs.
 extern "C" void fn_8022D814(Unk803C4438* pThis) {
-    f32 unk44 = pThis->mUnk44;
-    f32 unk24 = pThis->mUnk24;
+    f32 min;
+    f32 hi = (1.0f - 0.22f) * pThis->mUnk44 + 0.22f;
+    f32 value = pThis->mUnk24;
+    f32 lo = (0.075f - 0.22f) * pThis->mUnk44 + 0.22f;
 
-    f32 lo = lbl_804C294C * unk44 + lbl_804C2944;
-    f32 hi = lbl_804C2948 * unk44 + lbl_804C2944;
-
-    f32 min = unk24 - lbl_804C2950;
+    min = value - 0.15f;
     if (min < lo) {
         min = lo;
     }
 
-    f32 max = unk24 + lbl_804C2950;
+    f32 max = value;
+    max += 0.15f;
     if (max > hi) {
         max = hi;
     }
 
-    u32 seed = lbl_804BF678;
-    u32 x = lbl_804BF67C;
-
-    seed = seed * 0x41C64E6D + 0x3039;
-    lbl_804BF678 = seed;
-    if ((x & 1) != 0) {
-        x ^= 0x11020;
-    }
-    u32 y = x >> 1;
-    lbl_804BF67C = y;
-    s32 v = (s32)((seed ^ y) >> 1) & 0x7FFF;
-
-    f32 t = (f32)v / lbl_804C2928;
-    f32 val = min + (max - min) * t;
+    f32 val = (max - min) * RPTnsRandom::getF32() + min;
     pThis->mUnk24 = val;
 
-    if (fn_8021C4BC(pThis->mpUnk04, lbl_804C2954 * val) != 0) {
+    if (fn_8021C4BC(pThis->mpUnk04, 0.6f * val) != 0) {
         fn_8022D590(pThis, 2);
-        pThis->mUnk18 = lbl_804C295C * pThis->mUnk24 + lbl_804C2958;
+        pThis->mUnk18 = 12.0f * pThis->mUnk24 + 7.0f;
     }
 }
 

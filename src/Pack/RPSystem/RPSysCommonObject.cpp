@@ -25,23 +25,48 @@ extern "C" void* fn_80187F24(void* pObj, int freeFlag) {
 }
 
 /**
- * @brief Renders common objects' state
+ * @brief Constructor
  */
-extern "C" void fn_80187C10() {
-    s32 view = lbl_804BF615;
-    s32 mode = lbl_804BDC0C;
+RPSysCommonObject::RPSysCommonObject() {
+    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
 
-    if (view == 29) {
-        if (mode == 1) {
-            RP_GET_INSTANCE(RPSysSceneMgr)->drawSceneFader();
-        } else if (mode == 5) {
-            fn_80199B48(lbl_804BF560);
-            RP_GET_INSTANCE(RPSysPauseMgr)->draw();
-            fn_801A2EA0(lbl_804BF5A0);
+    RPGrpScreen* pScreen = new RPGrpScreen();
+    pScreen->SetCanvasMode(RPGrpScreen::CANVAS_CC);
+    fn_801AF58C(pRenderer, EView_2D_Cursor, pScreen);
+    RPGrpRenderer::GetCurrent()->GetView(EView_2D_Cursor)->SetDrawScene(15);
+
+    pScreen = new RPGrpScreen();
+    pScreen->SetCanvasMode(RPGrpScreen::CANVAS_CC);
+    fn_801AF58C(pRenderer, EView_2D_31, pScreen);
+
+    RPGrpRenderer::GetCurrent()->AppendDrawObject(this);
+}
+
+/**
+ * @brief Initializes common objects' state
+ */
+void RPSysCommonObject::init() {
+    fn_8019A158(lbl_804BF560);
+    fn_801A3AAC(lbl_804BF5A0);
+    RP_GET_INSTANCE(RPSysCursorDrawMgr)->init();
+    RP_GET_INSTANCE(RPSysHomeMenuMgr)->init();
+    RP_GET_INSTANCE(RPSysPauseMgr)->init();
+}
+
+/**
+ * @brief Updates common objects' state before the scene gets to update
+ */
+void RPSysCommonObject::preUpdate() {
+    if (RP_GET_INSTANCE(RPSysSceneMgr)->isNormalState() &&
+        !RP_GET_INSTANCE(RPSysHomeMenuMgr)->isActive()) {
+        RP_GET_INSTANCE(RPSysCursorDrawMgr)->preUpdate();
+
+        if (lbl_804BF5A0->mState == 0) {
+            RP_GET_INSTANCE(RPSysPauseMgr)->calc();
         }
-    } else if (view == 31 && mode == 5) {
-        RP_GET_INSTANCE(RPSysHomeMenuMgr)->draw();
     }
+
+    RP_GET_INSTANCE(RPSysHomeMenuMgr)->update();
 }
 
 /**
@@ -66,46 +91,21 @@ void RPSysCommonObject::postUpdate() {
 }
 
 /**
- * @brief Updates common objects' state before the scene gets to update
+ * @brief Renders common objects' state
  */
-void RPSysCommonObject::preUpdate() {
-    if (RP_GET_INSTANCE(RPSysSceneMgr)->isNormalState() &&
-        !RP_GET_INSTANCE(RPSysHomeMenuMgr)->isActive()) {
-        RP_GET_INSTANCE(RPSysCursorDrawMgr)->preUpdate();
+extern "C" void fn_80187C10() {
+    s32 view = lbl_804BF615;
+    s32 mode = lbl_804BDC0C;
 
-        if (lbl_804BF5A0->mState == 0) {
-            RP_GET_INSTANCE(RPSysPauseMgr)->calc();
+    if (view == 29) {
+        if (mode == 1) {
+            RP_GET_INSTANCE(RPSysSceneMgr)->drawSceneFader();
+        } else if (mode == 5) {
+            fn_80199B48(lbl_804BF560);
+            RP_GET_INSTANCE(RPSysPauseMgr)->draw();
+            fn_801A2EA0(lbl_804BF5A0);
         }
+    } else if (view == 31 && mode == 5) {
+        RP_GET_INSTANCE(RPSysHomeMenuMgr)->draw();
     }
-
-    RP_GET_INSTANCE(RPSysHomeMenuMgr)->update();
-}
-
-/**
- * @brief Initializes common objects' state
- */
-void RPSysCommonObject::init() {
-    fn_8019A158(lbl_804BF560);
-    fn_801A3AAC(lbl_804BF5A0);
-    RP_GET_INSTANCE(RPSysCursorDrawMgr)->init();
-    RP_GET_INSTANCE(RPSysHomeMenuMgr)->init();
-    RP_GET_INSTANCE(RPSysPauseMgr)->init();
-}
-
-/**
- * @brief Constructor
- */
-RPSysCommonObject::RPSysCommonObject() {
-    RPGrpRenderer* pRenderer = RPGrpRenderer::GetCurrent();
-
-    RPGrpScreen* pScreen = new RPGrpScreen();
-    pScreen->SetCanvasMode(RPGrpScreen::CANVAS_CC);
-    fn_801AF58C(pRenderer, EView_2D_Cursor, pScreen);
-    RPGrpRenderer::GetCurrent()->GetView(EView_2D_Cursor)->SetDrawScene(15);
-
-    pScreen = new RPGrpScreen();
-    pScreen->SetCanvasMode(RPGrpScreen::CANVAS_CC);
-    fn_801AF58C(pRenderer, EView_2D_31, pScreen);
-
-    RPGrpRenderer::GetCurrent()->AppendDrawObject(this);
 }

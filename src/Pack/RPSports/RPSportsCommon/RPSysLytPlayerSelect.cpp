@@ -76,10 +76,8 @@ extern "C" const char* lbl_804C1E60;
 extern "C" const char* lbl_804C1E64;
 
 extern "C" char* lbl_80385AE0[];
-extern "C" char* lbl_80385B10[];
 
 // Data defined in this unit, used by fn_801DC4F0
-extern "C" u32 lbl_803857E8[4];
 
 // Functions defined in other units, called by fn_801DC4F0
 extern "C" void* spActiveController__19RPSysCoreController;
@@ -171,15 +169,25 @@ extern "C" void fn_801DF770(RPSysLytPlayerSelect* pThis, EGG::Archive* pArchive)
     }
 }
 
-// TODO(fork): 99.86% registers: the instruction stream is identical; only the
-// pane local's callee-saved register differs from the target's.
+/**
+ * @brief Finds a pane of the player select layout
+ *
+ * @param pThis Player select layout
+ * @param pName Pane name
+ * @return The pane, or NULL
+ */
+static inline nw4r::lyt::Pane* FindPane(const RPSysLytPlayerSelect* pThis,
+                                        const char* pName) {
+    return pThis->mpLayout->findPane(pName);
+}
+
 extern "C" void fn_801DF520(RPSysLytPlayerSelect* pThis) {
     s32 i;
     nw4r::lyt::Pane* pPane;
 
     pThis->mpLayout->unbindAllAnmObj();
 
-    pPane = pThis->mpLayout->findPane(lbl_80385B28 + 0x555);
+    pPane = FindPane(pThis, lbl_80385B28 + 0x555);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[0], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[1], pPane, true);
     RPSysLayout::bindAnmObjToPane(pThis->mAnmObjs[0], pPane, true);
@@ -232,6 +240,15 @@ extern "C" void fn_801DF49C(RPSysLytPlayerSelect* pThis) {
     fn_801DDEE0(pThis, 0);
 }
 
+// fabricated: the base-line colour loop, as its own helper
+static inline void ApplyBaseLineColor(RPSysLytPlayerSelect* pLyt, u32 player) {
+    const char* lineNames[3] = {"W_baseLine_01", "W_baseLine_02",
+                                "W_baseLine_03"};
+    for (s32 i = 0; i < 3; i++) {
+        pLyt->mpLayout->findWindow(lineNames[i])->applyPlayerColor(player, false);
+    }
+}
+
 extern "C" void fn_801DF338(RPSysLytPlayerSelect* pThis, RPSysMessage* pMsg,
                              s32 player, bool isCpu) {
     RPSysLytTextBox* pTextBox =
@@ -249,11 +266,7 @@ extern "C" void fn_801DF338(RPSysLytPlayerSelect* pThis, RPSysMessage* pMsg,
     RPSysLayout::bindAnmObjToPane(pThis->mAnmObjs[45], pPane, true);
     pThis->mAnmObjs[45]->restart();
 
-    const char* names[3] = {"W_baseLine_01", "W_baseLine_02",
-                            "W_baseLine_03"};
-    for (int i = 0; i < 3; i++) {
-        pThis->mpLayout->findWindow(names[i])->applyPlayerColor(player, false);
-    }
+    ApplyBaseLineColor(pThis, player);
 }
 
 extern "C" void fn_801DF264(RPSysLytPlayerSelect* pThis, RPSysMessage* pMsg) {
@@ -314,96 +327,40 @@ extern "C" nw4r::lyt::Pane* fn_801DEFF0(RPSysLytPlayerSelect* pThis,
     return pThis->mpLayout->findPane(names[idx]);
 }
 
-// TODO(fork): 93.15% registers: only the dead loop-index updates (li r6, 0xE and addi r6, r6, 5) and
-// the last check's if-conversion are left.
 extern "C" s32 fn_801DEEAC(RPSysLytPlayerSelect* pThis) {
-    RPSysLytAnmObj** pAnm = (RPSysLytAnmObj**)((u8*)pThis + 0x38);
-    for (s32 i = 0xE; i < 0x18; i += 5) {
-        if (pAnm[18]->mFrameCtrl.mIsEnabled == 1) {
+    for (s32 i = 14; i < 26; i++) {
+        if (pThis->mAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
             return 0;
         }
-        if (pAnm[19]->mFrameCtrl.mIsEnabled == 1) {
+    }
+    for (s32 i = 34; i < 37; i++) {
+        if (pThis->mAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
             return 0;
         }
-        if (pAnm[20]->mFrameCtrl.mIsEnabled == 1) {
+    }
+    for (s32 i = 40; i < 43; i++) {
+        if (pThis->mAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
             return 0;
         }
-        if (pAnm[21]->mFrameCtrl.mIsEnabled == 1) {
-            return 0;
-        }
-        if (pAnm[22]->mFrameCtrl.mIsEnabled == 1) {
-            return 0;
-        }
-        if (pAnm[23]->mFrameCtrl.mIsEnabled == 1) {
-            return 0;
-        }
-        pAnm += 6;
-    }
-    if (pThis->mAnmObjs[34]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[35]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[36]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[40]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[41]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[42]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
     }
     return 1;
 }
 
-// TODO(fork): 94.19% registers: the loop base takes r6 where retail has r5, the dead index updates
-// are gone, and the last check is if-converted.
 extern "C" s32 fn_801DED6C(RPSysLytPlayerSelect* pThis) {
-    RPSysLytAnmObj** pAnm = (RPSysLytAnmObj**)((u8*)pThis + 0x8);
-    s32 i = 2;
-    while (i < 12) {
-        if (pAnm[18]->mFrameCtrl.mIsEnabled == 1) {
+    for (s32 i = 2; i < 14; i++) {
+        if (pThis->mAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
             return 0;
         }
-        if (pAnm[19]->mFrameCtrl.mIsEnabled == 1) {
+    }
+    for (s32 i = 31; i < 34; i++) {
+        if (pThis->mAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
             return 0;
         }
-        if (pAnm[20]->mFrameCtrl.mIsEnabled == 1) {
+    }
+    for (s32 i = 37; i < 40; i++) {
+        if (pThis->mAnmObjs[i]->mFrameCtrl.mIsEnabled == 1) {
             return 0;
         }
-        if (pAnm[21]->mFrameCtrl.mIsEnabled == 1) {
-            return 0;
-        }
-        if (pAnm[22]->mFrameCtrl.mIsEnabled == 1) {
-            return 0;
-        }
-        if (pAnm[23]->mFrameCtrl.mIsEnabled == 1) {
-            return 0;
-        }
-        pAnm += 6;
-        i += 5;
-    }
-    if (pThis->mAnmObjs[31]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[32]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[33]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[37]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[38]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
-    }
-    if (pThis->mAnmObjs[39]->mFrameCtrl.mIsEnabled == 1) {
-        return 0;
     }
     return 1;
 }
@@ -551,18 +508,16 @@ extern "C" void fn_801DE594(EGG::Vector2f* pOut, RPSysLytPlayerSelect* pThis,
     pOut->x = mtx._03;
 }
 
-// TODO(fork): 97.39% registers: one instruction short of the target's 158 -- the
-// 12-name table copy wants its base add fused into the first load.
 extern "C" void fn_801DE31C(RPSysLytPlayerSelect* pThis, s32 idx,
                             s32 state) {
     if (pThis->mSlots[idx] == state) {
         return;
     }
 
-    char* names[12] = {lbl_80385AE0[0], lbl_80385AE0[1], lbl_80385AE0[2],
-                       lbl_80385AE0[3], lbl_80385AE0[4], lbl_80385AE0[5],
-                       lbl_80385AE0[6], lbl_80385AE0[7], lbl_80385AE0[8],
-                       lbl_80385AE0[9], lbl_80385AE0[10], lbl_80385AE0[11]};
+    const char* names[12] = {"P_arrowR_00", "P_arrowL_00", "N_face_00",
+                             "N_face_01",   "N_face_02",   "N_face_03",
+                             "N_face_04",   "N_face_05",   "N_face_06",
+                             "N_face_07",   "N_face_08",   "N_face_09"};
     s32 nameIdx = idx - 3;
     s32 anmIdx[3] = {nameIdx + 2, nameIdx + 2, nameIdx + 0xE};
     nw4r::lyt::Pane* pPane = pThis->mpLayout->findPane(names[nameIdx]);
@@ -607,7 +562,6 @@ extern "C" void fn_801DDF9C(RPSysLytPlayerSelect* pThis, s32 idx, s32 a, s32 b) 
     s32 flag1;
     s32 flag2;
     nw4r::lyt::Pane* pPane;
-    s32 state;
 
     if (b == 0) {
         if (pThis->mSlots[idx] == a) {
@@ -618,68 +572,61 @@ extern "C" void fn_801DDF9C(RPSysLytPlayerSelect* pThis, s32 idx, s32 a, s32 b) 
         }
     }
 
-    state = a;
     flag1 = 0;
     flag2 = 0;
 
     if (b != 0 && a == 2) {
         flag1 = 1;
-        state = 3;
+        a = 3;
     } else if (b != 0 && a == 0) {
         flag1 = 1;
-        state = 0;
+        a = 0;
     } else if (a == 0 && pThis->mSlots[idx] == 2) {
         flag1 = 1;
-        state = 3;
+        a = 3;
     } else if (a == 1 && pThis->mSlots[idx] == 2) {
         flag2 = 1;
-        state = 4;
+        a = 4;
     } else if (a == 1 && pThis->mSlots[idx] == 5) {
-        state = a + 3;
+        a = a + 3;
         flag2 = 1;
     } else if (pThis->mSlots[idx] >= 3) {
-        state = a + 3;
+        a = a + 3;
     }
 
-    pThis->mSlots[idx] = state;
+    pThis->mSlots[idx] = a;
 
-    char* names[3] = {lbl_80385B10[0], lbl_80385B10[1], lbl_80385B10[2]};
-    pPane = pThis->mpLayout->findPane(names[idx]);
-
+    const char* names[3] = {"P_button_00", "P_button_01", "P_button_02"};
     s32 anmIdx[6] = {idx + 0x1F, idx + 0x1F, idx + 0x22,
                      idx + 0x25, idx + 0x25, idx + 0x28};
+    pPane = pThis->mpLayout->findPane(names[idx]);
+
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[anmIdx[0]], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[anmIdx[1]], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[anmIdx[2]], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[anmIdx[3]], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[anmIdx[4]], pPane, true);
     RPSysLayout::unbindAnmObjToPane(pThis->mAnmObjs[anmIdx[5]], pPane, true);
-    RPSysLayout::forceBindAnmObjToPane(pThis->mAnmObjs[anmIdx[state]], pPane, true);
+    RPSysLayout::forceBindAnmObjToPane(pThis->mAnmObjs[anmIdx[a]], pPane, true);
 
-    if (state != 2 && state != 5) {
-        pThis->mAnmObjs[anmIdx[state]]->play(-1);
-        if (state == 0 || state == 3) {
-            pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mUpdateRate = -1.0f;
-        } else if (state == 1 || state == 4) {
-            pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mUpdateRate = 1.0f;
+    if (a != 2 && a != 5) {
+        pThis->mAnmObjs[anmIdx[a]]->play(-1);
+        if (a == 0 || a == 3) {
+            pThis->mAnmObjs[anmIdx[a]]->mFrameCtrl.mUpdateRate = -1.0f;
+        } else if (a == 1 || a == 4) {
+            pThis->mAnmObjs[anmIdx[a]]->mFrameCtrl.mUpdateRate = 1.0f;
         }
     } else {
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mFrame =
-            pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mStartFrame;
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mFlags = 0;
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mIsEnabled = 1;
+        pThis->mAnmObjs[anmIdx[a]]->restart();
     }
 
     if (flag1 != 0) {
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mFrame =
-            pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mStartFrame;
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mFlags = 0;
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mIsEnabled = 1;
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mUpdateRate = -1.0f;
+        pThis->mAnmObjs[anmIdx[a]]->restart();
+        pThis->mAnmObjs[anmIdx[a]]->mFrameCtrl.mUpdateRate = -1.0f;
     } else if (flag2 != 0) {
-        pThis->mAnmObjs[anmIdx[state]]->play(
-            (s16)(pThis->mAnmObjs[anmIdx[state]]->getFrameMax() - 1.0f));
-        pThis->mAnmObjs[anmIdx[state]]->mFrameCtrl.mUpdateRate = 1.0f;
+        RPSysLytAnmObj* pAnm = pThis->mAnmObjs[anmIdx[a]];
+        pAnm->play((s16)(pAnm->getFrameMax() - 1.0f));
+        pThis->mAnmObjs[anmIdx[a]]->mFrameCtrl.mUpdateRate = 1.0f;
     }
 }
 
@@ -798,7 +745,7 @@ extern "C" void fn_801DD798(RPSysLytPlayerSelect* pThis, s32 arg) {
                 const char* pName = lbl_803857F8 + 0xD5;
                 if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' &&
                       pName[8] == 'G' && pName[9] == 'M')) {
-                    ((RPSndAudioMgrVt*)pMgr)->V45((u8*)pMgr + 0x928);
+                    pMgr->startSound(pMgr->getSystemSeHandle(), pName);
                 }
                 pThis->mState = 3;
             }
@@ -826,7 +773,7 @@ extern "C" void fn_801DD798(RPSysLytPlayerSelect* pThis, s32 arg) {
                 const char* pName = lbl_803857F8 + 0xA4;
                 if (!(pMgr->isFanfareDisabled() && pName[7] == 'B' &&
                       pName[8] == 'G' && pName[9] == 'M')) {
-                    ((RPSndAudioMgrVt*)pMgr)->V45((u8*)pMgr + 0x928);
+                    pMgr->startSound(pMgr->getSystemSeHandle(), pName);
                 }
                 pThis->mState = 6;
             }

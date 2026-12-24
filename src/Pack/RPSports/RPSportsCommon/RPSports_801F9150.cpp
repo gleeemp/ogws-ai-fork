@@ -47,7 +47,7 @@ extern "C" void fn_80206AE8(Unk80206A70* pObj);
 extern "C" void* fn_80206A30(Unk80206A70* pObj, s32 freeFlag);
 extern "C" s32 fn_80206670(Unk80206A70* pA, Unk80206A70* pB,
                            Unk80206A70* pOut);
-extern "C" s32 fn_80206E1C(Unk80206A70* pObj);
+extern "C" s32 fn_80206E1C(const Unk80206A70* pObj);
 extern "C" u8 fn_801F7FE4(Unk801F6EBC_Entry* pEntry);
 extern "C" void fn_801F7FD4(Unk801F6EBC_Entry* pEntry, u8 value);
 
@@ -288,7 +288,7 @@ extern "C" void fn_801F935C(Unk801F94C8* pObj) {
 // TODO(fork): 90.76% registers: the 0x20-byte key copy interleaves loads and stores where retail
 // loads all eight words first; the first index clamp updates the call argument where retail
 // updates the variable
-extern "C" void fn_801F9150(Unk801F94C8* pObj, Unk80206A70* pEntry,
+extern "C" void fn_801F9150(Unk801F94C8* pObj, const Unk80206A70* pEntry,
                             s32 index) {
     Unk801F6EBC_Entry* pEntry1;
     Unk801F6EBC_Entry* pEntry2;

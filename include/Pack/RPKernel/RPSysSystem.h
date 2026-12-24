@@ -26,13 +26,29 @@ public:
     explicit RPSysConfigData(u32 systemHeapSize)
         : EGG::ConfigurationData(systemHeapSize) {}
 
-    virtual EGG::Video* getVideo();
-    virtual EGG::Heap* getSystemHeap();
-    virtual EGG::Display* getDisplay();
-    virtual EGG::XfbManager* getXfbMgr();
-    virtual EGG::PerformanceView* getPerfView();
-    virtual EGG::SceneManager* getSceneMgr();
-    virtual EGG::IAudioMgr* getAudioMgr();
+    // The vtable follows ConfigurationData's slot order, not this one: getSystemHeap
+    // is declared first only so MWCC emits its out-of-line copy before getVideo's.
+    virtual EGG::Heap* getSystemHeap() {
+        return mSystemHeap;
+    }
+    virtual EGG::Video* getVideo() {
+        return mVideo;
+    }
+    virtual EGG::Display* getDisplay() {
+        return mDisplay;
+    }
+    virtual EGG::XfbManager* getXfbMgr() {
+        return mXfbMgr;
+    }
+    virtual EGG::PerformanceView* getPerfView() {
+        return mPerfView;
+    }
+    virtual EGG::SceneManager* getSceneMgr() {
+        return mSceneMgr;
+    }
+    virtual EGG::IAudioMgr* getAudioMgr() {
+        return mAudioMgr;
+    }
 
     EGG::Video* mVideo;             // at 0x38
     EGG::XfbManager* mXfbMgr;        // at 0x3C

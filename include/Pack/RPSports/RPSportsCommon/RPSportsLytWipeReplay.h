@@ -2,6 +2,7 @@
 #define RP_SPORTS_COMMON_SPORTS_LYT_WIPE_REPLAY_H
 
 #include <Pack/types_pack.h>
+#include <Pack/RPUtility/RPUtlState.h>
 
 // Forward declarations
 class RPGrpCaptureTexture;
@@ -155,6 +156,44 @@ struct RPSportsWipeReplayObj : RPSportsWipeState {
     f32 mUnk34;                // at 0x34
     RPGrpModel* mppModels[3]; // at 0x38
     u8 mUnk44;                 // at 0x44
+};
+
+/**
+ * @brief State of a wipe object
+ */
+enum EWipeState {
+    EWipeState_None = -1,
+    EWipeState_Idle,
+    EWipeState_Active,
+};
+
+/**
+ * @brief Replay wipe object as its constructor lays it out
+ * @details 0xB0 bytes; fn_801F63CC builds one and WipeReplayObj::WipeReplayObj
+ * fills it.
+ * TODO(fork): placeholder name; the binary does not name the class.
+ */
+struct WipeReplayObj { // fabricated: the real class is not identified
+    u8* mpId;                          // at 0x0
+    RPUtlStateBase<EWipeState> mState; // at 0x4
+    void* field_0x20;                  // at 0x20
+    s16 field_0x24;                    // at 0x24
+    s8 field_0x26;                     // at 0x26
+    void* field_0x28;                  // at 0x28
+    u8 pad_0x2C[0x38 - 0x2C];          // at 0x2C
+    RPGrpModel* mpModel;               // at 0x38
+    s16 mNumFrame;                     // at 0x3C
+    s8 field_0x3E;                     // at 0x3E
+    s8 field_0x3F;                     // at 0x3F
+    s8 field_0x40;                     // at 0x40
+    RPGrpCaptureTexture* mpCapture[2]; // at 0x44
+    RPGrpScreen* mpScreen[2];          // at 0x4C
+    s32 field_0x54;                    // at 0x54
+    s32 field_0x58;                    // at 0x58
+    RPSysEffect* mpEffect[6];          // at 0x5C
+    char unk_0x74[0xB0 - 0x74];        // at 0x74
+
+    WipeReplayObj(u8* pData);
 };
 
 //! @}

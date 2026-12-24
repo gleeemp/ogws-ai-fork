@@ -23,7 +23,7 @@ struct Unk801CBB00;
 
 /**
  * @brief Layout menu object held at 0x48 of RPSportsPhysicalPreviewScene
- * @details 0x78 bytes, vtable lbl_803C34B8 (defined in RPSportsLytReplay's
+ * @details 0x78 bytes, vtable __vt__11Unk803C34B8 (defined in RPSportsLytReplay's
  * data). The six virtuals are vtable slots 0x8..0x1C: fn_80206318 creates the
  * resource accessor, fn_80206190 loads the layout, table, scene, animation
  * objects and messages, fn_802060A4 binds the panes, fn_80205C7C calculates

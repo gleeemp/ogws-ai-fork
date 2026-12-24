@@ -176,7 +176,6 @@ public:
         }
 
         f32 value = pValueTbl[idx];
-        f32 rate = pRateTbl[idx];
 
         mPrevValue = 0.0f;
         mValue = 1.0f - value;
@@ -185,7 +184,7 @@ public:
         unk18 = 0.0f;
         mState = 2;
         unk28 += value;
-        unk2C = (1.0f - rate) / (1.0f - value);
+        unk2C = (1.0f - pRateTbl[idx]) / (1.0f - value);
     }
 
     s32 mState;      // at 0x0

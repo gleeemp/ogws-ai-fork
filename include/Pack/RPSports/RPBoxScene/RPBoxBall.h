@@ -73,80 +73,6 @@ struct RPBoxBallState3CView {
     u32 mState;      // at 0x3C
 };
 
-/**
- * @brief Data of the frame-counted state machine shared by this unit's objects
- *
- * TODO(fork): placeholder name.
- */
-struct RPBoxBallStateBase {
-    s32 mState;      // at 0x0
-    s32 mNextState;  // at 0x4
-    s32 mPrevState;  // at 0x8
-    s32 mLastState;  // at 0xC
-    f32 mTimer;      // at 0x10
-    f32 mPrevTimer;  // at 0x14
-    s32 mCount;      // at 0x18
-
-    void Reset(s32 state) {
-        mLastState = -1;
-        mPrevState = -1;
-        mPrevTimer = 0.0f;
-        mTimer = 0.0f;
-        mCount = 0;
-        mNextState = state;
-        mState = state;
-    }
-
-    void Calc(f32 step) {
-        mPrevTimer = mTimer;
-        if (mNextState != -1) {
-            if (mNextState != mState) {
-                mPrevState = mState;
-                mState = mNextState;
-            }
-            mNextState = -1;
-        }
-
-        if (mState != mPrevState) {
-            mLastState = mPrevState;
-            mPrevTimer = 0.0f;
-            mTimer = 0.0f;
-            mCount = 0;
-        } else {
-            mTimer += step;
-        }
-        mPrevState = mState;
-    }
-};
-
-/**
- * @brief State machine whose vtable is still stored by hand
- *
- * TODO(fork): placeholder name; the owners' constructors are written as free
- * functions.
- */
-struct RPBoxBallStateRaw : public RPBoxBallStateBase {
-    void* mpUnkVtbl; // at 0x1C
-};
-
-/**
- * @brief Frame-counted state machine (0x20 bytes, vtable at 0x1C)
- *
- * TODO(fork): placeholder name. The unit holds one vtable for each use
- * (lbl_803C9984, lbl_803C9990, lbl_803C9A58, lbl_803C9A64), so this is a
- * template; the parameter only tells the uses apart (fabricated).
- */
-template <int N>
-class RPBoxBallState : public RPBoxBallStateBase {
-public:
-    RPBoxBallState() {
-        mState = mPrevState = mLastState = mNextState = -1;
-        mTimer = mPrevTimer = 0.0f;
-        mCount = 0;
-    }
-    virtual ~RPBoxBallState() {} // at 0x8
-};
-
 //! State of one ball
 // fabricated: only the values are known
 enum ERPBoxBallEntryState {
@@ -971,6 +897,10 @@ struct RPBoxBallModelList {
     u16 mNum;                // at 0x4
     char unk06[0x8 - 0x6];   // at 0x6
     RPGrpModel* mpModels[1]; // at 0x8
+
+    void Append(RPGrpModel* pModel) {
+        mpModels[mNum++] = pModel;
+    }
 };
 
 /**

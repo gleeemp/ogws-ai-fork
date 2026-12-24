@@ -271,7 +271,7 @@ extern "C" void fn_802095D8(void* pArg0, void* pArg1);
 extern "C" void fn_802098D4(void* pArg0, void* pArg1, s32 flag);
 extern "C" s32 fn_80209890(void* pArg);
 extern "C" bool fn_802095C8();
-extern "C" void fn_802041D0(void* pObj, void* pArg);
+extern "C" void fn_802041D0(void* pObj, nw4r::math::VEC2 pos);
 extern "C" void fn_801C8330(void* pOut, void* pIn);
 extern "C" void fn_801C9778(void* pCursor, s32 mode);
 extern "C" void fn_801C8A08(void* pCursor, u32 arg);
@@ -291,9 +291,12 @@ extern "C" void fn_801CDD90(void* pCounter, s32 level);
  *
  * @param pObj Menu object
  */
-// TODO(fork): 97.75% registers: pName and the audio manager swap r29/r31, and
-// the dead `sel != -1` compares retail keeps are folded away here
+// TODO(fork): 98.61% registers: the audio manager's singleton is kept in r31
+// where retail keeps it in r29 (retail's pName is r31), the state-3 block's
+// field6C value shares sel's register instead of taking its own, and the six
+// cursor-position slots of the button-A sound run 0x18 above retail's 0x30..0x08.
 extern "C" void fn_8020489C(Unk802043B4* pObj) {
+    nw4r::math::VEC2 cursorPos;
     s32 sel;
     s32 prev;
     s32 anm;
@@ -345,8 +348,10 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
             pObj->field4 = 1;
         }
     } else if (pObj->fieldC == 9) {
-        if (pObj->pWinMgr30C->getResult() == RPSysSystemWinMgr::RESULT_CONTINUE) {
+        switch (pObj->pWinMgr30C->getResult()) {
+        case RPSysSystemWinMgr::RESULT_CONTINUE:
             pObj->fieldC = 1;
+            break;
         }
     } else if (pObj->fieldC == 4) {
         if (pObj->field60 < 0) {
@@ -359,9 +364,11 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
             pObj->field60--;
         }
     } else if (pObj->fieldC == 5) {
-        if (pObj->pWinMgr30C->getResult() == RPSysSystemWinMgr::RESULT_CONTINUE) {
+        switch (pObj->pWinMgr30C->getResult()) {
+        case RPSysSystemWinMgr::RESULT_CONTINUE:
             pObj->fieldC = 3;
             pObj->field60 = -1;
+            break;
         }
     } else if (pObj->fieldC == 3) {
         if (pObj->field60 < 0) {
@@ -446,7 +453,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
             RPSysCoreController::getActiveController();
         trig = pController->getCoreStatus()->getTrigger();
 
-        if (trig & (EGG::cCORE_BUTTON_A | EGG::cCORE_BUTTON_B)) {
+        if (trig & (EGG::cCORE_BUTTON_B | EGG::cCORE_BUTTON_MINUS)) {
             if (!fn_8020BAA4(pObj->pObj318)) {
                 pObj->pAnm14[0]->field30 = 0;
             }
@@ -475,7 +482,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                                                 ->mPlayerNo));
                         } else {
                             RPSndAudioMgr::instance()->startPointCursorSe(
-                                pName, *(nw4r::math::VEC2*)&pObj->field88, 0.5f,
+                                pName, pObj->field88, 0.5f,
                                 fn_801D0120(RPSysCoreController::getActiveController()
                                                 ->mPlayerNo));
                         }
@@ -489,7 +496,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                                                 ->mPlayerNo));
                         } else {
                             RPSndAudioMgr::instance()->startPointCursorSe(
-                                pName, *(nw4r::math::VEC2*)&pObj->field88, 0.5f,
+                                pName, pObj->field88, 0.5f,
                                 fn_801D0120(RPSysCoreController::getActiveController()
                                                 ->mPlayerNo));
                         }
@@ -510,7 +517,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                                                 ->mPlayerNo));
                         } else {
                             RPSndAudioMgr::instance()->startPointCursorSe(
-                                pName, *(nw4r::math::VEC2*)&pObj->field88, 0.5f,
+                                pName, pObj->field88, 0.5f,
                                 fn_801D0120(RPSysCoreController::getActiveController()
                                                 ->mPlayerNo));
                         }
@@ -524,7 +531,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                                                 ->mPlayerNo));
                         } else {
                             RPSndAudioMgr::instance()->startPointCursorSe(
-                                pName, *(nw4r::math::VEC2*)&pObj->field88, 0.5f,
+                                pName, pObj->field88, 0.5f,
                                 fn_801D0120(RPSysCoreController::getActiveController()
                                                 ->mPlayerNo));
                         }
@@ -553,7 +560,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                                         ->mPlayerNo));
                 } else {
                     RPSndAudioMgr::instance()->startPointCursorSe(
-                        pName, *(nw4r::math::VEC2*)&pObj->field88, 0.5f,
+                        pName, pObj->field88, 0.5f,
                         fn_801D0120(RPSysCoreController::getActiveController()
                                         ->mPlayerNo));
                 }
@@ -567,7 +574,7 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                                         ->mPlayerNo));
                 } else {
                     RPSndAudioMgr::instance()->startPointCursorSe(
-                        pName, *(nw4r::math::VEC2*)&pObj->field88, 0.5f,
+                        pName, pObj->field88, 0.5f,
                         fn_801D0120(RPSysCoreController::getActiveController()
                                         ->mPlayerNo));
                 }
@@ -588,13 +595,10 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
         }
 
         if (sel != -1) {
-            if (sel != pObj->field70 || pObj->field75 != 1) {
+            if (sel != pObj->field70 || pObj->field75 == 1) {
                 RPSysCoreController::getActiveController()->rumble(
                     RPSysCoreController::ERumblePattern_Cursor);
-                {
-                    nw4r::math::VEC2 cursorPos = pObj->field88;
-                    fn_802041D0(pObj, &cursorPos);
-                }
+                fn_802041D0(pObj, pObj->field88);
             }
             pObj->field75 = 0;
             pObj->field8 = 2;
@@ -684,9 +688,8 @@ extern "C" void fn_8020489C(Unk802043B4* pObj) {
                 }
 
                 if (sel != pObj->field70 && sel != -1) {
-                    nw4r::math::VEC2 cursorPos;
                     fn_801C8330(&cursorPos, &pObj->cursor);
-                    fn_802041D0(pObj, &cursorPos);
+                    fn_802041D0(pObj, cursorPos);
                 }
             }
         }

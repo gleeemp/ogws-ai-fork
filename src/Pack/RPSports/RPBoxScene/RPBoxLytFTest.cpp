@@ -3,8 +3,8 @@
 #include <math.h>
 
 #include <Pack/RPSports/RPBoxScene/RPBoxScene.h>
+#include <Pack/RPSports/RPBoxScene/RPBox_803073D0.h>
 
-#include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPKernel/RPSysLayout.h>
 #include <Pack/RPKernel/RPSysLytAnmObj.h>
 #include <Pack/RPKernel/RPSysLytTextBox.h>
@@ -13,31 +13,12 @@
 #include <nw4r/lyt/lyt_pane.h>
 
 // Extern Functions
-// TODO(fork): R13 kept for fn_80308590. It has the shape of a generated deleting destructor (it
-// returns `this`, calls its base destructor with freeFlag 0 and frees when the flag is positive),
-// but MWCC's generated one lacks retail's second null check (88 vs 92 bytes), and the retail
-// symbol has no class name to write the destructor under. `p->~T()` passes -1 (100% -> 84.30%),
-// `delete` passes 1.
-extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pObj, int free);
 extern "C" RPGrpScreen* fn_801CEFC4();
 extern "C" void fn_802ED628(void* p, s32 arg);
 extern RPBoxScene* lbl_804BF958;
 
 // Extern Data
-extern GXColor lbl_804C5878;
-
-/**
- * @brief Global object holding the layout resource accessor of this scene
- */
-struct Unk804BF990 {
-    char unk00[0x8];            // at 0x00
-    RPSysLytResAccessor* unk08; // at 0x08
-    u32 unk0C;                  // at 0x0C
-    char unk10[0x40 - 0x10];    // at 0x10
-    u32 unk40;                  // at 0x40
-};
-
-extern Unk804BF990* lbl_804BF990;
+extern Unk803075A4* lbl_804BF990;
 
 //! Number of animation objects created by fn_80308454
 static const int ANM_OBJ_COUNT = 7;
@@ -46,32 +27,7 @@ static const int PANE_COUNT = 16;
 //! Number of textboxes found by fn_80308454
 static const int TEXT_BOX_COUNT = 10;
 
-/**
- * @brief Object of the functions of this unit
- */
-struct Unk803082DC {
-    char unk00[0x4];            // at 0x00
-    RPSysLayout* unk04;         // at 0x04
-    RPSysLytAnmObj** unk08;     // at 0x08
-    nw4r::lyt::Pane** unk0C;    // at 0x0C
-    RPSysLytTextBox** unk10;    // at 0x10
-    u8 unk14;                   // at 0x14
-    char unk15[0x18 - 0x15];    // at 0x15
-    s32 unk18;                  // at 0x18
-    f32 unk1C;                  // at 0x1C
-    u8 unk20;                   // at 0x20
-    char unk21[0x24 - 0x21];    // at 0x21
-    RPSysKokeshiIcon* unk24;    // at 0x24
-    s32 unk28;                  // at 0x28
-    wchar_t unk2C[0x40];        // at 0x2C
-    s32 unkAC;                  // at 0xAC
-    s32 unkB0;                  // at 0xB0
-    s32 unkB4;                  // at 0xB4
-};
 
-extern const f32 lbl_804C58D0;
-
-extern const f32 lbl_804C5888;
 
 //! Message table entry used by fn_80307C6C
 struct MsgEntry {
@@ -79,9 +35,14 @@ struct MsgEntry {
     u32 idx;   // at 0x4
 };
 
-extern MsgEntry lbl_80391988[];
+//! Color of the screen behind the layout
+static const GXColor sTextShadowColor = {0, 0, 0, 100};
 
-const char* lbl_803C9E40[34] = {
+//! Messages for several points and for one point
+static const MsgEntry sPointMsgs[] = {{25040, 1}, {25040, 0}};
+
+//! Names of the animations
+static const char* sAnmNames[] = {
     "boxFTest_00_in_00.brlan",
     "boxFTest_00_in_00.brlan",
     "boxFTest_00_count_00.brlan",
@@ -89,7 +50,10 @@ const char* lbl_803C9E40[34] = {
     "boxFTest_00_point_00.brlan",
     "boxFTest_00_point_01.brlan",
     "boxFTest_00_out_00.brlan",
-    NULL,
+};
+
+//! Names of the panes
+static const char* sPaneNames[] = {
     "N_box_00",
     "N_FTest_00",
     "N_score_00",
@@ -106,6 +70,10 @@ const char* lbl_803C9E40[34] = {
     "N_timeWBase_00",
     "N_timeBase_00",
     "N_hand_00",
+};
+
+//! Names of the text boxes
+static const char* sTextBoxNames[] = {
     "T_point_00",
     "T_point_02",
     "T_pt_00",
@@ -117,134 +85,186 @@ const char* lbl_803C9E40[34] = {
     "T_point_06",
     "T_pt_06",
 };
-extern "C" const wchar_t lbl_804BE938[];
-
-/**
- * @brief Destroys the object and frees it when requested
- *
- * @param pObj Object to destroy
- * @param size Size passed to the deleting destructor
- */
-extern "C" void* fn_80308590(RP_DEBUG_STUB_1* pObj, int size) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            __dt__15RP_DEBUG_STUB_1Fv(pObj, 0);
-        }
-        if (size > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
 
 /**
  * @brief Allocates the buffers of the object
- *
- * @param pObj Object to set up
  */
-extern "C" void fn_80308544(Unk803082DC* pObj) {
-    pObj->unk08 = new RPSysLytAnmObj*[ANM_OBJ_COUNT];
-    pObj->unk0C = new nw4r::lyt::Pane*[PANE_COUNT];
-    pObj->unk10 = new RPSysLytTextBox*[TEXT_BOX_COUNT];
+void Unk803C9EC8::unk0C() {
+    mppAnmObjs = new RPSysLytAnmObj*[ANM_OBJ_COUNT];
+    mppPanes = new nw4r::lyt::Pane*[PANE_COUNT];
+    mppTextBoxes = new RPSysLytTextBox*[TEXT_BOX_COUNT];
 }
 
 /**
  * @brief Creates the layout, its animations, its panes and its textboxes
  *
- * @param pObj Object to set up
  * @param pName Name of the layout resource
  */
-extern "C" void fn_80308454(Unk803082DC* pObj, const char* pName) {
-    const char** pNames = lbl_803C9E40;
+void Unk803C9EC8::VF_0x14(const char* pName) {
+    u16 i;
+    mpLayout = RPSysLayout::create(NULL, lbl_804BF990->mp08, pName);
 
-    pObj->unk04 = RPSysLayout::create(NULL, lbl_804BF990->unk08, pName);
-
-    for (u16 i = 0; i < ANM_OBJ_COUNT; i++) {
-        pObj->unk08[i] =
-            pObj->unk04->createAnmObj(NULL, lbl_804BF990->unk08, pNames[i]);
+    for (i = 0; i < ANM_OBJ_COUNT; i++) {
+        mppAnmObjs[i] =
+            mpLayout->createAnmObj(NULL, lbl_804BF990->mp08, sAnmNames[i]);
     }
 
-    pNames += ANM_OBJ_COUNT + 1;
-
-    for (u16 i = 0; i < PANE_COUNT; i++) {
-        pObj->unk0C[i] = pObj->unk04->findPane(pNames[i]);
+    for (i = 0; i < PANE_COUNT; i++) {
+        mppPanes[i] = mpLayout->findPane(sPaneNames[i]);
     }
 
-    pNames += PANE_COUNT;
-
-    for (u16 i = 0; i < TEXT_BOX_COUNT; i++) {
-        pObj->unk10[i] = pObj->unk04->findTextBox(pNames[i]);
-        pObj->unk10[i]->setText(lbl_804BE938, 0);
+    for (i = 0; i < TEXT_BOX_COUNT; i++) {
+        mppTextBoxes[i] = mpLayout->findTextBox(sTextBoxNames[i]);
+        mppTextBoxes[i]->setText(L"", 0);
     }
 }
 
 /**
  * @brief Shows the first pane and hides the others
- *
- * @param pObj Object to update
  */
-extern "C" void fn_803083B8(Unk803082DC* pObj) {
-    pObj->unk0C[0]->SetAlpha(0xFF);
-    pObj->unk0C[1]->SetVisible(false);
-    pObj->unk0C[8]->SetVisible(false);
-    pObj->unk0C[11]->SetVisible(false);
-    pObj->unk0C[13]->SetVisible(false);
-    pObj->unk0C[14]->SetVisible(false);
+void Unk803C9EC8::unk18() {
+    mppPanes[0]->SetAlpha(0xFF);
+    mppPanes[1]->SetVisible(false);
+    mppPanes[8]->SetVisible(false);
+    mppPanes[11]->SetVisible(false);
+    mppPanes[13]->SetVisible(false);
+    mppPanes[14]->SetVisible(false);
 
-    pObj->unk24 = NULL;
-    pObj->unkAC = -1;
-    pObj->unk20 = 1;
-    pObj->unk1C = lbl_804C58D0;
-    pObj->unk14 = 0;
+    mUnk24 = NULL;
+    mUnkAC = -1;
+    mUnk20 = 1;
+    mUnk1C = 360.0f;
+    mUnk14 = 0;
 }
 
 /**
  * @brief Draws the layout and the Kokeshi icons of the object
- *
- * @param pObj Object to draw
  */
-extern "C" void fn_80308324(Unk803082DC* pObj) {
-    if (!pObj->unk14) {
+void Unk803C9EC8::unk1C() {
+    if (!mUnk14) {
         return;
     }
 
-    pObj->unk04->draw();
+    mpLayout->draw();
 
-    if (pObj->unk24 == NULL) {
+    if (mUnk24 == NULL) {
         return;
     }
 
-    RPSysLayout::drawKokeshiIcon(fn_801CEFC4(), pObj->unk0C[7], pObj->unk24,
-                                 lbl_804C5878);
-    RPSysLayout::drawKokeshiIcon(fn_801CEFC4(), pObj->unk0C[6], pObj->unk24);
+    RPSysLayout::drawKokeshiIcon(fn_801CEFC4(), mppPanes[7], mUnk24,
+                                 sTextShadowColor);
+    RPSysLayout::drawKokeshiIcon(fn_801CEFC4(), mppPanes[6], mUnk24);
 }
 
 /**
  * @brief Updates the layout of the object
- *
- * @param pObj Object to update
  */
-extern "C" void fn_803082DC(Unk803082DC* pObj) {
-    if (!pObj->unk14) {
+void Unk803C9EC8::unk20() {
+    if (!mUnk14) {
         return;
     }
 
-    if (pObj->unkAC > 0) {
-        pObj->unkAC--;
+    if (mUnkAC > 0) {
+        mUnkAC--;
     }
 
-    if (pObj->unkAC == 0) {
-        pObj->unk14 = 0;
-        pObj->unkAC = -1;
+    if (mUnkAC == 0) {
+        mUnk14 = 0;
+        mUnkAC = -1;
     }
 
-    pObj->unk04->calc();
+    mpLayout->calc();
 }
 
 /**
  * @brief Allocates the buffers of the object
  */
-extern "C" void fn_803082D8() {}
+void Unk803C9EC8::unk24() {}
+
+// TODO(fork): 99.42% registers: the animation and array pointers get r5/r6
+// swapped
+/**
+ * @brief Sets up the layout animation of the object for the specified mode
+ *
+ * @param pObj Object to set up
+ * @param type Animation mode
+ */
+extern "C" void fn_80308024(Unk803C9EC8* pObj, int type) {
+    pObj->mUnk14 = true;
+    pObj->mUnk28 = type;
+    pObj->mUnk18 = 0;
+
+    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[6]);
+    pObj->mppAnmObjs[6]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
+    pObj->mppAnmObjs[6]->stop();
+    RPSysLayout::forceBindAnmObjToPane(pObj->mppAnmObjs[6], pObj->mppPanes[0], true);
+
+    u32 paneIdx;
+    switch (type) {
+    case 1:
+        pObj->mUnk24 = lbl_804BF990->mMsg.m30;
+        paneIdx = 1;
+        break;
+    case 2:
+        paneIdx = 8;
+        break;
+    case 3:
+        paneIdx = 11;
+        break;
+    }
+
+    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[1]);
+    pObj->mppAnmObjs[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pObj->mppAnmObjs[1]->setRate(1.0f);
+    pObj->mppAnmObjs[1]->restart();
+    RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[1], pObj->mppPanes[0], true);
+    pObj->mUnk18 = pObj->mppAnmObjs[1]->getFrameCtrl().mEndFrame -
+                  pObj->mppAnmObjs[1]->getFrameCtrl().mStartFrame;
+
+    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[0]);
+    pObj->mppAnmObjs[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pObj->mppAnmObjs[0]->setRate(1.0f);
+    pObj->mppAnmObjs[0]->restart();
+    RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[0], pObj->mppPanes[(u16)paneIdx],
+                                  true);
+    pObj->mUnk18 = pObj->mppAnmObjs[0]->getFrameCtrl().mEndFrame -
+                  pObj->mppAnmObjs[0]->getFrameCtrl().mStartFrame;
+    pObj->mUnk20 = 1;
+    pObj->mUnk1C = 360.0f;
+
+    pObj->mppPanes[1]->SetVisible(false);
+    pObj->mppPanes[8]->SetVisible(false);
+    pObj->mppPanes[11]->SetVisible(false);
+    pObj->mppPanes[13]->SetVisible(false);
+    pObj->mppPanes[14]->SetVisible(false);
+    pObj->mppPanes[paneIdx]->SetVisible(true);
+    pObj->mppPanes[13]->SetVisible(true);
+    pObj->mppPanes[14]->SetVisible(true);
+
+    pObj->mUnkB0 = 0;
+    pObj->mUnkB4 = 0;
+}
+
+/**
+ * @brief Restarts the pane animation of the object
+ *
+ * @param pObj Object to update
+ */
+extern "C" void fn_80307F54(Unk803C9EC8* pObj, int) {
+    pObj->mUnk28 = 0;
+    pObj->mUnk18 = pObj->mppAnmObjs[6]->getFrameCtrl().mEndFrame -
+                  pObj->mppAnmObjs[6]->getFrameCtrl().mStartFrame;
+
+    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[6]);
+
+    pObj->mppAnmObjs[6]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pObj->mppAnmObjs[6]->setRate(1.0f);
+    pObj->mppAnmObjs[6]->restart();
+
+    RPSysLayout::forceBindAnmObjToPane(pObj->mppAnmObjs[6], pObj->mppPanes[0], true);
+
+    pObj->mUnkAC = pObj->mUnk18;
+}
 
 /**
  * @brief Updates the number text and animation of the object
@@ -253,11 +273,11 @@ extern "C" void fn_803082D8() {}
  * @param index Number to display
  * @param flag Whether the layout is displayed
  */
-extern "C" void fn_80307C6C(Unk803082DC* pObj, s32 index, bool flag) {
+extern "C" void fn_80307C6C(Unk803C9EC8* pObj, s32 index, bool flag) {
     bool singular = RPSysStringUtility::IsSingular(index);
-    bool plusSign = index != 0 && (pObj->unk28 == 1 || pObj->unk28 == 2);
+    bool plusSign = index != 0 && (pObj->mUnk28 == 1 || pObj->mUnk28 == 2);
 
-    RPSysStringUtility::GetStringFullSizeNumber(index, pObj->unk2C, 0x40,
+    RPSysStringUtility::GetStringFullSizeNumber(index, pObj->mUnk2C, 0x40,
                                                 plusSign);
 
     int textIdx;
@@ -265,7 +285,7 @@ extern "C" void fn_80307C6C(Unk803082DC* pObj, s32 index, bool flag) {
     u32 paneIdx;
     u32 anmIdx = 4;
 
-    switch (pObj->unk28) {
+    switch (pObj->mUnk28) {
     case 1:
         if (!flag) {
             textIdx = 0;
@@ -299,119 +319,34 @@ extern "C" void fn_80307C6C(Unk803082DC* pObj, s32 index, bool flag) {
         return;
     }
 
-    pObj->unk10[textIdx]->setText(pObj->unk2C, 0);
-    pObj->unk10[msgIdx]->setMessage((RPSysMessage*)lbl_804BF990->unk0C,
-                                    lbl_80391988[singular].group,
-                                    lbl_80391988[singular].idx, 0);
+    pObj->mppTextBoxes[textIdx]->setText(pObj->mUnk2C, 0);
+    pObj->mppTextBoxes[msgIdx]->setMessage(lbl_804BF990->mp0C,
+                                    sPointMsgs[singular].group,
+                                    sPointMsgs[singular].idx, 0);
 
-    if (pObj->unkB0 != index && !flag) {
-        pObj->unk04->unbindAnmObj(pObj->unk08[(u16)anmIdx]);
-        pObj->unk08[(u16)anmIdx]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-        pObj->unk08[(u16)anmIdx]->setRate(lbl_804C5888);
-        pObj->unk08[(u16)anmIdx]->restart();
-        RPSysLayout::bindAnmObjToPane(pObj->unk08[(u16)anmIdx],
-                                      pObj->unk0C[(u16)paneIdx], true);
-        pObj->unk18 = pObj->unk08[(u16)anmIdx]->getFrameCtrl().mEndFrame -
-                      pObj->unk08[(u16)anmIdx]->getFrameCtrl().mStartFrame;
-        pObj->unkB0 = index;
+    if (pObj->mUnkB0 != index && !flag) {
+        pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[(u16)anmIdx]);
+        pObj->mppAnmObjs[(u16)anmIdx]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+        pObj->mppAnmObjs[(u16)anmIdx]->setRate(1.0f);
+        pObj->mppAnmObjs[(u16)anmIdx]->restart();
+        RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[(u16)anmIdx],
+                                      pObj->mppPanes[(u16)paneIdx], true);
+        pObj->mUnk18 = pObj->mppAnmObjs[(u16)anmIdx]->getFrameCtrl().mEndFrame -
+                      pObj->mppAnmObjs[(u16)anmIdx]->getFrameCtrl().mStartFrame;
+        pObj->mUnkB0 = index;
     }
 
-    if (pObj->unkB4 != index && flag) {
-        pObj->unk04->unbindAnmObj(pObj->unk08[(u16)anmIdx]);
-        pObj->unk08[(u16)anmIdx]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-        pObj->unk08[(u16)anmIdx]->setRate(lbl_804C5888);
-        pObj->unk08[(u16)anmIdx]->restart();
-        RPSysLayout::bindAnmObjToPane(pObj->unk08[(u16)anmIdx],
-                                      pObj->unk0C[(u16)paneIdx], true);
-        pObj->unk18 = pObj->unk08[(u16)anmIdx]->getFrameCtrl().mEndFrame -
-                      pObj->unk08[(u16)anmIdx]->getFrameCtrl().mStartFrame;
-        pObj->unkB4 = index;
+    if (pObj->mUnkB4 != index && flag) {
+        pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[(u16)anmIdx]);
+        pObj->mppAnmObjs[(u16)anmIdx]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+        pObj->mppAnmObjs[(u16)anmIdx]->setRate(1.0f);
+        pObj->mppAnmObjs[(u16)anmIdx]->restart();
+        RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[(u16)anmIdx],
+                                      pObj->mppPanes[(u16)paneIdx], true);
+        pObj->mUnk18 = pObj->mppAnmObjs[(u16)anmIdx]->getFrameCtrl().mEndFrame -
+                      pObj->mppAnmObjs[(u16)anmIdx]->getFrameCtrl().mStartFrame;
+        pObj->mUnkB4 = index;
     }
-}
-
-// TODO(fork): 99.42% registers: the animation and array pointers get r5/r6
-// swapped
-/**
- * @brief Restarts the pane animation of the object
- *
- * @param pObj Object to update
- */
-extern "C" void fn_80307F54(Unk803082DC* pObj) {
-    pObj->unk28 = 0;
-    pObj->unk18 = pObj->unk08[6]->getFrameCtrl().mEndFrame -
-                  pObj->unk08[6]->getFrameCtrl().mStartFrame;
-
-    pObj->unk04->unbindAnmObj(pObj->unk08[6]);
-
-    pObj->unk08[6]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-    pObj->unk08[6]->setRate(lbl_804C5888);
-    pObj->unk08[6]->restart();
-
-    RPSysLayout::forceBindAnmObjToPane(pObj->unk08[6], pObj->unk0C[0], true);
-
-    pObj->unkAC = pObj->unk18;
-}
-
-/**
- * @brief Sets up the layout animation of the object for the specified mode
- *
- * @param pObj Object to set up
- * @param type Animation mode
- */
-extern "C" void fn_80308024(Unk803082DC* pObj, int type) {
-    pObj->unk14 = true;
-    pObj->unk28 = type;
-    pObj->unk18 = 0;
-
-    pObj->unk04->unbindAnmObj(pObj->unk08[6]);
-    pObj->unk08[6]->setPlayMode(RPSysFrameCtrl::EPlayMode_Reset);
-    pObj->unk08[6]->stop();
-    RPSysLayout::forceBindAnmObjToPane(pObj->unk08[6], pObj->unk0C[0], true);
-
-    u32 paneIdx;
-    switch (type) {
-    case 1:
-        pObj->unk24 = (RPSysKokeshiIcon*)lbl_804BF990->unk40;
-        paneIdx = 1;
-        break;
-    case 2:
-        paneIdx = 8;
-        break;
-    case 3:
-        paneIdx = 11;
-        break;
-    }
-
-    pObj->unk04->unbindAnmObj(pObj->unk08[1]);
-    pObj->unk08[1]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-    pObj->unk08[1]->setRate(lbl_804C5888);
-    pObj->unk08[1]->restart();
-    RPSysLayout::bindAnmObjToPane(pObj->unk08[1], pObj->unk0C[0], true);
-    pObj->unk18 = pObj->unk08[1]->getFrameCtrl().mEndFrame -
-                  pObj->unk08[1]->getFrameCtrl().mStartFrame;
-
-    pObj->unk04->unbindAnmObj(pObj->unk08[0]);
-    pObj->unk08[0]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-    pObj->unk08[0]->setRate(lbl_804C5888);
-    pObj->unk08[0]->restart();
-    RPSysLayout::bindAnmObjToPane(pObj->unk08[0], pObj->unk0C[(u16)paneIdx],
-                                  true);
-    pObj->unk18 = pObj->unk08[0]->getFrameCtrl().mEndFrame -
-                  pObj->unk08[0]->getFrameCtrl().mStartFrame;
-    pObj->unk20 = 1;
-    pObj->unk1C = lbl_804C58D0;
-
-    pObj->unk0C[1]->SetVisible(false);
-    pObj->unk0C[8]->SetVisible(false);
-    pObj->unk0C[11]->SetVisible(false);
-    pObj->unk0C[13]->SetVisible(false);
-    pObj->unk0C[14]->SetVisible(false);
-    pObj->unk0C[paneIdx]->SetVisible(true);
-    pObj->unk0C[13]->SetVisible(true);
-    pObj->unk0C[14]->SetVisible(true);
-
-    pObj->unkB0 = 0;
-    pObj->unkB4 = 0;
 }
 
 /**
@@ -420,59 +355,59 @@ extern "C" void fn_80308024(Unk803082DC* pObj, int type) {
  * @param pObj Object to update
  * @param frame Animation input
  */
-extern "C" void fn_80307610(Unk803082DC* pObj, f32 frame) {
+extern "C" void fn_80307610(Unk803C9EC8* pObj, f32 frame) {
     f32 step;
     f32 value = 359.0f * frame;
 
     if (value <= 60.0f && value != 0.0f) {
-        if (pObj->unk20) {
-            pObj->unk20 = 0;
-            switch (pObj->unk28) {
+        if (pObj->mUnk20) {
+            pObj->mUnk20 = 0;
+            switch (pObj->mUnk28) {
             case 1:
-                pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-                pObj->unk08[2]->setRate(1.0f);
-                pObj->unk08[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
-                pObj->unk08[2]->restart();
-                RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                              pObj->unk0C[13], true);
-                pObj->unk18 = pObj->unk08[2]->getFrameCtrl().mEndFrame -
-                              pObj->unk08[2]->getFrameCtrl().mStartFrame;
+                pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+                pObj->mppAnmObjs[2]->setRate(1.0f);
+                pObj->mppAnmObjs[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
+                pObj->mppAnmObjs[2]->restart();
+                RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                              pObj->mppPanes[13], true);
+                pObj->mUnk18 = pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame -
+                              pObj->mppAnmObjs[2]->getFrameCtrl().mStartFrame;
                 break;
             case 2:
-                pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-                pObj->unk08[2]->setRate(0.85714287f);
-                pObj->unk08[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
-                pObj->unk08[2]->restart();
-                RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                              pObj->unk0C[13], true);
-                pObj->unk18 = pObj->unk08[2]->getFrameCtrl().mEndFrame -
-                              pObj->unk08[2]->getFrameCtrl().mStartFrame;
+                pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+                pObj->mppAnmObjs[2]->setRate(0.85714287f);
+                pObj->mppAnmObjs[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
+                pObj->mppAnmObjs[2]->restart();
+                RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                              pObj->mppPanes[13], true);
+                pObj->mUnk18 = pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame -
+                              pObj->mppAnmObjs[2]->getFrameCtrl().mStartFrame;
                 break;
             case 3:
-                pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-                pObj->unk08[2]->setRate(1.0f);
-                pObj->unk08[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
-                pObj->unk08[2]->restart();
-                RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                              pObj->unk0C[13], true);
-                pObj->unk18 = pObj->unk08[2]->getFrameCtrl().mEndFrame -
-                              pObj->unk08[2]->getFrameCtrl().mStartFrame;
+                pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+                pObj->mppAnmObjs[2]->setRate(1.0f);
+                pObj->mppAnmObjs[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_Loop);
+                pObj->mppAnmObjs[2]->restart();
+                RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                              pObj->mppPanes[13], true);
+                pObj->mUnk18 = pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame -
+                              pObj->mppAnmObjs[2]->getFrameCtrl().mStartFrame;
                 break;
             }
         }
     } else {
-        if (!pObj->unk20) {
-            pObj->unk18 = 0;
-            pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-            pObj->unk08[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
-            pObj->unk08[2]->setFrame(
-                (f32)pObj->unk08[2]->getFrameCtrl().mEndFrame);
-            pObj->unk08[2]->setRate(1.0f);
-            pObj->unk08[2]->restart();
-            RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                          pObj->unk0C[13], true);
+        if (!pObj->mUnk20) {
+            pObj->mUnk18 = 0;
+            pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+            pObj->mppAnmObjs[2]->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+            pObj->mppAnmObjs[2]->setFrame(
+                (f32)pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame);
+            pObj->mppAnmObjs[2]->setRate(1.0f);
+            pObj->mppAnmObjs[2]->restart();
+            RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                          pObj->mppPanes[13], true);
         }
-        pObj->unk20 = 1;
+        pObj->mUnk20 = 1;
     }
 
     step = (f32)floor(value / 6.0f);
@@ -480,7 +415,8 @@ extern "C" void fn_80307610(Unk803082DC* pObj, f32 frame) {
         step += 1.0f;
     }
     if (value != 0.0f) {
-        value = 0.5f * (f32)floor(value / 3.0f) + 0.5f;
+        f32 third = (f32)floor(value / 3.0f);
+        value = 0.5f * third + 0.5f;
     }
 
     if (value == 30.0f || value == 20.0f || value == 15.0f ||
@@ -488,42 +424,42 @@ extern "C" void fn_80307610(Unk803082DC* pObj, f32 frame) {
         value == 7.0f || value == 6.0f || value == 5.0f ||
         value == 4.0f || value == 3.0f || value == 2.0f ||
         value == 1.0f) {
-        if (pObj->unk1C > value) {
-            pObj->unk1C = value;
+        if (pObj->mUnk1C > value) {
+            pObj->mUnk1C = value;
             if (value == 5.0f && value != 0.0f) {
-                switch (pObj->unk28) {
+                switch (pObj->mUnk28) {
                 case 1:
-                    pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-                    pObj->unk08[2]->setRate(2.0f);
-                    pObj->unk08[2]->setPlayMode(
+                    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+                    pObj->mppAnmObjs[2]->setRate(2.0f);
+                    pObj->mppAnmObjs[2]->setPlayMode(
                         RPSysFrameCtrl::EPlayMode_Loop);
-                    pObj->unk08[2]->restart();
-                    RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                                  pObj->unk0C[13], true);
-                    pObj->unk18 = pObj->unk08[2]->getFrameCtrl().mEndFrame -
-                                  pObj->unk08[2]->getFrameCtrl().mStartFrame;
+                    pObj->mppAnmObjs[2]->restart();
+                    RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                                  pObj->mppPanes[13], true);
+                    pObj->mUnk18 = pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame -
+                                  pObj->mppAnmObjs[2]->getFrameCtrl().mStartFrame;
                     break;
                 case 2:
-                    pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-                    pObj->unk08[2]->setRate(1.7142857f);
-                    pObj->unk08[2]->setPlayMode(
+                    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+                    pObj->mppAnmObjs[2]->setRate(1.7142857f);
+                    pObj->mppAnmObjs[2]->setPlayMode(
                         RPSysFrameCtrl::EPlayMode_Loop);
-                    pObj->unk08[2]->restart();
-                    RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                                  pObj->unk0C[13], true);
-                    pObj->unk18 = pObj->unk08[2]->getFrameCtrl().mEndFrame -
-                                  pObj->unk08[2]->getFrameCtrl().mStartFrame;
+                    pObj->mppAnmObjs[2]->restart();
+                    RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                                  pObj->mppPanes[13], true);
+                    pObj->mUnk18 = pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame -
+                                  pObj->mppAnmObjs[2]->getFrameCtrl().mStartFrame;
                     break;
                 case 3:
-                    pObj->unk04->unbindAnmObj(pObj->unk08[2]);
-                    pObj->unk08[2]->setRate(2.0f);
-                    pObj->unk08[2]->setPlayMode(
+                    pObj->mpLayout->unbindAnmObj(pObj->mppAnmObjs[2]);
+                    pObj->mppAnmObjs[2]->setRate(2.0f);
+                    pObj->mppAnmObjs[2]->setPlayMode(
                         RPSysFrameCtrl::EPlayMode_Loop);
-                    pObj->unk08[2]->restart();
-                    RPSysLayout::bindAnmObjToPane(pObj->unk08[2],
-                                                  pObj->unk0C[13], true);
-                    pObj->unk18 = pObj->unk08[2]->getFrameCtrl().mEndFrame -
-                                  pObj->unk08[2]->getFrameCtrl().mStartFrame;
+                    pObj->mppAnmObjs[2]->restart();
+                    RPSysLayout::bindAnmObjToPane(pObj->mppAnmObjs[2],
+                                                  pObj->mppPanes[13], true);
+                    pObj->mUnk18 = pObj->mppAnmObjs[2]->getFrameCtrl().mEndFrame -
+                                  pObj->mppAnmObjs[2]->getFrameCtrl().mStartFrame;
                     break;
                 }
             }
@@ -531,5 +467,5 @@ extern "C" void fn_80307610(Unk803082DC* pObj, f32 frame) {
         }
     }
 
-    pObj->unk0C[15]->SetRotate(nw4r::math::VEC3(0.0f, 0.0f, 6.0f * step));
+    pObj->mppPanes[15]->SetRotate(nw4r::math::VEC3(0.0f, 0.0f, 6.0f * step));
 }

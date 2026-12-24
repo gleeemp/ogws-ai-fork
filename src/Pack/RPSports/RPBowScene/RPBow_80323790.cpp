@@ -31,8 +31,6 @@ extern "C" f32 fabsf(f32 x);
 // Data from other units
 extern "C" u8 gBowlingPhysicsData__7Bowling[];
 
-
-
 extern "C" void fn_80323D04(void) {
     fn_801C3AB8();
 }
@@ -40,8 +38,6 @@ extern "C" void fn_80323D04(void) {
 extern "C" void fn_80323D08(f32, f32, f32) {
     fn_801C3ABC();
 }
-
-extern "C" const f32 lbl_804C5F28;
 
 // TODO(fork): 98.16% registers: the sequence matches; retail divides in place into f1 (scale in f3)
 // and picks f1/f2 the other way round through both segments.
@@ -153,7 +149,6 @@ extern "C" s32 fn_8032498C(Bowling::PinPhysicsBody* pPin) {
     return pPin->unkFlag_0x250;
 }
 
-
 extern "C" void fn_80324AA0(Bowling::PinStatus* pStatus, u32 value) {
     pStatus->pinCount = value;
 }
@@ -198,14 +193,13 @@ extern "C" u8* fn_80326804(u8* p) {
     return p + 4;
 }
 
-
 extern "C" void fn_8032680C(Bowling::PinPhysicsBody* pPin, const nw4r::math::MTX34* pSrc) {
     pPin->unkMtx_0x138 = *pSrc;
 }
 
 extern "C" u32 PSMTXInverse(const f32 (*src)[4], f32 (*dst)[4]);
 
-extern "C" nw4r::math::MTX34 fn_803268F4(u8* p) {
+extern "C" nw4r::math::MTX34 fn_803268F4(const u8* p) {
     return nw4r::math::MTX34(
         *(f32*)(p + 0x5C), *(f32*)(p + 0x68), *(f32*)(p + 0x74), *(f32*)(p + 0x4),
         *(f32*)(p + 0x60), *(f32*)(p + 0x6C), *(f32*)(p + 0x78), *(f32*)(p + 0x8),
@@ -296,12 +290,10 @@ extern "C" void fn_80327798(u8* p, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
     *(f32*)(p + 0x14) = f;
 }
 
-
 extern "C" u8* fn_80324AC0(u8* p) {
     fn_80324AF4((Bowling::PinStatus*)p, 10);
     return p;
 }
-
 
 extern "C" void fn_80326970(Bowling::BallBody* pBall, Bowling::BallState* pState) {
     pBall->motion = pState->motion;
@@ -329,7 +321,6 @@ extern "C" f32 fn_80327E60(void) {
     return Bowling::gBowlingPhysicsData.field_90;
 }
 
-
 extern "C" s32 fn_80324548(Bowling::LaneContext* /* pLane */, nw4r::math::VEC3* pPos,
                            nw4r::math::VEC3* pDirection, const nw4r::math::VEC3& rTarget,
                            f32 offset) {
@@ -342,15 +333,12 @@ extern "C" EGG::Vector3f fn_803271D4(Bowling::BallBody* pBall) {
     return fn_801C3250(*(nw4r::math::MTX34*)&pBall->field_0x80, pBall->spin);
 }
 
-
 extern "C" void fn_80326958(u8* p) {
     f32 c = 0.0f;
     *(u32*)(p + 0x40) = 0;
     *(u32*)(p + 0x3C) = 0;
     *(f32*)(p + 0x48) = c;
 }
-
-
 
 /**
  * @brief Copies the ball's motion and pose into the throw, and times its speed at the pit
@@ -374,7 +362,6 @@ extern "C" void fn_803252FC(Bowling::LaneContext* pLane) {
         pThrow->field_0xA4 /= 10000.0f;
     }
 }
-
 
 /**
  * @brief Marks the throw as finished rolling and grades its direction
@@ -492,7 +479,6 @@ extern "C" void fn_80327184(Bowling::BallBody* pBall, const EGG::Vector3f& rSpin
     pBall->spin = fn_801C3250(*(nw4r::math::MTX34*)&pBall->field_0xB0, rSpin);
 }
 
-
 extern "C" void fn_803547A4(void* pRecorder, u8 id, const nw4r::math::VEC3& rStart,
                             const nw4r::math::VEC3& rEnd);
 
@@ -534,12 +520,9 @@ extern "C" void fn_80327054(Bowling::BallBody* pBall, Bowling::BallState* pState
     pState->field_0xE4 = pBall->field_0x58;
 }
 
-extern "C" const f32 lbl_804C5F50;
-
 struct F36 {
     f32 v[36];
 };
-
 
 extern "C" const u8 lbl_80392A80[];
 
@@ -582,23 +565,17 @@ extern "C" void fn_80323790(void) {
     }
 }
 
-extern "C" const f32 lbl_804C5F0C;
-extern "C" const f32 lbl_804C5F10;
-extern "C" const f32 lbl_804C5F18;
 extern "C" void fn_801C3AD0(u32 color, s32 a, s32 b);
 
 extern "C" f32 lbl_804BF9C0;
 extern "C" f32 lbl_804BF9C4;
 extern "C" f32 lbl_804BF9C8;
 extern "C" f32 lbl_804BF9CC;
-extern "C" const f32 lbl_804C5F0C;
-extern "C" const f32 lbl_804C5F10;
-extern "C" const f32 lbl_804C5F18;
-extern "C" const f32 lbl_804C5F28;
-extern "C" const f32 lbl_804C5F50;
 
 extern "C" void* memset(void* pDst, int value, u32 size);
 
+// TODO(fork): 95.10% scheduling: retail stores the first twelve tuning values and then the rest of the
+// run, MWCC stores another batch of twelve first here; every store, its width and its value agree.
 extern "C" void fn_80323F30(Bowling::LaneContext* pLane) {
     memset(&Bowling::gBowlingPhysicsData, 0, sizeof(Bowling::gBowlingPhysicsData));
     Bowling::gBowlingPhysicsData.field_14 = 10.66f;
@@ -712,9 +689,10 @@ extern "C" void fn_80323F30(Bowling::LaneContext* pLane) {
     Bowling::gBowlingPhysicsData.field_CC = 0.6f;
     Bowling::gBowlingPhysicsData.field_154 = 1.0f;
     Bowling::gBowlingPhysicsData.field_204 = 0.001f;
-    Bowling::gBowlingPhysicsData.field_20C = 0.001f / 120.0f;
+    f32 fps = 120.0f;
+    Bowling::gBowlingPhysicsData.field_20C = 0.001f / fps;
     Bowling::gBowlingPhysicsData.field_208 = 0.07f;
-    Bowling::gBowlingPhysicsData.field_210 = 0.07f / 120.0f;
+    Bowling::gBowlingPhysicsData.field_210 = 0.07f / fps;
     Bowling::gBowlingPhysicsData.field_214 = 0.014722f;
     Bowling::gBowlingPhysicsData.field_218 = 0.27f;
     Bowling::gBowlingPhysicsData.field_21C = 0.01f;
@@ -832,7 +810,6 @@ extern "C" void fn_80323A60(void* pObj, Bowling::BowlingPhysicsData* pData) {
     }
 }
 
-
 extern "C" s32 fn_80324584(Bowling::LaneContext* pLane, nw4r::math::VEC3* pPos,
                            nw4r::math::VEC3* pDirection, f32 offset) {
     nw4r::math::VEC3 v;
@@ -897,7 +874,6 @@ extern "C" s32 fn_80324584(Bowling::LaneContext* pLane, nw4r::math::VEC3* pPos,
 
 extern "C" void fn_80329350(u8* p);
 extern "C" void fn_80329658(u8* pPin, s32 a, s32 b, s32 c);
-extern "C" const f32 lbl_804C5EF8;
 
 namespace Bowling {
 void fn_803345F0(LaneContext* pLane);
@@ -998,9 +974,6 @@ extern "C" void fn_80327330__7BowlingFPQ27Bowling11LaneContextPQ27Bowling9PinSta
     }
 }
 
-
-
-
 extern "C" void ResetPinSetterState__7BowlingFPQ27Bowling11LaneContextUc(u8* pLane, u8 state);
 extern "C" void fn_80327330__7BowlingFPQ27Bowling11LaneContextPQ27Bowling9PinStatus(u8* pLane, u8* pStatus);
 extern "C" void* memset(void* pDst, int value, u32 size);
@@ -1079,6 +1052,9 @@ void fn_80324DD0(LaneContext* pLane, nw4r::math::VEC3* pDirection, u8 arg2) {
 
 } // namespace Bowling
 
+// TODO(fork): 99.49% registers: the two pin loops hold notStarted and their byte
+// offsets in r23/r29 the other way round than retail, and limit takes f28 where
+// retail reuses f29.
 /**
  * @brief Advances the lane by one frame: ball, pins, history and throw state
  *

@@ -39,6 +39,10 @@ class Unk803C4A90 : public Unk803C17E8 {
 public:
     virtual ~Unk803C4A90(); // at 0x8
 
+    // Defined in RPTns_8023D650_inline.h
+    void ResetEntries();
+    void SetLightMtx();
+
 public:
     void** mpVtbl2;              // at 0x44 (vtable of the callback base)
     Unk8023D998Entry* mpEntries; // at 0x48

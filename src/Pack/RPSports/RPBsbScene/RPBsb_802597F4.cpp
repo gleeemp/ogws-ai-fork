@@ -1,3 +1,4 @@
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026E8D4.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndObject.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
@@ -44,45 +45,39 @@ extern "C" void __dt__15RP_DEBUG_STUB_1Fv(void* pStub, int freeFlag);
 extern "C" void fn_801C4994(void* pObj);
 // TODO(fork): R13 kept; see above.
 extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pStub);
-extern "C" void* fn_8026EC9C(void* pObj);
 
 // Extern Data
 extern "C" u8 lbl_803C54D8[];
 
-/**
- * @brief Initializes the object's sound and animation objects
- *
- * @param pObj Object
- */
-extern "C" void fn_802597F4(Unk802597F4* pObj) {
-    void* pUnk48 = ::operator new(0x18);
-    if (pUnk48 != NULL) {
-        pUnk48 = fn_8026EC9C(pUnk48);
-    }
-    pObj->mpUnk48 = pUnk48;
+extern "C" void* fn_80259A50(void* pObj, int freeFlag);
 
-    pObj->mpSound5C = (RPBsbSoundObject*)new RPBsbSoundObj4();
-    pObj->mpSound60 = new RPBsbFieldSoundActorObj();
-    pObj->mpData2 = new RPBsbFieldData2();
+/**
+ * @brief Checks the value of the specified object against the threshold of
+ *        this object
+ *
+ * @param pObj Object holding the threshold
+ * @param pValue Object holding the value
+ * @return Whether the value is below the threshold
+ */
+extern "C" BOOL fn_80259BFC(Unk802597F4* pObj, Unk80259BFC* pValue) {
+    return pValue->mUnk08 < pObj->mUnk3C;
+}
+
+extern "C" BOOL fn_80259BBC(Unk802597F4* pObj, Vec* pVec) {
+    return PSVECMag(pVec) < pObj->mUnk40;
 }
 
 /**
- * @brief Destroys and optionally frees the specified object
+ * @brief Checks the magnitude of the specified vector against the threshold
+ *        of this object
  *
- * @param pObj Object to destroy
- * @param freeFlag Whether the object should be freed
- * @return Destroyed object
+ * @param pObj Object holding the threshold
+ * @param pVec Vector to measure
+ * @return Whether the magnitude is below the threshold
  */
-extern "C" void* fn_80259A50(void* pObj, int freeFlag) {
-    if (pObj != NULL) {
-        __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x2C, 0);
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
+extern "C" void* fn_80259BB4(void* pObj, int freeFlag) {
+    void* (*fn)(void*, int) = fn_80259A50;
+    return fn((u8*)pObj - 0x2C, freeFlag);
 }
 
 /**
@@ -146,30 +141,33 @@ extern "C" u8* fn_80259AAC(u8* pObj) {
 }
 
 /**
- * @brief Checks the magnitude of the specified vector against the threshold
- *        of this object
+ * @brief Destroys and optionally frees the specified object
  *
- * @param pObj Object holding the threshold
- * @param pVec Vector to measure
- * @return Whether the magnitude is below the threshold
+ * @param pObj Object to destroy
+ * @param freeFlag Whether the object should be freed
+ * @return Destroyed object
  */
-extern "C" void* fn_80259BB4(void* pObj, int freeFlag) {
-    void* (*fn)(void*, int) = fn_80259A50;
-    return fn((u8*)pObj - 0x2C, freeFlag);
-}
+extern "C" void* fn_80259A50(void* pObj, int freeFlag) {
+    if (pObj != NULL) {
+        __dt__15RP_DEBUG_STUB_1Fv((u8*)pObj + 0x2C, 0);
 
-extern "C" BOOL fn_80259BBC(Unk802597F4* pObj, Vec* pVec) {
-    return PSVECMag(pVec) < pObj->mUnk40;
+        if (freeFlag > 0) {
+            ::operator delete(pObj);
+        }
+    }
+
+    return pObj;
 }
 
 /**
- * @brief Checks the value of the specified object against the threshold of
- *        this object
+ * @brief Initializes the object's sound and animation objects
  *
- * @param pObj Object holding the threshold
- * @param pValue Object holding the value
- * @return Whether the value is below the threshold
+ * @param pObj Object
  */
-extern "C" BOOL fn_80259BFC(Unk802597F4* pObj, Unk80259BFC* pValue) {
-    return pValue->mUnk08 < pObj->mUnk3C;
+extern "C" void fn_802597F4(Unk802597F4* pObj) {
+    pObj->mpUnk48 = new Unk8026EC9C();
+
+    pObj->mpSound5C = (RPBsbSoundObject*)new RPBsbSoundObj4();
+    pObj->mpSound60 = new RPBsbFieldSoundActorObj();
+    pObj->mpData2 = new RPBsbFieldData2();
 }

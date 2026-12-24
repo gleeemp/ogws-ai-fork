@@ -14,15 +14,12 @@ struct RPUtlObjectData {
 
 //! Default object state
 struct RPUtlObjectDefault {
-    u32 mWord0; // at 0x0
-    u32 mWord1; // at 0x4
-    u32 mWord2; // at 0x8
-    u32 mWord3; // at 0xC
-    u8 mByte10; // at 0x10
-    u8 mByte11; // at 0x11
-    u8 mByte12; // at 0x12
-    u8 mByte13; // at 0x13
-    u8 mByte14; // at 0x14
+    u32 mWords[4]; // at 0x0
+    u8 mByte10;    // at 0x10
+    u8 mByte11;    // at 0x11
+    u8 mByte12;    // at 0x12
+    u8 mByte13;    // at 0x13
+    u8 mByte14;    // at 0x14
 };
 
 //! Virtual interface of the object node
@@ -41,49 +38,42 @@ public:
 RPUtlObjectData* lbl_804BF690;
 RPUtlObjectData* lbl_804BF694;
 RPUtlObjectDefault lbl_804A4830;
-extern void* lbl_803C17F8[];
 
 extern "C" void fn_801BFE74() {
-    lbl_804A4830.mWord0 = 0;
+    lbl_804A4830.mWords[0] = 0;
     lbl_804A4830.mByte14 = 0;
-    lbl_804A4830.mWord2 = 0;
+    lbl_804A4830.mWords[2] = 0;
     lbl_804A4830.mByte10 = 0;
     lbl_804A4830.mByte12 = 0;
-    lbl_804A4830.mWord1 = 0;
-    lbl_804A4830.mWord3 = 0;
+    lbl_804A4830.mWords[1] = 0;
+    lbl_804A4830.mWords[3] = 0;
     lbl_804A4830.mByte11 = 0;
     lbl_804A4830.mByte13 = 0;
 }
 
-extern "C" void fn_801BFE4C(RPUtlObjectData* pNode) {
-    pNode->mVtable = lbl_803C17F8;
-    pNode->mPrev = NULL;
-    pNode->mNext = NULL;
-    pNode->mKey = -1;
-    pNode->mState = 0;
-}
+Unk803C17F8::Unk803C17F8() : mpPrev(NULL), mpNext(NULL), mKey(-1), mState(0) {}
 
 Unk803C17F8::~Unk803C17F8() {}
 
-extern "C" void fn_801BFE08() {}
+void Unk803C17F8::create() {}
 
-extern "C" void fn_801BFE04() {}
+void Unk803C17F8::init() {}
 
-extern "C" void fn_801BFE00() {}
+void Unk803C17F8::reset() {}
 
-extern "C" int fn_801BFDF8() {
+int Unk803C17F8::calc() {
     return 0;
 }
 
-extern "C" int fn_801BFDF0() {
+int Unk803C17F8::draw() {
     return 0;
 }
 
-extern "C" int fn_801BFDE8() {
+int Unk803C17F8::VF_0x20() {
     return 0;
 }
 
-extern "C" void fn_801BFDE4() {}
+void Unk803C17F8::VF_0x24() {}
 
 extern "C" int fn_801BFD48(RPUtlObjectData* pNode, s32 key,
                           RPUtlObjectData* pAfter) {
@@ -148,26 +138,8 @@ extern "C" void fn_801BFD00(RPUtlObjectData* pRoot, RPUtlObjectData* pArg) {
     lbl_804BF694 = pRoot;
 }
 
-extern "C" void fn_801BFCB0(RPUtlObjectDefault* pDefault) {
-    u32 w0 = pDefault->mWord0;
-    u32 w1 = pDefault->mWord1;
-    u32 w2 = pDefault->mWord2;
-    u32 w3 = pDefault->mWord3;
-    u8 b0 = pDefault->mByte10;
-    u8 b1 = pDefault->mByte11;
-    u8 b2 = pDefault->mByte12;
-    u8 b3 = pDefault->mByte13;
-    u8 b4 = pDefault->mByte14;
-
-    lbl_804A4830.mWord0 = w0;
-    lbl_804A4830.mWord1 = w1;
-    lbl_804A4830.mWord2 = w2;
-    lbl_804A4830.mWord3 = w3;
-    lbl_804A4830.mByte10 = b0;
-    lbl_804A4830.mByte11 = b1;
-    lbl_804A4830.mByte12 = b2;
-    lbl_804A4830.mByte13 = b3;
-    lbl_804A4830.mByte14 = b4;
+extern "C" void fn_801BFCB0(const RPUtlObjectDefault* pDefault) {
+    lbl_804A4830 = *pDefault;
 }
 
 extern "C" void fn_801BFC5C() {

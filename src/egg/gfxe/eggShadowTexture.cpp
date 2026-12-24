@@ -56,9 +56,7 @@ ShadowTexture::ShadowTexture(u16 size, u16 format, u16 mdlMax)
     ResetEffectMtx();
 }
 
-ShadowTexture::~ShadowTexture() {}
-
-void ShadowTexture::ResetModel() {
+void ShadowTexture::InitList() {
     ModelSnapshot::InitList();
     setVFilter(VFILTER_BLUR);
 }

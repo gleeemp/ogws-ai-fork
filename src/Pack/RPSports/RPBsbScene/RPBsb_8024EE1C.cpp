@@ -24,7 +24,7 @@ extern "C" void fn_801F4D44(s32 arg0, s32 arg1, void* pLow, void* pHigh,
                             s32 arg4, f32 arg5, f32 arg6);
 
 // Extern Data
-extern f32 lbl_804C32B8;
+extern "C" const f32 lbl_804C32B8;
 
 /**
  * @brief Updates the score widgets of the scene
@@ -102,7 +102,7 @@ extern "C" void fn_8024F00C(Unk8024F1FCGame* pGame) {
 
         pWindow->mUnk14 = 10;
         pWindow->mUnk20 = 0;
-        pWindow->mUnk18 = 0.0f;
+        pWindow->mUnk18 = lbl_804C32B8;
     }
 }
 

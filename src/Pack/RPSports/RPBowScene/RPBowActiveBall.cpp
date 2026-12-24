@@ -1,8 +1,8 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
 #include <Pack/RPKernel.h>
 
-// Returns a packed 32-bit color (RGBA) from the model
-u32 fn_801C389C(RPGrpModel* pModel, int unk1, int unk2);
+// Returns the model's current color
+GXColor fn_801C389C(RPGrpModel* pModel, int unk1, int unk2);
 
 // Applies the given color to the model
 void fn_801C37EC(RPGrpModel* pModel, int unk1, int unk2, GXColor* pColor);
@@ -28,6 +28,10 @@ void RPBowActiveBall::ResetRenderState() {
  * Updates the main model's transform and color, renders a mirrored version used
  * for reflections, and optionally submits the model to the shadow texture renderer.
  */
+// TODO(fork): 99.95% registers: one instruction is scheduled one slot early. MWCC
+// packs `addi r3, r1, 0x28` (the &reflectionMtx the transform takes) above the
+// `lwz r7, 0x6c(r1)` of the mirror matrix copy, where retail packs it below; every
+// declaration and statement order tried leaves it there.
 void RPBowActiveBall::RenderModelSet() {
     if (mtx._23 > 49.0f) {
         return;
@@ -48,13 +52,8 @@ void RPBowActiveBall::RenderModelSet() {
     worldMtx._21 *= scale;
     worldMtx._22 *= scale;
 
-    u32 packedColor = fn_801C389C(models[index].pRealModel, 0, 0);
-
-    GXColor color;
-    color.a = (s8) (255.0f * alpha);
-    color.r = GX_BITGET(packedColor, 16, 8);
-    color.g = GX_BITGET(packedColor, 8, 8);
-    color.b = GX_BITGET(packedColor, 0, 8);
+    GXColor color = fn_801C389C(models[index].pRealModel, 0, 0);
+    color.a = 255.0f * alpha;
 
     GXColor modelColor = color;
 

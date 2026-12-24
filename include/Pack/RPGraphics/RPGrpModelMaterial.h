@@ -143,11 +143,19 @@ public:
     void SetTevColor(ETevColor idx, GXColorS10 color) {
         mTevColors[idx] = color;
     }
-    void SetTevColor(ETevColor idx, const GXColor& color) {
-        mTevColors[idx].r = color.r;
-        mTevColors[idx].g = color.g;
-        mTevColors[idx].b = color.b;
-        mTevColors[idx].a = color.a;
+    void SetTevColor(int idx, const GXColor& color) {
+        // The TEV colors are one block at 0x20: the four K colors, then the
+        // three S10 colors at 0x10.
+        struct TevColorBlock { // fabricated: the block the binary addresses
+            GXColor kcolor[ETevKColor_Max];  // at 0x0
+            GXColorS10 color[ETevColor_Max]; // at 0x10
+        };
+        TevColorBlock* pBlock = reinterpret_cast<TevColorBlock*>(mTevKColors);
+
+        pBlock->color[idx].r = color.r;
+        pBlock->color[idx].g = color.g;
+        pBlock->color[idx].b = color.b;
+        pBlock->color[idx].a = color.a;
     }
     void SetTevColor(ETevColor idx, u8 r, u8 g, u8 b, u8 a) {
         mTevColors[idx].r = r;

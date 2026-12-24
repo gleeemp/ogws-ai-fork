@@ -70,12 +70,31 @@ namespace Bowling {
  * @param pState Idle state to update
  * @return Updated idle state
  */
-// TODO(fork): 91.59% registers: instruction order and operands match except the two seed
-// reloads where retail caches the new RNG seed in r24, the f2/f3 choice for the conversion
-// scratch in the getU32 blocks, and the case 3 frame-zero scheduling.
+// TODO(fork): 95.80% registers: the body, its order and every operand match; what is left is the
+// compiler's allocation. Retail keeps the seed the previous RPUtlRandom call stored in a
+// callee-saved register across the __cvt_fp2unsigned call and multiplies from it, so our two
+// reloads of sRandom (case 0's first if, case 2's second if) are the only two instructions we
+// have that retail does not, and every register in those blocks follows from them. The other
+// half is the f2/f3 choice for the u32-to-float conversion scratch, which retail hands the lower
+// register to the converted value and the higher one to the 2^32 constant.
+// Ruled out: a sweep of 310 compiler version and flag configurations finds nothing above
+// this body, and 18 spellings here (a named random value, a const params reference, int/BOOL flag)
+// plus an inline roll helper give identical or worse bytes. The sibling
+// RPBowBackgroundNpcManager::UpdateMovement is the only other code in the binary that keeps the
+// seed this way, so the next attempt needs a new idea about the forwarding, not another spelling.
+// Ruled out (measured twice): the forwarding lives in the generator's own inline
+// body. A two-statement RPUtlRandom::calcRand() plus a getRandF32() that returns the quotient
+// directly keeps the seed in r24 and takes this body to 99.80% (16 differing instructions, all of
+// them the RANDF_MAX + 1 against RANDF_SHIFT register pair). The same edit drops seven matched
+// users of the generator: fn_802FB494 100 -> 94.04, fn_8030C6E8 -> 99.43, fn_8020B904 -> 99.62,
+// fn_8029DCF4 -> 99.68, fn_8029DEA8 -> 99.71, fn_802FB958 -> 99.76, unk0C__11Unk80304A5CFv ->
+// 99.86. Those seven prove the current header body is retail's, so it stays and this body stays
+// with it. Nothing left in this file decides the two reloads: under that header form every
+// instruction and operand matches. Four more spellings of the call sites (BOOL flag, declaration
+// order, the rotation product's operand order, a named random result) move nothing at all.
 NpcIdleStateSub* fn_8034C95C(NpcIdleState* pState) {
-    s32 flag = 0;
     BowParams& rParams = lbl_804BD2A0;
+    s32 flag = 0;
 
     if (pState->sub.unk_0x8 != lbl_804BF9F4) {
         flag = lbl_804BF9F0;
@@ -150,10 +169,10 @@ NpcIdleStateSub* fn_8034C95C(NpcIdleState* pState) {
         break;
     case 3:
         if (pState->sub.frameCounter == 0) {
-            pState->sub.field_0x34 = 0.0f;
             pState->sub.field_0x30 =
                 rParams.field_0x38 * RPUtlRandom::getF32() * 0.2f +
                 rParams.field_0x38;
+            pState->sub.field_0x34 = 0.0f;
             if (RPUtlRandom::getU32(2) == 0) {
                 pState->sub.field_0x38 = true;
             } else {

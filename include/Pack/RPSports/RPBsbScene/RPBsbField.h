@@ -2,6 +2,8 @@
 #define RP_SPORTS_BSB_FIELD_H
 #include <Pack/types_pack.h>
 
+#include <nw4r/snd.h>
+
 #include <Pack/RPAudio/RPSndMoveParam.h>
 #include <Pack/RPAudio/RPSndObject.h>
 
@@ -11,7 +13,6 @@
 class RPGrpModel;
 class RPGrpShadowTexture;
 class RPSysEffect;
-struct RPBsbSoundValueHolder;
 
 //! @addtogroup rp_bsb
 //! @{
@@ -31,6 +32,7 @@ struct RPBsbSoundValueHolder;
  */
 struct RPBsbFieldData2 {
     RPBsbFieldData2() : mUnk10(0xD), mUnk14(1), mUnk15(0) {}
+    ~RPBsbFieldData2();
 
     f32 mUnk00; // at 0x0
     f32 mUnk04; // at 0x4
@@ -115,38 +117,6 @@ struct RPBsbFieldData {
 
 /******************************************************************************
  *
- * RPBsbFieldSoundActor
- *
- ******************************************************************************/
-
-/**
- * @brief Sound actor whose handles the field starts and stops
- *
- * The layout is TRPSndAudioActorBaseWithHandles as built by the
- * unit's own constructor for the 0x78-byte object at RPBsbField+0x88:
- * the volume interpolator at 0x20, the handle set (vtable, count and
- * eight nw4r::snd::SoundHandle values) at 0x3C, and the remote-send
- * flag at 0x68. Declared with the members public, as the fn_
- * functions in the unit that drive it are not members of the class.
- */
-struct RPBsbFieldSoundActorVolume {
-    char unk00[0x10];          // at 0x0
-    bool mIsSilenced;          // at 0x10
-    char unk11[0x20 - 0x11];   // at 0x11
-    RPSndMoveValueF32 mVolume; // at 0x20
-};
-
-struct RPBsbFieldSoundActor : public RPBsbFieldSoundActorVolume,
-                              public TRPSndAudioHandles<8> {
-public:
-    using TRPSndAudioHandles<8>::mHandleCount;
-    using TRPSndAudioHandles<8>::mSoundHandles;
-
-    u32 mRemoteFlag; // at 0x68
-};
-
-/******************************************************************************
- *
  * RPBsbSoundObject
  *
  ******************************************************************************/
@@ -157,7 +127,7 @@ public:
  * The field keeps one at RPBsbField+0x84 and the scene object one at its
  * 0x5C; both are handed a position through the slot at 0x48.
  *
- * TODO(fork): placeholder view of the TRPSndObject<4> the field's
+ * TODO(fork): placeholder view of the TRPSndObject<4, 4> the field's
  * constructor allocates (its loudspeaker bases sit at 0x10/0x4C in that
  * object). Only the vtable pointer at 0x78 and its slot at 0x48 are
  * reached from these units; the header's TRPSndObject declares no vtable
@@ -189,8 +159,8 @@ public:
     virtual void unk54();
     virtual void unk58();
     //! Returns the value holder of the sound at the index (fn_802734E0)
-    virtual RPBsbSoundValueHolder* unk5C(s32 arg, s32 zero); // at 0x5C
-    virtual RPBsbSoundValueHolder* unk60(s32 arg, s32 zero); // at 0x60
+    virtual nw4r::snd::SoundHandle* unk5C(s32 arg, s32 zero); // at 0x5C
+    virtual nw4r::snd::SoundHandle* unk60(s32 arg, s32 zero); // at 0x60
     virtual void unk64();
     virtual void unk68();
     virtual void unk6C();
@@ -198,7 +168,7 @@ public:
     virtual void unk74();
     virtual void unk78();
     //! Returns the value holder of the sound at the index (fn_80273638)
-    virtual RPBsbSoundValueHolder* unk7C(s32 arg, s32 zero); // at 0x7C
+    virtual nw4r::snd::SoundHandle* unk7C(s32 arg, s32 zero); // at 0x7C
 
     char unk7CGap[0x80 - 0x7C]; // at 0x7C
     s32 mUnk80;             // at 0x80
@@ -234,6 +204,11 @@ public:
     //! Advances the field by the frame delta (fn_802538F0)
     virtual void VF_18(f32 value); // at 0x18
     virtual void VF_1C();          // at 0x1C
+
+    //! Gets the data of the field
+    RPBsbFieldData* GetData() const {
+        return mpData;
+    }
 
     RPGrpModel* mpModel;                  // at 0x4
     RPBsbFieldData* mpData;               // at 0x8

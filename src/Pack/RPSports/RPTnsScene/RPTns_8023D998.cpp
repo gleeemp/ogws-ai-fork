@@ -15,7 +15,6 @@
 #include <revolution/MTX.h>
 
 // Extern Data
-extern "C" u8 lbl_8038BA80[];     // Names of the animation files
 extern "C" void* lbl_803C4A90[];  // Virtual function tables
 extern "C" f32 lbl_804A477C[3];   // Fallback direction
 extern "C" f32 lbl_804A4794[3];   // Reference direction
@@ -65,29 +64,12 @@ struct Unk8023DE04Arg {
     u8 pad_00[0x8];
     nw4r::math::VEC3 mPos; // at 0x8
     u8 pad_14[0x1B4 - 0x14];
-    TRPSndObject<4>* mpSound; // at 0x1B4
+    TRPSndObject<4, 4>* mpSound; // at 0x1B4
     u8 pad_1B8[0x1DC - 0x1B8];
     u32 field_0x1DC;  // at 0x1DC
     u32 pad_1E0;
     u32 field_0x1E4;  // at 0x1E4
     u32 field_0x1E8;  // at 0x1E8
-};
-
-/**
- * @brief Two-dimensional vector
- */
-struct UnkVec2 {
-    f32 x; // at 0x0
-    f32 y; // at 0x4
-
-    UnkVec2(f32 ax, f32 ay) {
-        x = ax;
-        y = ay;
-    }
-
-    f32 LengthSq() const {
-        return y * y + x * x;
-    }
 };
 
 /**
@@ -110,8 +92,6 @@ extern "C" Unk803C4A90* fn_8023E4C8(Unk803C4A90* pObj) {
  * @param pObj Object
  * @param pModel Model whose world matrices are read
  */
-// TODO(fork): 87.71% scheduling: the matrix copy's float loads and stores are
-// ordered differently from retail's
 extern "C" void fn_8023E0F0(Unk803C4A90* pObj, RPGrpModel* pModel) {
     Unk8023D998Entry* pEntry;
 
@@ -121,7 +101,7 @@ extern "C" void fn_8023E0F0(Unk803C4A90* pObj, RPGrpModel* pModel) {
         do {
             nw4r::math::MTX34* pMtx = pModel->ReferWorldMtx(pEntry->id);
 
-            pEntry->pos = nw4r::math::VEC3(pMtx->_03, pMtx->_13, pMtx->_23);
+            nw4r::math::VEC3 pos(pMtx->_03, pMtx->_13, pMtx->_23);
 
             nw4r::math::MTX33 rot;
             rot._00 = pMtx->_00;
@@ -133,6 +113,7 @@ extern "C" void fn_8023E0F0(Unk803C4A90* pObj, RPGrpModel* pModel) {
             rot._20 = pMtx->_02;
             rot._21 = pMtx->_12;
             rot._22 = pMtx->_22;
+            pEntry->pos = pos;
             pEntry->rot = rot;
 
             pEntry--;
@@ -162,7 +143,7 @@ extern "C" void fn_8023E0F0(Unk803C4A90* pObj, RPGrpModel* pModel) {
 // retail keeps it in r27
 extern "C" void fn_8023E284(Unk803C4A90* pAnim, const char* pName) {
     void* pFile =
-        RPUtlGameResourceMgr::instance()->getFile((const char*)(lbl_8038BA80 + 0x42), 0);
+        RPUtlGameResourceMgr::instance()->getFile("G3D/tns_mato.brres", 0);
     RPGrpHandle handle = RPGrpModelResManager::GetCurrent()->CreateData(
         RPGrpModelResManager::Type_ResFile, pFile);
 
@@ -188,7 +169,7 @@ extern "C" void fn_8023E284(Unk803C4A90* pAnim, const char* pName) {
         do {
             char buf[0x10];
 
-            sprintf(buf, (const char*)(lbl_8038BA80 + 0x55), i + 1);
+            sprintf(buf, "parts%d", i + 1);
             pAnim->mpEntries[i].id = pAnim->mpModel->GetJointIndex(buf);
         } while (--i >= 0);
 
@@ -203,7 +184,7 @@ extern "C" void fn_8023E284(Unk803C4A90* pAnim, const char* pName) {
     IRPGrpModelCallback* pCallback =
         pAnim != NULL ? (IRPGrpModelCallback*)&pAnim->mpVtbl2 : NULL;
     pAnim->mpModel->SetCallback(pCallback);
-    pAnim->mpModel->GetMaterialIndex((const char*)lbl_8038BA80);
+    pAnim->mpModel->GetMaterialIndex("mato");
 }
 
 /**
@@ -245,20 +226,21 @@ extern "C" Unk8023D650Item* fn_8023E038(Unk8023D650Item* pItem) {
  * @param pItem Object
  */
 extern "C" void fn_8023DFD4(Unk8023D650Item* pItem) {
-    fn_8023E284(&pItem->mpAnimArray[0], (const char*)(lbl_8038BA80 + 0x21));
-    fn_8023E284(&pItem->mpAnimArray[1], (const char*)(lbl_8038BA80 + 0x2C));
-    fn_8023E284(&pItem->mpAnimArray[2], (const char*)(lbl_8038BA80 + 0x37));
+    fn_8023E284(&pItem->mpAnimArray[0], "tns_mato_a");
+    fn_8023E284(&pItem->mpAnimArray[1], "tns_mato_b");
+    fn_8023E284(&pItem->mpAnimArray[2], "tns_mato_c");
 }
 
-// TODO(fork): 92.89% registers: delta and the reference vector sit in each
-// other's stack slots, the vec copy swaps two float registers, and retail's
-// unreachable branch pair before the call is left
+// TODO(fork): 97.45% registers: the delta components take f1/f3 where retail
+// has f3/f1, the vec stores take f3/f1/f0 where retail has f4/f3/f0, and the
+// vec and delta locals sit at 0x10/0x8 against retail's 0x8/0x14
 extern "C" void fn_8023DE04(Unk8023DE04View* pView, Unk8023DE04Arg* pArg,
                             int flag) {
     if (!((pView->field_0x8 == 0) | (pView->field_0x8 == 1))) {
         return;
     }
 
+    f32 f31;
     f32 f30 = *(f32*)(*(u8**)(lbl_804BF768 + 0x1C) + 0xC);
     f32 f29 = 1.0f + pView->field_0x14;
 
@@ -266,11 +248,10 @@ extern "C" void fn_8023DE04(Unk8023DE04View* pView, Unk8023DE04Arg* pArg,
         return;
     }
 
+    nw4r::math::VEC2 delta(pArg->mPos.x - pView->field_0xC,
+                          pArg->mPos.y - pView->field_0x10);
     nw4r::math::VEC3 vec;
-
-    UnkVec2 delta(pArg->mPos.y - pView->field_0x10,
-                 pArg->mPos.x - pView->field_0xC);
-    f32 f31 = delta.LengthSq();
+    f31 = delta.x * delta.x + delta.y * delta.y;
     f32 f2 = 0.0f;
 
     if (!(f31 <= 0.0f)) {
@@ -290,13 +271,13 @@ extern "C" void fn_8023DE04(Unk8023DE04View* pView, Unk8023DE04Arg* pArg,
         return;
     }
 
-    if (!(f0 >= f1)) {
+    if (f0 >= f1) {
+        vec.x = lbl_804A4794[0];
+        vec.y = lbl_804A4794[1];
+        vec.z = lbl_804A4794[2];
+    } else {
         return;
     }
-
-    vec.x = lbl_804A4794[0];
-    vec.y = lbl_804A4794[1];
-    vec.z = lbl_804A4794[2];
 
     if (fn_80223F7C(pArg, &vec, f30 - f0, 0.0f, 0.8f) == 0) {
         return;
@@ -323,7 +304,7 @@ extern "C" void fn_8023DE04(Unk8023DE04View* pView, Unk8023DE04Arg* pArg,
 // TODO(fork): 99.70% registers: pLoopAnim lands in r27 where retail keeps it
 // in r31, and pMat/pEffectMtx swap r27/r28.
 extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
-    pArg->mpSound->startSound((u32)0, (u32)0);
+    pArg->mpSound->startSound(0u, 0);
 
     RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x3B);
 
@@ -393,7 +374,7 @@ extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
     pAnim->mUnk50 = 1;
 
     RPGrpModelMaterial* pMat =
-        pAnim->mpModel->GetMaterial((const char*)lbl_8038BA80);
+        pAnim->mpModel->GetMaterial("mato");
     nw4r::math::MTX34* pEffectMtx = pMat->mpEffectMtx[1];
 
     C_MTXLightOrtho((f32(*)[4])&lightMtx, 0.9f, -0.9f, -0.9f, 0.9f, 1.0f, 1.0f,
@@ -425,12 +406,12 @@ extern "C" void fn_8023D998(Unk8023D650Item* pItem, Unk8023DE04Arg* pArg) {
     nw4r::math::VEC3 pos = pArg->mPos;
     pos.z = 2.0f;
 
-    RPSysEffect effect1((const char*)(lbl_8038BA80 + 5), 0, 0);
+    RPSysEffect effect1("Tns_mato_hit", 0, 0);
     effect1.create();
     effect1.setPos(pos);
     effect1.update();
 
-    RPSysEffect effect2((const char*)(lbl_8038BA80 + 0x12), 0, 0);
+    RPSysEffect effect2("Tns_mato_break", 0, 0);
     effect2.create();
     effect2.setPos(*(const nw4r::math::VEC3*)&pItem->mPos);
     effect2.update();

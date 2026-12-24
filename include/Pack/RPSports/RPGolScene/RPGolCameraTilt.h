@@ -23,7 +23,7 @@ struct RPGolCameraTiltParam {
 
 /**
  * @brief Camera that tilts the view towards the ball
- * @details The camera the manager keeps at +0x1C of itself: fn_8028F7D8
+ * @details The camera the manager keeps at +0x1C of itself: the manager's constructor
  * (RPGolCameraManager.cpp) allocates 0x68 bytes for it and fn_802A7930
  * constructs them, so the class is RPGolCamera (0x54 bytes) plus the three
  * members below. Its vtable is lbl_803C7DF0: the deleting destructor at 0x8,

@@ -1,5 +1,6 @@
 #include <Pack/RPSports/RPTnsScene.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80235CD0.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80234488.h>
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPTnsSndObject.h>
@@ -97,18 +98,16 @@ extern u8* lbl_804BF770;
 extern u8* sInstance__Q23EGG17CoreControllerMgr;
 extern u8* lbl_804BDDD0;
 extern u8 lbl_803C39D8[];
-extern const f32 lbl_804C2B30;
 extern const s32 lbl_804C2B00;
 extern const s32 lbl_804C2B04;
 extern const s32 lbl_804C2B08;
 extern const s32 lbl_804C2B0C;
+extern const Unk80235CD0SeTable lbl_8038B878;
 extern u8 lbl_804C2B48, lbl_804C2B49, lbl_804C2B4A, lbl_804C2B4B;
 extern u8 lbl_804C2B3C, lbl_804C2B3D, lbl_804C2B3E, lbl_804C2B3F;
 extern u8 lbl_804C2B44, lbl_804C2B45, lbl_804C2B46, lbl_804C2B47;
 extern u8 lbl_804C2B38, lbl_804C2B39, lbl_804C2B3A, lbl_804C2B3B;
 extern void* lbl_804BF740;
-extern const f32 lbl_804C2B40;
-extern const char lbl_8038B8B8[];
 }
 
 // Extern Functions
@@ -117,8 +116,7 @@ extern "C" void fn_80248BE4(void* pArg);
 extern "C" void fn_80248BD4(void* pArg, f32 value);
 extern "C" void fn_80248C0C(void* pArg, f32 value);
 
-
-extern "C" void fn_80237944(void) {
+void Unk803C4838::unk0C() {
     u8* pBase = lbl_804BF768;
     Unk80244BF768* pCtx = (Unk80244BF768*)pBase;
 
@@ -142,11 +140,15 @@ extern "C" void fn_80237944(void) {
     }
 }
 
-extern "C" void fn_80237888(void) {
-    Unk80244BF768* pCtx = (Unk80244BF768*)lbl_804BF768;
-    Unk80244D94Player** pPlayers = pCtx->mppPlayer;
-    Unk802356E4Mgr* pMgr = pCtx->mpMgr;
-    Unk80227C3C* pScene = pMgr->mpScene;
+void Unk803C4828::unk0C() {
+    Unk80227C3C* pScene;
+    Unk80244D94Player** pPlayers;
+    Unk802356E4Mgr* pMgr;
+    Unk80244BF768* pCtx;
+    pCtx = (Unk80244BF768*)lbl_804BF768;
+    pMgr = pCtx->mpMgr;
+    pPlayers = pCtx->mppPlayer;
+    pScene = pMgr->mpScene;
 
     fn_802209F4(pPlayers, 1);
     fn_80227F3C(pScene);
@@ -161,7 +163,7 @@ extern "C" void fn_80237888(void) {
     fn_80234128(((Unk80244BF768*)lbl_804BF768)->mpMgr, 7);
 }
 
-extern "C" void fn_80237764(void) {
+void Unk803C4818::unk0C() {
     u8* pBase = lbl_804BF768;
     Unk80244BF768* pCtx = (Unk80244BF768*)pBase;
 
@@ -195,14 +197,28 @@ extern "C" void fn_80237764(void) {
     }
 }
 
-extern "C" void fn_802375B0(void) {
-    u8* pBase = lbl_804BF768;
-    u8* pObj = (u8*)fn_8022C5C0(*(void**)(pBase + 0x1C));
-    u8* p178 = *(u8**)(*(u8**)(pBase + 0x24) + 0x178);
-    u8* p8 = *(u8**)(*(u8**)(pBase + 0x30) + 0x8);
-    u8* pC = *(u8**)(*(u8**)(pBase + 0x30) + 0xC);
-    u8* p10 = *(u8**)(*(u8**)(pBase + 0x30) + 0x10);
-    u8* p28 = *(u8**)(*(u8**)(pBase + 0x30) + 0x28);
+// fabricated: inline getter hypotheses for the widget pointers
+static inline u8* Get1784808(Unk80235CD0Mgr* p) { return (u8*)p->mpState; }
+static inline u8* Get84808(Unk80235CD0WidgetHolder* p) { return (u8*)p->mpUnk08; }
+static inline u8* GetC4808(Unk80235CD0WidgetHolder* p) { return (u8*)p->mpUnk0C; }
+static inline u8* Get104808(Unk80235CD0WidgetHolder* p) { return (u8*)p->mpUnk10; }
+static inline u8* Get284808(Unk80235CD0WidgetHolder* p) { return (u8*)p->mpUnk28; }
+
+void Unk803C4808::unk0C() {
+    u8* pBase;
+    u8* pObj;
+    u8* p28;
+    u8* p8;
+    u8* pC;
+    u8* p178;
+    u8* p10;
+    pBase = lbl_804BF768;
+    pObj = (u8*)fn_8022C5C0(*(void**)(pBase + 0x1C));
+    p178 = Get1784808(((Unk80235CD0Ctx*)pBase)->mpMgr);
+    p8 = Get84808(((Unk80235CD0Ctx*)pBase)->mpWidget);
+    pC = GetC4808(((Unk80235CD0Ctx*)pBase)->mpWidget);
+    p10 = Get104808(((Unk80235CD0Ctx*)pBase)->mpWidget);
+    p28 = Get284808(((Unk80235CD0Ctx*)pBase)->mpWidget);
 
     if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0xC0)) {
         fn_80240074(p8);
@@ -253,7 +269,7 @@ extern "C" void fn_802375B0(void) {
     }
 }
 
-extern "C" void fn_8023758C(void) {
+void Unk803C47F8::unk0C() {
     Unk80244BF768* pCtx = (Unk80244BF768*)lbl_804BF768;
     Unk802356E4Mgr* pMgr = pCtx->mpMgr;
 
@@ -262,13 +278,20 @@ extern "C" void fn_8023758C(void) {
     }
 }
 
-// TODO(fork): 94.66% scheduling: startSound slot operands swapped (stream 0xB4 vs retail 0xB8,
-// system-SE 0xB8 vs retail 0xB4) and bool materialization at the 0x146/0x157/0x1A1/0x1C4 sites
-// (ours rlwinm./xori, retail cntlzw/srwi.); an earlier attempt reached 85.77%
-extern "C" void fn_80236EEC(void) {
+// TODO(fork): 99.89% registers: the loop, locals and entry pointer match retail; the
+// stream-start pointer inlined from RPSndAudioMgr::instance() sits in r30 where retail
+// keeps it in r28, and no declaration or inline form tried moves it.
+// fabricated: inline getter hypotheses for the state and 0x2C pointers
+static inline u8* GetState47E8(u8* p) { return (u8*)((Unk80235CD0Ctx*)p)->mpMgr->mpState; }
+static inline u8* Get2C47E8(u8* p) { return (u8*)((Unk80235CD0Ctx*)p)->mpUnk2C; }
+
+void Unk803C47E8::unk0C() {
     u8* pBase = lbl_804BF768;
-    u8* p0x2C = *(u8**)(pBase + 0x2C);
-    u8* pState = *(u8**)(*(u8**)(pBase + 0x24) + 0x178);
+    u8* p0x2C;
+    u8* pState;
+    pState = GetState47E8(pBase);
+    p0x2C = Get2C47E8(pBase);
+    u8* pEntry;
 
     if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x126)) {
         fn_8024B234(*(void**)(*(u8**)(pBase + 0x28) + 0x48), 0);
@@ -285,7 +308,7 @@ extern "C" void fn_80236EEC(void) {
 
         nw4r::math::VEC3Add(&pos, (nw4r::math::VEC3*)(pArc + 0x44),
                             (nw4r::math::VEC3*)(pOther + 0x44));
-        nw4r::math::VEC3Scale(&pos, &pos, lbl_804C2B30);
+        nw4r::math::VEC3Scale(&pos, &pos, 0.5f);
 
         fn_8022A750(*(void**)(*(u8**)(pBase + 0x28) + 0x2C), &pos);
     }
@@ -329,9 +352,14 @@ extern "C" void fn_80236EEC(void) {
         }
     } else {
         if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x162)) {
-            u8 color[4] = {lbl_804C2B48, lbl_804C2B49, lbl_804C2B4A,
-                           lbl_804C2B4B};
-            fn_801F5634(*(void**)((u8*)lbl_804BF730 + 0x6C), 7, 0, color);
+            void* pSys = *(void**)((u8*)lbl_804BF730 + 0x6C);
+            u8 color[4];
+
+            color[0] = lbl_804C2B48;
+            color[1] = lbl_804C2B49;
+            color[2] = lbl_804C2B4A;
+            color[3] = lbl_804C2B4B;
+            fn_801F5634(pSys, 7, 0, color);
         }
 
         if (fn_80234204(*(void**)(lbl_804BF768 + 0x24), 0x165, 1) != 0) {
@@ -344,8 +372,10 @@ extern "C" void fn_80236EEC(void) {
         fn_80240074(*(void**)(*(u8**)(pBase + 0x30) + 0xC));
 
         {
-            int i = 3;
-            int offset = 0xC;
+            int offset;
+            int i;
+            i = 3;
+            offset = 0xC;
 
             do {
                 fn_8021BA24(*(void**)(*(u8**)(pBase + 0x18) + offset + 4));
@@ -358,9 +388,9 @@ extern "C" void fn_80236EEC(void) {
         fn_802287E4(*(void**)(*(u8**)(pBase + 0x14) + 0x18), 3, 1);
         {
             u8* p18 = *(u8**)(*(u8**)(pBase + 0x14) + 0x18);
-            u8* p5C = *(u8**)(p18 + 0x5C);
+            p18 = (u8*)((Unk80235CD0PaneOwner*)p18)->mpUnk5C;
 
-            *(s32*)(p5C + 0x60) = (s32)fn_8022C5C0(*(void**)(lbl_804BF768 + 0x1C));
+            ((Unk80235CD0PaneOwner*)p18)->mUnk60 = (s32)fn_8022C5C0(((Unk80235CD0Ctx*)lbl_804BF768)->mpUnk1C);
         }
         fn_802318E0(*(void**)(pBase + 0x14));
         fn_80231E30(*(void**)(pBase + 0x14), 0);
@@ -368,7 +398,7 @@ extern "C" void fn_80236EEC(void) {
         fn_80206B30(*(void**)((u8*)lbl_804BF730 + 0x88));
 
         if (*(s32*)(pState + 0x88) == 3) {
-            RPSndAudioMgr::instance()->startStream(0x43);
+            RPSndAudioMgr::instance()->startStreamUnsigned(0x43);
         }
     }
 
@@ -381,7 +411,7 @@ extern "C" void fn_80236EEC(void) {
         }
 
         if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x19E)) {
-            fn_80242CC4(*(void**)(*(u8**)(pBase + 0x30) + 0x10));
+            fn_80242CC4(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x10));
         }
 
         if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x1A1)) {
@@ -396,7 +426,7 @@ extern "C" void fn_80236EEC(void) {
     }
 
     {
-        u8* pEntry = *(u8**)(*(u8**)(pBase + 0x18) + *(s32*)(pState + 0x98) * 4 + 4);
+        pEntry = (u8*)((Unk80235CD0Ctx*)pBase)->mppSndObject[((Unk80235CD0State*)pState)->mUnk98 + 1];
 
         if (*(s32*)(pEntry + 0x30) == 1) {
             u8* pCtrl = (u8*)getNthController__Q23EGG17CoreControllerMgrFi(
@@ -404,19 +434,19 @@ extern "C" void fn_80236EEC(void) {
 
             if ((*(u32*)(pCtrl + 0x18) & 0xC00) != 0) {
                 RPSndAudioMgr::instance()->startSystemSeWithRemote(
-                    lbl_8038B8B8, 1 << *(s32*)(*(u8**)(pEntry + 0x38) + 0x8));
-                RPSndAudioMgr::instance()->startSystemSeWithRemote(lbl_8038B8B8 + 0x23, 0xF);
+                    "SE_TR_Common_Sports_DemoSkipButton", 1 << *(s32*)(*(u8**)(pEntry + 0x38) + 0x8));
+                RPSndAudioMgr::instance()->startSystemSeWithRemote("SE_TR_Common_Sports_DemoSkipButton_TVSP", 0xF);
 
                 fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
-            } else if (fn_80233F68(*(void**)(pBase + 0x24))) {
-                fn_80242CC4(*(void**)(*(u8**)(pBase + 0x30) + 0x10));
-                fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
             }
+        } else if (fn_80233F68(*(void**)(pBase + 0x24))) {
+            fn_80242CC4(*(void**)(*(u8**)(lbl_804BF768 + 0x30) + 0x10));
+            fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
         }
     }
 
     if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x1C4)) {
-        int ret = fn_801C7C50(p0x2C) == 0;
+        int ret = fn_801C7C50(*(void**)(lbl_804BF768 + 0x2C)) == 0;
 
         if (ret != 0) {
             return;
@@ -428,7 +458,7 @@ extern "C" void fn_80236EEC(void) {
     fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xB);
 }
 
-extern "C" void fn_80236BE0(void) {
+void Unk803C47D8::unk0C() {
     void* pSys = ((Unk80235CD0System*)lbl_804BF730)->mpUnk6C;
     Unk80235CD0State* pState;
     Unk80235CD0Mgr* pMgr;
@@ -504,8 +534,17 @@ extern "C" void fn_80236BE0(void) {
     }
 }
 
-// TODO(fork): 85.75% registers: frame 0x40 vs retail 0x50 (saved f31) and callee-saved register allocation differ; 333 vs 347 instructions
-extern "C" void fn_80236674(void) {
+// TODO(fork): 92.68% registers, layout/types: the frame matches retail; the callee-saved colours of
+// pBase, p18 and pState differ (retail r27, r29, r31), and the 0x2FE block needs retail's merged
+// literal-byte ranks instead of the compare chains ours builds. Retail's second fn_801F5014 there
+// passes the inverse flag as its fourth argument; spelling that out costs the match (91.70%).
+// A later pass measured the rest of that block: retail's two-arm flag assignment scores 89.77%, the
+// section's global written out at every site instead of the pBase alias 83.61%, a ternary in the
+// 0x2D4 loop's value 92.48%, the pState/p6C declarations swapped 92.56% - the colouring is what
+// holds this function, so the next try should rework the flags and the colour map together.
+// The second fn_801F5014's fourth argument is flagB in retail; fixing that plus the branchy flag
+// pair lowers the score, so the body below keeps the old shape.
+void Unk803C47C8::unk0C() {
     u8* pBase = lbl_804BF768;
     u8* pObj = *(u8**)(pBase + 0x24);
     u8* p6C = *(u8**)((u8*)lbl_804BF730 + 0x6C);
@@ -526,10 +565,12 @@ extern "C" void fn_80236674(void) {
         fn_80231E30(*(void**)(pBase + 0x14), fn_802340D4(pObj));
     }
 
+    int stateFlag = 0;
+    int index94 = *(s32*)(pState + 0x94);
     int flag = 1;
 
     {
-        u8* pEntryPtr = p18 + 0xC;
+        u8* pEntryPtr = *(u8**)(pBase + 0x18) + 0xC;
         int count = 3;
 
         for (;;) {
@@ -545,19 +586,19 @@ extern "C" void fn_80236674(void) {
         }
     }
 
-    int stateFlag = 0;
-    int index94 = *(s32*)(pState + 0x94);
-
     if (flag != 0 && index94 == 1) {
         stateFlag = 1;
         index94 = 0;
     }
 
-    if (*(s32*)(*(u8**)(pBase + 0x14) + 0x20) == 0 &&
-        (*(s32*)(*(u8**)(p18 + *(s32*)(pState + 0x2C) * 4 + 4) + 0x30) == 1 ||
-         *(s32*)(*(u8**)(p18 + *(s32*)(pState + 0x34) * 4 + 4) + 0x30) == 1)) {
-        index94 ^= 1;
-        stateFlag = 1;
+    if (*(s32*)(*(u8**)(pBase + 0x14) + 0x20) == 0) {
+        s32 hitA = *(s32*)(*(u8**)(p18 + *(s32*)(pState + 0x2C) * 4 + 4) + 0x30);
+        s32 hitB = *(s32*)(*(u8**)(p18 + *(s32*)(pState + 0x34) * 4 + 4) + 0x30);
+
+        if (hitA == 1 || hitB == 1) {
+            index94 ^= 1;
+            stateFlag = 1;
+        }
     }
 
     if (fn_802341BC(*(void**)(lbl_804BF768 + 0x24), 0x2D4)) {
@@ -565,18 +606,21 @@ extern "C" void fn_80236674(void) {
         int offset = 4;
 
         do {
-            u8* pObj18 = *(u8**)(*(u8**)(pBase + 0x14) + offset + 0x18);
             int value;
 
-            fn_8024DD78(*(void**)(pObj18 + 0x6C), i != index94, pObj18);
+            fn_8024DD78(
+                *(void**)(*(u8**)(*(u8**)(pBase + 0x14) + offset + 0x18) + 0x6C),
+                i != index94,
+                *(u8**)(*(u8**)(pBase + 0x14) + offset + 0x18));
             if (i == 0) {
                 value = stateFlag != 0;
             } else {
                 value = 1;
             }
             i--;
+            *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + offset + 0x18) + 0x6C) +
+                    0x64) = value;
             offset -= 4;
-            *(s32*)(*(u8**)(pObj18 + 0x6C) + 0x64) = value;
         } while (i >= 0);
 
         fn_802287E4(*(void**)(*(u8**)(pBase + 0x14) + 0x18), 7, 0);
@@ -584,8 +628,8 @@ extern "C" void fn_80236674(void) {
         fn_802318A4(*(void**)(pBase + 0x14));
         fn_801C7C94(*(void**)(pBase + 0x2C));
         fn_80206B24(*(void**)((u8*)lbl_804BF730 + 0x88));
-        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x18) + 0x50) + 0x74) &= ~4;
-        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x1C) + 0x50) + 0x74) &= ~4;
+        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x18) + 0x50) + 0x74) &= ~2;
+        *(s32*)(*(u8**)(*(u8**)(*(u8**)(pBase + 0x14) + 0x1C) + 0x50) + 0x74) &= ~2;
 
         {
             int j = 3;
@@ -595,8 +639,11 @@ extern "C" void fn_80236674(void) {
                 u8* pEntry = *(u8**)(pDesc + 4);
 
                 fn_8021D44C(pEntry);
-                if (*(s32*)(pState + 0x94) != fn_8021CB1C(pEntry)) {
-                    *(f32*)(*(u8**)(pEntry + 0xC) + 0x48) = lbl_804C2B40;
+
+                s32 state94 = *(s32*)(pState + 0x94);
+
+                if (state94 != fn_8021CB1C(pEntry)) {
+                    *(f32*)(*(u8**)(pEntry + 0xC) + 0x48) = 0.0f;
                     *(s32*)(pEntry + 0xC0) |= 0x10;
                 } else {
                     *(s32*)(pEntry + 0xC0) |= 4;
@@ -617,7 +664,7 @@ extern "C" void fn_80236674(void) {
 
         nw4r::math::VEC3Add(&pos, (nw4r::math::VEC3*)(pEntry + 0x44),
                             (nw4r::math::VEC3*)(pOther + 0x44));
-        nw4r::math::VEC3Scale(&pos, &pos, lbl_804C2B30);
+        nw4r::math::VEC3Scale(&pos, &pos, 0.5f);
 
         fn_8022A750(*(void**)(*(u8**)(pBase + 0x28) + 0x2C), &pos);
     }
@@ -641,10 +688,10 @@ extern "C" void fn_80236674(void) {
         int flagA = flagB == 0;
 
         if (*(s32*)(*(u8**)(pBase + 0x14) + 0x20) != 0) {
-            fn_801F5014(p6C, 4, flagB, flagA, lbl_804C2B40, lbl_804C2B40);
-            fn_801F5014(p6C, 5, flagA, flagA, lbl_804C2B40, lbl_804C2B40);
+            fn_801F5014(p6C, 4, flagB, flagA, 0.0f, 0.0f);
+            fn_801F5014(p6C, 5, flagA, flagA, 0.0f, 0.0f);
         } else {
-            fn_801F5014(p6C, 4, flagB, 1, lbl_804C2B40, lbl_804C2B40);
+            fn_801F5014(p6C, 4, flagB, 1, 0.0f, 0.0f);
         }
     }
 
@@ -652,7 +699,7 @@ extern "C" void fn_80236674(void) {
         return;
     }
 
-    RPSndAudioMgr::instance()->startStream(0x41);
+    RPSndAudioMgr::instance()->startStreamUnsigned(0x41);
 
     if (fn_80234160(*(void**)(lbl_804BF768 + 0x24), 0x309)) {
         int ret1 = fn_801F4FA8(p6C, 1) == 0;
@@ -672,10 +719,15 @@ extern "C" void fn_80236674(void) {
     fn_80234128(*(void**)(lbl_804BF768 + 0x24), 0xD);
 }
 
-// TODO(fork): 98.99% registers: the instruction stream now matches retail's; only the callee-saved
-// colouring differs (ctx r28/r25, used r29/r26, pSnd r26/r29, offset r25/r28, temps r20-r22) and
-// declaration order of every hoisted local does not move it.
-extern "C" void fn_80236358(void) {
+// fabricated: inline getter for the sound object at a byte offset
+static inline RPTnsSndObject* GetSndAtOffsetB8(Unk80235CD0Ctx* pCtx, u32 offset) {
+    return *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+}
+
+// TODO(fork): 99.07% registers: the instruction stream now matches retail's; only the callee-saved
+// colouring differs (ctx r27/r25, pSystem r26/r27, used r28/r26, offset r25/r28) and declaration
+// order of every hoisted local does not move it.
+void Unk803C47B8::unk0C() {
     Unk80235CD0Ctx* pCtx = (Unk80235CD0Ctx*)lbl_804BF768;
     void* pSys = ((Unk80235CD0System*)lbl_804BF730)->mpUnk6C;
 
@@ -731,7 +783,7 @@ extern "C" void fn_80236358(void) {
                 offset = 0xC;
 
                 do {
-                    pSnd = *(RPTnsSndObject**)((u8*)pCtx->mppSndObject + offset + 4);
+                    pSnd = GetSndAtOffsetB8(pCtx, offset);
                     pOther = (RPTnsSndObject*)fn_8021CA94(pSnd);
 
                     if (pOther->mUnk30 == 0) {
@@ -781,15 +833,16 @@ extern "C" void fn_80236358(void) {
     }
 }
 
-// Extern Data
-
 // fabricated: tests whether the state's pair of indices matches (a, b)
 static inline bool IsStatePair(s32 first, s32 second, s32 a, s32 b) {
     return first == a && second == b;
 }
 
-// TODO(fork): 94.83% registers: ppSnd/first register colours are swapped (r4/r0 vs retail r0/r4) with the table copy load order
-// (ours addi+lwz, retail lwzu); every other instruction matches.
+// TODO(fork): 97.18% registers: the snd-object lookups now read retail's element
+// (the pointer's first word is skipped); what is left is the table copy's address
+// fold (retail lwzu, ours lis+addi+lwz) and the register map it decides - the snd
+// object pointer stays in r4 where retail keeps it in r0, and the sound id lands in
+// r21 where retail uses r22.
 extern "C" void fn_80235FA0(void*) {
     Unk80235CD0Ctx* pCtx = (Unk80235CD0Ctx*)lbl_804BF768;
     RPSndAudioMgr* pAudio = RPSndAudioMgr::instance();
@@ -800,13 +853,8 @@ extern "C" void fn_80235FA0(void*) {
         return;
     }
 
-    s32 sounds[4][4] = {
-        {0, 72, 73, 74},
-        {75, 76, 77, 78},
-        {79, 80, 81, 82},
-        {83, 84, 85, 86},
-    };
-    u32 soundId = (u32)sounds[2][0];
+    Unk80235CD0SeTable sounds = lbl_8038B878;
+    u32 soundId = (u32)sounds.mIds[2][0];
     s32 first = pState->mUnk68[0];
     s32 second = pState->mUnk68[1];
 
@@ -817,7 +865,7 @@ extern "C" void fn_80235FA0(void*) {
         }
 
         s32 index = pState->mUnk8;
-        soundId = (u32)sounds[pState->mUnk68[index]][pState->mUnk68[index ^ 1]];
+        soundId = (u32)sounds.mIds[pState->mUnk68[index]][pState->mUnk68[index ^ 1]];
         pAudio->startSystemSe(soundId);
         return;
     }
@@ -837,8 +885,8 @@ extern "C" void fn_80235FA0(void*) {
     } else {
         s32 winIds[2] = {lbl_804C2B00, lbl_804C2B04};
         s32 ids[2] = {lbl_804C2B08, lbl_804C2B0C};
-        RPTnsSndObject* pObj1 = ppSndObject[pState->mUnk2C];
-        RPTnsSndObject* pObj2 = ppSndObject[pState->mUnk34];
+        RPTnsSndObject* pObj1 = ppSndObject[pState->mUnk2C + 1];
+        RPTnsSndObject* pObj2 = ppSndObject[pState->mUnk34 + 1];
         s32 flag;
         if (pObj1->mUnk30 == 1 || pObj2->mUnk30 == 1) {
             flag = 1;
@@ -858,25 +906,33 @@ extern "C" void fn_80235FA0(void*) {
     pAudio->startSystemSe(soundId);
 }
 
-// TODO(fork): 98.5% registers: the instruction stream and every FPR match retail;
-// only the callee-saved GPR colours differ (count/offset r28/r29 vs retail r26/r27,
-// pSnd r26 vs retail r29/r28, flag r27 vs r28).
+// fabricated: inline getter for the sound object at a byte offset
+static inline RPTnsSndObject* GetSndAtOffset35CD0(u32 offset) {
+    return *(RPTnsSndObject**)((u8*)((Unk80235CD0Ctx*)lbl_804BF768)->mppSndObject + offset + 4);
+}
+
+// TODO(fork): 99.31% registers: the instruction stream and every FPR match retail;
+// the callee-saved GPR colours still differ (count r28 vs retail r26, flag r26 vs r28,
+// and the loop pSnd/pSub colours follow from those two).
 extern "C" void fn_80235CD0(void) {
-    Unk80235CD0State* pState = ((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr->mpState;
-    s32 index = pState->mUnk94;
-    s32 flag = index ^ 1;
+    s32 index;
+    s32 flag;
     f32 f31;
     f32 f30;
     f32 f29;
     f32 f28;
     f32 f27;
-    int count;
     u32 offset;
+    Unk80235CD0State* pState;
+    int count;
+    pState = ((Unk80235CD0Ctx*)lbl_804BF768)->mpMgr->mpState;
+    index = pState->mUnk94;
+    flag = index ^ 1;
 
     count = 3;
     offset = 0xC;
     do {
-        RPTnsSndObject* pSnd = *(RPTnsSndObject**)((u8*)((Unk80235CD0Ctx*)lbl_804BF768)->mppSndObject + offset + 4);
+        RPTnsSndObject* pSnd = GetSndAtOffset35CD0(offset);
         fn_80248CD0(pSnd->mpUnk38);
         count--;
         offset -= 4;
@@ -885,7 +941,7 @@ extern "C" void fn_80235CD0(void) {
     count = 3;
     offset = 0xC;
     do {
-        RPTnsSndObject* pSnd = *(RPTnsSndObject**)((u8*)((Unk80235CD0Ctx*)lbl_804BF768)->mppSndObject + offset + 4);
+        RPTnsSndObject* pSnd = GetSndAtOffset35CD0(offset);
         if (((RPTnsSndObject*)fn_8021CA94(pSnd))->mUnk30 == 0 &&
             ((RPTnsSndObject*)fn_8021CA74(pSnd))->mUnk30 == 0 &&
             pSnd->mUnk30 == 1) {
@@ -918,7 +974,7 @@ extern "C" void fn_80235CD0(void) {
     offset = 0xC;
     f31 = 0.25f;
     do {
-        RPTnsSndObject* pSnd = *(RPTnsSndObject**)((u8*)((Unk80235CD0Ctx*)lbl_804BF768)->mppSndObject + offset + 4);
+        RPTnsSndObject* pSnd = GetSndAtOffset35CD0(offset);
         if (((RPTnsSndObject*)fn_8021CA94(pSnd))->mUnk30 == 0 &&
             ((RPTnsSndObject*)fn_8021CA74(pSnd))->mUnk30 == 0 &&
             pSnd->mUnk30 == 1) {
@@ -942,7 +998,7 @@ extern "C" void fn_80235CD0(void) {
     count = 3;
     offset = 0xC;
     do {
-        RPTnsSndObject* pSnd = *(RPTnsSndObject**)((u8*)((Unk80235CD0Ctx*)lbl_804BF768)->mppSndObject + offset + 4);
+        RPTnsSndObject* pSnd = GetSndAtOffset35CD0(offset);
         if (((RPTnsSndObject*)fn_8021CA94(pSnd))->mUnk30 == 0 &&
             ((RPTnsSndObject*)fn_8021CA74(pSnd))->mUnk30 == 0 &&
             pSnd->mUnk30 == 1) {

@@ -12,13 +12,6 @@
 #include <revolution/MTX.h>
 
 // Extern Functions
-// TODO(fork): mangled base-ctor kept: the derived class this constructor belongs to is not
-// declared, so only its own constructor gives the base call plus retail's vtable store.
-extern "C" void __ct__15RP_DEBUG_STUB_1Fv(void* pObj);
-// TODO(fork): mangled ctor kept: retail also sets a third argument here
-// (r5 = lbl_803C77B4), which the class's declared constructor does not take.
-extern "C" void __ct__12RPSysKokeshiFPC19RPSysKokeshiGenInfo(
-    void* pObj, void* pGenInfo, void* pVtable);
 extern "C" void* fn_801FFE98();
 extern "C" void fn_8029064C(void* pModel, void* pAnm, const char* pName);
 extern "C" void fn_80295CB0(void* pRemote, s32 id);
@@ -40,21 +33,11 @@ extern "C" void fn_801FFE90(void* pObj, void* pArg);
 // Extern Data
 extern void* lbl_804BF860;
 extern void* lbl_804BF900;
-extern f32 lbl_804C461C;
-extern f32 lbl_804C4620;
-extern f32 lbl_804C4624;
-extern f32 lbl_804C4628;
-extern f32 lbl_804C462C;
-extern f32 lbl_804C4630;
-extern f32 lbl_804C4634;
-extern f32 lbl_804C4638;
 u16 lbl_804BF928;
 u16 lbl_804BF92A;
 u16 lbl_804BF92C;
 extern char lbl_8038ECF8[];
 extern const char* lbl_803C8098[];
-extern void* lbl_803C77B4;
-extern char lbl_803C80C8[];
 extern Unk8029C180Root* lbl_804BF8D0;
 
 /**
@@ -233,35 +216,21 @@ extern "C" void fn_802B1648(RPGolPlayerModel* pThis) {
 }
 
 /**
- * @brief Constructs the object
+ * @brief Constructs the golfer's Mii model object
  *
- * @param pObj Object to construct
  * @param pGenInfo Generation info
- * @return Constructed object
  */
-extern "C" void* fn_802B18B4(void* pObj, void* pGenInfo) {
-    __ct__15RP_DEBUG_STUB_1Fv(pObj);
-    *(void**)pObj = &lbl_803C77B4;
-    __ct__12RPSysKokeshiFPC19RPSysKokeshiGenInfo((u8*)pObj + 4, pGenInfo,
-                                                 &lbl_803C77B4);
-
-    *(void**)pObj = lbl_803C80C8;
-    *(void**)((u8*)pObj + 4) = lbl_803C80C8 + 0xC;
-    *(void**)((u8*)pObj + 0xB8) = lbl_803C80C8 + 0x20;
-
-    *(RPGolMapObjBase**)((u8*)pObj + 0xBC) = new RPGolMapObjBase();
-
-    *(RPGolMapObjBase**)((u8*)pObj + 0xC0) = new RPGolMapObjBase();
-
-    *(RPGolMapObjBase**)((u8*)pObj + 0xC4) = new RPGolMapObjBase();
+RPGolPlayerModel::RPGolPlayerModel(const RPSysKokeshiGenInfo* pGenInfo)
+    : RPSysKokeshi(pGenInfo) {
+    mpUnkBC = new RPGolMapObjBase();
+    mpUnkC0 = new RPGolMapObjBase();
+    mpUnkC4 = new RPGolMapObjBase();
 
     void* pModel = ::operator new(0x14);
     if (pModel != NULL) {
         pModel = fn_801FFE98();
     }
-    *(void**)((u8*)pObj + 0xC8) = pModel;
-
-    return pObj;
+    mpUnkC8 = pModel;
 }
 
 /**
@@ -350,7 +319,6 @@ extern "C" void fn_802B0F94(Unk802B1408Avatar* pThis, Unk802B0F94Model* pDst, u8
         mtx.m[2][2] = -mtx.m[2][2];
     }
 
-
     SetRows(pDst, mtx);
 
     fn_802904BC(pDst);
@@ -358,9 +326,9 @@ extern "C" void fn_802B0F94(Unk802B1408Avatar* pThis, Unk802B0F94Model* pDst, u8
     fn_802902CC(pDst);
 
     Vec vec;
-    vec.x = lbl_804C461C;
-    vec.y = lbl_804C4620;
-    vec.z = lbl_804C461C;
+    vec.x = 0.0f;
+    vec.y = 10.0f;
+    vec.z = 0.0f;
     PSMTXMultVec((const f32(*)[4])&mtx, &vec, &vec);
 
     fn_802A9840(lbl_804BF900, vec);
@@ -432,7 +400,7 @@ extern "C" void fn_802B1408(Unk802B1408Avatar* pThis, const f32 (*pMtx)[3],
     }
 
     f32 dist = fn_8029BE40(((Unk804BF860*)lbl_804BF860)->unkC, (u8*)pMtx[3]);
-    if (dist < lbl_804C4624) {
+    if (dist < 900.0f) {
         f32 tilt = fn_8029683C(
             RemapTilt(8.0f, 255.0f, 15.0f, 30.0f, nw4r::math::FSqrt(dist)),
             8.0f, 255.0f);

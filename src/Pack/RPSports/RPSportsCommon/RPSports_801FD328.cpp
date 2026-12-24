@@ -94,44 +94,44 @@ struct Unk801FD328 {
     RPSysLayout* pLayout8C;     // at 0x8C
     RPSysLytMenuFrame* pMenu90; // at 0x90
     u8 unk94[0x98 - 0x94];      // at 0x94
-    u8 field98;                 // at 0x98
-    u8 unk99;                   // at 0x99
+    u8 unk98[0x9A - 0x98];      // at 0x98
     u8 field9A;                 // at 0x9A (fn_801FDBC0 sets it)
-    u8 unk9B;                   // at 0x9B
+    u8 unk9B[0x2F0 - 0x9B];     // at 0x9B
+    RPSysLytResAccessor* pAccessor; // at 0x2F0
+    RPSysMessage* pMessage2F4;      // at 0x2F4
+    RPSysMessage* pMessage2F8;      // at 0x2F8
+};
+
+/**
+ * @brief Menu object updated by fn_801FDCE4
+ */
+struct Unk801FDCE4 {
+    u8 unk00[0x98];             // at 0x0
+    u8 field98;                 // at 0x98
+    u8 unk99[0x9C - 0x99];      // at 0x99
     s32 field9C;                // at 0x9C
     RPSysLytBounding* fieldA0;  // at 0xA0
     u8 unkA4[0xBC - 0xA4];      // at 0xA4
     RPSysLayout* pLayoutBC;     // at 0xBC
     RPSysLytMenuFrame* fieldC0; // at 0xC0
     u8 unkC4[0xC8 - 0xC4];      // at 0xC4
-    RPUtlLytBase subC8; // at 0xC8 (the cursor object; base seen by this unit)
-    u8 unkCC[0x2F0 - 0xCC];         // at 0xCC
-    RPSysLytResAccessor* pAccessor; // at 0x2F0
-    RPSysMessage* pMessage2F4;      // at 0x2F4
-    RPSysMessage* pMessage2F8;      // at 0x2F8
-    u8 unk2FC[0x328 - 0x2FC];       // at 0x2FC
-    s32 field328;                   // at 0x328
-    u8 unk32C[0x344 - 0x32C];       // at 0x32C
-    RPSysEffect* field344;          // at 0x344
+    RPUtlLytFrameCursor subC8;  // at 0xC8
+    u8 unk320[0x328 - 0x320];   // at 0x320
+    s32 field328;               // at 0x328
+    u8 unk32C[0x344 - 0x32C];   // at 0x32C
+    RPSysEffect* field344;      // at 0x344
 };
 
-// TODO(fork): 93.63% frame-only: every instruction matches in order and only
-// the frame differs (retail 0x20, ours 0x10). Retail copies the third argument
-// into r1+8..0xF, the copy constructor of a class-typed by-value parameter
-// whose use `(void)pos` makes MWCC prune; without a use MWCC refuses the
-// parameter outright.
 /**
  * @brief Restarts the system sound effect when the object's third steps past
  * the given one
  *
  * @param pObj Object
  * @param arg1 Step of the caller
- *
- * @param pos Position the caller passes; retail copies it into its frame and
- * never reads it, so it is marked unused.
+ * @param pos Position the caller passes; the sound call takes only its name
  */
 extern "C" void fn_801FDBC0(Unk801FD328* pObj, s32 arg1, nw4r::math::VEC2 pos) {
-    (void)pos;
+    EGG::Vector2f args = pos;
 
     if (pObj->field88 / 3 != arg1 / 3) {
         const char* pName = lbl_80389028 + 0x3D3;
@@ -181,7 +181,7 @@ extern "C" void fn_801FD328(Unk801FD328* pObj) {
 /**
  * @brief Updates the object's counter and sub-objects
  */
-extern "C" void fn_801FDCE4(Unk801FD328* pObj) {
+extern "C" void fn_801FDCE4(Unk801FDCE4* pObj) {
     pObj->field98 = fn_801FF2A8((Unk801FE230*)pObj);
     s32 count = pObj->field9C;
     if (count == 0) {
@@ -208,7 +208,7 @@ extern "C" void fn_801FDCD8() {}
 /**
  * @brief Draws the layout of the object
  */
-extern "C" void fn_801FDCDC(Unk801FD328* pObj) {
+extern "C" void fn_801FDCDC(Unk801FDCE4* pObj) {
     pObj->pLayoutBC->draw();
 }
 
@@ -333,7 +333,7 @@ extern "C" void fn_801FD3C8(Unk801FD328* pObj) {
             }
         } else if (pObj->field4C == 2) {
             if (fn_801D71E0(pObj->pMenu90)) {
-                const char* pName = (const char*)(lbl_80388DF8 + 0xB0);
+                const char* pName = "RP_COMMON_SE_WIN_CLOSE_01";
                 RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(pName);
                 pObj->state = 4;
             }
@@ -365,7 +365,7 @@ extern "C" void fn_801FD3C8(Unk801FD328* pObj) {
                         RPSysCoreController::getActiveController()->rumble(
                             RPSysCoreController::ERumblePattern_Cursor);
                         const char* pName =
-                            (const char*)(lbl_80388DF8 + 0xCA);
+                            "RP_COMMON_SE_KEY_CURSOR_02";
                         RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(pName);
                         fn_801D7220(pObj->pMenu90, 1, -1);
                     }
@@ -373,7 +373,7 @@ extern "C" void fn_801FD3C8(Unk801FD328* pObj) {
             } else {
                 if (RPSysCoreController::getActiveController()->downTrigger(
                         EGG::cCORE_BUTTON_A)) {
-                    const char* pBase = (const char*)lbl_80388DF8;
+                    const char* pBase = "P_ok_00";
                     const char* pName = pBase + 0xE5;
                     nw4r::math::VEC2 pos = fn_801D01F0(fn_801CB564(pObj->pArg58));
                     RP_GET_INSTANCE(RPSndAudioMgr)->startPointCursorSe(
@@ -407,11 +407,11 @@ extern "C" const Unk80388CF0Entry lbl_80388CF0[];
 extern "C" const char* lbl_803C3040[];
 extern "C" const u32 lbl_804C2120[2];
 
-// TODO(fork): 71.95% registers: the statement order and every call match; the
-// register allocation of the table bases differs, and retail keeps the frame
-// controller's first mFrame store where ours is dead-store eliminated.
-// Swept: table-entry pointer locals, the frame tail's store order and
-// RPSysFrameCtrl access through a pointer.
+// TODO(fork): 86.10% registers: the frame-controller tail now follows retail's
+// setPlayMode/restart/setFrame/stop idiom (the redundant enable store folds
+// away) and every call matches; what is left is the table base hoisting, the
+// second base copy of entry 0x20 and allocation around the text-box block
+// (pAnm takes r27 where retail reuses the dead base r28).
 /**
  * @brief Sets up the three title text boxes and the pane animation of one entry
  */
@@ -419,13 +419,15 @@ extern "C" void fn_801FD730(Unk801FD328* pThis, s32 index) {
     u8* pFlags = (u8*)pThis->pObj7C;
     pFlags[0xB7] = (u8)((pFlags[0xB7] & 0xFE) | 1);
 
+    const Unk80388CF0Entry* pEntry = lbl_80388CF0;
     pThis->pTextBox38 = pThis->pLayout8C->findTextBox(lbl_803C3040[0]);
-    pThis->pTextBox38->setMessage(pThis->pMessage2F8, lbl_80388CF0[index].id,
-                                  lbl_80388CF0[index].sub, 0);
+    pThis->pTextBox38->setMessage(pThis->pMessage2F8, pEntry[index].id,
+                                  pEntry[index].sub, 0);
 
     pThis->pTextBox3C = pThis->pLayout8C->findTextBox(lbl_803C3040[1]);
-    pThis->pTextBox3C->setMessage(pThis->pMessage2F8, lbl_80388CF0[index + 0xF].id,
-                                  lbl_80388CF0[index + 0xF].sub, 0);
+    pEntry = &lbl_80388CF0[0xF];
+    pThis->pTextBox3C->setMessage(pThis->pMessage2F8, pEntry[index].id,
+                                  pEntry[index].sub, 0);
 
     pThis->pTextBox40 = pThis->pLayout8C->findTextBox(lbl_803C3040[2]);
     pThis->pTextBox40->setMessage(pThis->pMessage2F8, lbl_804C2120[0],
@@ -445,12 +447,10 @@ extern "C" void fn_801FD730(Unk801FD328* pThis, s32 index) {
     pThis->field8 = 2;
     pThis->pLayout8C->unbindAnmObj(pAnm);
 
-    RPSysFrameCtrl* pCtrl = &pAnm->mFrameCtrl;
-    pCtrl->mFrame = (f32)pCtrl->mStartFrame;
-    pCtrl->mPlayMode = 0;
-    pCtrl->mFlags = 0;
-    pCtrl->mFrame = (f32)index;
-    pCtrl->mIsEnabled = 0;
+    pAnm->setPlayMode(RPSysFrameCtrl::EPlayMode_OneTime);
+    pAnm->restart();
+    pAnm->setFrame((f32)index);
+    pAnm->stop();
 
     RPSysLayout::bindAnmObjToPane(pAnm, pThis->pPane24, true);
 }
@@ -1642,11 +1642,6 @@ extern "C" RPSysKokeshiIcon* fn_801F84B8(void* pObj);
 extern "C" void fn_801AF40C();
 extern "C" void fn_801F18E8(void* pObj);
 
-// Extern Data
-extern "C" u8 lbl_804C218C;
-extern "C" u8 lbl_804C218D;
-extern "C" u8 lbl_804C218E;
-
 /**
  * @brief Object drawn by fn_801FFEE0, as seen by this unit
  *
@@ -1695,10 +1690,9 @@ extern "C" void fn_801FFEE0(Unk801FFEE0* pObj) {
         Unk801FE230Icon* pIcon = pObj->mpIcons[i];
         pIcon->mpLayout->draw();
         void* pData = fn_801F9390(lbl_804BF740, pIcon->mData.mId);
-        GXColor color = {lbl_804C218C, lbl_804C218D, lbl_804C218E, mgrByte};
         RPSysLayout::drawKokeshiIcon(
             RPGrpRenderer::GetCurrentScreen(), pIcon->mpPane,
-            fn_801F84B8(pData), color);
+            fn_801F84B8(pData), (GXColor){255, 255, 255, mgrByte});
     } while (--i >= 0);
 
     fn_801AF40C();
@@ -1771,8 +1765,6 @@ extern "C" void fn_801FFA20(u8* pObj) {
 
     fn_801CFEA8(*(UnkButtonA**)(pObj + 0x4));
 }
-
-
 
 extern "C" void fn_801CB504(Unk801CBB00* pObj, s32 index);
 extern "C" s32 fn_801CB52C(Unk801CBB00* pObj);

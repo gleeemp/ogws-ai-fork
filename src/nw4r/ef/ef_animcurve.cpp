@@ -643,7 +643,7 @@ u16 AnimCurveCalcFrameStep(u8* pCmdList, u32 tick, u32 life) {
 // interference edges (random1's lbz and pValue1 each against isRandom0's neg and or temps, i.e.
 // or0 scheduled after the lbz of pKey1[2] and pValue1's addi) gives exactly the original's
 // registers (p1 r3, pKey0 r6, neg/or r8, pKey1 r6) and changes nothing else; no single or
-// paired renumbering does, and 1..3 edge toggles do not either (/tmp/re_sched, edgesearch.py).
+// paired renumbering does, and 1..3 edge toggles do not either.
 // The run-0 timing explains ours: the divwu for t holds the multiply unit until cycle 21, so
 // p0 issues at 21, p1 at 27, add pKey1 at 33, while or0 is ready at 30; the original therefore
 // had a different pre-RA dependence graph or timing in this block (something delaying the

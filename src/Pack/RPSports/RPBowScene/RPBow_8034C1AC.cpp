@@ -13,30 +13,34 @@ extern "C" void fn_8031641C(void* pObj, f32 value);
 extern "C" void fn_803165D8(void* pObj);
 extern "C" void fn_80348158(void* pObj);
 
+// Declarations of functions defined in other units
+extern "C" void fn_8031FDC4(void* pObj, s32 arg0, s32 arg1);
+extern "C" void fn_80316B08(void* pObj, s32 index, u8 value);
+extern "C" void fn_80316C04(void* pObj, s32 value);
+
+namespace Bowling {
+void fn_80327330(LaneContext* pCtx, PinStatus* pStatus);
+void ResetPinSetterState(LaneContext* pCtx, u8 state);
+} // namespace Bowling
+
+// Declarations of functions defined in other units
+extern "C" void fn_803484C0(Unk803CA1C8* pTrack);
+extern "C" void fn_8031663C(Bowling::SceneObjectManager* pMgr,
+                            RPGrpScreen* pScreen,
+                            RPGrpCamera* pCamera);
+extern "C" void fn_8033A558(void* pLane);
+extern "C" void fn_8033FE5C(void* pDraw, s32 index,
+                            const nw4r::math::MTX34& pMtx);
+extern "C" void fn_8033FD0C(void* pDraw, s32 count);
+extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
+extern "C" char lbl_803980A8[];
+extern "C" char lbl_8039808C[];
+extern f32 lbl_804BCE80[];
+
 /**
- * @brief Forwards state changes to the objects of the scene
- *
- * @param arg0 Unknown
- * @param state New state
+ * @brief Destructor
  */
-void Unk803CA910::VF_0x10(u32 arg0, s32 state) {
-    if (state == 2) {
-        fn_8031641C(mpSceneObjectManager, 1.0f);
-    }
-
-    if (arg0 == 1 && state == 3) {
-        fn_803165D8(mpSceneObjectManager);
-    }
-
-    if (arg0 == 3 && state == 3) {
-        fn_80348158(mpTrack);
-    }
-}
-
-/**
- * @brief Unused
- */
-void Unk803CA910::VF_0x14() {}
+Unk803CA910::~Unk803CA910() {}
 
 /**
  * @brief Sets up the identifier list of the object
@@ -54,21 +58,6 @@ extern "C" void fn_8034C8D4(Unk803CA910* pObj, void* a, void* b, void* c, void* 
     pObj->unkPtr_0x1C = f;
     pObj->field_0x20 = 1;
 }
-
-/**
- * @brief Destructor
- */
-Unk803CA910::~Unk803CA910() {}
-
-// Declarations of functions defined in other units
-extern "C" void fn_8031FDC4(void* pObj, s32 arg0, s32 arg1);
-extern "C" void fn_80316B08(void* pObj, s32 index, u8 value);
-extern "C" void fn_80316C04(void* pObj, s32 value);
-
-namespace Bowling {
-void fn_80327330(LaneContext* pCtx, PinStatus* pStatus);
-void ResetPinSetterState(LaneContext* pCtx, u8 state);
-} // namespace Bowling
 
 /**
  * @brief Resets the pins of a lane
@@ -107,19 +96,10 @@ void Unk803CA910::VF_0x08(u32, u32, u8* pArg, u32, s32 count) {
     fn_80316C04(mpSceneObjectManager, 1);
 }
 
-// Declarations of functions defined in other units
-extern "C" void fn_803484C0(Unk803CA1C8* pTrack);
-extern "C" void fn_8031663C(Bowling::SceneObjectManager* pMgr,
-                            RPGrpScreen* pScreen,
-                            RPGrpCamera* pCamera);
-extern "C" void fn_8033A558(void* pLane);
-extern "C" void fn_8033FE5C(void* pDraw, s32 index,
-                            const nw4r::math::MTX34& pMtx);
-extern "C" void fn_8033FD0C(void* pDraw, s32 count);
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
-extern "C" char lbl_803980A8[];
-extern "C" char lbl_8039808C[];
-extern f32 lbl_804BCE80[];
+/**
+ * @brief Unused
+ */
+void Unk803CA910::VF_0x14() {}
 
 /**
  * @brief Updates the camera, the lane state and the draw objects of the pins
@@ -178,4 +158,24 @@ s32 Unk803CA910::VF_0x0C() {
     fn_8033FD0C(pDraw, drawn);
     unkPtr_0x18->VF_0x10(NULL);
     return 0;
+}
+
+/**
+ * @brief Forwards state changes to the objects of the scene
+ *
+ * @param arg0 Unknown
+ * @param state New state
+ */
+void Unk803CA910::VF_0x10(u32 arg0, s32 state) {
+    if (state == 2) {
+        fn_8031641C(mpSceneObjectManager, 1.0f);
+    }
+
+    if (arg0 == 1 && state == 3) {
+        fn_803165D8(mpSceneObjectManager);
+    }
+
+    if (arg0 == 3 && state == 3) {
+        fn_80348158(mpTrack);
+    }
 }

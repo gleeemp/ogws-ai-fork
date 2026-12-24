@@ -26,6 +26,9 @@ class Unk80235CD0PaneOwner {
 public:
     char unk00[0x50 - 0x0];      // at 0x0
     Unk80235CD0Pane* mpPane;     // at 0x50
+    char unk54[0x5C - 0x54];     // at 0x54
+    void* mpUnk5C;               // at 0x5C
+    s32 mUnk60;                  // at 0x60
 };
 
 /**
@@ -62,6 +65,14 @@ public:
     char unk8C[0x90 - 0x8C]; // at 0x8C
     s32 mUnk90;              // at 0x90
     s32 mUnk94;              // at 0x94
+    s32 mUnk98;              // at 0x98
+};
+
+/**
+ * @brief Table of the state sound ids at .rodata:0x8038B878
+ */
+struct Unk80235CD0SeTable {
+    s32 mIds[4][4]; // at 0x0
 };
 
 /**
@@ -96,11 +107,14 @@ public:
  */
 class Unk80235CD0WidgetHolder {
 public:
-    char unk00[0x10 - 0x0];        // at 0x0
+    char unk00[0x8 - 0x0];         // at 0x0
+    void* mpUnk08;                // at 0x8
+    void* mpUnk0C;                // at 0xC
     Unk80235CD0Pair* mpUnk10;      // at 0x10
     Unk80235CD0Pair* mpUnk14;      // at 0x14
     char unk18[0x24 - 0x18];       // at 0x18
     void* mpUnk24;                // at 0x24
+    void* mpUnk28;                // at 0x28
 };
 
 /**
@@ -112,7 +126,8 @@ public:
     s32 mUnk10;                          // at 0x10
     Unk80235CD0View* mpView;             // at 0x14
     RPTnsSndObject** mppSndObject;       // at 0x18
-    char unk1C[0x24 - 0x1C];             // at 0x1C
+    void* mpUnk1C;                       // at 0x1C
+    char unk20[0x24 - 0x20];             // at 0x20
     Unk80235CD0Mgr* mpMgr;               // at 0x24
     Unk80235CD0Widget28* mpWidget28;      // at 0x28
     void* mpUnk2C;                       // at 0x2C

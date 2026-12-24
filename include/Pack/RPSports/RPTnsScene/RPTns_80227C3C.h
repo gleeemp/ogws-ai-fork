@@ -37,6 +37,8 @@ struct Unk80227C3CArg {
  */
 class Unk80227C3C : public Unk803C38D8 {
 public:
+    Unk80227C3C();
+
     virtual ~Unk80227C3C(); // at 0x8
 
     virtual void unk0C(); // at 0xC
@@ -53,18 +55,7 @@ public:
     u32 field_0x14;     // at 0x14
     s32 field_0x18[4];  // at 0x18
     u32 field_0x28[4];  // at 0x28 (the look-up table fn_80216D5C fills)
-    u32 field_0x38;     // at 0x38
-    u32 field_0x3C;     // at 0x3C
-    u32 field_0x40;     // at 0x40
-    u32 field_0x44;     // at 0x44
-    u32 field_0x48;     // at 0x48
-    u32 field_0x4C;     // at 0x4C
-    u32 field_0x50;     // at 0x50
-    u32 field_0x54;     // at 0x54
-    u32 field_0x58;     // at 0x58
-    u32 field_0x5C;     // at 0x5C
-    u32 field_0x60;     // at 0x60
-    u32 field_0x64;     // at 0x64
+    u32 field_0x38[12]; // at 0x38
     s32 field_0x68[2];  // at 0x68
     u32 field_0x70;     // at 0x70
     u32 field_0x74;     // at 0x74

@@ -1,22 +1,21 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPBsbScene/RPBsb_80265870.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbGameResult.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRangeBoard.h>
 #include <Pack/RPSports/RPBsbScene/RPBsbRangeBoardData.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbGame.h>
 
 // Declarations of data defined in other units
 extern "C" void* lbl_804BF740;
+extern const f32 lbl_804C3D00;
 
 // Declarations of functions defined in other units
-extern "C" void fn_80272908(RPBsbRangeBoard* pObj);
-extern "C" void fn_802729E4(RPBsbRangeBoard* pObj);
 extern "C" void fn_80271A50(RPBsbRangeBoard* pObj, u32 index);
 extern "C" void* fn_801F93FC(void* pLayout);
 extern "C" u32 fn_801F93C4(void* pLayout, void* index);
-extern "C" void fn_80272A5C(RPBsbRangeBoard* pThis);
 extern "C" void fn_8025749C(nw4r::math::VEC3* pOut, void* pIn);
-extern "C" void* fn_80268A30(void* pObj);
 extern "C" void fn_80268894(void* pObj, nw4r::math::VEC3* pPos);
 extern "C" void* fn_8026DB18(void* pObj, void* pArg);
 extern "C" void* fn_8026CEA0(void* pObj);
@@ -31,52 +30,6 @@ extern "C" s32 fn_801F8470();
 extern "C" void fn_80271B7C(RPBsbRangeBoard* pThis);
 extern "C" void* fn_80254340(void* pObj);
 extern "C" void* fn_802542E8(void* pObj, int freeFlag);
-extern "C" RPBsbGameResultLyt* fn_8028AE9C(RPBsbGameResultLyt* pObj);
-
-/**
- * @brief Cleans up the objects of this unit
- *
- * @param pThis Object
- */
-extern "C" void fn_802810E0(RPBsbRangeBoard* pThis) {
-    fn_802729E4(pThis);
-
-    pThis->mpGame->init();
-
-    RPBsbField* pField = pThis->mpFields;
-    for (int i = 0; i < 0x32; i++) {
-        pField->VF_10();
-        pField++;
-    }
-
-    for (int i = 0; i < 4; i++) {
-        pThis->mpUnk124[i].unk28();
-    }
-
-    pThis->mpUnk11C->unk28();
-}
-
-/**
- * @brief Sets up the objects of this unit
- *
- * @param pThis Object
- */
-extern "C" void fn_80281024(RPBsbRangeBoard* pThis) {
-    fn_80272908(pThis);
-
-    RPBsbField* pField = pThis->mpFields;
-    for (int i = 0; i < 0x32; i++) {
-        pField->VF_14();
-        pField++;
-    }
-
-    void* index = fn_801F93FC(lbl_804BF740);
-    fn_80271A50(pThis, (u32)index);
-    pThis->mpUnk110->mUnk04 = fn_801F93C4(lbl_804BF740, index);
-
-    pThis->mpUnk11C->unk2C();
-    pThis->mpGame->reset();
-}
 
 /**
  * @brief Constructs the objects of this unit
@@ -88,14 +41,11 @@ extern "C" void fn_802811A0(RPBsbRangeBoard* pThis, Unk80282BC8Arg* pArg) {
     nw4r::math::VEC3 v;
     void* pMgr = lbl_804BF740;
 
-    fn_80272A5C(pThis);
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x18((RPBsbTimer*)pArg);
     fn_8025749C(&v, pArg->mpUnk00);
 
     RPBsbRangeBoardObj118* pObj118 =
-        (RPBsbRangeBoardObj118*)::operator new(0x18C);
-    if (pObj118 != NULL) {
-        pObj118 = (RPBsbRangeBoardObj118*)fn_80268A30(pObj118);
-    }
+        (RPBsbRangeBoardObj118*)new RPBsbUmpire();
     pThis->mpUnk118 = pObj118;
     fn_80268894(pObj118, &v);
     pThis->mpUnk118->mpOwner = pThis;
@@ -140,7 +90,7 @@ extern "C" void fn_802811A0(RPBsbRangeBoard* pThis, Unk80282BC8Arg* pArg) {
         ::operator new[](0x1CF8), (void*)fn_80254340, (void*)fn_802542E8,
         0x94, 0x32);
 
-    f32 value = 1.0f;
+    f32 value = lbl_804C3D00;
     for (s32 j = 0; j < 0x32; j++) {
         RPBsbField* pField = &pThis->mpFields[j];
         pField->VF_0C();
@@ -151,10 +101,51 @@ extern "C" void fn_802811A0(RPBsbRangeBoard* pThis, Unk80282BC8Arg* pArg) {
 
     pThis->mpUnk128 = pThis->mpTargets;
 
-    RPBsbGameResultLyt* pLyt = (RPBsbGameResultLyt*)::operator new(0x3C);
-    if (pLyt != NULL) {
-        pLyt = fn_8028AE9C(pLyt);
-    }
-    pThis->mpGame = pLyt;
+    pThis->mpGame = new RPBsbGameResultLyt();
     pThis->mpGame->create();
+}
+
+/**
+ * @brief Cleans up the objects of this unit
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_802810E0(RPBsbRangeBoard* pThis) {
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x1C();
+
+    pThis->mpGame->init();
+
+    RPBsbField* pField = pThis->mpFields;
+    for (int i = 0; i < 0x32; i++) {
+        pField->VF_10();
+        pField++;
+    }
+
+    for (int i = 0; i < 4; i++) {
+        pThis->mpUnk124[i].unk28();
+    }
+
+    pThis->mpUnk11C->unk28();
+}
+
+/**
+ * @brief Sets up the objects of this unit
+ *
+ * @param pThis Object
+ */
+extern "C" void fn_80281024(RPBsbRangeBoard* pThis) {
+    ((RPBsbGame*)pThis)->RPBsbGame::VF_0x20();
+
+    RPBsbField* pField = pThis->mpFields;
+    for (int i = 0; i < 0x32; i++) {
+        pField->VF_14();
+        pField++;
+    }
+
+    void* index = fn_801F93FC(lbl_804BF740);
+    fn_80271A50(pThis, (u32)index);
+    pThis->mpUnk110->mUnk04 = fn_801F93C4(lbl_804BF740, index);
+
+    pThis->mpUnk11C->unk2C();
+    pThis->mpGame->reset();
 }

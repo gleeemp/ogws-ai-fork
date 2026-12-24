@@ -23,14 +23,6 @@ class Unk8024DFCC : public Unk803C3950 {
 public:
     //! The destructor slot is fn_8024E28C, a C function: retail inlined an
     //! inline base destructor into it, which the modeled base cannot express.
-
-public:
-    RPTnsSndObject* mpSound; // at 0x4
-    f32 mUnk08;             // at 0x8
-    f32 mUnk0C;             // at 0xC
-    f32 mUnk10;             // at 0x10
-    char unk14[0x20 - 0x14]; // at 0x14
-    nw4r::math::MTX33 mMtx;  // at 0x20
 };
 
 //! @}

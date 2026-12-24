@@ -31,11 +31,6 @@ public:
     virtual void unk18();   // at 0x18
 
 public:
-    RPTnsSndObject* mpSound;  // at 0x4
-    nw4r::math::VEC3 mPos;    // at 0x8
-    char unk14[0x20 - 0x14];   // at 0x14
-    nw4r::math::MTX33 mMtx20;  // at 0x20
-    char unk44[0x4C - 0x44];   // at 0x44
     nw4r::math::VEC3 mVec4C;   // at 0x4C
     nw4r::math::VEC3 mVec58;   // at 0x58
     s32 mState;               // at 0x64

@@ -11,12 +11,6 @@
 #include <nw4r/g3d.h>
 #include <nw4r/math.h>
 
-//! Distance from the camera, in world units squared
-extern const f32 lbl_804C3FE0;
-
-//! Zero
-extern const f32 lbl_804C3FE8;
-
 //! Current golf configuration
 extern RPGolConfig* lbl_804BF8C4;
 
@@ -45,27 +39,6 @@ extern "C" s32 fn_802B66C4(s32 arg1, nw4r::math::VEC3* pPos, f32 a, f32 b, f32 c
 extern "C" s32 fn_802B687C(s32 arg1, nw4r::math::VEC3* pPos, f32 a, f32 b, s32 c,
                            s32 d);
 extern "C" s32 fn_802C68A4(s32 arg1, nw4r::math::VEC3* pPos, f32 a, f32 b);
-
-//! Length added to the collision radius
-extern const f32 lbl_804C3FE4;
-
-//! Distance at which the tree starts to fade, in world units squared
-extern "C" const f32 lbl_804C3FEC;
-
-//! Fade distance, far end (where the fade starts)
-extern "C" const f32 lbl_804C3FF0;
-
-//! Fade opacity, base
-extern "C" const f32 lbl_804C3FF4;
-
-//! Fade opacity, slope
-extern "C" const f32 lbl_804C3FF8;
-
-//! Fade distance, near end (fully opaque below it)
-extern "C" const f32 lbl_804C3FFC;
-
-//! Fade opacity, maximum
-extern "C" const f32 lbl_804C4000;
 
 /**
  * @brief Tests the object against the given position and updates it
@@ -102,20 +75,10 @@ extern "C" void fn_80290588(RPGolMapObjBase* pObj, u16 model, u32 anm,
 extern "C" void fn_80290778(RPGolMapObjBase* pObj, void* pArg1, u32 arg2,
                             u16 model, const char* pName, int mode, u32 arg7,
                             u32 arg8, u32 arg9, u32 arg10);
-extern "C" char lbl_8038E4A0[];
 extern "C" u8 lbl_804A89CC[];
 extern "C" void* lbl_804BF918;
 extern "C" const u8 lbl_804C3F75;
-extern "C" const f32 lbl_804C4004;
-extern "C" const f32 lbl_804C4008;
 extern "C" const f32 lbl_804C400C;
-extern "C" const f32 lbl_804C4010;
-extern "C" const f32 lbl_804C4014;
-extern "C" const f32 lbl_804C4018;
-extern "C" const f32 lbl_804C401C;
-extern "C" const f32 lbl_804C4020;
-extern "C" const f32 lbl_804C4024;
-extern "C" const f32 lbl_804C4028;
 
 /**
  * @brief Constructor
@@ -148,7 +111,7 @@ extern "C" nw4r::math::VEC3* fn_80296E30(nw4r::math::VEC3* pOut,
  * @param pData Camera data
  */
 extern "C" void fn_80296C7C(RPGolMapObjTree* pObj, RPGolCamera* pData) {
-    s32 ret = fn_8029BDF8(pData, &pObj->mPos, lbl_804C4020);
+    s32 ret = fn_8029BDF8(pData, &pObj->mPos, 1300.0f);
 
     s32 mode = pData->mState;
     if (mode == 3) {
@@ -163,10 +126,10 @@ extern "C" void fn_80296C7C(RPGolMapObjTree* pObj, RPGolCamera* pData) {
         fn_80296E30(&diff, &vec, &pObj->mPos);
 
         f32 dist = fn_80295D74(&diff, pRot, lbl_804A89CC);
-        dist = dist > lbl_804C3FE8 ? dist : -dist;
+        dist = dist > 0.0f ? dist : -dist;
 
         f32 fovY = pData->mFovY;
-        if (dist < lbl_804C4024 * fovY) {
+        if (dist < 0.017453292f * fovY) {
             pObj->mpUnk24 = pObj->mpUnk1C;
             pObj->mpUnk2C = pObj->mpUnk28;
         } else {
@@ -174,8 +137,8 @@ extern "C" void fn_80296C7C(RPGolMapObjTree* pObj, RPGolCamera* pData) {
             pObj->mpUnk2C = NULL;
         }
     } else if (mode == 9) {
-        if (strcmp(fn_8029D978(), lbl_8038E4A0 + 0x3D) == 0 &&
-            pObj->mUnk18 == 1 && pObj->mPos.z > lbl_804C4028) {
+        if (strcmp(fn_8029D978(), "fc16") == 0 &&
+            pObj->mUnk18 == 1 && pObj->mPos.z > 1800.0f) {
             pObj->mpUnk24 = pObj->mpUnk20;
             pObj->mpUnk2C = NULL;
         } else {
@@ -226,9 +189,9 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max) {
 extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
                             u32 arg2, s32 arg3) {
     const char* pModelName =
-        fn_802AAD34(lbl_804BF918, 0, lbl_8038E4A0, arg3);
+        fn_802AAD34(lbl_804BF918, 0, "G3D/glf_tree%d.brres", arg3);
     const char* pAnmName =
-        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x15, arg3);
+        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d", arg3);
 
     RPGolMapObjBase* pModel1 = new RPGolMapObjBase();
     RPGrpHandle model1 = RPGolResourceManager::createModel(
@@ -253,7 +216,7 @@ extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
     pObj->mpUnk1C = pModel1;
 
     const char* pAnmName2 =
-        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x20, arg3);
+        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d_LOD", arg3);
 
     RPGolMapObjBase* pModel2 = new RPGolMapObjBase();
     RPGrpHandle model2 = RPGolResourceManager::createModel(
@@ -267,7 +230,7 @@ extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
     RPGrpHandle model3 = RPGolResourceManager::createModel(
         pModelName, RPGolResourceManager::EArchive_GameCommon);
     const char* pName3 =
-        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x2F, arg3);
+        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d_sh", arg3);
 
     nw4r::g3d::ResMdl mdl =
         RPGrpModelResManager::GetCurrent()
@@ -284,7 +247,7 @@ extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
     tev.DCStore(false);
 
     const char* pName4 =
-        fn_802AAD34(lbl_804BF918, 1, lbl_8038E4A0 + 0x2F, arg3);
+        fn_802AAD34(lbl_804BF918, 1, "glf_tree%d_sh", arg3);
 
     RPGolMapObjBase* pModel3 = new RPGolMapObjBase();
     fn_80290778(pModel3, pData, arg2,
@@ -302,17 +265,17 @@ extern "C" void fn_8029685C(RPGolMapObjTree* pObj, RPUtlMapDataEntry* pData,
     pObj->mUnk3C = scale;
 
     if (pObj->mUnk18 == 1) {
-        pObj->mUnk04 = lbl_804C4004;
-        pObj->mUnk08 = lbl_804C4008;
+        pObj->mUnk04 = 6.0f;
+        pObj->mUnk08 = 60.0f;
         pObj->mUnk0C = lbl_804C400C;
-        pObj->mUnk10 = lbl_804C4010;
-        pObj->mUnk14 = lbl_804C4010;
+        pObj->mUnk10 = 48.0f;
+        pObj->mUnk14 = 48.0f;
     } else {
-        pObj->mUnk04 = lbl_804C4014;
-        pObj->mUnk08 = lbl_804C3FF0;
-        pObj->mUnk0C = lbl_804C4018;
-        pObj->mUnk10 = lbl_804C3FFC;
-        pObj->mUnk14 = lbl_804C401C;
+        pObj->mUnk04 = 4.4f;
+        pObj->mUnk08 = 70.0f;
+        pObj->mUnk0C = 40.0f;
+        pObj->mUnk10 = 30.0f;
+        pObj->mUnk14 = 130.0f;
     }
 }
 
@@ -334,7 +297,7 @@ extern "C" void fn_802966B4(RPGolMapObjTree* pObj, RPGolCamera* pData) {
     fn_80290580(pObj->mpUnk28);
 
     pObj->mUnk4C = fn_8029BE40(pData, &pObj->mPos);
-    if (pObj->mUnk4C < lbl_804C3FE8) {
+    if (pObj->mUnk4C < 0.0f) {
         return;
     }
 
@@ -351,22 +314,22 @@ extern "C" void fn_802966B4(RPGolMapObjTree* pObj, RPGolCamera* pData) {
     }
 
     f32 dist = pObj->mUnk50;
-    if (dist < lbl_804C3FEC) {
-        f32 sq = dist <= lbl_804C3FE8
-                     ? lbl_804C3FE8
+    if (dist < 4900.0f) {
+        f32 sq = dist <= 0.0f
+                     ? 0.0f
                      : dist * nw4r::math::FrSqrt(dist);
-        f32 denom = lbl_804C3FF0;
-        denom -= lbl_804C3FFC;
+        f32 denom = 70.0f;
+        denom -= 30.0f;
         f32 value;
 
-        if (lbl_804C3FE8 == denom) {
-            value = lbl_804C3FF4;
+        if (0.0f == denom) {
+            value = 64.0f;
         } else {
-            value = lbl_804C3FF4 +
-                    lbl_804C3FF8 * (sq - lbl_804C3FFC) / denom;
+            value = 64.0f +
+                    191.0f * (sq - 30.0f) / denom;
         }
 
-        value = fn_8029683C(value, lbl_804C3FF4, lbl_804C4000);
+        value = fn_8029683C(value, 64.0f, 255.0f);
 
         if ((s32)value < lbl_804BF870->mUnk1C) {
             lbl_804BF870->mUnk1C = (s32)value;
@@ -382,7 +345,7 @@ extern "C" void fn_802966B4(RPGolMapObjTree* pObj, RPGolCamera* pData) {
  * @param pObj Tree object
  */
 extern "C" void fn_8029661C(RPGolMapObjTree* pObj) {
-    if (pObj->mpUnk24 != NULL && !(pObj->mUnk4C < lbl_804C3FE8)) {
+    if (pObj->mpUnk24 != NULL && !(pObj->mUnk4C < 0.0f)) {
         if (lbl_804BF8C4->field_B4 != 3) {
             RPGolMapObjBase* pModel = pObj->mpUnk2C;
 
@@ -433,7 +396,7 @@ extern "C" s32 fn_802963E8(RPGolMapObjTree* pObj, s32 arg1, s32 arg2, s32 arg3,
     f32 radiusX = pObj->mUnk04 * pObj->mUnk3C.x;
     f32 radiusY = pObj->mUnk08 * pObj->mUnk3C.y;
 
-    if (fn_802B66C4(arg1, &pObj->mPos, farg0, lbl_804C3FE4 + radiusX, radiusY, 0,
+    if (fn_802B66C4(arg1, &pObj->mPos, farg0, 3.0f + radiusX, radiusY, 0,
                     0)) {
         return fn_802B66C4(arg1, &pObj->mPos, farg0, radiusX, radiusY, arg2,
                            arg3) != 0;
@@ -456,7 +419,7 @@ extern "C" s32 fn_80296294(RPGolMapObjTree* pObj, s32 arg1, s32 arg2, s32 arg3,
     f32 radiusX = pObj->mUnk04 * pObj->mUnk3C.x;
     f32 radiusY = pObj->mUnk08 * pObj->mUnk3C.y;
 
-    if (fn_802B66C4(arg1, &pObj->mPos, farg0, lbl_804C3FE4 + radiusX, radiusY, 0,
+    if (fn_802B66C4(arg1, &pObj->mPos, farg0, 3.0f + radiusX, radiusY, 0,
                     0)) {
         return fn_802B66C4(arg1, &pObj->mPos, farg0, radiusX, radiusY, arg2,
                            arg3) != 0;
@@ -483,7 +446,7 @@ extern "C" void fn_80296244(RPGolMapObjTree* pObj) {
     const Vec* pCameraPos =
         (const Vec*)&lbl_804BF8D0->mpCurrentPlayer->mUnk54;
 
-    pObj->mUnk48 = PSVECSquareDistance(pObj->mPos, pCameraPos) < lbl_804C3FE0;
+    pObj->mUnk48 = PSVECSquareDistance(pObj->mPos, pCameraPos) < 1600.0f;
 }
 
 /**

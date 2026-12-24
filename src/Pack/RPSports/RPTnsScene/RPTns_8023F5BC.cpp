@@ -1,9 +1,32 @@
 #include <Pack/RPSports/RPTnsScene.h>
 
+#include <Pack/RPSports/RPTnsScene/RPTns_8023F5BC.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_8023F968.h>
 
+#include <nw4r/math.h>
+
 // Extern Data
-extern "C" struct Unk804A6118 lbl_804A6118;
+//! 0.5f and 0.0f are literals of RPTns_8023EF24, the file before this one,
+//! which reads them too; this unit only reads them back.
+extern const f32 lbl_804C2D50; // 0.5f
+extern const f32 lbl_804C2D34; // 0.0f
+
+//! Court origin
+nw4r::math::VEC3 lbl_804A6118(lbl_804C2D50, lbl_804C2D34, 1.0f);
+//! Player pair positions
+nw4r::math::VEC2 lbl_804A6128[4] = {
+    nw4r::math::VEC2(-170.0f, -45.0f),
+    nw4r::math::VEC2(170.0f, 75.0f),
+    nw4r::math::VEC2(-85.0f, 75.0f),
+    nw4r::math::VEC2(85.0f, -45.0f),
+};
+//! Player vectors
+nw4r::math::VEC3 lbl_804A6148[4] = {
+    nw4r::math::VEC3(25.0f, lbl_804C2D34, 125.0f),
+    nw4r::math::VEC3(25.0f, lbl_804C2D34, 125.0f),
+    nw4r::math::VEC3(-25.0f, lbl_804C2D34, 25.0f),
+    nw4r::math::VEC3(-25.0f, lbl_804C2D34, 25.0f),
+};
 
 // Extern Functions
 extern "C" void fn_80240008(Unk8023F968* pItem);
@@ -11,18 +34,6 @@ extern "C" void fn_8024002C(Unk8023F968* pItem);
 extern "C" void fn_80240050(Unk8023F968* pItem);
 extern "C" void fn_80240074(Unk8023F968* pItem);
 extern "C" void fn_80240090(Unk8023F968* pItem);
-
-/**
- * @brief Court dimensions of the tennis scene
- */
-struct Unk804A6118 {
-    f32 x;            // at 0x0
-    f32 y;            // at 0x4
-    f32 z;            // at 0x8
-    f32 unk0C;        // at 0xC
-    f32 pairs[4][2];  // at 0x10
-    f32 vecs[4][3];   // at 0x30
-};
 
 /**
  * @brief Cursor list embedded in the object: a ring of widget pointers
@@ -138,9 +149,9 @@ extern "C" void fn_8023F6FC(Unk8023F5BC* pObj) {
 }
 
 /**
- * @brief Empty virtual function
+ * @brief Does nothing
  */
-extern "C" void fn_8023F6F8(void) {}
+void Unk8023F968::v5(void* /* pArg */) {}
 
 /**
  * @brief Calls a virtual function of every item of the list
@@ -155,33 +166,4 @@ extern "C" void fn_8023F660(Unk8023F5BC* pObj, void* pArg) {
     while ((pItem = NextItem(pObj->pList)) != NULL) {
         pItem->v5(pArg);
     }
-}
-
-/**
- * @brief Initializes the table of this unit
- */
-extern "C" void fn_8023F5BC(void) {
-    lbl_804A6118.x = 0.5f;
-    lbl_804A6118.y = 0.0f;
-    lbl_804A6118.z = 1.0f;
-    lbl_804A6118.pairs[0][0] = -170.0f;
-    lbl_804A6118.pairs[0][1] = -45.0f;
-    lbl_804A6118.pairs[1][0] = 170.0f;
-    lbl_804A6118.pairs[1][1] = 75.0f;
-    lbl_804A6118.pairs[2][0] = -85.0f;
-    lbl_804A6118.pairs[2][1] = 75.0f;
-    lbl_804A6118.pairs[3][0] = 85.0f;
-    lbl_804A6118.pairs[3][1] = -45.0f;
-    lbl_804A6118.vecs[0][0] = 25.0f;
-    lbl_804A6118.vecs[0][1] = 0.0f;
-    lbl_804A6118.vecs[0][2] = 125.0f;
-    lbl_804A6118.vecs[1][0] = 25.0f;
-    lbl_804A6118.vecs[1][1] = 0.0f;
-    lbl_804A6118.vecs[1][2] = 125.0f;
-    lbl_804A6118.vecs[2][0] = -25.0f;
-    lbl_804A6118.vecs[2][1] = 0.0f;
-    lbl_804A6118.vecs[2][2] = 25.0f;
-    lbl_804A6118.vecs[3][0] = -25.0f;
-    lbl_804A6118.vecs[3][1] = 0.0f;
-    lbl_804A6118.vecs[3][2] = 25.0f;
 }

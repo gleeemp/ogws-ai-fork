@@ -8,8 +8,8 @@
 namespace Bowling {
 
 // Forward declarations
-extern u8 lbl_804BF9F8;
-extern u32 lbl_804BF9F4;
+extern "C" u8 lbl_804BF9F8;
+extern "C" u32 lbl_804BF9F4;
 
 void fn_8034CFC4(NpcIdleState* pIdleState, int param_2, int param_3);
 NpcIdleStateSub* fn_8034C95C(NpcIdleState* pIdleState);
@@ -116,7 +116,8 @@ void RPBowBackgroundNpcManager::Reset() {
  */
 // TODO(fork): 96.78% registers: every instruction matches except the saved-register choice, where
 // retail gives the 0x4330 conversion scratch r24 and the five live values r27-r31; we give it r31
-// and the values r26-r30.
+// and the values r26-r30. The band also costs one reload of RPUtlRandom::sRandom in case 0, where
+// retail reuses the pointer's register after its last use instead of keeping a scratch value.
 void RPBowBackgroundNpcManager::UpdateMovement(nw4r::math::VEC3* pOutPosition, bool* pOutStateFlag) {
     BackgroundNpcConfig* pConfig = &gBackgroundNpcParams;
     bool stateFlag = true;

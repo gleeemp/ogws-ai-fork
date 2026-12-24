@@ -14,6 +14,7 @@
 #include <Pack/RPGraphics/RPGrpRenderer.h>
 #include <Pack/RPGraphics/RPGrpView.h>
 #include <Pack/RPUtility/RPUtlDohMath.h>
+#include <Pack/RPSports/RPBoxScene/RPBox_80306A8C.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxCurve.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxPunch.h>
@@ -41,12 +42,9 @@ extern "C" void fn_801C2A20(void* p);
 extern "C" void fn_802ECAC8(void* p);
 
 // Extern Data
-extern const f32 lbl_804C4F20;
-extern const f32 lbl_804C4F34;
 extern u8 lbl_803C9100[];
 extern u8 lbl_803C9168[];
 
-extern const f32 lbl_804C4E10;
 extern u8 lbl_803C8DD0[];
 extern u8 lbl_803C9058[];
 extern u8 lbl_803C9064[];
@@ -152,9 +150,9 @@ struct Unk802DDF2C {
     f32 unk23C; // at 0x23C
     f32 unk240; // at 0x240
     f32 unk244; // at 0x244
-    f32 unk248; // at 0x248
-    f32 unk24C; // at 0x24C
-    f32 unk250; // at 0x250
+    u32 unk248; // at 0x248
+    u32 unk24C; // at 0x24C
+    u32 unk250; // at 0x250
     f32 unk254; // at 0x254
     f32 unk258; // at 0x258
     f32 unk25C; // at 0x25C
@@ -291,76 +289,31 @@ struct Unk802DD558Alloc {
     void* unk430; // at 0x430
 };
 
+//! A three-float tuning record of lbl_8038FBC8
+struct RPBoxTuningVec {
+    f32 x; // at 0x0
+    f32 y; // at 0x4
+    f32 z; // at 0x8
+};
+
+//! The mixed tuning record lbl_8038FBC8 holds at 0x148
+struct RPBoxTuningHead {
+    f32 unk00; // at 0x0
+    u32 unk04; // at 0x4
+    u32 unk08; // at 0x8
+    u32 unk0C; // at 0xC
+    f32 unk10; // at 0x10
+    f32 unk14; // at 0x14
+    f32 unk18; // at 0x18
+    f32 unk1C; // at 0x1C
+};
+
+// TODO(fork): only the tuning records the stage initialization copies are typed
 struct Unk8038FBC8Data {
     u8 pad000[0x148]; // at 0x0
-    u32 f148; // at 0x148
-    u32 f14C; // at 0x14C
-    u32 f150; // at 0x150
-    u32 f154; // at 0x154
-    u32 f158; // at 0x158
-    u32 f15C; // at 0x15C
-    u32 f160; // at 0x160
-    u32 f164; // at 0x164
-    u32 f168; // at 0x168
-    u32 f16C; // at 0x16C
-    u32 f170; // at 0x170
-    u32 f174; // at 0x174
-    u32 f178; // at 0x178
-    u32 f17C; // at 0x17C
-    u32 f180; // at 0x180
-    u32 f184; // at 0x184
-    u32 f188; // at 0x188
-    u32 f18C; // at 0x18C
-    u32 f190; // at 0x190
-    u32 f194; // at 0x194
-    u32 f198; // at 0x198
-    u32 f19C; // at 0x19C
-    u32 f1A0; // at 0x1A0
-    u32 f1A4; // at 0x1A4
-    u32 f1A8; // at 0x1A8
-    u32 f1AC; // at 0x1AC
-    u32 f1B0; // at 0x1B0
-    u32 f1B4; // at 0x1B4
-    u32 f1B8; // at 0x1B8
-    u32 f1BC; // at 0x1BC
-    u32 f1C0; // at 0x1C0
-    u32 f1C4; // at 0x1C4
-    u32 f1C8; // at 0x1C8
-    u32 f1CC; // at 0x1CC
-    u32 f1D0; // at 0x1D0
-    u32 f1D4; // at 0x1D4
-    u32 f1D8; // at 0x1D8
-    u32 f1DC; // at 0x1DC
-    u32 f1E0; // at 0x1E0
-    u32 f1E4; // at 0x1E4
-    u32 f1E8; // at 0x1E8
-    u32 f1EC; // at 0x1EC
-    u32 f1F0; // at 0x1F0
-    u32 f1F4; // at 0x1F4
-    u32 f1F8; // at 0x1F8
-    u32 f1FC; // at 0x1FC
-    u32 f200; // at 0x200
-    u32 f204; // at 0x204
-    u32 f208; // at 0x208
-    u32 f20C; // at 0x20C
-    u32 f210; // at 0x210
-    u32 f214; // at 0x214
-    u32 f218; // at 0x218
-    u32 f21C; // at 0x21C
-    u32 f220; // at 0x220
-    u32 f224; // at 0x224
+    RPBoxTuningHead unk148; // at 0x148
+    RPBoxTuningVec unk168[16]; // at 0x168
 };
-union Unk8038FBC8Bits {
-    u32 mBits;
-    f32 mFloat;
-};
-
-static inline f32 FloatFromBits(u32 bits) {
-    Unk8038FBC8Bits value;
-    value.mBits = bits;
-    return value.mFloat;
-}
-
 
 extern Unk8038FBC8Data lbl_8038FBC8;
 extern u8 lbl_803C8E14[];
@@ -378,7 +331,6 @@ extern "C" void* fn_802F6C20(void*, void*);
 extern "C" void* fn_80303B9C(void*, void*);
 extern "C" void* fn_80304604(void*);
 extern "C" void* fn_803048C4(void*);
-extern "C" void* fn_80306C24(void*);
 extern "C" void* fn_802D4E64(void*, void*, s32);
 extern "C" void* fn_803021B4(void*, void*, s32);
 extern "C" void fn_802E58DC();
@@ -398,7 +350,7 @@ extern "C" void fn_80301F0C(void*);
 extern "C" Unk802DDF2C* fn_802DDF2C(Unk802DDF2C* pObj, s32 arg1) {
     fn_801C2A20(pObj);
 
-    f32 zero = lbl_804C4E10;
+    f32 zero = 0.0f;
 
     pObj->vtable0 = (void*)lbl_803C8DD0;
     pObj->vtable10 = (void*)(lbl_803C8DD0 + 0x28);
@@ -533,8 +485,6 @@ struct Unk802E0364_Glb {
     char unkE0[0xFC - 0xE0];  // at 0xE0
     s32 unkFC;                // at 0xFC
 };
-
-// Extern Data
 
 /**
  * @brief Entry allocated by fn_802DF11C
@@ -738,22 +688,19 @@ extern "C" void* fn_802DE634(void* p, int freeFlag) {
     return pDtor((u8*)p - 0x10, freeFlag);
 }
 
-extern const f32 lbl_804C4F18;
-extern const f32 lbl_804C4F1C;
-
 /**
  * @brief Rebuilds the nine matrices of a pair's model from its control points
  */
 // TODO(fork): 96.69% registers: the FPR map around the two virtual calls and
 // the k multiply still differs
-extern "C" void fn_802DE63C(RPBoxStagePair* pPair, RPGrpModel* pModel) {
-    if (pModel == pPair->mp8) {
-        f32 scale = lbl_804C4F18;
+void RPBoxStagePair::EditWorldMtx(RPGrpModel* pModel) {
+    if (pModel == mpModels[0]) {
+        f32 scale = -1.0f;
         nw4r::math::VEC3 axisZ;
 
-        f32 z = scale * pPair->mAxisZ.z;
-        f32 y = scale * pPair->mAxisZ.y;
-        f32 x = scale * pPair->mAxisZ.x;
+        f32 z = scale * mAxisZ.z;
+        f32 y = scale * mAxisZ.y;
+        f32 x = scale * mAxisZ.x;
         axisZ.x = x;
         axisZ.y = y;
         axisZ.z = z;
@@ -764,8 +711,8 @@ extern "C" void fn_802DE63C(RPBoxStagePair* pPair, RPGrpModel* pModel) {
             if (i < 8) {
                 nw4r::math::VEC3 diff;
                 nw4r::math::VEC3* pDiff = nw4r::math::VEC3Sub(
-                    &diff, &pPair->mEntries[i + 1].mPos,
-                    &pPair->mEntries[i].mPos);
+                    &diff, &mEntries[i + 1].mPos,
+                    &mEntries[i].mPos);
 
                 pDiff = nw4r::math::VEC3Normalize(pDiff, pDiff);
                 if (pDiff != NULL) {
@@ -781,19 +728,19 @@ extern "C" void fn_802DE63C(RPBoxStagePair* pPair, RPGrpModel* pModel) {
                 RPUtlDohMath::MTX34Normalize(pMtx, pMtx, RPUtlDohMath::AxisOrder_XZ);
             }
 
-            pMtx->m[0][3] = pPair->mEntries[i].mPos.x;
-            pMtx->m[1][3] = pPair->mEntries[i].mPos.y;
-            pMtx->m[2][3] = pPair->mEntries[i].mPos.z;
+            pMtx->m[0][3] = mEntries[i].mPos.x;
+            pMtx->m[1][3] = mEntries[i].mPos.y;
+            pMtx->m[2][3] = mEntries[i].mPos.z;
         }
         return;
     }
 
-    if (pModel == pPair->mpC) {
-        f32 one = lbl_804C4F1C;
+    if (pModel == mpModels[1]) {
+        f32 one = 8.5f;
 
         for (u16 i = 0; i < 9; i++) {
             nw4r::math::MTX34* pDst = pModel->ReferWorldMtx(i);
-            const nw4r::math::MTX34* pSrc = pPair->mp8->GetWorldMtx(i);
+            const nw4r::math::MTX34* pSrc = mpModels[0]->GetWorldMtx(i);
 
             if (i != 0 && i < 8) {
                 PSMTXCopy(pSrc->m, pDst->m);
@@ -840,64 +787,33 @@ extern "C" void* fn_802DDED0(void* pObj, int freeFlag) {
     return pObj;
 }
 
-extern "C" void* fn_802DF090(void* pObj, int flag);
-extern "C" void fn_802DF0D0(Unk802DD558* pObj);
 extern "C" void* fn_802CA910(const char* pName);
 
 extern const u8 lbl_8038FF40[];
-extern u8 lbl_803C9128[];
-extern const char* lbl_804BE8F8[2];
 extern const u16 lbl_804C53D0;
-
-/**
- * @brief Object built by fn_802DEFBC and destroyed by fn_802E0D6C
- */
-struct Unk802DEFBC_Obj {
-    void* vtable;          // at 0x0
-    u8 flag;               // at 0x4
-    u8 pad5[3];            // at 0x5
-    RPGrpModel* models[2]; // at 0x8
-    u8 entries[9][0x30];   // at 0x10
-    u8 pad1C0[0x1D8 - 0x1C0];
-};
-
-// Retail calls it from fn_802E071C instead of inlining it
-extern "C" void* fn_802DEFBC(Unk802DEFBC_Obj* pObj, u8 flag)
-    DECOMP_DONT_INLINE;
 
 /**
  * @brief Builds the object's entries and models
  */
-// TODO(fork): 95.83% registers: retail keeps the index scaled and the base apart, one more saved register
-extern "C" void* fn_802DEFBC(Unk802DEFBC_Obj* pObj, u8 flag) {
-    pObj->flag = flag;
-    pObj->vtable = (void*)lbl_803C9128;
-    __construct_array(pObj->entries, (void*)fn_802DF0D0, (void*)fn_802DF090,
-                      0x30, 9);
+RPBoxStagePair::RPBoxStagePair(u8 index) : mIndex(index) {
+    static const char* sNames[] = {"box_rope", "box_rope_kage"};
 
     RPGrpModelResManager* pResMgr = RPGrpModelResManager::GetCurrent();
     RPGrpHandle handle = pResMgr->CreateData(
         RPGrpModelResManager::Type_ResFile,
         fn_802CA910((const char*)lbl_8038FF40 + 0x186), 0);
 
-    u16 frames = lbl_804C53D0;
     for (int i = 0; i < 2; i++) {
-        RPGrpModel* pModel =
-            RPGrpModel::Construct(handle, lbl_804BE8F8[i], 3, 0, 0);
-        pObj->models[i] = pModel;
-        pModel->CreateRecord(frames);
+        mpModels[i] = RPGrpModel::Construct(handle, sNames[i], 3, 0, 0);
+        mpModels[i]->CreateRecord(lbl_804C53D0);
     }
-
-    return pObj;
 }
 
-extern const f32 lbl_804C4F38;
 extern const u8 lbl_8038FF00[];
 extern const u8 lbl_8038FF10[];
 
 extern f32 lbl_804BDC2C;
 extern f32 lbl_804BDC30;
-extern const f32 lbl_804C4F18;
 extern const u8 lbl_8038FE88[];
 extern const u8 lbl_8038FE94[];
 
@@ -906,8 +822,8 @@ extern const u8 lbl_8038FE94[];
  *
  * @param p Stage object
  */
-// TODO(fork): 92.17% registers: the tail loop's FPR map differs (the k value
-// is kept live) and the two pointer increments are ordered apart
+// TODO(fork): 99.65% registers: six fmadds in the tail loop have their
+// multiply operands swapped (k first where retail has the component first)
 extern "C" void fn_802DEB34(RPBoxStagePair* pPair) {
     nw4r::math::VEC3 vecs[9];
     int i;
@@ -929,7 +845,7 @@ extern "C" void fn_802DEB34(RPBoxStagePair* pPair) {
         nw4r::math::VEC3Sub(&diff, &pPair->mEntries[i].mPos,
                             &pPair->mEntries[i + 1].mPos);
 
-        if (pPair->unk4 == 0 || pPair->unk4 == 2) {
+        if (pPair->mIndex == 0 || pPair->mIndex == 2) {
             diff.x = 0.0f;
         } else {
             diff.z = 0.0f;
@@ -943,29 +859,28 @@ extern "C" void fn_802DEB34(RPBoxStagePair* pPair) {
         nw4r::math::VEC3 scaled;
         for (int j = 0; j < 2; j++) {
             nw4r::math::VEC3Scale(&scaled, &norm,
-                                  j == 0 ? lbl_804C4F18 : lbl_804C4F34);
+                                  j == 0 ? -1.0f : 1.0f);
             nw4r::math::VEC3Add(&vecs[i + j], &vecs[i + j], &scaled);
         }
     }
 
     for (i = 1; i < 8; i++) {
-        f32 k = lbl_804BDC2C * lbl_804BDC30;
-
         pPair->mEntries[i].mUnk0C.x *= ((f32*)lbl_8038FE94)[0];
         pPair->mEntries[i].mUnk0C.y *= ((f32*)lbl_8038FE94)[1];
         pPair->mEntries[i].mUnk0C.z *= ((f32*)lbl_8038FE94)[2];
 
-        f32 x = vecs[i].x * k + pPair->mEntries[i].mUnk0C.x;
-        f32 y = vecs[i].y * k + pPair->mEntries[i].mUnk0C.y;
-        f32 z = vecs[i].z * k + pPair->mEntries[i].mUnk0C.z;
-        pPair->mEntries[i].mUnk0C.x = x;
-        pPair->mEntries[i].mUnk0C.y = y;
-        pPair->mEntries[i].mUnk0C.z = z;
+        f32 k = lbl_804BDC2C * lbl_804BDC30;
+        pPair->mEntries[i].mUnk0C.x =
+            vecs[i].x * k + pPair->mEntries[i].mUnk0C.x;
+        pPair->mEntries[i].mUnk0C.y =
+            vecs[i].y * k + pPair->mEntries[i].mUnk0C.y;
+        pPair->mEntries[i].mUnk0C.z =
+            vecs[i].z * k + pPair->mEntries[i].mUnk0C.z;
 
         k = lbl_804BDC2C * lbl_804BDC30;
-        pPair->mEntries[i].mPos.x += x * k;
-        pPair->mEntries[i].mPos.y += y * k;
-        pPair->mEntries[i].mPos.z += z * k;
+        pPair->mEntries[i].mPos.x += pPair->mEntries[i].mUnk0C.x * k;
+        pPair->mEntries[i].mPos.y += pPair->mEntries[i].mUnk0C.y * k;
+        pPair->mEntries[i].mPos.z += pPair->mEntries[i].mUnk0C.z * k;
     }
 }
 
@@ -1018,7 +933,7 @@ struct Unk802DEDDC_Obj {
  */
 extern "C" void fn_802DEDDC(Unk802DEDDC_Obj* pObj) {
     Mtx mtx;
-    PSMTXRotRad(mtx, 0x79, lbl_804C4F38 * ((f32*)lbl_8038FF00)[pObj->unk4]);
+    PSMTXRotRad(mtx, 0x79, 0.017453292f * ((f32*)lbl_8038FF00)[pObj->unk4]);
 
     s32 idx = pObj->unk4;
     nw4r::math::VEC3* pBase = (nw4r::math::VEC3*)lbl_8038FF10;
@@ -1030,7 +945,7 @@ extern "C" void fn_802DEDDC(Unk802DEDDC_Obj* pObj) {
     pObj->unk1CC.x = mtx[0][2];
     pObj->unk1CC.y = mtx[1][2];
     pObj->unk1CC.z = mtx[2][2];
-    pObj->unk1CC *= lbl_804C4F18;
+    pObj->unk1CC *= -1.0f;
 
     for (int i = 0; i < 2; i++) {
         pObj->models[i]->unk2 = 0;
@@ -1048,7 +963,7 @@ extern "C" void fn_802DEDDC(Unk802DEDDC_Obj* pObj) {
         ((RPGrpModel*)pObj->models[i])->SetCallback((IRPGrpModelCallback*)pObj);
     }
 
-    f32 value = lbl_804C4F20;
+    f32 value = 0.0f;
 
     for (int i = 0; i < 9; i++) {
         const nw4r::math::MTX34* pMtx =
@@ -1070,27 +985,22 @@ extern "C" void fn_802DEDDC(Unk802DEDDC_Obj* pObj) {
 }
 
 /**
- * @brief Deleting destructor stub
+ * @brief Destructor
  */
-extern "C" void* fn_802DF090(void* pObj, int flag) {
-    if (pObj != NULL && flag > 0) {
-        ::operator delete(pObj);
-    }
-    return pObj;
-}
+RPBoxStageEntry::~RPBoxStageEntry() {}
 
 /**
  * @brief Clears the floating-point fields of the object
  */
-extern "C" void fn_802DF0D0(Unk802DD558* pObj) {
-    f32 value = lbl_804C4F20;
+RPBoxStageEntry::RPBoxStageEntry() {
+    f32 value = 0.0f;
 
-    pObj->unk2C = value;
-    pObj->unk28 = value;
-    pObj->unk24 = value;
-    pObj->flt20 = value;
-    pObj->unk1C = value;
-    pObj->unk18 = value;
+    mMax.z = value;
+    mMax.y = value;
+    mMax.x = value;
+    mMin.z = value;
+    mMin.y = value;
+    mMin.x = value;
 }
 
 /**
@@ -1102,7 +1012,7 @@ extern "C" void fn_802DF0F0() {}
  * @brief Resets the object
  */
 extern "C" void fn_802DF0F4(Unk802DD558* pObj) {
-    f32 value = lbl_804C4F20;
+    f32 value = 0.0f;
 
     pObj->unk20 = 0;
     pObj->unk38 = value;
@@ -1144,7 +1054,6 @@ extern "C" void fn_802DF590(RPBoxStage* pObj) {
     Mtx mtx;
     PSMTXTrans(mtx, 0.0f, 55.0f, 0.0f);
 
-
     bool clipped = RPGrpRenderer::GetCurrentView()->Clip(nw4r::math::VEC3(mtx[0][3], mtx[1][3], mtx[2][3]), 35.0f);
     RPGrpModel* pPart = pObj->mpModels[2];
     if (!clipped) {
@@ -1155,17 +1064,17 @@ extern "C" void fn_802DF590(RPBoxStage* pObj) {
 
     RPBoxStagePair* pPair;
     pPair = pObj->mpPair[0];
-    pPair->mp8->mFlags |= 1;
-    pPair->mpC->mFlags |= 1;
+    pPair->mpModels[0]->mFlags |= 1;
+    pPair->mpModels[1]->mFlags |= 1;
     pPair = pObj->mpPair[1];
-    pPair->mp8->mFlags |= 1;
-    pPair->mpC->mFlags |= 1;
+    pPair->mpModels[0]->mFlags |= 1;
+    pPair->mpModels[1]->mFlags |= 1;
     pPair = pObj->mpPair[2];
-    pPair->mp8->mFlags |= 1;
-    pPair->mpC->mFlags |= 1;
+    pPair->mpModels[0]->mFlags |= 1;
+    pPair->mpModels[1]->mFlags |= 1;
     pPair = pObj->mpPair[3];
-    pPair->mp8->mFlags |= 1;
-    pPair->mpC->mFlags |= 1;
+    pPair->mpModels[0]->mFlags |= 1;
+    pPair->mpModels[1]->mFlags |= 1;
     pObj->mpModels[3]->mFlags |= 1;
     pObj->mpModels[4]->mFlags |= 1;
     pObj->mpModels[5]->mFlags |= 1;
@@ -1180,8 +1089,8 @@ extern "C" void fn_802DF590(RPBoxStage* pObj) {
                     pPair = pObj->mpPair[j];
                     if (nw4r::math::VEC3Dot(&pPair->mAxisZ,
                                             &pCamera->mForward) >= 0.5f) {
-                        pPair->mp8->mFlags &= 0xFFFE;
-                        pPair->mpC->mFlags &= 0xFFFE;
+                        pPair->mpModels[0]->mFlags &= 0xFFFE;
+                        pPair->mpModels[1]->mFlags &= 0xFFFE;
                     }
                 }
                 for (int j = 3; j <= 6; j++) {
@@ -1215,17 +1124,17 @@ extern "C" void fn_802DF8D8(RPBoxStage* pObj) {
             pObj->mpModels[2]->mFlags &= 0xFFFE;
 
             pPair = pObj->mpPair[0];
-            pPair->mp8->mFlags |= 1;
-            pPair->mpC->mFlags |= 1;
+            pPair->mpModels[0]->mFlags |= 1;
+            pPair->mpModels[1]->mFlags |= 1;
             pPair = pObj->mpPair[1];
-            pPair->mp8->mFlags |= 1;
-            pPair->mpC->mFlags |= 1;
+            pPair->mpModels[0]->mFlags |= 1;
+            pPair->mpModels[1]->mFlags |= 1;
             pPair = pObj->mpPair[2];
-            pPair->mp8->mFlags |= 1;
-            pPair->mpC->mFlags |= 1;
+            pPair->mpModels[0]->mFlags |= 1;
+            pPair->mpModels[1]->mFlags |= 1;
             pPair = pObj->mpPair[3];
-            pPair->mp8->mFlags |= 1;
-            pPair->mpC->mFlags |= 1;
+            pPair->mpModels[0]->mFlags |= 1;
+            pPair->mpModels[1]->mFlags |= 1;
 
             pObj->mpModels[3]->mFlags |= 1;
             pObj->mpModels[4]->mFlags |= 1;
@@ -1268,20 +1177,20 @@ extern "C" RPBoxStage* fn_802DFA50(RPBoxStage* pObj, f32 value) {
     }
 
     RPBoxStagePair* pPair = pObj->mpPair[0];
-    pPair->mp8->mpRecord->SetFrame(value);
-    pPair->mpC->mpRecord->SetFrame(value);
+    pPair->mpModels[0]->mpRecord->SetFrame(value);
+    pPair->mpModels[1]->mpRecord->SetFrame(value);
 
     pPair = pObj->mpPair[1];
-    pPair->mp8->mpRecord->SetFrame(value);
-    pPair->mpC->mpRecord->SetFrame(value);
+    pPair->mpModels[0]->mpRecord->SetFrame(value);
+    pPair->mpModels[1]->mpRecord->SetFrame(value);
 
     pPair = pObj->mpPair[2];
-    pPair->mp8->mpRecord->SetFrame(value);
-    pPair->mpC->mpRecord->SetFrame(value);
+    pPair->mpModels[0]->mpRecord->SetFrame(value);
+    pPair->mpModels[1]->mpRecord->SetFrame(value);
 
     pPair = pObj->mpPair[3];
-    pPair->mp8->mpRecord->SetFrame(value);
-    pPair->mpC->mpRecord->SetFrame(value);
+    pPair->mpModels[0]->mpRecord->SetFrame(value);
+    pPair->mpModels[1]->mpRecord->SetFrame(value);
 
     return pObj;
 }
@@ -1295,20 +1204,20 @@ extern "C" RPBoxStage* fn_802DFB30(RPBoxStage* pObj, u16 id) {
     }
 
     RPBoxStagePair* pPair = pObj->mpPair[0];
-    pPair->mp8->mpRecord->SetIndex(id);
-    pPair->mpC->mpRecord->SetIndex(id);
+    pPair->mpModels[0]->mpRecord->SetIndex(id);
+    pPair->mpModels[1]->mpRecord->SetIndex(id);
 
     pPair = pObj->mpPair[1];
-    pPair->mp8->mpRecord->SetIndex(id);
-    pPair->mpC->mpRecord->SetIndex(id);
+    pPair->mpModels[0]->mpRecord->SetIndex(id);
+    pPair->mpModels[1]->mpRecord->SetIndex(id);
 
     pPair = pObj->mpPair[2];
-    pPair->mp8->mpRecord->SetIndex(id);
-    pPair->mpC->mpRecord->SetIndex(id);
+    pPair->mpModels[0]->mpRecord->SetIndex(id);
+    pPair->mpModels[1]->mpRecord->SetIndex(id);
 
     pPair = pObj->mpPair[3];
-    pPair->mp8->mpRecord->SetIndex(id);
-    pPair->mpC->mpRecord->SetIndex(id);
+    pPair->mpModels[0]->mpRecord->SetIndex(id);
+    pPair->mpModels[1]->mpRecord->SetIndex(id);
 
     return pObj;
 }
@@ -1318,48 +1227,39 @@ extern RPBoxBallModelList* lbl_804BF6B8;
 /**
  * @brief Appends the stage's models to the global model list
  */
-// TODO(fork): 98.15% registers: the list append and the model reload take other registers
+// TODO(fork): 98.61% registers: the loop counter and the model walker take
+// each other's registers in both loops
 extern "C" void fn_802DFC10(RPBoxStage* pObj) {
+    int i;
+    int j;
     switch (pObj->mMode) {
     case 0: {
-        int i;
-        u8* pCur = (u8*)pObj;
-
         for (i = 0; i < 7; i++) {
             if (i <= 2) {
-                ((RPGrpModel*)*(void**)(pCur + 0x18))->UpdateFrame();
-                ((RPGrpModel*)*(void**)(pCur + 0x18))->Calc();
+                pObj->mpModels[i]->UpdateFrame();
+                pObj->mpModels[i]->Calc();
             }
 
             RPBoxBallModelList* pList = lbl_804BF6B8;
-            pList->mpModels[pList->mNum++] = (RPGrpModel*)*(void**)(pCur + 0x18);
-
-            pCur += 4;
+            pList->mpModels[pList->mNum++] = pObj->mpModels[i];
         }
 
-        for (i = 0; i < 4; i++) {
-            u8* pEntry = (u8*)*(void**)((u8*)pObj + 0x38);
-
-            for (int j = 0; j < 2; j++) {
-                ((RPGrpModel*)*(void**)(pEntry + 0x8))->Calc();
-
-                RPBoxBallModelList* pList = lbl_804BF6B8;
-                pList->mpModels[pList->mNum++] = (RPGrpModel*)*(void**)(pEntry + 0x8);
-
-                pEntry += 4;
+        for (j = 0; j < 4; j++) {
+            RPBoxStagePair* pPair = pObj->mpPair[j];
+            for (i = 0; i < 2; i++) {
+                pPair->mpModels[i]->Calc();
+            RPBoxBallModelList* pList = lbl_804BF6B8;
+            pList->mpModels[pList->mNum++] = pPair->mpModels[i];
             }
-
-            pObj = (RPBoxStage*)((u8*)pObj + 4);
         }
         break;
     }
     case 1: {
-        u8* pBase = (u8*)pObj + 0x1C;
-
-        ((RPGrpModel*)*(void**)((u8*)pObj + 0x34))->Calc();
-
-        RPBoxBallModelList* pList = lbl_804BF6B8;
-        pList->mpModels[pList->mNum++] = (RPGrpModel*)*(void**)(pBase + 0x18);
+        for (i = 7; i < 8; i++) {
+            pObj->mpModels[i]->Calc();
+            RPBoxBallModelList* pList = lbl_804BF6B8;
+            pList->mpModels[pList->mNum++] = pObj->mpModels[i];
+        }
 
         fn_802ECAC8(*(void**)((u8*)lbl_804BF958 + 0xA4));
         break;
@@ -1368,21 +1268,21 @@ extern "C" void fn_802DFC10(RPBoxStage* pObj) {
 }
 
 extern f32 lbl_804BDC30;
-extern const f32 lbl_804C4F24;
-extern const f32 lbl_804C4F28;
 
 /**
  * @brief Applies the cross product and magnitude of the entries' vectors
  */
-// TODO(fork): 96.49% registers: the pair pointers are materialized in another order
+// TODO(fork): 99.05% registers: the outer counter, the pair walker and the
+// inner counter take each other's registers
 extern "C" void fn_802DFD4C(RPBoxStage* pObj) {
+    int i;
     switch (pObj->mMode) {
     case 0: {
-        f32 scaleA = lbl_804C4F24;
-        f32 scaleB = lbl_804C4F28;
-        f32 threshold = lbl_804C4F20;
+        f32 scaleA = -0.004f;
+        f32 threshold = 0.0f;
+        f32 scaleB = 5.0f;
 
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             u8* p = (u8*)pObj->mpPair[i];
             nw4r::math::VEC3 sum;
             nw4r::math::VEC3 cross;
@@ -1390,9 +1290,9 @@ extern "C" void fn_802DFD4C(RPBoxStage* pObj) {
             PSVECCrossProduct((Vec*)(p + 0x1C0), (Vec*)(p + 0x1CC),
                               (Vec*)&cross);
 
+            u8* pEntry = p + 0x30;
             nw4r::math::VEC3* pSrc = (nw4r::math::VEC3*)(p + 0x40);
             nw4r::math::VEC3* pDst = pSrc;
-            u8* pEntry = p + 0x30;
 
             for (int j = 1; j < 8; j++) {
                 sum.x = *(f32*)(pEntry + 0x28) + *(f32*)(pEntry + 0x34);
@@ -1424,14 +1324,14 @@ extern "C" void fn_802DFD4C(RPBoxStage* pObj) {
 }
 
 extern "C" void fn_802DFEDC(RPBoxStage* pObj, void* pArg) {
-    fn_801C0FF4(pArg, pObj->mpObject, lbl_804C4F34);
+    fn_801C0FF4(pArg, pObj->mpObject, 1.0f);
 
     switch (pObj->mMode) {
     case 0:
         break;
     case 1:
         for (int i = 0; i < 5; i++) {
-            fn_801C0FF4(pArg, pObj->mpObjects[i], lbl_804C4F34);
+            fn_801C0FF4(pArg, pObj->mpObjects[i], 1.0f);
         }
         break;
     }
@@ -1441,14 +1341,14 @@ extern "C" void fn_802DFEDC(RPBoxStage* pObj, void* pArg) {
  * @brief Sets the value of the object's ground and of its five entries
  */
 extern "C" void fn_802DFF60(RPBoxStage* pObj, void* pArg) {
-    fn_801C01C8(pArg, pObj->mpObject, lbl_804C4F34);
+    fn_801C01C8(pArg, pObj->mpObject, 1.0f);
 
     switch (pObj->mMode) {
     case 0:
         break;
     case 1:
         for (int i = 0; i < 5; i++) {
-            fn_801C01C8(pArg, pObj->mpObjects[i], lbl_804C4F34);
+            fn_801C01C8(pArg, pObj->mpObjects[i], 1.0f);
         }
         break;
     }
@@ -1471,10 +1371,8 @@ extern "C" void fn_802E02E8(RPBoxStage* pObj) {
     pObj->mpObject->VF_0x10();
 }
 
-
 extern "C" void* fn_802CA8D0(const char* pName);
 extern const char* lbl_803C90B8[7];
-extern const char* lbl_804BE8D8;
 
 //! Horizontal direction of a ring corner
 struct Unk802E071C_Dir {
@@ -1488,9 +1386,8 @@ extern const Unk802E071C_Dir lbl_8038FEA0[4];
  */
 struct Unk802E071C {
     u8 pad00[0x18];               // at 0x0
-    RPGrpModel* mpModels[7];      // at 0x18
-    RPGrpModel* mpExtraModel;     // at 0x34
-    Unk802DEFBC_Obj* mpRopes[4];  // at 0x38
+    RPGrpModel* mpModels[8];      // at 0x18
+    RPBoxStagePair* mpRopes[4];  // at 0x38
     RPGrpHandle mHandle;          // at 0x48
     RPGrpHandle mExtraHandle;     // at 0x4A
     nw4r::math::VEC3 mCorners[4]; // at 0x4C
@@ -1504,10 +1401,12 @@ struct Unk802E071C {
 // TODO(fork): 94.58% codegen: retail passes a fifth zero argument to
 // RegistFromResFile and loads the 0xE and 2 layer values before Construct
 extern "C" void fn_802E071C(Unk802E071C* pObj) {
+    static const char* sGymNames[] = {"box_gym"};
+
     RPGrpModelResManager* pResMgr = RPGrpModelResManager::GetCurrent();
     RPGrpHandle handle = pResMgr->CreateData(
         RPGrpModelResManager::Type_ResFile,
-        fn_802CA910((const char*)lbl_8038FF40 + 0x186), 0);
+        fn_802CA910("G3D/box_ring.brres"), 0);
     pObj->mHandle = handle;
 
     for (int i = 0; i < 7; i++) {
@@ -1535,12 +1434,12 @@ extern "C" void fn_802E071C(Unk802E071C* pObj) {
     pObj->mpModels[1]->GetModelAnm()->CreateBuffer(RPGrpModelAnm::Anm_TexPat,
                                                    1);
     pObj->mpModels[1]->GetModelAnm()->RegistFromResFile(
-        RPGrpModelAnm::Anm_TexSrt, 0, handle, (const char*)lbl_8038FF40 + 9);
+        RPGrpModelAnm::Anm_TexSrt, 0, handle, "box_hall");
     pObj->mpModels[1]->GetModelAnm()->RegistFromResFile(
         RPGrpModelAnm::Anm_TexSrt, 1, handle,
-        (const char*)lbl_8038FF40 + 0x1A2);
+        "box_hall2");
     pObj->mpModels[1]->GetModelAnm()->RegistFromResFile(
-        RPGrpModelAnm::Anm_TexPat, 0, handle, (const char*)lbl_8038FF40 + 9);
+        RPGrpModelAnm::Anm_TexPat, 0, handle, "box_hall");
 
     pObj->mpModels[2]->unk3 = 1;
     pObj->mpModels[2]->unk4 = 1;
@@ -1548,29 +1447,24 @@ extern "C" void fn_802E071C(Unk802E071C* pObj) {
                                                    1);
     pObj->mpModels[2]->GetModelAnm()->RegistFromResFile(
         RPGrpModelAnm::Anm_TexSrt, 0, handle,
-        (const char*)lbl_8038FF40 + 0x12);
+        "box_light");
     pObj->mpModels[2]->GetModelAnm()->Start(RPGrpModelAnm::Anm_TexSrt, 0,
                                             0.0f);
 
     for (int i = 0; i < 4; i++) {
-        Unk802DEFBC_Obj* pRope =
-            static_cast<Unk802DEFBC_Obj*>(operator new(sizeof(Unk802DEFBC_Obj)));
-
-        if (pRope != NULL) {
-            pRope = static_cast<Unk802DEFBC_Obj*>(fn_802DEFBC(pRope, i));
-        }
-
-        pObj->mpRopes[i] = pRope;
+        pObj->mpRopes[i] = new RPBoxStagePair(i);
     }
 
     handle = pResMgr->CreateData(
         RPGrpModelResManager::Type_ResFile,
-        fn_802CA8D0((const char*)lbl_8038FF40 + 0x1AC), 0);
+        fn_802CA8D0("G3D/box_gym.brres"), 0);
     pObj->mExtraHandle = handle;
 
-    pObj->mpExtraModel = RPGrpModel::Construct(handle, lbl_804BE8D8, 3, 0, 0);
-    pObj->mpExtraModel->unk3 = 0xE;
-    pObj->mpExtraModel->unk4 = 2;
+    for (int i = 7; i < 8; i++) {
+        pObj->mpModels[i] = RPGrpModel::Construct(handle, sGymNames[i - 7], 3, 0, 0);
+        pObj->mpModels[i]->unk3 = 0xE;
+        pObj->mpModels[i]->unk4 = 2;
+    }
 }
 
 /**
@@ -1583,22 +1477,22 @@ extern "C" void fn_802E071C(Unk802E071C* pObj) {
  * @param pPair Stage pair
  * @param pHit Hit sphere
  */
-// TODO(fork): 90.59% registers: loop-invariant constants (0.5, -0.5, 0.0,
-// unk44) are reloaded instead of hoisted, and the bounds base is at 0x10
+// TODO(fork): 97.87% registers: the entry bounds are addressed from
+// &mEntries[i] where retail keeps a separate i*0x30 induction, and retail
+// re-reads the point in each bounds block where this keeps it live
 extern "C" void fn_802DE868(RPBoxStagePair* pPair, Unk803C9080* pHit) {
     nw4r::math::VEC3 point;
     nw4r::math::VEC2 hit;
     nw4r::math::VEC2 prev;
     nw4r::math::VEC2 cur;
-    RPBoxStageEntry* pEntry = pPair->mEntries;
 
     hit.x = nw4r::math::VEC3Dot(&pPair->mAxisX, &pHit->mPos);
     hit.y = nw4r::math::VEC3Dot(&pPair->mAxisZ, &pHit->mPos);
     f32 radius = pHit->unk44;
 
     for (int i = 0; i < 9; i++) {
-        cur.x = nw4r::math::VEC3Dot(&pPair->mAxisX, &pEntry->mPos);
-        cur.y = nw4r::math::VEC3Dot(&pPair->mAxisZ, &pEntry->mPos);
+        cur.x = nw4r::math::VEC3Dot(&pPair->mAxisX, &pPair->mEntries[i].mPos);
+        cur.y = nw4r::math::VEC3Dot(&pPair->mAxisZ, &pPair->mEntries[i].mPos);
 
         if (i > 0 && prev.x <= hit.x && hit.x < cur.x) {
             f32 t = (prev.y - cur.y) / (prev.x - cur.x);
@@ -1632,43 +1526,13 @@ extern "C" void fn_802DE868(RPBoxStagePair* pPair, Unk803C9080* pHit) {
 
                 nw4r::math::VEC3Scale(&point, &point, -0.5f);
 
-                if (point.x < pPair->mEntries[i].mMin.x) {
-                    pPair->mEntries[i].mMin.x = point.x;
-                } else if (point.x > pPair->mEntries[i].mMax.x) {
-                    pPair->mEntries[i].mMax.x = point.x;
-                }
-                if (point.y < pPair->mEntries[i].mMin.y) {
-                    pPair->mEntries[i].mMin.y = point.y;
-                } else if (point.y > pPair->mEntries[i].mMax.y) {
-                    pPair->mEntries[i].mMax.y = point.y;
-                }
-                if (point.z < pPair->mEntries[i].mMin.z) {
-                    pPair->mEntries[i].mMin.z = point.z;
-                } else if (point.z > pPair->mEntries[i].mMax.z) {
-                    pPair->mEntries[i].mMax.z = point.z;
-                }
-
-                if (point.x < pEntry[-1].mMin.x) {
-                    pEntry[-1].mMin.x = point.x;
-                } else if (point.x > pEntry[-1].mMax.x) {
-                    pEntry[-1].mMax.x = point.x;
-                }
-                if (point.y < pEntry[-1].mMin.y) {
-                    pEntry[-1].mMin.y = point.y;
-                } else if (point.y > pEntry[-1].mMax.y) {
-                    pEntry[-1].mMax.y = point.y;
-                }
-                if (point.z < pEntry[-1].mMin.z) {
-                    pEntry[-1].mMin.z = point.z;
-                } else if (point.z > pEntry[-1].mMax.z) {
-                    pEntry[-1].mMax.z = point.z;
-                }
+                pPair->mEntries[i].Add(point);
+                pPair->mEntries[i - 1].Add(point);
             }
         }
 
         prev.x = cur.x;
         prev.y = cur.y;
-        pEntry++;
     }
 }
 extern "C" void fn_80302A48(void* pArg, void* pScene, Vec* pPos);
@@ -1724,17 +1588,20 @@ struct Unk802DFFE4_Scene {
  * @param pStage Stage
  * @param pScene Boxing scene
  */
-// TODO(fork): 95.31% registers: retail clears unk40 and unk20 before the other
-// floats of the element, and two loop counters swap registers
+// TODO(fork): 95.41% registers: retail clears unk40 and unk20 before the other
+// floats of the element (the shared constructor's store order), and the loop
+// counters swap registers
 extern "C" void fn_802DFFE4(RPBoxStage* pStage, Unk802DFFE4_Scene* pScene) {
+    int i;
+
     fn_801C01C8(pScene->mpUnkE0->mpUnk270, pStage->mpObject, 1.0f);
     fn_801C0FF4(pScene->mpUnkE4->mpUnk4F4, pStage->mpObject, 1.0f);
 
-    for (int i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         fn_801C01C8(pScene->mpUnkE8[i]->mpUnk154, pStage->mpObject, 1.0f);
     }
 
-    for (int i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i++) {
         if (fn_801C0FF4(pScene->mpUnkF0[i]->mpUnk17C, pStage->mpObject,
                         1.0f) != 0) {
             pScene->mpUnkF0[i]->vf12(0x1000);
@@ -1756,7 +1623,7 @@ extern "C" void fn_802DFFE4(RPBoxStage* pStage, Unk802DFFE4_Scene* pScene) {
 
     switch (pStage->mMode) {
     case 0:
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             fn_802DE868(pStage->mpPair[i], &hit);
         }
         break;
@@ -1770,7 +1637,7 @@ extern "C" void fn_802DFFE4(RPBoxStage* pStage, Unk802DFFE4_Scene* pScene) {
 
     switch (pStage->mMode) {
     case 0:
-        for (int i = 0; i < 4; i++) {
+        for (i = 0; i < 4; i++) {
             fn_802DE868(pStage->mpPair[i], &hit);
         }
         break;
@@ -1891,77 +1758,25 @@ extern "C" void fn_802E0364(Unk802E0C58Obj* pObj) {
     pObject->mPos = vec;
 }
 
-
 /**
  * @brief Initializes the geometry and the sub-objects of the boxing stage
  */
-// TODO(fork): 78.90% layout: allocation side effects and object layouts are still approximate
+// TODO(fork): 83.67% big: copying the tuning records out of lbl_8038FBC8 into
+// locals of their own (RPBoxTuningHead, RPBoxTuningVec, see the type above) took
+// this body from 81.32 to 83.67 and left three things.
+// - The frame is 0x110 against retail's 0x130. Retail keeps two float constants
+//   live across the record block in f30 and f31 and saves both; this body keeps
+//   none, so 0x10 of the frame is the pairs of a save retail makes and 0x10 is
+//   the schedule of the record stores (retail stores 0x2BC and 0x2C0 some ten
+//   instructions after it loads them).
+// - Retail materialises one base per record (addi rX, r4, 0x168 ... 0x21C) and
+//   reads the members at 0x4/0x8 off it, so it holds a pointer to the record
+//   rather than indexing the table flat; twenty instructions hang on that.
+// - The allocation tail ends in a virtual call through the new object's member at
+//   0x144, slot 0xc, and not in the free functions fn_802D6DEC, fn_802D8598,
+//   fn_802D4CB8 and fn_80301F0C, so those four objects need their class before
+//   the tail can be written as constructors.
 extern "C" void fn_802DD558(Unk802DDF2C* pObj) {
-
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp1C;
-    f32 sp20;
-    f32 sp24;
-    f32 sp28;
-    f32 sp2C;
-    f32 sp30;
-    f32 sp34;
-    f32 sp38;
-    f32 sp3C;
-    f32 sp40;
-    f32 sp44;
-    f32 sp48;
-    f32 sp4C;
-    f32 sp50;
-    f32 sp54;
-    f32 sp58;
-    f32 sp5C;
-    f32 sp60;
-    f32 sp64;
-    f32 sp68;
-    f32 sp6C;
-    f32 sp70;
-    f32 sp74;
-    f32 sp78;
-    f32 sp7C;
-    f32 sp8;
-    f32 sp80;
-    f32 sp84;
-    f32 sp88;
-    f32 sp8C;
-    f32 sp90;
-    f32 sp94;
-    f32 sp98;
-    f32 sp9C;
-    f32 spA0;
-    f32 spA4;
-    f32 spA8;
-    f32 spAC;
-    f32 spB0;
-    f32 spB4;
-    f32 spB8;
-    f32 spBC;
-    f32 spC;
-    f32 spC0;
-    f32 spC4;
-    f32 spC8;
-    f32 spCC;
-    f32 spD0;
-    f32 spD8;
-    f32 spDC;
-    f32 spE0;
-    f32 spE4;
-    f32 spE8;
-    f32 spEC;
-    f32 spF0;
-    f32 spF4;
-    f32 temp_r11;
-    f32 temp_r4;
-    f32 temp_r7_4;
-    f32 temp_r8;
-    f32 temp_r9;
     pObj->unk1BC = 0xA;
     pObj->unk1BE = 0xA;
     pObj->unk1C0 = 2.0f;
@@ -1985,105 +1800,86 @@ extern "C" void fn_802DD558(Unk802DDF2C* pObj) {
     pObj->unk210 = 0.15f;
     pObj->unk214 = 0.0f;
     pObj->unk218 = 2.0f;
-    spD8 = FloatFromBits(lbl_8038FBC8.f148);
-    spE8 = FloatFromBits(lbl_8038FBC8.f158);
-    spEC = FloatFromBits(lbl_8038FBC8.f15C);
-    temp_r11 = FloatFromBits(lbl_8038FBC8.f14C);
-    spF0 = FloatFromBits(lbl_8038FBC8.f160);
-    temp_r9 = FloatFromBits(lbl_8038FBC8.f150);
-    temp_r8 = FloatFromBits(lbl_8038FBC8.f154);
-    spF4 = FloatFromBits(lbl_8038FBC8.f164);
-    pObj->unk244 = spD8;
-    pObj->unk248 = temp_r11;
-    pObj->unk24C = temp_r9;
-    pObj->unk250 = temp_r8;
-    pObj->unk254 = spE8;
-    pObj->unk258 = spEC;
-    pObj->unk25C = spF0;
-    pObj->unk260 = spF4;
-    spC8 = FloatFromBits(lbl_8038FBC8.f168);
-    spCC = FloatFromBits(lbl_8038FBC8.f16C);
-    spD0 = FloatFromBits(lbl_8038FBC8.f170);
-    spDC = temp_r11;
-    spE0 = temp_r9;
-    spE4 = temp_r8;
-    pObj->unk264 = spC8;
-    pObj->unk268 = spCC;
-    pObj->unk26C = spD0;
-    spBC = FloatFromBits(lbl_8038FBC8.f174);
-    spC0 = FloatFromBits(lbl_8038FBC8.f178);
-    spC4 = FloatFromBits(lbl_8038FBC8.f17C);
-    pObj->unk220 = spBC;
-    pObj->unk224 = spC0;
-    pObj->unk228 = spC4;
+    RPBoxTuningHead head = lbl_8038FBC8.unk148;
+    pObj->unk244 = head.unk00;
+    pObj->unk248 = head.unk04;
+    pObj->unk24C = head.unk08;
+    pObj->unk250 = head.unk0C;
+    pObj->unk254 = head.unk10;
+    pObj->unk258 = head.unk14;
+    pObj->unk25C = head.unk18;
+    pObj->unk260 = head.unk1C;
+
+    RPBoxTuningVec vec168 = lbl_8038FBC8.unk168[0];
+    pObj->unk264 = vec168.x;
+    pObj->unk268 = vec168.y;
+    pObj->unk26C = vec168.z;
+
+    RPBoxTuningVec vec174 = lbl_8038FBC8.unk168[1];
+    pObj->unk220 = vec174.x;
+    pObj->unk224 = vec174.y;
+    pObj->unk228 = vec174.z;
+
     pObj->unk234 = 6.0f;
     pObj->unk238 = 1.0f;
     pObj->unk23C = -0.7f;
     pObj->unk240 = 0.1f;
     pObj->unk270 = 0.7f;
     pObj->unk274 = 0.8f;
-    spB0 = FloatFromBits(lbl_8038FBC8.f180);
-    spB4 = FloatFromBits(lbl_8038FBC8.f184);
-    spB8 = FloatFromBits(lbl_8038FBC8.f188);
-    pObj->unk27C = spB0;
-    pObj->unk280 = spB4;
-    pObj->unk284 = spB8;
-    spA4 = FloatFromBits(lbl_8038FBC8.f18C);
-    spA8 = FloatFromBits(lbl_8038FBC8.f190);
-    spAC = FloatFromBits(lbl_8038FBC8.f194);
-    pObj->unk288 = spA4;
-    pObj->unk28C = spA8;
-    pObj->unk290 = spAC;
-    sp98 = FloatFromBits(lbl_8038FBC8.f198);
-    sp9C = FloatFromBits(lbl_8038FBC8.f19C);
-    spA0 = FloatFromBits(lbl_8038FBC8.f1A0);
-    pObj->unk294 = sp98;
-    pObj->unk298 = sp9C;
-    pObj->unk29C = spA0;
-    sp8C = FloatFromBits(lbl_8038FBC8.f1A4);
-    sp90 = FloatFromBits(lbl_8038FBC8.f1A8);
-    sp94 = FloatFromBits(lbl_8038FBC8.f1AC);
-    pObj->unk2A0 = sp8C;
-    pObj->unk2A4 = sp90;
-    pObj->unk2A8 = sp94;
-    sp80 = FloatFromBits(lbl_8038FBC8.f1B0);
-    sp84 = FloatFromBits(lbl_8038FBC8.f1B4);
-    sp88 = FloatFromBits(lbl_8038FBC8.f1B8);
-    pObj->unk2AC = sp80;
-    pObj->unk2B0 = sp84;
-    pObj->unk2B4 = sp88;
-    sp74 = FloatFromBits(lbl_8038FBC8.f1BC);
-    sp78 = FloatFromBits(lbl_8038FBC8.f1C0);
-    sp7C = FloatFromBits(lbl_8038FBC8.f1C4);
-    sp68 = 0.0f;
-    sp6C = 0.0f;
-    sp70 = 0.0f;
-    pObj->unk2B8 = sp74;
-    pObj->unk2BC = sp78;
-    pObj->unk2C0 = sp7C;
-    pObj->unk2C4 = sp68;
-    pObj->unk2C8 = sp6C;
-    pObj->unk2CC = sp70;
+
+    RPBoxTuningVec vec180 = lbl_8038FBC8.unk168[2];
+    pObj->unk27C = vec180.x;
+    pObj->unk280 = vec180.y;
+    pObj->unk284 = vec180.z;
+
+    RPBoxTuningVec vec18C = lbl_8038FBC8.unk168[3];
+    pObj->unk288 = vec18C.x;
+    pObj->unk28C = vec18C.y;
+    pObj->unk290 = vec18C.z;
+
+    RPBoxTuningVec vec198 = lbl_8038FBC8.unk168[4];
+    pObj->unk294 = vec198.x;
+    pObj->unk298 = vec198.y;
+    pObj->unk29C = vec198.z;
+
+    RPBoxTuningVec vec1A4 = lbl_8038FBC8.unk168[5];
+    pObj->unk2A0 = vec1A4.x;
+    pObj->unk2A4 = vec1A4.y;
+    pObj->unk2A8 = vec1A4.z;
+
+    RPBoxTuningVec vec1B0 = lbl_8038FBC8.unk168[6];
+    pObj->unk2AC = vec1B0.x;
+    pObj->unk2B0 = vec1B0.y;
+    pObj->unk2B4 = vec1B0.z;
+
+    RPBoxTuningVec vec1BC = lbl_8038FBC8.unk168[7];
+    pObj->unk2B8 = vec1BC.x;
+    pObj->unk2BC = vec1BC.y;
+    pObj->unk2C0 = vec1BC.z;
+
+    RPBoxTuningVec vec2C4 = {0.0f, 0.0f, 0.0f};
+    pObj->unk2C4 = vec2C4.x;
+    pObj->unk2C8 = vec2C4.y;
+    pObj->unk2CC = vec2C4.z;
+
     pObj->unk2D0 = 0.3f;
     pObj->unk2D4 = -0.1f;
-    sp5C = FloatFromBits(lbl_8038FBC8.f1C8);
-    sp60 = FloatFromBits(lbl_8038FBC8.f1CC);
-    sp64 = FloatFromBits(lbl_8038FBC8.f1D0);
-    pObj->unk2D8 = sp5C;
-    pObj->unk2DC = sp60;
-    pObj->unk2E0 = sp64;
-    sp50 = FloatFromBits(lbl_8038FBC8.f1D4);
-    sp54 = FloatFromBits(lbl_8038FBC8.f1D8);
-    sp58 = FloatFromBits(lbl_8038FBC8.f1DC);
-    pObj->unk2E4 = sp50;
-    pObj->unk2E8 = sp54;
-    pObj->unk2EC = sp58;
-    sp44 = FloatFromBits(lbl_8038FBC8.f1E0);
-    sp48 = FloatFromBits(lbl_8038FBC8.f1E4);
-    sp4C = FloatFromBits(lbl_8038FBC8.f1E8);
-    pObj->unk2F0 = sp44;
-    pObj->unk2F4 = sp48;
-    pObj->unk2F8 = sp4C;
+
+    RPBoxTuningVec vec1C8 = lbl_8038FBC8.unk168[8];
+    pObj->unk2D8 = vec1C8.x;
+    pObj->unk2DC = vec1C8.y;
+    pObj->unk2E0 = vec1C8.z;
+
+    RPBoxTuningVec vec1D4 = lbl_8038FBC8.unk168[9];
+    pObj->unk2E4 = vec1D4.x;
+    pObj->unk2E8 = vec1D4.y;
+    pObj->unk2EC = vec1D4.z;
+
+    RPBoxTuningVec vec1E0 = lbl_8038FBC8.unk168[10];
+    pObj->unk2F0 = vec1E0.x;
+    pObj->unk2F4 = vec1E0.y;
+    pObj->unk2F8 = vec1E0.z;
+
     pObj->unk2FC = 0.05f;
     pObj->unk300 = 0.05f;
     pObj->unk304 = 0.05f;
@@ -2091,27 +1887,25 @@ extern "C" void fn_802DD558(Unk802DDF2C* pObj) {
     pObj->unk30C = 0.0f;
     pObj->unk310 = 0.2f;
     pObj->unk314 = 0.2f;
-    sp38 = FloatFromBits(lbl_8038FBC8.f1EC);
-    sp3C = FloatFromBits(lbl_8038FBC8.f1F0);
-    sp40 = FloatFromBits(lbl_8038FBC8.f1F4);
-    pObj->unk318 = sp38;
-    pObj->unk31C = sp3C;
-    pObj->unk320 = sp40;
-    sp2C = FloatFromBits(lbl_8038FBC8.f1F8);
-    sp30 = FloatFromBits(lbl_8038FBC8.f1FC);
-    sp34 = FloatFromBits(lbl_8038FBC8.f200);
-    pObj->unk324 = sp2C;
-    pObj->unk328 = sp30;
+
+    RPBoxTuningVec vec1EC = lbl_8038FBC8.unk168[11];
+    pObj->unk318 = vec1EC.x;
+    pObj->unk31C = vec1EC.y;
+    pObj->unk320 = vec1EC.z;
+
+    RPBoxTuningVec vec1F8 = lbl_8038FBC8.unk168[12];
+    pObj->unk324 = vec1F8.x;
+    pObj->unk328 = vec1F8.y;
+    pObj->unk32C = vec1F8.z;
     pObj->unk330 = 2.0f;
-    pObj->unk32C = sp34;
     pObj->unk334 = 1.0f;
     pObj->unk338 = 0.5f;
-    sp20 = FloatFromBits(lbl_8038FBC8.f204);
-    sp24 = FloatFromBits(lbl_8038FBC8.f208);
-    sp28 = FloatFromBits(lbl_8038FBC8.f20C);
-    pObj->unk33C = sp20;
-    pObj->unk340 = sp24;
-    pObj->unk344 = sp28;
+
+    RPBoxTuningVec vec204 = lbl_8038FBC8.unk168[13];
+    pObj->unk33C = vec204.x;
+    pObj->unk340 = vec204.y;
+    pObj->unk344 = vec204.z;
+
     pObj->unk348 = 0.015f;
     pObj->unk34C = 0.1f;
     pObj->unk350 = 0.1f;
@@ -2119,20 +1913,17 @@ extern "C" void fn_802DD558(Unk802DDF2C* pObj) {
     pObj->unk358 = 0.8f;
     pObj->unk35C = 2.5f;
     pObj->unk360 = 3.0f;
-    sp14 = FloatFromBits(lbl_8038FBC8.f210);
-    sp18 = FloatFromBits(lbl_8038FBC8.f214);
-    sp1C = FloatFromBits(lbl_8038FBC8.f218);
-    pObj->unk384 = sp14;
-    pObj->unk388 = sp18;
-    pObj->unk38C = sp1C;
-    temp_r7_4 = FloatFromBits(lbl_8038FBC8.f220);
-    temp_r4 = FloatFromBits(lbl_8038FBC8.f224);
-    sp8 = FloatFromBits(lbl_8038FBC8.f21C);
-    spC = temp_r7_4;
-    sp10 = temp_r4;
-    pObj->unk390 = sp8;
-    pObj->unk394 = spC;
-    pObj->unk398 = sp10;
+
+    RPBoxTuningVec vec210 = lbl_8038FBC8.unk168[14];
+    pObj->unk384 = vec210.x;
+    pObj->unk388 = vec210.y;
+    pObj->unk38C = vec210.z;
+
+    RPBoxTuningVec vec21C = lbl_8038FBC8.unk168[15];
+    pObj->unk390 = vec21C.x;
+    pObj->unk394 = vec21C.y;
+    pObj->unk398 = vec21C.z;
+
     pObj->unk374 = 0x50;
     pObj->unk378 = 1.5f;
     pObj->unk37C = 1.5f;
@@ -2190,8 +1981,7 @@ extern "C" void fn_802DD558(Unk802DDF2C* pObj) {
     }
     pObj->unkD8 = p;
 
-    p = static_cast<Unk802DD558Alloc*>(::operator new(0x1C));
-    pObj->unkDC = fn_80306C24(p);
+    pObj->unkDC = new Unk803C9D38;
 
     p = static_cast<Unk802DD558Alloc*>(::operator new(0x500));
     if (p != NULL) {
@@ -2443,12 +2233,23 @@ extern const char* lbl_804BE8F0[2];
 /**
  * @brief Loads the stage scene resources for the current mode
  */
-// TODO(fork): 93.62% registers: the mode expression and the early manager
-// registers are coloured differently from retail, and the case 1 copy
-// temporaries start one register apart
+// TODO(fork): 98.94% registers: the mode test is retail's own shape once it is
+// written as two BOOLs assumed TRUE and cleared on failure, with the state read
+// declared after them and `mode != 0` on the store - that is what produces
+// retail's `li 1` pair, the assume-true ladder and the final neg/or/srwi
+// normalisation, and it took this body from 95.54 to 98.94. What is left is the
+// register map of the four live pointers: retail keeps the light manager in r31,
+// the light map in r30 and bloom in r29, this body swaps that order and puts the
+// light manager in r29 with the fog manager in r23 against retail's r26, which
+// also rotates the case 1 copy's 15 temporaries one register (ours starts at r4,
+// retail at r26)
 extern "C" void fn_802E03B8(Unk802E0C58Obj* pObj) {
+    BOOL mode = TRUE;
+    BOOL isMenu = TRUE;
     s32 state = static_cast<Unk802E0364_Glb*>(lbl_804BF958)->unkAC->unk0;
-    pObj->mMode = !(state != 2 && state != 3) || state == 4;
+    if (state != 2 && state != 3) isMenu = FALSE;
+    if (!isMenu && state != 4) mode = FALSE;
+    pObj->mMode = mode != 0;
 
     RPGrpModelScene* pScene =
         RPGrpModelManager::GetCurrent()->GetModelScene(0);
@@ -2474,10 +2275,10 @@ extern "C" void fn_802E03B8(Unk802E0C58Obj* pObj) {
         fn_801DABE8(pLightMgr, fn_802CA910(lbl_803C90D8[index]));
     }
 
-    fn_801DAABC(pLightMap->GetLightTextureManager(),
-                fn_802CA910(lbl_804BE8E8[pObj->mMode]));
-    fn_802328F4((u8*)pBloom->GetBloom() + 0x7C,
-                fn_802CA910(lbl_804BE8F0[pObj->mMode]));
+    void* pLightName = fn_802CA910(lbl_804BE8E8[pObj->mMode]);
+    fn_801DAABC(pLightMap->GetLightTextureManager(), pLightName);
+    void* pBloomName = fn_802CA910(lbl_804BE8F0[pObj->mMode]);
+    fn_802328F4((u8*)pBloom->GetBloom() + 0x7C, pBloomName);
 
     RPBoxStageObject* pObject = pObj->mpObject;
     pObject->unk4 = 3;
@@ -2546,7 +2347,6 @@ extern "C" void* fn_802E0D2C(void* pObj, int flag) {
     return pObj;
 }
 
-
 /**
  * @brief Destroys and optionally frees the specified object
  *
@@ -2577,20 +2377,6 @@ extern "C" void* fn_802E0BFC(void* pObj, int freeFlag) {
 }
 
 /**
- * @brief Destroys the array held by the object and optionally frees it
- *
- * @param pObj Object to destroy
- * @param freeFlag Whether the object should be freed
- * @return Destroyed object
+ * @brief Destructor
  */
-extern "C" void* fn_802E0D6C(void* pObj, int freeFlag) {
-    if (pObj != NULL) {
-        __destroy_arr((u8*)pObj + 0x10, (void*)fn_802DF090, 0x30, 9);
-
-        if (freeFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
+RPBoxStagePair::~RPBoxStagePair() {}

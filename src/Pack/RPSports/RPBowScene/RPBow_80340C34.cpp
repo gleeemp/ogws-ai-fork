@@ -48,7 +48,6 @@ extern "C" void fn_803281C4(Bowling::PhysicsBody* pBody,
                             const nw4r::math::VEC3& rPos,
                             const nw4r::math::VEC3& rImpulse, int arg1, int arg2,
                             f32 arg3);
-extern u8 lbl_803930E8[];
 extern "C" void* __construct_new_array(void* pArray, void* pCtor, void* pDtor,
                                        u32 elemSize, u32 count);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
@@ -249,13 +248,17 @@ struct PhysicsBodyFields {
  * @param pLane Lane the pin belongs to
  * @param pBody Pin body the lane keeps
  */
-// TODO(fork): 91.26% registers: the motion copies match; the remaining
-// difference is register and load order around the matrix constructor.
+// TODO(fork): 99.14% registers: the twelve transform loads are read into
+// locals, which is what makes retail's twelve stores to pOut a single run of
+// stfs after the loads. What is left is the front, where retail gives basisY.x
+// f0 and basisX.x f1 inside the matrix constructor and the damping values that
+// follow it f1..f3, while ours swaps those two and pushes the rest one register
+// down.
 extern "C" void fn_803415D8(nw4r::math::MTX34* pOut, LaneContext* pLane,
                             PhysicsBody* pBody) {
+    BowlingPhysicsData* pData = &gBowlingPhysicsData;
     PinPhysicsBody body;
     nw4r::math::VEC3 vec(0.0f, 0.0f, 0.0f);
-    BowlingPhysicsData* pData = &gBowlingPhysicsData;
 
     fn_8032A7E4((u8*)&body, &vec, pData->field_8C, pData->field_90,
                 pData->field_94, &pData->field_184, &pData->field_1C4,
@@ -296,18 +299,31 @@ extern "C" void fn_803415D8(nw4r::math::MTX34* pOut, LaneContext* pLane,
 
     *(PhysicsBodyFields*)pBody = *(const PhysicsBodyFields*)&body;
 
-    pOut->m[0][0] = pBody->basisX.x;
-    pOut->m[0][1] = pBody->basisY.x;
-    pOut->m[0][2] = pBody->basisZ.x;
-    pOut->m[0][3] = pBody->position.x;
-    pOut->m[1][0] = pBody->basisX.y;
-    pOut->m[1][1] = pBody->basisY.y;
-    pOut->m[1][2] = pBody->basisZ.y;
-    pOut->m[1][3] = pBody->position.y;
-    pOut->m[2][0] = pBody->basisX.z;
-    pOut->m[2][1] = pBody->basisY.z;
-    pOut->m[2][2] = pBody->basisZ.z;
-    pOut->m[2][3] = pBody->position.z;
+    f32 m00 = pBody->basisX.x;
+    f32 m01 = pBody->basisY.x;
+    f32 m02 = pBody->basisZ.x;
+    f32 m03 = pBody->position.x;
+    f32 m10 = pBody->basisX.y;
+    f32 m11 = pBody->basisY.y;
+    f32 m12 = pBody->basisZ.y;
+    f32 m13 = pBody->position.y;
+    f32 m20 = pBody->basisX.z;
+    f32 m21 = pBody->basisY.z;
+    f32 m22 = pBody->basisZ.z;
+    f32 m23 = pBody->position.z;
+
+    pOut->m[0][0] = m00;
+    pOut->m[0][1] = m01;
+    pOut->m[0][2] = m02;
+    pOut->m[0][3] = m03;
+    pOut->m[1][0] = m10;
+    pOut->m[1][1] = m11;
+    pOut->m[1][2] = m12;
+    pOut->m[1][3] = m13;
+    pOut->m[2][0] = m20;
+    pOut->m[2][1] = m21;
+    pOut->m[2][2] = m22;
+    pOut->m[2][3] = m23;
 }
 
 /**
@@ -339,8 +355,9 @@ struct ObstacleContactPoint {
  * @param pThrow Throw state of the ball
  * @param arg Unknown flag passed to the lane sweep
  */
-// TODO(fork): 89.65% registers: structure and control flow match; the
-// remaining difference is register allocation and stack slots.
+// TODO(fork): 94.38% registers: the triangle and element arrays are addressed
+// straight from the obstacle; what is left is register allocation and the two
+// stack slots this body spills where retail spills one.
 extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
                             ThrowContext* pThrow, bool arg) {
     pLane->pLaneBvhData->pObj1->pEntry->field_0x10 = pData->field_3C;
@@ -386,24 +403,26 @@ extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
         f32 maxDepth = 0.0f;
         nw4r::math::VEC3 hitPos;
         for (int j = 0; j < 12; j++) {
-            CollisionTriangleState& rTri = rObstacle.triangles[j];
             ObstacleContactPoint hit;
-            if (fn_803349E0(&hit, pLane->pBall->GetPosition(), &rTri.vec0,
-                            &rTri.cross0, &rTri.cross1, &rTri.cross2,
-                            &rTri.cross3, pLane->pBall->motion.field_0x0C,
-                            rTri.edgeBias) == 0) {
+            if (fn_803349E0(&hit, pLane->pBall->GetPosition(), &rObstacle.triangles[j].vec0,
+                            &rObstacle.triangles[j].cross0,
+                            &rObstacle.triangles[j].cross1,
+                            &rObstacle.triangles[j].cross2,
+                            &rObstacle.triangles[j].cross3,
+                            pLane->pBall->motion.field_0x0C,
+                            rObstacle.triangles[j].edgeBias) == 0) {
                 continue;
             }
 
-            f32 negDot = -nw4r::math::VEC3Dot(&rTri.cross0,
+            f32 negDot = -nw4r::math::VEC3Dot(&rObstacle.triangles[j].cross0,
                                               pLane->pBall->GetVelocity());
             f32 absDot = std::fabs(negDot);
-            if (absDot > maxDepth) {
+            if (maxDepth < absDot) {
                 maxDepth = absDot;
                 hitPos = nw4r::math::VEC3(pLane->throwContext.ballMtx.m[0][3],
                                           pLane->throwContext.ballMtx.m[1][3],
                                           pLane->throwContext.ballMtx.m[2][3]) +
-                         (-rTri.cross0) *
+                         (-rObstacle.triangles[j].cross0) *
                              (gBowlingPhysicsData.field_110 - hit.distance);
             }
 
@@ -412,7 +431,7 @@ extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
                     nw4r::math::VEC3(pLane->throwContext.ballMtx.m[0][3],
                                      pLane->throwContext.ballMtx.m[1][3],
                                      pLane->throwContext.ballMtx.m[2][3]) +
-                    rTri.cross0 * hit.distance;
+                    rObstacle.triangles[j].cross0 * hit.distance;
                 pos.y = 0.0f;
 
                 f32 factor = (pLane->field_0x20A4 - pLane->field_0x20A0) *
@@ -427,7 +446,7 @@ extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
                 }
 
                 nw4r::math::VEC3 impulse =
-                    (-rTri.cross0) * negDot * factor;
+                    (-rObstacle.triangles[j].cross0) * negDot * factor;
                 impulse.y = 0.0f;
 
                 fn_803281C4(&rObstacle.body, pos, impulse, 1, 1, -1.0f);
@@ -499,17 +518,16 @@ extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
 
     for (s32 i = 0; i < count; i++) {
         const LaneContact& rContact = contacts[i];
-        UnkA20& rElem = elems[i];
-        static_cast<BallHook&>(rElem) = pThrow->hook;
-        rElem.field_0x0C.x = rContact.normal.x;
-        rElem.field_0x0C.y = rContact.normal.y;
-        rElem.field_0x0C.z = rContact.normal.z;
-        rElem.field_0x18 = rContact.depth;
-        rElem.field_0x04 = left;
-        rElem.field_0x08 = right;
+        static_cast<BallHook&>(elems[i]) = pThrow->hook;
+        elems[i].field_0x0C.x = rContact.normal.x;
+        elems[i].field_0x0C.y = rContact.normal.y;
+        elems[i].field_0x0C.z = rContact.normal.z;
+        elems[i].field_0x18 = rContact.depth;
+        elems[i].field_0x04 = left;
+        elems[i].field_0x08 = right;
 
         if (pLane->flag_0x20D0) {
-            rElem.field_0x1C = 0.001f;
+            elems[i].field_0x1C = 0.001f;
         }
 
         if (rContact.type == 1) {
@@ -534,27 +552,27 @@ extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
 
         if (pLane->pBall->GetPosition()->x - pLane->laneXOffset < -4.25f ||
             pLane->pBall->GetPosition()->x - pLane->laneXOffset > 4.25f) {
-            rElem.asFloat_0x00 = 0.0f;
+            elems[i].asFloat_0x00 = 0.0f;
         }
 
         if (rContact.type == 9) {
-            rElem.asFloat_0x00 = radii[i - baseCount];
-            rElem.field_0x04 = pLane->field_0x2080;
-            rElem.field_0x08 = pLane->field_0x2080;
-            rElem.field_0x1C = pLane->field_0x2084;
+            elems[i].asFloat_0x00 = radii[i - baseCount];
+            elems[i].field_0x04 = pLane->field_0x2080;
+            elems[i].field_0x08 = pLane->field_0x2080;
+            elems[i].field_0x1C = pLane->field_0x2084;
             pLane->flag_0x20D0 = true;
         }
 
         if (pLane->pBall->GetPosition()->z < pData->field_10) {
-            rElem.field_0x04 = 0.05f;
-            rElem.field_0x08 = 0.05f;
+            elems[i].field_0x04 = 0.05f;
+            elems[i].field_0x08 = 0.05f;
             if (rContact.type == 3) {
-                rElem.asFloat_0x00 = pData->field_120;
+                elems[i].asFloat_0x00 = pData->field_120;
                 pThrow->flag_0x100 = 1;
             } else {
-                rElem.asFloat_0x00 = 0.0f;
+                elems[i].asFloat_0x00 = 0.0f;
             }
-            rElem.field_0x1C = 2.0f;
+            elems[i].field_0x1C = 2.0f;
         }
     }
 
@@ -575,13 +593,12 @@ extern "C" void fn_80341CD8(LaneContext* pLane, BowlingPhysicsData* pData,
         f32 depth =
             -pData->field_5C + pLane->pBall->motion.field_0x0C - -posZ;
         if (depth > 0.0f) {
-            UnkA20& rElem = elems[count];
-            static_cast<BallHook&>(rElem) = pThrow->hook;
-            rElem.field_0x0C = EGG::Vector3f(0.0f, 0.0f, -1.0f);
-            rElem.field_0x18 = depth;
-            rElem.field_0x04 = 0.0f;
-            rElem.field_0x08 = 0.0f;
-            rElem.asFloat_0x00 = 0.0f;
+            static_cast<BallHook&>(elems[count]) = pThrow->hook;
+            elems[count].field_0x0C = EGG::Vector3f(0.0f, 0.0f, -1.0f);
+            elems[count].field_0x18 = depth;
+            elems[count].field_0x04 = 0.0f;
+            elems[count].field_0x08 = 0.0f;
+            elems[count].asFloat_0x00 = 0.0f;
             count++;
         }
     }
@@ -746,239 +763,6 @@ extern "C" void fn_80342D60(LaneContext* pLane, void* pArg) {
     pLane->field_0x20BC = 0.5f;
     pLane->field_0x20C0 = 0.6f;
     pLane->field_0x20C4 = 1.0f;
-}
-
-/**
- * @brief Flags object reached from Unk80342E9C::p04
- */
-struct Unk80342E9CFlags {
-    char unk00[0x7];         // at 0x00
-    u8 field_07;             // at 0x07
-    char unk08[0x17 - 0x08];  // at 0x08
-    u8 field_17;             // at 0x17
-    char unk18[0x19 - 0x18];  // at 0x18
-    u8 field_19;             // at 0x19
-    u8 field_1A;             // at 0x1A
-    char unk1B[0x22 - 0x1B];  // at 0x1B
-    u8 field_22;             // at 0x22
-};
-
-/**
- * @brief Animation state object reached from Unk80342E9C::p10
- */
-struct Unk80342E9CState {
-    char unk00[0x328];        // at 0x00
-    s32 field_328;           // at 0x328
-    s32 field_32C;           // at 0x32C
-    char unk330[0x334 - 0x330]; // at 0x330
-    u8 field_334;            // at 0x334
-};
-
-/**
- * @brief Selection object reached from Unk80342E9C::p14
- */
-struct Unk80342E9CSelect {
-    char unk00[0xAC];        // at 0x00
-    u8 unk_AC;               // at 0xAC
-    u8 unk_AD;               // at 0xAD
-    char unkAE[0xAF - 0xAE];  // at 0xAE
-    u8 unk_AF;               // at 0xAF
-    u8 unk_B0;               // at 0xB0
-    char unkB1[0xD0 - 0xB1];  // at 0xB1
-    u32 field_D0;            // at 0xD0
-};
-
-/**
- * @brief Object fn_80342E9C updates
- *
- * The same object the scene state machine in RPBow_803433E4.cpp drives; only the
- * members this function touches are modeled here.
- */
-struct Unk80342E9C {
-    char unk00[0x4];             // at 0x00
-    Unk80342E9CFlags* p04;       // at 0x04
-    char unk08[0x8];             // at 0x08
-    Unk80342E9CState* p10;      // at 0x10
-    Unk80342E9CSelect* p14;     // at 0x14
-    char unk18[0x4];             // at 0x18
-    LaneContext* p1C;            // at 0x1C
-    char unk20[0x4];             // at 0x20
-    RPBowObstacleManager* p24;   // at 0x24
-    void* p28;                   // at 0x28
-    char unk2C[0x1C7D4 - 0x2C];   // at 0x2C
-    s32 field_1C7D4;             // at 0x1C7D4
-    s32 field_1C7D8;             // at 0x1C7D8
-    u8 field_1C7DC;              // at 0x1C7DC
-    char unk1C7DD[0x1C7EC - 0x1C7DD]; // at 0x1C7DD
-    u8 field_1C7EC;              // at 0x1C7EC
-    u8 field_1C7ED;              // at 0x1C7ED
-    u8 field_1C7EE;              // at 0x1C7EE
-    char unk1C7EF[0x1C808 - 0x1C7EF]; // at 0x1C7EF
-    u8 field_1C808;              // at 0x1C808
-};
-
-/**
- * @brief Updates the lane's pin state machine, obstacle checks and sound
- *
- * @param p Object the scene state machine drives
- */
-// TODO(fork): 99.59% registers: the sound block's inlined manager calls emit the
-// right instructions but rotate r27-r31 against retail (manager, id, name, remote).
-extern "C" void fn_80342E9C(Unk80342E9C* p) {
-    u8* q;
-    int flag;
-
-    if (p->field_1C7D8 == 0) {
-        if (p->field_1C7EE == 0) {
-            LaneContext* pLane = p->p1C;
-            pLane->throwContext.flag_0xAC = 1;
-            pLane->throwContext.flag_0x58 = 0;
-            pLane->throwContext.field_0x104 = 0;
-        }
-        q = (u8*)p->p04;
-        q[7] = 1;
-        q[0x22] = 0;
-        p->field_1C808 = 0;
-    }
-
-    ResetPinSetterState(p->p1C, 0);
-    flag = 0;
-
-    if (p->field_1C7EE != 0) {
-        if (p->field_1C7D8 == 0) {
-            q = (u8*)p->p04;
-            q[0x1A] = 1;
-            q[0x22] = 0;
-        }
-        if (p->field_1C7D8 > 0xB4) {
-            flag = 1;
-        }
-        goto L_803431C0;
-    } else if (p->p14->unk_AF != 0) {
-        if (p->field_1C7D8 == 0) {
-            if (p->field_1C7EC == 0) {
-                Unk80342E9CState* pState = p->p10;
-                if (pState->field_328 != 0x11) {
-                    pState->field_328 = 0x11;
-                    pState->field_32C = -1;
-                    pState->field_334 = 0;
-                }
-            } else {
-                Unk80342E9CState* pState = p->p10;
-                if (pState->field_328 != 0x10) {
-                    pState->field_328 = 0x10;
-                    pState->field_32C = -1;
-                    pState->field_334 = 0;
-                }
-            }
-            LaneContext* pLane = p->p1C;
-            pLane->throwContext.flag_0xAC = 1;
-            pLane->throwContext.flag_0x58 = 0;
-            pLane->throwContext.field_0x104 = 0;
-        } else if (p->p1C->throwContext.flag_0xF9 != 0) {
-            q = (u8*)p->p04;
-            q[0x17] = 1;
-            q[0x22] = 0;
-        }
-    } else if (p->field_1C7D8 == 0) {
-        if (p->field_1C7EC == 0) {
-            Unk80342E9CState* pState = p->p10;
-            if (pState->field_328 != 0x11) {
-                pState->field_328 = 0x11;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-        } else {
-            Unk80342E9CState* pState = p->p10;
-            if (pState->field_328 != 0x10) {
-                pState->field_328 = 0x10;
-                pState->field_32C = -1;
-                pState->field_334 = 0;
-            }
-        }
-        LaneContext* pLane = p->p1C;
-        pLane->throwContext.flag_0xAC = 1;
-        pLane->throwContext.flag_0x58 = 0;
-        pLane->throwContext.field_0x104 = 0;
-        q = (u8*)p->p04;
-        q[0x1A] = 1;
-        q[0x22] = 0;
-    }
-
-L_803430AC:
-    if (fn_80324B10(p->p1C) != 0 && p->field_1C7D8 > 0x78) {
-        flag = 1;
-    }
-
-    nw4r::math::VEC3 vec(p->p1C->throwContext.ballMtx.m[0][3],
-                         p->p1C->throwContext.ballMtx.m[1][3],
-                         p->p1C->throwContext.ballMtx.m[2][3]);
-    int r29 = p->p24->CheckObstacleCollision(p->p14->field_D0, &vec);
-    p->p1C->throwContext.flag_0xD0 = (u8)r29;
-
-    if (p->field_1C808 != 0 && r29 == 0) {
-        if (p->p14->unk_AF != 0) {
-            nw4r::math::VEC3 vec2(p->p1C->throwContext.ballMtx.m[0][3],
-                                  p->p1C->throwContext.ballMtx.m[1][3],
-                                  p->p1C->throwContext.ballMtx.m[2][3]);
-            if (p->p24->CheckObstaclePassed(p->p14->field_D0, &vec2) != 0) {
-                q = (u8*)p->p04;
-                q[0x17] = 1;
-                q[0x22] = 0;
-            }
-        }
-    }
-
-    if (p->field_1C808 == 0 && r29 != 0) {
-        p->p1C->pBallSound->startSound(0UL, 0);
-    }
-    p->field_1C808 = (u8)r29;
-
-L_803431C0:
-    if (p->field_1C7DC != 0) {
-        flag = 0;
-    }
-
-    if (p->field_1C7D8 > 5 && fn_80347AC4(p->p28) != 0) {
-        u32 remote = fn_80347B0C(p->p28);
-        const char* pName = (const char*)lbl_803930E8;
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
-        remote = fn_80347B0C(p->p28);
-        pName = (const char*)(lbl_803930E8 + 0x23);
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
-        flag = 1;
-    }
-
-    if (flag != 0) {
-        if (p->p14->unk_AC != 0) {
-            if (p->p14->unk_B0 != 0) {
-                p->field_1C7D4 = 5;
-                p->field_1C7D8 = -1;
-            } else {
-                p->field_1C7D4 = 6;
-                p->field_1C7D8 = -1;
-            }
-        } else if (p->p14->unk_AD != 0) {
-            p->field_1C7D4 = 1;
-            p->field_1C7D8 = -1;
-        } else {
-            p->field_1C7D4 = 2;
-            p->field_1C7D8 = -1;
-        }
-        q = (u8*)p->p04;
-        q[7] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x19] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x17] = 0;
-        q[0x22] = 0;
-        q = (u8*)p->p04;
-        q[0x1A] = 0;
-        q[0x22] = 0;
-        p->field_1C7ED = 0;
-    }
 }
 
 /**

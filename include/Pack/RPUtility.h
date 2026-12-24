@@ -2,6 +2,7 @@
 #define RP_PUBLIC_UTILITY_H
 
 #include <Pack/RPUtility/RP_DEBUG_STUB_2.h>
+#include <Pack/RPUtility/RPUtlBaseSequence.h>
 #include <Pack/RPUtility/RPUtlDohMath.h>
 #include <Pack/RPUtility/RPUtlGameResourceMgr.h>
 #include <Pack/RPUtility/RPUtlLoadSaveDataScene.h>

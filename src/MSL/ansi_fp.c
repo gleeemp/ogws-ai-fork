@@ -1,10 +1,6 @@
 #include <types.h>
 #include <math.h>
 
-static int count_trailing(double x) {
-    return __builtin___count_trailing_zero64(*(unsigned long long*)&x | 0x0010000000000000);
-}
-
 typedef struct decimal {
     char sign;     // at 0x0
     u8 unk1;       // at 0x1
@@ -18,6 +14,10 @@ typedef struct decform {
     u8 unk1;     // at 0x1
     s16 digits;  // at 0x2
 } decform;
+
+static int count_trailing(double x) {
+    return __builtin___count_trailing_zero64(*(unsigned long long*)&x | 0x0010000000000000);
+}
 
 static void __dorounddecup(decimal* d, int digits) {
     u8* b = d->digits;
@@ -38,7 +38,6 @@ static void __dorounddecup(decimal* d, int digits) {
         *i-- = 0;
     }
 }
-
 
 void __ull2dec(decimal* d, unsigned long long input) {
     d->sign = 0;
@@ -181,122 +180,6 @@ round: {
         *p-- = 0;
     }
 }
-}
-
-void __minus_dec(decimal* z, const decimal* x, const decimal* y) {
-    int zlen, dexp;
-    u8 *ib, *i, *ie;
-    const u8 *jb, *j, *jn;
-    *z = *x;
-
-    if (y->digits[0] == 0) {
-        return;
-    }
-
-    zlen = z->ndigits;
-
-    if (zlen < y->ndigits) {
-        zlen = y->ndigits;
-    }
-
-    dexp = z->exp - y->exp;
-    zlen += dexp;
-
-    if (zlen > 36) {
-        zlen = 36;
-    }
-
-    while (z->ndigits < zlen) {
-        z->digits[z->ndigits++] = 0;
-    }
-
-    ib = z->digits;
-    i = ib + zlen;
-
-    if (y->ndigits + dexp < zlen) {
-        i = ib + (y->ndigits + dexp);
-    }
-
-    jb = y->digits;
-    j = jb + (i - ib - dexp);
-    jn = j;
-
-    while (i > ib && j > jb) {
-        --i;
-        --j;
-        if (*i < *j) {
-            u8* k = i - 1;
-            while (*k == 0) {
-                --k;
-            }
-            while (k != i) {
-                --*k;
-                *++k += 10;
-            }
-        }
-
-        *i -= *j;
-    }
-
-    if (jn - jb < y->ndigits) {
-        BOOL round_down = FALSE;
-        if (*jn < 5) {
-            round_down = TRUE;
-        } else if (*jn == 5) {
-            const u8* je = y->digits + y->ndigits;
-
-            for (j = jn + 1; j < je; ++j) {
-                if (*j != 0) {
-                    goto done;
-                }
-            }
-
-            i = ib + (jn - jb) + dexp - 1;
-
-            if (*i & 1) {
-                round_down = 1;
-            }
-        }
-        if (round_down) {
-            if (*i < 1) {
-                u8* k = i - 1;
-
-                while (*k == 0) {
-                    --k;
-                }
-                while (k != i) {
-                    --*k;
-                    *++k += 10;
-                }
-            }
-
-            *i -= 1;
-        }
-    }
-
-done:
-    for (i = ib; *i == 0; ++i);
-
-    if (i > ib) {
-        u8 dl = (u8)(i - ib);
-        z->exp -= dl;
-        ie = ib + z->ndigits;
-        for (; i < ie; ++i, ++ib) {
-            *ib = *i;
-        }
-        z->ndigits -= dl;
-    }
-
-    ib = z->digits;
-
-    for (i = ib + z->ndigits; i > ib;) {
-        --i;
-        if (*i != 0) {
-            break;
-        }
-    }
-
-    z->ndigits = (u8)(i - ib + 1);
 }
 
 void __two_exp(decimal* d, long exp) {
@@ -455,6 +338,122 @@ int __less_dec(decimal* a, decimal* b) {
         return 0;
     }
     return a->exp < b->exp;
+}
+
+void __minus_dec(decimal* z, const decimal* x, const decimal* y) {
+    int zlen, dexp;
+    u8 *ib, *i, *ie;
+    const u8 *jb, *j, *jn;
+    *z = *x;
+
+    if (y->digits[0] == 0) {
+        return;
+    }
+
+    zlen = z->ndigits;
+
+    if (zlen < y->ndigits) {
+        zlen = y->ndigits;
+    }
+
+    dexp = z->exp - y->exp;
+    zlen += dexp;
+
+    if (zlen > 36) {
+        zlen = 36;
+    }
+
+    while (z->ndigits < zlen) {
+        z->digits[z->ndigits++] = 0;
+    }
+
+    ib = z->digits;
+    i = ib + zlen;
+
+    if (y->ndigits + dexp < zlen) {
+        i = ib + (y->ndigits + dexp);
+    }
+
+    jb = y->digits;
+    j = jb + (i - ib - dexp);
+    jn = j;
+
+    while (i > ib && j > jb) {
+        --i;
+        --j;
+        if (*i < *j) {
+            u8* k = i - 1;
+            while (*k == 0) {
+                --k;
+            }
+            while (k != i) {
+                --*k;
+                *++k += 10;
+            }
+        }
+
+        *i -= *j;
+    }
+
+    if (jn - jb < y->ndigits) {
+        BOOL round_down = FALSE;
+        if (*jn < 5) {
+            round_down = TRUE;
+        } else if (*jn == 5) {
+            const u8* je = y->digits + y->ndigits;
+
+            for (j = jn + 1; j < je; ++j) {
+                if (*j != 0) {
+                    goto done;
+                }
+            }
+
+            i = ib + (jn - jb) + dexp - 1;
+
+            if (*i & 1) {
+                round_down = 1;
+            }
+        }
+        if (round_down) {
+            if (*i < 1) {
+                u8* k = i - 1;
+
+                while (*k == 0) {
+                    --k;
+                }
+                while (k != i) {
+                    --*k;
+                    *++k += 10;
+                }
+            }
+
+            *i -= 1;
+        }
+    }
+
+done:
+    for (i = ib; *i == 0; ++i);
+
+    if (i > ib) {
+        u8 dl = (u8)(i - ib);
+        z->exp -= dl;
+        ie = ib + z->ndigits;
+        for (; i < ie; ++i, ++ib) {
+            *ib = *i;
+        }
+        z->ndigits -= dl;
+    }
+
+    ib = z->digits;
+
+    for (i = ib + z->ndigits; i > ib;) {
+        --i;
+        if (*i != 0) {
+            break;
+        }
+    }
+
+    z->ndigits = (u8)(i - ib + 1);
 }
 
 void __num2dec_internal(decimal* d, double x) {

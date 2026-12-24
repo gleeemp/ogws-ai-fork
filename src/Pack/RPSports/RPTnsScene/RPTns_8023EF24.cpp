@@ -80,9 +80,6 @@ extern f32 lbl_804A4770[];
 extern u32 lbl_804A47AC[];
 extern u8 lbl_804A6118[];
 extern u8 lbl_804A477C[];
-extern const f32 lbl_804C2D34;
-extern const f32 lbl_804C2D4C;
-extern const f32 lbl_804C2D54;
 
 /**
  * @brief Initialises the effect and falls back to a default direction
@@ -99,21 +96,21 @@ void Unk8023EF24::unk0C() {
     *(Unk36Row*)&mMtx20._00 = *(Unk36Row*)&lbl_804A47AC[0];
     *(Unk36Row*)&mMtx20._10 = *(Unk36Row*)&lbl_804A47AC[3];
     *(Unk36Row*)&mMtx20._20 = *(Unk36Row*)&lbl_804A47AC[6];
-    mMtx20._00 = lbl_804C2D54;
-    mMtx20._22 = lbl_804C2D54;
+    mMtx20._00 = -1.0f;
+    mMtx20._22 = -1.0f;
 
-    mMtx68 = mMtx20;
+    mMtx68 = *(nw4r::math::MTX33*)&mMtx20;
 
     mState = 0;
-    mVec4C = mPos;
-    mUnk98 = lbl_804C2D34;
+    mVec4C = (nw4r::math::VEC3&)mPos;
+    mUnk98 = 0.0f;
     mVec8C = *(nw4r::math::VEC3*)lbl_804A6118;
 
     if (fn_801BE1A8(&mVec8C.x, &mVec8C.x) == 0) {
         mVec8C = *(nw4r::math::VEC3*)lbl_804A477C;
     }
 
-    mUnk9C = lbl_804C2D4C;
+    mUnk9C = 9.0f;
     mUnkA0 = 0;
 }
 
@@ -121,13 +118,6 @@ void Unk8023EF24::unk0C() {
 extern "C" u32 sTVMode__Q23EGG6Screen;
 extern "C" u16 sTVModeHeights__Q23EGG6Screen;
 extern Unk80244BF768* lbl_804BF768;
-
-extern "C" const f32 lbl_804C2D20;
-extern "C" const f32 lbl_804C2D24;
-extern "C" const f32 lbl_804C2D28;
-extern "C" const f32 lbl_804C2D2C;
-extern "C" const f32 lbl_804C2D30;
-extern "C" const f32 lbl_804C2D38;
 
 // Declarations of functions defined in other units
 extern "C" void fn_801BD9F4(nw4r::math::VEC3* pOut, const nw4r::math::MTX33* pMtx,
@@ -137,8 +127,6 @@ extern "C" void fn_801BDC44(nw4r::math::MTX33* pOut, const nw4r::math::MTX33* pA
 extern "C" s32 fn_8021CAF8(RPTnsSndObject* p);
 extern "C" void fn_8021D26C(RPTnsSndObject* p, f32* pOut, const f32* pIn);
 
-// TODO(fork): 99.90% registers: the instruction stream matches except for the FPR
-// numbers of the tan result and of the second scale factor.
 /**
  * @brief Updates the object's orientation from the current camera
  *
@@ -151,10 +139,11 @@ extern "C" void fn_8023EF24(Unk8023EF24* pObj, f32 f1, f32 f2) {
     Unk803C42D0* pMgr = pView->mpUnk18;
     Unk803C42A8* pCam = pMgr->mpCurrent;
     u16 height = (&sTVModeHeights__Q23EGG6Screen)[sTVMode__Q23EGG6Screen];
-    f32 angle = pCam->mUnk38 * lbl_804C2D24;
-    f32 t = tan(lbl_804C2D20 * angle);
+    f32 angle = pCam->GetUnk38() * 0.7111111f;
+    f32 t = tan(0.024543693f * angle);
 
-    f32 scale = t * pCam->mUnk3C / (f32)height;
+    f32 distance = pCam->mUnk3C;
+    f32 scale = distance * t / (f32)height;
 
     Vec3f v;
     v.x = f1 * scale;
@@ -167,9 +156,9 @@ extern "C" void fn_8023EF24(Unk8023EF24* pObj, f32 f1, f32 f2) {
     pObj->mPos.y = v.y * pObj->mUnk9C + pCam->mPos.y;
     pObj->mPos.z = v.z * pObj->mUnk9C + pCam->mPos.z;
 
-    pObj->mPos.x -= lbl_804C2D28 * pCam->mRot._10;
-    pObj->mPos.y -= lbl_804C2D28 * pCam->mRot._11;
-    pObj->mPos.z -= lbl_804C2D28 * pCam->mRot._12;
+    pObj->mPos.x -= 2.0f * pCam->mRot._10;
+    pObj->mPos.y -= 2.0f * pCam->mRot._11;
+    pObj->mPos.z -= 2.0f * pCam->mRot._12;
 
     pObj->mMtx20._20 = -v.x;
     pObj->mMtx20._21 = -v.y;
@@ -198,22 +187,22 @@ extern "C" void fn_8023EF24(Unk8023EF24* pObj, f32 f1, f32 f2) {
                       (Vec*)&pObj->mMtx20._10);
 
     bool zero = fn_8021CAF8(pObj->mpSound) == 0;
-    f32 rot = zero ? lbl_804C2D2C : lbl_804C2D30;
+    f32 rot = zero ? -30.0f : 30.0f;
     nw4r::math::MTX34 mtx;
-    nw4r::math::MTX34RotXYZFIdx(&mtx, lbl_804C2D24 * rot, lbl_804C2D34,
-                               lbl_804C2D38);
+    nw4r::math::MTX34RotXYZFIdx(&mtx, 0.7111111f * rot, 0.0f,
+                               -3.5555556f);
 
-    fn_801BDC44(&pObj->mMtx20, &pObj->mMtx20, &mtx);
+    fn_801BDC44((nw4r::math::MTX33*)&pObj->mMtx20,
+                (nw4r::math::MTX33*)&pObj->mMtx20, &mtx);
 
     fn_8021D26C(pObj->mpSound, &pObj->mPos.x, &pObj->mPos.x);
     fn_8021D26C(pObj->mpSound, &pObj->mMtx20._00, &pObj->mMtx20._00);
     fn_8021D26C(pObj->mpSound, &pObj->mMtx20._10, &pObj->mMtx20._10);
     fn_8021D26C(pObj->mpSound, &pObj->mMtx20._20, &pObj->mMtx20._20);
 
-    pObj->mVec4C = pObj->mPos;
-    pObj->mMtx68 = pObj->mMtx20;
+    pObj->mVec4C = (nw4r::math::VEC3&)pObj->mPos;
+    pObj->mMtx68 = *(nw4r::math::MTX33*)&pObj->mMtx20;
 }
-
 
 // TODO(fork): 93.30% registers: retail materialises the indexed table base as
 // a temporary in r0 and loads the element with lfsux; the explicit base
@@ -227,7 +216,7 @@ void Unk8023EF24::unk18() {
 
     switch (mState) {
     case 0: {
-        f32 target = (mUnkA0 != 0) ? 7.5f : lbl_804C2D4C;
+        f32 target = (mUnkA0 != 0) ? 7.5f : 9.0f;
 
         mUnk9C = 0.5f * (target - mUnk9C) + mUnk9C;
 
@@ -257,8 +246,8 @@ void Unk8023EF24::unk18() {
         *(Unk36Row*)&mMtx20._10 = *(Unk36Row*)&lbl_804A47AC[3];
         *(Unk36Row*)&mMtx20._20 = *(Unk36Row*)&lbl_804A47AC[6];
 
-        mMtx20._00 = lbl_804C2D54;
-        mMtx20._22 = lbl_804C2D54;
+        mMtx20._00 = -1.0f;
+        mMtx20._22 = -1.0f;
 
         break;
     }

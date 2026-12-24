@@ -5,6 +5,7 @@
 #include <Pack/RPGraphics/RPGrpShadowTexture.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxBall.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxGlovePriv.h>
+#include <Pack/RPUtility/RPUtlFrameStep.h>
 
 extern "C" {
 // Data left in the retail binary, not yet reproduced from source
@@ -13,7 +14,6 @@ extern const char* lbl_803C98A0[2][3];
 extern const char* lbl_803C98B8[6];
 extern u16 lbl_804A9948[8];
 
-extern f32 lbl_804BDC30; // step of the frame counters
 
 extern RPBoxBallModelList* lbl_804BF6B8;
 
@@ -54,7 +54,7 @@ struct Unk802F85E8 : public IRPGrpModelCallback {
     u8 unk09[0x10 - 0x9];          // at 0x9
     RPGrpModel* mppModels[3][2];   // at 0x10
     RPGrpShadowTexture* mpShadow; // at 0x28
-    RPBoxBallStateBase mState;    // at 0x2C
+    RPUtlStateBase<ERPBoxState> mState; // at 0x2C
     u8 unk48[0x88 - 0x48];         // at 0x48
     struct Unk802F85E8RigidMgr* mpUnk88; // at 0x88
     u16 mUnk8C;                   // at 0x8C
@@ -107,7 +107,7 @@ extern "C" void fn_802F8A30(Unk802F85E8* pObj) {
  * @param pObj Sandbag object
  */
 extern "C" void fn_802F87DC(Unk802F85E8* pObj) {
-    pObj->mState.Calc(lbl_804BDC30);
+    pObj->mState.Calc(GetFrameStep());
 
     f32 timer = pObj->mState.mTimer;
     switch (pObj->mState.mState) {
@@ -121,14 +121,14 @@ extern "C" void fn_802F87DC(Unk802F85E8* pObj) {
             timer >= (f32)pObj->mUnk8C) {
             fn_802ED6C0(static_cast<UnkBoxScene*>(lbl_804BF958)->mpSound, 10,
                         -1);
-            pObj->mState.mNextState = 2;
+            pObj->mState.mNextState = ERPBoxState_2;
         }
         break;
     case 2:
         if (timer == 0.0f) {
             pObj->mpShadow->SHORT_0x70 |= 0x10;
         } else if (timer <= (f32)pObj->mUnk8E) {
-            pObj->mUnkA8 -= 0.02f * lbl_804BDC30;
+            pObj->mUnkA8 -= 0.02f * GetFrameStep();
             if (pObj->mUnkA8 < 0.0f) {
                 pObj->mUnkA8 = 0.0f;
             }
@@ -139,7 +139,7 @@ extern "C" void fn_802F87DC(Unk802F85E8* pObj) {
         break;
     case 4:
         if (timer >= 8.0f) {
-            pObj->mState.mNextState = 3;
+            pObj->mState.mNextState = ERPBoxState_3;
         }
         break;
     case 3:
@@ -158,7 +158,7 @@ extern "C" void fn_802F87DC(Unk802F85E8* pObj) {
 
         pObj->mUnkB8 = 1.0f - rate;
         if (pObj->mUnkB8 <= 0.0f) {
-            pObj->mState.mNextState = 0;
+            pObj->mState.mNextState = ERPBoxState_0;
         }
         break;
     }
@@ -200,10 +200,8 @@ extern "C" void fn_802F85E8(Unk802F85E8* pObj) {
         }
     }
 
-    RPBoxBallModelList* pList = lbl_804BF6B8;
-    pList->mpModels[pList->mNum] =
-        pObj->mppModels[pObj->mUnk94][pObj->mUnk98];
-    pList->mNum++;
+    lbl_804BF6B8->Append(
+        pObj->mppModels[pObj->mUnk94][pObj->mUnk98]);
 
     pObj->mpShadow->ResetList();
     pObj->mpShadow->AddModel(

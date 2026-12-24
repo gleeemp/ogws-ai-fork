@@ -11,23 +11,37 @@
 #include <revolution/VI.h>
 #include <revolution/WPAD.h>
 
-extern "C" const char lbl_803820C8[];
 extern "C" void fn_801B0004(u8 r, u8 g, u8 b);
 extern "C" void fn_801B004C(u16 width, u16 height);
+extern "C" void* fn_8019A658(EGG::Heap* pHeap);
+extern "C" void fn_801E74B0();
+extern "C" void fn_801AFCE8(RPGrpRenderer* pRenderer);
+extern "C" void fn_801AF6C0(RPGrpRenderer* pRenderer);
 
 //! Button sequence that opens the exception screen
 static const u16 scExceptionPadInfo[] = {
     WPAD_BUTTON_HOME, WPAD_BUTTON_A,     WPAD_BUTTON_B,    WPAD_BUTTON_1,
     WPAD_BUTTON_2,    WPAD_BUTTON_MINUS, WPAD_BUTTON_PLUS, 0};
 
-// TODO(fork): 99.8% regalloc: target keeps the MEM2 heap start in r31 and its
-// size in r26, ours uses r29 and r31
+// Pooled strings of this unit, in retail order: "gameConfig.ini", then
+// "timeStamp.txt" at +0xF and "Now Loading" at +0x1D.
+extern "C" const char lbl_803820C8[] = "gameConfig.ini\0" "timeStamp.txt\0" "Now Loading\0";
+
+
+
+
+
+
+
+
+RPSysConfigData RPSysSystem::sConfigData(0);
+
 void RPSysSystem::initialize() {
-    void* pHeap2Start;
-    void* pMem2End;
-    void* pMem2Start;
-    void* pMem1End;
-    void* pMem1Arena;
+    void* heap2Start;
+    void* end1;
+    void* start2;
+    void* end2;
+    void* alloc1;
 
     EGG::BaseSystem::configure(&sConfigData);
     DVDInit();
@@ -36,45 +50,44 @@ void RPSysSystem::initialize() {
     //! The order of some items has changed, which is why it is not just
     //! inlined.
 
-    void* pMem1Lo = OSGetMEM1ArenaLo();
-    void* pMem1Hi = OSGetMEM1ArenaHi();
-    void* pMem2Lo = OSGetMEM2ArenaLo();
-    void* pMem2Hi = OSGetMEM2ArenaHi();
-
-    pMem1Arena = OSInitAlloc(pMem1Lo, pMem1Hi, 2);
-    pMem2Lo = OSInitAlloc(pMem2Lo, pMem2Hi, 2);
-
-    void* pMem1Start = ROUND_UP_PTR(pMem1Arena, 32);
-    pMem1End = ROUND_DOWN_PTR(pMem1Hi, 32);
-    pMem2Start = ROUND_UP_PTR(pMem2Lo, 32);
-
-    sConfigData.mCodeEnd = pMem1Start;
+    void* mem1Lo = OSGetMEM1ArenaLo();
+    void* mem1Hi = OSGetMEM1ArenaHi();
+    void* mem2Lo = OSGetMEM2ArenaLo();
+    void* mem2Hi = OSGetMEM2ArenaHi();
+    alloc1 = OSInitAlloc(mem1Lo, mem1Hi, 2);
+    mem2Lo = OSInitAlloc(mem2Lo, mem2Hi, 2);
+    void* start1 =
+        reinterpret_cast<void*>((reinterpret_cast<u32>(alloc1) + 31) & ~31);
+    end1 = reinterpret_cast<void*>(reinterpret_cast<u32>(mem1Hi) & ~31);
+    start2 =
+        reinterpret_cast<void*>((reinterpret_cast<u32>(mem2Lo) + 31) & ~31);
+    sConfigData.mCodeEnd = start1;
     sConfigData.mCodeStart =
         static_cast<OSBootInfo*>(OSPhysicalToCached(OS_PHYS_BOOT_INFO));
-    sConfigData.mMem1Start = pMem1Start;
-    sConfigData.mMem1End = pMem1End;
-    sConfigData.mMem2Start = pMem2Start;
-    pMem2End = ROUND_DOWN_PTR(pMem2Hi, 32);
-    sConfigData.mMem2End = pMem2End;
+    sConfigData.mMem1Start = start1;
+    sConfigData.mMem1End = end1;
+    sConfigData.mMem2Start = start2;
+    end2 = reinterpret_cast<void*>(reinterpret_cast<u32>(mem2Hi) & ~31);
+    sConfigData.mMem2End = end2;
     sConfigData.mMemorySize =
         static_cast<OSBootInfo*>(sConfigData.mCodeStart)->physMemSize;
-
-    OSSetMEM1ArenaLo(pMem1End);
-    OSSetMEM1ArenaHi(pMem1End);
-    OSSetMEM2ArenaLo(pMem2End);
-    OSSetMEM2ArenaHi(pMem2End);
-
+    OSSetMEM1ArenaLo(end1);
+    OSSetMEM1ArenaHi(end1);
+    OSSetMEM2ArenaLo(end2);
+    OSSetMEM2ArenaHi(end2);
     EGG::Heap::initialize();
-    pHeap2Start = sConfigData.mMem2Start;
+    heap2Start = sConfigData.mMem2Start;
     u32 heap2Size =
-        nw4r::ut::GetOffsetFromPtr(pHeap2Start, sConfigData.mMem2End);
+        static_cast<u8*>(sConfigData.mMem2End) - static_cast<u8*>(heap2Start);
     sConfigData.mRootHeapMem1 = EGG::ExpHeap::create(
-        sConfigData.mMem1Start, nw4r::ut::GetOffsetFromPtr(
-                                    sConfigData.mMem1Start, sConfigData.mMem1End));
-    sConfigData.mRootHeapMem2 = EGG::ExpHeap::create(pHeap2Start, heap2Size);
+        sConfigData.mMem1Start,
+        static_cast<u8*>(sConfigData.mMem1End) -
+            static_cast<u8*>(sConfigData.mMem1Start),
+        0);
+    sConfigData.mRootHeapMem2 = EGG::ExpHeap::create(heap2Start, heap2Size, 0);
     sConfigData.mRootHeapDebug = NULL; // unlike initMemory, this is hardcoded
-    sConfigData.mSystemHeap = EGG::ExpHeap::create(
-        0x600000, sConfigData.getRootHeapMem1(), 0);
+    sConfigData.mSystemHeap =
+        EGG::ExpHeap::create(0x600000, sConfigData.getRootHeapMem1(), 0);
     sConfigData.mSystemHeap->becomeCurrentHeap();
     EGG::GraphicsFifo::create(0x80000, NULL);
     setupTVMode();
@@ -82,10 +95,10 @@ void RPSysSystem::initialize() {
 
     sConfigData.mVideo = new EGG::Video(spRenderModeObj);
     sConfigData.mXfbMgr = new EGG::XfbManager;
-    for (int i = 0; i < 2; i++) {
-        sConfigData.mXfbMgr->attach(
-            new EGG::Xfb(sConfigData.getRootHeapMem2()));
-    }
+    int i = 0;
+    do {
+        sConfigData.mXfbMgr->attach(new EGG::Xfb(sConfigData.getRootHeapMem2()));
+    } while (++i < 2);
     sConfigData.mDisplay = new EGG::AsyncDisplay(1);
     EGG::Thread::initialize();
     sConfigData.mParentThread = new EGG::Thread(OSGetCurrentThread(), 4);
@@ -102,8 +115,336 @@ void RPSysSystem::create() {
     spInstance = new (sConfigData.mSystemHeap) RPSysSystem;
 }
 
-extern "C" void* fn_8019A658(EGG::Heap* pHeap);
-extern "C" void fn_801E74B0();
+void RPSysSystem::setup() {
+    mpResourceHeap = EGG::FrmHeap::create(0x1800000, sConfigData.getRootHeapMem2(), 0);
+    mpAssertHeap = EGG::ExpHeap::create(0x100, sConfigData.getRootHeapMem2(), 0);
+    mpAssertHeap->disableAllocation();
+    mpReserveHeap = EGG::ExpHeap::create(0x80000, sConfigData.getRootHeapMem1(), 0);
+    createFromSystemHeap();
+    createEffectWork();
+    RPSysSaveDataMgr::CreateInstance(sConfigData.getRootHeapMem2());
+    RPSysHomeMenuMgr::CreateInstance(sConfigData.getRootHeapMem2());
+    RPSysNWC24Manager::initialize();
+    fn_801E74B0();
+    VISetTrapFilter(TRUE);
+    VISetTrapFilter(FALSE);
+    sConfigData.mPerfView->setVisible(false);
+    RPUtlRandom::initialize();
+    fn_801B0004(0xFF, 0xFF, 0xFF);
+    EGG::SceneManager::setHeapOptionFlg(1);
+    RPSysFontManager::instance()->LoadRomFont();
+    u8 soundMode = SCGetSoundMode();
+    RPSndAudioMgr::instance()->setOutputMode(soundMode);
+    RPSysCoreController::applySetting();
+    waitRenderModeChange();
+    RPSysSceneCreator::instance()->changeSceneAfterFade(0, false);
+    OSSetResetCallback(softResetCallBack);
+    OSSetPowerCallback(shutdownSystemCallBack);
+}
+
+void RPSysSystem::mainLoop() {
+    while (TRUE) {
+        sConfigData.mDisplay->beginFrame();
+        sConfigData.mPerfView->measureBeginFrame();
+        RP_GET_INSTANCE(RPSysDvdStatus)->update();
+        fn_801AFCE8(RP_GET_INSTANCE(RPSysSceneMgr)
+                        ->getCurrentSceneRP()
+                        ->mpRenderer);
+        sConfigData.mDisplay->beginRender();
+        sConfigData.mPerfView->measureBeginRender();
+        RP_GET_INSTANCE(RPSysSceneMgr)->draw();
+        sConfigData.mPerfView->draw();
+        sConfigData.mPerfView->measureEndRender();
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->beginFrame();
+        RP_GET_INSTANCE(RPSysSceneMgr)->calc();
+        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->endFrame();
+        RP_GET_INSTANCE(RPSndAudioMgr)->calc();
+        RP_GET_INSTANCE(RPSysDvdStatus)->draw();
+        RP_GET_INSTANCE(RPSysHomeMenuMgr)->drawBanIcon();
+        fn_801AF6C0(RP_GET_INSTANCE(RPSysSceneMgr)
+                        ->getCurrentSceneRP()
+                        ->mpRenderer);
+        sConfigData.mDisplay->endRender();
+        sConfigData.mDisplay->endFrame();
+        sConfigData.mPerfView->measureEndFrame();
+    }
+}
+
+void RPSysSystem::loadFrameWork(bool hide) {
+    EGG_GET_INSTANCE(EGG::CoreControllerMgr)->endFrame();
+    RP_GET_INSTANCE(RPSysDvdStatus)->draw();
+    RP_GET_INSTANCE(RPSysHomeMenuMgr)->drawBanIcon();
+    sConfigData.mDisplay->endRender();
+    sConfigData.mDisplay->endFrame();
+    sConfigData.mDisplay->beginFrame();
+    RP_GET_INSTANCE(RPSysDvdStatus)->update();
+    sConfigData.mDisplay->beginRender();
+    if (hide) {
+        RP_GET_INSTANCE(RPSysSceneMgr)->drawMgrFader();
+    } else {
+        RPGrpRenderer::Begin();
+        RPSysTextWriter::instance()->Begin();
+        RPSysTextWriter::instance()->SetDrawFlag(0);
+        RPSysTextWriter::instance()->SetScale(1.5f, 1.5f);
+        RPSysTextWriter::instance()->SetTextColor(nw4r::ut::Color(0xFFFFFFFF));
+        RPSysTextWriter::instance()->Printf(10.0f, 410.0f,
+                                            lbl_803820C8 + 0x1D);
+        RPSysTextWriter::instance()->End();
+        RPGrpRenderer::End();
+        RP_GET_INSTANCE(RPSysSceneMgr)->drawSceneFader();
+    }
+    EGG_GET_INSTANCE(EGG::CoreControllerMgr)->beginFrame();
+    mLoadCount += mFrameRate;
+    if (RP_GET_INSTANCE(RPSysSceneMgr)->isShutDownReserved()) {
+        systemShutDown();
+    }
+}
+
+void RPSysSystem::setupTVMode() {
+    int i;
+
+    VIInit();
+    for (i = 0; i < 60; i++) {
+        if (SCCheckStatus() == SC_STATUS_OK) {
+            break;
+        }
+        VIWaitForRetrace();
+    }
+    if (SCGetAspectRatio() == SC_ASPECT_WIDE) {
+        EGG::Screen::SetTVMode(EGG::Screen::TV_MODE_WIDE);
+    } else {
+        EGG::Screen::SetTVMode(EGG::Screen::TV_MODE_STD);
+    }
+}
+
+void RPSysSystem::setupRenderMode() {
+    if (VIGetDTVStatus() == 1 && (u8)SCGetProgressiveMode() == 1) {
+        sRenderModeFormat = RPSysRenderMode::EFormat_NtscProg;
+    } else {
+        sRenderModeFormat = RPSysRenderMode::EFormat_Ntsc;
+    }
+
+    GXRenderModeObj* pModeObj = RPSysRenderMode::getRenderMode(sRenderModeFormat);
+    bool wide = EGG::Screen::GetTVMode() == 1;
+    spRenderModeObj = pModeObj;
+    RPSysRenderMode::adjust(&pModeObj->viXOrigin, &pModeObj->viWidth,
+                            sRenderModeFormat, wide);
+
+    u32 fmt = sRenderModeFormat;
+
+    if (fmt == RPSysRenderMode::EFormat_NtscProg ||
+        fmt == RPSysRenderMode::EFormat_PalProg) {
+        if ((u32)VIGetScanMode() == 2) {
+            sRenderModeWaitStart = 0;
+        } else {
+            sRenderModeWaitStart =
+                (u32)(OSGetTime() / (s64)((*(u32*)0x800000F8 >> 2) / 1000));
+        }
+    } else if (fmt == RPSysRenderMode::EFormat_Pal60) {
+        if ((u32)VIGetTvFormat() == 5) {
+            sRenderModeWaitStart = 0;
+        } else {
+            sRenderModeWaitStart =
+                (u32)(OSGetTime() / (s64)((*(u32*)0x800000F8 >> 2) / 1000));
+        }
+    } else {
+        sRenderModeWaitStart = 0;
+    }
+}
+
+u8 RPSysSystem::getFrameRate() const {
+    return mFrameRate;
+}
+
+extern "C" f32 fn_801835C0(RPSysSystem* pSystem) {
+    (void)pSystem;
+    return RPSysSystem::sConfigData.mDisplay->getTimeScale();
+}
+
+u16 RPSysSystem::getFBWidth() const {
+    return spRenderModeObj->fbWidth;
+}
+
+u16 RPSysSystem::getFBHeight() const {
+    return spRenderModeObj->efbHeight;
+}
+
+void RPSysSystem::setDisplayClearColor(const nw4r::ut::Color& color) {
+    sConfigData.mDisplay->setClearColor(color);
+}
+
+RPSysSceneCreator::ESceneID RPSysSystem::getBootScene() {
+#if defined(PACK_SPORTS)
+    return RPSysSceneCreator::ESceneID_RPSportsPackTitleScene;
+#elif defined(PACK_PARTY)
+    return RPSysSceneCreator::ESceneID_RPPartyPackTitleScene;
+#endif
+}
+
+void RPSysSystem::destroyHeap(EGG::Heap* pHeap) {
+    pHeap->destroy();
+}
+
+RPTime32 RPSysSystem::getCalendarTime32() {
+    OSCalendarTime time;
+    OSTicksToCalendarTime(OSGetTime(), &time);
+    return time.min | ((time.hour << 6 | time.mday << 11) |
+                        (time.year << 20 | time.month << 16));
+}
+
+RPTime16 RPSysSystem::getCalendarTime16() {
+    OSCalendarTime time;
+    OSTicksToCalendarTime(OSGetTime(), &time);
+    return (time.year - 2000) << 9 | time.month << 5 | time.mday;
+}
+
+void RPSysSystem::getCalendarTime(const RPTime32* pTime32, u32& rYear,
+                                  u32& rMon, u32& rMDay, u32& rHour,
+                                  u32& rMin) {
+    if (pTime32 != NULL) {
+        rYear = *pTime32 >> 20;
+        rMon = ((*pTime32 >> 16) & 0xF) + 1;
+        rMDay = (*pTime32 >> 11) & 0x1F;
+        rHour = (*pTime32 >> 6) & 0x1F;
+        rMin = *pTime32 & 0x3F;
+    } else {
+        OSCalendarTime time;
+        OSTicksToCalendarTime(OSGetTime(), &time);
+        rYear = time.year;
+        rMon = time.month + 1;
+        rMDay = time.mday;
+        rHour = time.hour;
+        rMin = time.min;
+    }
+}
+
+void RPSysSystem::getCalendarTime(const RPTime16* pTime16, u32& rYear,
+                                  u32& rMon, u32& rMDay) {
+    if (pTime16 != NULL) {
+        rYear = ((*pTime16 >> 9) & 0x7F) + 2000;
+        rMon = ((*pTime16 >> 5) & 0xF) + 1;
+        rMDay = *pTime16 & 0x1F;
+    } else {
+        OSCalendarTime time;
+        OSTicksToCalendarTime(OSGetTime(), &time);
+        rYear = time.year;
+        rMon = time.month + 1;
+        rMDay = time.mday;
+    }
+}
+
+void RPSysSystem::startLoadCount() {
+    mLoadCount = 0;
+}
+
+bool RPSysSystem::isLoadCountEnd() const {
+    return mLoadCount > 300;
+}
+
+void RPSysSystem::createTimeStamp() {
+    EGG::DvdRipper::loadToMainRAM(lbl_803820C8 + 0xF,
+                                  (u8*)mpTimeStampString, NULL,
+                                  EGG::DvdRipper::ALLOC_DIR_HEAD, 0, NULL, NULL);
+}
+
+void RPSysSystem::systemShutDown() {
+    RPSysCoreController::stopMotorAll();
+    VISetBlack(TRUE);
+
+    s32 count = 0;
+    bool ready;
+
+    do {
+        ready = false;
+        VIFlush();
+        VIWaitForRetrace();
+
+        if (count < 10) {
+            if (RP_GET_INSTANCE(RPSysSaveDataMgr)->isNandAccessFinish() &&
+                RP_GET_INSTANCE(RPSndAudioMgr)->isShutDownFinish()) {
+                ready = true;
+            }
+        } else if (!mpNandThread->isTaskExist()) {
+            ready = true;
+        }
+    } while (!ready && ++count < 300);
+
+    if (RP_GET_INSTANCE(RPSysSceneMgr)->isShutDownReserved()) {
+        RPSysCoreController::shutdownSystem(false);
+        OSShutdownSystem();
+    } else {
+        RPSysCoreController::shutdownSystem(true);
+        OSReturnToMenu();
+    }
+}
+
+/**
+ * @brief Turns screen dimming on or off
+ *
+ * @param dim Whether to dim the screen
+ */
+void RPSysSystem::setDimming(BOOL dim) {
+    VIEnableDimming(dim);
+}
+
+/**
+ * @brief Gets the thread for asynchronous NAND operations
+ */
+EGG::TaskThread* RPSysSystem::getNandThread() {
+    return mpNandThread;
+}
+
+/**
+ * @brief Gets the thread for asynchronous disc operations
+ */
+EGG::TaskThread* RPSysSystem::getDvdThread() {
+    return mpDvdThread;
+}
+
+/**
+ * @brief Gets the thread for asynchronous WiiConnect24 operations
+ */
+EGG::TaskThread* RPSysSystem::getWc24Thread() {
+    return mpWc24Thread;
+}
+
+OSMessage RPSysSystem::getNandEndMessage() const {
+    return (OSMessage)&mNandEndMessage;
+}
+
+OSMessage RPSysSystem::getDvdEndMessage() const {
+    return (OSMessage)&mDvdEndMessage;
+}
+
+const char* RPSysSystem::getTimeStampString() {
+    return mpTimeStampString;
+}
+
+RPSysSystem::~RPSysSystem() {}
+
+/**
+ * @brief Constructor
+ */
+
+RPSysSystem::RPSysSystem() : mEffectWorkSize(0) {
+    mpResourceHeap = NULL;
+    mpReserveHeap = NULL;
+    mpAssertHeap = NULL;
+    HEAP_0x14 = NULL;
+    mpCurrentHeap = NULL;
+    OSInitMutex(&mCurrentHeapMutex);
+    mpNandThread = NULL;
+    mpDvdThread = NULL;
+    mpWc24Thread = NULL;
+    mNandEndMessage = FOURCC('n', 'a', 'n', 'd');
+    mDvdEndMessage = FOURCC('d', 'i', 's', 'k');  // "disk"
+    mWc24EndMessage = FOURCC('w', 'c', '2', '4'); // "wc24"
+    mFrameRate = 1;
+    sConfigData.mDisplay->setFrameRate(mFrameRate);
+    mLoadCount = 0;
+    mpTimeStampString = NULL;
+    mFrameTime = (f32)mFrameRate / 60.0f;
+}
 
 void RPSysSystem::createFromSystemHeap() {
     EGG::Heap* pHeap = sConfigData.mSystemHeap;
@@ -175,151 +516,6 @@ void RPSysSystem::createEffectWork() {
     OSUnlockMutex(&mCurrentHeapMutex);
 }
 
-extern "C" void fn_801AFCE8(RPGrpRenderer* pRenderer);
-extern "C" void fn_801AF6C0(RPGrpRenderer* pRenderer);
-
-void RPSysSystem::setup() {
-    mpResourceHeap = EGG::FrmHeap::create(0x1800000, sConfigData.getRootHeapMem2(), 0);
-    mpAssertHeap = EGG::ExpHeap::create(0x100, sConfigData.getRootHeapMem2(), 0);
-    mpAssertHeap->disableAllocation();
-    mpReserveHeap = EGG::ExpHeap::create(0x80000, sConfigData.getRootHeapMem1(), 0);
-    createFromSystemHeap();
-    createEffectWork();
-    RPSysSaveDataMgr::CreateInstance(sConfigData.getRootHeapMem2());
-    RPSysHomeMenuMgr::CreateInstance(sConfigData.getRootHeapMem2());
-    RPSysNWC24Manager::initialize();
-    fn_801E74B0();
-    VISetTrapFilter(TRUE);
-    VISetTrapFilter(FALSE);
-    sConfigData.mPerfView->setVisible(false);
-    RPUtlRandom::initialize();
-    fn_801B0004(0xFF, 0xFF, 0xFF);
-    EGG::SceneManager::setHeapOptionFlg(1);
-    RPSysFontManager::instance()->LoadRomFont();
-    u8 soundMode = SCGetSoundMode();
-    RPSndAudioMgr::instance()->setOutputMode(soundMode);
-    RPSysCoreController::applySetting();
-    waitRenderModeChange();
-    RPSysSceneCreator::instance()->changeSceneAfterFade(0, false);
-    OSSetResetCallback(softResetCallBack);
-    OSSetPowerCallback(shutdownSystemCallBack);
-}
-
-void RPSysSystem::loadFrameWork(bool hide) {
-    EGG_GET_INSTANCE(EGG::CoreControllerMgr)->endFrame();
-    RP_GET_INSTANCE(RPSysDvdStatus)->draw();
-    RP_GET_INSTANCE(RPSysHomeMenuMgr)->drawBanIcon();
-    sConfigData.mDisplay->endRender();
-    sConfigData.mDisplay->endFrame();
-    sConfigData.mDisplay->beginFrame();
-    RP_GET_INSTANCE(RPSysDvdStatus)->update();
-    sConfigData.mDisplay->beginRender();
-    if (hide) {
-        RP_GET_INSTANCE(RPSysSceneMgr)->drawMgrFader();
-    } else {
-        RPGrpRenderer::Begin();
-        RPSysTextWriter::instance()->Begin();
-        RPSysTextWriter::instance()->SetDrawFlag(0);
-        RPSysTextWriter::instance()->SetScale(1.5f, 1.5f);
-        RPSysTextWriter::instance()->SetTextColor(nw4r::ut::Color(0xFFFFFFFF));
-        RPSysTextWriter::instance()->Printf(10.0f, 410.0f,
-                                            lbl_803820C8 + 0x1D);
-        RPSysTextWriter::instance()->End();
-        RPGrpRenderer::End();
-        RP_GET_INSTANCE(RPSysSceneMgr)->drawSceneFader();
-    }
-    EGG_GET_INSTANCE(EGG::CoreControllerMgr)->beginFrame();
-    mLoadCount += mFrameRate;
-    if (RP_GET_INSTANCE(RPSysSceneMgr)->isShutDownReserved()) {
-        systemShutDown();
-    }
-}
-
-void RPSysSystem::mainLoop() {
-    while (TRUE) {
-        sConfigData.mDisplay->beginFrame();
-        sConfigData.mPerfView->measureBeginFrame();
-        RP_GET_INSTANCE(RPSysDvdStatus)->update();
-        fn_801AFCE8(RP_GET_INSTANCE(RPSysSceneMgr)
-                        ->getCurrentSceneRP()
-                        ->mpRenderer);
-        sConfigData.mDisplay->beginRender();
-        sConfigData.mPerfView->measureBeginRender();
-        RP_GET_INSTANCE(RPSysSceneMgr)->draw();
-        sConfigData.mPerfView->draw();
-        sConfigData.mPerfView->measureEndRender();
-        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->beginFrame();
-        RP_GET_INSTANCE(RPSysSceneMgr)->calc();
-        EGG_GET_INSTANCE(EGG::CoreControllerMgr)->endFrame();
-        RP_GET_INSTANCE(RPSndAudioMgr)->calc();
-        RP_GET_INSTANCE(RPSysDvdStatus)->draw();
-        RP_GET_INSTANCE(RPSysHomeMenuMgr)->drawBanIcon();
-        fn_801AF6C0(RP_GET_INSTANCE(RPSysSceneMgr)
-                        ->getCurrentSceneRP()
-                        ->mpRenderer);
-        sConfigData.mDisplay->endRender();
-        sConfigData.mDisplay->endFrame();
-        sConfigData.mPerfView->measureEndFrame();
-    }
-}
-
-void RPSysSystem::setupTVMode() {
-    int i;
-
-    VIInit();
-    for (i = 0; i < 60; i++) {
-        if (SCCheckStatus() == SC_STATUS_OK) {
-            break;
-        }
-        VIWaitForRetrace();
-    }
-    if (SCGetAspectRatio() == SC_ASPECT_WIDE) {
-        EGG::Screen::SetTVMode(EGG::Screen::TV_MODE_WIDE);
-    } else {
-        EGG::Screen::SetTVMode(EGG::Screen::TV_MODE_STD);
-    }
-}
-
-RPSysSceneCreator::ESceneID RPSysSystem::getBootScene() {
-#if defined(PACK_SPORTS)
-    return RPSysSceneCreator::ESceneID_RPSportsPackTitleScene;
-#elif defined(PACK_PARTY)
-    return RPSysSceneCreator::ESceneID_RPPartyPackTitleScene;
-#endif
-}
-
-void RPSysSystem::startLoadCount() {
-    mLoadCount = 0;
-}
-
-const char* RPSysSystem::getTimeStampString() {
-    return mpTimeStampString;
-}
-
-/**
- * @brief Constructor
- */
-
-RPSysSystem::RPSysSystem() : mEffectWorkSize(0) {
-    mpResourceHeap = NULL;
-    mpReserveHeap = NULL;
-    mpAssertHeap = NULL;
-    HEAP_0x14 = NULL;
-    mpCurrentHeap = NULL;
-    OSInitMutex(&mCurrentHeapMutex);
-    mpNandThread = NULL;
-    mpDvdThread = NULL;
-    mpWc24Thread = NULL;
-    mNandEndMessage = FOURCC('n', 'a', 'n', 'd');
-    mDvdEndMessage = FOURCC('d', 'i', 's', 'k');  // "disk"
-    mWc24EndMessage = FOURCC('w', 'c', '2', '4'); // "wc24"
-    mFrameRate = 1;
-    sConfigData.mDisplay->setFrameRate(mFrameRate);
-    mLoadCount = 0;
-    mpTimeStampString = NULL;
-    mFrameTime = (f32)mFrameRate / 60.0f;
-}
-
 void RPSysSystem::setupLocalSettings() {
     u8 sysLanguage = SCGetLanguage();
 
@@ -348,6 +544,30 @@ void RPSysSystem::setupLocalSettings() {
     }
 }
 
+void RPSysSystem::waitRenderModeChange() {
+    if (sRenderModeWaitStart != 0) {
+        VISetBlack(TRUE);
+
+        u32 waitEnd = sRenderModeWaitStart + 1600;
+
+        for (int i = 0; i < 100; i++) {
+            u32 ms = (u32)(OSGetTime() /
+                           (s64)((*(u32*)0x800000F8 >> 2) / 1000));
+
+            if (ms > waitEnd) {
+                break;
+            }
+            VIFlush();
+            VIWaitForRetrace();
+        }
+    }
+}
+
+void RPSysSystem::setCallBack() {
+    OSSetResetCallback(softResetCallBack);
+    OSSetPowerCallback(shutdownSystemCallBack);
+}
+
 /**
  * @brief Controls whether the game restarts or returns to the Wii Menu upon a
  * soft reset.
@@ -371,255 +591,7 @@ void RPSysSystem::shutdownSystemCallBack() {
     RP_GET_INSTANCE(RPSysSceneMgr)->shutdownSystem(FALSE);
 }
 
-/**
- * @brief Turns screen dimming on or off
- *
- * @param dim Whether to dim the screen
- */
-void RPSysSystem::setDimming(BOOL dim) {
-    VIEnableDimming(dim);
-}
-
-/**
- * @brief Gets the thread for asynchronous NAND operations
- */
-EGG::TaskThread* RPSysSystem::getNandThread() {
-    return mpNandThread;
-}
-
-/**
- * @brief Gets the thread for asynchronous WiiConnect24 operations
- */
-EGG::TaskThread* RPSysSystem::getWc24Thread() {
-    return mpWc24Thread;
-}
-
-/**
- * @brief Gets the thread for asynchronous disc operations
- */
-EGG::TaskThread* RPSysSystem::getDvdThread() {
-    return mpDvdThread;
-}
-
-OSMessage RPSysSystem::getNandEndMessage() const {
-    return (OSMessage)&mNandEndMessage;
-}
-
-OSMessage RPSysSystem::getDvdEndMessage() const {
-    return (OSMessage)&mDvdEndMessage;
-}
-
-u16 RPSysSystem::getFBWidth() const {
-    return spRenderModeObj->fbWidth;
-}
-
-u16 RPSysSystem::getFBHeight() const {
-    return spRenderModeObj->efbHeight;
-}
-
-u8 RPSysSystem::getFrameRate() const {
-    return mFrameRate;
-}
-
-void RPSysSystem::destroyHeap(EGG::Heap* pHeap) {
-    pHeap->destroy();
-}
-
-EGG::Video* RPSysConfigData::getVideo() {
-    return mVideo;
-}
-
-EGG::Heap* RPSysConfigData::getSystemHeap() {
-    return mSystemHeap;
-}
-
-EGG::Display* RPSysConfigData::getDisplay() {
-    return mDisplay;
-}
-
-EGG::XfbManager* RPSysConfigData::getXfbMgr() {
-    return mXfbMgr;
-}
-
-EGG::PerformanceView* RPSysConfigData::getPerfView() {
-    return mPerfView;
-}
-
-EGG::SceneManager* RPSysConfigData::getSceneMgr() {
-    return mSceneMgr;
-}
-
-EGG::IAudioMgr* RPSysConfigData::getAudioMgr() {
-    return mAudioMgr;
-}
-
-bool RPSysSystem::isLoadCountEnd() const {
-    return mLoadCount > 300;
-}
-
-void RPSysSystem::createTimeStamp() {
-    EGG::DvdRipper::loadToMainRAM(static_cast<const char*>(lbl_803820C8) + 0xF,
-                                  (u8*)mpTimeStampString, NULL,
-                                  EGG::DvdRipper::ALLOC_DIR_HEAD, 0, NULL, NULL);
-}
-
-void RPSysSystem::setDisplayClearColor(const nw4r::ut::Color& color) {
-    sConfigData.mDisplay->setClearColor(color);
-}
-
-void RPSysSystem::setCallBack() {
-    OSSetResetCallback(softResetCallBack);
-    OSSetPowerCallback(shutdownSystemCallBack);
-}
-
-void RPSysSystem::systemShutDown() {
-    RPSysCoreController::stopMotorAll();
-    VISetBlack(TRUE);
-
-    s32 count = 0;
-    bool ready;
-
-    do {
-        ready = false;
-        VIFlush();
-        VIWaitForRetrace();
-
-        if (count < 10) {
-            if (RP_GET_INSTANCE(RPSysSaveDataMgr)->isNandAccessFinish() &&
-                RP_GET_INSTANCE(RPSndAudioMgr)->isShutDownFinish()) {
-                ready = true;
-            }
-        } else if (!mpNandThread->isTaskExist()) {
-            ready = true;
-        }
-    } while (!ready && ++count < 300);
-
-    if (RP_GET_INSTANCE(RPSysSceneMgr)->isShutDownReserved()) {
-        RPSysCoreController::shutdownSystem(false);
-        OSShutdownSystem();
-    } else {
-        RPSysCoreController::shutdownSystem(true);
-        OSReturnToMenu();
-    }
-}
-
-RPSysSystem::~RPSysSystem() {}
-
-RPTime16 RPSysSystem::getCalendarTime16() {
-    OSCalendarTime time;
-    OSTicksToCalendarTime(OSGetTime(), &time);
-    return (time.year - 2000) << 9 | time.month << 5 | time.mday;
-}
-
-RPTime32 RPSysSystem::getCalendarTime32() {
-    OSCalendarTime time;
-    OSTicksToCalendarTime(OSGetTime(), &time);
-    return time.min | ((time.hour << 6 | time.mday << 11) |
-                        (time.year << 20 | time.month << 16));
-}
-
-void RPSysSystem::getCalendarTime(const RPTime32* pTime32, u32& rYear,
-                                  u32& rMon, u32& rMDay, u32& rHour,
-                                  u32& rMin) {
-    if (pTime32 != NULL) {
-        rYear = *pTime32 >> 20;
-        rMon = ((*pTime32 >> 16) & 0xF) + 1;
-        rMDay = (*pTime32 >> 11) & 0x1F;
-        rHour = (*pTime32 >> 6) & 0x1F;
-        rMin = *pTime32 & 0x3F;
-    } else {
-        OSCalendarTime time;
-        OSTicksToCalendarTime(OSGetTime(), &time);
-        rYear = time.year;
-        rMon = time.month + 1;
-        rMDay = time.mday;
-        rHour = time.hour;
-        rMin = time.min;
-    }
-}
-
-void RPSysSystem::getCalendarTime(const RPTime16* pTime16, u32& rYear,
-                                  u32& rMon, u32& rMDay) {
-    if (pTime16 != NULL) {
-        rYear = ((*pTime16 >> 9) & 0x7F) + 2000;
-        rMon = ((*pTime16 >> 5) & 0xF) + 1;
-        rMDay = *pTime16 & 0x1F;
-    } else {
-        OSCalendarTime time;
-        OSTicksToCalendarTime(OSGetTime(), &time);
-        rYear = time.year;
-        rMon = time.month + 1;
-        rMDay = time.mday;
-    }
-}
-
-extern "C" f32 fn_801835C0(RPSysSystem* pSystem) {
-    (void)pSystem;
-    return RPSysSystem::sConfigData.mDisplay->getTimeScale();
-}
-
-RPSysConfigData RPSysSystem::sConfigData(0);
-
-extern "C" u32 sRenderModeFormat__11RPSysSystem;
-
-void RPSysSystem::waitRenderModeChange() {
-    if (sRenderModeFormat__11RPSysSystem != 0) {
-        VISetBlack(TRUE);
-
-        u32 waitEnd = sRenderModeFormat__11RPSysSystem + 1600;
-
-        for (int i = 0; i < 100; i++) {
-            u32 ms = (u32)(OSGetTime() /
-                           (s64)((*(u32*)0x800000F8 >> 2) / 1000));
-
-            if (ms > waitEnd) {
-                break;
-            }
-            VIFlush();
-            VIWaitForRetrace();
-        }
-    }
-}
-
-u32 lbl_804BF4C0;
-extern "C" u8* const spRenderModeTable__15RPSysRenderMode[];
-extern "C" u32 sTVMode__Q23EGG6Screen;
-extern "C" void adjust__15RPSysRenderModeFPUsPUsQ215RPSysRenderMode7EFormatb(
-    u16* pOriginX, u16* pWidth, RPSysRenderMode::EFormat format, bool wide);
-
-extern "C" void setupRenderMode__11RPSysSystemFv(void) {
-    if (VIGetDTVStatus() == 1 && (u8)SCGetProgressiveMode() == 1) {
-        lbl_804BF4C0 = RPSysRenderMode::EFormat_NtscProg;
-    } else {
-        lbl_804BF4C0 = RPSysRenderMode::EFormat_Ntsc;
-    }
-
-    GXRenderModeObj* pModeObj = (GXRenderModeObj*)spRenderModeTable__15RPSysRenderMode
-        [lbl_804BF4C0];
-    bool wide = sTVMode__Q23EGG6Screen == 1;
-    RPSysSystem::spRenderModeObj = pModeObj;
-    adjust__15RPSysRenderModeFPUsPUsQ215RPSysRenderMode7EFormatb(
-        &pModeObj->viXOrigin, &pModeObj->viWidth,
-        (RPSysRenderMode::EFormat)lbl_804BF4C0, wide);
-
-    u32 fmt = lbl_804BF4C0;
-
-    if (fmt == RPSysRenderMode::EFormat_NtscProg ||
-        fmt == RPSysRenderMode::EFormat_PalProg) {
-        if ((u32)VIGetScanMode() == 2) {
-            sRenderModeFormat__11RPSysSystem = 0;
-        } else {
-            sRenderModeFormat__11RPSysSystem =
-                (u32)(OSGetTime() / (s64)((*(u32*)0x800000F8 >> 2) / 1000));
-        }
-    } else if (fmt == RPSysRenderMode::EFormat_Pal60) {
-        if ((u32)VIGetTvFormat() == 5) {
-            sRenderModeFormat__11RPSysSystem = 0;
-        } else {
-            sRenderModeFormat__11RPSysSystem =
-                (u32)(OSGetTime() / (s64)((*(u32*)0x800000F8 >> 2) / 1000));
-        }
-    } else {
-        sRenderModeFormat__11RPSysSystem = 0;
-    }
-}
+RPSysSystem* RPSysSystem::spInstance;
+GXRenderModeObj* RPSysSystem::spRenderModeObj;
+RPSysRenderMode::EFormat RPSysSystem::sRenderModeFormat;
+u32 RPSysSystem::sRenderModeWaitStart;

@@ -43,24 +43,14 @@ extern "C" f32 fn_8029E6D8(RPGolWind334* pSub);
 extern "C" f32 fn_802A3CF4(f32 base, f32 value);
 
 // Extern Data (club update)
-extern f32 lbl_804C439C;
 extern f32 lbl_804C43A8;
-extern f32 lbl_804C43BC;
-extern f32 lbl_804C43C0;
 extern f32 lbl_804C43C4;
-extern f32 lbl_804C43C8;
 extern f32 lbl_804C43CC;
-extern f32 lbl_804C43D0;
 extern f32 lbl_804C43D4;
-extern f32 lbl_804C43D8;
-extern f32 lbl_804C43DC;
-extern f32 lbl_804C43E0;
-extern f32 lbl_804C43E4;
-extern f32 lbl_804C43E8;
 
 extern "C" {
 // Extern Functions (continued)
-void fn_802B7770(RPSportsSndObject* pSound, int id);
+void fn_802B7770(RPSportsSndObject* pSound, int id, f32 value);
 
 // Extern Data (continued)
 f32 lbl_804C44A0;
@@ -71,39 +61,23 @@ extern "C" {
 // Extern Functions (continued)
 void fn_802A58F4(void* pObj, void* pArg, f32 value, int a, int b);
 void fn_802A58CC(void* pObj, void* pArg, f32 value);
-u16 fn_802A6528(void* pObj);
+u32 fn_802A6528(void* pObj);
 // Extern Functions (club curve)
 extern "C" void fn_8029A5EC(RPGolSimulateManagerObj* pObj, RPGolSimulateManagerObj* pSrc, void* pOther);
 extern "C" void fn_8029A1D0(RPGolSimulateManagerObj* pObj, const nw4r::math::VEC3* pVec, f32 speed, f32 spin);
 extern "C" s32 fn_802A8280(RPGolClub* pClub);
 }
 
-extern "C" {
-// Extern Functions (continued)
-int vsnprintf(char* pDst, u32 size, const char* pFmt, std::va_list args);
-
-// Extern Data (continued)
-u8 lbl_8038E9A8[];
-}
-
-// Extern Data (club sample history)
-extern const f32 lbl_804C4400;
-extern const f32 lbl_804C4418;
-
 // Extern Functions (club sample update)
-extern "C" s32 fn_80297124();
+extern "C" s32 fn_80297124(void* pObj);
 extern "C" s32 fn_802974B0(RPGolClubState* pState, f32* pDst, s32 arg);
-extern "C" void fn_802977C8();
+extern "C" void fn_802977C8(void* pObj);
 extern "C" void fn_80299890(RPGolClubState* pState, s32 arg);
 extern "C" RPGolWindVec3* fn_80292294(void* pArg);
 
 // Extern Data (club sample update)
 extern void* lbl_804BF868;
-extern f32 lbl_804C43EC;
-extern f32 lbl_804C43F0;
-extern f32 lbl_804C43F4;
 extern f32 lbl_804C43F8;
-extern f32 lbl_804C43FC;
 
 // Extern Functions (club selection)
 extern "C" f32 fn_8029E760(RPGolWind334* pSub);
@@ -162,79 +136,6 @@ extern const GXColor lbl_804C449C;
 
 static inline void PlayClubSe(u32 id, u32 playerFlag);
 extern "C" void fn_802A8E34(RPGolClub* pClub);
-
-/**
- * @brief Creates the singleton
- */
-extern "C" void fn_802AAF44() {
-    RPGolClub7EA8* pObj = (RPGolClub7EA8*)::operator new(0x668);
-    if (pObj != NULL) {
-        *(u32**)pObj = lbl_803C7EA8;
-        pObj->m604 = 0;
-    }
-    lbl_804BF918 = pObj;
-}
-
-/**
- * @brief Destroys the singleton if it exists
- */
-extern "C" void fn_802AAF00() {
-    delete lbl_804BF918;
-    lbl_804BF918 = NULL;
-}
-
-/**
- * @brief Frees the object if requested
- *
- * @param pObj Object
- * @param freeFlag Whether the object should be freed
- * @return Object
- */
-extern "C" void* fn_802AAEC0(void* pObj, int freeFlag) {
-    if (pObj != NULL && freeFlag > 0) {
-        ::operator delete(pObj);
-    }
-
-    return pObj;
-}
-
-/**
- * @brief Formats and appends a string to the object's message queue
- *
- * @param pObj Object
- * @param pFmt Format string
- * @return Start of the written buffer, or the overflow message
- */
-extern "C" char* fn_802AADEC(RPGolClub7EA8* pObj, const char* pFmt, ...) {
-    if (pObj->m604 >= 0x20) {
-        return (char*)lbl_8038E9A8;
-    }
-
-    std::va_list args;
-    va_start(args, pFmt);
-    vsnprintf(pObj->mBuffer[pObj->m604], 0x30, pFmt, args);
-    va_end(args);
-
-    return pObj->mBuffer[pObj->m604++];
-}
-
-/**
- * @brief Formats a string into one of the object's buffers
- *
- * @param pObj Object
- * @param index Buffer index
- * @param pFmt Format string
- * @return Start of the written buffer
- */
-extern "C" char* fn_802AAD34(u8* pObj, int index, const char* pFmt, ...) {
-    std::va_list args;
-    va_start(args, pFmt);
-
-    vsnprintf((char*)(pObj + 0x608 + index * 0x30), 0x30, pFmt, args);
-
-    va_end(args);
-    return (char*)(pObj + 0x608 + index * 0x30);
-}
 
 /**
  * @brief Creates the singleton
@@ -302,9 +203,41 @@ extern "C" void fn_802AABCC() {
     lbl_804BF908 = NULL;
 }
 
-// TODO(fork): 77.76% scheduling: the local pointer array loop adds 10 stack stores and
-// stores the pointer table in index order; retail uses direct stores with 7 spills and
-// interleaves the color loads with the pointer addresses.
+// TODO(fork): 77.76% scheduling: the names array is not what retail staged. Seventeen
+// `char* pNameN` locals and seventeen direct `lbl_804A8CE0[N] = pNameN` stores
+// give retail's frame (0xe0), retail's 302 instructions and retail's seventeen colour
+// temporaries in slots 0xc..0x4f, but they score 40.01%: MWCC moves the first colour byte
+// load up to instruction 10 where retail has it at 26 and breaks the name stores apart.
+// Same multiset, other order - a scheduling wall: retail forwards ten of the seventeen
+// staged name pointers into the table stores and spills seven, ours spills all seventeen
+// (+10 stw, -7 lwz), because retail hoists the colour byte loads above the table stores.
+// Writing the statements in retail's own order scores 40.00%: MWCC reorders this block
+// itself, so the spelling cannot be read off the order. Measured and worse: seventeen
+// direct table stores 40.01%, a local GXColor[17] copied with the table 21.76%,
+// seventeen top-declared GXColor locals reloaded for the copy 1688 bytes (the pairer
+// refuses it). The colour half is where the rest is: retail keeps seventeen four-byte
+// colour temporaries, one slot each (0xc to 0x4f), while scoped blocks reuse six.
+// Seventeen named GXColor locals reach only 17.27% (frame 0x190, nothing kept in a
+// register), and reading the colour table through one array in a seventeen-trip loop
+// scores 23.21%, so a distinct slot per element is not something source spelling buys
+// here. 77.76% stays, its frame 0x20 too large. A later pass retired four more: non-const
+// colour externs (no change - 139 differing instructions, the same 0/302 prefix),
+// the array filled and then copied by seventeen statements instead of the loop, the
+// copy written before the fills, and a const name array (it will not compile against
+// the table). None moves the colour loads above instruction 60, so the schedule is
+// still the whole of what is left. A later pass measured four shapes the earlier notes did
+// not: element by element with the colour in its own scoped block 38.41% (304
+// instructions, frame 0xf0, 212 instructions out of place against this body's 169),
+// the same pairs colour first 38.94%, the table assigned straight from the constants
+// 16.80% (frame 0x50 - the per-element staging slot is real, the struct copy emits
+// it), and the seventeen pointer locals 40.01% (retail's exact 302 instructions
+// and 0xe0 frame, first colour byte load at instruction 9 where retail has it at 26).
+// A later pass measured three shapes none of the earlier batches had: the name store and its
+// colour copy paired inside one block (colour staged in that block's local) 40.21%, the
+// seventeen-name-pointer shape reproducing its own 40.01%, and a single GXColor local
+// reused by all seventeen elements 21.80% - retail keeps sixteen distinct staging slots,
+// so one shared slot is refuted and the sixteen the tree body's blocks give are real. The
+// tree body therefore stays the highest scoring spelling of this constructor.
 extern "C" void* fn_802AA714(void* pObj) {
     __ct__15RP_DEBUG_STUB_1Fv(pObj);
     *(u32**)pObj = lbl_803C7E88;
@@ -477,49 +410,44 @@ extern "C" void* fn_802AA5B8(RPGolClub* pObj, int freeFlag) {
     return pObj;
 }
 
-// TODO(fork): 96.27% registers: the body is one null check too deep. Retail has a
-// single check (new's, branching past the whole body), here the `if` after `new`
-// is checked a second time; the rest matches.
-extern "C" void fn_802AA380() {
-    RPGolClub* pClub = new RPGolClub;
+inline RPGolClub::RPGolClub() {
+    void* pObj;
 
-    if (pClub != NULL) {
-        void* pObj;
-
-        pObj = ::operator new(0x10);
-        if (pObj != NULL) {
-            pObj = fn_802B6058(pObj);
-        }
-        pClub->mItems[0] = (RPGolClubItem*)pObj;
-
-        pObj = ::operator new(0x10);
-        if (pObj != NULL) {
-            pObj = fn_802B5B64(pObj);
-        }
-        pClub->mItems[1] = (RPGolClubItem*)pObj;
-
-        pObj = ::operator new(0x10);
-        if (pObj != NULL) {
-            pObj = fn_802AFCE8(pObj);
-        }
-        pClub->mItems[2] = (RPGolClubItem*)pObj;
-
-        pObj = ::operator new(0x10);
-        if (pObj != NULL) {
-            pObj = fn_802B0120(pObj);
-        }
-        pClub->mItems[3] = (RPGolClubItem*)pObj;
-
-        pClub->mpEffect = new RPSysEffect(lbl_8038E698 + 0x275, 0, 0);
-
-        pClub->mpSound = new RPGolClubSound;
-
-        pClub->mp1874 = (RPGolClubState*)new RPGolSimulateManagerObj();
-
-        fn_802A8170(pClub);
+    pObj = ::operator new(0x10);
+    if (pObj != NULL) {
+        pObj = fn_802B6058(pObj);
     }
+    mItems[0] = (RPGolClubItem*)pObj;
 
-    lbl_804BF900 = pClub;
+    pObj = ::operator new(0x10);
+    if (pObj != NULL) {
+        pObj = fn_802B5B64(pObj);
+    }
+    mItems[1] = (RPGolClubItem*)pObj;
+
+    pObj = ::operator new(0x10);
+    if (pObj != NULL) {
+        pObj = fn_802AFCE8(pObj);
+    }
+    mItems[2] = (RPGolClubItem*)pObj;
+
+    pObj = ::operator new(0x10);
+    if (pObj != NULL) {
+        pObj = fn_802B0120(pObj);
+    }
+    mItems[3] = (RPGolClubItem*)pObj;
+
+    mpEffect = new RPSysEffect(lbl_8038E698 + 0x275, 0, 0);
+
+    mpSound = new RPGolClubSound;
+
+    mp1874 = (RPGolClubState*)new RPGolSimulateManagerObj();
+
+    fn_802A8170(this);
+}
+
+extern "C" void fn_802AA380() {
+    lbl_804BF900 = new RPGolClub;
 }
 
 /**
@@ -681,9 +609,8 @@ extern "C" void fn_802A9BC8(RPGolClub* pClub, s32 arg) {
     }
 }
 
-// TODO(fork): 98.16% registers: the loop's five FPRs are allocated upward here (base f30,
-// best f29, conversion constant f31, scale f28, zero f27) where retail has f28/f27/f29/f30/f31,
-// and the club-mode block keeps its global pointer in r4 where retail loads it into r5.
+// TODO(fork): 99.8% registers: the club-mode block keeps its global pointer in r4 where
+// retail loads it into r5.
 extern "C" void fn_802A993C(RPGolClub* pClub) {
     s32 isPutt = 1;
     s32 isEnv = 0;
@@ -714,8 +641,6 @@ extern "C" void fn_802A993C(RPGolClub* pClub) {
             f32 best = -base;
 
             pClub->mIndex = 4;
-            f32 scale = lbl_804C43F8;
-            f32 zero = lbl_804C43A4;
             for (s32 i = 0; i < 4; i++) {
                 if (i == 3) {
                     continue;
@@ -724,14 +649,14 @@ extern "C" void fn_802A993C(RPGolClub* pClub) {
                     continue;
                 }
 
-                f32 scaled = scale * (f32)pClub->mItems[i]->V8();
+                f32 scaled = 9.144f * (f32)pClub->mItems[i]->V8();
                 f32 value = scaled - base;
-                if (best < zero) {
+                if (best < 0.0f) {
                     if (value > best) {
                         best = value;
                         pClub->mIndex = i;
                     }
-                } else if (value > zero && value < best) {
+                } else if (value > 0.0f && value < best) {
                     pClub->mIndex = i;
                     best = value;
                 }
@@ -843,20 +768,17 @@ extern "C" void fn_802A9744(RPGolClub* pClub) {
 
     switch (pClub->mItems[pClub->mIndex]->m4) {
     case 0:
-        fn_802B7770(pClub->mpSound, 0x7);
-        ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound, 0x8,
-                                                             value);
+        fn_802B7770(pClub->mpSound, 0x7, value);
+        fn_802B7770(pClub->mpSound, 0x8, value);
         break;
     case 1:
     case 2:
-        fn_802B7770(pClub->mpSound, 0x9);
-        ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound, 0xA,
-                                                             value);
+        fn_802B7770(pClub->mpSound, 0x9, value);
+        fn_802B7770(pClub->mpSound, 0xA, value);
         break;
     case 3:
-        fn_802B7770(pClub->mpSound, 0xB);
-        ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound, 0xC,
-                                                             value);
+        fn_802B7770(pClub->mpSound, 0xB, value);
+        fn_802B7770(pClub->mpSound, 0xC, value);
         break;
     }
 }
@@ -892,8 +814,12 @@ void fn_802C7660(RPGolClub795C* pObj, EGG::CoreController* pController);
  * @param arg2 Whether the update is paused
  * @param arg3 Whether the update is silent
  */
-// TODO(fork): 99.17% registers: the fmadds operand order and the turn/normal FPR
-// allocation differ; the body is complete.
+static inline f32 Linear(f32 x, f32 scale, f32 offset) {
+    return x * scale + offset;
+}
+
+// TODO(fork): 99.8% registers: the load order and FPR allocation of the turn * normal + hit
+// position sum differ; the body is complete.
 extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
     RPGolClubItem* pItem = pClub->mItems[pClub->mIndex];
     s32 type = pItem->m4;
@@ -904,20 +830,17 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
     if (arg2 == 0) {
         switch (type) {
         case 0:
-            fn_802B7770(pClub->mpSound, 1);
-            ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound,
-                                                                 2, frame);
+            fn_802B7770(pClub->mpSound, 1, frame);
+            fn_802B7770(pClub->mpSound, 2, frame);
             break;
         case 1:
         case 2:
-            fn_802B7770(pClub->mpSound, 3);
-            ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound,
-                                                                 4, frame);
+            fn_802B7770(pClub->mpSound, 3, frame);
+            fn_802B7770(pClub->mpSound, 4, frame);
             break;
         case 3:
-            fn_802B7770(pClub->mpSound, 5);
-            ((void (*)(RPSportsSndObject*, int, f32))fn_802B7770)(pClub->mpSound,
-                                                                 6, frame);
+            fn_802B7770(pClub->mpSound, 5, frame);
+            fn_802B7770(pClub->mpSound, 6, frame);
             break;
         }
     }
@@ -964,7 +887,7 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
         u8 effect[0x80];
         fn_802B81A0((RPSysEffect*)effect, lbl_8038E698 + 0xA4, &pos, &dir);
 
-        f32 power = frame * 0.35f + 0.35f;
+        f32 power = Linear(frame, 0.35f, 0.35f);
         if (power < 0.35f) {
             power = 0.35f;
         } else if (power > 0.7f) {
@@ -972,7 +895,7 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
         }
         ((RPSysEffect*)effect)->setPowerSpecDir(power);
 
-        f32 life = frame * 27.0f + 20.0f;
+        f32 life = Linear(frame, 27.0f, 20.0f);
         if (life < 20.0f) {
             life = 20.0f;
         } else if (life > 47.0f) {
@@ -1011,11 +934,10 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
                 u8 effect[0x80];
                 fn_802B7F10((RPSysEffect*)effect, lbl_8038E698 + 0xB1, mtx);
                 ((RPSysEffect*)effect)->setLife(
-                    (u16)(frame * 15.0f + 30.0f));
-                ((RPSysEffect*)effect)->setEmitRatio(frame * 15.0f + 5.0f);
-                ((RPSysEffect*)effect)->setPowerSpecDir(frame * 0.2f + 0.3f);
-                ((RPSysEffect*)effect)->setPowerRadiationDir(frame * 0.3f +
-                                                              0.3f);
+                    (u16)(Linear(frame, 15.0f, 30.0f)));
+                ((RPSysEffect*)effect)->setEmitRatio(Linear(frame, 15.0f, 5.0f));
+                ((RPSysEffect*)effect)->setPowerSpecDir(Linear(frame, 0.2f, 0.3f));
+                ((RPSysEffect*)effect)->setPowerRadiationDir(Linear(frame, 0.3f, 0.3f));
                 fn_802B7E9C((RPSysEffect*)effect, -1);
                 return;
             }
@@ -1055,20 +977,18 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
                 u8 effectA[0x80];
                 fn_802B7F10((RPSysEffect*)effectA, lbl_8038E698 + 0x100, mtx);
                 ((RPSysEffect*)effectA)->setLife(
-                    (u16)(frame * 15.0f + 30.0f));
-                ((RPSysEffect*)effectA)->setEmitRatio(frame * 12.0f + 1.0f);
-                ((RPSysEffect*)effectA)->setPowerSpecDir(frame * 0.9f + 0.4f);
-                ((RPSysEffect*)effectA)->setPowerRadiationDir(frame * 0.5f +
-                                                              0.0f);
+                    (u16)(Linear(frame, 15.0f, 30.0f)));
+                ((RPSysEffect*)effectA)->setEmitRatio(Linear(frame, 12.0f, 1.0f));
+                ((RPSysEffect*)effectA)->setPowerSpecDir(Linear(frame, 0.9f, 0.4f));
+                ((RPSysEffect*)effectA)->setPowerRadiationDir(Linear(frame, 0.5f, 0.0f));
 
                 u8 effectB[0x80];
                 fn_802B7F10((RPSysEffect*)effectB, lbl_8038E698 + 0x112, mtx);
                 ((RPSysEffect*)effectB)->setLife(
-                    (u16)(frame * 15.0f + 30.0f));
-                ((RPSysEffect*)effectB)->setEmitRatio(frame * 50.0f + 30.0f);
-                ((RPSysEffect*)effectB)->setPowerSpecDir(frame * 0.8f + 0.5f);
-                ((RPSysEffect*)effectB)->setPowerRadiationDir(frame * 0.2f +
-                                                              0.3f);
+                    (u16)(Linear(frame, 15.0f, 30.0f)));
+                ((RPSysEffect*)effectB)->setEmitRatio(Linear(frame, 50.0f, 30.0f));
+                ((RPSysEffect*)effectB)->setPowerSpecDir(Linear(frame, 0.8f, 0.5f));
+                ((RPSysEffect*)effectB)->setPowerRadiationDir(Linear(frame, 0.2f, 0.3f));
                 fn_802B7E9C((RPSysEffect*)effectB, -1);
                 fn_802B7E9C((RPSysEffect*)effectA, -1);
             }
@@ -1084,17 +1004,17 @@ extern "C" void fn_802A8FE4(RPGolClub* pClub, s32 arg1, s32 arg2, s32 arg3) {
  */
 extern "C" void fn_802A8E34(RPGolClub* pClub) {
     for (s32 i = 0; i < 0x101; i++) {
-        pClub->m24[i] = lbl_804C4418;
+        pClub->m24[i] = -9999.0f;
         pClub->mp428 = &pClub->m830[5];
-        pClub->m42C[i] = lbl_804C4418;
+        pClub->m42C[i] = -9999.0f;
     }
 
     for (s32 i = 0; i < 0x10B; i++) {
-        pClub->m830[i] = lbl_804C4400;
+        pClub->m830[i] = 9999.0f;
     }
 
     pClub->m1868 = -9999;
-    pClub->m186C = lbl_804C4400;
+    pClub->m186C = 9999.0f;
     pClub->m1870 = 0;
 }
 
@@ -1104,8 +1024,6 @@ extern "C" void fn_802A8E34(RPGolClub* pClub) {
  * @param pClub Club object
  * @return Whether a value was sampled
  */
-// TODO(fork): 99.97% registers: every instruction matches except the address temporary of
-// `pClub->mC5C[pClub->m1868]`, which MWCC puts in r4 in retail and in r3 here.
 extern "C" s32 fn_802A8280(RPGolClub* pClub) {
     f32 delta[2];
     RPGolWindVec3 pos;
@@ -1119,7 +1037,7 @@ extern "C" s32 fn_802A8280(RPGolClub* pClub) {
         fn_80299890(pClub->mp1874, 0);
 
         if (pClub->mp1874->m98 != 0) {
-            fn_802977C8();
+            fn_802977C8(pClub->mp1874);
             sampled = 1;
             valid = 1;
 
@@ -1151,7 +1069,7 @@ block7:
         mode = pClub->mp1874->m5E;
         s32 index = pClub->mC5C[pClub->m1868];
 
-        if (mode == 0 && fn_80297124() != 0) {
+        if (mode == 0 && fn_80297124(pClub->mp1874) != 0) {
             value = lbl_804C43A4;
         } else {
             RPGolWindVec3* pMark = fn_80292294(lbl_804BF868);
@@ -1163,17 +1081,17 @@ block7:
                                         : dist * nw4r::math::FrSqrt(dist);
 
             if (stroke == 2) {
-                value *= lbl_804C43EC;
+                value *= 1.1f;
             }
             if (stroke == 3) {
-                value *= lbl_804C43F0;
+                value *= 1.3f;
             }
             if (valid != 0) {
-                value *= lbl_804C43F4;
+                value *= 2.0f;
             }
             if (mode != 0) {
                 RPGolClubItem* pItem = lbl_804BF900->mItems[lbl_804BF900->mIndex];
-                value += lbl_804C43FC * (lbl_804C43F8 * (f32)pItem->V8());
+                value += 0.1f * (lbl_804C43F8 * (f32)pItem->V8());
             }
         }
 
@@ -1266,14 +1184,42 @@ static inline s32 CalcZeroCenter(s32 start, s32 end) {
  *
  * @param pClub Club object
  */
-// TODO(fork): 76.06% layout/types: virtual V1 lacks the f32 argument in its
-// header declaration, so the four club types' slot-0xC method is dispatched here.
+// TODO(fork): 76.20% layout/types: RPGolClubItem::V1 really takes a fifth f32
+// argument (retail passes f1 = the club value straight into slot 0xC), but our
+// declaration has four, so a type switch stands in for the virtual call. The
+// header fix needs RPGolMapObjBall.cpp:489 to pass fn_802B2A40's result too:
+// with it this function reaches 91.40%. That site can move in the same commit:
+// retail leaves f1 as fn_802B2A40's return and never writes it before the call,
+// so the fifth argument costs it nothing there. Measured again: the fifth parameter gives
+// 91.4005% here and makes RPGolMapObjBall.cpp:490 fail to compile (10248), so the header
+// cannot move before that call site does - one change, two files. Re-measured in
+// Nothing inside RPGolClub.cpp closes the gap. Retail's first call site is
+// cmpwi-free - it loads the item's table word, then the vptr, then branches once - while
+// the switch spells two four-way trees of four calls each, which is most of the
+// instructions we carry over retail and the whole of the missing pair of indirect calls.
+// One vec/speed pair for the whole body (retail's frame 0x110) and the two zero
+// counters declared in retail's order, 76.06 -> 76.20.
+// A later pass measured the three-file move on the merged tree instead of trusting the earlier
+// figures: with V1 taking the fifth f32 and both calls here written direct (no stand-in)
+// this function scores 91.5332; fn_80299ACC in RPGolMapObjBall.cpp stays at 100.0000
+// once its slot-0xC call passes fn_802B2A40's return as that fifth argument (retail
+// already leaves the return in f1 across the branch), and fn_80297868 in the same file
+// keeps its own four-argument view class and is untouched. Both files were reverted, so
+// the landing needs RPGolMapObjBall.cpp in the same batch's Files; nothing inside this
+// unit closes the gap.
+// A later pass ruled out the half move: giving the fifth parameter a default value keeps
+// RPGolMapObjBall.cpp compiling but costs fn_80299ACC its match (100.0000 -> 98.5714 - one
+// constant load of 0.0 into f1 ahead of the virtual call, where retail leaves fn_802B2A40's
+// return there), so the header cannot move on its own. On this merged tree the fifth
+// parameter plus both calls written direct still measures 91.5332, so the move is worth one
+// ticket that owns both files.
 extern "C" void fn_802A8850(RPGolClub* pClub) {
+    nw4r::math::VEC3 vec;
+    f32 speed;
+
     if (pClub->m1868 == -9999) {
         pClub->m1868 = 0;
 
-        nw4r::math::VEC3 vec;
-        f32 speed;
         RPGolWind334* pSub = lbl_804BF8D0->mp334;
         f32 value = (f32)pClub->mC5C[pClub->mIndex] * 0.00390625f;
         CallClubItemV1(pClub->mItems[pClub->mIndex], &pSub->m40, pSub->m6C,
@@ -1292,8 +1238,6 @@ extern "C" void fn_802A8850(RPGolClub* pClub) {
                     break;
                 }
 
-                nw4r::math::VEC3 vec;
-                f32 speed;
                 RPGolWind334* pSub = lbl_804BF8D0->mp334;
                 f32 value = (f32)pClub->mC5C[pClub->m1868] * 0.00390625f;
                 CallClubItemV1(pClub->mItems[pClub->mIndex], &pSub->m40,
@@ -1313,8 +1257,8 @@ extern "C" void fn_802A8850(RPGolClub* pClub) {
     pClub->m186C = 9999.0f;
     pClub->m1870 = 0;
 
-    s32 zeroStart = 0;
     s32 inZero = 0;
+    s32 zeroStart = 0;
     s32 longestLen = 0;
     s32 longestPos = 0;
     for (s32 i = 0; i < 0x101; i++) {
@@ -1444,112 +1388,115 @@ extern "C" f32 fn_802A8110(RPGolClub* pClub) {
  * @param frame Frame value
  * @return Blended value
  */
-// TODO(fork): 83.72% registers: FPR allocation and branch layout differ; the expression structure follows retail.
 extern "C" f32 fn_802A7CD8(RPGolClub* pClub, void* pArg, f32 frame) {
     RPGolClubItem* pItem = pClub->mItems[pClub->mIndex];
+    f32 blend;
+    f32 delta;
     f32 value = pItem->V4();
     f32 result = value;
 
-    if (frame < lbl_804C43A8 && pClub->m186C < lbl_804C43BC) {
+    if (frame < lbl_804C43A8 && pClub->m186C < 300.0f) {
         f32 scale = (f32)pClub->m1870 * lbl_804C43B8;
         f32 current = pItem->V5(scale, pArg);
-        f32 delta = frame - current;
+        delta = frame - current;
         delta = delta > lbl_804C43A4 ? delta : -delta;
         bool atZero = lbl_804C43A4 == pClub->m186C;
 
         f32 mix;
         if (pClub->mIndex == 3) {
-            if (!atZero) {
-                mix = fn_802A3CF4(lbl_804C43E0,
-                                  (delta - lbl_804C43A4) / lbl_804C43E4);
-                mix = lbl_804C439C * mix + lbl_804C439C;
-                if (mix < lbl_804C43A4) {
-                    mix = lbl_804C43A4;
-                } else if (mix > lbl_804C43A8) {
-                    mix = lbl_804C43A8;
-                }
-            } else {
+            if (atZero) {
                 f32 f1 = fn_8029E6D8(lbl_804BF8D0->mp334);
 
-                f32 range = lbl_804C43C0 - lbl_804C43C4;
-                f32 blend = lbl_804C43A4;
-                if (range != lbl_804C43A4) {
-                    blend = blend + lbl_804C43A8 * (f1 - lbl_804C43C4) / range;
-                }
+                f32 range = 150.0f;
+                range -= lbl_804C43C4;
+                blend = lbl_804C43A4;
+                blend = (lbl_804C43A4 == range)
+                            ? blend
+                            : blend + lbl_804C43A8 * (f1 - lbl_804C43C4) / range;
                 if (blend < lbl_804C43A4) {
                     blend = lbl_804C43A4;
                 } else if (blend > lbl_804C43A8) {
                     blend = lbl_804C43A8;
                 }
 
-                f32 range2 = lbl_804C43C8 - lbl_804C43CC;
+                f32 range2 = 75.0f - lbl_804C43CC;
                 f32 blend2 = lbl_804C43A4;
-                if (range2 != lbl_804C43A4) {
-                    blend2 = blend2 + lbl_804C43A8 * (f1 - lbl_804C43CC) / range2;
-                }
+                blend2 = (lbl_804C43A4 == range2)
+                             ? blend2
+                             : blend2 + lbl_804C43A8 * (f1 - lbl_804C43CC) / range2;
                 if (blend2 < lbl_804C43A4) {
                     blend2 = lbl_804C43A4;
                 } else if (blend2 > lbl_804C43A8) {
                     blend2 = lbl_804C43A8;
                 }
 
-                mix = frame > current ? lbl_804C43D0
+                mix = frame > current ? 0.01f
                                       : blend2 * lbl_804C43D4 + lbl_804C43A8;
 
-                f32 t = fn_802A3CF4(lbl_804C43D8,
-                                    (delta - lbl_804C43A4) / lbl_804C43DC);
-                f32 blend3 = mix + (lbl_804C43A8 - mix) * t;
+                f32 blend3 = mix + (lbl_804C43A8 - mix) * fn_802A3CF4(0.05f,
+                                    (delta - lbl_804C43A4) / 0.2f);
                 if (blend3 < mix) {
                     blend3 = mix;
                 } else if (blend3 > lbl_804C43A8) {
                     blend3 = lbl_804C43A8;
                 }
 
-                mix = fn_802A3CF4(lbl_804C43E0,
-                                  (delta - lbl_804C43A4) / lbl_804C43E4);
-                mix = lbl_804C439C * mix + lbl_804C439C;
-                if (mix < lbl_804C43A4) {
-                    mix = lbl_804C43A4;
+                mix = fn_802A3CF4(0.001f,
+                                  (delta - lbl_804C43A4) / 0.3f);
+                mix = 0.5f * mix + 0.5f;
+                if (mix < 0.5f) {
+                    mix = 0.5f;
                 } else if (mix > lbl_804C43A8) {
                     mix = lbl_804C43A8;
                 }
 
                 if (atZero) {
-                    f32 f2 = fn_802A3CF4(lbl_804C43D0,
-                                         (delta - lbl_804C43A4) / lbl_804C43D8);
-                    f2 = lbl_804C43E8 * f2 + lbl_804C43D0;
-                    if (f2 < lbl_804C43D0) {
-                        f2 = lbl_804C43D0;
+                    f32 f2 = fn_802A3CF4(0.05f,
+                                         (delta - lbl_804C43A4) / 0.05f);
+                    f2 = 0.99f * f2 + 0.01f;
+                    if (f2 < 0.01f) {
+                        f2 = 0.01f;
                     } else if (f2 > lbl_804C43A8) {
                         f2 = lbl_804C43A8;
                     }
-                    if (f2 * f2 < mix * mix) {
+                    bool closer = f2 * f2 < mix * mix;
+                    if (closer) {
                         mix = f2;
                     }
                 }
 
                 mix = blend * (mix - blend3) + blend3;
+            } else {
+                mix = fn_802A3CF4(0.001f,
+                                  (delta - lbl_804C43A4) / 0.3f);
+                mix = 0.5f * mix + 0.5f;
+                if (mix < 0.5f) {
+                    mix = 0.5f;
+                } else if (mix > lbl_804C43A8) {
+                    mix = lbl_804C43A8;
+                }
             }
         } else {
-            mix = fn_802A3CF4(lbl_804C43E0,
-                              (delta - lbl_804C43A4) / lbl_804C43E4);
-            mix = lbl_804C439C * mix + lbl_804C439C;
-            if (mix < lbl_804C43A4) {
-                mix = lbl_804C43A4;
+            mix = fn_802A3CF4(0.001f,
+                              (delta - lbl_804C43A4) / 0.3f);
+            mix = 0.5f * mix + 0.5f;
+            if (mix < 0.5f) {
+                mix = 0.5f;
             } else if (mix > lbl_804C43A8) {
                 mix = lbl_804C43A8;
             }
 
             if (atZero) {
-                f32 f2 = fn_802A3CF4(lbl_804C43D0,
-                                     (delta - lbl_804C43A4) / lbl_804C43D8);
-                f2 = lbl_804C43E8 * f2 + lbl_804C43D0;
-                if (f2 < lbl_804C43D0) {
-                    f2 = lbl_804C43D0;
+                f32 f2 = fn_802A3CF4(0.05f,
+                                     (delta - lbl_804C43A4) / 0.05f);
+                f2 = 0.99f * f2 + 0.01f;
+                if (f2 < 0.01f) {
+                    f2 = 0.01f;
                 } else if (f2 > lbl_804C43A8) {
                     f2 = lbl_804C43A8;
                 }
-                if (f2 * f2 < mix * mix) {
+                bool closer = f2 * f2 < mix * mix;
+                if (closer) {
                     mix = f2;
                 }
             }
@@ -1567,12 +1514,6 @@ extern "C" f32 fn_802A7CD8(RPGolClub* pClub, void* pArg, f32 frame) {
     return result;
 }
 
-/**
- * @brief Forwards a scaled value to the current club
- *
- * @param pClub Club object
- * @param arg Argument for the club object
- */
 extern "C" void fn_802A7C74(RPGolClub* pClub, int arg) {
     RPGolClubItem* pItem = pClub->mItems[pClub->mIndex];
 

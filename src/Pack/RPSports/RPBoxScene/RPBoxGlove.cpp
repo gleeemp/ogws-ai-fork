@@ -4,7 +4,7 @@ extern "C" s32 fn_802D98BC(void* pObj, s32 id);
 extern "C" s32 fn_802CE2D0(void* pObj);
 extern "C" BOOL fn_802CB9C4(void* pObj);
 extern "C" void fn_802ECB84(void* pObj, u32 id);
-extern "C" void fn_802ECC84(void* pObj, s32 index, s32 flag);
+extern "C" void fn_802ECC84(void* pObj, s32 index, s32 flag, f32 value);
 extern "C" void fn_802ECCDC(void* pObj, s32 index, s32 slot, s32 id,
                             f32 value);
 extern "C" void fn_802ECE1C(void* pObj, s32 index, s32 slot, s32 id, s32 flag,
@@ -350,11 +350,11 @@ extern "C" void fn_802E4018(RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx) {
 /**
  * @brief Positions the tracked matrix of one hand
  */
-extern "C" void fn_802E4140(RPBoxGlove* pGlove, s32 index,
+extern "C" void fn_802E4140(const RPBoxGlove* pGlove, s32 index,
                             nw4r::math::MTX34* pMtx)
     __attribute__((never_inline));
-// TODO(fork): 88.1% retail keeps the resource in r3
-extern "C" void fn_802E4140(RPBoxGlove* pGlove, s32 index,
+// TODO(fork): 94.25% registers: retail keeps pGlove in r6, the resource in r3 and pMtx in r30
+extern "C" void fn_802E4140(const RPBoxGlove* pGlove, s32 index,
                             nw4r::math::MTX34* pMtx) {
     s32 res;
     nw4r::math::VEC3 pos;
@@ -364,13 +364,12 @@ extern "C" void fn_802E4140(RPBoxGlove* pGlove, s32 index,
         if (!index) {
             res = 6;
         }
-        s32 slot = index + 2;
         fn_802E2A84(res, pMtx,
-                    pGlove->mpModels[slot]->GetScnObj()->GetMtxPtr(
+                    pGlove->mpModels[index + 2]->GetScnObj()->GetMtxPtr(
                         nw4r::g3d::ScnObj::MTX_LOCAL),
                     1);
 
-        const nw4r::math::MTX34* pNode = pGlove->mpModels[slot]->GetWorldMtx(
+        const nw4r::math::MTX34* pNode = pGlove->mpModels[index + 2]->GetWorldMtx(
             lbl_804A97A8[index == 0 ? 0x11 : 0x13]);
         pos.x = pNode->_03;
         pos.y = pNode->_13;
@@ -522,10 +521,9 @@ void RPBoxGlove::EditJointLocalMtx(RPGrpModel* pModel, u16 index,
 /**
  * @brief Copies the matrix of the head joint
  */
-extern "C" void fn_802E4270(RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
+extern "C" void fn_802E4270(const RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
     __attribute__((never_inline));
-// TODO(fork): 90.4% instruction order
-extern "C" void fn_802E4270(RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx) {
+extern "C" void fn_802E4270(const RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx) {
     PSMTXCopy(*pGlove->mpModels[1]->GetWorldMtx((u16)(lbl_804A97A8[9] + 1)),
               *pMtx);
 }
@@ -712,8 +710,7 @@ extern "C" f32 fn_802D97B0(void* pObj);
 /**
  * @brief Draws the glove's shadow
  */
-// TODO(fork): 87.5% instruction order
-extern "C" void fn_802E436C(RPBoxGlove* pGlove) {
+extern "C" void fn_802E436C(const RPBoxGlove* pGlove) {
     nw4r::math::MTX34 mtx;
     UnkBoxRoot* pRoot = pGlove->mpBoxer->mpRoot;
     f32 y;
@@ -780,16 +777,16 @@ extern "C" void fn_802E8CD4(void* pObj, u8 player, u32 type,
         AddScaled(pOut, axis, -2.0f);
         break;
     }
-    case 3:
+    case 5:
         *pOut = pBoxer->mpArms[0]->mpHolder->mPos;
         break;
-    case 4:
+    case 6:
         *pOut = pBoxer->mpArms[1]->mpHolder->mPos;
         break;
-    case 5:
+    case 7:
         *pOut = pBoxer->mpTorso->mpHolder->mPos;
         break;
-    case 6: {
+    case 3: {
         nw4r::math::VEC3 a;
         nw4r::math::VEC3 b;
         fn_802E8CD4(pObj, 0, 0, &a);
@@ -798,7 +795,7 @@ extern "C" void fn_802E8CD4(void* pObj, u8 player, u32 type,
         nw4r::math::VEC3Scale(pOut, pOut, 0.5f);
         break;
     }
-    case 7: {
+    case 4: {
         nw4r::math::VEC3 a;
         nw4r::math::VEC3 b;
         fn_802E8CD4(pObj, 0, 1, &a);
@@ -813,8 +810,7 @@ extern "C" void fn_802E8CD4(void* pObj, u8 player, u32 type,
 /**
  * @brief Converts a world position to screen space, offsets it and converts it back
  */
-// TODO(fork): 87.5% instruction order
-extern "C" void fn_802E8C00(Unk802E9604Cam* pObj, nw4r::math::VEC3* pDst,
+extern "C" void fn_802E8C00(const Unk802E9604Cam* pObj, nw4r::math::VEC3* pDst,
                             const nw4r::math::VEC3* pSrc,
                             const nw4r::math::VEC3* pOffset) {
     nw4r::math::VEC3 v;
@@ -950,10 +946,9 @@ extern "C" void fn_802E2A84(u32 arg0, void* pMtx, const void* pSrc,
 /**
  * @brief Scales the matrix rows by the camera offset
  */
-extern "C" void fn_802E42C8(RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
+extern "C" void fn_802E42C8(const RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx)
     __attribute__((never_inline));
-// TODO(fork): 94.8% instruction order
-extern "C" void fn_802E42C8(RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx) {
+extern "C" void fn_802E42C8(const RPBoxGlove* pGlove, nw4r::math::MTX34* pMtx) {
     RPGrpModel* pModel = pGlove->mpModels[1];
     fn_802E2A84(1, pMtx, pModel->GetWorldMtx((u16)(lbl_804A97A8[9] + 1)), 1);
 
@@ -1652,32 +1647,14 @@ extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail) {
     BOOL stop = FALSE;
     BOOL low = FALSE;
 
-    s32 request = pTrail->mState.mUnk314C;
-    pTrail->mState.mUnk315C = pTrail->mState.mUnk3158;
-    if (request != -1) {
-        if (request != pTrail->mState.mUnk3148) {
-            pTrail->mState.mUnk3150 = pTrail->mState.mUnk3148;
-            pTrail->mState.mUnk3148 = request;
-        }
-        pTrail->mState.mUnk314C = -1;
-    }
+    pTrail->mState.mState.Calc(1.0f);
 
-    if (pTrail->mState.mUnk3148 != pTrail->mState.mUnk3150) {
-        pTrail->mState.mUnk3154 = pTrail->mState.mUnk3150;
-        pTrail->mState.mUnk315C = 0.0f;
-        pTrail->mState.mUnk3158 = 0.0f;
-        pTrail->mState.mUnk3160 = 0;
-    } else {
-        pTrail->mState.mUnk3158 += 1.0f;
-    }
-    pTrail->mState.mUnk3150 = pTrail->mState.mUnk3148;
-
-    switch (pTrail->mState.mUnk3148) {
+    switch (pTrail->mState.mState.mState) {
     case 0:
         if (hit) {
             pTrail->mState.mUnk68 = 160;
             pTrail->mState.mUnk6A = 0;
-            pTrail->mState.mUnk314C = 1;
+            pTrail->mState.mState.mNextState = EUnkTrailState_1;
             start = TRUE;
         }
         break;
@@ -1691,7 +1668,7 @@ extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail) {
             fn_802ECB84(static_cast<UnkBoxScene*>(lbl_804BF958)->mpSound, 8);
         } else if (pTrail->mpBoxer->mUnk74 == 5) {
             if (!pTrail->mState.mUnk6C) {
-                pTrail->mState.mUnk314C = 2;
+                pTrail->mState.mState.mNextState = EUnkTrailState_2;
             }
         } else if (!(pTrail->mpBoxer->mUnk74 != 1 &&
                      pTrail->mpBoxer->mUnk74 != 2)) {
@@ -1709,12 +1686,12 @@ extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail) {
         break;
 
     case 2:
-        if (static_cast<u32>(pTrail->mState.mUnk3158) != 0) {
-            if (static_cast<u32>(pTrail->mState.mUnk3158) == 80) {
+        if (static_cast<u32>(pTrail->mState.mState.mTimer) != 0) {
+            if (static_cast<u32>(pTrail->mState.mState.mTimer) == 80) {
                 low = TRUE;
-            } else if (static_cast<u32>(pTrail->mState.mUnk3158) > 80 &&
+            } else if (static_cast<u32>(pTrail->mState.mState.mTimer) > 80 &&
                        !pTrail->mState.mUnk6C) {
-                pTrail->mState.mUnk314C = 0;
+                pTrail->mState.mState.mNextState = EUnkTrailState_0;
             }
         }
         if (pTrail->mpBoxer->mUnk74 != 1 && pTrail->mpBoxer->mUnk74 != 5) {
@@ -1724,7 +1701,7 @@ extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail) {
     }
 
     if (stop) {
-        pTrail->mState.mUnk314C = 0;
+        pTrail->mState.mState.mNextState = EUnkTrailState_0;
     }
 
     for (int i = 0; i < 2; i++) {
@@ -1750,7 +1727,7 @@ extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail) {
             screen.x = pos.x;
             screen.y = pos.y + (i == 0 ? lbl_804C5028.y : 0.0f);
 
-            if (pTrail->mState.mUnk3148 == 0) {
+            if (pTrail->mState.mState.mState == EUnkTrailState_0) {
                 pTrail->mState.mPos[i].x = screen.x;
                 pTrail->mState.mPos[i].y = screen.y;
                 pTrail->mState.mUnk70 = 0.0f;
@@ -1986,7 +1963,8 @@ static inline void ClearAhead(UnkBoxTrail* pTrail, s32 index, u16 count) {
 /**
  * @brief Copies one entry of the glove's ring buffer
  */
-// TODO(fork): 93.5% scheduling of the unrolled clearing loop
+// TODO(fork): 99.33% registers: the unrolled ClearAhead keeps index+1, count
+// and i in r5/r6/r4 where retail has r4/r5/r6
 extern "C" void fn_802E6790(UnkBoxTrail* pTrail, s32 index) {
     for (int i = 0; i < pTrail->mState.mNumHistory + 1; i++) {
         UnkTrailSample& rDst = pTrail->mState.mpSamples[index];
@@ -2026,7 +2004,7 @@ extern "C" void fn_802E6790(UnkBoxTrail* pTrail, s32 index) {
 
     pTrail->mState.mIndex = index;
 
-    ClearAhead(pTrail, index, lbl_804C53D0);
+    ClearAhead(pTrail, (u32)index, lbl_804C53D0);
 }
 
 //! Scales a direction and adds an offset // fabricated
@@ -2297,7 +2275,8 @@ extern "C" void fn_802E6A00(UnkBoxTrail* pTrail) {
         if (pTrail->mpBoxer->mpLegs[i]->mUnk1A4 > 0.0f) {
             fn_802ECC84(static_cast<UnkBoxScene*>(lbl_804BF958)->mpSound,
                         pTrail->mpBoxer->mNo,
-                        (pTrail->mpBoxer->mLook.mFlags >> 5) & 1);
+                        (pTrail->mpBoxer->mLook.mFlags >> 5) & 1,
+                        pTrail->mpBoxer->mpLegs[i]->mUnk1A4);
         }
     }
 
@@ -2370,13 +2349,7 @@ extern "C" void fn_802E7550(UnkBoxTrail* pTrail) {
     pTrail->mState.mUnk6C = 0;
     pTrail->mState.mUnk6A = 0;
     pTrail->mState.mUnk70 = 0.0f;
-    pTrail->mState.mUnk3154 = -1;
-    pTrail->mState.mUnk3150 = -1;
-    pTrail->mState.mUnk315C = 0.0f;
-    pTrail->mState.mUnk3158 = 0.0f;
-    pTrail->mState.mUnk3160 = 0;
-    pTrail->mState.mUnk314C = 0;
-    pTrail->mState.mUnk3148 = 0;
+    pTrail->mState.mState.Reset(EUnkTrailState_0);
 
     PSMTXIdentity(pTrail->mState.mMtx);
 
@@ -2522,8 +2495,8 @@ extern "C" u8* fn_801FFE98(u8* pObj);
 /**
  * @brief Creates the glove of a boxer
  */
-// TODO(fork): 91.8% scheduling: retail schedules the two blur radius copies
-// across each other
+// TODO(fork): 96.2% scheduling: the two BlurParam copies get their stack slots
+// in the other order and `this` is not reloaded between them
 RPBoxGlove::RPBoxGlove(UnkBoxer* pBoxer)
     : mpBoxer(pBoxer),
       mpUnk24(NULL),
@@ -2542,9 +2515,7 @@ RPBoxGlove::RPBoxGlove(UnkBoxer* pBoxer)
     mpShadow->SetLightDir(nw4r::math::VEC3(0.0f, -1.0f, 0.0f));
     mpShadow->SHORT_0x70 |= 2;
     mpShadow->mUnk74 = 1.5f;
-    RPGrpShadowTexture* pShadow = mpShadow;
-    pShadow->SetBlurRadius(0, 0.5f);
-    pShadow->SetBlurRadius(1, 2.0f);
+    mpShadow->SetBlurRadius(0.5f, 2.0f);
 
     u8* pEffect = static_cast<u8*>(::operator new(0x14));
     if (pEffect != NULL) {

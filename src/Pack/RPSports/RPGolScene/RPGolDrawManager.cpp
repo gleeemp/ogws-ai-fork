@@ -8,13 +8,14 @@
 #include <Pack/RPSports/RPGolScene/RPGolCamera.h>
 #include <Pack/RPSports/RPGolScene/RPGolDrawManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
+#include <Pack/RPSports/RPGolScene/RPGolWind.h>
 
 struct RPGolBytes4 {
     u8 a, b, c, d;
 };
 
 // Declarations of data defined in other units
-extern "C" void* lbl_804BF948;
+extern "C" RPGolWind948* lbl_804BF948;
 extern "C" void* lbl_804BF8C4;
 extern "C" void* lbl_804BF860;
 extern "C" RPGolDrawManager* lbl_804BF870;
@@ -59,37 +60,28 @@ extern "C" void fn_802A27E0(void* pObj);
 extern "C" void fn_80291268(void* pObj);
 extern "C" void fn_8029126C(void* pObj);
 
-extern "C" s32 fn_802BA878(void* pMgr);
-extern "C" s32 fn_802BA7D4(void* pMgr);
-struct RPGolVec2 {
-    f32 x, y;
-};
-
-extern "C" RPGolVec2 fn_802BA930(void* pMgr);
-extern "C" RPGolVec2 fn_802BA9F8(void* pMgr);
+extern "C" s32 fn_802BA878(const RPGolWind948* pThis);
+extern "C" s32 fn_802BA7D4(RPGolWind948* pThis);
+extern "C" RPGolWindVec2 fn_802BA930(RPGolWind948* pThis);
+extern "C" RPGolWindVec2 fn_802BA9F8(RPGolWind948* pThis);
 
 /**
  * @brief Sets the screen size and position from the manager values
  *
  * @param pObj Object holding the screen pointer
  */
-// TODO(fork): 91.45% scheduling/registers: retail reloads the screen pointer
-// in a scratch register and schedules the constant loads earlier.
-extern "C" void fn_80294184(u8* pObj) {
-    void* pMgr = lbl_804BF948;
+extern "C" void fn_80294184(RPGolDrawManager* pObj) {
+    RPGolWind948* pMgr = lbl_804BF948;
     s32 width = fn_802BA878(pMgr);
     s32 height = fn_802BA7D4(pMgr);
-    RPGolVec2 pos = fn_802BA930(pMgr);
 
-    *(u16*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x34) |= 1;
-    *(f32*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x40) = (f32)(s16)(pos.x - (f32)(width / 2));
+    pObj->mpUnk14->SetPositionX(
+        (f32)(s16)(fn_802BA930(pMgr).x - (f32)(width / 2)));
+    pObj->mpUnk14->SetPositionY(
+        (f32)(s16)((f32)(height / 2) + fn_802BA930(pMgr).y));
 
-    RPGolVec2 pos2 = fn_802BA930(pMgr);
-    *(u16*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x34) |= 1;
-    *(f32*)((u8*)*(EGG::Frustum**)(pObj + 0x14) + 0x44) = (f32)(s16)((f32)(height / 2) + pos2.y);
-
-    (*(EGG::Frustum**)(pObj + 0x14))->SetSizeX((f32)(u16)width);
-    (*(EGG::Frustum**)(pObj + 0x14))->SetSizeY((f32)(u16)height);
+    pObj->mpUnk14->SetSizeX((f32)(u16)width);
+    pObj->mpUnk14->SetSizeY((f32)(u16)height);
 }
 
 /**
@@ -97,24 +89,18 @@ extern "C" void fn_80294184(u8* pObj) {
  *
  * @param pObj Object holding the screen pointer
  */
-// TODO(fork): 89.78% scheduling/registers: same screen-pointer reload and
-// constant-load scheduling left as in fn_80294184.
-extern "C" void fn_80294390(u8* pObj) {
-    void* pMgr = lbl_804BF948;
+extern "C" void fn_80294390(RPGolDrawManager* pObj) {
+    RPGolWind948* pMgr = lbl_804BF948;
     s32 width = 194;
     s32 height = 250;
-    RPGolVec2 pos = fn_802BA9F8(pMgr);
-    EGG::Frustum* pScreen = *(EGG::Frustum**)(pObj + 0xC);
 
-    *(u16*)((u8*)pScreen + 0x34) |= 1;
-    *(f32*)((u8*)pScreen + 0x40) = (f32)(s16)(pos.x - (f32)(width / 2));
+    pObj->mpUnk0C->SetPositionX(
+        (f32)(s16)(fn_802BA9F8(pMgr).x - (f32)(width / 2)));
+    pObj->mpUnk0C->SetPositionY(
+        (f32)(s16)((f32)(height / 2) + fn_802BA9F8(pMgr).y));
 
-    RPGolVec2 pos2 = fn_802BA9F8(pMgr);
-    *(u16*)((u8*)pScreen + 0x34) |= 1;
-    *(f32*)((u8*)pScreen + 0x44) = (f32)(s16)((f32)(height / 2) + pos2.y);
-
-    (pScreen)->SetSizeX((f32)(u16)width);
-    (pScreen)->SetSizeY((f32)(u16)height);
+    pObj->mpUnk0C->SetSizeX((f32)(u16)width);
+    pObj->mpUnk0C->SetSizeY((f32)(u16)height);
 }
 
 /**

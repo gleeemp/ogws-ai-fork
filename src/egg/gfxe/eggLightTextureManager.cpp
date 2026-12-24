@@ -283,9 +283,8 @@ u8 LightTextureManager::GetVersion() const {
     return 0;
 }
 
-// TODO(fork): 99.35% registers: the body is retail's instruction for instruction
-// except that retail keeps mFlags in one register across two flag tests and
-// passes the light index in r4 without reloading it.
+// TODO(fork): 99.71% inlining: retail calls LightTexture::draw without passing
+// its unused int argument, so our loop has one extra move into r4.
 void LightTextureManager::drawAndCaptureTexture(LightManager*,
                                                 const Screen::DataEfb&, f32 x1,
                                                 f32 y1, f32 x2, f32 y2) {
@@ -322,7 +321,7 @@ void LightTextureManager::drawAndCaptureTexture(LightManager*,
     drawWidth += drawWidth % 4;
     drawHeight += drawHeight % 4;
 
-    if ((mFlags & cFlag_6) == 0 && isEnableClearWorkSpace()) {
+    if ((mFlags & cFlag_6) == 0 && (mFlags & cFlag_2) != 0) {
         pTextureBuffer =
             TextureBuffer::alloc(drawWidth, drawHeight, GX_TF_RGBA8);
         pTextureBuffer->capture(drawX, drawY, false, -1);

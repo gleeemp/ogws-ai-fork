@@ -66,9 +66,15 @@ struct RPGolField8D0Ref {
     f32 mUnk3C;              // at 0x3C
     nw4r::math::VEC2 mUnk40; // at 0x40 (read by fn_802926EC's projection)
     char unk48[0x54 - 0x48];
-    f32 mUnk54;              // at 0x54 (translation x)
-    f32 mUnk58;              // at 0x58 (translation y; fn_802B8568 subtracts it)
-    f32 mUnk5C;              // at 0x5C (translation z)
+    //! Translation of the field's basis, as a vector and as its three floats
+    union {
+        nw4r::math::_VEC3 mPos; // at 0x54
+        struct {
+            f32 mUnk54;        // at 0x54 (translation x)
+            f32 mUnk58;        // at 0x58 (translation y; fn_802B8568 subtracts it)
+            f32 mUnk5C;        // at 0x5C (translation z)
+        };
+    };
     char unk60[0x6C - 0x60];
     u16 mUnk6C;              // at 0x6C
     char unk6E[0x74 - 0x6E];

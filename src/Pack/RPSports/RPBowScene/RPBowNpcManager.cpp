@@ -6,7 +6,16 @@
 extern "C" int rand();
 
 extern u8 lbl_804BF998;
-extern const s32 lbl_80392C08[10];
+
+/**
+ * @brief Pin number of each pin as it is drawn on the lane display, indexed by the bit the pin
+ * occupies in a PinStatus
+ */
+struct PinDisplayOrder {
+    s32 mPins[10]; // at 0x0
+};
+
+extern const PinDisplayOrder lbl_80392C08;
 
 namespace Bowling {
 
@@ -22,6 +31,20 @@ int IsPinSetterActive(LaneContext* pLane);
 void CalculateNpcBallTransform(nw4r::math::MTX34* pMtx, const NpcContext* pNpc);
 void CalculateNpcThrowVelocity(nw4r::math::VEC3* pVelocity, const RPBowNpcManager* pManager, const nw4r::math::VEC3* pPosition, const PinStatus* pPinStatus);
 void UpdateNpcLane(u8* pLane, const NpcContext* pNpc);
+
+// fabricated: the throw site reads one column of the ball transform per call, which is what a
+// matrix-returning wrapper around the out-parameter function gives when it is inlined.
+static inline nw4r::math::MTX34 GetNpcBallTransform(const NpcContext* pNpc) {
+    nw4r::math::MTX34 mtx;
+    CalculateNpcBallTransform(&mtx, pNpc);
+    return mtx;
+}
+
+// fabricated: the call hands the callee a copy of the vector, which is what a by-value parameter
+// of an inline that takes the vector's address gives.
+static inline void StartThrow(LaneContext* pLane, nw4r::math::VEC3 velocity, u8 arg) {
+    fn_80324DD0(pLane, &velocity, arg);
+}
 
 /**
  * @brief Initializes audio-related structures for the manager
@@ -115,8 +138,12 @@ enum NpcBowlingStates {
 /**
  * @brief Updates the manager's state machine
  */
-// TODO(fork): 88.1% registers: the frame is 0x150 against retail's 0x230 (fewer stacked
-// temporaries), so every r1-relative operand differs and the register allocation follows it.
+// TODO(fork): 98.1% layout/types: the ball position, the by-value throw vector and the pin
+// display order now come from the copies and inlines below, which took this from 90.4% and put
+// the frame at retail's 0x230. What is left is where the 40-byte order copy lands (r1+0x1a0
+// here, r1+0xe0 in retail, so the four ball-transform matrices sit 0x28 low) and the three
+// block-scoped PinStatus slots. Separately, retail tests the whole word an IsBallOnRack call
+// returns while bowling.h declares it u8, which needs that unit to change with the header.
 void RPBowNpcManager::Update() {
     if (mStateTimer < 0) {
         mStateTimer = 0;
@@ -145,9 +172,10 @@ void RPBowNpcManager::Update() {
         }
 
         if (mStateTimer == 0) {
-            mpCurrentNpc->npcState = NPC_STATE_WALK_TO_APPROACH_AREA;
-            mpCurrentNpc->stateFrameCounter = -1;
-            mpCurrentNpc->triggerTransition = 0;
+            NpcContext* pNpc = mpCurrentNpc;
+            pNpc->npcState = NPC_STATE_WALK_TO_APPROACH_AREA;
+            pNpc->stateFrameCounter = -1;
+            pNpc->triggerTransition = 0;
         }
 
         if (mpCurrentNpc->triggerTransition) {
@@ -175,9 +203,10 @@ void RPBowNpcManager::Update() {
     }
     case 3: {
         if (mStateTimer == 0) {
-            mpCurrentNpc->npcState = NPC_STATE_BOWL;
-            mpCurrentNpc->stateFrameCounter = -1;
-            mpCurrentNpc->triggerTransition = 0;
+            NpcContext* pNpc = mpCurrentNpc;
+            pNpc->npcState = NPC_STATE_BOWL;
+            pNpc->stateFrameCounter = -1;
+            pNpc->triggerTransition = 0;
 
             ResetPinSetterState(mpLaneContext, mIsSecondThrow);
             mHasPlayedGutterSfx = false;
@@ -187,27 +216,42 @@ void RPBowNpcManager::Update() {
                 fn_80324994(&status, mpLaneContext);
                 fn_80327330(mpLaneContext, &status);
             } else {
-                PinStatus status = { { -1, -1, -1, -1 }, 10 };
+                PinStatus status;
+                status.pinBits[3] = -1;
+                status.pinBits[2] = -1;
+                status.pinBits[1] = -1;
+                status.pinBits[0] = -1;
+                status.pinCount = 10;
                 fn_80327330(mpLaneContext, &status);
             }
         }
 
-        if (mpCurrentNpc->triggerThrow) {
-            mpCurrentNpc->triggerThrow = 0;
+        u8 throwNow = mpCurrentNpc->triggerThrow;
+        mpCurrentNpc->triggerThrow = 0;
+        if (throwNow) {
 
-            nw4r::math::MTX34 mtx;
-            CalculateNpcBallTransform(&mtx, mpCurrentNpc);
-            nw4r::math::VEC3 pos(mtx._03, mtx._13, mtx._23);
+            nw4r::math::VEC3 pos(GetNpcBallTransform(mpCurrentNpc).m[0][3],
+                                 GetNpcBallTransform(mpCurrentNpc).m[1][3],
+                                 GetNpcBallTransform(mpCurrentNpc).m[2][3]);
 
             nw4r::math::VEC3 velocity;
             if (mIsSecondThrow) {
-                CalculateNpcThrowVelocity(&velocity, this, &pos, &mPinStatus);
+                nw4r::math::VEC3 vel;
+                CalculateNpcThrowVelocity(&vel, this, &pos, &mPinStatus);
+                velocity = vel;
             } else {
-                PinStatus status = { { -1, -1, -1, -1 }, 10 };
-                CalculateNpcThrowVelocity(&velocity, this, &pos, &status);
+                PinStatus status;
+                status.pinBits[3] = -1;
+                status.pinBits[2] = -1;
+                status.pinBits[1] = -1;
+                status.pinBits[0] = -1;
+                status.pinCount = 10;
+                nw4r::math::VEC3 vel;
+                CalculateNpcThrowVelocity(&vel, this, &pos, &status);
+                velocity = vel;
             }
 
-            fn_80324DD0(mpLaneContext, &velocity, 0);
+            StartThrow(mpLaneContext, velocity, 0);
             mHasReleasedBall = true;
         }
 
@@ -219,7 +263,7 @@ void RPBowNpcManager::Update() {
     }
     case 4: {
         if (!mHasPlayedGutterSfx && mpLaneContext->throwContext.isGutterBall && !mDisableResultSfx) {
-            mpSoundAudioMgr->startSound((u32)0x34);
+            mpSoundAudioMgr->startSound(0x34u);
             mHasPlayedGutterSfx = true;
         }
 
@@ -238,12 +282,12 @@ void RPBowNpcManager::Update() {
         if (!mDisableResultSfx) {
             if (!mIsSecondThrow) {
                 if (status.GetStandingPinCount() == 0) {
-                    mpSoundAudioMgr->startSound((u32)0x2F);
-                    mpSoundAudioMgr->startSound((u32)0x50);
+                    mpSoundAudioMgr->startSound(0x2Fu);
+                    mpSoundAudioMgr->startSound(0x50u);
                 } else if (status.GetStandingPinCount() <= 3) {
-                    mpSoundAudioMgr->startSound((u32)0x31);
+                    mpSoundAudioMgr->startSound(0x31u);
                 } else if (status.GetStandingPinCount() <= 9) {
-                    mpSoundAudioMgr->startSound((u32)0x32);
+                    mpSoundAudioMgr->startSound(0x32u);
                 }
             } else if (status.GetStandingPinCount() == 0) {
                 bool isSplit;
@@ -252,10 +296,13 @@ void RPBowNpcManager::Update() {
                 } else if (mPinStatus.pinBits[0] & 1) {
                     isSplit = false;
                 } else {
+                    // The order is read from its own copy, as the display order is walked once
+                    // per pin
+                    PinDisplayOrder order = lbl_80392C08;
                     u32 pinMask = 0;
                     for (int i = 0; i < mPinStatus.pinCount; i++) {
                         if (mPinStatus.pinBits[i / 30] & (1 << (i % 30))) {
-                            pinMask |= 1 << lbl_80392C08[i];
+                            pinMask |= 1 << order.mPins[i];
                         }
                     }
 
@@ -277,16 +324,16 @@ void RPBowNpcManager::Update() {
                 }
 
                 if (isSplit) {
-                    mpSoundAudioMgr->startSound((u32)0x33);
-                    mpSoundAudioMgr->startSound((u32)0x52);
+                    mpSoundAudioMgr->startSound(0x33u);
+                    mpSoundAudioMgr->startSound(0x52u);
                 } else {
-                    mpSoundAudioMgr->startSound((u32)0x30);
-                    mpSoundAudioMgr->startSound((u32)0x51);
+                    mpSoundAudioMgr->startSound(0x30u);
+                    mpSoundAudioMgr->startSound(0x51u);
                 }
             } else if (status.GetStandingPinCount() != mPinStatus.GetStandingPinCount()) {
-                mpSoundAudioMgr->startSound((u32)0x36);
+                mpSoundAudioMgr->startSound(0x36u);
             } else if (!mHasPlayedGutterSfx) {
-                mpSoundAudioMgr->startSound((u32)0x35);
+                mpSoundAudioMgr->startSound(0x35u);
             }
         }
 
@@ -300,11 +347,7 @@ void RPBowNpcManager::Update() {
             if (!mIsSecondThrow) {
                 PinStatus status;
                 fn_80324994(&status, mpLaneContext);
-                if (status.GetStandingPinCount() == 0) {
-                    mShouldReturnToSeat = 1;
-                } else {
-                    mShouldReturnToSeat = 0;
-                }
+                mShouldReturnToSeat = status.GetStandingPinCount() == 0;
             } else {
                 mShouldReturnToSeat = 1;
             }
@@ -319,13 +362,15 @@ void RPBowNpcManager::Update() {
                 } else {
                     mpCurrentNpc->flag_A5 = 0;
                 }
-                mpCurrentNpc->npcState = NPC_STATE_WALK_BACK_TO_SEAT;
-                mpCurrentNpc->stateFrameCounter = -1;
-                mpCurrentNpc->triggerTransition = 0;
+                NpcContext* pNpc = mpCurrentNpc;
+                pNpc->npcState = NPC_STATE_WALK_BACK_TO_SEAT;
+                pNpc->stateFrameCounter = -1;
+                pNpc->triggerTransition = 0;
             } else {
-                mpCurrentNpc->npcState = NPC_STATE_WALK_TO_BALL_RETURN;
-                mpCurrentNpc->stateFrameCounter = -1;
-                mpCurrentNpc->triggerTransition = 0;
+                NpcContext* pNpc = mpCurrentNpc;
+                pNpc->npcState = NPC_STATE_WALK_TO_BALL_RETURN;
+                pNpc->stateFrameCounter = -1;
+                pNpc->triggerTransition = 0;
             }
         }
 
@@ -386,7 +431,6 @@ void RPBowNpcManager::Update() {
 extern "C" int sprintf(char* pBuf, const char* pFormat, ...);
 extern "C" void fn_801C38B8(char* pStr, int arg, f32 x, f32 y, f32 scale,
                             int flags);
-extern "C" char lbl_80392C48[];
 extern const f32 lbl_804C618C;
 
 /**
@@ -402,8 +446,8 @@ void RPBowNpcManager::DebugPrintNpcState() {
     int posY = mLaneIdx * 20 + 100;
     int phy = mpLaneContext->throwContext.throwState;
 
-    sprintf(buf, lbl_80392C48 + 0x2C, mLaneIdx,
-            mIsSecondThrow ? lbl_80392C48 + 0x43 : lbl_80392C48 + 0x47,
+    sprintf(buf, "NPC[%d(%s)] %s  phy:%d", mLaneIdx,
+            mIsSecondThrow ? "2nd" : "1st",
             names[mStateId], phy);
     int posX = 400;
     fn_801C38B8(buf, -1, (f32)posX, (f32)posY, lbl_804C618C, 1);

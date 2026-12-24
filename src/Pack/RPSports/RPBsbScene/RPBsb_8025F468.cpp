@@ -19,16 +19,6 @@ struct Unk8025F468 {
 };
 
 /**
- * @brief Creates the sound object and the bat blur effect
- *
- * @param pObj Object
- */
-extern "C" void fn_8025F468(Unk8025F468* pObj) {
-    pObj->mpEffect3C = new RPSysEffect(lbl_8038CB50 + 0xA6, 0, 0);
-    pObj->mpSound38 = (RPBsbSoundObject*)new RPBsbSoundObj4();
-}
-
-/**
  * @brief Object whose stored member function is called by the functions below
  */
 class Unk8025F650Obj {
@@ -95,4 +85,14 @@ extern "C" void* fn_8025F5F8(void* pObj, int freeFlag) {
     }
 
     return pObj;
+}
+
+/**
+ * @brief Creates the sound object and the bat blur effect
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8025F468(Unk8025F468* pObj) {
+    pObj->mpEffect3C = new RPSysEffect(lbl_8038CB50 + 0xA6, 0, 0);
+    pObj->mpSound38 = (RPBsbSoundObject*)new RPBsbSoundObj4();
 }

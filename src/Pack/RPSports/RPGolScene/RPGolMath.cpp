@@ -1,35 +1,13 @@
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPGolScene/RPGolVec2.h>
+
 #include <nw4r/math.h>
 #include <revolution/MTX.h>
 
-//! Storage of the global math objects
-f32 lbl_804BF8D8[2];
-f32 lbl_804BF8E0[2];
-
-//! Constants used to build the global math objects
-extern const f32 lbl_804C42E8;
-extern const f32 lbl_804C42F0;
-
-//! Registration nodes of the global math objects
-extern u8 lbl_804A8BA0[];
-extern u8 lbl_804A8BAC[];
-
-extern "C" void fn_8028F3E0(void* pObj, int freeFlag);
-extern "C" void __register_global_object(void* pObj, void* pDtor, void* pNode);
-
-/**
- * @brief Initializes the global math objects
- */
-extern "C" void fn_802A39F4() {
-    lbl_804BF8D8[0] = lbl_804C42F0;
-    lbl_804BF8D8[1] = lbl_804C42E8;
-    __register_global_object(lbl_804BF8D8, (void*)fn_8028F3E0, lbl_804A8BA0);
-
-    lbl_804BF8E0[0] = lbl_804C42E8;
-    lbl_804BF8E0[1] = lbl_804C42F0;
-    __register_global_object(lbl_804BF8E0, (void*)fn_8028F3E0, lbl_804A8BAC);
-}
+//! Unit vectors along the two axes
+RPGolVec2 lbl_804BF8D8(1.0f, 0.0f);
+RPGolVec2 lbl_804BF8E0(0.0f, 1.0f);
 
 /**
  * @brief Converts a 3D vector to a 2D one

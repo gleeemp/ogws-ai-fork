@@ -4,6 +4,7 @@
 
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPSndObject.h>
+#include <Pack/RPAudio/RPSportsSndObject.h>
 
 #include <nw4r/snd.h>
 
@@ -12,37 +13,15 @@ extern u32 lbl_804BF960;
 extern u32 lbl_804BF968;
 
 /**
- * @brief Boxing scene sound actor with four sound 3D actors and twelve handles
+ * @brief Boxing scene sound object with per-sound counters
+ *
+ * fabricated: unnamed in the binary.
  */
-class RPBoxSoundActorBase : public TRPSndAudio3DActor<4>,
-                            public TRPSndAudioActorBaseWithHandles<4, 8> {
+class RPBoxSoundActor : public TRPSportsSndObject<4, 8> {
 public:
-    RPBoxSoundActorBase()
-        : TRPSndAudio3DActor<4>(RPSndAudioMgr::instance()->getPlayer()),
-          TRPSndAudioActorBaseWithHandles<4, 8>(0),
-          mUnk8C(false),
-          mRemoteFlag(0xF) {}
-
-    virtual ~RPBoxSoundActorBase();
-
-    virtual void stopSound(u32 id, int frames);            // at 0xC
-    virtual void stopSound(unsigned int id, int frames);   // at 0x10
-    virtual void stopSound(const char* pName, int frames); // at 0x14
-    virtual void stopAllSound(int frames);                 // at 0x18
-    virtual void setActorVolume(f32 volume, int frames);   // at 0x1C
-    virtual void update();                                 // at 0x20
-
-public:
-    bool mUnk8C;     // at 0x8C
-    u32 mRemoteFlag; // at 0x90
-};
-
-/**
- * @brief Boxing scene sound actor with per-sound counters
- */
-class RPBoxSoundActor : public RPBoxSoundActorBase {
-public:
-    RPBoxSoundActor() {
+    RPBoxSoundActor()
+        : TRPSportsSndObject<4, 8>(RPSndAudioMgr::instance()->getPlayer(),
+                                   *smCommon3DManager[0], FLAG_REMOTE_ALL) {
         lbl_804BF960 = 0;
         mUnk94 = 0;
         mUnk98 = 0;
@@ -57,31 +36,25 @@ public:
 
 /**
  * @brief Boxing scene sound actor with sixteen handles
+ *
+ * fabricated: unnamed in the binary.
  */
-class RPBoxSoundActor16 : public TRPSndAudioActorBaseWithHandles<4, 12> {
+class RPBoxSoundActor16 : public TRPSndActor<4, 12> {
 public:
     RPBoxSoundActor16()
-        : TRPSndAudioActorBaseWithHandles<4, 12>(1) {
+        : TRPSndActor<4, 12>(1) {
         lbl_804BF968 = 0;
-        mUnk8C = 0;
-        mUnk90 = 0;
-        mUnk94 = 0;
+        mCounter = 0;
+        mState90 = 0;
+        mState94 = 0;
     }
 
-    virtual ~RPBoxSoundActor16();
-
-    virtual void stopSound(u32 id, int frames);            // at 0xC
-    virtual void stopSound(unsigned int id, int frames);   // at 0x10
-    virtual void stopSound(const char* pName, int frames); // at 0x14
-    virtual void stopAllSound(int frames);                 // at 0x18
-    virtual void setActorVolume(f32 volume, int frames);   // at 0x1C
-    virtual void update();                                 // at 0x20
+    virtual ~RPBoxSoundActor16() {} // at 0x8
 
 public:
-    u32 mUnk88; // at 0x88
-    s32 mUnk8C; // at 0x8C
-    s32 mUnk90; // at 0x90
-    s32 mUnk94; // at 0x94
+    s32 mCounter; // at 0x8C
+    s32 mState90; // at 0x90
+    s32 mState94; // at 0x94
 };
 
 #endif

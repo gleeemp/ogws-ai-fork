@@ -14,12 +14,10 @@ extern nw4r::math::VEC3 lbl_804A4880;
 // Declarations of data defined in other units
 extern char lbl_80383830[];
 extern const char* lbl_803C1B18[];
-extern char lbl_803C1B48[];
 
 // Declarations of functions defined in other units
 extern "C" void fn_801C4034(EGG::Archive* pArchive, const char* pName,
                            RPSysLytResAccessor* pAccessor);
-extern "C" void fn_801C4074(RPUtlLytFrameCursor* pCursor);
 extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor);
 
 // Declarations of functions defined in this unit
@@ -85,13 +83,13 @@ extern "C" void fn_801C9778(RPUtlLytFrameCursor* pCursor, u32 mode) {
 /**
  * @brief Draws the layout when the cursor is ready
  */
-extern "C" void fn_801C97E0(RPUtlLytFrameCursor* pCursor) {
-    if (isPanesNull(pCursor)) {
+void RPUtlLytFrameCursor::draw() {
+    if (isPanesNull(this)) {
         return;
     }
 
-    if (pCursor->mState == 1 || pCursor->mSubState == 2) {
-        pCursor->mpLayout->draw();
+    if (mState == 1 || mSubState == 2) {
+        mpLayout->draw();
     }
 }
 
@@ -99,27 +97,27 @@ extern "C" void fn_801C97E0(RPUtlLytFrameCursor* pCursor) {
  * @brief Advances the cursor state machine and recalculates the layout
  */
 
-extern "C" void fn_801C984C(RPUtlLytFrameCursor* pCursor) {
-    if (isPanesNull(pCursor)) {
+void RPUtlLytFrameCursor::calc() {
+    if (isPanesNull(this)) {
         return;
     }
 
-    if (pCursor->mMode == 1) {
-        if (pCursor->mPrevState == 1 && pCursor->mState == 0) {
-            pCursor->mSubState = 2;
-            pCursor->mTimer = 60;
-        } else if (pCursor->mState == 1 && pCursor->mPrevState == 0) {
-            pCursor->mSubState = 3;
-            pCursor->mTimer = 0;
+    if (mMode == 1) {
+        if (mPrevState == 1 && mState == 0) {
+            mSubState = 2;
+            mTimer = 60;
+        } else if (mState == 1 && mPrevState == 0) {
+            mSubState = 3;
+            mTimer = 0;
         }
     }
 
-    if (pCursor->mState == 1 || (u32)(pCursor->mSubState - 2) <= 1) {
-        fn_801C8744(pCursor, pCursor->mIndex);
+    if (mState == 1 || (u32)(mSubState - 2) <= 1) {
+        fn_801C8744(this, mIndex);
     }
 
-    pCursor->mpLayout->calc();
-    pCursor->mPrevState = pCursor->mState;
+    mpLayout->calc();
+    mPrevState = mState;
 }
 
 /**
@@ -127,44 +125,44 @@ extern "C" void fn_801C984C(RPUtlLytFrameCursor* pCursor) {
  *
  * @param pCursor Cursor
  */
-extern "C" void fn_801C9950(RPUtlLytFrameCursor* pCursor) {
-    if (isPanesNull(pCursor)) {
+void RPUtlLytFrameCursor::reset() {
+    if (isPanesNull(this)) {
         return;
     }
 
-    if (!isPanesNull(pCursor)) {
-        pCursor->mState = 0;
+    if (!isPanesNull(this)) {
+        mState = 0;
     }
 
-    fn_801C970C(pCursor, 0);
+    fn_801C970C(this, 0);
 
-    pCursor->mFrame.mState.mWidth = lbl_804BF6C8.x;
-    pCursor->mFrame.mState.mHeight = lbl_804BF6C8.y;
-    pCursor->mFrame.mState.mScale.x = lbl_804BF6D0.x;
-    pCursor->mFrame.mState.mScale.y = lbl_804BF6D0.y;
-    pCursor->mFrame.mState.mPos.x = lbl_804A4880.x;
-    pCursor->mFrame.mState.mPos.y = lbl_804A4880.y;
-    pCursor->mFrame.mState.mPos.z = lbl_804A4880.z;
-    pCursor->mUnk24C = 0;
-    pCursor->mUnk250 = 0x23;
-    pCursor->mPrevState = 0;
-    pCursor->mMode = 1;
+    mFrame.mState.mWidth = lbl_804BF6C8.x;
+    mFrame.mState.mHeight = lbl_804BF6C8.y;
+    mFrame.mState.mScale.x = lbl_804BF6D0.x;
+    mFrame.mState.mScale.y = lbl_804BF6D0.y;
+    mFrame.mState.mPos.x = lbl_804A4880.x;
+    mFrame.mState.mPos.y = lbl_804A4880.y;
+    mFrame.mState.mPos.z = lbl_804A4880.z;
+    mUnk24C = 0;
+    mUnk250 = 0x23;
+    mPrevState = 0;
+    mMode = 1;
 
-    pCursor->mAnims[0].mName.mFlag = 0;
-    strcpy(pCursor->mAnims[0].mName.mText, lbl_80383830 + 0xA8);
+    mAnims[0].mName.mFlag = 0;
+    strcpy(mAnims[0].mName.mText, lbl_80383830 + 0xA8);
 
-    pCursor->mAnims[1].mName.mFlag = 0;
-    strcpy(pCursor->mAnims[1].mName.mText, lbl_80383830 + 0xA8);
+    mAnims[1].mName.mFlag = 0;
+    strcpy(mAnims[1].mName.mText, lbl_80383830 + 0xA8);
 
-    pCursor->mSubState = 1;
-    pCursor->mTimer = 0;
+    mSubState = 1;
+    mTimer = 0;
 
-    pCursor->mAnims[1].mName.mFlag = 0;
-    strcpy(pCursor->mAnims[1].mName.mText, lbl_80383830 + 0xA8);
-    pCursor->mAnims[0].mName.mFlag = 0;
-    strcpy(pCursor->mAnims[0].mName.mText, lbl_80383830 + 0xA8);
-    pCursor->mAnims[2].mName.mFlag = 0;
-    strcpy(pCursor->mAnims[2].mName.mText, lbl_80383830 + 0xA8);
+    mAnims[1].mName.mFlag = 0;
+    strcpy(mAnims[1].mName.mText, lbl_80383830 + 0xA8);
+    mAnims[0].mName.mFlag = 0;
+    strcpy(mAnims[0].mName.mText, lbl_80383830 + 0xA8);
+    mAnims[2].mName.mFlag = 0;
+    strcpy(mAnims[2].mName.mText, lbl_80383830 + 0xA8);
 }
 
 /**
@@ -173,24 +171,23 @@ extern "C" void fn_801C9950(RPUtlLytFrameCursor* pCursor) {
  * @param pCursor Cursor
  * @param pArchive Layout archive to mount
  */
-extern "C" void fn_801C9CFC(RPUtlLytFrameCursor* pCursor,
-                           EGG::Archive* pArchive) {
+void RPUtlLytFrameCursor::create(EGG::Archive* pArchive) {
     if (RPSysProjectLocal::instance()->getPack() ==
         RPSysSceneCreator::EPackID_HealthPack) {
-        fn_801C4034(pArchive, lbl_80383830 + 0xA9, pCursor->mpAccessor);
+        fn_801C4034(pArchive, lbl_80383830 + 0xA9, mpAccessor);
     } else {
-        fn_801C4034(pArchive, lbl_80383830 + 0xBE, pCursor->mpAccessor);
+        fn_801C4034(pArchive, lbl_80383830 + 0xBE, mpAccessor);
     }
 
-    pCursor->mpLayout =
-        RPSysLayout::create(NULL, pCursor->mpAccessor, lbl_80383830 + 0xCD);
-    pCursor->mpPanes[0] = pCursor->mpLayout->findPane(lbl_80383830 + 0xE1);
-    pCursor->mpPanes[1] = pCursor->mpLayout->findPane(lbl_80383830 + 0xF1);
-    pCursor->mpPanes[2] = pCursor->mpLayout->findPane(lbl_80383830 + 0x101);
+    mpLayout =
+        RPSysLayout::create(NULL, mpAccessor, lbl_80383830 + 0xCD);
+    mpPanes[0] = mpLayout->findPane(lbl_80383830 + 0xE1);
+    mpPanes[1] = mpLayout->findPane(lbl_80383830 + 0xF1);
+    mpPanes[2] = mpLayout->findPane(lbl_80383830 + 0x101);
 
-    if (!isPanesNull(pCursor)) {
+    if (!isPanesNull(this)) {
         for (int i = 0; i < 3; i++) {
-            pCursor->mpPanes[i]->SetLocationAdjust(true);
+            mpPanes[i]->SetLocationAdjust(true);
         }
     }
 }
@@ -225,26 +222,20 @@ extern "C" void fn_801C9B40(RPUtlLytFrameCursor* pCursor, EGG::Archive* pArchive
 }
 
 /**
- * @brief Destroys the layout cursor
- *
- * @return Destroyed cursor
+ * @brief Constructor
  */
-extern "C" RPUtlLytFrameCursor* fn_801C9C8C(RPUtlLytFrameCursor* pCursor) {
-    fn_801C4074(pCursor);
-
-    pCursor->mAnims[0].mState.mWidth = 0.0f;
-    pCursor->mpVTable = lbl_803C1B48;
-    pCursor->mAnims[0].mState.mHeight = 0.0f;
-    pCursor->mAnims[1].mState.mWidth = 0.0f;
-    pCursor->mAnims[1].mState.mHeight = 0.0f;
-    pCursor->mAnims[2].mState.mWidth = 0.0f;
-    pCursor->mAnims[2].mState.mHeight = 0.0f;
-    pCursor->mFrame.mState.mWidth = 0.0f;
-    pCursor->mFrame.mState.mHeight = 0.0f;
-    pCursor->mpPanes[0] = NULL;
-    pCursor->mpPanes[1] = NULL;
-    pCursor->mpPanes[2] = NULL;
-    return pCursor;
+RPUtlLytFrameCursor::RPUtlLytFrameCursor() {
+    mAnims[0].mState.mWidth = 0.0f;
+    mAnims[0].mState.mHeight = 0.0f;
+    mAnims[1].mState.mWidth = 0.0f;
+    mAnims[1].mState.mHeight = 0.0f;
+    mAnims[2].mState.mWidth = 0.0f;
+    mAnims[2].mState.mHeight = 0.0f;
+    mFrame.mState.mWidth = 0.0f;
+    mFrame.mState.mHeight = 0.0f;
+    mpPanes[0] = NULL;
+    mpPanes[1] = NULL;
+    mpPanes[2] = NULL;
 }
 
 nw4r::math::VEC2 lbl_804BF6C8;
@@ -288,9 +279,10 @@ extern "C" void fn_801C9E3C() {
     lbl_804A4880.z = 0.0f;
 }
 
-// TODO(fork): 88.19% registers: the pane loop matches; the ratio/center
-// conversion is scheduled differently (the base-position bytes load early)
-// and the pane VEC3 stores add an frsp.
+// TODO(fork): 95.70% scheduling: every block but the center matches; the
+// center loads -2.0f from the pool where retail negates a 2.0f and reloads
+// a second 2.0f for the outer multiply, and the mByte84 load is scheduled
+// earlier.
 /**
  * @brief Animates and lays out the four corner panes of one cursor group
  *
@@ -310,27 +302,32 @@ extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index) {
     }
 
     f32 ratio = (f32)cur / (f32)half;
-    f32 center = -2.0f + 2.0f * (2.0f * ratio);
+    f32 t = 2.0f * ratio;
+    f32 center = -2.0f + t * 2.0f;
 
-    f32 pos[2];
+    f32 framePos[2];
     if (pCursor->mFrame.mState.mByte84 == 0) {
-        pos[0] = pCursor->mFrame.mState.mPos.x +
-                 pCursor->mFrame.mState.mWidth * 0.5f * pCursor->mFrame.mState.mScale.x;
+        framePos[0] = pCursor->mFrame.mState.mPos.x +
+                      pCursor->mFrame.mState.mWidth / 2.0f *
+                          pCursor->mFrame.mState.mScale.x;
     } else if (pCursor->mFrame.mState.mByte84 == 1) {
-        pos[0] = pCursor->mFrame.mState.mPos.x;
+        framePos[0] = pCursor->mFrame.mState.mPos.x;
     } else {
-        pos[0] = pCursor->mFrame.mState.mPos.x +
-                 -(pCursor->mFrame.mState.mWidth * 0.5f * pCursor->mFrame.mState.mScale.x);
+        framePos[0] = pCursor->mFrame.mState.mPos.x +
+                      -(pCursor->mFrame.mState.mWidth / 2.0f *
+                        pCursor->mFrame.mState.mScale.x);
     }
 
     if (pCursor->mFrame.mState.mByte85 == 0) {
-        pos[1] = pCursor->mFrame.mState.mPos.y +
-                 -(pCursor->mFrame.mState.mHeight * 0.5f * pCursor->mFrame.mState.mScale.y);
+        framePos[1] = pCursor->mFrame.mState.mPos.y +
+                      -(pCursor->mFrame.mState.mHeight / 2.0f *
+                        pCursor->mFrame.mState.mScale.y);
     } else if (pCursor->mFrame.mState.mByte85 == 1) {
-        pos[1] = pCursor->mFrame.mState.mPos.y;
+        framePos[1] = pCursor->mFrame.mState.mPos.y;
     } else {
-        pos[1] = pCursor->mFrame.mState.mPos.y +
-                 pCursor->mFrame.mState.mHeight * 0.5f * pCursor->mFrame.mState.mScale.y;
+        framePos[1] = pCursor->mFrame.mState.mPos.y +
+                      pCursor->mFrame.mState.mHeight / 2.0f *
+                          pCursor->mFrame.mState.mScale.y;
     }
 
     const char** ppName = lbl_803C1B18 + index * 4;
@@ -341,27 +338,27 @@ extern "C" void fn_801C8744(RPUtlLytFrameCursor* pCursor, u32 index) {
             pPane->SetAlpha(fn_801C8430(pCursor));
         }
 
-        f32 fx;
-        if (i % 2 == 0) {
-            fx = pos[0] + (center - pCursor->mFrame.mState.mWidth * 0.5f *
-                                        pCursor->mFrame.mState.mScale.x);
-        } else {
-            fx = pos[0] + (center + pCursor->mFrame.mState.mWidth * 0.5f *
-                                        pCursor->mFrame.mState.mScale.x);
-        }
-
-        f32 fy;
-        if (i / 2 == 0) {
-            fy = pos[1] + (center + pCursor->mFrame.mState.mHeight * 0.5f *
-                                        pCursor->mFrame.mState.mScale.y);
-        } else {
-            fy = pos[1] + (center - pCursor->mFrame.mState.mHeight * 0.5f *
-                                        pCursor->mFrame.mState.mScale.y);
-        }
-
         nw4r::math::VEC3 pos;
-        pos.x = fx;
-        pos.y = fy;
+        if (i % 2 == 0) {
+            pos.x = framePos[0] + -(center + pCursor->mFrame.mState.mWidth /
+                                                2.0f *
+                                                pCursor->mFrame.mState.mScale.x);
+        } else {
+            pos.x = framePos[0] + (center + pCursor->mFrame.mState.mWidth /
+                                              2.0f *
+                                              pCursor->mFrame.mState.mScale.x);
+        }
+
+        if (i / 2 == 0) {
+            pos.y = framePos[1] + (center + pCursor->mFrame.mState.mHeight /
+                                              2.0f *
+                                              pCursor->mFrame.mState.mScale.y);
+        } else {
+            pos.y = framePos[1] + -(center + pCursor->mFrame.mState.mHeight /
+                                                2.0f *
+                                                pCursor->mFrame.mState.mScale.y);
+        }
+
         pos.z = 0.0f;
         pPane->SetTranslate(pos);
 
@@ -518,9 +515,9 @@ extern "C" void fn_801C8A08(RPUtlLytFrameCursor* pCursor,
     setState(pCursor->mFrame.mState, pBounding);
 }
 
-// TODO(fork): 87.66% registers: the case bodies' arithmetic matches; the
-// int-to-float conversion of the alpha multiplier and the scratch-double slot
-// order still differ (retail converts 255 and the divisor before the product).
+// TODO(fork): 99.62% registers: case 1's alpha lands in r5 where retail
+// uses r4, so the (mSubState - 1) divisor is computed from the register
+// instead of folded to 0.
 /**
  * @brief Steps the cursor animation state machine and returns the alpha of
  * the animated panes
@@ -530,10 +527,10 @@ extern "C" void fn_801C8A08(RPUtlLytFrameCursor* pCursor,
  */
 extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor) {
     if (pCursor->mSubState == 1) {
-        s32 alpha = 0xFF;
+        u32 alpha = 0xFF;
         if (pCursor->mTimer > 0) {
             f32 t = (f32)pCursor->mTimer;
-            alpha = (s32)((f32)0xFF *
+            alpha = (s32)((f32)alpha *
                           ((f32)(s32)(t > 0.0f ? t : -t) / (f32)(pCursor->mSubState - 1)));
             pCursor->mTimer--;
         }
@@ -541,7 +538,7 @@ extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor) {
     }
 
     if (pCursor->mSubState == 2) {
-        s32 alpha = 0xFF;
+        u32 alpha = 0xFF;
         if (pCursor->mTimer > 0) {
             s32 max = 0x3C;
             alpha = (s32)((f32)alpha * ((f32)pCursor->mTimer / (f32)max));
@@ -558,7 +555,7 @@ extern "C" s32 fn_801C8430(RPUtlLytFrameCursor* pCursor) {
     }
 
     if (pCursor->mSubState == 3) {
-        s32 alpha = 0xFF;
+        u32 alpha = 0xFF;
         if (pCursor->mTimer < 0x78) {
             s32 max = 0x78;
             alpha = (s32)((f32)alpha * ((f32)pCursor->mTimer / (f32)max));

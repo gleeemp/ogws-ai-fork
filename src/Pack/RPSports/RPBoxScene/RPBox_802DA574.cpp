@@ -1,11 +1,15 @@
 #include <Pack/types_pack.h>
 
+//! Interpolates between two values
+static inline f32 Lerp(f32 a, f32 b, f32 t) {
+    return a * (1.0f - t) + b * t;
+}
+
 // Extern Functions
 extern "C" void fn_80300268(void* pObj, s32 enable);
 
 // Extern Data
 extern "C" f32 lbl_804BDC30;
-extern "C" f32 lbl_804C4E14;
 
 /**
  * @brief Animation state of one of the objects driven by this unit
@@ -73,7 +77,7 @@ static inline void SetState(Unk802DA574State* pState, s32 value) {
         pState->unk5C = value;
     }
     pState->unk28 = 1;
-    pState->unk48 = lbl_804C4E14;
+    pState->unk48 = 1.0f;
 }
 
 /**
@@ -92,6 +96,8 @@ static inline void ResetState(Unk802DA574State* pState, s32 id, f32 value) {
  *
  * @param pObj Scene object
  */
+// TODO(fork): 99.5% registers: retail re-reads 0x94 for the previous-state store (we reuse the
+// switch's load) and keeps that value in r0; every other instruction matches.
 extern "C" void fn_802DA574(Unk802DA574* pObj) {
     s32 mode = pObj->unk98;
     f32 step = lbl_804BDC30;
@@ -142,6 +148,13 @@ extern "C" void fn_802DA574(Unk802DA574* pObj) {
             ResetState(pObj->unkEC, 1, pObj->unk1F4);
         }
         break;
+    case 4:
+        if (cur != 0.0f) {
+            break;
+        }
+        ResetState(pObj->unkE8, 1, pObj->unk1F4);
+        ResetState(pObj->unkEC, 1, pObj->unk1F4);
+        break;
     case 3:
         if (!(pObj->unkC4->unk268 & 1)) {
             fn_80300268(pObj->unkF0, 1);
@@ -158,16 +171,9 @@ extern "C" void fn_802DA574(Unk802DA574* pObj) {
             ResetState(pObj->unkEC, 1, pObj->unk1F4);
         }
         break;
-    case 4:
-        if (cur != 0.0f) {
-            break;
-        }
-        ResetState(pObj->unkE8, 1, pObj->unk1F4);
-        ResetState(pObj->unkEC, 1, pObj->unk1F4);
-        break;
     case 5: {
         f32 t = pObj->unkD8->unk1C;
-        f32 f = pObj->unk1EC * (1.0f - t) + pObj->unk1F0 * t;
+        f32 f = Lerp(pObj->unk1EC, pObj->unk1F0, t);
         Unk802DA574State* pState;
 
         pState = pObj->unkE0;
@@ -202,7 +208,7 @@ extern "C" void fn_802DA574(Unk802DA574* pObj) {
     }
     case 6: {
         f32 t = pObj->unkD8->unk1C;
-        f32 f = pObj->unk1EC * (1.0f - t) + pObj->unk1F0 * t;
+        f32 f = Lerp(pObj->unk1EC, pObj->unk1F0, t);
         Unk802DA574State* pState;
 
         pState = pObj->unkE8;

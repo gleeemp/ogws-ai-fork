@@ -58,7 +58,7 @@ RPSysKokeshiManager::RPSysKokeshiManager()
     mpNglBuffer = new (32) u8[RFLGetWorkSize(false)];
     mFriendRandomNum = RFL_DB_CHAR_MAX;
     unk28 = unk2C = unk30 = 0.0f;
-    mOutputAlpha = DEFAULT_OUTPUT_ALPHA;
+    mOutputAlpha = RPGrpModelRfl::DEFAULT_OUTPUT_ALPHA;
     mLoadError = LoadError_Success;
 
     mBaseScale = 0.08f;
@@ -163,7 +163,7 @@ s16 RPSysKokeshiManager::GetOfficialDBIndexFromCreateID(
  */
 void RPSysKokeshiManager::Reset() {
     mpOfficialDB->Reset();
-    mOutputAlpha = DEFAULT_OUTPUT_ALPHA;
+    mOutputAlpha = RPGrpModelRfl::DEFAULT_OUTPUT_ALPHA;
 }
 
 /**
@@ -440,9 +440,6 @@ void RPSysKokeshiManager::ChangeTexture(RPGrpModel* pModel,
  * @param body Body color
  * @param skin Skin color
  */
-// TODO(fork): 88.21% registers: tried the u8 table with the cast inline in each call (88.02%)
-// and with the two indices in locals (88.21%, kept); the original loads both table bytes
-// before its first store, which neither spelling reproduces.
 void RPSysKokeshiManager::SetMatColor(RPGrpModel* pModel, GXColor body,
                                       GXColor skin) {
     RPGrpModelMaterial* pMaterial = pModel->GetMaterial(MAIN_MATERIAL_NAME);
@@ -453,13 +450,8 @@ void RPSysKokeshiManager::SetMatColor(RPGrpModel* pModel, GXColor body,
         RPGrpModelMaterial::ETevColor_Reg1  // skin color
     };
 
-    RPGrpModelMaterial::ETevColor bodyReg =
-        static_cast<RPGrpModelMaterial::ETevColor>(TEV_REGS[0]);
-    RPGrpModelMaterial::ETevColor skinReg =
-        static_cast<RPGrpModelMaterial::ETevColor>(TEV_REGS[1]);
-
-    pMaterial->SetTevColor(bodyReg, body);
-    pMaterial->SetTevColor(skinReg, skin);
+    pMaterial->SetTevColor(TEV_REGS[0], body);
+    pMaterial->SetTevColor(TEV_REGS[1], skin);
 
     pMaterial->SetSyncFlags(RPGrpModelMaterial::ESyncFlag_ResMatTev);
 }
@@ -733,8 +725,3 @@ s32 RPSysKokeshiManager::GetCurrentCtrlHeap() const {
 
     return -1;
 }
-
-/**
- * @brief Default value for output alpha
- */
-const u8 RPSysKokeshiManager::DEFAULT_OUTPUT_ALPHA = 128;

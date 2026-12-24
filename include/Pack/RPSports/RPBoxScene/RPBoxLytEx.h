@@ -2,6 +2,8 @@
 #define RP_BOX_LYT_EX_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPUtility/RPUtlState.h>
+
 #include <nw4r/math/math_vec2.h>
 #include <nw4r/math/math_types.h>
 
@@ -127,6 +129,11 @@ struct Unk80311040State {
  * stores it instead of declaring the virtuals here.
  */
 struct Unk80311040Owner {
+    //! Gets the value at unk14
+    s32 GetUnk14() const {
+        return unk14;
+    }
+
     f32 unk0;                  // at 0x0
     u16 unk4;                  // at 0x4
     u16 unk6;                  // at 0x6
@@ -148,15 +155,17 @@ struct Unk80311040Owner {
     u32 unkB4[2];              // at 0xB4 (one value per hand)
 };
 
-//! Timer the layout extension holds twice, at 0x10 and at 0x30
-struct Unk80311040Timer {
-    s32 unk0;    // at 0x0
-    s32 unk4;    // at 0x4
-    s32 unk8;    // at 0x8
-    s32 unkC;    // at 0xC
-    f32 unk10;   // at 0x10
-    f32 unk14;   // at 0x14
-    s32 unk18;   // at 0x18
+//! Index into the pose and scale function tables
+enum ERPBoxLytState {
+    ERPBoxLytState_None = -1,
+    ERPBoxLytState_0,
+    ERPBoxLytState_1,
+    ERPBoxLytState_2,
+    ERPBoxLytState_3
+};
+
+//! State the layout extension holds twice, at 0x10 and at 0x30
+struct Unk80311040Timer : public RPUtlStateBase<ERPBoxLytState> {
     void* mpVtbl; // at 0x1C
 };
 
@@ -205,7 +214,7 @@ struct Unk80311040 {
     f32 unk90;                     // at 0x90
     f32 unk94;                     // at 0x94
     u8 unk98;                      // at 0x98
-    u8 unk99;                      // at 0x99
+    s8 unk99;                      // at 0x99
     u8 unk9A[0x2];                 // at 0x9A
     f32 unk9C;                     // at 0x9C
     f32 unkA0;                     // at 0xA0
@@ -224,9 +233,7 @@ struct Unk80311040 {
     nw4r::math::_VEC2 unkF8[2];     // at 0xF8
     nw4r::math::_VEC2 unk108[2];    // at 0x108
     nw4r::math::_VEC2 unk118[2];    // at 0x118
-    nw4r::math::_VEC2 unk128[2];    // at 0x128
-    nw4r::math::_VEC2 unk138;       // at 0x138
-    nw4r::math::_VEC2 unk140;       // at 0x140
+    nw4r::math::_VEC2 unk128[2][2]; // at 0x128 (two per hand)
     void* unk148;                  // at 0x148 (vtable)
 };
 

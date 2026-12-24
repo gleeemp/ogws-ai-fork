@@ -10,7 +10,6 @@
 #include <nw4r/math.h>
 
 // Extern Functions
-extern "C" void fn_80228540(void* pObj);
 
 // Extern Functions
 extern "C" void fn_801F5634(void* pMgr, s32 arg1, s32 arg2, u8* pColor);
@@ -36,7 +35,6 @@ extern "C" u32 lbl_804BF678;
 extern "C" u32 lbl_804BF67C;
 
 // Extern Data
-extern void* lbl_803C4E10[];
 
 /**
  * @brief Destructor
@@ -48,16 +46,8 @@ Unk80248050::~Unk80248050() {}
 
 /**
  * @brief Constructor
- *
- * @param pObj Object
  */
-extern "C" Unk80248050* fn_802483D4(Unk80248050* pObj) {
-    fn_80228540(pObj);
-
-    *(void**)pObj = lbl_803C4E10;
-
-    return pObj;
-}
+Unk80248050::Unk80248050() {}
 
 /**
  * @brief Points the object at one of the two position and matrix table pairs and loads its first entry

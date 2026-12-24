@@ -82,8 +82,14 @@ extern "C" u32 sTVMode__Q23EGG6Screen;
  * @param pObj Object
  * @param pArg Update parameters
  */
-// TODO(fork): 95.63% scheduling: the pane18 flag block, the translate table
-// access order and the last-loop table load order still differ by 8 instructions
+// TODO(fork): 98.74% registers: same instruction count, frame and stack slots as
+// retail. What is left is the callee-saved colours (retail keeps changed and
+// count in r22 and r28, this body in r24 and r23) and the last loop's two cursor
+// increments, which retail emits entry first and this body table first.
+// All 508 mnemonics and their operands agree; 103 lines differ only in register
+// numbers. bool against BOOL for the change flag, count declared up front,
+// &mEntries[0] for the cursor and the inverted frame test all leave it at 103.
+//
 extern "C" void fn_801CEFCC(RPSportsKokeshiLyt* pObj, UnkKokeshiLytArg* pArg) {
     s32 playFrame = (lbl_804BF6E8 == 0) ? 8 : 0;
     bool changed = false;
@@ -132,8 +138,9 @@ extern "C" void fn_801CEFCC(RPSportsKokeshiLyt* pObj, UnkKokeshiLytArg* pArg) {
                                               pObj->mpPane138[i], true);
                 pObj->mpAnm12C[i]->play(playFrame);
             }
+            RPSportsKokeshiLytEntry* pFade = pObj->mEntries;
             for (s32 i = 0; i < 4; i++) {
-                pObj->mEntries[i].mpEffect24->fade();
+                pFade[i].mpEffect24->fade();
             }
             pObj->mState = 3;
         }
@@ -159,9 +166,10 @@ extern "C" void fn_801CEFCC(RPSportsKokeshiLyt* pObj, UnkKokeshiLytArg* pArg) {
     }
 
     bool multi = (count != 1);
-    for (s32 i = 0; i < 4; i++) {
-        pEntries[i].mpPane18->SetVisible(multi);
-    }
+    pObj->mEntries[0].mpPane18->SetVisible(multi);
+    pObj->mEntries[1].mpPane18->SetVisible(multi);
+    pObj->mEntries[2].mpPane18->SetVisible(multi);
+    pObj->mEntries[3].mpPane18->SetVisible(multi);
 
     s32 table[4];
     s32* pSrc = lbl_80383C68;
@@ -245,15 +253,19 @@ extern "C" void fn_801CEFCC(RPSportsKokeshiLyt* pObj, UnkKokeshiLytArg* pArg) {
             continue;
         }
 
+        s32 index = table[i];
+
         if (changed) {
-            pObj->mEntries[table[i]].mpEffect24->forceKill();
-            pObj->mEntries[table[i]].mpEffect24->create();
+            RPSportsKokeshiLytEntry* pKokeshi = &pObj->mEntries[index];
+
+            pKokeshi->mpEffect24->forceKill();
+            pKokeshi->mpEffect24->create();
 
             nw4r::math::MTX34 mtx = pEntries[i].mpWindow04->mGlbMtx;
             nw4r::math::VEC3 pos(mtx._03, mtx._13, mtx._23);
-            pObj->mEntries[table[i]].mpEffect24->setPos(pos);
+            pKokeshi->mpEffect24->setPos(pos);
         }
-        pObj->mEntries[table[i]].mpEffect24->update();
+        pObj->mEntries[index].mpEffect24->update();
     }
 
     pObj->mCount = count;
@@ -362,10 +374,15 @@ extern "C" const char* lbl_80383C58[];
  * @param pAccessor Layout resource accessor
  * @param pMessage Message holder
  */
-// TODO(fork): 98.21% registers: the instruction stream matches retail instruction for instruction, but we save one
-// GPR more (stmw r20, 0x60 against stmw r21, 0x64). The extra live value is the @ha half of lbl_80383C58: the
-// compiler folds the @l into the first element load of pNames and keeps the half in a register across the loop, so
-// the two text box locals are coloured at the bottom of the pool instead of retail's r27/r26.
+// TODO(fork): 98.39% registers: same instruction count, frame and stack slots as
+// retail, only the callee-saved colours differ: retail keeps i, the name table,
+// the pObj cursor and the entry cursor in r22..r25 and the two message text
+// boxes in r27/r26, this body has them three registers apart the other way
+// round. 24 declaration orders of those locals do not move it; the table copy
+// through ppNames beats the four direct indices.
+// All 233 mnemonics and their operands agree; 67 lines differ only in register
+// numbers. Hoisting i and the two text boxes to the top of the function, and
+// one inline holding the two setMessage calls, leave it at 67.
 extern "C" void fn_801CF808(RPSportsKokeshiLyt* pObj, RPSysLytResAccessor* pAccessor,
                            RPSysMessage* pMessage) {
     char name[0x40];
@@ -418,8 +435,9 @@ extern "C" void fn_801CF808(RPSportsKokeshiLyt* pObj, RPSysLytResAccessor* pAcce
 
         pObj->mpIcons[i]->LoadResource();
 
-        const char* pNames[4] = {lbl_80383C58[0], lbl_80383C58[1],
-                                 lbl_80383C58[2], lbl_80383C58[3]};
+        const char* const* ppNames = lbl_80383C58;
+        const char* pNames[4] = {ppNames[0], ppNames[1], ppNames[2],
+                                 ppNames[3]};
         pEntry->mpEffect24 = new RPSysEffect(pNames[i], pObj->unk08, 0);
 
         sprintf(name, (const char*)(lbl_80383C78 + 0x14C), i);

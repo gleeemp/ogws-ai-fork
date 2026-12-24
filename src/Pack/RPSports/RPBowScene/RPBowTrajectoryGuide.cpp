@@ -12,7 +12,9 @@ void UpdateControllerState(u32* pObj) {
     if (pObj[3] != 0) {
         EGG::CoreController* pCtrl = EGG::CoreControllerMgr::instance()->getNthController(0);
 
-        pObj[3] &= 0x100;
+        if (pCtrl->downTrigger(EGG::cCORE_BUTTON_2)) {
+            return;
+        }
     }
 }
 

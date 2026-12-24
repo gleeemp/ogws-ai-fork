@@ -5,6 +5,7 @@
 #include <Pack/RPKernel/RPSysKokeshiGenInfo.h>
 #include <Pack/RPKernel/RPSysKokeshiIcon.h>
 #include <Pack/RPKernel/RPSysMessage.h>
+#include <Pack/RPSports/RPSportsCommon/RPSports_801F72D4.h>
 #include <Pack/RPSports/RPSportsCommon/RPSportsBaseScene.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_801F8268.h>
 #include <Pack/RPSports/RPSportsCommon/RPSports_801FE230.h>
@@ -15,8 +16,6 @@
 
 struct Unk801F8268;
 extern "C" void fn_801F7B08(Unk801F8268* pObj, u16 value) DECOMP_DONT_INLINE;
-
-struct Unk801F7308Record;
 
 extern "C" {
 // Extern Functions
@@ -35,19 +34,6 @@ Unk801FE230Sys* lbl_804BF708;
 RPSportsBaseScene* lbl_804BF730;
 wchar_t lbl_804BF738[4];
 }
-
-/**
- * @brief Record set fn_801F7308 fills in
- *
- * TODO(fork): placeholder name and layout; 0x4 is copied from the copy
- * template, 0x8 is cleared and 0xC holds the context's record index.
- */
-struct Unk801F7308Record {
-    u8 pad_00[0x4]; // at 0x0
-    s32 unk_04;     // at 0x4
-    u32 unk_08;     // at 0x8
-    s32 unk_0C;     // at 0xC
-};
 
 /**
  * @brief Object driven by this unit
@@ -583,7 +569,7 @@ extern "C" void fn_801F7D58(Unk801F7308Record* pOut, Unk801F7B80* pObj) {
 /**
  * @brief Stores the player data of a sport from a key entry
  */
-extern "C" void fn_801F7B80(Unk801F7B80* pObj, Unk80206A70* pEntry) {
+extern "C" void fn_801F7B80(Unk801F7B80* pObj, const Unk80206A70* pEntry) {
     Unk80206A70 key;
     key.mKey = pEntry->mKey;
     key.mpVtbl = lbl_803C34D8;

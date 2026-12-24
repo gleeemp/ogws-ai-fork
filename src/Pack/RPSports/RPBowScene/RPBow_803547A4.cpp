@@ -50,7 +50,7 @@ extern "C" void fn_803547A4(Unk803547A4* pObj, u8 id, const nw4r::math::VEC3* pS
  * @param pSrc Entries to append
  * @param count Number of entries
  */
-extern "C" void fn_80354810(Unk803547A4* pObj, const UnkA20* pSrc, s32 count) {
+extern "C" void fn_80354810(Unk803547A4* pObj, UnkA20* pSrc, s32 count) {
     if (pObj->pCurrent == NULL) {
         return;
     }
@@ -59,12 +59,10 @@ extern "C" void fn_80354810(Unk803547A4* pObj, const UnkA20* pSrc, s32 count) {
     pObj->pCurrent->field_0xEC = count;
 
     for (s32 i = 0; i < count; i++) {
-        if (pObj->field_0x1C >= pObj->field_0x18) {
-            continue;
+        if (pObj->field_0x1C < pObj->field_0x18) {
+            pObj->pArrayA[pObj->field_0x1C] = *pSrc;
+            pObj->field_0x1C++;
         }
-
-        pObj->pArrayA[pObj->field_0x1C] = *pSrc;
-        pObj->field_0x1C++;
         pSrc++;
     }
 }

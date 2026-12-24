@@ -6,6 +6,7 @@
 
 #include <egg/core.h>
 #include <revolution/MTX.h>
+#include <Pack/RPUtility/RPUtlFrameStep.h>
 
 // Extern Functions
 extern "C" void fn_802F69F0(Unk80311040Owner* pObj);
@@ -31,8 +32,6 @@ extern "C" void fn_803055D8(void* pObj);
 extern "C" void fn_80306BFC(void* pObj);
 
 // Extern Data
-extern const f32 lbl_804C4E10;
-extern const f32 lbl_804C4E14;
 extern f32 VEC3_ZERO__12RPUtlDohMath[3];
 
 /**
@@ -62,23 +61,23 @@ extern "C" void fn_802DD00C(UnkBoxer* pObj) {
     pAction->mUnk08 = -1;
     pAction->mUnk10 = -1;
     pAction->mUnk0C = -1;
-    pAction->mUnk18 = lbl_804C4E10;
-    pAction->mUnk14 = lbl_804C4E10;
+    pAction->mUnk18 = 0.0f;
+    pAction->mUnk14 = 0.0f;
     pAction->mUnk1C = 0;
     pAction->mUnk08 = 0;
     pAction->mKind = 0;
     pAction->mUnk30 = -1;
     pAction->mUnk2C = -1;
-    pAction->mUnk38 = lbl_804C4E10;
-    pAction->mTimer = lbl_804C4E10;
+    pAction->mUnk38 = 0.0f;
+    pAction->mTimer = 0.0f;
     pAction->mUnk3C = 0;
     pAction->mUnk28 = 0;
     pAction->mStep = 0;
     pAction->mUnk4A = 0;
     pAction->mUnk48 = 0;
     pAction->mNumFrames = -1;
-    pAction->mUnk54 = lbl_804C4E10;
-    pAction->mUnk58 = lbl_804C4E14;
+    pAction->mUnk54 = 0.0f;
+    pAction->mUnk58 = 1.0f;
 
     fn_803055D8(pObj->mpPunch);
     fn_80306BFC(pObj->mpGuard);
@@ -89,18 +88,18 @@ extern "C" void fn_802DD00C(UnkBoxer* pObj) {
     pObj->mpHead->unk28();
 
     pObj->mUnk3E0 = 0;
-    pObj->mUnk118 = lbl_804C4E10;
+    pObj->mUnk118 = 0.0f;
     pObj->mUnk1AC.x = VEC3_ZERO__12RPUtlDohMath[0];
     pObj->mUnk1AC.y = VEC3_ZERO__12RPUtlDohMath[1];
     pObj->mUnk1AC.z = VEC3_ZERO__12RPUtlDohMath[2];
-    pObj->mUnk1B8 = lbl_804C4E10;
+    pObj->mUnk1B8 = 0.0f;
     pObj->mpUnk3E4 = NULL;
-    pObj->mUnk10C = lbl_804C4E10;
-    pObj->mUnk108 = lbl_804C4E10;
-    pObj->mUnk3CC = lbl_804C4E10;
-    pObj->mUnk3D0 = lbl_804C4E10;
+    pObj->mUnk10C = 0.0f;
+    pObj->mUnk108 = 0.0f;
+    pObj->mUnk3CC = 0.0f;
+    pObj->mUnk3D0 = 0.0f;
     pObj->mUnk3D4 = 0;
-    pObj->mUnk3DC = lbl_804C4E10;
+    pObj->mUnk3DC = 0.0f;
     PSMTXIdentity(pObj->mUnk17C);
 }
 
@@ -122,7 +121,6 @@ extern "C" void fn_802E5BB8(UnkBoxTrail* pTrail);
 
 // Extern Data
 extern "C" RPBoxScene* lbl_804BF958;
-extern f32 lbl_804BDC30;
 
 /**
  * @brief One of the training mitts (fabricated view)
@@ -150,15 +148,51 @@ static inline f32 Lerp(f32 t, f32 from, f32 to) {
 }
 
 /**
+ * @brief Moves the arms
+ */
+static inline void CalcArms(UnkBoxer* pObj) {
+    for (int i = 0; i < 2; i++) {
+        pObj->mpArms[i]->unk14();
+    }
+}
+
+/**
+ * @brief Moves the legs
+ */
+static inline void CalcLegs(UnkBoxer* pObj) {
+    for (int i = 0; i < 2; i++) {
+        pObj->mpLegs[i]->unk14();
+    }
+}
+
+/**
+ * @brief Takes over the mitts' matrix
+ */
+static inline void CalcMtx(UnkBoxer* pObj) {
+    RPBoxMittsView* pMitts = static_cast<RPBoxMittsView*>(
+        static_cast<RPBoxScene*>(lbl_804BF958)->mp9C->unk434);
+    RPBoxMittView* pMitt = &pMitts->mMitts[pObj->mNo];
+    fn_803037E4(pObj->mpRoot);
+    PSMTXConcat(pMitt->mMtx, pObj->mpRoot->mMtx4, pObj->mMtx);
+    PSMTXInverse(pObj->mMtx, pObj->mUnk14C);
+}
+
+/**
+ * @brief Raises the lean of the root to that of a leg
+ */
+static inline void Grow(UnkBoxRoot* pRoot, f32 value) {
+    pRoot->mUnk1D0 = value > pRoot->mUnk1D0 ? value : pRoot->mUnk1D0;
+}
+
+/**
  * @brief Updates one boxer of the boxing scene
  *
  * @param pObj Boxer
  */
-// TODO(fork): 98.11% registers: 48 instructions differ, mostly saved-register
-// and FPR allocation; the leg-range loads and one switch constant load are
-// ordered differently.
+// TODO(fork): 99.7%: the step is loaded after 0.01f in retail, and case 1 of the
+// switch keeps an empty branch.
 extern "C" void fn_802DCA18(UnkBoxer* pObj) {
-    if (static_cast<RPBoxScene*>(lbl_804BF958)->mpB0->mState == 1) {
+    if (static_cast<RPBoxScene*>(lbl_804BF958)->mpB0->mState.mState == EUnk802F6CD8State_Shake) {
         return;
     }
 
@@ -189,20 +223,13 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
             static_cast<RPBoxScene*>(lbl_804BF958)->mp9C->unk434);
 
         if (pMitts->mFlags & 8) {
-            RPBoxMittView* pMitt = &pMitts->mMitts[pObj->mNo];
-            fn_803037E4(pObj->mpRoot);
-            PSMTXConcat(pMitt->mMtx, pObj->mpRoot->mMtx4, pObj->mMtx);
-            PSMTXInverse(pObj->mMtx, pObj->mUnk14C);
+            CalcMtx(pObj);
             fn_80303828(pObj->mpRoot);
 
             pObj->mpTorso->unk14();
-            for (int i = 0; i < 2; i++) {
-                pObj->mpArms[i]->unk14();
-            }
+            CalcArms(pObj);
             pObj->mpHead->unk14();
-            for (int i = 0; i < 2; i++) {
-                pObj->mpLegs[i]->unk14();
-            }
+            CalcLegs(pObj);
         }
     }
 
@@ -223,17 +250,18 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
                         Lerp(pObj->mpArms[pObj->mUnk3D4]->mUnk158, 0.0f,
                              pObj->mpArms[pObj->mUnk3D4]->mUnk3C4));
     } else if (pObj->mpArms[pObj->mUnk3D4]->mUnk3D8 > 0.0f) {
-        value = pObj->mpArms[pObj->mUnk3D4]->mUnk3C4 +
-                Lerp(pObj->mpArms[pObj->mUnk3D4]->mUnk3D8,
-                     pObj->mpArms[pObj->mUnk3D4]->mUnk3D0 - pObj->mpArms[pObj->mUnk3D4]->mUnk3C4, 1.0f);
+        f32 t = pObj->mpArms[pObj->mUnk3D4]->mUnk3D8;
+        f32 base = pObj->mpArms[pObj->mUnk3D4]->mUnk3C4;
+        f32 top = pObj->mpArms[pObj->mUnk3D4]->mUnk3D0;
+        value = base + Lerp(t, top - base, 1.0f);
     } else {
         value = pObj->mpArms[pObj->mUnk3D4]->mUnk158;
     }
 
     pObj->mUnk3CC = value;
     pObj->mUnk3D0 = pObj->mpArms[pObj->mUnk3D4]->mUnk3D8;
-    if (value == 0.0f) {
-        pObj->mUnk3DC = lbl_804BDC30 + pObj->mUnk3DC;
+    if (pObj->mUnk3CC == 0.0f) {
+        pObj->mUnk3DC = GetFrameStep() + pObj->mUnk3DC;
     } else {
         pObj->mUnk3DC = 0.0f;
     }
@@ -243,7 +271,7 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
             pObj->mUnk118 = 0.0f;
         }
     } else {
-        pObj->mUnk118 = Lerp(0.05f * lbl_804BDC30, pObj->mUnk118, 1.0f);
+        pObj->mUnk118 = Lerp(0.05f * GetFrameStep(), pObj->mUnk118, 1.0f);
     }
 
     if (fn_802D98BC(pObj, 0x11)) {
@@ -256,7 +284,7 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
     } else if (fn_802D98BC(pObj, 0x1B)) {
         pObj->mUnk3C4 -= 0.2f;
     } else {
-        pObj->mUnk3C4 = Lerp(0.01f * lbl_804BDC30, pObj->mUnk3C4, 0.0f);
+        pObj->mUnk3C4 = Lerp(0.01f * GetFrameStep(), pObj->mUnk3C4, 0.0f);
     }
 
     if (pObj->mUnk3C4 < -1.0f) {
@@ -267,16 +295,8 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
 
     fn_803048BC(pObj->mpUnkC8, pObj);
 
-    {
-        RPBoxMittsView* pMitts = static_cast<RPBoxMittsView*>(
-            static_cast<RPBoxScene*>(lbl_804BF958)->mp9C->unk434);
-        RPBoxMittView* pMitt = &pMitts->mMitts[pObj->mNo];
-
-        fn_803037E4(pObj->mpRoot);
-        PSMTXConcat(pMitt->mMtx, pObj->mpRoot->mMtx4, pObj->mMtx);
-        PSMTXInverse(pObj->mMtx, pObj->mUnk14C);
-        fn_80306B64(pObj->mpGuard);
-    }
+    CalcMtx(pObj);
+    fn_80306B64(pObj->mpGuard);
 
     if (pObj->mpTorso->unk40(0)) {
         pObj->mUnk1AC.x = pObj->mpTorso->mUnkFC.x;
@@ -295,7 +315,6 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
     s32 index = 0;
     switch (pObj->mUnk74) {
     case 1:
-        index = 0;
         break;
     case 10:
         index = 3;
@@ -313,10 +332,7 @@ extern "C" void fn_802DCA18(UnkBoxer* pObj) {
     fn_80303DB4(pObj->mpArm, index, pObj->mUnk118);
 
     for (int i = 0; i < 2; i++) {
-        pObj->mpRoot->mUnk1D0 =
-            pObj->mpLegs[i]->mUnk198 > pObj->mpRoot->mUnk1D0
-                ? pObj->mpLegs[i]->mUnk198
-                : pObj->mpRoot->mUnk1D0;
+        Grow(pObj->mpRoot, pObj->mpLegs[i]->mUnk198);
     }
 
     fn_80303214(pObj->mpRoot);

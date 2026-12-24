@@ -1,24 +1,25 @@
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPAudio/RPTnsSndObject.h>
 #include <Pack/RPKernel/RPSysCursorDrawMgr.h>
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
 #include <Pack/RPSports/RPTnsScene/RPTnsScene.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80214F44.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
 #include <Pack/RPSports/RPTnsScene/RPTns_80232118.h>
 #include <Pack/RPSystem/RPSysScene.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80234488.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_8023F968.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802434B0.h>
 #include <types.h>
 
 // Data left in the retail binary, not yet reproduced from source
-struct Unk804BF730;
-
-extern Unk804BF730* lbl_804BF730; // Sports Pack system
 extern Unk803C38C8* lbl_804BF770;
 
 // Declarations of functions defined in other units
 extern "C" void fn_8022A740(void* pObject, s32 id);
 extern "C" bool fn_802341BC(void* pObject, s32 id);
 extern "C" bool fn_80234160(void* pObject, s32 id);
-extern "C" void fn_80234130(void* pObject, s32 id);
+extern "C" void fn_80234130(void* pObject, s32 id, s32 value);
 extern "C" void fn_80234128(void* pObject, s32 id);
 extern "C" void fn_802287E4(void* pObject, s32 value, s32 flag);
 extern "C" void fn_802318E0(void* pObject);
@@ -45,25 +46,18 @@ extern u8 lbl_804C2B50;
 extern u8 lbl_804C2B51;
 extern u8 lbl_804C2B52;
 extern u8 lbl_804C2B53;
-extern f32 lbl_804C2B54;
-extern f32 lbl_804C2B58;
-extern f32 lbl_804C2B60;
-extern f32 lbl_804C2B64;
 extern u8 lbl_804C2B5C;
 extern u8 lbl_804C2B5D;
 extern u8 lbl_804C2B5E;
 extern u8 lbl_804C2B5F;
 extern s32 sTVMode__Q23EGG6Screen;
 
-/**
- * @brief Sports Pack system, as seen by this unit
- */
-struct Unk804BF730 {
-    u8 pad_00[0x6C]; // offset 0x0, size 0x6C
-    u8* field_0x6C;  // offset 0x6C, size 0x4
-    u8 pad_70[0x4];  // offset 0x70, size 0x4
-    u8* field_0x74;  // offset 0x74, size 0x4
-};
+// fabricated: inline getter hypothesis for the sound-object table; retail reads
+// the table through a call in every function of this unit, and only the call form
+// gives the state functions their callee-saved registers
+static inline RPTnsSndObject** GetSoundObjects(Unk803C3870* pObj) {
+    return pObj->mppSndObject;
+}
 
 // fabricated: the pending sound entries the result pass builds on the stack
 struct Unk80237F34Entry {
@@ -71,19 +65,21 @@ struct Unk80237F34Entry {
     s32 mUnk4;
 };
 
-// TODO(fork): 96.41% registers: the outer item walker's induction pointer is
-// pre-offset by four where retail keeps it at the base, so the loop setup differs by
-// one instruction; everything else matches slot for slot.
+// TODO(fork): 97.62% registers: 50 of 288 words differ and all but two only in the
+// callee-saved identity. Retail keeps the context in r26 where ours gives it r30, the item
+// walker in r27 against r26, the sound-object table in r30 against r27, and the scan-loop
+// offset and entry address exchange r20/r25. The other pair is the walk's tail, where the
+// counter decrement comes before the pointer step in retail and after it here.
 /**
  * @brief Ends the tennis scene
  */
-extern "C" void fn_80237F34(void) {
+void Unk803C4878::unk0C() {
     Unk803C3870* pContext = lbl_804BF768;
-    u8* pSystem = (u8*)pContext->mpUnk30;
     u8* pField = (u8*)pContext->mpUnk28;
-    u8* pRoot = (u8*)pContext->mppSndObject;
-    u8* pPanel = *(u8**)(pField + 0x2C);
+    u8* pSystem = (u8*)pContext->mpUnk30;
     u8* pScene = *(u8**)(pSystem + 0x18);
+    u8* pPanel = *(u8**)(pField + 0x2C);
+    u8* pRoot = (u8*)GetSoundObjects(pContext);
 
     if (fn_802341BC(pContext->mpInfoHolder, 0x16B)) {
         s32 mode = *(s32*)(pScene + 0x2D4);
@@ -99,17 +95,18 @@ extern "C" void fn_80237F34(void) {
             break;
         }
 
-        f32 max = lbl_804C2B54;
         Unk80237F34Entry entries[4];
+        f32 max = 0.0f;
+        u8* pCur = pRoot;
+        u32 offset = 0;
         s32 count = 0;
         s32 chain = 0;
-        u32 offset = 0;
 
         *(s32*)(*(u8**)((u8*)pContext->mpInfoHolder + 0x178) + 0xAC) = mode;
         *(s32*)(*(u8**)((u8*)pContext->mpUnk30 + 0x10) + 0x10) = mode;
 
-        for (s32 i = 0; i < 4; i++) {
-            u8* pEntry = *(u8**)(pRoot + 4 + i * 4);
+        for (s32 i = 0; i < 4; i++, pCur += 4) {
+            u8* pEntry = *(u8**)(pCur + 4);
 
             if (*(s32*)(pEntry + 0x2C) == 0) {
                 s32 twin = i ^ 1;
@@ -123,8 +120,8 @@ extern "C" void fn_80237F34(void) {
                     s32 value = *(s32*)(*(u8**)(pRoot + 0x2AC + idx * 4) + 0x2C);
                     Unk80237F34Entry* pOut =
                         (Unk80237F34Entry*)((u8*)entries + offset);
-                    s32 j = count;
                     u8* p = (u8*)pOut;
+                    s32 j = count;
 
                     while (--j >= 0) {
                         if (value == *(s32*)(p + 4)) {
@@ -156,8 +153,8 @@ extern "C" void fn_80237F34(void) {
                             *(s32*)(*(u8**)(pRoot + 0x2AC + idx * 4) + 0x2C);
                         Unk80237F34Entry* pOut =
                             (Unk80237F34Entry*)((u8*)entries + offset);
-                        s32 j = count;
                         u8* p = (u8*)pOut;
+                        s32 j = count;
 
                         while (--j >= 0) {
                             if (value == *(s32*)(p + 4)) {
@@ -206,16 +203,16 @@ extern "C" void fn_80237F34(void) {
             ((RPSysScene*)lbl_804BF730)->setDimming(false);
 
             if (pPanel != NULL) {
-                fn_8022AC7C(pPanel, lbl_804C2B60);
+                fn_8022AC7C(pPanel, 1.0f);
             }
         } else {
             *(s32*)(*(u8**)((u8*)pContext->mpUnk30 + 0x28) + 0x1C) = 1;
 
             if (pPanel != NULL) {
                 if (fn_802340D4(pContext->mpInfoHolder) != 0) {
-                    fn_8022AC7C(pPanel, lbl_804C2B60);
+                    fn_8022AC7C(pPanel, 1.0f);
                 } else {
-                    fn_8022AC7C(pPanel, max / lbl_804C2B64);
+                    fn_8022AC7C(pPanel, max / 1000.0f);
                 }
             }
         }
@@ -250,8 +247,9 @@ extern "C" void fn_80237F34(void) {
     players:
         s32 n = 3;
         do {
-            fn_802437CC(*(u8**)((u8*)lbl_804BF768->mpUnk30 + 0x14), n,
-                        fn_802209C4(lbl_804BF768->mppSndObject, n), lbl_804BF768);
+            s32 id = fn_802209C4(lbl_804BF768->mppSndObject, n);
+            fn_802437CC(*(u8**)((u8*)lbl_804BF768->mpUnk30 + 0x14), n, id,
+                        lbl_804BF768);
         } while (--n >= 0);
     }
 
@@ -263,24 +261,19 @@ extern "C" void fn_80237F34(void) {
 /**
  * @brief Updates the tennis scene
  */
-// TODO(fork): 95.98% registers: the context lands in r31 where retail keeps it in
-// r30 and pScene takes r30 where retail has r31; the 0x195 loop also
-// strength-reduces to a base at the last element where retail keeps 0x1E8.
-extern "C" void fn_80237CB0(void) {
+// TODO(fork): 99.81% registers: the inlined startSystemSe's audio pointer lands in r29
+// where retail has it in r28; the scene pointer (r29) and the fn_802340D4 result (r28) are
+// both dead by then, so the two registers are equally free and the choice is a tie.
+void Unk803C4868::unk0C() {
     Unk803C3870* pContext = lbl_804BF768;
-    u8* pSystem = (u8*)pContext->mpUnk30;
-    u8* p18 = *(u8**)(pSystem + 0x18);
-    u8* p24 = (u8*)pContext->mpInfoHolder;
-    u8* pScene = (u8*)pContext->mppSndObject;
+    void* p18 = pContext->mpUnk30->mUnk18;
+    RPTnsSndInfoHolder* p24 = pContext->mpInfoHolder;
+    RPTnsSndObject** ppSndObject = GetSoundObjects(pContext);
 
-    if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x187)) {
-        u8 color[4];
-
-        color[0] = lbl_804C2B5C;
-        color[1] = lbl_804C2B5D;
-        color[2] = lbl_804C2B5E;
-        color[3] = lbl_804C2B5F;
-        fn_801F5634(lbl_804BF730->field_0x6C, 7, 1, color);
+    if (fn_802341BC(p24, 0x187)) {
+        void* pMgr = lbl_804BF730->mpUnk6C;
+        u8 color[4] = {lbl_804C2B5C, lbl_804C2B5D, lbl_804C2B5E, lbl_804C2B5F};
+        fn_801F5634(pMgr, 7, 1, color);
     }
 
     if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x188, 1) != 0) {
@@ -292,7 +285,7 @@ extern "C" void fn_80237CB0(void) {
 
         s32 i = 3;
         do {
-            *(s32*)(*(u8**)(pScene + 0x1E8 + i * 4) + 0x64) = 1;
+            *(s32*)(((u8**)ppSndObject)[0x7A + i] + 0x64) = 1;
         } while (--i >= 0);
     }
 
@@ -303,15 +296,15 @@ extern "C" void fn_80237CB0(void) {
     if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1A8)) {
         fn_80244198(p18);
 
-        s32 p = fn_802340D4(lbl_804BF768->mpInfoHolder);
+        s32 p = fn_802340D4(p24);
         if (p != 0) {
-            fn_80228798(*(void**)((u8*)pContext->mpUnk14 + 0x18));
-            fn_80228798(*(void**)((u8*)pContext->mpUnk14 + 0x1C));
+            fn_80228798(pContext->mpUnk14->mpUnk18);
+            fn_80228798(pContext->mpUnk14->mpUnk1C);
         }
         fn_80231E30(pContext->mpUnk14, p);
     }
 
-    if (*(s32*)((u8*)pContext->mpUnk14 + 0x20) != 0) {
+    if (pContext->mpUnk14->mUnk20 != 0) {
         if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x1AB, 0) != 0) {
             return;
         }
@@ -320,18 +313,13 @@ extern "C" void fn_80237CB0(void) {
     if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1C0)) {
         RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x30);
 
-        fn_802287E4(*(void**)((u8*)pContext->mpUnk14 + 0x18), 0, 1);
-        fn_802287E4(*(void**)((u8*)pContext->mpUnk14 + 0x1C), 0, 1);
+        fn_802287E4(pContext->mpUnk14->mpUnk18, 0, 1);
+        fn_802287E4(pContext->mpUnk14->mpUnk1C, 0, 1);
 
-        u8* pWork = *(u8**)((u8*)pContext->mpUnk14 + 0x18);
-        pWork = *(u8**)(pWork + 0x50);
-        *(u32*)(pWork + 0x74) |= 2;
+        pContext->mpUnk14->mpUnk18->mpActor->mUnk74 |= 2;
+        pContext->mpUnk14->mpUnk1C->mpActor->mUnk74 |= 2;
 
-        pWork = *(u8**)((u8*)pContext->mpUnk14 + 0x1C);
-        pWork = *(u8**)(pWork + 0x50);
-        *(u32*)(pWork + 0x74) |= 2;
-
-        fn_802209F4(pScene, 4);
+        fn_802209F4(ppSndObject, 4);
         fn_80234128(lbl_804BF768->mpInfoHolder, 6);
     }
 }
@@ -339,83 +327,43 @@ extern "C" void fn_80237CB0(void) {
 /**
  * @brief Starts the tennis scene
  */
-extern "C" void fn_80237BCC(void) {
+void Unk803C4858::unk0C() {
     Unk803C3870* pContext = lbl_804BF768;
-    u8* pScene = (u8*)lbl_804BF768->mppSndObject;
+    RPTnsSndObject** ppSndObject = GetSoundObjects(pContext);
 
     fn_8022A740(pContext->mpUnk3C, 0x33);
 
     if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x1DF)) {
-        u8* pObject = (u8*)pContext->mpUnk14;
-        u8* pChild = *(u8**)(pObject + 0x18);
-        u8* pState = *(u8**)(pChild + 0x60);
+        // The follow camera of the scene node targets the first player
+        pContext->mpUnk14->mpUnk18->mpUnk60->mpUnk60 =
+            (Unk803C42A8*)ppSndObject[1];
 
-        *(s32*)(pState + 0x60) = *(s32*)(pScene + 0x4);
-
-        fn_802287E4(*(u8**)((u8*)pContext->mpUnk14 + 0x18), 4, 0);
-        fn_801FBEB4(lbl_804BF730->field_0x74);
+        fn_802287E4(pContext->mpUnk14->mpUnk18, 4, 0);
+        fn_801FBEB4(lbl_804BF730->mpUnk74);
         fn_802318E0(pContext->mpUnk14);
     }
 
     if (fn_80234160(lbl_804BF768->mpInfoHolder, 0x1E2)) {
-        bool isFinished = fn_801FBE98(lbl_804BF730->field_0x74) == 0;
+        bool isFinished = fn_801FBE98(lbl_804BF730->mpUnk74) == 0;
 
         if (isFinished) {
             return;
         }
 
-        fn_80234130(lbl_804BF768->mpInfoHolder, 0x1E2);
+        fn_80234130(lbl_804BF768->mpInfoHolder, 0x1E2, isFinished);
     }
 
     fn_80234128(lbl_804BF768->mpInfoHolder, 4);
 }
 
-struct Unk80237A28Node {
-    u8 pad_00[0x14];
-    s32 mUnk14; // at 0x14
-};
-struct Unk80237A28Mid {
-    u8 pad_00[0x38];
-    Unk80237A28Node* mpUnk38; // at 0x38
-};
-struct Unk80237A28Owner {
-    u8 pad_00[0x4];
-    Unk80237A28Mid* mpUnk04; // at 0x4
-};
-struct Unk80237A28View {
-    u8 pad_00[0x5C];
-    f32 mUnk5C; // at 0x5C
-    u8 pad_60[0x10];
-    s32 mUnk70; // at 0x70
-};
-struct Unk80237A28Sub {
-    u8 pad_00[0x50];
-    Unk80237A28View* mpUnk50; // at 0x50
-};
-struct Unk80237A28Obj {
-    u8 pad_00[0x18];
-    Unk80237A28Sub* mpUnk18; // at 0x18
-};
-struct Unk80237A28Ctx {
-    u8 pad_00[0x14];
-    Unk80237A28Obj* mpUnk14;   // at 0x14
-    Unk80237A28Owner* mpUnk18; // at 0x18
-    u8 pad_1C[0x8];
-    void* mpUnk24; // at 0x24
-};
-struct Unk80237A28Mode {
-    u8 pad_00[0x8];
-    s32 mUnk08; // at 0x8
-};
-
 /**
  * @brief Updates the tennis scene
  */
-extern "C" void fn_80237A28(void) {
+void Unk803C4848::unk0C() {
     Unk803C3870* pContext = lbl_804BF768;
 
     if (fn_802341BC(pContext->mpInfoHolder, 0x1F8)) {
-        void* pMgr = lbl_804BF730->field_0x6C;
+        void* pMgr = lbl_804BF730->mpUnk6C;
         u8 color[4] = {lbl_804C2B50, lbl_804C2B51, lbl_804C2B52, lbl_804C2B53};
 
         fn_801F5634(pMgr, 7, 1, color);
@@ -424,14 +372,14 @@ extern "C" void fn_80237A28(void) {
     if (fn_80234204(lbl_804BF768->mpInfoHolder, 0x1F9, 1) == 0) {
         if (fn_802341BC(lbl_804BF768->mpInfoHolder, 0x216)) {
             fn_802287E4(pContext->mpUnk14->mpUnk18, 0, 0);
-            f32 value = lbl_804C2B54;
+            f32 value = 0.0f;
             pContext->mpUnk14->mpUnk18->mpActor->mUnk70 = 0;
 
-            RPTnsSndSub* p = pContext->mppSndObject[1]->mpUnk38;
+            RPTnsSndSub* p = GetSoundObjects(pContext)[1]->mpUnk38;
 
             if (p->mUnk14 != 0 && sTVMode__Q23EGG6Screen == 0 &&
                 lbl_804BF770->mUnk08 == 2) {
-                value = lbl_804C2B58;
+                value = 30.0f;
             }
 
             pContext->mpUnk14->mpUnk18->mpActor->mUnk5C = value;

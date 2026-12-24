@@ -9,16 +9,34 @@
 
 /**
  * @brief Camera of the RPGol_802C5B10 unit
- * @details Its vtable is lbl_803C88D8: the deleting destructor fn_802C6844
- * at 0x8, unk0C at 0xC, the base Reset at 0x10, the base unk14 at 0x14, unk18
- * at 0x18 and unk1C at 0x1C. fn_802C6800 constructs it and sets mState to 5.
+ * @details The object the camera manager keeps at +0x28. It overrides unk0C,
+ * unk18 and unk1C, and its state is 5.
  *
  * fabricated: the class is unnamed in the binary. It is named after its unit
  * and the address of its first function, like RPGolCameraC445C. The members
- * from 0x48 on are the ones fn_802C6594 writes and reads.
+ * from 0x48 on are the ones unk18 writes and reads.
  */
 class RPGolCameraC5B10 : public RPGolCamera {
 public:
+    /**
+     * @brief Constructor
+     */
+    RPGolCameraC5B10();
+
+    /**
+     * @brief Destructor
+     */
+    virtual ~RPGolCameraC5B10(); // at 0x8
+
+    //! at 0xC: the distance this camera keeps from the ball
+    virtual f32 unk0C(void* pObj);
+
+    //! at 0x18: copies another camera and aims at the ball
+    virtual void unk18(const RPGolCamera* pSrc);
+
+    //! at 0x1C: moves towards the ball and its mark
+    virtual void unk1C();
+
     nw4r::math::VEC3 mUnk48; // at 0x48
     nw4r::math::VEC3 mUnk54; // at 0x54
     nw4r::math::VEC3 mUnk60; // at 0x60

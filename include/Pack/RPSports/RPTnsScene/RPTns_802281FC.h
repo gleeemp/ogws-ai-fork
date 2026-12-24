@@ -11,7 +11,12 @@
 // Forward declarations
 class RPGrpCamera;
 class Unk803C42D0;
+class Unk803C4368;
 class Unk803C4AC0;
+class Unk803C4B78;
+class Unk803C4CD8;
+class Unk803C4F58;
+class Unk80248050;
 class Unk8024AB30;
 struct UnkViewClipper;
 
@@ -35,23 +40,35 @@ union UnkRow {
  * fn_80228540 gives the layout (position at 0x8, rotation matrix at 0x14,
  * scale defaults from 0x38) and the neighbouring units build every other
  * tennis scene actor on that constructor.
- *
- * TODO(fork): the constructor is declared here but kept as the C function
- * fn_80228540, because seven sibling units call it by that name; giving it the
- * class's own body renames the symbol and breaks them.
  */
 class Unk803C42A8 : public RP_DEBUG_STUB_2 {
 public:
+    //! Gets the value at mUnk38
+    f32 GetUnk38() const {
+        return mUnk38;
+    }
+
     Unk803C42A8();
     virtual ~Unk803C42A8() {} // at 0x8
-    virtual void unk0C();   // at 0xC
-    virtual void unk10();   // at 0x10
-    virtual void unk14();   // at 0x14
-    virtual void unk18();   // at 0x18
-    virtual void unk1C();   // at 0x1C
+    virtual void unk0C();     // at 0xC
+    virtual void unk10() {}   // at 0x10
+    virtual void unk14() {}   // at 0x14
+    virtual void unk18() {}   // at 0x18
+    virtual void unk1C();     // at 0x1C
 
     //! Fills the caller's position, rotation matrix and angle
-    virtual void unk20(nw4r::math::VEC3* pPos, nw4r::math::MTX33* pMtx, f32* pAngle); // at 0x20
+    virtual void unk20(nw4r::math::VEC3* pPos, nw4r::math::MTX33* pMtx,
+                       f32* pAngle) { // at 0x20
+        pPos->x = mPos.x;
+        pPos->y = mPos.y;
+        pPos->z = mPos.z;
+
+        *(UnkRow*)&pMtx->m[0][0] = *(UnkRow*)&mRot.m[0][0];
+        *(UnkRow*)&pMtx->m[1][0] = *(UnkRow*)&mRot.m[1][0];
+        *(UnkRow*)&pMtx->m[2][0] = *(UnkRow*)&mRot.m[2][0];
+
+        *pAngle = mUnk38;
+    }
 
 public:
     Unk803C42D0* mpOwner;            // at 0x4
@@ -77,6 +94,7 @@ public:
  */
 class Unk803C42E0 : public Unk803C42A8 {
 public:
+    Unk803C42E0();
     virtual ~Unk803C42E0(); // at 0x8
     virtual void unk0C();   // at 0xC
     virtual void unk10();   // at 0x10
@@ -102,13 +120,15 @@ public:
  * @brief Tennis scene, vtable lbl_803C42D0
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. Its
- * constructor fn_80228BA8 takes the mode at 0x4, builds the camera at 0x8 and
+ * constructor takes the mode at 0x4, builds the camera at 0x8 and
  * the eight actors at 0xC..0x28 (each one also kept at 0x50..0x6C), and points
  * every actor's owner back at itself; fn_80228A9C switches the current actor,
  * fn_802287E4 queues the next one and fn_80228798 sizes the two soft extents.
  */
 class Unk803C42D0 : public RP_DEBUG_STUB_2 {
 public:
+    //! @param mode Mode stored at 0x4
+    explicit Unk803C42D0(s32 mode);
     virtual ~Unk803C42D0(); // at 0x8
 
 public:
@@ -126,13 +146,13 @@ public:
     UnkViewClipper* mpClipper; // at 0x4C
     //! The actor at 0xC, built by fn_8022A0C4 (also kept at 0x50)
     Unk803C42E0* mpActor;    // at 0x50
-    void* mpUnk54;           // at 0x54 (the object at 0x10)
+    Unk803C4368* mpUnk54;         // at 0x54 (the object at 0x10)
     Unk803C4AC0* mpUnk58;    // at 0x58 (the object at 0x14)
-    void* mpUnk5C;           // at 0x5C (the object at 0x18)
-    void* mpUnk60;           // at 0x60 (the object at 0x1C)
-    void* mpUnk64;           // at 0x64 (the object at 0x20)
+    Unk803C4B78* mpUnk5C;         // at 0x5C (the object at 0x18)
+    Unk803C4CD8* mpUnk60;         // at 0x60 (the object at 0x1C)
+    Unk80248050* mpUnk64;         // at 0x64 (the object at 0x20)
     Unk8024AB30* mpUnk68;    // at 0x68 (the object at 0x24, 0xBC bytes)
-    void* mpUnk6C;           // at 0x6C (the object at 0x28)
+    Unk803C4F58* mpUnk6C;         // at 0x6C (the object at 0x28)
 };
 
 /**

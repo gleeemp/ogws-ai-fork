@@ -75,6 +75,7 @@ public:
     Unk803C4438* mp4438[4];          // at 0x1D8
     Unk8023EF24* mpEF24[4];          // at 0x1E8
     Unk8022EEB4* mpEEB4[4];          // at 0x1F8
+    char unk208[0x304 - 0x208];      // at 0x208
 };
 
 //! @}

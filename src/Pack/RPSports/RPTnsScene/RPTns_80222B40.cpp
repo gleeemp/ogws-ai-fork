@@ -39,45 +39,12 @@ s32 fn_80223F7C(Unk80222B40* pObj, Vec* pArg, f32 a, f32 b, f32 c) DECOMP_DONT_I
 
 // Extern Data
 extern Unk80244BF768* lbl_804BF768;
-extern const u8 lbl_804C2608[3];
-extern const u8 lbl_804C260C[3];
-extern const f32 lbl_804C2610;
-extern const f32 lbl_804C2614;
-extern const f32 lbl_804C2618;
-extern const f32 lbl_804C264C;
-extern const f32 lbl_804C2650;
-extern const f32 lbl_804C2654;
-extern const f32 lbl_804C2658;
-extern const f32 lbl_804C265C;
-extern const f32 lbl_804C2660;
-extern const f32 lbl_804C2664;
-extern const f32 lbl_804C2668;
-extern const f32 lbl_804C266C;
-extern const f32 lbl_804C2670;
-extern const f32 lbl_804C26A0;
-extern const f32 lbl_804C26A4;
-extern const f32 lbl_804C263C;
+extern const GXColor lbl_804C2608;
+extern const GXColor lbl_804C260C;
 extern const f32 lbl_804C2630;
-extern const f32 lbl_804C2634;
-extern const f32 lbl_804C2638;
-extern const f32 lbl_804C269C;
 extern Vec lbl_804A4770;
-extern const f32 lbl_804C2640;
-extern const f32 lbl_804C2644;
-extern const f32 lbl_804C2648;
 extern const f64 lbl_804C2678;
-extern const f32 lbl_804C2680;
-extern const f32 lbl_804C2684;
-extern const f32 lbl_804C2688;
-extern const f32 lbl_804C268C;
-extern const f32 lbl_804C2690;
-extern const f32 lbl_804C2694;
-extern const f32 lbl_804C2698;
 extern const f32 lbl_804C26A8;
-extern const f32 lbl_804C26AC;
-extern const f32 lbl_804C26B0;
-extern const f32 lbl_804C26B4;
-extern const f32 lbl_804C26B8;
 extern char lbl_8038B358[];
 void fn_801BD990(f32* pOut, f32* pA, f32* pB);
 void fn_801BDDE0(f32* pOut, f32* pA, nw4r::math::MTX34* pB);
@@ -85,14 +52,13 @@ void fn_801C7E80(void* pObj, s32 arg0, void* pArg, void* pAction);
 extern Vec lbl_804A477C;
 extern Vec lbl_804A4788;
 extern Vec lbl_804A4794;
-extern const f32 lbl_804C26E0;
 extern const f32 lbl_804C26C8;
 const f32 lbl_8038B3A0[4] = {0.0f, 0.75f, 0.5f, 0.5f};
 const f32 lbl_8038B3C0[4] = {0.2f, 0.2f, 0.2f, 0.2f};
 extern u32 lbl_804A47AC[9];
 void fn_802194E0(void* p);
 void* fn_802194F8(void* pObj);
-Unk24C80* fn_80224C80(Unk24C80* pObj, u32 count);
+Unk24C80* fn_80224C80(Unk24C80* pObj, u32 count) DECOMP_DONT_INLINE;
 extern u32 lbl_803C40D8[];
 }
 
@@ -216,33 +182,35 @@ struct Unk80222B40 {
 /**
  * @brief Fades the material colors of the object's model
  */
-// TODO(fork): 93.88% registers: every instruction is in place; pMat and the index
-// land in different registers than retail
+// TODO(fork): 95.22% registers: pMat lands in r9 and the byte offset in r3 where
+// retail keeps pMat in r3 and the offset in r4; the color constants shift one
+// register from r5 on
 extern "C" void fn_80222B40(Unk80222B40* pObj) {
     if (pObj->state == 4) {
-        pObj->f204 -= lbl_804C2610;
-        if (pObj->f204 < lbl_804C2614) {
-            pObj->f204 = lbl_804C2614;
+        pObj->f204 -= 0.01f;
+        if (pObj->f204 < 0.0f) {
+            pObj->f204 = 0.0f;
         }
     }
 
+    RPGrpModelMaterial* pMat;
     s32 i = pObj->p04->GetMaterialNum() - 1;
     do {
-        RPGrpModelMaterial* pMat = pObj->p04->mppMaterials[i];
+        pMat = pObj->p04->mppMaterials[i];
 
         pMat->mTevColors[0].r =
-            (u8)((255 - lbl_804C2608[0]) * pObj->f204 + lbl_804C2608[0]);
+            (u8)((255 - lbl_804C2608.r) * pObj->f204 + lbl_804C2608.r);
         pMat->mTevColors[0].g =
-            (u8)((255 - lbl_804C2608[1]) * pObj->f204 + lbl_804C2608[1]);
+            (u8)((255 - lbl_804C2608.g) * pObj->f204 + lbl_804C2608.g);
         pMat->mTevColors[0].b =
-            (u8)((255 - lbl_804C2608[2]) * pObj->f204 + lbl_804C2608[2]);
+            (u8)((255 - lbl_804C2608.b) * pObj->f204 + lbl_804C2608.b);
         pMat->mTevColors[0].a = 0;
         pMat->mTevColors[1].r =
-            (u8)(lbl_804C260C[0] * (lbl_804C2618 - pObj->f204));
+            (u8)(lbl_804C260C.r * (1.0f - pObj->f204));
         pMat->mTevColors[1].g =
-            (u8)(lbl_804C260C[1] * (lbl_804C2618 - pObj->f204));
+            (u8)(lbl_804C260C.g * (1.0f - pObj->f204));
         pMat->mTevColors[1].b =
-            (u8)(lbl_804C260C[2] * (lbl_804C2618 - pObj->f204));
+            (u8)(lbl_804C260C.b * (1.0f - pObj->f204));
         pMat->mTevColors[1].a = 0;
         pMat->mSyncFlags |= RPGrpModelMaterial::ESyncFlag_ResMatTev;
     } while (--i >= 0);
@@ -252,24 +220,24 @@ extern "C" void fn_80222B40(Unk80222B40* pObj) {
  * @brief Resets the tracked bounds
  */
 extern "C" void fn_80222E48(Unk80222B40* pObj) {
-    pObj->f224 = lbl_804C2614;
-    pObj->f220 = lbl_804C2614;
-    pObj->f21C = lbl_804C2614;
-    pObj->f230 = lbl_804C2614;
-    pObj->f22C = lbl_804C2614;
-    pObj->f228 = lbl_804C2614;
-    pObj->f23C = lbl_804C2614;
-    pObj->f238 = lbl_804C2614;
-    pObj->f234 = lbl_804C2614;
-    pObj->f248 = lbl_804C2614;
-    pObj->f244 = lbl_804C2614;
-    pObj->f240 = lbl_804C2614;
-    pObj->f254 = lbl_804C2614;
-    pObj->f250 = lbl_804C2614;
-    pObj->f24C = lbl_804C2614;
-    pObj->f260 = lbl_804C2614;
-    pObj->f25C = lbl_804C2614;
-    pObj->f258 = lbl_804C2614;
+    pObj->f224 = 0.0f;
+    pObj->f220 = 0.0f;
+    pObj->f21C = 0.0f;
+    pObj->f230 = 0.0f;
+    pObj->f22C = 0.0f;
+    pObj->f228 = 0.0f;
+    pObj->f23C = 0.0f;
+    pObj->f238 = 0.0f;
+    pObj->f234 = 0.0f;
+    pObj->f248 = 0.0f;
+    pObj->f244 = 0.0f;
+    pObj->f240 = 0.0f;
+    pObj->f254 = 0.0f;
+    pObj->f250 = 0.0f;
+    pObj->f24C = 0.0f;
+    pObj->f260 = 0.0f;
+    pObj->f25C = 0.0f;
+    pObj->f258 = 0.0f;
 }
 
 extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a,
@@ -316,8 +284,8 @@ extern "C" s32 fn_80222E98(Unk80222B40* pObj, Unk80222B40* pArg) {
     f32 depth = lbl_804C2630 * (pBounds->mUnk14 - len);
 
     Vec normal;
-    if (len > lbl_804C2614) {
-        f32 inv = lbl_804C2618 / len;
+    if (len > 0.0f) {
+        f32 inv = 1.0f / len;
         normal.x = delta.x * inv;
         normal.y = delta.y * inv;
         normal.z = delta.z * inv;
@@ -326,11 +294,11 @@ extern "C" s32 fn_80222E98(Unk80222B40* pObj, Unk80222B40* pArg) {
     }
 
     Vec vel;
-    vel.x = (pObj->v1B8[0] - pArg->v1B8[0]) * lbl_804C2634;
-    vel.y = (pObj->v1B8[1] - pArg->v1B8[1]) * lbl_804C2634;
-    vel.z = (pObj->v1B8[2] - pArg->v1B8[2]) * lbl_804C2634;
+    vel.x = (pObj->v1B8[0] - pArg->v1B8[0]) * 0.7f;
+    vel.y = (pObj->v1B8[1] - pArg->v1B8[1]) * 0.7f;
+    vel.z = (pObj->v1B8[2] - pArg->v1B8[2]) * 0.7f;
 
-    fn_80223A28(pObj, &vel, &normal, depth, lbl_804C2638, lbl_804C2614);
+    fn_80223A28(pObj, &vel, &normal, depth, 0.2f, 0.0f);
 
     normal.x = -normal.x;
     normal.y = -normal.y;
@@ -339,7 +307,7 @@ extern "C" s32 fn_80222E98(Unk80222B40* pObj, Unk80222B40* pArg) {
     vel.y = -vel.y;
     vel.z = -vel.z;
 
-    fn_80223A28(pArg, &vel, &normal, depth, lbl_804C2638, lbl_804C2614);
+    fn_80223A28(pArg, &vel, &normal, depth, 0.2f, 0.0f);
     return 1;
 }
 
@@ -382,14 +350,14 @@ extern "C" void fn_802232F0(Unk80222B40* pObj, f32 angle) {
         return;
     }
 
-    if (lbl_804C2614 == angle) {
-        pObj->f218 = lbl_804C2614;
-        scale = lbl_804C2614;
-    } else if (angle > lbl_804C2614) {
-        pObj->f218 = lbl_804C2614;
-        scale = lbl_804C2650 * angle + lbl_804C264C;
+    if (0.0f == angle) {
+        pObj->f218 = 0.0f;
+        scale = 0.0f;
+    } else if (angle > 0.0f) {
+        pObj->f218 = 0.0f;
+        scale = 0.349f * angle + 0.174f;
     } else {
-        scale = lbl_804C264C * angle + lbl_804C2654;
+        scale = 0.174f * angle + -0.349f;
         if (pObj->f1EC == 0) {
             pObj->f218 = -angle;
         } else {
@@ -409,26 +377,26 @@ extern "C" void fn_802232F0(Unk80222B40* pObj, f32 angle) {
 extern "C" s32 fn_802234B8(Unk80222B40* pObj) {
     s32 flags = 0;
 
-    if (pObj->z < lbl_804C2614) {
+    if (pObj->z < 0.0f) {
         flags |= 1;
     }
 
-    f32 bound = lbl_804C2658;
+    f32 bound = 54.9f;
     if (pObj->x > bound || pObj->x < -bound ||
-        pObj->z > lbl_804C265C || pObj->z < lbl_804C2660)
+        pObj->z > 118.9f || pObj->z < -118.9f)
     {
         flags |= 2;
-    } else if (pObj->z <= lbl_804C2664 && pObj->z >= lbl_804C2668 &&
-               pObj->x <= lbl_804C266C && pObj->x >= lbl_804C2670)
+    } else if (pObj->z <= 64.6f && pObj->z >= -64.6f &&
+               pObj->x <= 41.25f && pObj->x >= -41.25f)
     {
-        if (pObj->z >= lbl_804C2614) {
-            if (pObj->x < lbl_804C2614) {
+        if (pObj->z >= 0.0f) {
+            if (pObj->x < 0.0f) {
                 flags |= 4;
             } else {
                 flags |= 8;
             }
         } else {
-            if (pObj->x >= lbl_804C2614) {
+            if (pObj->x >= 0.0f) {
                 flags |= 4;
             } else {
                 flags |= 8;
@@ -456,13 +424,13 @@ extern "C" void fn_80223F88(Unk80222B40* pObj, const Vec* pVec, void* pArg) {
     pObj->p1D0 = 0;
 
     f32 mag = PSVECMag((Vec*)pObj->v1B8);
-    f32 scale = mag / lbl_804C26A0;
+    f32 scale = mag / 1.4f;
     pObj->f1D8 = scale;
 
-    if (scale > lbl_804C2618) {
-        pObj->f1D8 = lbl_804C2618;
-    } else if (scale < lbl_804C2614) {
-        pObj->f1D8 = lbl_804C2614;
+    if (scale > 1.0f) {
+        pObj->f1D8 = 1.0f;
+    } else if (scale < 0.0f) {
+        pObj->f1D8 = 0.0f;
     }
 
     if (pObj->state != 4) {
@@ -504,9 +472,9 @@ extern "C" int fn_802240C0(Unk80222B40* pObj, const Vec* pVec, f32 f1) {
     } while (--i >= 0);
 
     pObj->p1AC = &pObj->ring[0][0];
-    pObj->v1B8[0] = lbl_804C2614;
-    pObj->v1B8[1] = lbl_804C26A4 * f1 + lbl_804C2638;
-    pObj->v1B8[2] = lbl_804C2614;
+    pObj->v1B8[0] = 0.0f;
+    pObj->v1B8[1] = 0.14999999f * f1 + 0.2f;
+    pObj->v1B8[2] = 0.0f;
     pObj->counter = 0;
     pObj->state = 1;
     pObj->v20C[0] = lbl_804A4770.x;
@@ -642,18 +610,18 @@ public:
  */
 extern "C" void fn_80224364(Unk80222B40* pObj) {
     f32 mag = PSVECMag((Vec*)pObj->v20C);
-    if (mag > lbl_804C2614) {
-        f32 inv = lbl_804C2618 / mag;
+    if (mag > 0.0f) {
+        f32 inv = 1.0f / mag;
         Vec vec;
         vec.x = pObj->v20C[0] * inv;
         vec.y = pObj->v20C[1] * inv;
         vec.z = pObj->v20C[2] * inv;
 
         f32 scale = mag * lbl_804C26A8;
-        if (scale > lbl_804C26AC) {
-            scale = lbl_804C26AC;
-        } else if (scale < lbl_804C26B0) {
-            scale = lbl_804C26B0;
+        if (scale > 0.785f) {
+            scale = 0.785f;
+        } else if (scale < -0.785f) {
+            scale = -0.785f;
         }
 
         f32 axis[3];
@@ -661,15 +629,15 @@ extern "C" void fn_80224364(Unk80222B40* pObj) {
 
         nw4r::math::MTX34 rot;
         nw4r::math::MTX34RotAxisFIdx(&rot, (nw4r::math::VEC3*)axis,
-                                     lbl_804C26B4 * scale);
+                                     40.743664f * scale);
         fn_801BDDE0((f32*)pObj->rows14, (f32*)pObj->rows14, &rot);
     }
 
     ((Unk80224364Vt*)pObj->p1B4)->VF_0x48(*(nw4r::math::VEC3*)&pObj->x);
 
-    pObj->v38[2] = lbl_804C26B8;
-    pObj->v38[1] = lbl_804C26B8;
-    pObj->v38[0] = lbl_804C26B8;
+    pObj->v38[2] = 0.25f;
+    pObj->v38[1] = 0.25f;
+    pObj->v38[0] = 0.25f;
 
     fn_80222B40(pObj);
 
@@ -716,13 +684,13 @@ extern "C" void fn_80224520(Unk80222B40* pObj) {
     }
 
     f32 mag = PSVECMag((Vec*)pObj->v1B8);
-    f32 scale = mag / lbl_804C26A0;
+    f32 scale = mag / 1.4f;
     pObj->f1D8 = scale;
 
-    if (scale > lbl_804C2618) {
-        pObj->f1D8 = lbl_804C2618;
-    } else if (scale < lbl_804C2614) {
-        pObj->f1D8 = lbl_804C2614;
+    if (scale > 1.0f) {
+        pObj->f1D8 = 1.0f;
+    } else if (scale < 0.0f) {
+        pObj->f1D8 = 0.0f;
     }
 
     if (pObj->f1E4 & 0xC) {
@@ -775,34 +743,34 @@ extern "C" u32 lbl_803C40C8[];
  * @brief Constructor of Unk803C40C8 (partial: base, tracked bounds, sound
  * object, work buffers, shadow, effect and sound-entry array)
  */
-// TODO(fork): 91.01% big: the inlined sound-object constructor matches in shape;
-// the placement-new null test, the inlined array constructor and registers remain
+// TODO(fork): 97.19% registers: the inlined sound-object constructor is one
+// callee-saved register off (r26/r27) and the placement-new null test remains
 extern "C" Unk803C40C8* fn_80224948(Unk803C40C8* pObj) {
     Unk80222B40* p = (Unk80222B40*)pObj; // fabricated view of the same storage
 
     new (pObj) Unk803C17E8;
     *(void**)pObj = lbl_803C40C8;
 
-    p->f21C = lbl_804C2614;
-    p->f220 = lbl_804C2614;
-    p->f224 = lbl_804C2614;
-    p->f228 = lbl_804C2614;
-    p->f22C = lbl_804C2614;
-    p->f230 = lbl_804C2614;
-    p->f234 = lbl_804C2614;
-    p->f238 = lbl_804C2614;
-    p->f23C = lbl_804C2614;
-    p->f240 = lbl_804C2614;
-    p->f244 = lbl_804C2614;
-    p->f248 = lbl_804C2614;
-    p->f24C = lbl_804C2614;
-    p->f250 = lbl_804C2614;
-    p->f254 = lbl_804C2614;
-    p->f258 = lbl_804C2614;
-    p->f25C = lbl_804C2614;
-    p->f260 = lbl_804C2614;
-    p->f264 = lbl_804C2614;
-    p->f268 = lbl_804C2614;
+    p->f21C = 0.0f;
+    p->f220 = 0.0f;
+    p->f224 = 0.0f;
+    p->f228 = 0.0f;
+    p->f22C = 0.0f;
+    p->f230 = 0.0f;
+    p->f234 = 0.0f;
+    p->f238 = 0.0f;
+    p->f23C = 0.0f;
+    p->f240 = 0.0f;
+    p->f244 = 0.0f;
+    p->f248 = 0.0f;
+    p->f24C = 0.0f;
+    p->f250 = 0.0f;
+    p->f254 = 0.0f;
+    p->f258 = 0.0f;
+    p->f25C = 0.0f;
+    p->f260 = 0.0f;
+    p->f264 = 0.0f;
+    p->f268 = 0.0f;
 
     p->p1B4 = new Unk803C3D38();
 
@@ -811,16 +779,18 @@ extern "C" Unk803C40C8* fn_80224948(Unk803C40C8* pObj) {
 
     p->p1D4 = new RPUtlSimpleShadow();
 
-    p->p1E0 = ::operator new(0x4B10);
-    if (p->p1E0 != NULL) {
-        p->p1E0 = fn_802194F8(p->p1E0);
+    void* pWork = ::operator new(0x4B10);
+    if (pWork != NULL) {
+        pWork = fn_802194F8(pWork);
     }
+    p->p1E0 = pWork;
 
-    p->p1F0 = (Unk24C80*)::operator new(sizeof(Unk24C80));
-    if (p->p1F0 != NULL) {
-        p->p1F0 = fn_80224C80(p->p1F0, lbl_804BF768->mpUnk2C->mUnk04Half);
-        p->p1F0->vtable = lbl_803C40D8;
+    Unk24C80* pEntry = (Unk24C80*)::operator new(sizeof(Unk24C80));
+    if (pEntry != NULL) {
+        pEntry = fn_80224C80(pEntry, lbl_804BF768->mpUnk2C->mUnk04Half);
+        pEntry->vtable = lbl_803C40D8;
     }
+    p->p1F0 = pEntry;
 
     return pObj;
 }
@@ -833,6 +803,23 @@ extern "C" void fn_80224774() {}
 // TODO(fork): 99.29% registers: the ring pointer and the loop counter take each
 // other's registers (r8/r9); every instruction and its order matches.
 /**
+ * @brief Fills the position ring with the current position
+ *
+ * @param pObj Object
+ */
+// fabricated
+static inline void ResetRing(Unk80222B40* pObj) {
+    s32 i = 29;
+    do {
+        pObj->ring[i][0] = pObj->x;
+        pObj->ring[i][1] = pObj->y;
+        pObj->ring[i][2] = pObj->z;
+    } while (--i >= 0);
+
+    pObj->p1AC = pObj->ring;
+}
+
+/**
  * @brief Resets the object's tracked state, rows and ring
  *
  * @param pObj Object
@@ -844,7 +831,7 @@ extern "C" void fn_80224778(Unk80222B40* pObj) {
     pObj->state = 0;
     pObj->flags = 0;
     pObj->counter = 0;
-    pObj->f1D8 = lbl_804C2614;
+    pObj->f1D8 = 0.0f;
     pObj->p1DC = NULL;
     pObj->p1D0 = 0;
     pObj->v20C[0] = lbl_804A4770.x;
@@ -855,19 +842,12 @@ extern "C" void fn_80224778(Unk80222B40* pObj) {
     pObj->rows14[2] = *(Unk36Row*)&lbl_804A47AC[6];
     pObj->f1E4 = 0;
     pObj->f1E8 = 0;
-    pObj->f218 = lbl_804C2614;
+    pObj->f218 = 0.0f;
     pObj->f1EC = 0;
     pObj->f1B0 = 0;
-    pObj->f204 = lbl_804C2618;
+    pObj->f204 = 1.0f;
 
-    s32 i = 29;
-    do {
-        pObj->ring[i][0] = pObj->x;
-        pObj->ring[i][1] = pObj->y;
-        pObj->ring[i][2] = pObj->z;
-    } while (--i >= 0);
-
-    pObj->p1AC = pObj->ring;
+    ResetRing(pObj);
     fn_802194E0(pObj->p1E0);
 }
 
@@ -1033,17 +1013,17 @@ extern "C" void fn_80224E7C(Unk803C4108* pThis, Unk80222B40* pObj, void* pArg2) 
 
         switch (contact.mUnk10) {
         case 1:
-            if (dotSum > lbl_804C26E0) {
+            if (dotSum > 0.01f) {
                 fn_80223114(pObj, (void*)0x19, (void*)flag);
             }
             break;
         case 2:
-            if (dotSum > lbl_804C26E0) {
+            if (dotSum > 0.01f) {
                 fn_80223114(pObj, (void*)0x1A, (void*)flag);
             }
             break;
         case 3:
-            if (dotSum > lbl_804C26E0) {
+            if (dotSum > 0.01f) {
                 fn_80223114(pObj, (void*)0x21, (void*)flag);
             }
             break;
@@ -1173,7 +1153,6 @@ extern "C" void fn_80225228(Unk80225228Obj* pObj) {
     fn_801BD4CC(pObj->mp0C, pResMgr->getFile(pName2, 2));
 }
 
-
 /**
  * @brief Destructor
  */
@@ -1224,8 +1203,8 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
 
     f32 mag = PSVECMag((Vec*)pObj->v20C);
     Vec norm;
-    if (mag > lbl_804C2614) {
-        f32 inv = lbl_804C2618 / mag;
+    if (mag > 0.0f) {
+        f32 inv = 1.0f / mag;
         norm.x = pObj->v20C[0] * inv;
         norm.y = pObj->v20C[1] * inv;
         norm.z = pObj->v20C[2] * inv;
@@ -1235,12 +1214,12 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
 
     f32 dot = (pArg->x * norm.x) + (pArg->y * norm.y) + (pArg->z * norm.z);
     f32 temp = pObj->p208->mUnk10 - (dot * dot);
-    f32 magSqrt = mag * ((temp <= lbl_804C2614) ? lbl_804C2614 : (temp * nw4r::math::FrSqrt(temp)));
+    f32 magSqrt = mag * ((temp <= 0.0f) ? 0.0f : (temp * nw4r::math::FrSqrt(temp)));
 
     Vec cross = lbl_804A4770;
     PSVECCrossProduct(pArg, &norm, &cross);
     f32 crossMag = PSVECMag(&cross);
-    if (lbl_804C2614 == crossMag) {
+    if (0.0f == crossMag) {
         cross = lbl_804A4770;
     } else {
         f32 scale = magSqrt / crossMag;
@@ -1255,7 +1234,7 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
     sum.z = pVec->z + cross.z;
 
     f32 negDot = (-pArg->x * sum.x) - (pArg->y * sum.y) - (pArg->z * sum.z);
-    if (negDot <= lbl_804C2614) {
+    if (negDot <= 0.0f) {
         return 0;
     }
 
@@ -1265,7 +1244,7 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
     proj.z = sum.z + (pArg->z * negDot);
 
     if (pObj->flags & 1) {
-        b = b * ((lbl_804C269C * nw4r::math::FAbs(mag)) + lbl_804C2618);
+        b = b * ((0.075f * nw4r::math::FAbs(mag)) + 1.0f);
     }
 
     f32 projMag = PSVECMag(&proj);
@@ -1280,14 +1259,14 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
     Vec cross2;
     PSVECCrossProduct(&lbl_804A4788, pVec, &cross2);
     if (fn_801BE1A8(&cross2, &cross2) != 0) {
-        f32 amt = lbl_804C263C * pObj->f218;
+        f32 amt = 0.1f * pObj->f218;
         pObj->f218 = pObj->f218 * lbl_804C2630;
         proj.x += cross2.x * amt;
         proj.y += cross2.y * amt;
         proj.z += cross2.z * amt;
     }
 
-    f32 t = negDot * (lbl_804C2618 + c);
+    f32 t = negDot * (1.0f + c);
     scaled.x = (pArg->x * t) - proj.x;
     scaled.y = (pArg->y * t) - proj.y;
     scaled.z = (pArg->z * t) - proj.z;
@@ -1317,7 +1296,7 @@ extern "C" s32 fn_80223A28(Unk80222B40* pObj, Vec* pVec, Vec* pArg, f32 a, f32 b
     Vec cross3;
     PSVECCrossProduct(&neg, pArg, &cross3);
     f32 crossMag2 = PSVECMag(&cross3);
-    if (lbl_804C2614 == crossMag2) {
+    if (0.0f == crossMag2) {
         return 1;
     }
     f32 scale2 = negMag / crossMag2;
@@ -1365,33 +1344,25 @@ extern "C" Unk24C80* fn_80224C80(Unk24C80* pObj, u32 count) {
     return pObj;
 }
 
-extern "C" void fn_80232A34(void* p);
 extern "C" void* fn_801BE444(void* p);
 extern "C" void* fn_801BD510(void* p);
-extern "C" u32 lbl_803C4108[];
 
 /**
  * @brief Constructor
  */
-extern "C" Unk803C4108* fn_802253F4(Unk803C4108* pObj) {
-    fn_80232A34(pObj);
-    *(void**)pObj = lbl_803C4108;
-
+Unk803C4108::Unk803C4108() {
     void* p = ::operator new(0x44);
     if (p != NULL) {
         p = fn_801BE444(p);
     }
-    pObj->mpUnk08 = (Unk803C17E8*)p;
+    mpUnk08 = (Unk803C17E8*)p;
 
     void* q = ::operator new(0x180);
     if (q != NULL) {
         q = fn_801BD510(q);
     }
-    pObj->mpUnk0C = q;
-
-    return pObj;
+    mpUnk0C = q;
 }
-
 
 /**
  * @brief Tests whether a position is inside the play field
@@ -1450,7 +1421,7 @@ extern "C" void fn_80224DD8(Unk803C4108* pThis, Unk803C38F8* pObj,
     }
 
     while (fn_801BC418(pThis->mpUnk0C, &contact)) {
-        fn_80217EC4(pObj, &contact.mVec, contact.mUnk0C, lbl_804C26E0,
+        fn_80217EC4(pObj, &contact.mVec, contact.mUnk0C, 0.01f,
                     lbl_8038B3B0[contact.mUnk10], idx);
     }
 }
@@ -1497,7 +1468,7 @@ extern "C" void fn_802231CC(Unk80222B40* pObj) {
         nw4r::math::VEC3 pos;
         f32 z = pTransform->_23;
         pos.x = pTransform->_03;
-        pos.y = lbl_804C263C;
+        pos.y = 0.1f;
         pos.z = z;
 
         nw4r::math::MTX33 mtx;
@@ -1511,8 +1482,8 @@ extern "C" void fn_802231CC(Unk80222B40* pObj) {
         mtx._21 = lbl_804A4788.y;
         mtx._22 = lbl_804A4788.z;
 
-        f32 scale = lbl_804C2648 * pObj->p208->mUnk0C * lbl_804C2644;
-        pObj->p1D4->draw(pos, mtx, lbl_804C2640, scale);
+        f32 scale = 2.0f * pObj->p208->mUnk0C * 1.25f;
+        pObj->p1D4->draw(pos, mtx, 153.0f, scale);
     }
 }
 
@@ -1556,15 +1527,15 @@ extern "C" void fn_8022359C(Unk80222B40* pObj, s32 arg) {
     pObj->v1B8[0] *= decay;
     pObj->v1B8[1] *= decay;
     pObj->v1B8[2] *= decay;
-    pObj->v20C[0] *= lbl_804C2680;
-    pObj->v20C[1] *= lbl_804C2680;
-    pObj->v20C[2] *= lbl_804C2680;
-    pObj->v1B8[1] += lbl_804C2684 * rate;
+    pObj->v20C[0] *= 0.995f;
+    pObj->v20C[1] *= 0.995f;
+    pObj->v20C[2] *= 0.995f;
+    pObj->v1B8[1] += -0.00216f * rate;
 
     f32 mag = PSVECMag((Vec*)pObj->v20C);
-    if (mag > lbl_804C2614) {
+    if (mag > 0.0f) {
         Vec norm;
-        f32 inv = lbl_804C2618 / mag;
+        f32 inv = 1.0f / mag;
         norm.x = pObj->v20C[0] * inv;
         norm.y = pObj->v20C[1] * inv;
         norm.z = pObj->v20C[2] * inv;
@@ -1575,25 +1546,25 @@ extern "C" void fn_8022359C(Unk80222B40* pObj, s32 arg) {
             PSVECCrossProduct(&velNorm, &norm, &cross);
             if (fn_801BE1A8(&cross, &cross) != 0) {
                 f32 velMag = PSVECMag((Vec*)pObj->v1B8);
-                f32 angle = lbl_804C2688 * (mag * (rate * velMag)) / lbl_804C268C;
+                f32 angle = 5.73f * (mag * (rate * velMag)) / 1000.0f;
 
-                if (pObj->v1B8[2] * pObj->z < lbl_804C2614) {
-                    f32 t = nw4r::math::FAbs(pObj->z) / lbl_804C2690;
-                    if (t > lbl_804C2618) {
-                        t = lbl_804C2618;
+                if (pObj->v1B8[2] * pObj->z < 0.0f) {
+                    f32 t = nw4r::math::FAbs(pObj->z) / 125.0f;
+                    if (t > 1.0f) {
+                        t = 1.0f;
                     }
-                    f32 m = lbl_804C2618 - t;
+                    f32 m = 1.0f - t;
                     angle *= m * m;
                 }
 
                 f32 yaw;
-                if (cross.y >= lbl_804C2614) {
-                    yaw = lbl_804C2614;
+                if (cross.y >= 0.0f) {
+                    yaw = 0.0f;
                 } else {
-                    yaw = lbl_804C2694;
+                    yaw = 75.0f;
                 }
-                f32 cosPart = angle * -nw4r::math::CosFIdx(lbl_804C2698 * yaw);
-                f32 sinPart = angle * nw4r::math::SinFIdx(lbl_804C2698 * yaw);
+                f32 cosPart = angle * -nw4r::math::CosFIdx(0.7111111f * yaw);
+                f32 sinPart = angle * nw4r::math::SinFIdx(0.7111111f * yaw);
 
                 pObj->v1B8[0] += cross.x * cosPart + velNorm.x * sinPart;
                 pObj->v1B8[1] += cross.y * cosPart + velNorm.y * sinPart;
@@ -1602,7 +1573,7 @@ extern "C" void fn_8022359C(Unk80222B40* pObj, s32 arg) {
                 Vec cross2;
                 PSVECCrossProduct(&lbl_804A4788, &velNorm, &cross2);
                 if (fn_801BE1A8(&cross2, &cross2) != 0) {
-                    f32 amt = pObj->f218 * (rate * -PSVECMag((Vec*)pObj->v1B8)) / lbl_804C268C;
+                    f32 amt = pObj->f218 * (rate * -PSVECMag((Vec*)pObj->v1B8)) / 1000.0f;
                     pObj->v1B8[0] += cross2.x * amt;
                     pObj->v1B8[1] += cross2.y * amt;
                     pObj->v1B8[2] += cross2.z * amt;
@@ -1615,24 +1586,24 @@ extern "C" void fn_8022359C(Unk80222B40* pObj, s32 arg) {
     pObj->y += pObj->v1B8[1] * rate;
     pObj->z += pObj->v1B8[2] * rate;
     pObj->f1E4 = 0;
-    pObj->f224 = lbl_804C2614;
-    pObj->f220 = lbl_804C2614;
-    pObj->f21C = lbl_804C2614;
-    pObj->f230 = lbl_804C2614;
-    pObj->f22C = lbl_804C2614;
-    pObj->f228 = lbl_804C2614;
-    pObj->f23C = lbl_804C2614;
-    pObj->f238 = lbl_804C2614;
-    pObj->f234 = lbl_804C2614;
-    pObj->f248 = lbl_804C2614;
-    pObj->f244 = lbl_804C2614;
-    pObj->f240 = lbl_804C2614;
-    pObj->f254 = lbl_804C2614;
-    pObj->f250 = lbl_804C2614;
-    pObj->f24C = lbl_804C2614;
-    pObj->f260 = lbl_804C2614;
-    pObj->f25C = lbl_804C2614;
-    pObj->f258 = lbl_804C2614;
+    pObj->f224 = 0.0f;
+    pObj->f220 = 0.0f;
+    pObj->f21C = 0.0f;
+    pObj->f230 = 0.0f;
+    pObj->f22C = 0.0f;
+    pObj->f228 = 0.0f;
+    pObj->f23C = 0.0f;
+    pObj->f238 = 0.0f;
+    pObj->f234 = 0.0f;
+    pObj->f248 = 0.0f;
+    pObj->f244 = 0.0f;
+    pObj->f240 = 0.0f;
+    pObj->f254 = 0.0f;
+    pObj->f250 = 0.0f;
+    pObj->f24C = 0.0f;
+    pObj->f260 = 0.0f;
+    pObj->f25C = 0.0f;
+    pObj->f258 = 0.0f;
     fn_80232B38(((Unk8022Mgr*)lbl_804BF768)->field28, pObj, (void*)arg);
     fn_80222D6C(pObj);
 
@@ -1699,13 +1670,13 @@ extern "C" void fn_80224030(Unk80222B40* pObj, const Vec* pVec, void* pArg) {
     pObj->p1DC = pArg;
     pObj->p1D0 = 0;
 
-    f32 scale = PSVECMag((Vec*)pObj->v1B8) / lbl_804C26A0;
+    f32 scale = PSVECMag((Vec*)pObj->v1B8) / 1.4f;
     pObj->f1D8 = scale;
 
-    if (scale > lbl_804C2618) {
-        pObj->f1D8 = lbl_804C2618;
-    } else if (scale < lbl_804C2614) {
-        pObj->f1D8 = lbl_804C2614;
+    if (scale > 1.0f) {
+        pObj->f1D8 = 1.0f;
+    } else if (scale < 0.0f) {
+        pObj->f1D8 = 0.0f;
     }
 
     pObj->state = 2;

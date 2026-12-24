@@ -13,31 +13,25 @@
 
 #include <egg/gfxe/eggDrawGX.h>
 #include <revolution/MTX.h>
-#include <Pack/RPSports/RPBsbScene/RPBsbSound.h>
 #include <Pack/RPUtility/RPUtlModelDebugObj.h>
 #include <nw4r/snd.h>
 
 // Extern Data
-extern "C" f32 lbl_804BDE98;
-extern "C" f32 lbl_804BDE9C;
-extern "C" f32 lbl_804BDEA0;
-extern "C" const f32 lbl_804C3324;
+const char* lbl_804BDE68 = "model/G3D/bbl_Ball.brres";
+const char* lbl_804BDE6C = "bbl_Ball";
+f32 lbl_804BDE74 = 10.0f;
+f32 lbl_804BDE78 = 0.0005f;
+f32 lbl_804BDE7C = 0.008f;
+f32 lbl_804BDE80 = 0.002f;
+f32 lbl_804BDE84 = 0.0021f;
+f32 lbl_804BDE88 = 0.002f;
+f32 lbl_804BDE8C = 0.5f;
+f32 lbl_804BDE90 = 130.0f;
+f32 lbl_804BDE94 = -0.01f;
+f32 lbl_804BDE98 = -0.025f;
+f32 lbl_804BDE9C = 5.0f;
+f32 lbl_804BDEA0 = 1000000.0f;
 extern "C" f32 lbl_804C3328;
-extern "C" const f32 lbl_804C332C;
-extern "C" const f32 lbl_804C3334;
-extern "C" const f32 lbl_804C3344;
-extern "C" const f32 lbl_804C334C;
-extern "C" f32 lbl_804BDE74;
-extern "C" f32 lbl_804BDE78;
-extern "C" f32 lbl_804BDE7C;
-extern "C" f32 lbl_804BDE80;
-extern "C" f32 lbl_804BDE84;
-extern "C" f32 lbl_804BDE88;
-extern "C" f32 lbl_804BDE8C;
-extern "C" f32 lbl_804BDE94;
-extern "C" const char* lbl_804BDE68;
-extern "C" const char* lbl_804BDE6C;
-extern "C" f32 lbl_804BDE90;
 extern "C" const char lbl_8038C908[];
 
 /**
@@ -201,11 +195,11 @@ extern "C" RPBsbField* fn_80254340(RPBsbField* pObj) {
     pObj->mUnk0C = 1;
     pObj->mUnk0D = 0;
     pObj->mUnk0E = 0;
-    pObj->mUnk14 = lbl_804C3344;
+    pObj->mUnk14 = 1.2f;
     pObj->mpEffect6C = NULL;
     pObj->mpEffect70 = NULL;
     pObj->mpEffect74 = NULL;
-    pObj->mUnk78 = lbl_804C332C;
+    pObj->mUnk78 = (-1.0f);
     pObj->mpData2 = NULL;
     pObj->mpShadowTexture = NULL;
     pObj->mpSound84 = NULL;
@@ -216,7 +210,7 @@ extern "C" RPBsbField* fn_80254340(RPBsbField* pObj) {
     fn_801BEB18(&lbl_804A6460[0]);
     fn_801BEB00((nw4r::math::MTX34*)&lbl_804A6460[0], 1.5707964f, 0.0f,
                 0.0f);
-    static RPUtlVec3 sScale(lbl_804C3344, lbl_804C334C, lbl_804C3344);
+    static RPUtlVec3 sScale(1.2f, 5.0f, 1.2f);
     EGG::Matrix34f mtx;
     mtx.makeS(sScale);
     PSMTXConcat(mtx.m, (f32(*)[4])&lbl_804A6460[0],
@@ -437,16 +431,6 @@ extern "C" void fn_802549C4(RPBsbFieldData* pObj, f32 frame) {
     }
 }
 /**
- * @brief Gets a float member
- *
- * @param pObj Object
- * @return Member value
- */
-extern "C" f32 fn_80254D38(RPBsbFieldSoundActor* pObj) DECOMP_DONT_INLINE {
-    return pObj->mVolume.getValue();
-}
-
-/**
  * @brief Gets a normalized magnitude of a vector member, clamped to [0, 1]
  *
  * @param pObj Object
@@ -477,7 +461,7 @@ extern "C" void fn_802534E0(RPBsbField* pObj) {
     nw4r::math::VEC3 dir;
     fn_80253060(&dir, pObj->mpData);
     f32 magSq = dir.x * dir.x + dir.y * dir.y + dir.z * dir.z;
-    bool isSmall = magSq <= lbl_804C3334;
+    bool isSmall = magSq <= 0.00000011920929f;
     if (isSmall) {
         dir.x = 0.0f;
         dir.y = 0.0f;
@@ -485,7 +469,7 @@ extern "C" void fn_802534E0(RPBsbField* pObj) {
     }
     nw4r::math::VEC3 flat(dir.x, dir.y, 0.0f);
     f32 flatMagSq = flat.x * flat.x + flat.y * flat.y + flat.z * flat.z;
-    bool isFlat = flatMagSq <= lbl_804C3334;
+    bool isFlat = flatMagSq <= 0.00000011920929f;
     if (isFlat && dir.z < 0.0f) {
         axis.x = sBackward.x;
         axis.y = sBackward.y;
@@ -763,7 +747,6 @@ extern "C" void fn_80253F2C(RPBsbField* pObj) {
     pObj->mUnk90 = (s32)-1;
 }
 
-
 /**
  * @brief Initializes the field members
  *
@@ -774,7 +757,7 @@ extern "C" void fn_80254B24(RPBsbFieldData* pObj) {
     f32 end;
     f32 zero = lbl_804C3328;
     f32 mid = lbl_804BDE94;
-    end = lbl_804C332C;
+    end = -1.0f;
     s32 neg = (s32)-1;
     pObj->mUnk60 = zero;
     pObj->mUnk64 = mid;
@@ -808,53 +791,6 @@ extern "C" void fn_80254B24(RPBsbFieldData* pObj) {
 }
 
 /**
- * @brief Applies the object volume to all of its sound handles
- *
- * @param pObj Object
- */
-extern "C" void fn_80254BD8(RPBsbFieldSoundActor* pObj) {
-    if (pObj->mVolume.update()) {
-        for (s32 i = 0; i < pObj->mHandleCount; i++) {
-            if (pObj->mSoundHandles[i].IsAttachedSound()) {
-                nw4r::snd::SeqSoundHandle seqHandle(
-                    &pObj->mSoundHandles[i]);
-
-                seqHandle.SetTrackVolume(0xFFFF, pObj->mVolume.getValue());
-            }
-        }
-    }
-}
-
-/**
- * @brief Applies the object volume to all of its sound handles
- *
- * @param pObj Object
- */
-extern "C" void fn_80254C88(RPBsbFieldSoundActor* pObj) {
-    if (pObj->mVolume.update()) {
-        for (s32 i = 0; i < pObj->mHandleCount; i++) {
-            if (pObj->mSoundHandles[i].IsAttachedSound()) {
-                nw4r::snd::SeqSoundHandle seqHandle(
-                    &pObj->mSoundHandles[i]);
-
-                seqHandle.SetTrackVolume(0xFFFF, pObj->mVolume.getValue());
-            }
-        }
-    }
-}
-
-/**
- * @brief Moves a member value
- *
- * @param pObj Object
- * @param value Target value
- * @param frame Interpolation frame
- */
-extern "C" void fn_80254D40(RPBsbFieldSoundActor* pObj, f32 value, u32 frame) {
-    pObj->mVolume.moveValue(value, frame);
-}
-
-/**
  * @brief Destroys the object
  *
  * @param pObj Object
@@ -869,304 +805,6 @@ extern "C" void* fn_802542E8(void* pObj, int freeFlag) {
         }
     }
     return pObj;
-}
-
-/**
- * @brief Forwards an argument to every attached handle
- *
- * @param pObj Object
- * @param pArg Argument
- */
-extern "C" void fn_80254D48(RPBsbFieldSoundActor* pObj, void* pArg) {
-    for (s32 i = 0; i < pObj->mHandleCount; i++) {
-        nw4r::snd::detail::BasicSound* pSound =
-            pObj->mSoundHandles[i].detail_GetAttachedSound();
-        if (pSound != NULL) {
-            if (pSound != NULL) {
-                pSound->Stop((s32)pArg);
-            }
-        }
-    }
-}
-
-/**
- * @brief Forwards an argument to the handles matching a sound label
- *
- * @param pObj Object
- * @param pLabel Label string
- * @param pArg Argument
- */
-extern "C" void fn_80254DD0(RPBsbFieldSoundActor* pObj, const char* pLabel,
-                            void* pArg) {
-    u32 id = RPSndUtility::getPlayer()
-                 ->GetSoundArchive()
-                 .ConvertLabelStringToSoundId(pLabel);
-    if (id == (u32)-1) {
-        return;
-    }
-    for (s32 i = 0; i < pObj->mHandleCount; i++) {
-        nw4r::snd::detail::BasicSound* pSound =
-            pObj->mSoundHandles[i].detail_GetAttachedSound();
-        if (pSound != NULL && (pSound ? pSound->GetId() : (u32)-1) == id) {
-            if (pSound != NULL) {
-                pSound->Stop((s32)pArg);
-            }
-        }
-    }
-}
-
-/**
- * @brief Forwards an argument to the handles matching a sound id
- *
- * @param pObj Object
- * @param id Sound id
- * @param pArg Argument
- */
-extern "C" void fn_80254E80(RPBsbFieldSoundActor* pObj, u32 id, void* pArg) {
-    for (s32 i = 0; i < pObj->mHandleCount; i++) {
-        nw4r::snd::detail::BasicSound* pSound =
-            pObj->mSoundHandles[i].detail_GetAttachedSound();
-        if (pSound != NULL && (pSound ? pSound->GetId() : (u32)-1) == id) {
-            if (pSound != NULL) {
-                pSound->Stop((s32)pArg);
-            }
-        }
-    }
-}
-
-/**
- * @brief Forwards an argument to the handles matching a sound id
- *
- * @param pObj Object
- * @param id Sound id
- * @param pArg Argument
- */
-extern "C" void fn_80254F10(RPBsbFieldSoundActor* pObj, u32 id, void* pArg) {
-    for (s32 i = 0; i < pObj->mHandleCount; i++) {
-        nw4r::snd::detail::BasicSound* pSound =
-            pObj->mSoundHandles[i].detail_GetAttachedSound();
-        if (pSound != NULL && (pSound ? pSound->GetId() : (u32)-1) == id) {
-            if (pSound != NULL) {
-                pSound->Stop((s32)pArg);
-            }
-        }
-    }
-}
-
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
-extern "C" u8 lbl_803C4038[];
-extern "C" u8 lbl_803C404C[];
-/**
- * @brief Stops the sound at an index and prepares a new one
- *
- * @param p Object holding the sound list
- * @param id Sound id
- * @param index Sound handle index
- * @return The sound handle entry, or NULL
- */
-extern "C" nw4r::snd::SoundHandle*
-fn_80254FA0(RPBsbFieldSoundActor* p, u32 id, s32 index) {
-    RPSndAudioMgr* pMgr;
-
-    if (p->mIsSilenced) {
-        return NULL;
-    }
-    if (index >= p->mHandleCount) {
-        system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
-    }
-
-    nw4r::snd::SoundHandle* pHandle;
-    if (index < p->mHandleCount) {
-        pHandle = &p->mSoundHandles[index];
-        nw4r::snd::detail::BasicSound* pSound =
-            pHandle->detail_GetAttachedSound();
-        if (pSound != NULL) {
-            if (pSound != NULL) {
-                pSound->Stop(0);
-            }
-        }
-    } else {
-        pHandle = NULL;
-    }
-
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->PrepareSound(pHandle, id);
-
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(
-                pHandle, p->mRemoteFlag, fA, fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Finds the first free sound list slot
- *
- * @param p Object holding the item list
- * @return The free slot, or NULL
- */
-static inline nw4r::snd::SoundHandle*
-RPBsbFieldFindFree(RPBsbFieldSoundActor* p) {
-    for (s32 i = 0; i < p->mHandleCount; i++) {
-        if (!p->mSoundHandles[i].IsAttachedSound()) {
-            return &p->mSoundHandles[i];
-        }
-    }
-    return NULL;
-}
-
-/**
- * @brief Prepares a sound in the first free handle
- *
- * @param p Object holding the sound list
- * @param id Sound id
- * @return The sound handle entry, or NULL
- */
-extern "C" nw4r::snd::SoundHandle*
-fn_802551A8(RPBsbFieldSoundActor* p, u32 id) {
-    RPSndAudioMgr* pMgr;
-
-    if (p->mIsSilenced) {
-        return NULL;
-    }
-
-    nw4r::snd::SoundHandle* pHandle = RPBsbFieldFindFree(p);
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->PrepareSound(pHandle, id);
-
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(
-                pHandle, p->mRemoteFlag, fA, fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-
-/**
- * @brief Finds a sound list entry by id
- *
- * @param p Object holding the item list
- * @param id Sound id
- * @return The found entry, or NULL
- */
-static inline nw4r::snd::SoundHandle*
-RPBsbFieldFindById(RPBsbFieldSoundActor* p, u32 id) {
-    for (s32 i = 0; i < p->mHandleCount; i++) {
-        if (p->mSoundHandles[i].detail_GetAttachedSound() != NULL &&
-            (p->mSoundHandles[i].detail_GetAttachedSound()
-                 ? p->mSoundHandles[i].detail_GetAttachedSound()->GetId()
-                 : (u32)-1) == id) {
-            return &p->mSoundHandles[i];
-        }
-    }
-    return NULL;
-}
-
-/**
- * @brief Holds a sound by label and sends its remote parameters
- *
- * @param p Object holding the sound list
- * @param pLabel Label string
- * @param playerFlag Player flag for the remote send
- * @return The sound handle entry, or NULL
- */
-extern "C" nw4r::snd::SoundHandle*
-fn_80255384(void* pObj, const char* pLabel, u32 playerFlag) {
-    RPBsbFieldSoundActor* p = (RPBsbFieldSoundActor*)pObj;
-    const char* pStr = pLabel;
-    void* pMgr;
-    nw4r::snd::SoundHandle* pHandle;
-    u32 id = RPSndUtility::getPlayer()
-                 ->GetSoundArchive()
-                 .ConvertLabelStringToSoundId(pStr);
-    if (id != (u32)-1) {
-        pHandle = RPBsbFieldFindById(p, id);
-        if (pHandle == NULL) {
-            if (p->mIsSilenced) {
-                return NULL;
-            }
-            pHandle = RPBsbFieldFindFree(p);
-        }
-
-        if (pHandle != NULL) {
-            RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-
-            u32 holderId = RPSndUtility::getPlayer()
-                               ->GetSoundArchive()
-                               .ConvertLabelStringToSoundId(pStr);
-            u32 param = 0;
-            if (holderId != (u32)-1) {
-                pMgr = RPSndAudioMgr::instance();
-                param = ((RPSndAudioMgr*)pMgr)->getUserParam(
-                    RPSndUtility::getPlayer()->GetSoundArchive(), holderId);
-            }
-
-            if ((param & 0xFFFF0000) != 0) {
-                f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-                f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-                f32 fC = (f32)(param >> 24) / 127.0f;
-                RPSndSpeakerMgr::instance()->setRemoteSend(
-                    pHandle, playerFlag, fA, fC, fB);
-            }
-
-            return pHandle;
-        }
-    }
-    return NULL;
 }
 
 /**
@@ -1344,12 +982,6 @@ extern "C" void fn_8025404C(RPBsbField* pObj) {
 // Extern Functions
 extern "C" void fn_801C178C(void* pObj);
 
-
-
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
-extern "C" u8 lbl_803C4038[];
-extern "C" u8 lbl_803C404C[];
-
 /**
  * @brief Draw state of a model, as this unit sets it up
  */
@@ -1364,40 +996,6 @@ struct RPGrpModelDrawState {
 /**
  * @brief Releases the resources of this object
  */
-
-/**
- * @brief Finds the first free sound handle of the actor
- *
- * @param p Actor holding the handles
- * @return The free handle, or NULL
- */
-static inline nw4r::snd::SoundHandle* RPBsbFindFree(RPBsbSoundActor* p) {
-    for (s32 i = 0; i < p->mHandleCount; i++) {
-        if (!p->mSoundHandles[i].IsAttachedSound()) {
-            return &p->mSoundHandles[i];
-        }
-    }
-    return NULL;
-}
-
-/**
- * @brief Finds the handle of the actor that plays the given sound id
- *
- * @param p Actor holding the handles
- * @param id Sound id
- * @return The handle, or NULL
- */
-static inline nw4r::snd::SoundHandle* RPBsbFindById(RPBsbSoundActor* p, u32 id) {
-    for (s32 i = 0; i < p->mHandleCount; i++) {
-        if (p->mSoundHandles[i].detail_GetAttachedSound() != NULL &&
-            (p->mSoundHandles[i].detail_GetAttachedSound()
-                 ? p->mSoundHandles[i].detail_GetAttachedSound()->GetId()
-                 : (u32)-1) == id) {
-            return &p->mSoundHandles[i];
-        }
-    }
-    return NULL;
-}
 
 /**
  * @brief Creates the model and sets up its draw state
@@ -1438,347 +1036,4 @@ extern "C" void fn_802564B4(RPUtlModelDebugObj* pObj) {
         fn_801C178C(pObj);
         fn_801C177C(pObj);
     }
-}
-
-/**
- * @brief Thunk to the function at a negative offset
- */
-extern "C" f32 fn_802564AC(u8* pObj) {
-    return fn_80254D38((RPBsbFieldSoundActor*)(pObj - 0x3C));
-}
-
-/**
- * @brief Starts a sound in the first free handle
- *
- * @param p Actor holding the handles
- * @param id Sound id
- * @return The sound handle, or NULL
- */
-extern "C" nw4r::snd::SoundHandle* fn_80256088(RPBsbSoundActor* p, u32 id) {
-    RPSndAudioMgr* pMgr;
-
-    if (p->isSilenced()) {
-        return NULL;
-    }
-
-    nw4r::snd::SoundHandle* pHandle = RPBsbFindFree(p);
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->StartSound(pHandle, id);
-
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
-                                                       fA, fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Starts a sound in the first free handle
- *
- * @param p Actor holding the handles
- * @param id Sound id
- * @param playerFlag Player output line flags
- * @return The sound handle, or NULL
- */
-extern "C" nw4r::snd::SoundHandle* fn_80255EA8(RPBsbSoundActor* p, u32 id,
-                                               u32 playerFlag) {
-    RPSndAudioMgr* pMgr;
-
-    if (p->isSilenced()) {
-        return NULL;
-    }
-
-    nw4r::snd::SoundHandle* pHandle = RPBsbFindFree(p);
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->StartSound(pHandle, id);
-
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, playerFlag, fA,
-                                                       fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Stops the sound at an index and starts a new one
- *
- * @param p Actor holding the handles
- * @param id Sound id
- * @param index Sound handle index
- * @return The sound handle, or NULL
- */
-extern "C" nw4r::snd::SoundHandle* fn_80255CA0(RPBsbSoundActor* p, u32 id,
-                                               s32 index) {
-    RPSndAudioMgr* pMgr;
-
-    if (p->isSilenced()) {
-        return NULL;
-    }
-    if (index >= p->mHandleCount) {
-        system_halt((char*)lbl_803C404C, 0x9F, (char*)lbl_803C4038);
-    }
-
-    nw4r::snd::SoundHandle* pHandle;
-    if (index < p->mHandleCount) {
-        pHandle = &p->mSoundHandles[index];
-        nw4r::snd::detail::BasicSound* pSound =
-            pHandle->detail_GetAttachedSound();
-        if (pSound != NULL) {
-            if (pSound != NULL) {
-                pSound->Stop(0);
-            }
-        }
-    } else {
-        pHandle = NULL;
-    }
-
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->StartSound(pHandle, id);
-
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C3324 * p->getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
-                                                       fA, fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Holds a sound by id in the handle of the actor that plays it
- *
- * @param p Actor holding the handles
- * @param id Sound id
- * @return The sound handle, or NULL
- */
-extern "C" nw4r::snd::SoundHandle* fn_80255AE8(RPBsbSoundActor* p, u32 id) {
-    RPSndAudioMgr* pMgr;
-
-    nw4r::snd::SoundHandle* pHandle = RPBsbFindById(p, id);
-
-    if (pHandle == NULL) {
-        if (p->isSilenced()) {
-            return NULL;
-        }
-        pHandle = RPBsbFindFree(p);
-    }
-
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
-                                                       fA, fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Holds a sound by id in the handle of the actor that plays it
- *
- * @param p Actor holding the handles
- * @param id Sound id
- * @return The sound handle, or NULL
- */
-extern "C" nw4r::snd::SoundHandle* fn_80255930(RPBsbSoundActor* p, u32 id) {
-    RPSndAudioMgr* pMgr;
-
-    nw4r::snd::SoundHandle* pHandle = RPBsbFindById(p, id);
-
-    if (pHandle == NULL) {
-        if (p->isSilenced()) {
-            return NULL;
-        }
-        pHandle = RPBsbFindFree(p);
-    }
-
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-
-        pMgr = RPSndAudioMgr::instance();
-        u32 param = pMgr->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, p->mRemoteFlag,
-                                                       fA, fC, fB);
-        }
-
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Holds a sound by label and sends its remote parameters
- *
- * @param p Actor holding the handles
- * @param pLabel Label string
- * @return The sound handle, or NULL
- */
-/**
- * @brief Reads the user parameter of the sound with the given label
- */
-static inline u32 GetUserParamByLabel(const char* pLabel) {
-    u32 id = RPSndUtility::getPlayer()
-                 ->GetSoundArchive()
-                 .ConvertLabelStringToSoundId(pLabel);
-    u32 param = 0;
-    if (id != (u32)-1) {
-        param = RPSndAudioMgr::instance()->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-    }
-    return param;
-}
-
-extern "C" nw4r::snd::SoundHandle* fn_80255738(RPBsbSoundActor* p,
-                                               const char* pLabel) {
-    nw4r::snd::SoundHandle* pHandle;
-    u32 id = RPSndUtility::getPlayer()
-                 ->GetSoundArchive()
-                 .ConvertLabelStringToSoundId(pLabel);
-    if (id != (u32)-1) {
-        pHandle = RPBsbFindById(p, id);
-        if (pHandle == NULL) {
-            if (p->isSilenced()) {
-                return NULL;
-            }
-            pHandle = RPBsbFindFree(p);
-        }
-
-        if (pHandle != NULL) {
-            RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-
-            u32 param = GetUserParamByLabel(pLabel);
-
-            if ((param & 0xFFFF0000) != 0) {
-                f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-                f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-                f32 fC = (f32)(param >> 24) / 127.0f;
-                RPSndSpeakerMgr::instance()->setRemoteSend(
-                    pHandle, p->mRemoteFlag, fA, fC, fB);
-            }
-
-            return pHandle;
-        }
-    }
-    return NULL;
-}
-
-extern "C" nw4r::snd::SoundHandle* fn_80255580(RPBsbSoundActor* p, u32 id,
-                                               u32 playerFlag) {
-    nw4r::snd::SoundHandle* pHandle = NULL;
-    pHandle = RPBsbFindById(p, id);
-    if (pHandle == NULL) {
-        if (p->isSilenced()) {
-            return NULL;
-        }
-        pHandle = RPBsbFindFree(p);
-    }
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-        u32 param = RPSndAudioMgr::instance()->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 mainOut = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 muteOut = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 remoteOut = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(
-                pHandle, playerFlag, mainOut, remoteOut, muteOut);
-        }
-        return pHandle;
-    }
-    return NULL;
 }

@@ -62,10 +62,9 @@ int UpdatePinSetter(LaneContext* pContext) {
             pContext->pPinManager->pPinBodies[i]->mode_0x28C = 0;
         }
 
-        float z = pContext->throwContext.ballMtx._23;
-        float y = pContext->throwContext.ballMtx._13;
-        float x = pContext->throwContext.ballMtx._03;
-        nw4r::math::VEC3 ballPos(x, y, z);
+        nw4r::math::VEC3 ballPos(pContext->throwContext.ballMtx._03,
+                                 pContext->throwContext.ballMtx._13,
+                                 pContext->throwContext.ballMtx._23);
 
         if (ballPos.z < SWEEPER_BALL_Z_TRIGGER) {
             pContext->pPinSetter->sequencePhase = 1;
@@ -109,32 +108,12 @@ int UpdatePinSetter(LaneContext* pContext) {
         for (int i = 0; i < pContext->pinCount; i++) {
             pContext->pPinManager->pPinBodies[i]->VF_0x0C();
 
-            nw4r::math::VEC3 basisZ;
-            nw4r::math::VEC3 basisY;
-            nw4r::math::VEC3 basisX;
-
             pContext->pPinManager->pPinBodies[i]->isActive = 1;
 
             PinPhysicsBody* pBody = pContext->pPinManager->pPinBodies[i];
-            nw4r::math::VEC3 pos = pBody->field_0xFC;
-            pos.y = 8.0f;
-
-            pBody->position = pos;
-
-            basisX.x = 1.0f;
-            basisX.y = 0.0f;
-            basisX.z = 0.0f;
-            pBody->basisX = basisX;
-
-            basisY.x = 0.0f;
-            basisY.y = 1.0f;
-            basisY.z = 0.0f;
-            pBody->basisY = basisY;
-
-            basisZ.x = 0.0f;
-            basisZ.y = 0.0f;
-            basisZ.z = 1.0f;
-            pBody->basisZ = basisZ;
+            pBody->SetPosition(
+                nw4r::math::VEC3(pBody->field_0xFC.x, 8.0f, pBody->field_0xFC.z));
+            pBody->ResetBasis();
 
             pContext->pPinManager->pPinBodies[i]->mode_0x28C = 3;
         }

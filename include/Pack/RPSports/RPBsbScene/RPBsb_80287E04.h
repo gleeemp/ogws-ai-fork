@@ -4,25 +4,14 @@
 
 #include <nw4r/math.h>
 
+#include <Pack/RPUtility/RPUtlBaseSequence.h>
+
 // Forward declarations
 class RPSysLayout;
 class RPBsbSoundObject;
 class Unk80260314Vt;
-struct Unk80264194;
+class RPBsbFielders;
 struct RPBsbPmfInner;
-
-/**
- * @brief Embedded step of the batting object (0x20 bytes)
- *
- * TODO(fork): placeholder name; the unit only ever passes the step's address
- * (at 0x2C, 0x4C, ... 0x22C, a 0x20 stride) to fn_801C48F4/fn_801C4900.
- */
-struct RPBsbBattingStep {
-    void* mpVtbl;                      // at 0x0
-    void* mpOwner;                     // at 0x4
-    void (RPBsbPmfInner::*mpPmf1)();    // at 0x8
-    void (RPBsbPmfInner::*mpPmf2)();    // at 0x14
-};
 
 /**
  * @brief Leaf object reached through the batting sub-object at 0x54
@@ -55,6 +44,10 @@ struct RPBsbBattingSub54Obj {
     RPBsbBattingLeafObj* mpUnk8;    // at 0x8
     char unk0C[0xE - 0xC];          // at 0xC
     u8 mUnkE;                       // at 0xE
+
+    RPBsbBattingLeafObj* GetUnk8() const {
+        return mpUnk8;
+    }
 };
 
 /**
@@ -126,7 +119,7 @@ struct RPBsbBattingSubObj {
     char unk218[0x224 - 0x218];         // at 0x218
     f32 mUnk224;                        // at 0x224
     char unk228[0x234 - 0x228];         // at 0x228
-    Unk80264194* mpUnk234;              // at 0x234
+    RPBsbFielders* mpUnk234;              // at 0x234
     char unk238[0x3C0 - 0x238];         // at 0x238
     f32 mUnk3C0;                        // at 0x3C0
     f32 mUnk3C4;                        // at 0x3C4
@@ -159,29 +152,76 @@ struct RPBsbBattingSubObj {
  * @brief Batting object whose sub-object pointer sits at 0x24C
  *
  * TODO(fork): placeholder name; RPBsbBatting.cpp models the same object as
- * its local UnkBatting. The steps at 0x2C..0x22C (0x20 stride) prove only
- * their addresses, passed to fn_801C48F4/fn_801C4900.
+ * its local UnkBatting. Its seventeen state steps (0x20 stride) are what
+ * fn_801C48F4/fn_801C4900 are handed.
+ *
+ * TODO(fork): the virtuals below are declared but defined nowhere, so no unit
+ * emits this class's vtable. Retail puts it in RPBsb_80287E04's .data at
+ * 0x803C7478 (0xA8 bytes, 40 slots: fn_80288E50, update/enterStart of the
+ * base, then fn_80288xxx of that unit and fn_80287D90..fn_80285D00 of the
+ * preceding unit), and the constructor's vptr store is the relocation that no
+ * unit resolves, so that unit cannot be linked until they are defined there.
  */
-struct RPBsbBattingObj {
-    char unk0[0x28];                    // at 0x0
-    void* mpVtbl;                       // at 0x28
-    RPBsbBattingStep mUnk2C;            // at 0x2C
-    RPBsbBattingStep mUnk4C;            // at 0x4C
-    RPBsbBattingStep mUnk6C;            // at 0x6C
-    RPBsbBattingStep mUnk8C;            // at 0x8C
-    RPBsbBattingStep mUnkAC;            // at 0xAC
-    RPBsbBattingStep mUnkCC;            // at 0xCC
-    RPBsbBattingStep mUnkEC;            // at 0xEC
-    RPBsbBattingStep mUnk10C;           // at 0x10C
-    RPBsbBattingStep mUnk12C;           // at 0x12C
-    RPBsbBattingStep mUnk14C;           // at 0x14C
-    RPBsbBattingStep mUnk16C;           // at 0x16C
-    RPBsbBattingStep mUnk18C;           // at 0x18C
-    RPBsbBattingStep mUnk1AC;           // at 0x1AC
-    RPBsbBattingStep mUnk1CC;           // at 0x1CC
-    RPBsbBattingStep mUnk1EC;           // at 0x1EC
-    RPBsbBattingStep mUnk20C;           // at 0x20C
-    RPBsbBattingStep mUnk22C;           // at 0x22C
+class RPBsbBattingObj : public RPUtlBaseSequence {
+public:
+    RPBsbBattingObj();
+
+public:
+    virtual void VF_0x18(RPBsbBattingSubObj* pArg); // at 0x18
+    virtual void VF_0x1C();                          // at 0x1C
+    virtual void VF_0x20();                         // at 0x20
+    virtual void VF_0x24();                         // at 0x24
+    virtual void VF_0x28();                         // at 0x28
+    virtual void VF_0x2C();                         // at 0x2C
+    virtual void VF_0x30();                         // at 0x30
+    virtual void VF_0x34();                         // at 0x34
+    virtual void VF_0x38();                         // at 0x38
+    virtual void VF_0x3C();                         // at 0x3C
+    virtual void VF_0x40();                         // at 0x40
+    virtual void VF_0x44();                         // at 0x44
+    virtual void VF_0x48();                         // at 0x48
+    virtual void VF_0x4C();                         // at 0x4C
+    virtual void VF_0x50();                         // at 0x50
+    virtual void VF_0x54();                         // at 0x54
+    virtual void VF_0x58();                         // at 0x58
+    virtual void VF_0x5C();                         // at 0x5C
+    virtual void VF_0x60();                         // at 0x60
+    virtual void VF_0x64();                         // at 0x64
+    virtual void VF_0x68();                         // at 0x68
+    virtual void VF_0x6C();                         // at 0x6C
+    virtual void VF_0x70();                         // at 0x70
+    virtual void VF_0x74();                         // at 0x74
+    virtual void VF_0x78();                         // at 0x78
+    virtual void VF_0x7C();                         // at 0x7C
+    virtual void VF_0x80();                         // at 0x80
+    virtual void VF_0x84();                         // at 0x84
+    virtual void VF_0x88();                         // at 0x88
+    virtual void VF_0x8C();                         // at 0x8C
+    virtual void VF_0x90();                         // at 0x90
+    virtual void VF_0x94();                         // at 0x94
+    virtual void VF_0x98();                         // at 0x98
+    virtual void VF_0x9C();                         // at 0x9C
+    virtual void VF_0xA0();                         // at 0xA0
+    virtual void VF_0xA4();                         // at 0xA4
+
+public:
+    RPUtlSequenceState<RPBsbBattingObj> mUnk2C;            // at 0x2C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk4C;            // at 0x4C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk6C;            // at 0x6C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk8C;            // at 0x8C
+    RPUtlSequenceState<RPBsbBattingObj> mUnkAC;            // at 0xAC
+    RPUtlSequenceState<RPBsbBattingObj> mUnkCC;            // at 0xCC
+    RPUtlSequenceState<RPBsbBattingObj> mUnkEC;            // at 0xEC
+    RPUtlSequenceState<RPBsbBattingObj> mUnk10C;           // at 0x10C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk12C;           // at 0x12C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk14C;           // at 0x14C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk16C;           // at 0x16C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk18C;           // at 0x18C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk1AC;           // at 0x1AC
+    RPUtlSequenceState<RPBsbBattingObj> mUnk1CC;           // at 0x1CC
+    RPUtlSequenceState<RPBsbBattingObj> mUnk1EC;           // at 0x1EC
+    RPUtlSequenceState<RPBsbBattingObj> mUnk20C;           // at 0x20C
+    RPUtlSequenceState<RPBsbBattingObj> mUnk22C;           // at 0x22C
     RPBsbBattingSubObj* mpUnk24C;       // at 0x24C
     s32 mUnk250;                        // at 0x250
     f32 mUnk254;                        // at 0x254
@@ -189,14 +229,20 @@ struct RPBsbBattingObj {
 };
 
 /**
- * @brief Pane holder created at 0x2B4 of its owner (0x40 bytes, vtable
- * lbl_803C7548 stored by fn_8028A030)
+ * @brief Pane holder created at 0x2B4 of its owner (0x40 bytes)
  *
  * TODO(fork): placeholder name; nine batting sub-objects sit at 0x14, the
  * setter fn_80289FE8 stores another at 0x38 and the owner pointer at 0x3C.
  */
-struct RPBsbBattingPaneHolder {
-    void* mpUnk0;                       // at 0x0
+class Unk803C7548 {
+public:
+    Unk803C7548();
+
+    virtual ~Unk803C7548();          // at 0x8
+    virtual void calc(f32 step); // at 0xC
+    virtual void draw();         // at 0x10
+
+public:
     s32 mUnk4;                          // at 0x4
     u32 mUnk8;                          // at 0x8
     f32 mUnkC;                          // at 0xC
@@ -208,15 +254,21 @@ struct RPBsbBattingPaneHolder {
 };
 
 /**
- * @brief Pane holder created at 0x2B8 of its owner (0x44 bytes, vtable
- * lbl_803C7560 stored by fn_8028A28C)
+ * @brief Pane holder created at 0x2B8 of its owner (0x44 bytes)
  *
  * TODO(fork): placeholder name; the two counters at 0x10 are indexed by the
  * selector at 0x8 and hold a pane index into the nine pointers at 0x18.
  */
-struct RPBsbBattingPaneHolderB {
-    void* mpUnk0;                       // at 0x0
-    u32 mUnk4;                          // at 0x4
+class Unk803C7560 {
+public:
+    Unk803C7560();
+
+    virtual ~Unk803C7560();          // at 0x8
+    virtual void calc(f32 step); // at 0xC
+    virtual void draw();         // at 0x10
+
+public:
+    s32 mUnk4;                          // at 0x4
     u32 mUnk8;                          // at 0x8
     f32 mUnkC;                          // at 0xC
     s32 mUnk10[2];                      // at 0x10

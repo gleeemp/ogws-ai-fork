@@ -44,8 +44,13 @@ extern "C" Unk80201A48Mgr* lbl_804BF730;
 extern "C" Unk80201A48Mode* lbl_804BF708;
 extern "C" void* lbl_804BF740;
 extern "C" const char* lbl_803C31E4[];
-extern "C" Unk802013D0Entry lbl_804A4AA0[];
-extern "C" wchar_t lbl_804A5408[];
+extern "C" {
+//! @brief Menu entry table, 0x968 bytes (86 entries), at 0x804A4AA0
+Unk802013D0Entry lbl_804A4AA0[86];
+
+//! @brief Name buffer the menu texts are formatted into, at 0x804A5408
+wchar_t lbl_804A5408[32];
+}
 extern "C" s32 lbl_804BF75C;
 extern "C" char lbl_80389958[];
 

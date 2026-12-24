@@ -1,6 +1,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
+#include <Pack/RPSports/RPGolScene/RPGolRemap.h>
 
 #include <decomp/decomp.h>
 #include <nw4r/math/math_types.h>
@@ -12,7 +13,6 @@ struct RPGolKColVec2 {
     f32 x; // at 0x0
     f32 y; // at 0x4
 };
-
 
 /**
  * @brief Clears a field
@@ -213,18 +213,14 @@ extern "C" void fn_802A7248(RPGolClub7E88* pObj, RPGolKColFile* pFile) {
  *
  * @param pObj Object
  */
-// TODO(fork): 44.47% scheduling: retail puts the table-return block before the advance block and
-// reuses r4 for the incremented pointer; ours keeps the advance block inline
-extern "C" u16 fn_802A6528(RPGolClub7E88* pObj) {
-    u16* pEntry = pObj->mp58;
-    if (pEntry != 0) {
-        pEntry++;
-        pObj->mp58 = pEntry;
-        if (*pEntry != 0) {
-            return pObj->mpEntries[*pEntry].mE;
-        }
-        pObj->mp58 = 0;
+extern "C" u32 fn_802A6528(RPGolClub7E88* pObj) {
+    if (pObj->mp58 == NULL) {
+        return 0;
     }
+    while (*++pObj->mp58 != 0) {
+        return pObj->mpEntries[*pObj->mp58].mE;
+    }
+    pObj->mp58 = NULL;
     return 0;
 }
 
@@ -235,6 +231,8 @@ extern "C" u16 fn_802A6528(RPGolClub7E88* pObj) {
  * @param pA First vector
  * @param pB Second vector
  */
+extern "C" void fn_802A6504(nw4r::math::VEC3* pDst, const nw4r::math::VEC3* pA,
+                           const nw4r::math::VEC3* pB) DECOMP_DONT_INLINE;
 extern "C" void fn_802A6504(nw4r::math::VEC3* pDst, const nw4r::math::VEC3* pA,
                            const nw4r::math::VEC3* pB) {
     nw4r::math::VEC3Add(pDst, pA, pB);
@@ -301,15 +299,17 @@ extern "C" void fn_802A599C(RPGolClub7E88* pObj, const f32* pPos, f32 value) {
  * @param pB Second point
  * @param pDir Direction
  */
-// TODO(fork): 96.93% registers: retail computes dy (f2) before dx (f6) and folds pDir[0]*dx into
-// fnmadds, this body folds the other way; the then-branch FPRs (f1 = pA[1], f0 = pA[0], f2 = pB[1])
-// are one slot off.
+// TODO(fork): 97.29% registers: the then-branch matches, but MWCC emits the else branch's two
+// differences in the other order, so dy and dx swap f2/f6 and the product folds as fmsubs where
+// retail has fmuls + fnmadds. Declaration order and grouping the subtractions in the expression
+// keep this pair; splitting the product into two statements does give retail's dy-first order,
+// but then pDir[1] takes the next float register down and the count rises to 10 of 28.
 extern "C" void fn_802A3FBC(f32* pDst, RPGolClub7E88*, const f32* pA, const f32* pB, const f32* pDir) {
     if (0.0f == pDir[1]) {
-        f32 z = pB[1];
-        pDst[1] = pA[1];
+        f32 y = pA[1];
+        pDst[1] = pB[1];
         pDst[0] = pA[0];
-        pDst[2] = z;
+        pDst[2] = y;
         return;
     }
     f32 dy = pA[1] - pB[2];
@@ -345,8 +345,6 @@ extern "C" void fn_802A5324(RPGolClub7E88* pObj, const f32* pPos, f32 value) {
     pObj->mp58 = pObj->mp280;
 }
 
-extern "C" f32 lbl_804C44B0;
-
 /**
  * @brief Finds the entry with the largest value
  *
@@ -361,7 +359,7 @@ extern "C" f32 lbl_804C44B0;
 // TODO(fork): 95.54% other: retail materializes the advance test as neg/or/srwi.; ours folds it to cmpwi on the loaded halfword
 extern "C" s32 fn_802A3DE4(RPGolClub7E88* pObj, const f32* pPos, f32* pOutPos, f32* pOutPos2,
                            u16* pOutIndex, s32* pOutMask) {
-    fn_802A5324(pObj, pPos, lbl_804C44B0);
+    fn_802A5324(pObj, pPos, 0.01f);
     f32 best = pObj->mUnk1C;
     s32 found = 0;
     if (pOutMask != 0) {
@@ -420,19 +418,16 @@ extern "C" bool fn_802A431C(RPGolClub7E88* pObj) {
     return *p != 0;
 }
 
-
 /**
  * @brief Fills the collision buffer from an entry list
  *
  * @param pObj Object
  * @param pEntry First entry
  */
-// TODO(fork): 89.47% scheduling: retail loads the radius (lfs f1) before the
-// argument pointer move mr r3; ours schedules it after.
 extern "C" void fn_802A5810(RPGolClub7E88* pObj, u16* pEntry) DECOMP_DONT_INLINE;
 extern "C" void fn_802A5810(RPGolClub7E88* pObj, u16* pEntry) {
     pObj->mp58 = pEntry;
-    while (fn_802A5E74(pObj, pObj->mUnk288, 1, pObj->mUnk2A0, 0, 0, 0, 0, pObj->mUnk29C) != 0) {
+    while (fn_802A5E74(pObj, pObj->mUnk288, 1, pObj->mUnk2A0, 0, 0, 0, 0, pObj->GetRadius()) != 0) {
         u16* pDst = pObj->mp27C;
         *pDst = *pObj->mp58;
         pDst++;
@@ -639,26 +634,25 @@ extern "C" void fn_80295EA8(const f32* pA, const f32* pB, f32 scale, f32 angle, 
  * @param value3 Last value
  * @return Whether a point was found
  */
-// TODO(fork): 87.83% scheduling: frame and register allocation differ from retail
+// TODO(fork): 95.25% registers: retail keeps a ninth live float (a copy of maxValue used as the
+// sweep scale, f26), so limit, step and the 0.0 constant sit one register lower here and the frame is
+// 0x30 short; the clamps and the loop's step min are the ternaries retail shows.
 extern "C" s32 fn_802A53BC(RPGolClub7E88* pObj, const f32* pA, const f32* pB, s32 arg6,
                            f32* pOutPos, f32* pOutVec, u16* pOutIndex, f32* pOutAngle,
                            f32 value0, f32 angle, f32 endAngle, f32 value3) {
-    f32 maxValue = 0.01f;
-    if (value0 >= maxValue) {
-        maxValue = value0;
-    }
-    f32 limit = maxValue + value3;
-    if (limit >= 2.0f) {
-        limit = 2.0f;
-    }
-    f32 step = 2.0f * (limit - value3) / maxValue;
-    if (step > 0.5235988f) {
-        step = 0.5235988f;
-    }
     s32 found = 0;
+    f32 maxValue = 0.01f;
+    f32 stepMax = 0.5235988f;
+    maxValue = value0 < maxValue ? maxValue : value0;
+    f32 limit = maxValue + value3;
+    limit = 2.0f < limit ? 2.0f : limit;
+    f32 step = 2.0f * (limit - value3) / maxValue;
+    if (step > stepMax) {
+        step = stepMax;
+    }
+    s32 iter = 0;
     fn_802A58F4(pObj, pA, arg6, 1, 0.01f + (maxValue + limit));
     f32 c4318 = 0.0f;
-    s32 iter = 0;
     f32 vec[3];
     f32 vec2[3];
     f32 value;
@@ -676,16 +670,14 @@ extern "C" s32 fn_802A53BC(RPGolClub7E88* pObj, const f32* pA, const f32* pB, s3
         }
         if (fn_802A5720(pObj, &value, vec2, &index) != 0 && c4318 != vec2[1]) {
             f32 s = value / maxValue;
-            if (step > s) {
-                step = s;
-            }
+            step = step > s ? s : step;
             angle += step;
             break;
         }
         angle -= step;
     }
     if (angle >= endAngle) {
-        f32 step2 = 0.5235988f;
+        f32 step2 = stepMax;
         f32 s = value3 / maxValue;
         if (step2 > s) {
             step2 = s;
@@ -892,7 +884,6 @@ extern "C" void fn_802A70D0(RPGolClub7E88* pObj, RPGolKColEntry* pEntry, RPGolKC
     pPlane->m0 = pPlane->m14.x * (v0.x - p4->x) + pPlane->m14.y * (v0.z - p4->z);
 }
 
-
 struct RPGolKColPlanes {
     f32 a; // at 0x0
     f32 b; // at 0x4
@@ -904,22 +895,26 @@ struct RPGolKColPlanes {
 
 extern "C" void fn_802A3998(nw4r::math::VEC2* pOut, const f32* pA, const f32* pB);
 
-
 /**
  * @brief Tests a list of entries against a circle and collects the hits
  *
  * @param pObj Object
  * @param pList Entry list
  */
-// TODO(fork): 78.35% scheduling: block layout and register allocation differ from retail
+// TODO(fork): 88.99% registers: writing the two float constants as literals and reading the entry
+// before the entry data fixed the block order and the float band (retail keeps 0.0f/radiusSq/d0/
+// radius in f31/f30/f29/f28, ours in f31/f30/f28/f29); radius and the first distance still swap
+// the two saved registers, and every declaration order tried leaves that swap and the scratch
+// pair of each distance chain where they are.
 extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
-    f32 c431C = 1.0f;
-    f32 c4318 = 0.0f;
-    f32 radius = pObj->mUnk29C;
-    f32 radiusSq = radius * radius;
+    f32 radiusSq;
+    f32 radius;
+    radius = pObj->mUnk29C;
+    radiusSq = radius * radius;
     const f32* pCenter = pObj->mUnk294;
     while (*++pList != 0) {
         u16 index = *pList;
+        RPGolKColEntry* pEntry = &pObj->mpEntries[index];
         u8* pData = pObj->mp60 + index * 0x1C;
         f32 planes[6];
         planes[4] = *(f32*)(pData + 4);
@@ -928,7 +923,6 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
         planes[3] = *(f32*)(pData + 0x10);
         planes[0] = *(f32*)(pData + 0x14);
         planes[1] = *(f32*)(pData + 0x18);
-        RPGolKColEntry* pEntry = &pObj->mpEntries[index];
         const f32* pA = (const f32*)(pObj->mp4 + pEntry->m4 * 0xC);
         nw4r::math::VEC2 out;
         RPGolKColVec2 v0;
@@ -953,7 +947,7 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
         f32 dot;
         if (d0 > d1) {
             if (d0 > d2) {
-                if (d0 > c4318) {
+                if (d0 > 0.0f) {
                     if (d1 > d2) {
                         dot = planes[4] * planes[2] + planes[5] * planes[3];
                         if (dot * d0 <= d1) {
@@ -966,23 +960,10 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
                         }
                     }
                 }
-            } else {
-                if (d2 > c4318) {
-                    if (d0 > d1) {
-                        dot = planes[0] * planes[4] + planes[1] * planes[5];
-                        if (dot * d2 <= d0) {
-                            goto Edge02;
-                        }
-                    } else {
-                        dot = planes[0] * planes[2] + planes[1] * planes[3];
-                        if (dot * d2 <= d1) {
-                            goto Edge12;
-                        }
-                    }
-                }
+                goto Add;
             }
         } else if (d1 > d2) {
-            if (d1 > c4318) {
+            if (d1 > 0.0f) {
                 if (d2 > d0) {
                     dot = planes[2] * planes[0] + planes[3] * planes[1];
                     if (dot * d1 <= d2) {
@@ -995,18 +976,18 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
                     }
                 }
             }
-        } else {
-            if (d2 > c4318) {
-                if (d0 > d1) {
-                    dot = planes[0] * planes[4] + planes[1] * planes[5];
-                    if (dot * d2 <= d0) {
-                        goto Edge02;
-                    }
-                } else {
-                    dot = planes[0] * planes[2] + planes[1] * planes[3];
-                    if (dot * d2 <= d1) {
-                        goto Edge12;
-                    }
+            goto Add;
+        }
+        if (d2 > 0.0f) {
+            if (d0 > d1) {
+                dot = planes[0] * planes[4] + planes[1] * planes[5];
+                if (dot * d2 <= d0) {
+                    goto Edge02;
+                }
+            } else {
+                dot = planes[0] * planes[2] + planes[1] * planes[3];
+                if (dot * d2 <= d1) {
+                    goto Edge12;
                 }
             }
         }
@@ -1018,7 +999,7 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
         goto Add;
     Edge02:
         {
-            f32 t = (dot * d0 - d2) / (dot * dot - c431C);
+            f32 t = (dot * d0 - d2) / (dot * dot - 1.0f);
             fn_802A4744(&v0, (const RPGolKColVec2*)&planes[0], t);
             fn_802A4744(&v1, (const RPGolKColVec2*)&planes[4], d0 - t * dot);
             fn_802A4720(&mid, &v0, &v1);
@@ -1029,7 +1010,7 @@ extern "C" void fn_802A433C(RPGolClub7E88* pObj, u16* pList) {
         goto Add;
     Edge12:
         {
-            f32 t = (dot * d1 - d2) / (dot * dot - c431C);
+            f32 t = (dot * d2 - d1) / (dot * dot - 1.0f);
             fn_802A4744(&v0b, (const RPGolKColVec2*)&planes[2], t);
             fn_802A4744(&v1b, (const RPGolKColVec2*)&planes[0], d2 - t * dot);
             fn_802A4720(&midb, &v0b, &v1b);
@@ -1226,108 +1207,114 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
  * @param radius Radius
  * @return Whether the point hits the entry
  */
+// TODO(fork): 71.74% registers: the block layout, every stack slot, the call set and every referent
+// match retail; left are the float registers of the two dot products and of the blend, the paired
+// subtraction retail does for the delta (written row-wise here it compiles scalar), and the copy
+// retail makes of the projected point before that subtraction.
 extern "C" s32 fn_802A5A08(RPGolClub7E88* pObj, const f32* pPos, f32* pOutDist,
                           f32* pOutVec, u16* pOutIndex, f32 radius) {
-    nw4r::math::VEC3 dir;
-    dir.x = pPos[0] - pObj->mUnk68[0];
-    dir.y = 0.0f;
-    dir.z = pPos[2] - pObj->mUnk68[2];
+    BOOL outside;
+    nw4r::math::VEC3 dir(pPos[0] - pObj->mUnk68[0], 0.0f,
+                         pPos[2] - pObj->mUnk68[2]);
 
     f32 len = fn_8029605C(&dir, &dir);
     if (len != 0.0f) {
         nw4r::math::VEC3 center;
+        nw4r::math::VEC3 delta;
+        nw4r::math::VEC3 hit;
+        f32 dst[3];
+        nw4r::math::VEC2 center2D;
+
         center.x = pObj->mUnk68[0] + dir.x * pObj->mUnk74;
         center.y = pObj->mUnk68[1] + dir.y * pObj->mUnk74;
         center.z = pObj->mUnk68[2] + dir.z * pObj->mUnk74;
-
-        nw4r::math::VEC2 center2D;
         fn_802A39E0(&center2D, (const Vec*)&center);
 
-        nw4r::math::VEC3 dst;
-        fn_802A3FBC((f32*)&dst, pObj, (const f32*)&center2D, pObj->mUnk68, pOutVec);
+        fn_802A3FBC(dst, pObj, (const f32*)&center2D, pObj->mUnk68, pOutVec);
 
-        nw4r::math::VEC3 delta;
-        delta.x = pPos[0] - dst.x;
-        delta.y = pPos[1] - dst.y;
-        delta.z = pPos[2] - dst.z;
+        delta.x = pPos[0];
+        delta.y = pPos[1];
+        delta.z = pPos[2];
+        delta.x -= dst[0];
+        delta.y -= dst[1];
+        delta.z -= dst[2];
 
         dir.x = -dir.x;
-        dir.y = -dir.y;
         dir.z = -dir.z;
+        dir.y = -dir.y;
 
         f32 d1 = nw4r::math::VEC3Dot(&delta, (const nw4r::math::VEC3*)pOutVec);
-        if (d1 < radius) {
-            f32 d2 = nw4r::math::VEC3Dot(&delta, &dir);
-            if (d2 < radius) {
-                f32 t;
-                if (d1 > d2) {
-                    if (d1 > 0.0f) {
-                        t = nw4r::math::VEC3Dot((const nw4r::math::VEC3*)pOutVec, &dir) * d1;
-                        if (t <= d2) {
-                            goto Sphere;
-                        }
+        if (d1 >= radius) {
+            return 0;
+        }
+
+        f32 d2 = nw4r::math::VEC3Dot(&delta, &dir);
+        if (d2 < radius) {
+            f32 t;
+            if (d1 > d2) {
+                if (d1 > 0.0f) {
+                    t = nw4r::math::VEC3Dot((const nw4r::math::VEC3*)pOutVec, &dir) * d1;
+                    if (t <= d2) {
+                        goto Sphere;
                     }
-                    goto Blend;
                 }
-                if (d2 > 0.0f) {
-                    t = nw4r::math::VEC3Dot(&dir, (const nw4r::math::VEC3*)pOutVec) * d2;
-                    if (t > d1) {
-                        goto Plane;
-                    }
-                } else {
-                    goto Blend;
+                goto Blend;
+            }
+            if (d2 > 0.0f) {
+                t = nw4r::math::VEC3Dot(&dir, (const nw4r::math::VEC3*)pOutVec) * d2;
+                if (t > d1) {
+                    goto Plane;
                 }
-            Sphere:
-                if (delta.x * delta.x + delta.y * delta.y + delta.z * delta.z >
-                    radius * radius) {
-                    return 0;
-                }
-                *pOutIndex = 10;
-                len = fn_8029605C(&delta, (nw4r::math::VEC3*)pOutVec);
-                *pOutDist = radius - len;
-                if (radius - len == radius) {
+            } else {
+                goto Blend;
+            }
+        Sphere:
+            outside = nw4r::math::VEC3LenSq(&delta) > radius * radius;
+            if (outside) {
+                return 0;
+            }
+            *pOutIndex = 10;
+            len = fn_8029605C(&delta, (nw4r::math::VEC3*)pOutVec);
+            *pOutDist = radius - len;
+            if (radius - len == radius) {
+                pOutVec[0] = 0.0f;
+                pOutVec[1] = 1.0f;
+                pOutVec[2] = 0.0f;
+            }
+            return 1;
+        Plane: {
+            f32 dist = radius + (pObj->mUnk68[1] - pPos[1] - pObj->mUnk78);
+            if (dist >= 0.0f) {
+                fn_8029859C(&hit, &dir, radius - d2);
+                hit.y += dist;
+                *pOutIndex = 11;
+                len = fn_8029605C(&hit, (nw4r::math::VEC3*)pOutVec);
+                *pOutDist = len;
+                if (len == 0.0f) {
                     pOutVec[0] = 0.0f;
                     pOutVec[1] = 1.0f;
                     pOutVec[2] = 0.0f;
                 }
                 return 1;
-            Plane: {
-                f32 dist = radius + (pObj->mUnk68[1] - pPos[1] - pObj->mUnk78);
-                if (dist >= 0.0f) {
-                    nw4r::math::VEC3 hit;
-                    fn_8029859C(&hit, &dir, radius - d2);
-                    hit.y += dist;
-                    *pOutIndex = 11;
-                    len = fn_8029605C(&hit, (nw4r::math::VEC3*)pOutVec);
-                    *pOutDist = len;
-                    if (len == 0.0f) {
-                        pOutVec[0] = 0.0f;
-                        pOutVec[1] = 1.0f;
-                        pOutVec[2] = 0.0f;
-                    }
-                    return 1;
-                }
-                pOutVec[0] = dir.x;
-                pOutVec[1] = dir.y;
-                pOutVec[2] = dir.z;
+            }
+            pOutVec[0] = dir.x;
+            pOutVec[1] = dir.y;
+            pOutVec[2] = dir.z;
+            *pOutIndex = 10;
+            *pOutDist = radius - d2;
+            return 1;
+        }
+        Blend:
+            t = Curve(d2, -radius, 0.0f, 0.0f, 0.5f, 0.01f);
+            t = fn_8029683C(t, 0.0f, 0.5f);
+            if (t > 0.1f) {
                 *pOutIndex = 10;
-                *pOutDist = radius - d2;
-                return 1;
             }
-            Blend:
-                t = fn_802A3CF4(0.01f, (d2 + radius) / radius);
-                t = fn_8029683C(0.5f * t, 0.0f, 0.5f);
-                if (t > 0.1f) {
-                    *pOutIndex = 10;
-                }
-                pOutVec[0] += dir.x * t;
-                pOutVec[1] += dir.y * t;
-                pOutVec[2] += dir.z * t;
-                fn_8029605C((nw4r::math::VEC3*)pOutVec, (nw4r::math::VEC3*)pOutVec);
-                return 1;
-            }
-        } else {
-            return 0;
+            pOutVec[0] += dir.x * t;
+            pOutVec[1] += dir.y * t;
+            pOutVec[2] += dir.z * t;
+            fn_8029605C((nw4r::math::VEC3*)pOutVec, (nw4r::math::VEC3*)pOutVec);
+            return 1;
         }
     }
 
@@ -1359,21 +1346,28 @@ extern "C" void fn_80296E30(nw4r::math::VEC3* pOut, const f32* pPos, const f32* 
  * @param radius Radius
  * @return Whether an entry was hit
  */
+// TODO(fork): 97.24% registers: the block layout, the call set and every referent match retail;
+// left: retail keeps the cross dot in its own tenth float (f22, so the frame is 0x10 larger) where
+// MWCC reuses the dead dC/radiusSq slot, and its list scan tests the bounds on the back edge.
 extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
                           f32* pOutDist, f32* pOutVec, u16* pOutIndex, s32 arg7,
                           f32 radius) {
-    bool inList = arg2 != 0 && pObj->mp27C != pObj->mUnk7C;
-
+    BOOL bOut = arg2 == 0;
+    BOOL inList = FALSE;
+    if (arg2 != 0 && pObj->mp27C != pObj->mUnk7C) {
+        inList = TRUE;
+    }
+    u8* pBase8 = pObj->mp8;
     if (pObj->mp58 == NULL) {
         return 0;
     }
 
+    f32 disc;
+    f32 lenSq;
+    f32 t;
+    u16 index;
+
     while (*++pObj->mp58 != 0) {
-        f32 radiusSq = 0.0f;
-        f32 disc = 0.0f;
-        f32 lenSq = 0.0f;
-        f32 t = 0.0f;
-        u16 index = 0;
         if (inList) {
             u16* p = pObj->mp27C;
             do {
@@ -1389,27 +1383,25 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
         fn_80296E30(&out, pPos, (const f32*)(pObj->mp4 + pEntry->m4 * 0xC));
 
         const nw4r::math::VEC3* pV8 =
-            (const nw4r::math::VEC3*)(pObj->mp8 + pEntry->m8 * 0xC);
-        const nw4r::math::VEC3* pVA =
-            (const nw4r::math::VEC3*)(pObj->mp8 + pEntry->mA * 0xC);
-        const nw4r::math::VEC3* pVC =
-            (const nw4r::math::VEC3*)(pObj->mp8 + pEntry->mC * 0xC);
-
+            (const nw4r::math::VEC3*)(pBase8 + pEntry->m8 * 0xC);
         f32 d8 = nw4r::math::VEC3Dot(&out, pV8);
         if (d8 >= radius) {
             continue;
         }
+        const nw4r::math::VEC3* pVA =
+            (const nw4r::math::VEC3*)(pBase8 + pEntry->mA * 0xC);
         f32 dA = nw4r::math::VEC3Dot(&out, pVA);
         if (dA >= radius) {
             continue;
         }
-        f32 dC = nw4r::math::VEC3Dot(&out, pVC) - pEntry->m0;
+        const nw4r::math::VEC3* pC =
+            (const nw4r::math::VEC3*)(pBase8 + pEntry->mC * 0xC);
+        f32 dC = nw4r::math::VEC3Dot(&out, pC) - pEntry->m0;
         if (dC >= radius) {
             continue;
         }
 
-        nw4r::math::VEC3 v6 =
-            *(const nw4r::math::VEC3*)(pObj->mp8 + pEntry->m6 * 0xC);
+        nw4r::math::VEC3 v6 = *(const nw4r::math::VEC3*)(pBase8 + pEntry->m6 * 0xC);
         f32 d6 = nw4r::math::VEC3Dot(&out, &v6);
 
         t = radius - d6;
@@ -1417,7 +1409,7 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
             continue;
         }
         if (pObj->mUnk14 <= t) {
-            if (arg2 != 0) {
+            if (bOut) {
                 continue;
             }
             if (pObj->mUnk14 + 2.0f * radius <= t) {
@@ -1426,20 +1418,62 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
         }
 
         index = pEntry->mE;
-        if ((arg3 & (1 << index)) == 0) {
+        if (((1 << index) & arg3) == 0) {
             continue;
         }
 
-        radiusSq = radius * radius;
+        f32 radiusSq = radius * radius;
 
         if (d8 > dA) {
             if (d8 > dC) {
                 goto Lab6108;
+            } else {
+                goto Lab61E0;
             }
-            goto Lab61E0;
+        } else {
+            if (dA > dC) {
+                goto Lab6174;
+            } else {
+                goto Lab61E0;
+            }
+        }
+
+    Lab6108:
+        if (d8 <= 0.0f) {
+            goto Lab63F0;
         }
         if (dA > dC) {
-            goto Lab6174;
+            disc = nw4r::math::VEC3Dot(pV8, pVA);
+            if (disc * d8 > dA) {
+                goto Lab624C;
+            } else {
+                goto Lab6294;
+            }
+        }
+        disc = nw4r::math::VEC3Dot(pV8, pC);
+        if (disc * d8 > dC) {
+            goto Lab624C;
+        } else {
+            goto Lab633C;
+        }
+
+    Lab6174:
+        if (dA <= 0.0f) {
+            goto Lab63F0;
+        }
+        if (dC > d8) {
+            disc = nw4r::math::VEC3Dot(pVA, pC);
+            if (disc * dA > dC) {
+                goto Lab6264;
+            } else {
+                goto Lab62E8;
+            }
+        }
+        disc = nw4r::math::VEC3Dot(pVA, pV8);
+        if (disc * dA > d8) {
+            goto Lab6264;
+        } else {
+            goto Lab6294;
         }
 
     Lab61E0:
@@ -1447,68 +1481,36 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
             goto Lab63F0;
         }
         if (d8 > dA) {
-            lenSq = nw4r::math::VEC3Dot(pVC, &v6);
-            if (lenSq * dC > d8) {
+            disc = nw4r::math::VEC3Dot(pC, pV8);
+            if (disc * dC > d8) {
                 goto Lab627C;
+            } else {
+                goto Lab633C;
             }
-            goto Lab633C;
         }
-        lenSq = nw4r::math::VEC3Dot(pVC, pVA);
-        if (lenSq * dC > dA) {
+        disc = nw4r::math::VEC3Dot(pC, pVA);
+        if (disc * dC > dA) {
             goto Lab627C;
-        }
-        goto Lab62E8;
-
-    Lab6108:
-        if (d8 <= 0.0f) {
-            goto Lab63F0;
-        }
-        if (dA > dC) {
-            lenSq = nw4r::math::VEC3Dot(&v6, pVA);
-            if (lenSq * d8 > dA) {
-                goto Lab624C;
-            }
-            goto Lab6294;
-        }
-        lenSq = nw4r::math::VEC3Dot(&v6, pVC);
-        if (lenSq * d8 > dC) {
-            goto Lab624C;
-        }
-        goto Lab633C;
-
-    Lab6174:
-        if (dA <= 0.0f) {
-            goto Lab63F0;
-        }
-        if (dC > d8) {
-            lenSq = nw4r::math::VEC3Dot(pVA, pVC);
-            if (lenSq * dA > dC) {
-                goto Lab6264;
-            }
+        } else {
             goto Lab62E8;
         }
-        lenSq = nw4r::math::VEC3Dot(pVA, &v6);
-        if (lenSq * dA > d8) {
-            goto Lab6264;
-        }
-        goto Lab6294;
 
     Lab624C:
-        if (d8 > d6 && arg2 != 0) {
+        if (d8 > d6 && bOut) {
             continue;
         }
         disc = radiusSq - d8 * d8;
         goto Lab63B8;
 
     Lab6264:
-        if (dA > d6 && arg2 != 0) {
+        if (dA > d6 && bOut) {
             continue;
         }
         disc = radiusSq - dA * dA;
         goto Lab63B8;
 
     Lab627C:
-        if (dC > d6 && arg2 != 0) {
+        if (dC > d6 && bOut) {
             continue;
         }
         disc = radiusSq - dC * dC;
@@ -1516,8 +1518,8 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
 
     Lab6294: {
         f32 s = (disc * dA - d8) / (disc * disc - 1.0f);
-        nw4r::math::VEC3 a;
         nw4r::math::VEC3 b;
+        nw4r::math::VEC3 a;
         nw4r::math::VEC3 c;
         fn_8029859C(&a, pV8, s);
         fn_8029859C(&b, pVA, dA - s * disc);
@@ -1527,24 +1529,24 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
     }
 
     Lab62E8: {
-        f32 s = (d8 * dC - dA) / (d8 * d8 - 1.0f);
-        nw4r::math::VEC3 a;
+        f32 s = (disc * dC - dA) / (disc * disc - 1.0f);
         nw4r::math::VEC3 b;
+        nw4r::math::VEC3 a;
         nw4r::math::VEC3 c;
         fn_8029859C(&a, pVA, s);
-        fn_8029859C(&b, pVC, dC - s * d8);
+        fn_8029859C(&b, pC, dC - s * disc);
         fn_802A6504(&c, &a, &b);
         lenSq = nw4r::math::VEC3LenSq(&c);
         goto Lab638C;
     }
 
     Lab633C: {
-        f32 s = (dA * d8 - dC) / (dA * dA - 1.0f);
-        nw4r::math::VEC3 a;
+        f32 s = (disc * d8 - dC) / (disc * disc - 1.0f);
         nw4r::math::VEC3 b;
+        nw4r::math::VEC3 a;
         nw4r::math::VEC3 c;
-        fn_8029859C(&a, pVC, s);
-        fn_8029859C(&b, pV8, d8 - s * dA);
+        fn_8029859C(&a, pC, s);
+        fn_8029859C(&b, pV8, d8 - s * disc);
         fn_802A6504(&c, &a, &b);
         lenSq = nw4r::math::VEC3LenSq(&c);
         goto Lab638C;
@@ -1554,7 +1556,7 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
         if (lenSq < 0.0f) {
             continue;
         }
-        if (lenSq > d6 * d6 && arg2 != 0) {
+        if (lenSq > d6 * d6 && bOut) {
             continue;
         }
         disc = radiusSq - lenSq;
@@ -1577,22 +1579,22 @@ extern "C" s32 fn_802A5E74(RPGolClub7E88* pObj, f32* pPos, s32 arg2, u32 arg3,
         }
 
     Lab6428:
-        if (arg2 == 0) {
-            if (pOutDist != 0) {
+        if (bOut) {
+            if (pOutDist != NULL) {
                 *pOutDist = t;
             }
-            if (pOutVec != 0) {
+            if (pOutVec != NULL) {
                 pOutVec[0] = v6.x;
                 pOutVec[1] = v6.y;
                 pOutVec[2] = v6.z;
             }
-            if (pOutIndex != 0) {
+            if (pOutIndex != NULL) {
                 *pOutIndex = index;
             }
         }
         return 1;
     }
 
-    pObj->mp58 = 0;
+    pObj->mp58 = NULL;
     return 0;
 }

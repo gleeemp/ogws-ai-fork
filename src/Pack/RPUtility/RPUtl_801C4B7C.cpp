@@ -106,34 +106,18 @@ struct Unk801C4B7C {
     Unk801C5240_Bounds* mp104; // at 0x104
 };
 
-// TODO(fork): 79.12% scheduling: the missing instructions are the nine frsp narrowings when
-// storing the second matrix; all loads and stores otherwise match.
 extern "C" void fn_801C5E38(Unk801C4B7C* pSelf) {
-    pSelf->mMtx80(0, 0) = pSelf->mBasis[2].x;
-    pSelf->mMtx80(1, 0) = pSelf->mBasis[2].y;
-    pSelf->mMtx80(2, 0) = pSelf->mBasis[2].z;
-    pSelf->mMtx80(0, 1) = pSelf->mBasis[1].x;
-    pSelf->mMtx80(1, 1) = pSelf->mBasis[1].y;
-    pSelf->mMtx80(2, 1) = pSelf->mBasis[1].z;
-    pSelf->mMtx80(0, 2) = pSelf->mBasis[0].x;
-    pSelf->mMtx80(1, 2) = pSelf->mBasis[0].y;
-    pSelf->mMtx80(2, 2) = pSelf->mBasis[0].z;
-    pSelf->mMtx80(0, 3) = EGG::Vector3f::zero.x;
-    pSelf->mMtx80(1, 3) = EGG::Vector3f::zero.y;
-    pSelf->mMtx80(2, 3) = EGG::Vector3f::zero.z;
+    pSelf->mMtx80.setBase(0, pSelf->mBasis[2]);
+    pSelf->mMtx80.setBase(1, pSelf->mBasis[1]);
+    pSelf->mMtx80.setBase(2, pSelf->mBasis[0]);
+    pSelf->mMtx80.setTranslation(EGG::Vector3f::zero);
 
-    pSelf->mMtxB0(0, 0) = pSelf->mBasis[2].x;
-    pSelf->mMtxB0(0, 1) = pSelf->mBasis[2].y;
-    pSelf->mMtxB0(0, 2) = pSelf->mBasis[2].z;
-    pSelf->mMtxB0(1, 0) = pSelf->mBasis[1].x;
-    pSelf->mMtxB0(1, 1) = pSelf->mBasis[1].y;
-    pSelf->mMtxB0(1, 2) = pSelf->mBasis[1].z;
-    pSelf->mMtxB0(2, 0) = pSelf->mBasis[0].x;
-    pSelf->mMtxB0(2, 1) = pSelf->mBasis[0].y;
-    pSelf->mMtxB0(2, 2) = pSelf->mBasis[0].z;
-    pSelf->mMtxB0(0, 3) = EGG::Vector3f::zero.x;
-    pSelf->mMtxB0(1, 3) = EGG::Vector3f::zero.y;
-    pSelf->mMtxB0(2, 3) = EGG::Vector3f::zero.z;
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            pSelf->mMtxB0(i, j) = pSelf->mMtx80(j, i);
+        }
+    }
+    pSelf->mMtxB0.setTranslation(EGG::Vector3f::zero);
 }
 
 /**
@@ -407,7 +391,7 @@ extern "C" void fn_801C5240(Unk801C4B7C* pSelf, s32 count, Unk801C5240_Elem* pEl
  * TODO(fork): 82.98% scheduling: the 12 loads and the 12 stores match retail, but mwcc keeps the
  * prologue register saves ahead of them where retail interleaves each save with a load.
  */
-extern "C" EGG::Vector3f fn_801C4B7C(Unk801C4B7C* pObj, const EGG::Vector3f& rOther) {
+extern "C" EGG::Vector3f fn_801C4B7C(const Unk801C4B7C* pObj, const EGG::Vector3f& rOther) {
     f32 t0, t1, t2, t3, t4, t5, t6, t7, t8, t9, t10, t11;
 
     EGG::Matrix34f mtx;

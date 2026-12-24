@@ -25,13 +25,7 @@ extern "C" BOOL fn_8021CAD4(void* pObj);
 
 // Extern Data
 extern "C" const f32 lbl_804C1A20;
-extern "C" const f32 lbl_804C25AC;
-extern "C" const f32 lbl_804C25B4;
-extern "C" const f32 lbl_804C25C0;
-extern "C" const f32 lbl_804C25D8;
-extern "C" const f32 lbl_804C25FC;
 extern "C" const f32 lbl_804C2600;
-extern "C" const f32 lbl_804C2604;
 
 // Extern Data
 extern "C" f32 lbl_804A4770[3];
@@ -48,8 +42,8 @@ extern "C" void fn_8021D26C(void* pUnk, void* pOut, void* pIn);
  * @param pObj Object
  */
 extern "C" void fn_802228D4(Unk803C40B8* pObj) {
-    f32 f2 = lbl_804C25FC * lbl_804C1A20;
-    f32 f0 = lbl_804C25D8 * lbl_804C1A20;
+    f32 f2 = 140.0f * lbl_804C1A20;
+    f32 f0 = 10.0f * lbl_804C1A20;
     f32 tgt;
     f32 cur;
     f32 next;
@@ -57,7 +51,7 @@ extern "C" void fn_802228D4(Unk803C40B8* pObj) {
     pObj->mUnk68 = f2;
     pObj->mUnk6C = f0;
     if (pObj->mUnk08 == 3) {
-        if (pObj->mUnk0C >= lbl_804C25AC) {
+        if (pObj->mUnk0C >= 0.0f) {
             pObj->mUnk20 = pObj->mUnk54;
         } else {
             pObj->mUnk20 = -pObj->mUnk54;
@@ -78,12 +72,9 @@ extern "C" void fn_802228D4(Unk803C40B8* pObj) {
             pObj->mUnk1C = tgt;
         }
     }
-    pObj->mUnk60 = fn_8021CAD4(pObj->mpSound) ? lbl_804C2604 : lbl_804C25B4;
+    pObj->mUnk60 = fn_8021CAD4(pObj->mpSound) ? 0.7f : 1.0f;
 }
 
-// TODO(fork): 90.80% registers: retail spills sin and -cos to the stack while
-// all four callee-saved FPRs hold other values; ours keeps sin in one of them.
-// Declaration and store order did not move the allocator.
 extern "C" void fn_80221908(Unk803C40B8* pObj) {
     f32* pVec = &pObj->mVec24.x;
     f32* pMtx = &pObj->mRow30.x;
@@ -121,11 +112,12 @@ extern "C" void fn_80221908(Unk803C40B8* pObj) {
         }
     }
 
-    f32 sin = nw4r::math::SinFIdx(40.743664f * pObj->mUnk0C);
-    f32 cos = nw4r::math::CosFIdx(40.743664f * pObj->mUnk0C);
-    pMtx[5] = -cos;
-    pMtx[3] = sin * nw4r::math::CosFIdx(40.743664f * f30);
-    pMtx[4] = sin * nw4r::math::SinFIdx(40.743664f * f30);
+    nw4r::math::VEC3 trig;
+    trig.x = nw4r::math::SinRad(pObj->mUnk0C);
+    trig.z = -nw4r::math::CosRad(pObj->mUnk0C);
+    pMtx[3] = trig.x * nw4r::math::CosRad(f30);
+    pMtx[4] = trig.x * nw4r::math::SinRad(f30);
+    pMtx[5] = trig.z;
     pMtx[6] = 0.0f;
     pMtx[7] = 0.0f;
     pMtx[8] = pObj->mUnk0C >= 0.0f ? 1.0f : (-1.0f);
@@ -152,7 +144,6 @@ extern "C" void fn_80221908(Unk803C40B8* pObj) {
 extern "C" s32 fn_8021C480(void* pObj);
 extern "C" s32 fn_8021BDA0(void* pObj);
 extern "C" BOOL fn_8022256C(void* pObj);
-extern "C" const f32 lbl_804C25C4;
 
 /**
  * @brief Computes the direction angle and distance from the trail position to pIn
@@ -288,9 +279,6 @@ extern "C" BOOL fn_8022256C(void* pObj) {
 
 extern "C" {
 extern struct Unk80221D74Ctx* lbl_804BF770;
-extern const f32 lbl_804C25CC;
-extern const f32 lbl_804C25D0;
-extern const f32 lbl_804C25D4;
 void fn_8021BE0C(void* pObj);
 void fn_8021BDB4(void* pObj, s32 arg);
 void fn_8021BDC8(void* pObj);
@@ -343,7 +331,7 @@ extern "C" s32 fn_80221D74(Unk803C40B8* pObj) {
         fn_8021BDB4(pObj->mpSound, 0);
 
         if (fn_8022256C(pObj)) {
-            f32 f = lbl_804C25D0 * (pObj->mUnk68 + pObj->mUnk6C);
+            f32 f = 0.5f * (pObj->mUnk68 + pObj->mUnk6C);
             pObj->mUnk10 = f;
             if (pObj->mUnk08 == 1) {
                 pObj->mUnk10 = -f;
@@ -396,16 +384,15 @@ extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
                             nw4r::math::VEC3* pVecB, f32 f1, f32 f2, f32 f3,
                             f32 f4, f32 f5);
 
-// Extern Data
-extern "C" const f32 lbl_804C25CC;
-extern "C" const f32 lbl_804C25C4;
-extern "C" const f32 lbl_804C25DC;
-extern "C" const f32 lbl_804C25D4;
-extern "C" const f32 lbl_804C25E0;
-extern "C" const f32 lbl_804C25E4;
-extern "C" const f32 lbl_804C25E8;
-extern "C" const f32 lbl_804C25EC;
-extern "C" const f32 lbl_804C25F0;
+/**
+ * @brief Object at lbl_804BF768+0x28, as this function sees it
+ *
+ * TODO(fork): placeholder; only the widget pointer at 0x34 is read.
+ */
+struct Unk802220B0Sub {
+    char unk00[0x34]; // at 0x0
+    void* mpUnk34;    // at 0x34
+};
 
 /**
  * @brief Context at lbl_804BF768, as this function sees it
@@ -414,15 +401,29 @@ extern "C" const f32 lbl_804C25F0;
  */
 struct Unk802220B0Ctx {
     char unk00[0x28 - 0x0]; // at 0x0
-    void* mpUnk28;         // at 0x28
+    Unk802220B0Sub* mpUnk28; // at 0x28
 };
 
 extern "C" Unk802220B0Ctx* lbl_804BF768;
 
-// TODO(fork): 91.27% registers: retail gives each && term its own li r0,0
-// early-out and normalizes the last one (z <= the plane) through mfcr/cntlzw;
-// our compiler folds the BOOL chain into one shared zero. No spelling of the
-// chain (bool, direct if, grouping) changed the shape.
+// Inline range test inlined into fn_802220B0: its early returns are what
+// retail's per-term zero blocks materialize. `fabricated` name.
+static inline BOOL IsOutside(const nw4r::math::VEC3& rVec) {
+    if (rVec.z >= 0.0f) {
+        return FALSE;
+    }
+    if (rVec.y >= 10.0f) {
+        return FALSE;
+    }
+    if (rVec.x >= 65.0f) {
+        return FALSE;
+    }
+    if (rVec.x <= -65.0f) {
+        return FALSE;
+    }
+    return !(rVec.z <= 40.0f * (rVec.y - 10.0f) / 10.0f);
+}
+
 extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
     nw4r::math::VEC3 vec2;
     nw4r::math::VEC3 pos;
@@ -430,15 +431,12 @@ extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
 
     fn_8021D26C(pObj->mpSound, &vec, pData);
 
-    BOOL inRange = vec.z >= lbl_804C25AC && vec.y >= lbl_804C25D8 &&
-                   vec.x >= lbl_804C25DC && vec.x <= lbl_804C25E0 &&
-                   vec.z <= lbl_804C25E4 * (vec.y - lbl_804C25D8) / lbl_804C25D8;
-    if (inRange) {
+    if (IsOutside(vec)) {
         return FALSE;
     }
 
-    if (*(void**)((u8*)lbl_804BF768->mpUnk28 + 0x34) != NULL &&
-        fn_80224CF8(*(void**)((u8*)lbl_804BF768->mpUnk28 + 0x34), pData) != 0) {
+    void* pUnk34 = lbl_804BF768->mpUnk28->mpUnk34;
+    if (pUnk34 != NULL && fn_80224CF8(pUnk34, pData) != 0) {
         return FALSE;
     }
 
@@ -447,23 +445,23 @@ extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
     f32 f2;
     switch (pObj->mUnk08) {
     case 0:
-        f2 = pObj->mUnk0C - lbl_804C25CC;
+        f2 = pObj->mUnk0C - 1.5707964f;
         break;
     case 1:
-        f2 = lbl_804C25CC + pObj->mUnk0C;
+        f2 = 1.5707964f + pObj->mUnk0C;
         break;
     case 2:
         if (pObj->mpSound->mpUnk38->mUnk14 != 0) {
-            f2 = lbl_804C25CC + pObj->mUnk0C;
+            f2 = 1.5707964f + pObj->mUnk0C;
         } else {
-            f2 = pObj->mUnk0C - lbl_804C25CC;
+            f2 = pObj->mUnk0C - 1.5707964f;
         }
         break;
     default:
         return FALSE;
     }
 
-    f32 limit = lbl_804C25E8 * lbl_804C1A20;
+    f32 limit = 70.0f * lbl_804C1A20;
     if (f2 < -limit) {
         return FALSE;
     }
@@ -474,18 +472,15 @@ extern "C" BOOL fn_802220B0(Unk803C40B8* pObj, void* pData) {
     fn_8021D26C(pObj->mpSound, &vec2, pData);
 
     pos.x = pPos->x;
-    pos.y = lbl_804C25C0 + pPos->y;
+    pos.y = 5.0f + pPos->y;
     pos.z = pPos->z;
 
-    f32 f5 = lbl_804C25EC * lbl_804C1A20;
-    f32 f4 = lbl_804C25F0 * lbl_804C1A20;
-    return fn_802222E8(pObj, &vec2, &pos, pObj->mUnk0C, lbl_804C25C0,
-                       lbl_804C25D4, f4, f5);
+    f32 f5 = 4.0f * lbl_804C1A20;
+    f32 f4 = 120.0f * lbl_804C1A20;
+    return fn_802222E8(pObj, &vec2, &pos, pObj->mUnk0C, 5.0f,
+                       25.0f, f4, f5);
 }
 
-// TODO(fork): 87.94% registers: retail spills sin and -cos to the stack while
-// all four callee-saved FPRs hold other values, and rounds cos with frsp at
-// one use. Negation and operand-order spellings did not move the allocator.
 /**
  * @brief Tests whether the trail direction lies inside an angular window
  *
@@ -525,11 +520,15 @@ extern "C" BOOL fn_802222E8(Unk803C40B8* pObj, nw4r::math::VEC3* pVecA,
         angle = f1;
     }
 
-    f32 sin = nw4r::math::SinFIdx(40.743664f * f4);
-    f32 cos = nw4r::math::CosFIdx(40.743664f * f4);
+    nw4r::math::VEC3 dir;
+    nw4r::math::VEC3 back;
+    dir.x = -nw4r::math::SinFIdx(40.743664f * f4);
+    dir.y = nw4r::math::CosFIdx(40.743664f * f4);
+    back.x = dir.x;
+    back.y = -dir.y;
 
-    if (-sin * delta.x + cos * delta.y > 0.0f) {
-        if (-sin * delta.x + -cos * delta.y > 0.0f) {
+    if (dir.x * delta.x + dir.y * delta.y > 0.0f) {
+        if (back.x * delta.x + back.y * delta.y > 0.0f) {
             return FALSE;
         }
     }

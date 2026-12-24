@@ -18,7 +18,7 @@ class Unk803C36C8;
  * @brief Sports Pack Wii Fitness results scene
  * @details Members from the functions of RPSportsPhysicalResultScene.cpp:
  * 0x44 is the sports common interface object (0x348 bytes, vtable
- * lbl_803C36C8), 0x48 the screen, 0x4C the layout resource accessor, 0x50 the
+ * Unk803C36C8's), 0x48 the screen, 0x4C the layout resource accessor, 0x50 the
  * menu background model and 0x54 the result layout.
  */
 class RPSportsPhysicalResultScene : public RPSysScene {
@@ -27,6 +27,13 @@ public:
      * @brief Destructor
      */
     virtual ~RPSportsPhysicalResultScene();
+
+    virtual void Configure() override;    // at 0x44
+    virtual void LoadResource() override; // at 0x48
+    virtual void Reset() override;        // at 0x4C
+    virtual void Calculate() override;    // at 0x50
+    virtual void Exit() override;         // at 0x54
+    virtual void UserDraw() override;     // at 0x5C
 
 public:
     //! Sports common interface object

@@ -2,12 +2,18 @@
 #define RP_SPORTS_BSB_GAME_RESULT_H
 #include <Pack/types_pack.h>
 
-#include <Pack/RPSports/RPBsbScene/RPBsbVsGame.h>
+#include <Pack/RPUtility/RPUtlLyt.h>
 
 // Forward declarations
-class RPBsbAnmEntry;
+struct RPBsbAnmEntry;
 class RPBsbGameResultLyt;
 class RPSysLytTextBox;
+
+namespace nw4r {
+namespace lyt {
+class Pane;
+} // namespace lyt
+} // namespace nw4r
 
 //! @addtogroup rp_bsb
 //! @{
@@ -15,24 +21,21 @@ class RPSysLytTextBox;
 /**
  * @brief Animation row of the batting layout (vtable lbl_803C75D0, 0x30 bytes)
  *
- * The constructor is the unit's own: it calls the object node's constructor
- * and then stores this row's vtable, which the original class hierarchy made
- * the compiler do.
- *
  * TODO(fork): placeholder name; no symbol in the binary names the class.
- * RPBsb_80287E04.cpp views the same objects as its RPBsbCountTextObj, whose
- * 0x18 slot is the state machine fn_8028A424.
  */
-class Unk803C75D0 {
+class Unk803C75D0 : public Unk803C17F8 {
 public:
     /**
      * @brief Constructor
      */
-    Unk803C75D0();
+    Unk803C75D0()
+        : mUnk14(0), mUnk18(0.0f), mUnk1C(0), mUnk20(0), mpEntry(NULL),
+          mpTextBox(NULL), mpOwner(NULL) {}
+
+    virtual ~Unk803C75D0(); // at 0x8
+    virtual int calc();     // at 0x18
 
 public:
-    void* mpVTable;             // at 0x0
-    char unk04[0x14 - 0x04];    // at 0x4
     s32 mUnk14;                 // at 0x14
     f32 mUnk18;                 // at 0x18
     s32 mUnk1C;                 // at 0x1C
@@ -45,46 +48,49 @@ public:
 /**
  * @brief Hit text pair of the batting layout (vtable lbl_803C75A8, 0x28 bytes)
  *
- * TODO(fork): placeholder name; no symbol in the binary names the class. Its
- * deleting destructor is fn_8028A3CC and its 0x18 slot is the state machine
- * fn_8028A2E8, which RPBsb_80287E04.cpp views as its RPBsbLytSeqObj.
+ * TODO(fork): placeholder name; no symbol in the binary names the class.
  */
-class Unk803C75A8 {
+class Unk803C75A8 : public Unk803C17F8 {
 public:
     /**
      * @brief Constructor
      */
-    Unk803C75A8();
+    Unk803C75A8()
+        : mUnk14(0), mpEntry0(NULL), mpEntry1(NULL), mpPane0(NULL),
+          mpPane1(NULL) {}
+
+    virtual ~Unk803C75A8(); // at 0x8
+    virtual int calc();     // at 0x18
 
 public:
-    void* mpVTable;              // at 0x0
-    char unk04[0x14 - 0x04];     // at 0x4
     s32 mUnk14;                  // at 0x14
     RPBsbAnmEntry* mpEntry0;     // at 0x18
     RPBsbAnmEntry* mpEntry1;     // at 0x1C
-    RPSysLytTextBox* mpTextBox0; // at 0x20
-    RPSysLytTextBox* mpTextBox1; // at 0x24
+    nw4r::lyt::Pane* mpPane0;    // at 0x20
+    nw4r::lyt::Pane* mpPane1;    // at 0x24
 };
 
 /**
  * @brief Layout wrapper of the batting count and hit display (vtable
  * lbl_803C7578, 0x3C bytes)
  *
- * It extends the layout wrapper RPUtlLyt.cpp implements (Unk803C19A8 is its
- * view: constructor fn_801C46AC, layout at 0x18) and adds the three rows this
- * unit drives and the frame timer at 0x38.
+ * It adds the three rows this unit drives and the frame timer at 0x38.
  *
  * TODO(fork): placeholder name; no symbol in the binary names the class.
  */
 class RPBsbGameResultLyt : public Unk803C19A8 {
 public:
+    RPBsbGameResultLyt();
+
     virtual ~RPBsbGameResultLyt(); // at 0x8
-    //! Retail's tenth slot, left NULL
-    virtual void VF_0x2C(); // at 0x2C
+    virtual void create();         // at 0xC
+    virtual void init();           // at 0x10
+    virtual void reset();          // at 0x14
+    virtual int calc();            // at 0x18
+    virtual void VF_0x24();        // at 0x24
+    virtual void findPanes();      // at 0x28
 
 public:
-    //! RPUtlLyt's entry and pane arrays (RPUtlLyt.cpp), not used here
-    char unk1C[0x2C - 0x1C]; // at 0x1C
     Unk803C75D0* mpUnk2C;    // at 0x2C
     Unk803C75D0* mpUnk30;    // at 0x30
     Unk803C75A8* mpUnk34;    // at 0x34

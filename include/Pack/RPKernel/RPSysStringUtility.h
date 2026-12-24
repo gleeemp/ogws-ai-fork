@@ -98,8 +98,10 @@ public:
      * @param hour Hour
      * @param min Minute
      * @param[out] pBuffer String buffer
+     * @param maxLen Maximum string length
      */
-    static void GetStringHalfSizeTime(u32 hour, u32 min, wchar_t* pBuffer);
+    static void GetStringHalfSizeTime(u32 hour, u32 min, wchar_t* pBuffer,
+                                      u32 maxLen);
 
     /**
      * @brief Parses a float value from the specified string

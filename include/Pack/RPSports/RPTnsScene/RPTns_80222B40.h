@@ -40,7 +40,7 @@ public:
           field_0x88(0),
           field_0x8C(0) {}
 
-    virtual ~Unk803C3D38();
+    virtual ~Unk803C3D38() {}
 
     u32 field_0x84; // at 0x84
     u32 field_0x88; // at 0x88
@@ -51,16 +51,22 @@ public:
  * @brief Object whose deleting destructor is in this unit, vtable lbl_803C4108
  *
  * TODO(fork): placeholder name; nothing in the binary names the class. Its
- * constructor fn_802253F4 runs Unk803C4668's constructor fn_80232A34 and then
- * stores lbl_803C4108, so it derives from Unk803C4668.
+ * constructor runs the one of Unk803C4668 and then
+ * stores its own vtable, so it derives from Unk803C4668.
  */
 class Unk803C4108 : public Unk803C4668 {
 public:
+    /**
+     * @brief Constructor
+     */
+    Unk803C4108();
+
     virtual ~Unk803C4108(); // at 0x8
 
 public:
     Unk803C17E8* mpUnk08; // at 0x8
     void* mpUnk0C;        // at 0xC
+    char unk10[0x14 - 0x10]; // at 0x10
 };
 
 //! @}

@@ -1,6 +1,5 @@
 #include <Pack/RPSports/RPBsbScene.h>
 
-#include <Pack/RPSports/RPBsbScene/RPBsb_80274CF0.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_8026D800.h>
 #include <Pack/RPSports/RPBsbScene/RPBsb_80265870.h>
 
@@ -8,6 +7,7 @@
 #include <Pack/RPGraphics/RPGrpDrawPathManager.h>
 #include <Pack/RPGraphics/RPGrpModelManager.h>
 #include <Pack/RPUtility/RPUtlVec3.h>
+#include <Pack/RPUtility/RPUtlLerp.h>
 #include <Pack/RPUtility/RPUtlObject.h>
 
 /**
@@ -58,12 +58,8 @@ struct RPBsbCommonObj {
 
 // Extern Functions
 extern "C" void fn_801BFD20(void* pObj);
-extern "C" void fn_801BFE4C(void* pObj);
-extern "C" void fn_8027B9C0(void* pObj, s32 id, s32 arg);
-extern "C" void fn_8027BA5C(void* pObj, s32 id, s32 arg);
 
 // Extern Data
-extern "C" float lbl_804C38F8;
 extern "C" const float lbl_804C391C;
 extern "C" float lbl_804BE4D4;
 extern "C" float lbl_804BE4D8;
@@ -95,14 +91,12 @@ extern "C" float lbl_804BE45C;
 extern "C" float lbl_804BE460;
 extern "C" float lbl_804BE464;
 extern "C" float lbl_804BE50C;
-extern "C" float lbl_804BE3A8;
-extern "C" void fn_8027BC08(void* pObj);
 extern "C" u32 sTVMode__Q23EGG6Screen;
 extern "C" u8* spInstance__17RPSysProjectLocal;
 extern "C" void fn_801BF32C(float* pOut, float* pIn, float angle);
 extern "C" float lbl_804BE4C4;
 extern "C" float lbl_804BE4CC;
-extern "C" float lbl_804BE510;
+extern "C" const float lbl_804BE510;
 extern "C" float lbl_804BE4EC;
 extern "C" Unk8026E440 lbl_804A7EB0[];
 extern "C" float lbl_804A86B4[];
@@ -130,15 +124,12 @@ static inline const Unk8026E440* FindShot(s32 id) {
     }
 }
 
-float lbl_804BE3A0 = 1.6f;
-u32 lbl_804BE3A4 = 120;
 extern "C" void fn_80253060(float* pOut, Unk8026F128Inner* pIn);
 extern "C" float lbl_804BE46C;
 extern "C" void fn_80254AD0(float* pOut, Unk8026F128Inner* pIn);
 extern "C" void fn_8024EE1C(void* pObj, s32 arg1, s32 arg2);
 extern "C" void fn_8024F080(void* pObj);
 extern "C" void fn_8025C0AC(float* pOut, float* pIn, float* pTarget, float t);
-extern "C" float SinFIdx__Q24nw4r4mathFf(float f);
 extern "C" void fn_801BEB18(float* pQuat);
 extern "C" void fn_801BF1CC(float* pOut, float* pA, float* pB);
 extern "C" void fn_801BEAF4(float* pOut, float* pIn, float angle);
@@ -158,13 +149,8 @@ extern "C" float lbl_804BE488;
 extern "C" float lbl_804BE48C;
 extern "C" float lbl_804C392C;
 extern "C" const float lbl_804C391C;
-extern "C" u32 lbl_8038D048[8];
-extern "C" void fn_8027BAF8(void* pObj, u32 a, u32 b);
 extern "C" void fn_801BFD48(void* pObj, s32 a, s32 b);
-extern "C" void fn_8027BC30(void* pObj, s32 arg1, s32 arg2);
 extern "C" void fn_801C48F4(void* pObj, void* pUnk);
-extern "C" u32 lbl_803C66D0[];
-extern "C" u32 lbl_803C66F8[];
 extern "C" int fn_80265074(Unk80265870Models* pObj, s32* pOut);
 extern "C" Unk80265870Model* fn_802640B0(Unk80265870Models* pObj, s32 value);
 
@@ -300,34 +286,38 @@ extern "C" void fn_80277990(Unk8026F108* pThis) {
 extern "C" void fn_8027798C() {}
 
 /**
+ * @brief Copies a vector into a float array
+ */
+static inline void LoadVec(const nw4r::math::VEC3& v, float* p) {
+    p[0] = v.x;
+    p[1] = v.y;
+    p[2] = v.z;
+}
+
+/**
+ * @brief Copies a float array into a vector
+ */
+static inline void StoreVec(nw4r::math::VEC3& v, const float* p) {
+    v.x = p[0];
+    v.y = p[1];
+    v.z = p[2];
+}
+
+/**
  * @brief Copies the camera transform from the current entry
  */
-// TODO(fork): 99.22% registers: pObj and pEntry swap the callee-saved registers retail uses
-// (r4/r6); every instruction and the frame already align.
 extern "C" void fn_8027788C(Unk8026F108* pThis) {
     float pos[3];
     float rot[3];
-    Unk8026E440* pObj = pThis->mpUnk26C;
-    pos[0] = pObj->mUnk08.x;
-    pos[1] = pObj->mUnk08.y;
-    pos[2] = pObj->mUnk08.z;
-    pObj = pThis->mpUnk26C;
-    rot[0] = pObj->mUnk20.x;
-    rot[1] = pObj->mUnk20.y;
-    rot[2] = pObj->mUnk20.z;
+    LoadVec(pThis->mpUnk26C->mUnk08, pos);
+    LoadVec(pThis->mpUnk26C->mUnk20, rot);
     const Unk8026E440* pEntry = FindShot(0x14);
     float out1[3];
     fn_8025C0AC(out1, pos, (float*)&pEntry->mUnk08, lbl_804BE468);
-    pObj = pThis->mpUnk26C;
-    pObj->mUnk08.x = out1[0];
-    pObj->mUnk08.y = out1[1];
-    pObj->mUnk08.z = out1[2];
+    StoreVec(pThis->mpUnk26C->mUnk08, out1);
     float out2[3];
     fn_8025C0AC(out2, rot, (float*)&pEntry->mUnk20, lbl_804BE468);
-    pObj = pThis->mpUnk26C;
-    pObj->mUnk20.x = out2[0];
-    pObj->mUnk20.y = out2[1];
-    pObj->mUnk20.z = out2[2];
+    StoreVec(pThis->mpUnk26C->mUnk20, out2);
 }
 
 /**
@@ -393,7 +383,6 @@ extern "C" void fn_8027764C(Unk8026F108* pThis) {
 /**
  * @brief Updates the camera rotation and position
  */
-// TODO(fork): 94.12% registers: the case 0 float temporaries are coloured differently from retail's.
 extern "C" void fn_80277408(Unk8026F108* pThis) {
     Unk8026E440* pObj = pThis->mpUnk26C;
     s32 state = pThis->mUnk2AC;
@@ -425,9 +414,10 @@ extern "C" void fn_80277408(Unk8026F108* pThis) {
         rot = v;
         nw4r::math::VEC3 w;
         fn_8025C0AC((float*)&w, (float*)&pThis->mUnk240, (float*)&pThis->mUnk2B4, a);
-        pitch = b * (pThis->mUnk268 - pThis->mUnk264) + pThis->mUnk264;
-        pThis->mUnk2B0 += lbl_804BE504;
         pos = w;
+        f32 target = b * (pThis->mUnk268 - pThis->mUnk264) + pThis->mUnk264;
+        pitch = target;
+        pThis->mUnk2B0 += lbl_804BE504;
         if (pThis->mUnk2B0 > lbl_804BE480) {
             pThis->mpUnk274->mUnk124 = 1;
             pThis->mpUnk274->mUnk148 = pos;
@@ -496,14 +486,8 @@ extern "C" void fn_8027721C(Unk8026F108* pThis) {
     } else {
         pEntry = FindShot(0x16);
     }
-    Unk8026E440* pObj = pThis->mpUnk26C;
-    pObj->mUnk08.x = pEntry->mUnk08.x;
-    pObj->mUnk08.y = pEntry->mUnk08.y;
-    pObj->mUnk08.z = pEntry->mUnk08.z;
-    pObj = pThis->mpUnk26C;
-    pObj->mUnk20.x = pos[0];
-    pObj->mUnk20.y = pos[1];
-    pObj->mUnk20.z = pos[2];
+    pThis->mpUnk26C->mUnk08 = pEntry->mUnk08;
+    StoreVec(pThis->mpUnk26C->mUnk20, pos);
     if (pThis->mpUnk27C != NULL) {
         fn_8024EE1C((void*)pThis->mpUnk27C, 0, 1);
     }
@@ -956,19 +940,11 @@ extern "C" void fn_80275F38(Unk8026F108* pThis) {
 /**
  * @brief Interpolates the camera pose along the shot curve
  */
-// TODO(fork): 98.38% scheduling: retail rounds the clamped weight to a float before the multiply;
-// ours keeps the single-precision value in its register.
 extern "C" void fn_80275E34(Unk8026F108* pThis) {
     pThis->mUnk38C += pThis->mUnk390;
-    float t = pThis->mUnk38C;
-    if (t > 1.0f) {
-        t = 1.0f;
-    } else if (t < 0.0f) {
-        t = 0.0f;
-    }
-    pThis->mUnk38C = t;
-    float f = (pThis->mUnk398 - pThis->mUnk394) * t + pThis->mUnk394;
-    f = SinFIdx__Q24nw4r4mathFf(f * 40.743664f);
+    pThis->mUnk38C = RPUtlClamp(pThis->mUnk38C, 0.0f, 1.0f);
+    float f = RPUtlLerp(pThis->mUnk394, pThis->mUnk398, pThis->mUnk38C);
+    f = nw4r::math::SinFIdx(f * 40.743664f);
     float ratio = (f - pThis->mUnk39C) / (pThis->mUnk3A0 - pThis->mUnk39C);
     float pos[3];
     fn_8025C0AC(pos, (float*)&pThis->mShotA.mPos, (float*)&pThis->mShotB.mPos, ratio);
@@ -1076,196 +1052,4 @@ extern "C" void fn_80275A44(Unk8026F108* pThis, s32 path) {
         pObj->Off();
     }
     pThis->mUnk20E = path;
-}
-
-/**
- * @brief Constructs the object
- */
-extern "C" Unk803C66F8* fn_802759E4(Unk803C66F8* pThis) {
-    fn_801BFE4C(pThis);
-    float zero = 0.0f;
-    // The constructor's implicit vtable store; C++ has no syntax for it.
-    *(void**)pThis = lbl_803C66F8;
-    pThis->mpUnk14 = NULL;
-    pThis->mUnk18 = 0;
-    pThis->mUnk1C = 0;
-    pThis->mUnk20 = zero;
-    pThis->mUnk24 = 0;
-    pThis->mUnk28 = 0;
-    pThis->mUnk2C = 0;
-    return pThis;
-}
-
-/**
- * @brief Object of this unit that extends the node
- *
- * TODO(fork): placeholder name, taken from the destructor's address.
- */
-class Unk8027598C : public Unk803C17F8 {
-public:
-    virtual ~Unk8027598C(); // at 0x8
-};
-
-/**
- * @brief Destructor
- */
-Unk8027598C::~Unk8027598C() {}
-
-/**
- * @brief Does nothing
- */
-extern "C" void fn_80275988() {}
-
-/**
- * @brief Does nothing
- */
-extern "C" void fn_80275984() {}
-
-/**
- * @brief Resets the object state and releases its handles
- */
-extern "C" void fn_8027591C(RPBsbCommonObj* pThis) {
-    f32 zero = 0.0f;
-    pThis->mUnk18 = 0;
-    pThis->mUnk1C = 0;
-    pThis->mUnk20 = zero;
-    pThis->mUnk24 = 0;
-    pThis->mUnk28 = 0;
-    pThis->mUnk2C = 0;
-    fn_8027B9C0((void*)pThis->mUnk14, 0x5687, 0);
-    fn_8027BA5C((void*)pThis->mUnk14, 0x5686, 0);
-}
-
-/**
- * @brief Sets up the draw object for the given camera index
- */
-// TODO(fork): 86.94% registers: the table base and index * 8 swap the callee-saved r29/r30.
-extern "C" void fn_80275810(RPBsbLytTimer* pThis, s32 index, float scale) {
-    float t = 6.0f * scale;
-    t = 3.6f * t;
-    float f1 = (0.5f + t) * lbl_804BE3A0;
-    if (*(s32*)(spInstance__17RPSysProjectLocal + 8) == 1) {
-        f1 = 0.62137f * f1;
-    }
-    s32 i = (s32)f1;
-    pThis->mUnk28 = index;
-    pThis->mpUnk18 = NULL;
-    pThis->mUnk24 = i;
-    pThis->mUnk1C = lbl_804BE3A4;
-    pThis->mUnk20 = 0.0f;
-    u32 table[8];
-    u32* pTable = lbl_8038D048;
-    for (s32 k = 0; k < 8; k++) {
-        table[k] = *pTable++;
-    }
-    fn_8027BAF8((void*)pThis->mpUnk14, table[index * 2], table[index * 2 + 1]);
-    fn_801BFD48(pThis, 0x4000, 0);
-}
-
-/**
- * @brief Updates the object state machine
- */
-extern "C" s32 fn_8027571C(RPBsbCommonObj* pThis) {
-    switch (pThis->mUnk18) {
-    case 0: {
-        const float limit = 1.0f;
-        float timer = pThis->mUnk20 + lbl_804BE3A8;
-        pThis->mUnk20 = timer;
-        if (timer > limit) {
-            fn_8027BC30((void*)pThis->mUnk14, pThis->mUnk24, pThis->mUnk2C);
-            pThis->mUnk18++;
-            pThis->mUnk20 = 1.0f;
-        }
-        break;
-    }
-    case 1:
-        if (pThis->mUnk1C >= 0) {
-            if (--pThis->mUnk1C < 0) {
-                fn_8027BC08((void*)pThis->mUnk14);
-                pThis->mUnk18++;
-            }
-        }
-        break;
-    case 2: {
-        const float limit = 0.0f;
-        float timer = pThis->mUnk20 - lbl_804BE3A8;
-        pThis->mUnk20 = timer;
-        if (timer < limit) {
-            pThis->mUnk20 = limit;
-            pThis->mUnk18++;
-            fn_801BFD20(pThis);
-        }
-        break;
-    }
-    }
-    return 0;
-}
-
-/**
- * @brief Returns a null object
- */
-extern "C" void* fn_80275714() {
-    return NULL;
-}
-
-/**
- * @brief Tail-calls the base destructor
- */
-extern "C" void fn_80275710(void* pObj) {
-    fn_801BFD20(pObj);
-}
-
-/**
- * @brief Constructs the object
- */
-extern "C" RPBsbLytTimer* fn_802756B0(RPBsbLytTimer* pThis) {
-    fn_801BFE4C(pThis);
-    float zero = lbl_804C38F8;
-    // The constructor's implicit vtable store; C++ has no syntax for it.
-    *(void**)pThis = lbl_803C66D0;
-    pThis->mpUnk14 = NULL;
-    pThis->mpUnk18 = NULL;
-    pThis->mUnk1C = 0;
-    pThis->mUnk20 = zero;
-    pThis->mUnk24 = 0;
-    pThis->mUnk28 = 0;
-    pThis->mUnk2C = 0;
-    return pThis;
-}
-
-/**
- * @brief Object of this unit that extends the node
- *
- * TODO(fork): placeholder name, taken from the destructor's address.
- */
-class Unk80275658 : public Unk803C17F8 {
-public:
-    virtual ~Unk80275658(); // at 0x8
-};
-
-/**
- * @brief Destructor
- */
-Unk80275658::~Unk80275658() {}
-
-/**
- * @brief Does nothing
- */
-extern "C" void fn_80275654() {}
-
-/**
- * @brief Does nothing
- */
-extern "C" void fn_80275650() {}
-
-/**
- * @brief Initializes the object state
- */
-extern "C" void fn_80275630(RPBsbLytTimer* pThis) {
-    float zero = lbl_804C38F8;
-    pThis->mUnk1C = 0;
-    pThis->mUnk20 = zero;
-    pThis->mUnk24 = 0;
-    pThis->mUnk28 = 0;
-    pThis->mUnk2C = 0;
 }

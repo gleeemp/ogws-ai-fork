@@ -77,16 +77,13 @@ extern "C" void fn_80353AD8(Unk803CAE10* pThis) {
 }
 
 /**
- * @brief Updates the count layout, its ball colors, panes and score texts
+ * @brief Advances the in and out animation of the count layout
  *
- * @param pThis Count layout
+ * @param pThis Count layout to update
  * @param pState Scene state
  */
-// TODO(fork): 99.88% registers: frame and value are in r24 (retail r25); all 253 instructions match otherwise.
-extern "C" void fn_803536E4(Unk803CAE10* pThis, RPBowSceneState* pState) {
-    wchar_t buf[0x20];
-    s32 value;
-    s32 idx;
+// fabricated
+static inline void UpdateInOut(Unk803CAE10* pThis, RPBowSceneState* pState) {
     int frame = -pState->unkC34;
 
     if ((pThis->mState == 0 || pThis->mState == 3) && pThis->unk04) {
@@ -111,6 +108,19 @@ extern "C" void fn_803536E4(Unk803CAE10* pThis, RPBowSceneState* pState) {
     if (pThis->mState == 3 && pThis->mpLayout->isFinishedDynAnmOut()) {
         pThis->mState = 0;
     }
+}
+
+/**
+ * @brief Updates the count layout, its ball colors, panes and score texts
+ *
+ * @param pThis Count layout
+ * @param pState Scene state
+ */
+extern "C" void fn_803536E4(Unk803CAE10* pThis, RPBowSceneState* pState) {
+    wchar_t buf[0x20];
+    s32 value;
+    s32 idx;
+    UpdateInOut(pThis, pState);
 
     for (int i = 0; i < LANE_COUNT; i++) {
         Unk803CAE10::Lane* pLane = &pThis->mLanes[i];
@@ -150,7 +160,7 @@ extern "C" void fn_803536E4(Unk803CAE10* pThis, RPBowSceneState* pState) {
         }
     }
 
-    value = pState->unkC50;
+    value = pState->GetUnkC50();
     idx = !RPSysStringUtility::IsSingular(value);
 
     RPSysStringUtility::GetStringHalfSizeNumber(value, buf, 0x20, false);

@@ -1,9 +1,7 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSports/RPGolScene/RPGol_802AD660.h>
-
-// Extern Functions
-extern "C" RP_DEBUG_STUB_1* fn_802AC42C(RP_DEBUG_STUB_1* pObj);
+#include <Pack/RPSports/RPGolScene/RPGolWind.h>
 
 // TODO(fork): placeholder kept: fn_802AB32C is the deleting destructor of
 // RPGolStubObj's class, which has no symbol in the binary, so the members are
@@ -203,11 +201,7 @@ extern "C" void* fn_802AD6D8(RPGolStub8A* pObj, int freeFlag) {
  * @brief Creates the global debug stub
  */
 extern "C" void fn_802AD6A4() {
-    RP_DEBUG_STUB_1* pObj = (RP_DEBUG_STUB_1*)::operator new(0x30);
-    if (pObj != NULL) {
-        pObj = fn_802AC42C(pObj);
-    }
-    lbl_804BF920 = pObj;
+    lbl_804BF920 = new RPGolWindManager();
 }
 
 /**

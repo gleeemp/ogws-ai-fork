@@ -90,6 +90,7 @@ struct Unk8020F120Slot { // fabricated: the real type is not identified
  * @brief One 0x80-byte row of eight slots
  */
 struct Unk8020F120Row { // fabricated: the real type is not identified
+    Unk8020F120Row() {}       // ctor
     Unk8020F120Slot slots[8]; // at 0x0
 };
 
@@ -97,7 +98,6 @@ struct Unk8020F120Row { // fabricated: the real type is not identified
  * @brief One 0x288-byte group: a header and five rows
  */
 struct Unk8020F120Group { // fabricated: the real type is not identified
-    Unk8020F120Group() {}       // the ctor retail's array construction runs
     u8 unk00;                  // at 0x0
     u8 pad01[3];               // at 0x1
     u32 unk04;                 // at 0x4
@@ -111,37 +111,25 @@ struct Unk8020F120Obj { // fabricated: the real type is not identified
     Unk8020F120Obj(s32 value);
     u8 unk00;            // at 0x0
     u8 pad01[3];         // at 0x1
-    u32 unk04;           // at 0x4
-    u32 unk08;           // at 0x8
-    u32 unk0C;           // at 0xC
-    f32 unk10;           // at 0x10
-    f32 unk14;           // at 0x14
-    f32 unk18;           // at 0x18
-    f32 unk1C;           // at 0x1C
-    f32 unk20;           // at 0x20
-    f32 unk24;           // at 0x24
-    f32 unk28;           // at 0x28
-    f32 unk2C;           // at 0x2C
-    f32 unk30;           // at 0x30
+    s32 unk04;           // at 0x4
+    s32 unk08;           // at 0x8
+    s32 unk0C;           // at 0xC
+    nw4r::math::VEC3 unk10; // at 0x10
+    nw4r::math::VEC3 unk1C; // at 0x1C
+    nw4r::math::VEC3 unk28; // at 0x28
     u8 unk34;            // at 0x34
     u8 pad35[3];         // at 0x35
-    u32 unk38;           // at 0x38
-    u32 unk3C;           // at 0x3C
-    u32 unk40;           // at 0x40
-    f32 unk44;           // at 0x44
-    f32 unk48;           // at 0x48
-    f32 unk4C;           // at 0x4C
-    f32 unk50;           // at 0x50
-    f32 unk54;           // at 0x54
-    f32 unk58;           // at 0x58
-    f32 unk5C;           // at 0x5C
-    f32 unk60;           // at 0x60
-    f32 unk64;           // at 0x64
+    s32 unk38;           // at 0x38
+    s32 unk3C;           // at 0x3C
+    s32 unk40;           // at 0x40
+    nw4r::math::VEC3 unk44; // at 0x44
+    nw4r::math::VEC3 unk50; // at 0x50
+    nw4r::math::VEC3 unk5C; // at 0x5C
     Unk8020F120Group mGroupsA[3]; // at 0x68
     Unk8020F120Group mGroupsB[3]; // at 0x800
     Unk8020F120Group mGroupsC[3]; // at 0xF98
     s32 unk1730;                 // at 0x1730
-    s32 unk1734[3][40];           // at 0x1734
+    s32 unk1734[120];             // at 0x1734
     s32 unk1914;                 // at 0x1914
     u32 unk1918;                 // at 0x1918
     void* unk191C;               // at 0x191C
@@ -344,8 +332,6 @@ extern "C" void fn_8020EF88(Unk8020F120Obj* pObj, nw4r::lyt::Pane* pPane0,
 }
 
 extern "C" const f32 lbl_804C22F0;
-extern "C" const f32 lbl_804C22F4;
-extern "C" const f32 lbl_804C2304;
 
 /**
  * @brief Object operated on by this unit
@@ -367,7 +353,7 @@ extern "C" void fn_801CFEA8(UnkButtonA* pButton);
 extern "C" nw4r::math::VEC2 fn_801D01F0(void* pButton);
 extern "C" const char* lbl_803C35D8[4];
 extern "C" const char* lbl_803C35E8[4];
-extern "C" void fn_8020DED4(void* pObj);
+extern "C" void fn_8020DED4(Unk8020F120Obj* pObj);
 extern "C" void fn_801C8A08(void* pCursor, RPSysLytBounding* pBounding);
 extern "C" s32 fn_801CDE0C(void* pObj);
 extern "C" void fn_80214318(void* pObj);
@@ -450,7 +436,7 @@ extern "C" void fn_8020F8B0(Unk803C36C8* pObj) {
     pObj->mpLayout->calc();
     pObj->mpUnk94->calc();
     fn_8020EDBC((Unk8020F120Obj*)pObj->mpUnk314, pObj->mpLayout);
-    fn_8020DED4(pObj->mpUnk314);
+    fn_8020DED4((Unk8020F120Obj*)pObj->mpUnk314);
 
     if (pObj->mpUnk78 != NULL) {
         fn_801C8A08(&pObj->mCursor, pObj->mpUnk78);
@@ -472,14 +458,10 @@ extern "C" void fn_8020F8B0(Unk803C36C8* pObj) {
 
 extern "C" void* fn_801D1648(void* pObj, s32 arg);
 extern "C" void* fn_801D18C8(void* pObj, s32 arg);
+extern "C" void fn_801D15E8(void* pObj);
+extern "C" void fn_801D1868(void* pObj);
 
-
-// TODO(fork): 66.28% registers: the slot init and allocation blocks match; the
-// 0x1734 zero loop is fully unrolled here while retail keeps the outer 3-loop, and
-// the zero constant is scheduled later. The object layout is reconstructed.
 extern "C" void fn_8020F120(Unk8020F120Obj* pObj) {
-    f32 zero = 0.0f;
-
     for (s32 i = 0; i < 3; i++) {
         pObj->mGroupsA[i].unk00 = 0;
         pObj->mGroupsA[i].unk04 = 0;
@@ -487,8 +469,8 @@ extern "C" void fn_8020F120(Unk8020F120Obj* pObj) {
             for (s32 k = 0; k < 8; k++) {
                 pObj->mGroupsA[i].rows[j].slots[k].unk04 = 0;
                 pObj->mGroupsA[i].rows[j].slots[k].unk00 = 0;
-                pObj->mGroupsA[i].rows[j].slots[k].unk08 = zero;
-                pObj->mGroupsA[i].rows[j].slots[k].unk0C = zero;
+                pObj->mGroupsA[i].rows[j].slots[k].unk08 = 0.0f;
+                pObj->mGroupsA[i].rows[j].slots[k].unk0C = 0.0f;
             }
         }
         pObj->mGroupsB[i].unk00 = 0;
@@ -497,8 +479,8 @@ extern "C" void fn_8020F120(Unk8020F120Obj* pObj) {
             for (s32 k = 0; k < 8; k++) {
                 pObj->mGroupsB[i].rows[j].slots[k].unk04 = 0;
                 pObj->mGroupsB[i].rows[j].slots[k].unk00 = 0;
-                pObj->mGroupsB[i].rows[j].slots[k].unk08 = zero;
-                pObj->mGroupsB[i].rows[j].slots[k].unk0C = zero;
+                pObj->mGroupsB[i].rows[j].slots[k].unk08 = 0.0f;
+                pObj->mGroupsB[i].rows[j].slots[k].unk0C = 0.0f;
             }
         }
         pObj->mGroupsC[i].unk00 = 0;
@@ -507,35 +489,35 @@ extern "C" void fn_8020F120(Unk8020F120Obj* pObj) {
             for (s32 k = 0; k < 8; k++) {
                 pObj->mGroupsC[i].rows[j].slots[k].unk04 = 0;
                 pObj->mGroupsC[i].rows[j].slots[k].unk00 = 0;
-                pObj->mGroupsC[i].rows[j].slots[k].unk08 = zero;
-                pObj->mGroupsC[i].rows[j].slots[k].unk0C = zero;
+                pObj->mGroupsC[i].rows[j].slots[k].unk08 = 0.0f;
+                pObj->mGroupsC[i].rows[j].slots[k].unk0C = 0.0f;
             }
         }
     }
 
     pObj->unk00 = 0;
-    pObj->unk10 = zero;
-    pObj->unk14 = zero;
-    pObj->unk18 = zero;
-    pObj->unk1C = zero;
-    pObj->unk20 = zero;
-    pObj->unk24 = zero;
-    pObj->unk28 = zero;
-    pObj->unk2C = zero;
-    pObj->unk30 = zero;
+    pObj->unk10.x = 0.0f;
+    pObj->unk10.y = 0.0f;
+    pObj->unk10.z = 0.0f;
+    pObj->unk1C.x = 0.0f;
+    pObj->unk1C.y = 0.0f;
+    pObj->unk1C.z = 0.0f;
+    pObj->unk28.x = 0.0f;
+    pObj->unk28.y = 0.0f;
+    pObj->unk28.z = 0.0f;
     pObj->unk04 = 0;
     pObj->unk08 = 0;
     pObj->unk0C = 0;
     pObj->unk34 = 0;
-    pObj->unk44 = zero;
-    pObj->unk48 = zero;
-    pObj->unk4C = zero;
-    pObj->unk50 = zero;
-    pObj->unk54 = zero;
-    pObj->unk58 = zero;
-    pObj->unk5C = zero;
-    pObj->unk60 = zero;
-    pObj->unk64 = zero;
+    pObj->unk44.x = 0.0f;
+    pObj->unk44.y = 0.0f;
+    pObj->unk44.z = 0.0f;
+    pObj->unk50.x = 0.0f;
+    pObj->unk50.y = 0.0f;
+    pObj->unk50.z = 0.0f;
+    pObj->unk5C.x = 0.0f;
+    pObj->unk5C.y = 0.0f;
+    pObj->unk5C.z = 0.0f;
     pObj->unk38 = 0;
     pObj->unk3C = 0;
     pObj->unk40 = 0;
@@ -569,11 +551,8 @@ extern "C" void fn_8020F120(Unk8020F120Obj* pObj) {
     pObj->unk19B4 = p;
 
     pObj->unk1730 = 0;
-    for (s32 i = 0; i < 3; i++) {
-        s32* p = pObj->unk1734[i];
-        for (s32 j = 0; j < 40; j++) {
-            p[j] = 0;
-        }
+    for (s32 i = 0; i < 120; i++) {
+        pObj->unk1734[i] = 0;
     }
 
     pObj->unk19E0 = 0;
@@ -583,16 +562,11 @@ extern "C" void fn_8020F120(Unk8020F120Obj* pObj) {
     pObj->unk19EC[2] = 0;
 }
 
-// TODO(fork): 13.64% other: placement new of the object now runs its member
-// array constructions (retail's three dead 0x510-byte loops) and the tail
-// (store the argument at 0x198C, initialise, return this); the null check
-// placement new adds and the loop registers are left.
-inline Unk8020F120Obj::Unk8020F120Obj(s32 value) : unk198C(value) {
+/**
+ * @brief Constructor
+ */
+Unk8020F120Obj::Unk8020F120Obj(s32 value) : unk198C(value) {
     fn_8020F120(this);
-}
-
-extern "C" void* fn_8020F530(Unk8020F120Obj* pObj, s32 value) {
-    return new (pObj) Unk8020F120Obj(value);
 }
 
 // TODO(fork): 99.73% registers: the flag constant and the second sum are one
@@ -659,42 +633,44 @@ extern "C" void fn_8020EB6C(Unk8020F120Obj* pObj, s32 arg) {
     fn_8020E994(pObj);
 }
 
-// TODO(fork): 86.01% registers: declaring the loop's source/dest aliases inside the
-// body and the counters after the pointers moved it from 84.10; pS/pD still take
-// r31/r30 where retail keeps them volatile r11/r12, which shifts count/fS/vS/vQ
-// two registers up (retail r27/r26/r25/r24), and the frame is 0x20 against 0x30.
+// TODO(fork): 95.38% registers: the inner-loop condition, the second pass and
+// the register map match; only one branch layout (the max test), the loop
+// pointer setup order and one tail increment ordering differ.
 /**
  * @brief Merges the three animation tracks into the output tracks
  *
  * @param pObj Object holding the input and output track arrays
  */
 extern "C" void fn_8020E58C(u8* pObj) {
-    s32 limit = *(s32*)(pObj + 0x19EC);
-    if (limit == 0) {
-        limit = 4;
-    } else if (limit < 4) {
-        limit = 4;
-    }
-
-    u8* pSrc = pObj + 0x68;
-    u8* pDst = pObj + 0x800;
     s32 total = 0;
     s32 last = 0;
+    u8* pSrc;
+    u8* pDst;
+    s32 limit = *(s32*)(pObj + 0x19EC);
+    if (limit != 0) {
+        if (limit < 4) {
+            limit = 4;
+        }
+    } else {
+        limit = 4;
+    }
+    pSrc = pObj + 0x68;
+    pDst = pObj + 0x800;
 
     for (s32 i = 0; i < 3; i++) {
-        u8* pS0 = pSrc;
-        u8* pD0 = pDst;
+        u8* pS0 = pSrc + i * 0x288;
+        u8* pD0 = pDst + i * 0x288;
         pD0[0] = 1;
         *(s32*)(pD0 + 0x4) = *(s32*)(pS0 + 0x4);
 
         s32 count = *(s32*)(pS0 + 0x4);
-        u8* pS = pS0 + count * 0x10;
-        u8* pD = pD0 + count * 0x10;
         for (s32 k = count; k >= 0; k -= 2) {
             s32 idx = k - 1;
             if (idx < 0) {
                 idx = 0;
             }
+            u8* pS = pS0 + k * 0x10;
+            u8* pD = pD0 + k * 0x10;
             u8* q = pS0 + idx * 0x10;
             u8 fS = pS[0xC];
             s32 vS = *(s32*)(pS + 0x8);
@@ -709,7 +685,7 @@ extern "C" void fn_8020E58C(u8* pObj) {
                     u8* r = pD0 + idx * 0x10;
                     r[0xC] = 1;
                     if (last < half) {
-                        if (!(vS < vQ)) {
+                        if (vS >= vQ) {
                             vQ = vS;
                         }
                     } else if (vS < vQ) {
@@ -737,23 +713,19 @@ extern "C" void fn_8020E58C(u8* pObj) {
                 pD[0xC] = 0;
                 *(u8*)(pD0 + idx * 0x10 + 0xC) = 0;
             }
-            pS -= 0x20;
-            pD -= 0x20;
         }
-        pSrc += 0x288;
-        pDst += 0x288;
     }
 
+    s32 total2 = 0;
     s32 limit2 = limit;
     s32 limit3 = limit + 1;
-    s32 total2 = 0;
     s32 i = 0;
     do {
         pDst[0] = 1;
         s32 count = *(s32*)(pSrc + 0x4);
-        u8* pS = pSrc + count * 0x10;
-        u8* pD = pDst + count * 0x10;
         for (; count >= 0; count--) {
+            u8* pS = pSrc + count * 0x10;
+            u8* pD = pDst + count * 0x10;
             if (total2 >= limit2) {
                 break;
             }
@@ -761,14 +733,13 @@ extern "C" void fn_8020E58C(u8* pObj) {
                 pD[0xC] = 1;
                 total2++;
                 *(s32*)(pD + 0x8) = *(s32*)(pS + 0x8);
-                if (total2 == limit2 &&
-                    (*(s32*)(pSrc + 0x4) - count) % 2 == 0 &&
-                    count - 1 >= 0 && pS[-4] == 1) {
+                s32 diff = *(s32*)(pSrc + 0x4) - count;
+                s32 parity = diff % 2;
+                if (total2 == limit2 && parity == 0 && count - 1 >= 0 &&
+                    pS[-4] == 1) {
                     limit2 = limit3;
                 }
             }
-            pS -= 0x10;
-            pD -= 0x10;
         }
         if (total2 < limit) {
             i++;
@@ -790,7 +761,6 @@ struct Unk8020E464Elem {
     char unk0D[0x10 - 0xD]; // at 0xD
 };
 
-extern "C" const f32 lbl_804C2308;
 extern "C" f64 __fabs(f64 x);
 
 /**
@@ -808,9 +778,9 @@ extern "C" void fn_8020E324(Unk8020E324* pObj, int mode, f32* pOut0,
 
     f64 distance = __fabs(pObj->field_1968 - v[0]);
 
-    v[1] = v[0] + ((f32)distance) / lbl_804C2304;
+    v[1] = v[0] + ((f32)distance) / 3.0f;
     v[2] = ((f32)distance) * lbl_804C22F0 + v[0];
-    v[3] = v[0] + (lbl_804C22F4 * ((f32)distance)) / lbl_804C2304;
+    v[3] = v[0] + (2.0f * ((f32)distance)) / 3.0f;
     v[4] = v[0] + ((f32)distance);
 
     switch (mode) {
@@ -848,9 +818,9 @@ extern "C" void fn_8020E324(Unk8020E324* pObj, int mode, f32* pOut0,
  * @param pElems Element array, its first element holds the count
  * @param mode Mode passed to fn_8020E324
  */
-// TODO(fork): 92.00% registers: the local `scale` before the loop aligned the
-// FPRs; retail still loads field_1964 twice and keeps the loop pointer, index
-// and count one register apart from ours.
+// TODO(fork): 92.14% registers: named double temporaries for the two fabs
+// results aligned the FPRs; retail still loads field_1964 twice and keeps the
+// loop pointer, index, count and conversion constant one register apart.
 extern "C" void fn_8020E464(Unk8020E324* pObj, Unk8020E464Elem* pElems,
                             int mode) {
     if (pElems->mUnk00 == 0) {
@@ -861,11 +831,13 @@ extern "C" void fn_8020E464(Unk8020E324* pObj, Unk8020E464Elem* pElems,
     f32 out1;
     fn_8020E324(pObj, mode, &out0, &out1);
 
-    f32 span = (f32)__fabs(out1 - out0);
-    f32 drop = (f32)__fabs(pObj->field_195C - pObj->field_1964);
+    f64 distance = __fabs(out1 - out0);
+    f32 span = (f32)distance;
+    distance = __fabs(pObj->field_195C - pObj->field_1964);
+    f32 drop = (f32)distance;
     nw4r::math::VEC2 range(out0, pObj->field_1964);
 
-    f32 scale = lbl_804C2308;
+    f32 scale = 60.0f;
     for (s32 i = 0; i < pElems->mUnk04; i++) {
         if (pElems[i].mUnk0C == 1) {
             f32* pOut = (f32*)(&pElems[i] + 1);
@@ -875,6 +847,82 @@ extern "C" void fn_8020E464(Unk8020E324* pObj, Unk8020E464Elem* pElems,
             pOut[0] = v0;
             pOut[1] = v1;
         }
+    }
+}
+
+extern "C" f32 lbl_804BDDA0;
+
+/**
+ * @brief Interpolates a point between the center of the track and one of its edges
+ * (fabricated: the paired copies of the center and edge points in the retail
+ * code are this helper's by-value arguments)
+ *
+ * @param edge Edge of the track
+ * @param center Center of the track
+ * @param rate Fraction of the distance travelled
+ * @return Interpolated point
+ */
+static inline nw4r::math::VEC3 CalcEdgePoint(nw4r::math::VEC3 edge,
+                                      nw4r::math::VEC3 center, f32 rate) {
+    f32 inner = lbl_804BDDA0;
+    f32 outer = 1.0f - inner;
+
+    nw4r::math::VEC3 point;
+    point.x = inner * (edge.x - center.x) +
+              (rate * (outer * (edge.x - center.x)) + center.x);
+    point.y = inner * (edge.y - center.y) +
+              (rate * (outer * (edge.y - center.y)) + center.y);
+    point.z = -120.0f;
+    return point;
+}
+
+// TODO(fork): 77.18% registers: the six inline edge-point calls are scheduled
+// differently, and the local center copy adds 0x10 to the frame.
+/**
+ * @brief Computes the six interpolated edge points and advances the timelines
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8020DED4(Unk8020F120Obj* pObj) {
+    if (pObj->unk1914 == 0) {
+        fn_8020E464((Unk8020E324*)pObj, (Unk8020E464Elem*)&pObj->mGroupsA[0],
+                    5);
+    } else if (pObj->unk1914 == 1) {
+        fn_8020E464((Unk8020E324*)pObj, (Unk8020E464Elem*)&pObj->mGroupsB[0],
+                    4);
+        fn_8020E464((Unk8020E324*)pObj, (Unk8020E464Elem*)&pObj->mGroupsB[1],
+                    3);
+    } else {
+        fn_8020E464((Unk8020E324*)pObj, (Unk8020E464Elem*)&pObj->mGroupsB[0],
+                    2);
+        fn_8020E464((Unk8020E324*)pObj, (Unk8020E464Elem*)&pObj->mGroupsB[1],
+                    1);
+        fn_8020E464((Unk8020E324*)pObj, (Unk8020E464Elem*)&pObj->mGroupsB[2],
+                    0);
+    }
+
+    nw4r::math::VEC3 center = pObj->unk1920[1];
+
+    f32 rateA = (f32)pObj->unk04 / 1000.0f;
+    f32 rateC = (f32)pObj->unk08 / 1000.0f;
+    f32 rateD = (f32)pObj->unk0C / 1000.0f;
+
+    pObj->unk10 = CalcEdgePoint(pObj->unk1920[0], center, rateA);
+    pObj->unk28 = CalcEdgePoint(pObj->unk1920[3], center, rateD);
+    pObj->unk1C = CalcEdgePoint(pObj->unk1920[2], center, rateC);
+
+    f32 rateA2 = (f32)pObj->unk38 / 1000.0f;
+    f32 rateD2 = (f32)pObj->unk40 / 1000.0f;
+    f32 rateC2 = (f32)pObj->unk3C / 1000.0f;
+
+    pObj->unk44 = CalcEdgePoint(pObj->unk1920[0], center, rateA2);
+    pObj->unk5C = CalcEdgePoint(pObj->unk1920[3], center, rateD2);
+    pObj->unk50 = CalcEdgePoint(pObj->unk1920[2], center, rateC2);
+
+    fn_801D15E8(pObj->unk19B0);
+    fn_801D1868(pObj->unk19B4);
+    for (s32 i = 0; i < 3; i++) {
+        fn_801D15E8(pObj->unk19A4[i]);
     }
 }
 

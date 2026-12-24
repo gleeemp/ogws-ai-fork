@@ -100,7 +100,6 @@ struct Unk8020B904 {
  */
 struct Unk8020B904Copy {
     u8 field_00;                            // at 0x0
-    char unk01[0x4 - 0x1];                  // at 0x1
     s32 field_04;                           // at 0x4
     s32 field_08;                           // at 0x8
     s32 field_0C;                           // at 0xC
@@ -150,11 +149,11 @@ extern "C" nw4r::math::VEC2 fn_801D14AC(void* pObj);
 extern "C" s32 fn_801D174C(void* pObj);
 extern "C" void fn_8020DED4(void* pObj);
 extern "C" void fn_8020BD58(Unk8020B904* pObj, s32 arg1, s32 arg2,
-                            Unk8020B904Copy* pCopy);
+                            const Unk8020B904Copy* pCopy);
 
 // Declarations of functions defined in this unit
 extern "C" void fn_8020BAAC(Unk8020B904* pObj, u32 arg1);
-extern "C" void fn_8020CB74(Unk8020B904* pObj, const Unk8020B904Copy* pCopy,
+extern "C" void fn_8020CB74(Unk8020B904* pObj, Unk8020B904Copy* pCopy,
                             GXColor color, u32 arg3);
 extern "C" void fn_8020C878(Unk8020B904* pObj, const f32* pPointA,
                             const f32* pPointB, GXColor color, f32 arg4,
@@ -291,22 +290,20 @@ extern "C" void fn_8020BC40(Unk8020B904* pObj, u8 arg1) {
  * (fabricated: the three copies of the center point in the retail code are this
  * helper's by-value arguments)
  *
- * @param center Center of the track
  * @param edge Edge of the track
+ * @param center Center of the track
  * @param rate Fraction of the distance travelled
  * @return Interpolated point
  */
-static inline nw4r::math::VEC3 CalcEdgePoint(nw4r::math::VEC3 center,
-                                      nw4r::math::VEC3 edge, f32 rate) {
-    f32 inner = lbl_804BDDA0;
-    f32 outer = 1.0f - inner;
-
-    return nw4r::math::VEC3(
-        inner * (edge.x - center.x) +
-            (rate * (outer * (edge.x - center.x)) + center.x),
-        inner * (edge.y - center.y) +
-            (rate * (outer * (edge.y - center.y)) + center.y),
-        -120.0f);
+static inline nw4r::math::VEC3 CalcEdgePoint(nw4r::math::VEC3 edge,
+                                      nw4r::math::VEC3 center, f32 rate) {
+    nw4r::math::VEC3 point;
+    point.x = lbl_804BDDA0 * (edge.x - center.x) +
+              (rate * ((1.0f - lbl_804BDDA0) * (edge.x - center.x)) + center.x);
+    point.y = lbl_804BDDA0 * (edge.y - center.y) +
+              (rate * ((1.0f - lbl_804BDDA0) * (edge.y - center.y)) + center.y);
+    point.z = -120.0f;
+    return point;
 }
 
 // TODO(fork): 98.74% registers: everything but the ternary's register matches. Retail reloads
@@ -505,9 +502,10 @@ extern "C" void fn_8020C878(Unk8020B904* pObj, const f32* pPointA,
     }
 }
 
-// TODO(fork): 68.36% scheduling: the shade master and its three ABI copies are
-// rotated one stack slot against retail's (master lowest, copies above it), and
-// the float pipeline keeps different registers.
+// TODO(fork): 99.83% scheduling: the shade master and its three ABI copies are
+// rotated one stack slot against retail's (master lowest, copies above it).
+// pCopy is a plain pointer: retail interleaves each point load with its store,
+// which a const pointer would let MWCC hoist.
 /**
  * @brief Draws the three sides of the triangle of the position copy
  *
@@ -516,7 +514,7 @@ extern "C" void fn_8020C878(Unk8020B904* pObj, const f32* pPointA,
  * @param color Color of the sides
  * @param arg3 Alpha of the overlay
  */
-extern "C" void fn_8020CB74(Unk8020B904* pObj, const Unk8020B904Copy* pCopy,
+extern "C" void fn_8020CB74(Unk8020B904* pObj, Unk8020B904Copy* pCopy,
                             GXColor color, u32 arg3) {
     Point2_8020B904 pointA;
     Point2_8020B904 pointB;
@@ -547,45 +545,36 @@ extern "C" void fn_8020CB74(Unk8020B904* pObj, const Unk8020B904Copy* pCopy,
  * @param arg2 Fraction of the distance travelled
  * @param pCopy Offsets added to the distance
  */
-// TODO(fork): 70.68% scheduling: the clamps and the three interpolated points are
-// retail's; the clamped values stay in registers where retail keeps them in stack
-// slots, and the last loop's VEC2 copy is one store short.
+// TODO(fork): 96.23% registers: retail computes inner (f0), outer (f13) and -120 (f12)
+// once for the whole function; writing the constant straight into the expression and
+// declaring the rates X, Y, Z got this far, but the three expanded copies still renumber
+// those floats and rotate the argument-copy arena.
 extern "C" void fn_8020BD58(Unk8020B904* pObj, s32 arg1, s32 arg2,
-                            Unk8020B904Copy* pCopy) {
-    s32 posX = arg2 + pCopy->field_04;
-    if (posX < 0) {
-        posX = 0;
-    } else if (posX > 1100) {
-        posX = 1100;
-    }
-
-    s32 posY = arg2 + pCopy->field_08;
-    if (posY < 0) {
-        posY = 0;
-    } else if (posY > 1100) {
-        posY = 1100;
-    }
-
-    s32 posZ = arg2 + pCopy->field_0C;
-    if (posZ < 0) {
-        posZ = 0;
-    } else if (posZ > 1100) {
-        posZ = 1100;
-    }
-
-    f32 rateX = (f32)posX / 1000.0f;
-    f32 rateZ = (f32)posZ / 1000.0f;
-    f32 rateY = (f32)posY / 1000.0f;
-
-    nw4r::math::VEC3 center = pObj->field_0x192C;
-    nw4r::math::VEC3 points[3];
-
-    points[0] = CalcEdgePoint(center, pObj->field_0x1920, rateX);
-    points[2] = CalcEdgePoint(center, pObj->field_0x1944, rateZ);
-    points[1] = CalcEdgePoint(center, pObj->field_0x1938, rateY);
+                            const Unk8020B904Copy* pCopy) {
+    Unk8020B904Copy copy;
 
     for (s32 i = 0; i < 3; i++) {
-        nw4r::math::VEC2 pos(points[i].x, points[i].y);
+        if (arg2 + (&pCopy->field_04)[i] < 0) {
+            (&copy.field_04)[i] = 0;
+        } else if (arg2 + (&pCopy->field_04)[i] > 1100) {
+            (&copy.field_04)[i] = 1100;
+        } else {
+            (&copy.field_04)[i] = arg2 + (&pCopy->field_04)[i];
+        }
+    }
+
+    f32 rateX = (f32)copy.field_04 / 1000.0f;
+    f32 rateY = (f32)copy.field_08 / 1000.0f;
+    f32 rateZ = (f32)copy.field_0C / 1000.0f;
+
+    copy.field_10 = CalcEdgePoint(pObj->field_0x1920, pObj->field_0x192C, rateX);
+    copy.field_28 = CalcEdgePoint(pObj->field_0x1944, pObj->field_0x192C, rateZ);
+    copy.field_1C = CalcEdgePoint(pObj->field_0x1938, pObj->field_0x192C, rateY);
+
+    for (s32 i = 0; i < 3; i++) {
+        nw4r::math::VEC2 pos;
+        pos.x = (&copy.field_10)[i].x;
+        pos.y = (&copy.field_10)[i].y;
 
         fn_801D1428(pObj->field_0x19A4[i], arg1, pos);
     }
@@ -798,8 +787,11 @@ extern "C" void fn_8020D40C(Unk8020B904* pObj, u32 arg1) {
     }
 }
 
-// TODO(fork): 73.45% scheduling: body drafted from the retail listing; the GXColor
-// copy sequences and frame are not yet matched.
+// TODO(fork): 79.00% scheduling: 467 of retail's 526 lines and a 0x120 frame against
+// retail's 0x140. Retail materialises the colour choice into a flag (a `li 1`/`li 0` pair
+// then `cmpwi`) where this body branches on the condition directly, and it computes the
+// line colour a second time inside the 0x1994 block (43 instructions) where this body
+// writes the C0 group once; those two are the missing 59 instructions.
 extern "C" void fn_8020D6E0(Unk8020B904* pObj, u32 arg1) {
     fn_8020D40C(pObj, arg1);
 
@@ -838,25 +830,18 @@ extern "C" void fn_8020D6E0(Unk8020B904* pObj, u32 arg1) {
         nw4r::math::VEC3 vecB = pObj->field_0x28;
         nw4r::math::VEC3 vecC = pObj->field_0x1C;
 
-        s32 cond;
-        if (pObj->field_0x198C == 0 && pObj->flag19E8 == 0
-            && fn_80209320() == 0) {
-            cond = 1;
-        } else {
-            cond = 0;
-        }
-
         GXColor color;
-        if (cond == 0) {
-            color.r = lbl_804C22C4;
-            color.g = lbl_804C22C5;
-            color.b = lbl_804C22C6;
-            color.a = (u8)((f32)lbl_804C22C7 * ((f32)arg1 / 255.0f));
-        } else {
+        if (pObj->field_0x198C != 0 ||
+            (pObj->flag19E8 == 0 && fn_80209320() == 0)) {
             color.r = lbl_804C22C0;
             color.g = lbl_804C22C1;
             color.b = lbl_804C22C2;
             color.a = (u8)((f32)lbl_804C22C3 * ((f32)arg1 / 255.0f));
+        } else {
+            color.r = lbl_804C22C4;
+            color.g = lbl_804C22C5;
+            color.b = lbl_804C22C6;
+            color.a = (u8)((f32)lbl_804C22C7 * ((f32)arg1 / 255.0f));
         }
 
         EGG::DrawGX::DrawPolygon(vecA, vecB, vecC, color);
@@ -894,35 +879,43 @@ extern "C" void fn_8020D6E0(Unk8020B904* pObj, u32 arg1) {
     nw4r::math::VEC3 vecB = pObj->field_0x28;
     nw4r::math::VEC3 vecC = pObj->field_0x1C;
 
-    s32 cond;
-    if (pObj->field_0x198C == 0 && pObj->flag19E8 == 0
-        && fn_80209320() == 0) {
-        cond = 1;
-    } else {
-        cond = 0;
-    }
-
     GXColor color;
-    if (cond == 0) {
-        color.r = lbl_804C22C4;
-        color.g = lbl_804C22C5;
-        color.b = lbl_804C22C6;
-        color.a = (u8)((f32)lbl_804C22C7 * ((f32)arg1 / 255.0f));
-    } else {
+    if (pObj->field_0x198C != 0 || (pObj->flag19E8 == 0 && fn_80209320() == 0)) {
         color.r = lbl_804C22C0;
         color.g = lbl_804C22C1;
         color.b = lbl_804C22C2;
         color.a = (u8)((f32)lbl_804C22C3 * ((f32)arg1 / 255.0f));
+    } else {
+        color.r = lbl_804C22C4;
+        color.g = lbl_804C22C5;
+        color.b = lbl_804C22C6;
+        color.a = (u8)((f32)lbl_804C22C7 * ((f32)arg1 / 255.0f));
     }
 
     EGG::DrawGX::DrawPolygon(vecA, vecB, vecC, color);
 
-    s32 cond2;
-    if (pObj->field_0x198C == 0 && pObj->flag19E8 == 0
-        && fn_80209320() == 0) {
-        cond2 = 1;
-    } else {
-        cond2 = 0;
+    if (pObj->flag19E8 == 0 && fn_80209320() == 0) {
+        Point2_8020B904 pointA;
+        Point2_8020B904 pointB;
+        Point2_8020B904 pointC;
+        GXColor lineColor;
+
+        pointA.x = pObj->field_0x10.x;
+        pointA.y = pObj->field_0x10.y;
+        pointB.x = pObj->field_0x28.x;
+        pointB.y = pObj->field_0x28.y;
+        pointC.x = pObj->field_0x1C.x;
+        pointC.y = pObj->field_0x1C.y;
+
+        lineColor.r = lbl_804C22C0;
+        lineColor.g = lbl_804C22C1;
+        lineColor.b = lbl_804C22C2;
+        lineColor.a = (u8)((f32)lbl_804C22C3 * ((f32)arg1 / 255.0f));
+
+        fn_8020C878(pObj, &pointA.x, &pointB.x, lineColor, 16.0f, 0.0f, 0.0f);
+        fn_8020C878(pObj, &pointB.x, &pointC.x, lineColor, 16.0f, 0.0f, 0.0f);
+        fn_8020C878(pObj, &pointC.x, &pointA.x, lineColor, 16.0f, 0.0f, 0.0f);
+        return;
     }
 
     Point2_8020B904 pointA;
@@ -937,18 +930,6 @@ extern "C" void fn_8020D6E0(Unk8020B904* pObj, u32 arg1) {
     pointC.x = pObj->field_0x1C.x;
     pointC.y = pObj->field_0x1C.y;
 
-    if (cond2 != 0) {
-        lineColor.r = lbl_804C22C0;
-        lineColor.g = lbl_804C22C1;
-        lineColor.b = lbl_804C22C2;
-        lineColor.a = (u8)((f32)lbl_804C22C3 * ((f32)arg1 / 255.0f));
-
-        fn_8020C878(pObj, &pointA.x, &pointB.x, lineColor, 16.0f, 0.0f, 0.0f);
-        fn_8020C878(pObj, &pointB.x, &pointC.x, lineColor, 16.0f, 0.0f, 0.0f);
-        fn_8020C878(pObj, &pointC.x, &pointA.x, lineColor, 16.0f, 0.0f, 0.0f);
-        return;
-    }
-
     lineColor.r = lbl_804C22C4;
     lineColor.g = lbl_804C22C5;
     lineColor.b = lbl_804C22C6;
@@ -959,7 +940,11 @@ extern "C" void fn_8020D6E0(Unk8020B904* pObj, u32 arg1) {
     fn_8020C878(pObj, &pointC.x, &pointA.x, lineColor, 16.0f, 0.0f, 0.0f);
 }
 
-// TODO(fork): 66.84% scheduling: the scaled-vector temps and the per-call copy sequences in the retail listing are not reproduced yet
+// TODO(fork): 78.74% scheduling: retail keeps two 0xC-byte temporaries per midpoint (the
+// sum and the scaled result, the result then written into the copy float by float), which
+// is the 0x3c of frame and the 24 instructions this body has not got. Spelling them per
+// midpoint through the VEC3 operators put retail's shape in but scored 73.80, so the flat
+// VEC3Add/VEC3Scale into the copy stays.
 extern "C" void fn_8020C038(Unk8020B904* pObj) {
     Unk8020B904Copy copy;
 
@@ -994,7 +979,7 @@ extern "C" void fn_8020C038(Unk8020B904* pObj) {
         s32 pos = 0x19;
 
         while (i < len / 50) {
-            if ((i & 1) == 0) {
+            if (i % 2 == 0) {
                 Unk8020B904Copy copyEven = copy;
 
                 fn_8020BD58(pObj, pos, 0xC8, &copyEven);

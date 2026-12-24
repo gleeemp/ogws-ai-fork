@@ -12,6 +12,7 @@
 
 RFLDrawCoreSetting RPGrpModelRfl::sDrawCoreSetting;
 f32 RPGrpModelRfl::sBaseScale = 1.0f;
+const u8 RPGrpModelRfl::DEFAULT_OUTPUT_ALPHA = 128;
 
 // clang-format off
 nw4r::math::MTX34 RPGrpModelRfl::lbl_804A4608(

@@ -39,10 +39,17 @@ extern "C" struct RPGolStateScene* lbl_804BF730;
 extern "C" u8* lbl_804BF850;
 extern "C" u8* lbl_804BF8D0;
 extern "C" u8* spCurrent__17RPGrpModelManager;
-extern "C" u8 lbl_804C44B8;
-extern "C" u8 lbl_804C44B9;
-extern "C" u8 lbl_804C44BA;
-extern "C" u8 lbl_804C44BB;
+// Data (retail's .sdata2: the step scale, then the four bytes fn_802AB144 copies)
+// TODO(fork): retail's pool object is two floats; only the first is read.
+extern "C" const f32 lbl_804C44B0[2] = {0.01f, 0.0f};
+// TODO(fork): read-only pool bytes the unit loads one by one; declaring them
+// `const` lets MWCC fold the loads away (fn_802AB144 0x84 -> 0x72 bytes).
+extern "C" {
+DECL_SECTION(".sdata2") u8 lbl_804C44B8 = 0xFF;
+DECL_SECTION(".sdata2") u8 lbl_804C44B9 = 0xFF;
+DECL_SECTION(".sdata2") u8 lbl_804C44BA = 0xFF;
+DECL_SECTION(".sdata2") u8 lbl_804C44BB = 0xFF;
+}
 
 //! Progress through the steps of a state, as the functions below read it
 struct RPGolStateSteps {

@@ -1,69 +1,116 @@
-#include <types.h>
-
 #include <Pack/RPSports/RPBsbScene/RPBsb_8027A510.h>
-#include <Pack/RPUtility/RPUtlObject.h>
 
-// Declarations of data defined in this unit
-extern "C" u8 lbl_803C6A20[];
+#include <Pack/RPSports/RPBsbScene/RPBsb_8026FED0.h>
 
 // Declarations of data defined in other units
-extern u32 lbl_804A4830[];
-extern Unk803C65C0* lbl_804BF818;
+extern RPBsbGameTextLayout* lbl_804BF818;
 
 // Declarations of functions defined in other units
 extern "C" void fn_801BFD20(Unk803C17F8* pNode);
-extern "C" void fn_801BFD48(void* pNode, u32 mask, int value);
-extern "C" Unk803C17F8* fn_801BFE4C(Unk803C17F8* pNode);
+extern "C" void fn_801BFD48(Unk803C17F8* pNode, u32 mask, int value);
 extern "C" void fn_802731B4(RPBsbTimer* pObj);
-extern "C" RPBsbTimer* fn_80273290(RPBsbTimer* pObj);
 extern "C" void fn_802743D0();
 extern "C" void fn_80274414();
 extern "C" void fn_8027A3C4(Unk8027A510Obj* pObj, RPBsbTimer* pTimer);
 extern "C" void fn_8027AE18(Unk8027A8DC* pObj, RPBsbTimer* pTimer);
-extern "C" Unk8027A8DC* fn_8027B020(Unk8027A8DC* pObj);
 
 /**
- * @brief Destroys this object
- *
- * @param pObj Object to destroy
+ * @brief Constructor
  */
-extern "C" void fn_8027A510(Unk8027A510Obj* pObj) {
-    if (pObj->mpUnk28 != NULL) {
-        pObj->mpUnk28->unk24();
-    }
-
-    fn_802743D0();
-
-    if (pObj->mpUnk2C != NULL) {
-        pObj->mpUnk2C->unk58();
-    }
-
-    if (pObj->mpUnk30 != NULL) {
-        pObj->mpUnk30->unk24();
-    }
-
-    fn_801BFD20(pObj);
+Unk8027A510Obj::Unk8027A510Obj()
+    : mStep(0),
+      mpTimer(NULL),
+      mpUnk1C(NULL),
+      mpText(NULL),
+      mpGame(NULL),
+      mpText2(NULL) {
+    mpShots[0] = NULL;
+    mpShots[1] = NULL;
 }
 
 /**
- * @brief Unused
+ * @brief Destructor
  */
-extern "C" s32 fn_8027A59C() {
-    return 0;
+Unk8027A510Obj::~Unk8027A510Obj() {}
+
+/**
+ * @brief Creates the timer, the camera shots, the text layout and the game
+ */
+void Unk8027A510Obj::create() {
+    mpTimer = new RPBsbTimer();
+
+    fn_802731B4(mpTimer);
+    fn_8027A3C4(this, mpTimer);
+
+    Unk8026E440* pShot = new Unk8026E440();
+
+    mpShots[0] = pShot;
+    mpTimer->mpUnk08 = pShot;
+
+    pShot = new Unk8026E440();
+
+    mpShots[1] = pShot;
+    mpTimer->mpUnk0C = pShot;
+
+    fn_80274414();
+
+    mpText = lbl_804BF818;
+    mpText->create();
+
+    mpGame = new Unk8027A8DC();
+
+    fn_8027AE18(mpGame, mpTimer);
 }
 
 /**
- * @brief Starts the fade of this object
- *
- * @param pObj Object to fade
- * @return Always 0
+ * @brief Sets up the game and the text layouts
  */
-extern "C" s32 fn_8027A5A4(Unk8027A510Obj* pObj) {
-    switch (pObj->mUnk14) {
+void Unk8027A510Obj::init() {
+    if (mpGame != NULL) {
+        mpGame->init();
+    }
+
+    if (mpText != NULL) {
+        mpText->init();
+    }
+
+    if (mpText2 != NULL) {
+        mpText2->init();
+    }
+}
+
+/**
+ * @brief Gives the camera shots their screens and resets the game and the text
+ * layouts
+ */
+void Unk8027A510Obj::reset() {
+    mStep = 0;
+
+    mpShots[0]->setUp(lbl_804A4830.mpTargets[0], lbl_804A4830.mpScreens[0]);
+    mpShots[1]->setUp(lbl_804A4830.mpTargets[1], lbl_804A4830.mpScreens[1]);
+
+    if (mpGame != NULL) {
+        mpGame->reset();
+    }
+
+    if (mpText != NULL) {
+        mpText->reset();
+    }
+
+    if (mpText2 != NULL) {
+        mpText2->reset();
+    }
+}
+
+/**
+ * @brief Puts the game and the text layout on the object list, once
+ */
+int Unk8027A510Obj::calc() {
+    switch (mStep) {
     case 0: {
-        fn_801BFD48(&pObj->mpUnk2C->mNode, 0x4000, 0);
-        fn_801BFD48(pObj->mpUnk28, 0x3FFE, 0);
-        pObj->mUnk14++;
+        fn_801BFD48(&static_cast<Unk803C17F8&>(*mpGame), 0x4000, 0);
+        fn_801BFD48(mpText, 0x3FFE, 0);
+        mStep++;
         break;
     }
     case 1: {
@@ -74,122 +121,27 @@ extern "C" s32 fn_8027A5A4(Unk8027A510Obj* pObj) {
     return 0;
 }
 
-/**
- * @brief Shows the icons of this object
- *
- * @param pObj Object to show
- */
-extern "C" void fn_8027A61C(Unk8027A510Obj* pObj) {
-    pObj->mUnk14 = 0;
-
-    Unk8026E440* pIcon = pObj->mpUnk20;
-
-    pIcon->mpUnk30 = (Unk8026E440Target*)lbl_804A4830[0];
-    pIcon->mpUnk34 = (RPGrpScreen*)lbl_804A4830[2];
-
-    pIcon = pObj->mpUnk24;
-
-    pIcon->mpUnk30 = (Unk8026E440Target*)lbl_804A4830[1];
-    pIcon->mpUnk34 = (RPGrpScreen*)lbl_804A4830[3];
-
-    if (pObj->mpUnk2C != NULL) {
-        pObj->mpUnk2C->unk48();
-    }
-
-    if (pObj->mpUnk28 != NULL) {
-        pObj->mpUnk28->unk14();
-    }
-
-    if (pObj->mpUnk30 != NULL) {
-        pObj->mpUnk30->unk14();
-    }
+int Unk8027A510Obj::VF_0x20() {
+    return 0;
 }
 
 /**
- * @brief Hides the icons of this object
- *
- * @param pObj Object to hide
+ * @brief Removes the game and the text layouts from the object list
  */
-extern "C" void fn_8027A6D0(Unk8027A510Obj* pObj) {
-    if (pObj->mpUnk2C != NULL) {
-        pObj->mpUnk2C->unk44();
+void Unk8027A510Obj::VF_0x24() {
+    if (mpText != NULL) {
+        mpText->VF_0x24();
     }
 
-    if (pObj->mpUnk28 != NULL) {
-        pObj->mpUnk28->unk10();
+    fn_802743D0();
+
+    if (mpGame != NULL) {
+        mpGame->VF_0x24();
     }
 
-    if (pObj->mpUnk30 != NULL) {
-        pObj->mpUnk30->unk10();
-    }
-}
-
-/**
- * @brief Creates the objects of this unit
- *
- * @param pObj Object to set up
- */
-extern "C" void fn_8027A750(Unk8027A510Obj* pObj) {
-    RPBsbTimer* pTimer = (RPBsbTimer*)::operator new(0x2C);
-
-    if (pTimer != NULL) {
-        pTimer = fn_80273290(pTimer);
+    if (mpText2 != NULL) {
+        mpText2->VF_0x24();
     }
 
-    pObj->mpTimer = pTimer;
-
-    fn_802731B4(pObj->mpTimer);
-    fn_8027A3C4(pObj, pObj->mpTimer);
-
-    Unk8026E440* pIcon = new Unk8026E440();
-
-    pObj->mpUnk20 = pIcon;
-    pObj->mpTimer->mpUnk08 = pIcon;
-
-    pIcon = new Unk8026E440();
-
-    pObj->mpUnk24 = pIcon;
-    pObj->mpTimer->mpUnk0C = pIcon;
-
-    fn_80274414();
-
-    pObj->mpUnk28 = lbl_804BF818;
-    pObj->mpUnk28->unk0C();
-
-    Unk8027A8DC* pObj2C = (Unk8027A8DC*)::operator new(0x94);
-
-    if (pObj2C != NULL) {
-        pObj2C = fn_8027B020(pObj2C);
-    }
-
-    pObj->mpUnk2C = pObj2C;
-
-    fn_8027AE18(pObj2C, pObj->mpTimer);
-}
-
-/**
- * @brief Destructor
- */
-Unk8027A510Obj::~Unk8027A510Obj() {}
-
-/**
- * @brief Constructs this object
- *
- * @param pObj Object to construct
- */
-extern "C" Unk8027A510Obj* fn_8027A87C(Unk8027A510Obj* pObj) {
-    fn_801BFE4C(pObj);
-
-    pObj->mUnk14 = 0;
-    // The constructor's implicit vtable store; the unit owns lbl_803C6A20 as data.
-    *(void**)pObj = lbl_803C6A20;
-    pObj->mpTimer = NULL;
-    pObj->mpUnk1C = NULL;
-    pObj->mpUnk28 = NULL;
-    pObj->mpUnk2C = NULL;
-    pObj->mpUnk30 = NULL;
-    pObj->mpUnk20 = NULL;
-    pObj->mpUnk24 = NULL;
-
-    return pObj;
+    fn_801BFD20(this);
 }

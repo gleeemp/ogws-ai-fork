@@ -9,7 +9,6 @@
 // Extern Functions
 extern "C" void fn_8023E094(void* pObj);
 extern "C" void fn_8023E0F0(void* pObj);
-extern "C" void fn_80228540(void* pObj);
 extern "C" void* fn_8022C5C0(void* pObj);
 extern "C" int fn_801BE1A8(void* pDst, void* pSrc);
 extern "C" void fn_802281FC(void* pObj, void* p1, void* p2, void* p3, void* p4);
@@ -17,7 +16,6 @@ extern "C" void fn_802281FC(void* pObj, void* p1, void* p2, void* p3, void* p4);
 // Extern Data
 extern "C" nw4r::math::MTX33 lbl_804A47AC;
 
-extern "C" void* lbl_803C4AC0[];
 f32 lbl_804A6100[3];
 f32 lbl_804A610C[3];
 extern "C" f32 lbl_804A4770[3];
@@ -43,7 +41,6 @@ struct Unk8023EF1CObj {
 
 extern "C" void fn_801BD990(nw4r::math::VEC3* pOut, f32* pA, f32* pB);
 extern "C" void fn_801BDDE0(f32* pOut, f32* pA, nw4r::math::MTX34* pB);
-extern "C" f32 lbl_804C2CE8;
 
 /**
  * @brief Object with two vectors, a matrix and an axis
@@ -84,11 +81,10 @@ extern "C" void fn_8023EF1C(Unk8023EF1CObj* pObj, u32 value) {
 
 Unk803C4AC0::~Unk803C4AC0() {}
 
-extern "C" void* fn_8023EE84(u8* pObj) {
-    fn_80228540(pObj);
-    *(void**)pObj = lbl_803C4AC0;
-    return pObj;
-}
+/**
+ * @brief Constructor
+ */
+Unk803C4AC0::Unk803C4AC0() {}
 
 void Unk803C4AC0::unk0C() {
     mPos.x = lbl_804A4770[0];
@@ -144,17 +140,17 @@ void Unk803C4AC0::unk18() {
 
 void Unk803C4AC0::unk10() {}
 
-// TODO(fork): 99.27% registers: the instruction stream is retail's, but the allocator cycles four FPRs one
-// place off (retail y=f7, k=f4, x-x0=f5, y0=f2; ours y=f4, k=f5, x-x0=f2, y0=f7).
-extern "C" void fn_8023EA2C(Unk803C4AC0* pObj) {
+void Unk803C4AC0::unk1C() {
     nw4r::math::VEC3 dir;
     f32 angle1;
     f32 angle2;
-    Unk8023E50CTarget* pTarget = pObj->mpTarget;
+    Unk8023E50CTarget* pTarget = mpTarget;
+    f32 x;
+    f32 y;
 
-    dir.x = pObj->mPos.x - pTarget->mPos.x;
-    dir.y = pObj->mPos.y - pTarget->mPos.y;
-    dir.z = pObj->mPos.z - pTarget->mPos.z;
+    dir.x = mPos.x - pTarget->mPos.x;
+    dir.y = mPos.y - pTarget->mPos.y;
+    dir.z = mPos.z - pTarget->mPos.z;
 
     f32 mag = PSVECMag((Vec*)&dir);
     if (0.0f == mag) {
@@ -168,10 +164,10 @@ extern "C" void fn_8023EA2C(Unk803C4AC0* pObj) {
         dir.z *= scale;
     }
 
-    fn_802281FC(pObj, &dir, &pObj->mBasis, &angle1, &angle2);
+    fn_802281FC(this, &dir, &mBasis, &angle1, &angle2);
 
-    f32 x = pObj->mUnk90;
-    f32 y = pObj->mUnk94;
+    x = mUnk90;
+    y = mUnk94;
     if (x > 2.0f + angle1) {
         x = 2.0f + angle1;
     } else if (x < angle1 - 2.0f) {
@@ -182,40 +178,35 @@ extern "C" void fn_8023EA2C(Unk803C4AC0* pObj) {
     } else if (y < angle2 - 2.0f) {
         y = angle2 - 2.0f;
     }
-    if (x > 8.0f + pObj->mUnk88) {
-        x = 8.0f + pObj->mUnk88;
-    } else if (x < pObj->mUnk88 - 8.0f) {
-        x = pObj->mUnk88 - 8.0f;
+    if (x > 8.0f + mUnk88) {
+        x = 8.0f + mUnk88;
+    } else if (x < mUnk88 - 8.0f) {
+        x = mUnk88 - 8.0f;
     }
-    if (y > 10.0f + pObj->mUnk8C) {
-        y = 10.0f + pObj->mUnk8C;
-    } else if (y < pObj->mUnk8C - 10.0f) {
-        y = pObj->mUnk8C - 10.0f;
+    if (y > 10.0f + mUnk8C) {
+        y = 10.0f + mUnk8C;
+    } else if (y < mUnk8C - 10.0f) {
+        y = mUnk8C - 10.0f;
     }
 
-    f32 k = 0.1f;
-    f32 x0 = pObj->mUnk90;
-    f32 y0 = pObj->mUnk94;
-    f32 nx = k * (x - x0) + x0;
-    f32 ny = k * (y - y0) + y0;
-    f32 angX = 0.7111111f * nx;
-    f32 angY = 0.7111111f * ny;
-    pObj->mUnk90 = nx;
-    pObj->mUnk94 = ny;
+    f32 nx = 0.1f * (x - mUnk90) + mUnk90;
+    f32 ny = 0.1f * (y - mUnk94) + mUnk94;
+    mUnk90 = nx;
+    mUnk94 = ny;
 
     nw4r::math::MTX34 mtx;
-    MTX34RotXYZFIdx(&mtx, angX, angY, 0.0f);
-    fn_801BDDE0(pObj->mRot.a, pObj->mBasis.a, &mtx);
+    MTX34RotXYZFIdx(&mtx, 0.7111111f * nx, 0.7111111f * ny, 0.0f);
+    fn_801BDDE0(mRot.a, mBasis.a, &mtx);
 
     if (0.0f == mag) {
-        pObj->mUnk38 = 30.0f;
+        mUnk38 = 30.0f;
     } else {
-        pObj->mUnk38 = 4500.0f / mag;
+        mUnk38 = 4500.0f / mag;
     }
-    if (pObj->mUnk38 < 15.0f) {
-        pObj->mUnk38 = 15.0f;
-    } else if (pObj->mUnk38 > 30.0f) {
-        pObj->mUnk38 = 30.0f;
+    if (mUnk38 < 15.0f) {
+        mUnk38 = 15.0f;
+    } else if (mUnk38 > 30.0f) {
+        mUnk38 = 30.0f;
     }
 }
 
@@ -291,7 +282,7 @@ extern "C" void fn_8023E738(Unk8023E738* pObj) {
         nw4r::math::VEC3 axis;
         nw4r::math::MTX34 mtx;
         fn_801BD990(&axis, pObj->mMtx, pObj->mAxis);
-        MTX34RotAxisFIdx(&mtx, &axis, lbl_804C2CE8 * mag);
+        MTX34RotAxisFIdx(&mtx, &axis, 40.743664f * mag);
         fn_801BDDE0(pObj->mMtx, pObj->mMtx, &mtx);
     }
 }
@@ -308,7 +299,8 @@ extern "C" void fn_8023E50C(Unk8023E50CEntry* pEntry, RPTnsSndEntry* pSndEntry) 
     dir.y = pEntry->mPos.y - pSndEntry->mVec08.y;
     dir.z = 0.0f;
 
-    f32 len = nw4r::math::FSqrt(dir.x * dir.x + dir.y * dir.y);
+    f32 lenSq = dir.x * dir.x + dir.y * dir.y;
+    f32 len = nw4r::math::FSqrt(lenSq);
     if (0.0f == len) {
         pEntry->mUnk14 = 0.0f;
         f31 = 0.05f;
@@ -316,17 +308,17 @@ extern "C" void fn_8023E50C(Unk8023E50CEntry* pEntry, RPTnsSndEntry* pSndEntry) 
         f30 = 0.02f;
         pEntry->mUnk0C = 0.0f;
     } else {
-        f32 ratio = pSndEntry->mUnk1D8 * pSndEntry->mUnk1D8 / len;
+        f32 ratio = pSndEntry->GetUnk1D8() * pSndEntry->GetUnk1D8() / lenSq;
         f32 limit = 23.0f * ratio;
         if (limit > 0.4f) {
             limit = 0.4f;
         }
 
         f32 scale = limit / len;
-        f31 = 0.5f * ratio;
         pEntry->mUnk0C = dir.x * scale;
-        pEntry->mUnk14 = 0.0f;
         pEntry->mUnk10 = dir.y * scale;
+        pEntry->mUnk14 = 0.0f;
+        f31 = 0.5f * ratio;
         if (f31 > 0.05f) {
             f31 = 0.05f;
         }
@@ -336,9 +328,9 @@ extern "C" void fn_8023E50C(Unk8023E50CEntry* pEntry, RPTnsSndEntry* pSndEntry) 
         }
     }
 
-    pEntry->mUnk0C = lbl_804A6100[0] * pSndEntry->mUnk1D8 + pEntry->mUnk0C;
-    pEntry->mUnk10 = lbl_804A6100[1] * pSndEntry->mUnk1D8 + pEntry->mUnk10;
-    pEntry->mUnk14 = lbl_804A6100[2] * pSndEntry->mUnk1D8 + pEntry->mUnk14;
+    pEntry->mUnk0C = lbl_804A6100[0] * pSndEntry->GetUnk1D8() + pEntry->mUnk0C;
+    pEntry->mUnk10 = lbl_804A6100[1] * pSndEntry->GetUnk1D8() + pEntry->mUnk10;
+    pEntry->mUnk14 = lbl_804A6100[2] * pSndEntry->GetUnk1D8() + pEntry->mUnk14;
 
     PSVECCrossProduct((Vec*)&dir, (Vec*)lbl_804A4794, (Vec*)&cross);
     f32 crossMag = PSVECMag((Vec*)&cross);

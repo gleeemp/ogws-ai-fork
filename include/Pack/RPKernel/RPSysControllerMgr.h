@@ -17,7 +17,13 @@ class RPSysPairingMgr;
  * @brief Wii Remote controller manager
  */
 class RPSysCoreControllerMgr : public EGG::CoreControllerMgr {
-    RP_SINGLETON_DECL(RPSysCoreControllerMgr);
+public:
+    /**
+     * @brief Accesses the controller manager singleton
+     */
+    static RPSysCoreControllerMgr* instance() {
+        return spInstance;
+    }
 
 public:
     /**
@@ -80,6 +86,8 @@ private:
     static const u32 MIN_WORK_SIZE = 0x100000;
 
 private:
+    RPSysCoreControllerMgr();
+
     /**
      * @brief Controller connect callback
      *
@@ -121,6 +129,9 @@ private:
 
     //! Controller pairing manager
     RPSysPairingMgr* mpPairingMgr; // at 0x64
+
+    //! Controller manager singleton
+    static RPSysCoreControllerMgr* spInstance;
 };
 
 //! @}

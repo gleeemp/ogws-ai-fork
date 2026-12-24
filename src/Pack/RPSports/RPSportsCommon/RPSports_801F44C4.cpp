@@ -18,22 +18,19 @@
 #include <Pack/RPGraphics/RPGrpCaptureTexture.h>
 #include <Pack/RPAudio/RPSndAudioMgr.h>
 #include <Pack/RPSystem/RPSysResourceManager.h>
+#include <Pack/RPUtility/RPUtlState.h>
 #include <revolution/GX.h>
 #include <revolution/MTX.h>
 
 // Declarations of functions defined in other units
 
 extern u8 lbl_804C2044;
-extern const f32 lbl_804C2050;
 extern u8 lbl_804C2045;
 extern u8 lbl_804C2046;
 extern u8 lbl_804C2047;
 extern const u16 lbl_804C2040[2];
 extern const f32 lbl_804C2084;
-extern const f32 lbl_804C2088;
-extern const f32 lbl_804C2090;
 extern const f32 lbl_804C2094;
-extern const f32 lbl_804C204C;
 extern s16 lbl_80387E58[];
 extern s32 lbl_804BDC0C;
 extern u8 lbl_804BF615;
@@ -68,25 +65,27 @@ public:
 };
 
 /**
+ * @brief State of the objects driven by this unit
+ */
+enum EUnkSubState {
+    EUnkSubState_None = -1,
+    EUnkSubState_Idle,
+    EUnkSubState_Active,
+};
+
+/**
+ * @brief Pair of values given to fn_801F4D44 for each side
+ */
+struct UnkPair {
+    s32 mValues[2]; // at 0x0
+};
+
+/**
  * @brief State object driven by this unit
  */
 struct UnkSub {
     s32 m00;            // at 0x0
-    union {
-        s32 m04; // at 0x4
-        //! Halves of the word above: fn_801F4D44 sets bit 0 of the low one
-        //! with a 16-bit read-modify-write.
-        struct {
-            u16 m04lo; // at 0x4
-            u16 m04hi; // at 0x6
-        };
-    };
-    s32 m08;            // at 0x8
-    s32 m0C;            // at 0xC
-    s32 m10;            // at 0x10
-    f32 m14;            // at 0x14
-    f32 m18;            // at 0x18
-    s32 m1C;            // at 0x1C
+    RPUtlStateBase<EUnkSubState> mState; // at 0x4
     u8 pad_20[4];       // at 0x20
     s16 m24;            // at 0x24
     s8 m26;             // at 0x26
@@ -118,6 +117,10 @@ struct UnkSub {
             u32 m58; // at 0x58
         };
         struct {
+            s32 mOut; // at 0x44
+            s32 mIn;  // at 0x48
+        } mPair[2];
+        struct {
             u32 pad_44[2];           // at 0x44
             RPGrpScreen* mppIn[2];   // at 0x4C
             RPGrpScreen* mppOut[2];  // at 0x54
@@ -141,7 +144,7 @@ struct UnkVirtual : UnkBase28 {
     virtual void fn08();
     virtual void fn0C();
     virtual void fn10(u8 idx, s32 arg);
-    virtual void fn1C(u8 idx, s32 arg);
+    virtual void fn1C(u8 idx, u8 arg);
 };
 
 struct UnkEntry {
@@ -149,7 +152,7 @@ struct UnkEntry {
     u8 m01;       // at 0x1
     u8 m02;       // at 0x2
     u8 m03;       // at 0x3
-    UnkSub* mp04; // at 0x4
+    RPGrpView* mpView; // at 0x4
     u8 m08;             // at 0x8
     u8 m09;             // at 0x9
     u8 pad_0A[2];       // at 0xA
@@ -197,7 +200,10 @@ struct Unk801F44C4 {
     s32 m48;         // at 0x48
     UnkSub* mp4C;    // at 0x4C
     UnkSub* mp50;    // at 0x50
-    RPSportsWipePanel* mp54; // at 0x54
+    union {
+        RPSportsWipePanel* mp54; // at 0x54
+        WipeReplayObj* mpReplay; // at 0x54 (same object, its concrete view)
+    };
     UnkSub* mp58[3]; // at 0x58
     u8 pad_64[0x3C]; // at 0x64
     UnkSub* mpA0[2]; // at 0xA0
@@ -210,7 +216,17 @@ struct Unk801F44C4 {
 
 // Names of the model, character animation and colour animation resources,
 // three of each: model names, colour names, then character names.
-extern const char* lbl_803C29B0[];
+const char* lbl_803C29B0[9] = {
+    "G3D/wipe_replay.brres",
+    "G3D/bwg_strike_model.brres",
+    "G3D/bwg_strike_model.brres",
+    "wipe_replay",
+    "strike0",
+    "strike1",
+    "wipe_replay",
+    "strike",
+    "strike",
+};
 extern u8 lbl_803C2C68[];
 extern u8 lbl_803C2D08[];
 
@@ -368,12 +384,11 @@ extern "C" void fn_801F6680(Unk801F44C4* pObj, u8 arg1, u8 arg2, u8 arg3) {
         fn_801AF628(spCurrent__13RPGrpRenderer, pEntry->m08, pEntry->mp0C,
                     pScreen);
 
-        // TODO(fork): mp04 holds the RPGrpView of this entry, not an UnkSub
         RPGrpView* pView =
             ((RPGrpRenderer*)spCurrent__13RPGrpRenderer)->GetView(pEntry->m08);
-        pEntry->mp04 = (UnkSub*)pView;
-        ((RPGrpView*)pEntry->mp04)->SetDrawScene(7);
-        ((RPGrpView*)pEntry->mp04)->SetFlags(RPGrpView::EFlag_FillBufferTexture);
+        pEntry->mpView = pView;
+        pEntry->mpView->SetDrawScene(7);
+        pEntry->mpView->SetFlags(RPGrpView::EFlag_FillBufferTexture);
         pEntry->m14 = 0;
     }
 }
@@ -400,7 +415,7 @@ extern "C" void fn_801F60F4(Unk801F44C4* pObj) {
         pScreen->SetSizeY(height);
         pScreen->SetCanvasMode(EGG::Frustum::CANVAS_CC);
 
-        *(u16*)&pEntry->mp04->m04 &= ~1;
+        pEntry->mpView->ClearFlags(RPGrpView::EFlag_SysCalc);
         pEntry->m14 = 0;
     }
 
@@ -443,8 +458,12 @@ extern "C" void fn_801F60F4(Unk801F44C4* pObj) {
 /**
  * @brief Updates the screens of the three entries
  */
-// TODO(fork): 77.91% scheduling: the repeated angle-fix blocks and the entry index fields at +0x16/+0x18 are not yet reproduced exactly
+// TODO(fork): 96.27% layout: retail walks the three entries from pObj+4 (flags word at +0x10), while fn_801F6680,
+// fn_801F5248 and fn_801F5298 walk the same table from pObj+0 (flags word at +0x14), so one class cannot give both
+// bases and the entries need a head plus body split (or a base-class model) before this can match
 extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
+    s16* pTable = lbl_80387E58;
+
     for (int i = 0; i < 3; i++) {
         UnkEntry* pEntry = &pObj->mEntries[i];
 
@@ -453,18 +472,18 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
                                               pEntry->m09 * 4 + 0x14);
 
             pEntry->mpScreen->CopyFromAnother(*pView->GetEnableScreen());
-            *(f32*)((u8*)pEntry->mpScreen + 0x18) = lbl_804C2050;
+            *(f32*)((u8*)pEntry->mpScreen + 0x18) = 1.0f;
 
             {
                 u8* pScreen = (u8*)pEntry->mpScreen;
 
                 if (*(f32*)(pScreen + 0x10) != lbl_804C2094) {
-                    f32 sinValue;
                     f32 cosValue;
+                    f32 sinValue;
 
                     *(f32*)(pScreen + 0x10) = lbl_804C2094;
                     nw4r::math::SinCosFIdx(&sinValue, &cosValue,
-                                           lbl_804C2088 * (lbl_804C2094 * lbl_804C2084));
+                                           0.7111111f * (lbl_804C2094 * lbl_804C2084));
                     *(f32*)(pScreen + 0x14) = sinValue / cosValue;
                 }
             }
@@ -482,18 +501,18 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
                 u8* pScreen = (u8*)pEntry->mpScreen;
 
                 if (*(f32*)(pScreen + 0x10) != lbl_804C2094) {
-                    f32 sinValue;
                     f32 cosValue;
+                    f32 sinValue;
 
                     *(f32*)(pScreen + 0x10) = lbl_804C2094;
                     nw4r::math::SinCosFIdx(&sinValue, &cosValue,
-                                           lbl_804C2088 * (lbl_804C2094 * lbl_804C2084));
+                                           0.7111111f * (lbl_804C2094 * lbl_804C2084));
                     *(f32*)(pScreen + 0x14) = sinValue / cosValue;
                 }
 
                 {
                     UnkSub* pSub = pObj->mp4C;
-                    s32 busy = pSub->m04 == 1 || pSub->m08 == 1;
+                    s32 busy = pSub->mState.mState == EUnkSubState_Active || pSub->mState.mNextState == EUnkSubState_Active;
                     if (busy == 0) {
                         pEntry->m14 &= ~1;
                     }
@@ -504,18 +523,18 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
                 u8* pScreen = (u8*)pEntry->mpScreen;
 
                 if (*(f32*)(pScreen + 0x10) != lbl_804C2094) {
-                    f32 sinValue;
                     f32 cosValue;
+                    f32 sinValue;
 
                     *(f32*)(pScreen + 0x10) = lbl_804C2094;
                     nw4r::math::SinCosFIdx(&sinValue, &cosValue,
-                                           lbl_804C2088 * (lbl_804C2094 * lbl_804C2084));
+                                           0.7111111f * (lbl_804C2094 * lbl_804C2084));
                     *(f32*)(pScreen + 0x14) = sinValue / cosValue;
                 }
 
                 {
                     UnkSub* pSub = pObj->mp50;
-                    s32 busy = pSub->m04 == 1 || pSub->m08 == 1;
+                    s32 busy = pSub->mState.mState == EUnkSubState_Active || pSub->mState.mNextState == EUnkSubState_Active;
                     if (busy == 0) {
                         pEntry->m14 &= ~2;
                     }
@@ -526,12 +545,12 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
                 u8* pScreen = (u8*)pEntry->mpScreen;
 
                 if (*(f32*)(pScreen + 0x10) != lbl_804C2094) {
-                    f32 sinValue;
                     f32 cosValue;
+                    f32 sinValue;
 
                     *(f32*)(pScreen + 0x10) = lbl_804C2094;
                     nw4r::math::SinCosFIdx(&sinValue, &cosValue,
-                                           lbl_804C2088 * (lbl_804C2094 * lbl_804C2084));
+                                           0.7111111f * (lbl_804C2094 * lbl_804C2084));
                     *(f32*)(pScreen + 0x14) = sinValue / cosValue;
                 }
 
@@ -554,7 +573,7 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
 
             if (pEntry->m14 & 8) {
                 UnkSub* pSub = pObj->mp58[pEntry->m16];
-                s32 busy = pSub->m04 == 1 || pSub->m08 == 1;
+                s32 busy = pSub->mState.mState == EUnkSubState_Active || pSub->mState.mNextState == EUnkSubState_Active;
                 if (busy == 0) {
                     pEntry->m14 &= ~8;
                     pEntry->m16 = -1;
@@ -563,7 +582,7 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
 
             if (pEntry->m14 & 0x10) {
                 UnkSub* pSub = pObj->mpA0[*(s16*)((u8*)pEntry + 0x18)];
-                s32 busy = pSub->m04 == 1 || pSub->m08 == 1;
+                s32 busy = pSub->mState.mState == EUnkSubState_Active || pSub->mState.mNextState == EUnkSubState_Active;
                 if (busy == 0) {
                     pEntry->m14 &= ~0x10;
                     *(s16*)((u8*)pEntry + 0x18) = -1;
@@ -572,13 +591,13 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
 
             if (pEntry->m14 & 0x20) {
                 UnkSub* pSub = pObj->mpA8;
-                s32 busy = pSub->m04 == 1 || pSub->m08 == 1;
+                s32 busy = pSub->mState.mState == EUnkSubState_Active || pSub->mState.mNextState == EUnkSubState_Active;
                 if (busy == 0) {
                     pEntry->m14 &= ~0x20;
                 }
             }
         } else {
-            *(u16*)&pEntry->mp04->m04 &= ~1;
+            pEntry->mpView->ClearFlags(RPGrpView::EFlag_SysCalc);
         }
     }
 
@@ -589,10 +608,10 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
     }
 
     {
-        u8 index = *(u8*)pObj;
-        s16 i = lbl_80387E58[index];
+        s16* pEnd = pTable + 6;
+        s32 i = pTable[*(u8*)pObj];
 
-        while (i <= lbl_80387E58[index + 6]) {
+        while (i <= pEnd[*(u8*)pObj]) {
             ((UnkVirtual*)pObj->mp58[i])->fn08();
             i++;
         }
@@ -608,10 +627,11 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
     }
 
     {
-        u8 index = *(u8*)pObj;
-        s16 i = lbl_80387E58[index + 0xC];
+        s16* pStart = pTable + 0xC;
+        s16* pEnd = pTable + 0x12;
+        s32 i = pStart[*(u8*)pObj];
 
-        while (i <= lbl_80387E58[index + 0x12]) {
+        while (i <= pEnd[*(u8*)pObj]) {
             ((UnkVirtual*)pObj->mpA0[i])->fn08();
             i++;
         }
@@ -625,8 +645,9 @@ extern "C" void fn_801F5C00(Unk801F44C4* pObj) {
 /**
  * @brief Draws or captures based on the global state
  */
-// TODO(fork): 93.32% registers: retail keeps pObj in r31 and the table base in r30 (ours swaps the two) and reads
-// the loop bound through a per-block s16* pointer; its indirect calls also reuse r12 for both loads
+// TODO(fork): 97.77% registers: the words are right; retail keeps the table base in r30 and the entry counter in
+// r28 where we use r28 and r30, and its capture block keeps the DataEfb pointer in r30 over the texture buffer
+// literal in r29, ours the reverse.
 extern "C" void fn_801F5724(Unk801F44C4* pObj) {
     s16* pTable = lbl_80387E58;
 
@@ -639,10 +660,10 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
     s32 state = lbl_804BDC0C;
 
     if (state == 1) {
-        u8 index = *(u8*)pObj;
-        s32 i = pTable[index];
+        s16* pEnd = pTable + 6;
+        s32 i = pTable[*(u8*)pObj];
 
-        while (i <= pTable[index + 6]) {
+        while (i <= pEnd[*(u8*)pObj]) {
             ((UnkSubVt*)pObj->mp58[i])->unk18();
             i++;
         }
@@ -657,10 +678,10 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
         }
 
         {
-            u8 index2 = *(u8*)pObj;
-            s32 k = pTable[index2 + 0xC];
+            s16* pEnd = pTable + 0x12;
+            s32 k = pTable[*(u8*)pObj + 0xC];
 
-            while (k <= pTable[index2 + 0x12]) {
+            while (k <= pEnd[*(u8*)pObj]) {
                 ((UnkSubVt*)pObj->mpA0[k])->unk18();
                 k++;
             }
@@ -674,8 +695,10 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
             if (pObj->mB0 == 0) {
                 pObj->mAC = 0;
 
-                for (u8 i = 0; i < 0x1F; i++) {
-                    u8* pView = *(u8**)((u8*)spCurrent__13RPGrpRenderer + i * 4 + 0x14);
+                u8* pView;
+
+                for (int i = 0; i < 0x1F; i++) {
+                    pView = *(u8**)((u8*)spCurrent__13RPGrpRenderer + (u8)i * 4 + 0x14);
 
                     if (pView != NULL && (*(u16*)(pView + 0x4) & 1) != 0) {
                         pObj->mAC |= 1 << i;
@@ -684,8 +707,10 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
                 return;
             }
 
-            for (u8 i = 0; i < 0x1F; i++) {
-                u8* pView = *(u8**)((u8*)spCurrent__13RPGrpRenderer + i * 4 + 0x14);
+            u8* pView;
+
+            for (int i = 0; i < 0x1F; i++) {
+                pView = *(u8**)((u8*)spCurrent__13RPGrpRenderer + (u8)i * 4 + 0x14);
 
                 if (pView != NULL && (pObj->mAC & (1 << i)) != 0) {
                     *(u16*)(pView + 0x4) &= 0xFFFE;
@@ -709,10 +734,10 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
                     EGG::TextureBuffer* pTex;
 
                     pObj->mB0 = 1;
-                    pTex = EGG::TextureBuffer::alloc((u16)(s32)data.vp.width,
-                                                     (u16)(s32)data.vp.height, GX_TF_RGBA8);
+                    pTex = EGG::TextureBuffer::alloc((u16)data.vp.width,
+                                                     (u16)data.vp.height, GX_TF_RGBA8);
                     pObj->mpB4 = pTex;
-                    pTex->capture((u16)(s32)data.vp.x, (u16)(s32)data.vp.y, false, -1);
+                    pTex->capture((u16)data.vp.x, (u16)data.vp.y, false, -1);
                     return;
                 }
 
@@ -720,8 +745,8 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
                     EGG::Screen screen(*pScreen);
                     nw4r::math::MTX34 mtx;
 
-                    screen.SetNearZ(lbl_804C204C);
-                    screen.SetFarZ(lbl_804C2050);
+                    screen.SetNearZ(0.0f);
+                    screen.SetFarZ(1.0f);
                     screen.SetCanvasMode(EGG::Frustum::CANVAS_LU);
                     screen.SetProjectionType(EGG::Frustum::PROJ_ORTHO);
                     screen.EGG::Screen::SetProjectionGX();
@@ -735,8 +760,8 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
             }
         } else if (state == 3) {
             if (pObj->mB0 != 0) {
-                for (u8 i = 0; i < 0x1F; i++) {
-                    u8* pView = *(u8**)((u8*)spCurrent__13RPGrpRenderer + i * 4 + 0x14);
+                for (int i = 0; i < 0x1F; i++) {
+                    u8* pView = *(u8**)((u8*)spCurrent__13RPGrpRenderer + (u8)i * 4 + 0x14);
 
                     if (pView != NULL && (pObj->mAC & (1 << i)) != 0) {
                         *(u16*)(pView + 0x4) |= 1;
@@ -748,72 +773,74 @@ extern "C" void fn_801F5724(Unk801F44C4* pObj) {
 }
 
 /**
+ * @brief Finds the slot that holds an id, or gives the id the next slot
+ *
+ * @param pObj Object
+ * @param id Slot id
+ * @return Slot index
+ */
+// fabricated
+static inline u8 GetEntryIndex(Unk801F44C4* pObj, u32 id) {
+    for (s32 i = 0; i < 3; i++) {
+        if (id == pObj->mEntries[i].m09) {
+            return i;
+        }
+    }
+
+    s32 index = pObj->mEntries[0].m01;
+    pObj->mEntries[index].m09 = id;
+    pObj->mEntries[0].m01 = (pObj->mEntries[0].m01 + 1) % 3;
+    return index;
+}
+
+// TODO(fork): 99.25% registers: one temporary of the slot lookup is r7 in retail
+// and r6 here.
+/**
  * @brief Sets a flag of the state object of a slot
  */
-extern "C" void fn_801F5634(Unk801F44C4* pObj, u8 id, s32 value) {
-    // TODO(fork): 96.50% registers: retail truncates the slot index to a byte
-    // at the call and at the entry lookup; mwcc elides both here.
-    u8 index;
-
-    if (id == pObj->mEntries[0].m09) {
-        index = 0;
-    } else if (id == pObj->mEntries[1].m09) {
-        index = 1;
-    } else if (id == pObj->mEntries[2].m09) {
-        index = 2;
-    } else {
-        index = pObj->mEntries[0].m01;
-        pObj->mEntries[index].m09 = id;
-        pObj->mEntries[0].m01 = (pObj->mEntries[0].m01 + 1) % 3;
-    }
+extern "C" void fn_801F5634(Unk801F44C4* pObj, u8 id, s32 value,
+                            const u8* /* pColor */) {
+    u8 index = GetEntryIndex(pObj, id);
     ((UnkVirtual*)pObj->mp4C)->fn10(index, lbl_804C2040[value]);
-    pObj->mEntries[index].m14 |= 1;
-    *(u16*)&pObj->mEntries[index].mp04->m04 |= 1;
+    UnkEntry* pEntry = &pObj->mEntries[index];
+    pEntry->m14 |= 1;
+    pEntry->mpView->SetFlags(RPGrpView::EFlag_SysCalc);
 }
 
 extern "C" s32 fn_801F560C(Unk801F44C4* pObj) {
     UnkSub* pSub = pObj->mp4C;
 
-    return pSub->m04 != 1 && pSub->m08 != 1;
+    return pSub->mState.mState != EUnkSubState_Active && pSub->mState.mNextState != EUnkSubState_Active;
 }
 
 /**
  * @brief Sets a flag of the state object of a slot
  */
-extern "C" void fn_801F5524(Unk801F44C4* pObj, u8 id, u8 value) {
-    s32 index;
-
-    if (id == pObj->mEntries[0].m09) {
-        index = 0;
-    } else if (id == pObj->mEntries[1].m09) {
-        index = 1;
-    } else if (id == pObj->mEntries[2].m09) {
-        index = 2;
-    } else {
-        index = pObj->mEntries[0].m01;
-        pObj->mEntries[index].m09 = id;
-        pObj->mEntries[0].m01 = (pObj->mEntries[0].m01 + 1) % 3;
-    }
+extern "C" void fn_801F5524(Unk801F44C4* pObj, u8 id, u32 value) {
+    u8 index = GetEntryIndex(pObj, id);
     ((UnkVirtual*)pObj->mp50)->fn1C(index, value);
-    pObj->mEntries[index].m14 |= 2;
-    *(u16*)&pObj->mEntries[index].mp04->m04 |= 1;
+
+    UnkEntry* pEntry = &pObj->mEntries[index];
+    pEntry->m14 |= 2;
+    pEntry->mpView->SetFlags(RPGrpView::EFlag_SysCalc);
 }
 
 extern "C" s32 fn_801F54FC(Unk801F44C4* pObj) {
     UnkSub* pSub = pObj->mp50;
 
-    return pSub->m04 != 1 && pSub->m08 != 1;
+    return pSub->mState.mState != EUnkSubState_Active && pSub->mState.mNextState != EUnkSubState_Active;
 }
 
 /**
  * @brief Tests whether the state object of the slot is busy
  */
 extern "C" s32 fn_801F54B8(Unk801F44C4* pObj) {
+    s32 busy;
     UnkSub* pSub = pObj->mp50;
     s32 result = 0;
-    s32 busy = 0;
+    busy = 0;
 
-    if (pSub->m04 == 1 || pSub->m08 == 1) {
+    if (pSub->mState.mState == EUnkSubState_Active || pSub->mState.mNextState == EUnkSubState_Active) {
         busy = 1;
     }
     if (busy != 0 && *(u8*)&pSub->m44 != 0) {
@@ -830,26 +857,14 @@ extern "C" s32 fn_801F54B8(Unk801F44C4* pObj) {
  * @param viewA Index of the first view
  * @param viewB Index of the second view
  */
-// TODO(fork): 97.79% registers: the frame and every instruction now match; retail
-// colours viewA's register below index/pSub/i where this body takes the top one,
-// and masks the slot index to a byte before the call and the entry lookup.
+// TODO(fork): 99.38% registers: the frame and every instruction now match; retail keeps viewA in r28 and the panel
+// in r30, ours the mirror pair, and its view pointer sits below its 0x1F loop counter.
 extern "C" void fn_801F5298(Unk801F44C4* pObj, u8 id, u8 viewA, u8 viewB) {
-    s32 index;
-    RPSportsWipePanel* pSub;
     UnkEntry* pEntry;
     s32 i;
+    RPSportsWipePanel* pSub;
 
-    if (id == pObj->mEntries[0].m09) {
-        index = 0;
-    } else if (id == pObj->mEntries[1].m09) {
-        index = 1;
-    } else if (id == pObj->mEntries[2].m09) {
-        index = 2;
-    } else {
-        index = pObj->mEntries[0].m01;
-        pObj->mEntries[index].m09 = id;
-        pObj->mEntries[0].m01 = (pObj->mEntries[0].m01 + 1) % 3;
-    }
+    u8 index = GetEntryIndex(pObj, id);
 
     pObj->mp54->unk1C(index, 0);
 
@@ -869,7 +884,7 @@ extern "C" void fn_801F5298(Unk801F44C4* pObj, u8 id, u8 viewA, u8 viewB) {
 
     pEntry = &pObj->mEntries[index];
     pEntry->m14 |= 4;
-    *(u16*)&pEntry->mp04->m04 |= 1;
+    pEntry->mpView->SetFlags(RPGrpView::EFlag_SysCalc);
 }
 
 extern "C" void fn_801F5248(Unk801F44C4* pObj) {
@@ -902,25 +917,6 @@ extern "C" u8 fn_801F5240(Unk801F44C4* pObj) {
  */
 // TODO(fork): 75.87% registers: the fanfare inline loads the vtable after its
 // BGM check in retail and before it here; slot index keeps its byte truncation.
-// fabricated: the entry lookup repeats in six functions of this unit; a real
-// helper name is unknown, but the inlined byte return is what retail's join
-// mask shows.
-static inline u8 GetEntryIndex(Unk801F44C4* pObj, u8 id) {
-    if (id == pObj->mEntries[0].m09) {
-        return 0;
-    }
-    if (id == pObj->mEntries[1].m09) {
-        return 1;
-    }
-    if (id == pObj->mEntries[2].m09) {
-        return 2;
-    }
-    u8 index = pObj->mEntries[0].m01;
-    pObj->mEntries[index].m09 = id;
-    pObj->mEntries[0].m01 = (pObj->mEntries[0].m01 + 1) % 3;
-    return index;
-}
-
 extern "C" void fn_801F5014(Unk801F44C4* pObj, u8 id, u32 result,
                             s32 playSound, f32 frame1, f32 frame2) {
     UnkSub* pSub;
@@ -934,17 +930,11 @@ extern "C" void fn_801F5014(Unk801F44C4* pObj, u8 id, u32 result,
     pSub->m24 = index;
     pSub->m30f = frame1;
     pSub->m34 = frame2;
-    pSub->m10 = -1;
-    pSub->m0C = -1;
-    pSub->m18 = 0.0f;
-    pSub->m14 = 0.0f;
-    pSub->m1C = 0;
-    pSub->m08 = 1;
-    pSub->m04 = 1;
+    pSub->mState.Reset(EUnkSubState_Active);
 
     pEntry->m14 |= 8;
     pEntry->m16 = result;
-    *(u16*)&pEntry->mp04->m04 |= 1;
+    pEntry->mpView->SetFlags(RPGrpView::EFlag_SysCalc);
 
     if (playSound == 0) {
         return;
@@ -993,8 +983,8 @@ extern "C" s32 fn_801F4FA8(Unk801F44C4* pObj, u32 index) {
     UnkSub* pSub = pObj->mp58[index];
     s32 result = 0;
 
-    if (pSub->m04 != 1) {
-        if (pSub->m08 != 1) {
+    if (pSub->mState.mState != EUnkSubState_Active) {
+        if (pSub->mState.mNextState != EUnkSubState_Active) {
             result = 1;
         }
     }
@@ -1029,17 +1019,11 @@ extern "C" void fn_801F4EB0(Unk801F44C4* pObj, u8 padId, s16 slot,
     pState->m24 = (s16)index;
     pState->m30f = field30;
     pState->m34 = field34;
-    pState->m10 = -1;
-    pState->m0C = -1;
-    pState->m18 = lbl_804C204C;
-    pState->m14 = lbl_804C204C;
-    pState->m1C = 0;
-    pState->m08 = 1;
-    pState->m04 = 1;
+    pState->mState.Reset(EUnkSubState_Active);
 
     pObj->mEntries[index].m14 |= 0x10;
     *(s16*)((u8*)&pObj->mEntries[index] + 0x18) = slot;
-    pObj->mEntries[index].mp04->m04lo |= 1;
+    pObj->mEntries[index].mpView->SetFlags(RPGrpView::EFlag_SysCalc);
 }
 
 /**
@@ -1049,19 +1033,14 @@ extern "C" s32 fn_801F4E7C(Unk801F44C4* pObj, u32 index) {
     UnkSub* pSub = pObj->mpA0[index];
     s32 result = 0;
 
-    if (pSub->m04 != 1) {
-        if (pSub->m08 != 1) {
+    if (pSub->mState.mState != EUnkSubState_Active) {
+        if (pSub->mState.mNextState != EUnkSubState_Active) {
             result = 1;
         }
     }
     return result;
 }
 
-// TODO(fork): 92.82% registers: the entry search, the modulo-3 advance and every
-// store of the state object match retail; left are the register homes of the
-// entry index (retail keeps it in r9 across the search, mwcc in r0) and the
-// order in which the three constants of the state object's stores are set up,
-// which also costs two instructions (76 against 78).
 /**
  * @brief Binds a controller to one of the three entries of this object, then
  * fills the state object from the two player records
@@ -1074,8 +1053,8 @@ extern "C" s32 fn_801F4E7C(Unk801F44C4* pObj, u32 index) {
  * @param field30 Stored at 0x30 of the state object
  * @param field34 Stored at 0x34 of the state object
  */
-extern "C" void fn_801F4D44(Unk801F44C4* pObj, u8 padId, UnkSub* pIn,
-                            UnkSub* pOut, s32 arg4, f32 field30, f32 field34) {
+extern "C" void fn_801F4D44(Unk801F44C4* pObj, u8 padId, UnkPair* pIn,
+                            UnkPair* pOut, s32 arg4, f32 field30, f32 field34) {
     u8 index = GetEntryIndex(pObj, padId);
 
     UnkSub* pState = pObj->mpA8;
@@ -1083,32 +1062,21 @@ extern "C" void fn_801F4D44(Unk801F44C4* pObj, u8 padId, UnkSub* pIn,
     pState->m24 = index;
     pState->m30f = field30;
     pState->m34 = field34;
-    pState->m10 = -1;
-    pState->m0C = -1;
-    pState->m18 = lbl_804C204C;
-    pState->m14 = lbl_804C204C;
-    pState->m1C = 0;
-    pState->m08 = 1;
-    pState->m04 = 1;
+    pState->mState.Reset(EUnkSubState_Active);
     pState->m41 = -1;
-    pState->m48 = pIn->m00;
-    pState->m44 = pOut->m00;
+    for (s32 i = 0; i < 2; i++) {
+        pState->mPair[i].mIn = pIn->mValues[i];
+        pState->mPair[i].mOut = pOut->mValues[i];
 
-    if (pOut->m00 != pIn->m00) {
-        pState->m41 = 0;
-    }
-
-    pState->m50 = pIn->m04;
-    pState->m4C = pOut->m04;
-
-    if (pOut->m04 != pIn->m04) {
-        pState->m41 = 1;
+        if (pOut->mValues[i] != pIn->mValues[i]) {
+            pState->m41 = i;
+        }
     }
 
     pState->m58 = arg4;
 
     pObj->mEntries[index].m14 |= 0x20;
-    pObj->mEntries[index].mp04->m04lo |= 1;
+    pObj->mEntries[index].mpView->SetFlags(RPGrpView::EFlag_SysCalc);
 }
 
 /**
@@ -1122,13 +1090,7 @@ extern "C" void fn_801F4D34(Unk801F44C4* pObj) {
  * @brief Resets the state of the state object
  */
 extern "C" void fn_801F4D00(UnkSub* pSub) {
-    pSub->m10 = -1;
-    pSub->m0C = -1;
-    pSub->m18 = 0.0f;
-    pSub->m14 = 0.0f;
-    pSub->m1C = 0;
-    pSub->m08 = 0;
-    pSub->m04 = 0;
+    pSub->mState.Reset(EUnkSubState_Idle);
     pSub->m24 = -1;
     pSub->m26 = -1;
 }
@@ -1137,24 +1099,7 @@ extern "C" void fn_801F4D00(UnkSub* pSub) {
  * @brief Advances the state of the state object
  */
 extern "C" void fn_801F4C88(UnkSub* pSub) {
-    pSub->m18 = pSub->m14;
-    s32 next = pSub->m08;
-    if (next != -1) {
-        if (next != pSub->m04) {
-            pSub->m0C = pSub->m04;
-            pSub->m04 = next;
-        }
-        pSub->m08 = -1;
-    }
-    if (pSub->m04 != pSub->m0C) {
-        pSub->m18 = 0.0f;
-        pSub->m10 = pSub->m0C;
-        pSub->m14 = 0.0f;
-        pSub->m1C = 0;
-    } else {
-        pSub->m14 = pSub->m14 + lbl_804C2050;
-    }
-    pSub->m0C = pSub->m04;
+    pSub->mState.Calc(1.0f);
 }
 
 /**
@@ -1163,13 +1108,7 @@ extern "C" void fn_801F4C88(UnkSub* pSub) {
 extern "C" void fn_801F4C14(UnkSub* pSub) {
     RPSportsWipeId id;
 
-    pSub->m10 = -1;
-    pSub->m0C = -1;
-    pSub->m18 = 0.0f;
-    pSub->m14 = 0.0f;
-    pSub->m1C = 0;
-    pSub->m08 = 0;
-    pSub->m04 = 0;
+    pSub->mState.Reset(EUnkSubState_Idle);
     pSub->m24 = -1;
     pSub->m26 = -1;
     pSub->m2C = 0;
@@ -1184,38 +1123,14 @@ extern "C" void fn_801F4C14(UnkSub* pSub) {
 /**
  * @brief Advances the state object by one frame
  */
-// TODO(fork): 98.56% registers: retail reads m04 twice, once for the switch and once
-// for the store to m0C (one instruction more than this body, which mwcc common-subexpressions)
-// and the vtable call loads its base into r12 where this body uses r5.
 extern "C" void fn_801F4A98(UnkSub* pSub) {
-    s32 next = pSub->m08;
-    pSub->m18 = pSub->m14;
-    if (next != -1) {
-        if (next != pSub->m04) {
-            pSub->m0C = pSub->m04;
-            pSub->m04 = next;
-        }
-        pSub->m08 = -1;
-    }
+    pSub->mState.Calc(1.0f);
+    s32 frame = (s32)pSub->mState.mTimer;
 
-    if (pSub->m04 != pSub->m0C) {
-        f32 zero = lbl_804C204C;
-        pSub->m10 = pSub->m0C;
-        pSub->m18 = zero;
-        pSub->m14 = zero;
-        pSub->m1C = 0;
-    } else {
-        pSub->m14 += lbl_804C2050;
-    }
-
-    s32 state = pSub->m04;
-    pSub->m0C = pSub->m04;
-    s32 frame = (s32)pSub->m14;
-
-    switch (state) {
+    switch (pSub->mState.mState) {
     case 0:
         if (frame == 0) {
-            pSub->m34 = lbl_804C204C;
+            pSub->m34 = 0.0f;
         }
         ((UnkSubVt*)pSub)->unk28(frame);
         return;
@@ -1225,7 +1140,7 @@ extern "C" void fn_801F4A98(UnkSub* pSub) {
         }
         if (((UnkSubVt*)pSub)->unk24(frame) != 0 ||
             (pSub->m2C >= 0 && pSub->m2C <= frame)) {
-            pSub->m08 = 0;
+            pSub->mState.mNextState = EUnkSubState_Idle;
         }
         return;
     }
@@ -1235,8 +1150,8 @@ extern "C" void fn_801F4A98(UnkSub* pSub) {
  * @brief Starts the state object on an entry with an explicit colour
  */
 extern "C" void fn_801F4A34(UnkSub* pSub, s16 entry, s16 duration, const u8* pColor) {
-    pSub->m08 = -1;
-    pSub->m04 = -1;
+    pSub->mState.mNextState = EUnkSubState_None;
+    pSub->mState.mState = EUnkSubState_None;
     u8 r = pColor[0];
     u8 g = pColor[1];
     u8 b = pColor[2];
@@ -1248,13 +1163,7 @@ extern "C" void fn_801F4A34(UnkSub* pSub, s16 entry, s16 duration, const u8* pCo
     pSub->m2F = g;
     pSub->m30 = b;
     pSub->m31 = a;
-    pSub->m10 = -1;
-    pSub->m0C = -1;
-    pSub->m18 = 0.0f;
-    pSub->m14 = 0.0f;
-    pSub->m1C = 0;
-    pSub->m08 = 1;
-    pSub->m04 = 1;
+    pSub->mState.Reset(EUnkSubState_Active);
 }
 
 /**
@@ -1264,26 +1173,14 @@ extern "C" void fn_801F49F8(UnkSub* pSub, s16 entry, s8 player) {
     pSub->m24 = entry;
     pSub->m26 = player;
     pSub->m2C = -1;
-    pSub->m10 = -1;
-    pSub->m0C = -1;
-    pSub->m18 = 0.0f;
-    pSub->m14 = 0.0f;
-    pSub->m1C = 0;
-    pSub->m08 = 1;
-    pSub->m04 = 1;
+    pSub->mState.Reset(EUnkSubState_Active);
 }
 
 /**
  * @brief Initialises the state object
  */
 extern "C" void fn_801F4984(UnkSub* pSub) {
-    pSub->m10 = -1;
-    pSub->m0C = -1;
-    pSub->m18 = 0.0f;
-    pSub->m14 = 0.0f;
-    pSub->m1C = 0;
-    pSub->m08 = 0;
-    pSub->m04 = 0;
+    pSub->mState.Reset(EUnkSubState_Idle);
     pSub->m24 = -1;
     pSub->m26 = -1;
     pSub->m2C = 0;
@@ -1307,6 +1204,10 @@ extern "C" s32 fn_801F4944(Unk801F44C4* pObj) {
     return 0;
 }
 
+// TODO(fork): 94.85% registers: the model slot is read back through a local
+// base and the manager is named before the file lookup as retail does; left is
+// the allocator's colouring only (pObj in r23 against retail's r30, handle r30
+// against r28, pAnm r29 against r27, the draw scene constant r31 against r29).
 /**
  * @brief Constructs the wipe replay object and its three models
  *
@@ -1327,40 +1228,48 @@ extern "C" RPSportsWipeReplayObj* fn_801F44C4(RPSportsWipeReplayObj* pObj,
     pObj->mUnk10 = -1;
     pObj->mUnkC = -1;
     pObj->mUnk4 = -1;
-    pObj->mUnk18 = lbl_804C204C;
-    pObj->mUnk14 = lbl_804C204C;
+    pObj->mUnk18 = 0.0f;
+    pObj->mUnk14 = 0.0f;
     pObj->mUnk1C = 0;
     pObj->mUnk24 = -1;
     pObj->mUnk26 = -1;
     pObj->mpVtbl = lbl_803C2C68;
     pObj->mUnk44 = 0;
 
+    const char** pModelName = lbl_803C29B0;
+    const char** pChrName = lbl_803C29B0 + 6;
+    const char** pColorName = lbl_803C29B0 + 3;
+    RPGrpModel** ppModels = pObj->mppModels;
     for (i = 0; i < 3; i++) {
         EGG::Archive* pArchive =
             i == 0 ? RPSysResourceManager::instance()->GetStaticCommonArchive()
                    : RPSysResourceManager::instance()->GetStaticLocalArchive();
+        RPGrpModelResManager* pMgr = RPGrpModelResManager::GetCurrent();
         void* pFile = RPSysResourceManager::GetFileFromArchive(
-            pArchive, lbl_803C29B0[i], NULL);
+            pArchive, *pModelName, NULL);
 
-        handle = RPGrpModelResManager::GetCurrent()->CreateData(
+        handle = pMgr->CreateData(
             RPGrpModelResManager::Type_ResFile, pFile);
-        pModel = RPGrpModel::Construct(handle, lbl_803C29B0[6 + i], 3, 0, 0);
+        pModel = RPGrpModel::Construct(handle, *pChrName, 3, 0, 0);
 
-        pObj->mppModels[i] = pModel;
+        ppModels[i] = pModel;
         pModel->SetDrawScene(7);
-        pAnm = pModel->GetModelAnm();
+        pAnm = ppModels[i]->GetModelAnm();
 
         // TODO(fork): the target calls a binding hook through a second vtable
         // at 0x68 of the animation object; its class is not identified yet.
         pAnm->CreateBuffer(RPGrpModelAnm::Anm_Chr, 1);
         pAnm->RegistFromResFile(RPGrpModelAnm::Anm_Chr, 0, handle,
-                                lbl_803C29B0[3 + i]);
+                                *pColorName);
         pAnm->CreateBuffer(RPGrpModelAnm::Anm_Clr, 1);
         pAnm->RegistFromResFile(RPGrpModelAnm::Anm_Clr, 0, handle,
-                                lbl_803C29B0[6 + i]);
+                                *pChrName);
         pAnm->CreateBuffer(RPGrpModelAnm::Anm_TexSrt, 1);
         pAnm->RegistFromResFile(RPGrpModelAnm::Anm_TexSrt, 0, handle,
-                                lbl_803C29B0[6 + i]);
+                                *pChrName);
+        pModelName++;
+        pChrName++;
+        pColorName++;
     }
 
     return pObj;
@@ -1372,14 +1281,32 @@ extern "C" RPSportsWipeReplayObj* fn_801F44C4(RPSportsWipeReplayObj* pObj,
  * @param pObj Wipe object
  */
 struct Unk801F469C : RPSportsWipeState {
+    Unk801F469C(RPSportsWipeEntry* pEntries);
+
     void* mpVtbl;                   // at 0x28
     s16 mUnk2C;                     // at 0x2C
     u8 mId[4];                      // at 0x2E (colour blended with the wipe)
     char unk32[0x34 - 0x32];         // at 0x32
-    f32 mUnk34;                     // at 0x34 (blend of mId towards lbl_804C2090)
+    f32 mUnk34;                     // at 0x34 (blend of mId towards 255.0f)
     RPGrpCaptureTexture* mpCapture; // at 0x38 (texture the draw pass shows)
     RPGrpScreen* mpScreen;          // at 0x3C (screen the texture was captured from)
 };
+
+Unk801F469C::Unk801F469C(RPSportsWipeEntry* pEntries) {
+    mpVtbl = lbl_803C2CF0;
+    mpEntries = pEntries;
+    mpUnk20 = lbl_803C2D08;
+    mUnk8 = -1;
+    mUnk10 = -1;
+    mUnkC = -1;
+    mUnk4 = -1;
+    mUnk18 = 0.0f;
+    mUnk14 = 0.0f;
+    mUnk1C = 0;
+    mUnk24 = -1;
+    mUnk26 = -1;
+    mpVtbl = lbl_803C2C94;
+}
 
 // TODO(fork): 98.45% registers: the blend block's FPR map differs (retail keeps
 // the magic double in f2, the channels in f3/f6/f7 and the blend in f8) and the
@@ -1434,10 +1361,10 @@ extern "C" void fn_801F469C(Unk801F469C* pObj) {
     f32 b = pObj->mId[2];
     f32 alpha = 0.0f;
 
-    color.r = lbl_804C2090 * inv + r * blend;
-    color.g = lbl_804C2090 * inv + g * blend;
-    color.b = lbl_804C2090 * inv + b * blend;
-    color.a = lbl_804C2090 * inv + alpha * blend;
+    color.r = 255.0f * inv + r * blend;
+    color.g = 255.0f * inv + g * blend;
+    color.b = 255.0f * inv + b * blend;
+    color.a = 255.0f * inv + alpha * blend;
 
     EGG::DrawGX::DrawDL(EGG::DrawGX::DL_SCREEN_TEXTURE, mtx, color);
 }
@@ -1447,37 +1374,25 @@ extern "C" void fn_801F469C(Unk801F469C* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 75.57% big: the 0xB0-byte replay panel (mp54) is missing because
-// its constructor is only declared inside RPSportsLytWipeReplay.cpp; the rest
-// of the difference is register allocation.
+// TODO(fork): 96.23% registers: the slot loops keep their table-bound pointers
+// now; left is the register swap of the capture object and its screen (retail
+// r28/r29 against ours r29/r28) and the base copy of the first loop's start.
 extern "C" void fn_801F63CC(Unk801F44C4* pObj) {
     s16* pTable = lbl_80387E58;
+    RPGrpModelResManager* pMgr = RPGrpModelResManager::GetCurrent();
     void* pFile = RPSysResourceManager::GetFileFromArchive(
         RPSysResourceManager::instance()->GetStaticCommonArchive(),
         lbl_80387EA0 + 0x602, NULL);
-    RPGrpHandle handle = RPGrpModelResManager::GetCurrent()->CreateData(
+    RPGrpHandle handle = pMgr->CreateData(
         RPGrpModelResManager::Type_ResFile, pFile, 0);
 
     RPGrpLightManager* pLightMgr =
         (RPGrpLightManager*)fn_801ADE90(RPGrpModelManager::GetCurrent(), 7);
 
-    pLightMgr->LoadScnLight(handle, lbl_80387EA0 + 0x617, lbl_804C204C, -1);
+    pLightMgr->LoadScnLight(handle, lbl_80387EA0 + 0x617, 0.0f, -1);
 
-    Unk801F469C* pCapture = new Unk801F469C;
+    Unk801F469C* pCapture = new Unk801F469C((RPSportsWipeEntry*)pObj);
 
-    pCapture->mpVtbl = lbl_803C2CF0;
-    pCapture->mpEntries = (RPSportsWipeEntry*)pObj;
-    pCapture->mpUnk20 = lbl_803C2D08;
-    pCapture->mUnk8 = -1;
-    pCapture->mUnk10 = -1;
-    pCapture->mUnkC = -1;
-    pCapture->mUnk4 = -1;
-    pCapture->mUnk18 = lbl_804C204C;
-    pCapture->mUnk14 = lbl_804C204C;
-    pCapture->mUnk1C = 0;
-    pCapture->mUnk24 = -1;
-    pCapture->mUnk26 = -1;
-    pCapture->mpVtbl = lbl_803C2C94;
     pCapture->mpScreen = new RPGrpScreen(RPGrpScreen::GetRootScreen());
     pCapture->mpCapture =
         new RPGrpCaptureTexture(pCapture->mpScreen, GX_TF_RGB565, 0);
@@ -1489,18 +1404,21 @@ extern "C" void fn_801F63CC(Unk801F44C4* pObj) {
             (RPSportsWipeReplayObj*)::operator new(0x48);
 
         if (pReplay != NULL) {
-            fn_801F44C4(pReplay, (RPSportsWipeEntry*)pObj);
+            pReplay = fn_801F44C4(pReplay, (RPSportsWipeEntry*)pObj);
         }
         pObj->mp50 = (UnkSub*)pReplay;
     }
 
-    // TODO(fork): if m00 is 0 or 3, mp54 = new WipeReplayObj((u8*)pObj)
-    // (0xB0 bytes, constructor private to RPSportsLytWipeReplay.cpp).
+    if (pObj->mEntries[0].m00 == 3 || pObj->mEntries[0].m00 == 0) {
+        pObj->mpReplay = new WipeReplayObj((u8*)pObj);
+    }
 
     {
-        s32 slot = pTable[pObj->mEntries[0].m00];
+        s16* pStart = pTable;
+        s16* pEnd = pTable + 6;
+        s32 slot = pStart[pObj->mEntries[0].m00];
 
-        while (slot <= pTable[pObj->mEntries[0].m00 + 6]) {
+        while (slot <= pEnd[pObj->mEntries[0].m00]) {
             UnkSub* pSub = (UnkSub*)::operator new(0x4C);
             if (pSub != NULL) {
                 pSub = (UnkSub*)fn_801F2FB4(pSub, pObj, slot);

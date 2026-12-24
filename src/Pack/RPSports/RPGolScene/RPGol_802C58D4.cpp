@@ -14,8 +14,6 @@ extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
 
 // Extern Data
 extern "C" f32 lbl_804C4BA0;
-extern "C" f32 lbl_804C4BA4;
-extern "C" f32 lbl_804C4BA8;
 extern "C" void* lbl_804BF868;
 
 /**
@@ -63,9 +61,8 @@ extern "C" BOOL fn_802C5A14(RPGolCameraC5B10* pObj) {
  * @param pObj Camera object
  * @return Depth ratio in [0, 1], or 0 when the point is behind the near plane
  */
-// TODO(fork): 99% registers: the FPR holding the square root differs (f3 in
-// retail, f4 here). The constants are externs because the 0.0, 0.005 and 1.0
-// operations stay unfolded in retail.
+// The constants are externs because the 0.0, 0.005 and 1.0 operations stay
+// unfolded in retail.
 extern "C" f32 fn_802C58D4(RPGolCameraC5B10* pObj) {
     nw4r::math::VEC3 v;
 
@@ -78,8 +75,9 @@ extern "C" f32 fn_802C58D4(RPGolCameraC5B10* pObj) {
     if (z < 1.0f) {
         f32 depth =
             nw4r::math::FSqrt(x * x + y * y) / (-z * pObj->mFovY);
-        f32 t = lbl_804C4BA4;
-        f32 range = lbl_804C4BA8 - t;
+        f32 hi = 0.005f;
+        f32 t = 0.0f;
+        f32 range = hi - t;
 
         t = t == range ? t : t + (depth - t) * lbl_804C4BA0 / range;
 

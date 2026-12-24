@@ -14,7 +14,6 @@
 //! @brief Position shared by every instance
 extern f32 lbl_804A4770[3];
 //! @brief Layout resource names
-extern char lbl_8038BBD8[];
 //! @brief Sports context holding the scene's layout manager
 extern "C" u8* lbl_804BF768;
 
@@ -30,35 +29,6 @@ extern "C" void fn_8023191C(void* pMgr, const EGG::Vector3f* pSrc,
 struct Unk80242828Ctx {
     u8 pad_00[0x14]; // at 0x0
     void* mpUnk14;   // at 0x14
-};
-
-/**
- * @brief Node of the selector entry lists
- */
-struct Unk80242828Node {
-    Unk803C4C68** mpValue;      // at 0x0
-    Unk80242828Node* mpNext;    // at 0x4
-    Unk80242828Node* mpPrev;    // at 0x8
-};
-
-/**
- * @brief List of selector entries with its free node pool
- */
-struct Unk80242828List {
-    u8 pad_00[0x8];              // at 0x0
-    Unk80242828Node mHead;       // at 0x8
-    u8 pad_14[0x18 - 0x14];      // at 0x14
-    Unk80242828Node* mpFreeNode; // at 0x18
-    u8 pad_1C[0x24 - 0x1C];      // at 0x1C
-    Unk80242828Node* mpNext;     // at 0x24
-};
-
-/**
- * @brief Holder of the two selector entry lists
- */
-struct Unk80242828Holder {
-    u8 pad_00[0xC];             // at 0x0
-    Unk80242828List* mpList[2]; // at 0xC
 };
 
 /**
@@ -112,13 +82,13 @@ Unk803C4C68::Unk803C4C68() {
 void Unk803C4C68::v0() {
     RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
     void* pFile = RPSysResourceManager::GetFileFromArchive(
-        RPUtlGameResourceMgr::instance()->getArchive(1), lbl_8038BBD8, NULL);
+        RPUtlGameResourceMgr::instance()->getArchive(1), "miss.arc", NULL);
 
     pAccessor->mountArchive(pFile, NULL);
-    mpObjs[0] = RPSysLayout::create(NULL, pAccessor, lbl_8038BBD8 + 9);
-    mpObjs[1] = ((RPSysLayout*)mpObjs[0])->findPane(lbl_8038BBD8 + 0x17);
-    mpObjs[2] = ((RPSysLayout*)mpObjs[0])->findTextBox(lbl_8038BBD8 + 0x27);
-    mpObjs[3] = ((RPSysLayout*)mpObjs[0])->findTextBox(lbl_8038BBD8 + 0x31);
+    mpObjs[0] = RPSysLayout::create(NULL, pAccessor, "miss_00.brlyt");
+    mpObjs[1] = ((RPSysLayout*)mpObjs[0])->findPane("N_arrowPoint_00");
+    mpObjs[2] = ((RPSysLayout*)mpObjs[0])->findTextBox("T_miss_00");
+    mpObjs[3] = ((RPSysLayout*)mpObjs[0])->findTextBox("T_miss_01");
 }
 
 /**
@@ -134,36 +104,6 @@ void Unk803C4C68::v1() {
 }
 
 /**
- * @brief Removes an entry from a selector list
- */
-// fabricated: the list node moves shared with the selector entries
-static inline bool RemoveEntry80242828(Unk80242828List* pList,
-                                       Unk80242828Node* pNode,
-                                       Unk803C4C68* pObj) {
-    while (pNode != NULL) {
-        if ((Unk803C4C68*)*pNode->mpValue == pObj) {
-            if (pNode->mpNext != NULL) {
-                pNode->mpNext->mpPrev = pNode->mpPrev;
-            }
-            if (pNode->mpPrev != NULL) {
-                pNode->mpPrev->mpNext = pNode->mpNext;
-            }
-            if (pNode == pList->mpNext) {
-                pList->mpNext = pList->mpNext->mpNext;
-            }
-            pNode->mpNext = pList->mpFreeNode;
-            pList->mpFreeNode = pNode;
-            return true;
-        }
-        pNode = pNode->mpNext;
-    }
-
-    return false;
-}
-
-// TODO(fork): 99.46% registers: only the holder and node registers swap (r7/r5 for r5/r7);
-// the inlined removal helper rotates the three list pointers.
-/**
  * @brief Advances this entry and moves it to the active list once
  */
 extern "C" void fn_80242828(Unk803C4C68* pObj) {
@@ -175,31 +115,7 @@ extern "C" void fn_80242828(Unk803C4C68* pObj) {
     }
 
     if (!(pObj->mFlags & 1)) {
-        Unk80242828Node* pNode;
-        Unk80242828List* pList;
-        Unk80242828Holder* pHolder;
-
-        pHolder = (Unk80242828Holder*)pObj->mpUnk2C;
-        pList = pHolder->mpList[0];
-        pNode = pList->mHead.mpNext;
-
-        if (RemoveEntry80242828(pList, pNode, pObj)) {
-            Unk80242828List* pActiveList = pHolder->mpList[1];
-            Unk80242828Node* pFreeNode = pActiveList->mpFreeNode;
-
-            if (pFreeNode != NULL) {
-                pActiveList->mpFreeNode = pFreeNode->mpNext;
-            }
-            if (pFreeNode != NULL) {
-                *pFreeNode->mpValue = pObj;
-                pFreeNode->mpNext = pActiveList->mHead.mpNext;
-                pFreeNode->mpPrev = &pActiveList->mHead;
-                if (pActiveList->mHead.mpNext != NULL) {
-                    pActiveList->mHead.mpNext->mpPrev = pFreeNode;
-                }
-                pActiveList->mHead.mpNext = pFreeNode;
-            }
-        }
+        pObj->mpPool->Release(pObj);
     }
 
     if (pObj->mpUnk34 != NULL) {

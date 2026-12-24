@@ -3,70 +3,10 @@
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSports/RPBsbScene/RPBsbField.h>
+#include <Pack/RPUtility/RPUtlBaseSequence.h>
 
 //! @addtogroup rp_bsb
 //! @{
-
-// Forward declarations
-struct Unk80265870Obj;
-
-/******************************************************************************
- *
- * Unk80265870ObjVt
- *
- ******************************************************************************/
-
-/**
- * @brief Virtual view of Unk80265870Obj for the state callbacks (table
- * lbl_803C5CE8)
- *
- * TODO(fork): placeholder name; only the slots the timer and callbacks call
- * are known, the rest are numbered by their slot offset.
- */
-class Unk80265870ObjVt {
-public:
-    char unk00[0x28]; // at 0x0
-
-    virtual void unk08(); // at 0x8
-    virtual void unk0C(); // at 0xC
-    virtual void unk10(); // at 0x10
-    virtual void unk14(); // at 0x14
-    virtual void unk18(); // at 0x18
-    virtual void unk1C(); // at 0x1C
-    virtual void unk20(); // at 0x20
-    virtual void unk24(); // at 0x24
-    virtual void unk28(); // at 0x28
-    virtual void unk2C(); // at 0x2C
-    virtual void unk30(); // at 0x30
-    virtual void unk34(); // at 0x34
-    virtual void unk38(); // at 0x38
-    virtual void unk3C(); // at 0x3C
-    virtual void unk40(); // at 0x40
-    virtual void unk44(); // at 0x44
-};
-
-//! Pointer to a virtual function of Unk80265870Obj
-typedef void (Unk80265870ObjVt::*Unk80265870Pmf)();
-
-/******************************************************************************
- *
- * Unk80265870State
- *
- ******************************************************************************/
-
-/**
- * @brief One of the six states the object below switches between (0x20 bytes)
- *
- * TODO(fork): placeholder; no function of this unit reads a state. The object's
- * constructor writes a vtable at 0x0, the owner at 0x4 and two member-function
- * pointers at 0x8 and 0x14 of each state.
- */
-struct Unk80265870State {
-    void* mpVtbl;             // at 0x0
-    Unk80265870Obj* mpOwner;  // at 0x4
-    Unk80265870Pmf mpCallback; // at 0x8
-    Unk80265870Pmf mpUpdate;   // at 0x14
-};
 
 /******************************************************************************
  *
@@ -141,27 +81,50 @@ struct Unk80265870Models;
 
 /******************************************************************************
  *
- * Unk80265870Score
+ * RPBsbScore
  *
  ******************************************************************************/
 
 /**
- * @brief Score table reached at 0x180 (0x68 bytes, vtable pointer at 0x0)
+ * @brief The count and the score table of a game (0x68 bytes)
  *
- * The two rows of ten counters are the ones RPBsb_80267B40.cpp sums as
- * fn_80267B40(pScore, row): its index arithmetic (row * 0x28 + 0x14) is the
- * same table this unit's SumRow walks.
- *
- * TODO(fork): placeholder; the counters have no recovered names.
+ * TODO(fork): placeholder names; no symbol in the binary names the class.
  */
-struct Unk80265870Score {
-    void* mpVtbl;           // at 0x0
-    s32 mUnk04;             // at 0x4 (state compared against 2)
-    s32 mUnk08;             // at 0x8
-    s32 mUnk0C;             // at 0xC
-    s32 mUnk10;             // at 0x10
-    s32 mRows[2][10];       // at 0x14
-    s32 mUnk64;             // at 0x64
+class RPBsbScore {
+public:
+    RPBsbScore() {
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < INNING_MAX; j++) {
+                mRuns[i][j] = 0;
+            }
+        }
+    }
+
+    virtual ~RPBsbScore(); // at 0x8
+
+    //! Starts a new game
+    void reset() {
+        mStrikes = 0;
+        mBalls = 0;
+        mOuts = 0;
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < INNING_MAX; j++) {
+                mRuns[i][j] = 0;
+            }
+        }
+        mInning = 1;
+        mBottom = 0;
+    }
+
+public:
+    enum { INNING_MAX = 9 };
+
+    s32 mStrikes;     // at 0x4
+    s32 mBalls;       // at 0x8
+    s32 mOuts;        // at 0xC
+    s32 mRuns[2][10]; // at 0x10 (by side and inning, the first inning is 1)
+    s32 mInning;      // at 0x60
+    s32 mBottom;      // at 0x64 (1 in the second half of an inning)
 };
 
 /******************************************************************************
@@ -194,7 +157,7 @@ struct Unk80265870BoxList {
 /**
  * @brief Object reached at 0xF0 that tests a field against its boxes
  *
- * fn_80271178 (RPBsb_80270E1C.cpp) reads the same 0x100 pointer and calls
+ * fn_80271178 (RPBsbGame.cpp) reads the same 0x100 pointer and calls
  * fn_8025733C/fn_8025728C on its first entry.
  *
  * TODO(fork): placeholder; only the pointer at 0x100 is known.
@@ -211,59 +174,77 @@ struct Unk80265870Judge {
  ******************************************************************************/
 
 /**
- * @brief Object the unit keeps at 0xEC (0x24 bytes, plain data)
- *
- * The object's constructor (fn_80268A30, in the unit of RPBsbPitcherAnim.cpp)
- * zeroes the words at 0x0..0x14 and 0x20 and stores -1 at 0x18.
+ * @brief The objects of the game the umpire looks at (0x24 bytes)
  */
 struct Unk80265870Context {
-    Unk80265870Game* mpGame;      // at 0x0
-    Unk80265870Player* mpPlayer;  // at 0x4
-    RPBsbField* mpField;          // at 0x8
-    Unk80265870Models* mpModels;  // at 0xC
+    Unk80265870Context()
+        : mpGame(NULL), mpPlayer(NULL), mpField(NULL), mpModels(NULL),
+          mpUnk10(NULL), mUnk14(0), mUnk18(-1), mUnk20(0) {}
+
+    Unk80265870Game* mpGame;     // at 0x0
+    Unk80265870Player* mpPlayer; // at 0x4
+    RPBsbField* mpField;         // at 0x8
+    Unk80265870Models* mpModels; // at 0xC
     //! Tested for null and passed to fn_80289ACC by fn_80268754
-    void* mpUnk10;                // at 0x10
-    s32 mUnk14;               // at 0x14
-    s32 mUnk18;                   // at 0x18
-    s32 mUnk1C;                   // at 0x1C
-    s32 mUnk20;                   // at 0x20
+    void* mpUnk10; // at 0x10
+    s32 mUnk14;    // at 0x14
+    s32 mUnk18;    // at 0x18
+    s32 mUnk1C;    // at 0x1C
+    s32 mUnk20;    // at 0x20
 };
 
 /******************************************************************************
  *
- * Unk80265870Obj
+ * RPBsbUmpire
  *
  ******************************************************************************/
 
 /**
- * @brief Object handled by this unit
+ * @brief Judges every pitch and keeps the count and the score (0x18C bytes)
  *
- * The object its constructor (fn_80268A30) builds: the state machine's six
- * states from 0x2C, the context at 0xEC, the judge at 0xF0, the flags at 0x188
- * and the score table at 0x180. RPBsb_80267B40.cpp and the panels
- * (RPBsb_8024F1FC.cpp, RPBsbRangeBoard.cpp) handle the same object through
- * their own local structs.
- *
- * TODO(fork): the class has no recovered name; a shared header is the follow-up.
+ * TODO(fork): placeholder names; no symbol in the binary names the class.
  */
-struct Unk80265870Obj {
-    char unk00[0x28 - 0x00];         // at 0x0
-    void* mpVtbl;                    // at 0x28
-    Unk80265870State mStates[6];     // at 0x2C
-    Unk80265870Context* mpContext;   // at 0xEC
-    Unk80265870Judge* mpJudge;       // at 0xF0
-    char unkF4[0x160 - 0xF4];         // at 0xF4
-    nw4r::math::VEC3 mUnk160;         // at 0x160
-    char unk16C[0x170 - 0x16C];       // at 0x16C
-    u8 mUnk170;                      // at 0x170
-    u8 mUnk171;                      // at 0x171
-    u8 mUnk172;                      // at 0x172
-    char unk173[0x174 - 0x173];      // at 0x173
-    s32 mUnk174;                     // at 0x174
-    u32 mUnk178[2];                  // at 0x178
-    Unk80265870Score* mpScore;       // at 0x180
-    RPBsbField* mpUnk184;            // at 0x184
-    u32 mFlags;                      // at 0x188
+class RPBsbUmpire : public RPUtlBaseSequence {
+public:
+    RPBsbUmpire();
+
+    virtual ~RPBsbUmpire();     // at 0x8
+    virtual void calcStart();   // at 0x14
+    virtual void enterIdle();   // at 0x18
+    virtual void calcIdle();    // at 0x1C
+    virtual void enterReady();  // at 0x20
+    virtual void calcReady();   // at 0x24
+    virtual void enterPitch();  // at 0x28
+    virtual void calcPitch();   // at 0x2C
+    virtual void enterHit();    // at 0x30
+    virtual void calcHit();     // at 0x34
+    virtual void enterFly();    // at 0x38
+    virtual void calcFly();     // at 0x3C
+    virtual void enterResult(); // at 0x40
+    virtual void calcResult();  // at 0x44
+
+public:
+    RPUtlSequenceState<RPBsbUmpire> mIdleState;   // at 0x2C
+    RPUtlSequenceState<RPBsbUmpire> mReadyState;  // at 0x4C
+    RPUtlSequenceState<RPBsbUmpire> mPitchState;  // at 0x6C
+    RPUtlSequenceState<RPBsbUmpire> mHitState;    // at 0x8C
+    RPUtlSequenceState<RPBsbUmpire> mFlyState;    // at 0xAC
+    RPUtlSequenceState<RPBsbUmpire> mResultState; // at 0xCC
+    Unk80265870Context* mpContext;                // at 0xEC
+    Unk80265870Judge* mpJudge;                    // at 0xF0
+    f32 mUnkF4[12];                               // at 0xF4 (3x4 matrix)
+    f32 mUnk124[12];                              // at 0x124 (its inverse)
+    nw4r::math::VEC3 mUnk154;                     // at 0x154
+    nw4r::math::VEC3 mUnk160;                     // at 0x160
+    s32 mUnk16C;                                  // at 0x16C
+    u8 mUnk170;                                   // at 0x170
+    u8 mUnk171;                                   // at 0x171
+    u8 mUnk172;                                   // at 0x172
+    s32 mUnk174;                                  // at 0x174
+    u32 mUnk178[2];                               // at 0x178
+    RPBsbScore* mpScore;                          // at 0x180
+    RPBsbField* mpUnk184;                         // at 0x184
+    u32 mFlags;                                   // at 0x188
 };
 
 //! @}

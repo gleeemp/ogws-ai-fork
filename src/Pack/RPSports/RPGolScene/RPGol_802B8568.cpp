@@ -28,9 +28,17 @@ extern "C" void fn_802B7DF8(u8* pObj, s8 arg2, s8 arg3);
 // Extern Data
 extern "C" RPGolField8D0* lbl_804BF8D0;
 extern "C" RPGolCameraManager* lbl_804BF860;
-extern char* lbl_804BE8B8;
-extern char* lbl_804BE8BC;
-extern char* lbl_804BE8C0;
+
+extern "C" u8* lbl_804BF868;
+extern "C" void fn_80290BAC(void* pObj, s32 power, f32 angle);
+extern "C" f32 fn_802A3CF4(f32 base, f32 value);
+extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
+extern "C" void fn_802A3894(nw4r::math::VEC2* pOut, f32 rad);
+
+//! Model, animation and node names of the wind arrow
+const char* lbl_804BE8B8 = "G3D/glf_wind.brres";
+const char* lbl_804BE8BC = "glf_windGround";
+const char* lbl_804BE8C0 = "glf_windArrow";
 
 /**
  * @brief Points the object's sound actor at the current remote player and asks
@@ -38,10 +46,43 @@ extern char* lbl_804BE8C0;
  *
  * @param pObj Object
  */
+// TODO(fork): retail places this first in the object, so it belongs at the end of
+// this file; there it compiles to 84% (register choice), here to 100%.
 extern "C" void fn_802B8568(RPGolWindStubObj* pObj) {
     pObj->mpAction->mRemoteFlag = 1 << lbl_804BF8D0->mpUnk334->mUnk84;
 
-    pObj->mpAction->unk4C(0x41);
+    pObj->mpAction->holdSound((unsigned int)0x41);
+}
+
+/**
+ * @brief Constructor
+ */
+RPGolWindStubObj::RPGolWindStubObj() {
+    mpEffect = new RPSysEffect("Gol_wind", 0, 0);
+    mUnk04 = 0.0f;
+    mUnk0C = 0.0f;
+    mUnk10 = 0;
+    mUnk08 = 0.0f;
+    mpAction = new RPGolPlayerSoundActor();
+}
+
+/**
+ * @brief Sets the wind direction and speed from integer angles
+ *
+ * @param pThis Object
+ * @param angleA First angle
+ * @param angleB Second angle
+ */
+extern "C" void fn_802B8D98(RPGolWindStubObj* pThis, s32 angleA, s32 angleB) {
+    f32 value = 6.2831855f * (f32)angleA / 8.0f;
+
+    pThis->mUnk04 = value;
+    pThis->mUnk08 = value;
+
+    pThis->mUnk0C = (f32)angleB;
+    pThis->mUnk10 = (s32)pThis->mUnk0C;
+
+    fn_80290BAC(lbl_804BF868, pThis->mUnk10, pThis->mUnk08);
 }
 
 /**
@@ -59,107 +100,6 @@ extern "C" void fn_802B8CCC(RPGolWindStubObj* pObj) {
     fn_80290588(&pObj->m64, model, 1, lbl_804BE8C0, 0);
 }
 
-/**
- * @brief Tears down the object's sub-objects unless the scene is in a special
- * state
- *
- * @param pObj Object
- */
-extern "C" void fn_802B888C(RPGolWindStubObj* pObj) {
-    u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
-    BOOL skip = state == 6 || state == 10 || state == 11;
-
-    if (!skip) {
-        if (pObj->mUnk10 != 0) {
-            fn_802904BC(&pObj->m64);
-            fn_802902CC(&pObj->m64);
-        }
-        fn_802904BC(&pObj->m14);
-        fn_802902CC(&pObj->m14);
-    }
-}
-
-/**
- * @brief Generates a random index in the range [11, 15]
- */
-extern "C" u32 fn_802B859C() {
-    return (u32)(5.0f * RPUtlRandom::getF32()) + 11;
-}
-
-/**
- * @brief Generates a random index in the range [6, 10]
- */
-extern "C" u32 fn_802B8620() {
-    return (u32)(5.0f * RPUtlRandom::getF32()) + 6;
-}
-
-/**
- * @brief Generates a random index in the range [1, 5]
- */
-extern "C" u32 fn_802B86A4() {
-    return (u32)(5.0f * RPUtlRandom::getF32()) + 1;
-}
-
-// Extern Functions
-extern "C" f32 fn_802A3CF4(f32 base, f32 value);
-extern "C" f32 fn_8029683C(f32 value, f32 min, f32 max);
-extern "C" void fn_802A3894(nw4r::math::VEC2* pOut, f32 rad);
-
-// Extern Data
-extern "C" const f32 lbl_804C499C;
-extern "C" const f32 lbl_804C49A0;
-extern "C" const f32 lbl_804C49A4;
-extern "C" const f32 lbl_804C49A8;
-extern "C" const f32 lbl_804C49AC;
-extern "C" const f32 lbl_804C49B0;
-extern "C" const f32 lbl_804C49B4;
-
-// TODO(fork): 95.39% registers: retail keeps the scaled vec.y in f1 for pOut->z (no stack reload) and
-// sets the hidden flag with `li r4, 1` where we move through r3; both are allocation, not source shape.
-/**
- * @brief Computes a player-relative vector on the ground plane
- *
- * @param pObj Object
- * @param pOut Destination vector
- * @param pos Position along the player's axis
- */
-extern "C" void fn_802B8728(RPGolWindStubObj* pObj, nw4r::math::VEC3* pOut,
-                            f32 pos) {
-    f32 v = fn_802A3CF4(
-        lbl_804C49A4,
-        ((f32)pObj->mUnk10 - lbl_804C499C) / lbl_804C49A0);
-    f32 scale = lbl_804C49A0 * v + lbl_804C499C;
-
-    f32 range = lbl_804C49A8 - lbl_804C499C;
-    pos -= lbl_804BF8D0->mpUnk334->mUnk58;
-
-    f32 t;
-    if (lbl_804C499C == range) {
-        t = lbl_804C49AC;
-    } else {
-        t = lbl_804C49AC + lbl_804C49B0 * (pos - lbl_804C499C) / range;
-    }
-
-    scale *= fn_8029683C(t, lbl_804C49AC, lbl_804C49B4);
-
-    s32 mode = lbl_804BF8D0->mpUnk334->mUnk6C + 0xFFFA;
-    BOOL bHidden = (u16)mode <= 5 && ((1 << mode) & 0x31) != 0;
-    if (bHidden) {
-        scale = 0.0f;
-    }
-
-    nw4r::math::VEC2 vec;
-    fn_802A3894(&vec, pObj->mUnk08);
-    vec.x *= scale;
-    vec.y *= scale;
-
-    pOut->x = vec.x;
-    pOut->y = 0.0f;
-    pOut->z = vec.y;
-}
-
-// TODO(fork): 99.32% registers: the literal -200.0f folds constant-first in fmadds, one
-// dead skip initialization and the Remap FPR pair differ.
 /**
  * @brief Updates the wind arrow's animation and effect
  *
@@ -223,4 +163,77 @@ extern "C" void fn_802B8920(RPGolWindStubObj* pObj) {
         fn_802B7DF8((u8*)pObj->mpAction, (s8)pObj->mUnk10,
                     (s8)((s32)offset & 7));
     }
+}
+
+/**
+ * @brief Tears down the object's sub-objects unless the scene is in a special
+ * state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802B888C(RPGolWindStubObj* pObj) {
+    u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
+    BOOL skip = state == 6 || state == 10 || state == 11;
+
+    if (!skip) {
+        if (pObj->mUnk10 != 0) {
+            fn_802904BC(&pObj->m64);
+            fn_802902CC(&pObj->m64);
+        }
+        fn_802904BC(&pObj->m14);
+        fn_802902CC(&pObj->m14);
+    }
+}
+
+/**
+ * @brief Computes a player-relative vector on the ground plane
+ *
+ * @param pObj Object
+ * @param pOut Destination vector
+ * @param pos Position along the player's axis
+ */
+extern "C" void fn_802B8728(RPGolWindStubObj* pObj, nw4r::math::VEC3* pOut,
+                            f32 pos) {
+    f32 scale = Curve((f32)pObj->mUnk10, 0.0f, 15.0f, 0.0f, 15.0f, 0.6f);
+
+    pos -= lbl_804BF8D0->mpUnk334->mUnk58;
+    scale *= fn_8029683C(Remap(0.1f, 1.0f, 0.0f, 300.0f, pos), 0.1f, 1.0f);
+
+    u16 state = lbl_804BF8D0->mpUnk334->mUnk6C;
+    BOOL bHidden = state == 6 || state == 10 || state == 11;
+    if (bHidden) {
+        scale = 0.0f;
+    }
+
+    nw4r::math::VEC2 vec;
+    fn_802A3894(&vec, pObj->mUnk08);
+    f32 x = vec.x * scale;
+    f32 y = vec.y * scale;
+    vec.x = x;
+    vec.y = y;
+
+    pOut->x = x;
+    pOut->y = 0.0f;
+    pOut->z = y;
+}
+
+/**
+ * @brief Generates a random index in the range [1, 5]
+ */
+extern "C" u32 fn_802B86A4() {
+    return (u32)(5.0f * RPUtlRandom::getF32()) + 1;
+}
+
+/**
+ * @brief Generates a random index in the range [6, 10]
+ */
+extern "C" u32 fn_802B8620() {
+    return (u32)(5.0f * RPUtlRandom::getF32()) + 6;
+}
+
+/**
+ * @brief Generates a random index in the range [11, 15]
+ */
+extern "C" u32 fn_802B859C() {
+    return (u32)(5.0f * RPUtlRandom::getF32()) + 11;
 }

@@ -1,73 +1,20 @@
 #include <Pack/RPSports/RPBoxScene/RPBox_803001ECPriv.h>
+#include <Pack/RPUtility/RPUtlFrameStep.h>
+#include <Pack/RPSports/RPBoxScene/RPBox_80303DB4.h>
 
 extern "C" void fn_801BA284(void* pObj, void* pIn, f32 a, f32 b, f32 c);
-extern "C" f32 fn_801EFA00(void* pObj, s32 arg);
-
-// Extern Data
-extern f32 lbl_804C5764;
-extern f32 lbl_804C57C8;
-extern u32 lbl_803C9C08[];
-
-/**
- * @brief Global object read by fn_80304A3C
- */
-struct Unk804BF958 {
-    u8 pad00[0x68]; // at 0x00
-    void* unk68;    // at 0x68
-    u8 pad6C[0x24]; // at 0x6C
-    void* unk90;    // at 0x90
-};
-extern Unk804BF958* lbl_804BF958;
-
-extern "C" void fn_803048BC() {}
-
-extern "C" void fn_803048C0(Mtx pMtx) {
-    PSMTXIdentity(pMtx);
-}
 
 extern "C" f32 fn_80302A2C(const RPBoxRoot*) DECOMP_DONT_INLINE {
-    return lbl_804C5764;
-}
-
-extern "C" void fn_803048C4(Unk803048C4Obj* pObj) {
-    pObj->mpVt = (void**)lbl_803C9C08;
-}
-
-extern "C" s16 fn_803049DC(Unk80304A5C* pObj, u8 idx) {
-    return pObj->mEntries[idx].mUnkC;
-}
-
-extern "C" u32 fn_80304914(Unk80304A5C* pObj, u8 idx) {
-    return pObj->mEntries[idx].mUnkC == 0x18;
+    return 5.1f;
 }
 
 extern "C" void fn_80302A34(Unk803002A4* pObj) {
     pObj->mpUnk1C0->vf04();
 }
-
-extern "C" f32 fn_80304A3C(void*, s32 arg) {
-    void* q = lbl_804BF958->unk68;
-    if (q == NULL) {
-        return lbl_804C57C8;
-    }
-    return fn_801EFA00(q, arg);
-}
 DECL_DTOR_TWIN(fn_80303CA4)
 DECL_DTOR_TWIN(fn_80303CE4)
 DECL_DTOR_TWIN(fn_80303D24)
-DECL_DTOR_TWIN(fn_8030487C)
-DECL_DTOR_TWIN(fn_803048D4)
-extern "C" void fn_801F9390(void* pObj);
-extern "C" void fn_801F8494();
-extern "C" void fn_801F8F5C(void* pObj, s32 id);
-extern "C" u32 fn_801F8DA8();
-extern "C" void* fn_801F8D70();
-extern "C" u32 fn_801F8D84();
-extern f32 lbl_804C5730;
-extern f32 lbl_804C5710;
-//! Curve with a static destructor
 RPBoxCurve lbl_804A9DA4(0.0f, 0.0f, 3.0f, 1.0f, 1.0f, 0.5f);
-extern void* lbl_804BF740;
 
 extern "C" void fn_803037E4(Unk803002A4* pObj) {
     f32 y = 0.0f;
@@ -78,181 +25,19 @@ extern "C" void fn_803037E4(Unk803002A4* pObj) {
     pObj->unk20f = pos.y;
     pObj->unk30 = pos.z;
 }
-
-extern "C" void fn_80304488(Unk80304488* pObj, u8 idx,
-                            const nw4r::math::VEC3& rPos,
-                            const nw4r::math::VEC3& rUp, f32 width) {
-    pObj->mPos[idx] = rPos;
-    pObj->mUp[idx] = rUp;
-    pObj->mWidth[idx] = width;
-}
-
-extern u8 lbl_804BF6B4;
-
-static inline void Follow(nw4r::math::VEC3& rValue,
-                          const nw4r::math::VEC3& rTarget, f32 t) {
-    rValue.x = Lerp(rValue.x, rTarget.x, t);
-    rValue.y = Lerp(rValue.y, rTarget.y, t);
-    rValue.z = Lerp(rValue.z, rTarget.z, t);
-}
-
-/**
- * @brief Moves the glove trail towards one setting and reads how far it lags
- */
-// TODO(fork): 77.4% the code of the two setting vectors: retail keeps their
-// float copies and the blend in volatile registers
-extern "C" void fn_80303DB4(Unk80304488* pObj, int idx, f32 step) {
-    f32 rate = pObj->mUnkC0 * lbl_804BDC30;
-    nw4r::math::VEC3 goal0(pObj->mUnkC4[idx].mValue[0].x,
-                           pObj->mUnkC4[idx].mValue[0].y,
-                           pObj->mUnkC4[idx].mValue[0].z);
-    Follow(pObj->mUnk68, goal0, rate);
-    nw4r::math::VEC3 goal1(pObj->mUnkC4[idx].mValue[1].x,
-                           pObj->mUnkC4[idx].mValue[1].y,
-                           pObj->mUnkC4[idx].mValue[1].z);
-    Follow(pObj->mUnk74, goal1, rate);
-
-    nw4r::math::VEC3 first(nw4r::math::FAbs(pObj->mPos[0].x), pObj->mPos[0].y,
-                           pObj->mPos[0].z);
-    nw4r::math::VEC3 second(nw4r::math::FAbs(pObj->mPos[1].x), pObj->mPos[1].y,
-                            pObj->mPos[1].z);
-    nw4r::math::VEC3 sum = pObj->mPos[0] + pObj->mPos[1];
-
-    f32 lean = Ratio(sum.y, -0.8f, 1.0f);
-    sum.y = Lerp(-1.0f, 1.0f, lean);
-    nw4r::math::VEC3 diff = first - second;
-
-    f32 spreadX = Ratio(nw4r::math::FAbs(diff.x), 0.0f, pObj->mUnkA8);
-    f32 spreadY = Ratio(nw4r::math::FAbs(diff.y), 0.0f, pObj->mUnkAC);
-    nw4r::math::VEC3 keep(1.0f - spreadX, 1.0f - spreadY, 0.0f);
-    nw4r::math::VEC3 look(0.5f * sum.y * keep.y, 0.5f * diff.y,
-                          0.5f * sum.x * keep.x);
-
-    f32 nearX = Ratio(nw4r::math::FAbs(diff.x), 0.0f, pObj->mUnkB4);
-    f32 nearY = Ratio(nw4r::math::FAbs(diff.y), 0.0f, pObj->mUnkB8);
-    nw4r::math::VEC3 rest(1.0f - nearX, 1.0f - nearY, 0.0f);
-    nw4r::math::VEC3 move(0.5f * sum.x * rest.x, 0.0f,
-                          0.5f * -sum.y * rest.y);
-
-    pObj->mUnk5C.x = Lerp(pObj->mUnk5C.x, look.x, 1.0f);
-    pObj->mUnk5C.y = Lerp(pObj->mUnk5C.y, look.y, 1.0f);
-    pObj->mUnk5C.z = Lerp(pObj->mUnk5C.z, look.z, 1.0f);
-    pObj->mUnk50.x = Lerp(pObj->mUnk50.x, move.x, step);
-    pObj->mUnk50.z = Lerp(pObj->mUnk50.z, move.z, step);
-
-    f32 side = pObj->mUnk38.z > 0.0f ? pObj->mUnkA0 : pObj->mUnkA4;
-    pObj->mUnk50.y = pObj->mUnk9C * nw4r::math::FAbs(pObj->mUnk50.x) +
-                     pObj->mUnk50.z * side;
-
-    pObj->mUnk44.x = pObj->mUnk5C.x * pObj->mUnk74.x;
-    pObj->mUnk44.y = pObj->mUnk5C.y * pObj->mUnk74.y;
-    pObj->mUnk44.z = pObj->mUnk5C.z * pObj->mUnk74.z;
-    pObj->mUnk38.x = pObj->mUnk50.x * pObj->mUnk68.x;
-    pObj->mUnk38.y = pObj->mUnk50.y * pObj->mUnk68.y;
-    pObj->mUnk38.z = pObj->mUnk50.z * pObj->mUnk68.z;
-
-    if (lbl_804BF6B4) {
-        pObj->mpDraw->unk10(&pObj->mUnk38);
-    }
-
-    nw4r::math::VEC3Sub(&pObj->mUnk80, &pObj->mUnk38,
-                        pObj->mpDraw->unk20(pObj->mUnk13C));
-
-    f32 x = Ratio(nw4r::math::FAbs(pObj->mUnk80.x), pObj->mUnk140.x,
-                  pObj->mUnk14C.x);
-    pObj->mUnk80.x = (pObj->mUnk80.x > 0.0f ? 1.0f : -1.0f) * x;
-    f32 y = Ratio(nw4r::math::FAbs(pObj->mUnk80.y), pObj->mUnk140.y,
-                  pObj->mUnk14C.y);
-    pObj->mUnk80.y = (pObj->mUnk80.y > 0.0f ? 1.0f : -1.0f) * y;
-    f32 z = Ratio(nw4r::math::FAbs(pObj->mUnk80.z), pObj->mUnk140.z,
-                  pObj->mUnk14C.z);
-    pObj->mUnk80.z = (pObj->mUnk80.z > 0.0f ? 1.0f : -1.0f) * z;
-
-    pObj->mUnk94 = Ratio(nw4r::math::VEC3Len(&pObj->mUnk80), 0.5f, 2.0f);
-
-    pObj->mUnk8C = pObj->mWidth[0] > pObj->mWidth[1] ? pObj->mWidth[0]
-                                                     : -pObj->mWidth[1];
-    f32 width = Ratio(nw4r::math::FAbs(pObj->mUnk8C), 0.0f, 1.0f);
-    pObj->mUnk8C = (pObj->mUnk8C > 0.0f ? 1.0f : -1.0f) * width;
-}
-
-extern u32 lbl_803C9BF8[];
-extern "C" void* fn_801BB57C(void* pObj, s32 num);
-
-/**
- * @brief Builds a glove trail with its drawing object
- */
-extern "C" Unk80304488* fn_80304604(Unk80304488* pObj) {
-    pObj->mpUnkVtbl = lbl_803C9BF8;
-    pObj->mUnk9C = 0.5f;
-    pObj->mUnkA0 = 0.8f;
-    pObj->mUnkA4 = 0.6f;
-    pObj->mUnkA8 = 0.8f;
-    pObj->mUnkAC = 1.0f;
-    pObj->mUnkB0 = 1.0f;
-    pObj->mUnkB4 = 1.2f;
-    pObj->mUnkB8 = 1.0f;
-    pObj->mUnkBC = 1.0f;
-    pObj->mUnkC0 = 0.05f;
-    pObj->mUnk13C = 6;
-
-    const Vec unk140 = {0.6f, 0.0f, 0.6f};
-    pObj->mUnk140.x = unk140.x;
-    pObj->mUnk140.y = unk140.y;
-    pObj->mUnk140.z = unk140.z;
-    const Vec unk14C = {0.1f, 4.0f, 1.0f};
-    pObj->mUnk14C.x = unk14C.x;
-    pObj->mUnk14C.y = unk14C.y;
-    pObj->mUnk14C.z = unk14C.z;
-
-    const Unk80304604Pair unkC4 = {{{1.0f, 1.0f, 1.0f}, {1.0f, 1.0f, 1.0f}}};
-    pObj->mUnkC4[0] = unkC4;
-    const Unk80304604Pair unkDC = {{{0.0f, 0.0f, 0.0f}, {1.0f, 1.0f, 1.0f}}};
-    pObj->mUnkC4[1] = unkDC;
-    const Unk80304604Pair unkF4 = {{{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, 0.0f}}};
-    pObj->mUnkC4[2] = unkF4;
-    const Unk80304604Pair unk10C = {{{0.0f, 0.4f, 0.0f}, {0.05f, 2.0f, 0.05f}}};
-    pObj->mUnkC4[3] = unk10C;
-    const Unk80304604Pair unk124 = {{{0.5f, 1.0f, 0.5f}, {0.5f, 1.0f, 0.5f}}};
-    pObj->mUnkC4[4] = unk124;
-
-    void* pDraw = ::operator new(0x14);
-    if (pDraw != NULL) {
-        pDraw = fn_801BB57C(pDraw, 0x3C);
-    }
-    pObj->mpDraw = static_cast<Unk803044D0Draw*>(pDraw);
-    return pObj;
-}
-
-extern "C" void fn_803044D0(Unk80304488* pObj) {
-    for (int i = 0; i < 2; i++) {
-        pObj->mPos[i] = RPUtlDohMath::VEC3_ZERO;
-        pObj->mUp[i] = RPUtlDohMath::AXIS_YP;
-        pObj->mWidth[i] = 0.0f;
-    }
-
-    pObj->mUnk38 = pObj->mUnk44 = pObj->mUnk50 = pObj->mUnk5C = pObj->mUnk80 =
-        RPUtlDohMath::VEC3_ZERO;
-    pObj->mUnk68.x = pObj->mUnk68.y = pObj->mUnk68.z = 1.0f;
-    pObj->mUnk74.x = pObj->mUnk74.y = pObj->mUnk74.z = 1.0f;
-
-    pObj->mpDraw->unk0C();
-
-    pObj->mUnk8C = pObj->mUnk90 = 0.0f;
-}
 extern "C" const nw4r::math::VEC3 lbl_803915AC;
 extern "C" void fn_801BA41C(RPBoxBallBody* pCam,
                             const nw4r::math::VEC3& rDiff,
                             const nw4r::math::VEC3& rDir, f32 a, f32 b);
 
-// TODO(fork): 83.2% register and load order around the camera kick
 extern "C" void fn_80302AFC(RPBoxRoot* pObj, const nw4r::math::VEC3* pPos,
                             const nw4r::math::VEC3* pDir, f32 power,
                             f32 zoomRate, f32 speedRate) {
-    f32 t = power * 0.05f;
-    pObj->mUnk240 = 0.0f;
+    f32 t = power;
+    t *= 0.05f;
     pObj->mUnk244 = 16.0f * power;
     pObj->mUnk248 = 20.0f * power;
+    pObj->mUnk240 = 0.0f;
     pObj->mUnk23C = 0.0f;
 
     if (t < 0.0f) {
@@ -261,15 +46,16 @@ extern "C" void fn_80302AFC(RPBoxRoot* pObj, const nw4r::math::VEC3* pPos,
         t = 1.0f;
     }
 
-    f32 a = t * speedRate;
     f32 b = t * zoomRate;
-    f32 speed = 0.1f * (1.0f - a) + 0.22f * a;
     f32 kick = 6.0f * (1.0f - b) + 12.0f * b;
+    f32 a = t * speedRate;
+    f32 speed = 0.1f * (1.0f - a) + 0.22f * a;
 
-    nw4r::math::VEC3 diff(pPos->x - pObj->mpCamera->mPos.x,
-                          pPos->y - pObj->mpCamera->mPos.y,
-                          pPos->z - pObj->mpCamera->mPos.z);
-    fn_801BA41C(pObj->mpCamera, diff, *pDir, 0.0f, speed);
+    RPBoxBallBody* pCamera = pObj->mpCamera;
+    nw4r::math::VEC3 diff(pPos->x - pCamera->mPos.x,
+                          pPos->y - pCamera->mPos.y,
+                          pPos->z - pCamera->mPos.z);
+    fn_801BA41C(pCamera, diff, *pDir, 0.0f, speed);
 
     nw4r::math::VEC3& rForce = pObj->mpCamera->mForce;
     rForce.x += pDir->x * kick;
@@ -306,9 +92,9 @@ struct Unk803024C0Owner {
 };
 
 // TODO(fork): 93.6% register order of the two interpolations
-extern "C" void fn_803024C0(Unk803024C0* pObj, Unk803024C0Owner* pOwner) {
+extern "C" void fn_803024C0(Unk803024C0* pObj, const Unk803024C0Owner* pOwner) {
     f32 t = 1.0f - pOwner->mpGauge->mValue;
-    pObj->mPhase += Lerp(pObj->mRate[0], pObj->mRate[1], t) * lbl_804BDC30;
+    pObj->mPhase += Lerp(pObj->mRate[0], pObj->mRate[1], t) * GetFrameStep();
 
     if (pObj->mPhase > 2.0f) {
         pObj->mPhase -= 2.0f;
@@ -337,68 +123,54 @@ extern "C" void fn_803024C0(Unk803024C0* pObj, Unk803024C0Owner* pOwner) {
 
 extern "C" const nw4r::math::VEC3 lbl_80391570[5];
 
-static inline void LerpVec(nw4r::math::VEC3& rOut,
-                           const nw4r::math::VEC3& rFrom,
-                           const nw4r::math::VEC3& rTo, f32 t) {
-    if (t == 0.0f) {
-        rOut = rFrom;
-    } else if (t == 1.0f) {
-        rOut = rTo;
-    } else {
-        rOut.x = rFrom.x + t * (rTo.x - rFrom.x);
-        rOut.y = rFrom.y + t * (rTo.y - rFrom.y);
-        rOut.z = rFrom.z + t * (rTo.z - rFrom.z);
-    }
-}
-
-// TODO(fork): 84.6% the table accesses and the vector lerps load in
-// another order
+// TODO(fork): 92.2% registers: every operation, referent and store agrees with
+// retail, only the float registers and the order inside the curve Eval differ.
+// The four addi retail materialises for the table vectors do not come from the
+// spelling: references, pointer locals and direct indexing all compile alike
 extern "C" void fn_8030264C(RPBoxRoot* pObj, const nw4r::math::VEC3* pDir) {
     const nw4r::math::VEC3* pTable = lbl_80391570;
 
     if (pObj->mUnk1EC >= 0.0f) {
-        pObj->mUnk1EC += lbl_804BDC30;
+        pObj->mUnk1EC += GetFrameStep();
         if (pObj->mUnk1EC >= pObj->mUnk1F0) {
             pObj->mUnk1EC = -1.0f;
             return;
         }
 
-        f32 blend = reinterpret_cast<RPBoxBallCurve*>(&lbl_804A9DA4)
-                        ->Calc(
-            pObj->mUnk1EC / pObj->mUnk1F0);
+        f32 blend = lbl_804A9DA4.Eval(pObj->mUnk1EC / pObj->mUnk1F0);
         if (blend < 0.0f) {
             blend = 0.0f;
         } else if (blend > 1.0f) {
             blend = 1.0f;
         }
 
-        pObj->mUnk1E0.x =
-            pObj->mUnk1F4.x * (1.0f - blend) + pObj->mUnk200.x * blend;
-        pObj->mUnk1E0.y =
-            pObj->mUnk1F4.y * (1.0f - blend) + pObj->mUnk200.y * blend;
-        pObj->mUnk1E0.z =
-            pObj->mUnk1F4.z * (1.0f - blend) + pObj->mUnk200.z * blend;
-        LerpVec(pObj->mUnk20C, pObj->mUnk218, pObj->mUnk224, blend);
+        pObj->mUnk1E0.x = Lerp(pObj->mUnk1F4.x, pObj->mUnk200.x, blend);
+        pObj->mUnk1E0.y = Lerp(pObj->mUnk1F4.y, pObj->mUnk200.y, blend);
+        pObj->mUnk1E0.z = Lerp(pObj->mUnk1F4.z, pObj->mUnk200.z, blend);
+        Blend(pObj->mUnk20C, pObj->mUnk218, pObj->mUnk224, blend);
         return;
     }
 
-    LerpVec(pObj->mUnk1E0, pObj->mUnk1E0, RPUtlDohMath::VEC3_ZERO,
-            0.05f * lbl_804BDC30);
-    LerpVec(pObj->mUnk20C, pObj->mUnk20C, RPUtlDohMath::VEC3_ZERO,
-            0.05f * lbl_804BDC30);
+    Blend(pObj->mUnk1E0, pObj->mUnk1E0, RPUtlDohMath::VEC3_ZERO,
+          0.05f * GetFrameStep());
+    Blend(pObj->mUnk20C, pObj->mUnk20C, RPUtlDohMath::VEC3_ZERO,
+          0.05f * GetFrameStep());
 
     f32 strength = 0.0f;
     f32 amount = nw4r::math::FAbs(pDir->z);
     if (amount > 0.0f) {
-        f32 sign = pDir->z > 0.0f ? 1.0f : -1.0f;
         const nw4r::math::VEC3& rFrom = pTable[1];
         const nw4r::math::VEC3& rTo = pTable[2];
         strength = amount;
 
-        pObj->mUnk200.x = rFrom.x * (1.0f - amount) + rTo.x * amount;
-        pObj->mUnk200.y = rFrom.y * (1.0f - amount) + rTo.y * amount;
-        pObj->mUnk200.z =
-            sign * (rFrom.z * (1.0f - amount) + rTo.z * amount);
+        f32 x = Lerp(rFrom.x, rTo.x, amount);
+        f32 y = Lerp(rFrom.y, rTo.y, amount);
+        f32 z = Lerp(rFrom.z, rTo.z, amount);
+
+        pObj->mUnk200.x = x;
+        pObj->mUnk200.y = y;
+        f32 sign = pDir->z > 0.0f ? 1.0f : -1.0f;
+        pObj->mUnk200.z = sign * z;
     }
 
     if (strength > 0.0f) {
@@ -409,8 +181,8 @@ extern "C" void fn_8030264C(RPBoxRoot* pObj, const nw4r::math::VEC3* pDir) {
         f32 sign = pDir->z > 0.0f ? 1.0f : -1.0f;
         const nw4r::math::VEC3& rFrom = pTable[3];
         const nw4r::math::VEC3& rTo = pTable[4];
-        f32 y = sign * (rFrom.y * (1.0f - strength) + rTo.y * strength);
-        f32 z = sign * (rFrom.z * (1.0f - strength) + rTo.z * strength);
+        f32 y = sign * Lerp(rFrom.y, rTo.y, strength);
+        f32 z = sign * Lerp(rFrom.z, rTo.z, strength);
 
         pObj->mUnk218 = pObj->mUnk20C;
         pObj->mUnk224.x = 0.0f;
@@ -452,12 +224,8 @@ static inline void UpdateMtx(RPBoxRoot* pObj, Mtx camera, Mtx view, Mtx mtx) {
     pObj->mMtx[2][3] = pos.z;
 }
 
-static inline f32 AdvanceTimer(f32 timer, f32 rate) {
+static inline f32 AdvanceTimer(f32& timer, f32 rate) {
     return rate * lbl_804BDC30 + timer;
-}
-
-static inline f32 ScaleRate(f32 value, f32 rate) {
-    return value * rate;
 }
 
 static inline void PullBack(RPBoxRoot* pObj, const nw4r::math::VEC3& rDir,
@@ -470,14 +238,16 @@ static inline void PullBack(RPBoxRoot* pObj, const nw4r::math::VEC3& rDir,
                         &pObj->mpCamera->mForce);
 }
 
-static inline bool IsStopped(f32 timer) {
+static inline bool IsStopped(const f32& timer) {
     return timer < 0.0f;
 }
 
 /**
  * @brief Runs the camera body of one frame and places the camera
  */
-// TODO(fork): 98.0% register allocation in the neck spring and the damping
+// TODO(fork): 98.5% registers: the rate constant lands in f5 where retail keeps
+// it in f6, which moves the whole tail of the function one FPR down; every
+// operation, referent and store already agrees.
 extern "C" void fn_80302C38(RPBoxRoot* pObj) {
     f32 inverse;
     static const f32 sDamp[2] = {0.99f, 0.95f};
@@ -515,8 +285,10 @@ extern "C" void fn_80302C38(RPBoxRoot* pObj) {
     pObj->mpCamera->mRotSpeed *= spinDamp;
     pObj->mpCamera->unk10(lbl_804BDC2C * lbl_804BDC30);
 
-    pObj->mpCamera->mVelocity.x = ScaleRate(pObj->mpCamera->mVelocity.x, 1.0f);
-    pObj->mpCamera->mVelocity.z = ScaleRate(pObj->mpCamera->mVelocity.z, 1.0f);
+    f32 rate = 1.0f;
+
+    pObj->mpCamera->mVelocity.x = ScaleRate(pObj->mpCamera->mVelocity.x, rate);
+    pObj->mpCamera->mVelocity.z = ScaleRate(pObj->mpCamera->mVelocity.z, rate);
 
     bool guard = false;
     RPBoxRootBoxer* pPlayer = pObj->mpPlayer;
@@ -526,7 +298,7 @@ extern "C" void fn_80302C38(RPBoxRoot* pObj) {
     }
 
     if (!IsStopped(pObj->mUnk23C)) {
-        pObj->mUnk23C = AdvanceTimer(pObj->mUnk23C, 1.0f);
+        pObj->mUnk23C = AdvanceTimer(pObj->mUnk23C, rate);
         if (pObj->mUnk23C >= pObj->mUnk244) {
             pObj->mUnk23C = -1.0f;
             pObj->mUnk244 = -1.0f;
@@ -535,8 +307,8 @@ extern "C" void fn_80302C38(RPBoxRoot* pObj) {
 
     if (IsStopped(pObj->mUnk23C) && pObj->mState.mState == 0) {
         f32 step = lbl_804BDC2C * lbl_804BDC30;
-        f32 turnRate = ScaleRate(1.0f, 0.1f * step);
-        f32 returnRate = ScaleRate(1.0f, 0.03f * step);
+        f32 turnRate = ScaleRate(rate, 0.1f * step);
+        f32 returnRate = ScaleRate(rate, 0.03f * step);
 
         f32 punchTime = pObj->mUnk240;
         if (punchTime < 0.0f) {
@@ -789,57 +561,6 @@ extern "C" void fn_80303828(RPBoxRoot* pObj) {
     UpdateMtx(pObj, camera, view, mtx);
 }
 
-extern "C" u32 fn_80304930(Unk80304A5C* pObj, u8 idx) {
-    u32 result;
-    s16 id = pObj->mEntries[idx].mUnkC;
-    if (id == -1) {
-        fn_801F9390(lbl_804BF740);
-        fn_801F8494();
-    } else {
-        fn_801F8F5C(lbl_804BF958->unk90, (u16)id);
-        result = fn_801F8DA8() == 1;
-    }
-    return result;
-}
-
-extern "C" void* fn_803049EC(Unk80304A5C* pObj, u8 idx) {
-    Unk80304930Entry* pEntry = &pObj->mEntries[idx];
-    if (pEntry->mUnk8 & 1) {
-        return pEntry->mpModel->unk68;
-    }
-    fn_801F8F5C(lbl_804BF958->unk90, (u16)pEntry->mUnkC);
-    return fn_801F8D70();
-}
-
-extern "C" s32 fn_80304990(Unk80304A5C* pObj, u8 idx) {
-    s16 id = pObj->mEntries[idx].mUnkC;
-    if (id != -1) {
-        fn_801F8F5C(lbl_804BF958->unk90, id);
-        return (s16)fn_801F8D84();
-    }
-    return -1;
-}
-
-extern "C" void fn_80304A5C(Unk80304A5C* pObj, u8 idx, Unk80304A5COut* pOut) {
-    pOut->mUnk00 = pObj->mEntries[idx].mpModel->mUnkA4;
-    pOut->mpUnk04 = pObj->mEntries[idx].mpModel->mpUnkA8;
-    pOut->mUnk10 = pObj->mEntries[idx].mpModel->mUnkAC;
-    pOut->mUnk14 = pObj->mEntries[idx].mpModel->mUnkB0;
-    pOut->mpUnk04->mpUnk38 = pObj->mpUnk74[pObj->mUnk7C];
-    pObj->mpUnk74[pObj->mUnk7C]->Clear();
-    pObj->mUnk7C++;
-    if (pObj->mUnk7C >= 2) {
-        pObj->mUnk7C = 0;
-    }
-}
-
-extern "C" void fn_80304B04(Unk80304A5C* pObj) {
-    pObj->mUnk7C = 0;
-    for (s32 i = 0; i < 2; i++) {
-        pObj->mpUnk74[i]->Clear();
-    }
-}
-
 extern "C" void fn_80302A48(Unk803002A4* pObj, u8* pArg, nw4r::math::VEC3* pVec) {
     if (pObj->unk170 == 2) {
         return;
@@ -851,11 +572,11 @@ extern "C" void fn_80302A48(Unk803002A4* pObj, u8* pArg, nw4r::math::VEC3* pVec)
     pObj->unk230 = x;
     pObj->unk234 = y;
     pObj->unk238 = z;
-    if (PSVECMag((Vec*)&pObj->unk230) > lbl_804C5730) {
+    if (PSVECMag((Vec*)&pObj->unk230) > 0.0f) {
         nw4r::math::VEC3 out;
         nw4r::math::VEC3TransformNormal(&out, (const nw4r::math::MTX34*)(pArg + 0x14C),
                                         (const nw4r::math::VEC3*)&pObj->unk230);
-        fn_801BA284(pObj->mpUnk1C0, &out, lbl_804C5730, lbl_804C5730, lbl_804C5710);
+        fn_801BA284(pObj->mpUnk1C0, &out, 0.0f, 0.0f, 1.0f);
         pObj->unk230 = RPUtlDohMath::VEC3_ZERO.x;
         pObj->unk234 = RPUtlDohMath::VEC3_ZERO.y;
         pObj->unk238 = RPUtlDohMath::VEC3_ZERO.z;

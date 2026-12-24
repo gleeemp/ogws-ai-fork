@@ -1,5 +1,4 @@
 #include <Pack/types_pack.h>
-
 #include <nw4r/math.h>
 #include <nw4r/snd.h>
 #include <Pack/RPGraphics/RPGrpModel.h>
@@ -7,15 +6,11 @@
 #include <Pack/RPGraphics/RPGrpModelResManager.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPKernel/RPSysEffectBase.h>
+#include <Pack/RPSports/RPGolScene/RPGolArrayEntry12.h>
 #include <Pack/RPSports/RPGolScene/RPGolClub.h>
 #include <Pack/RPSports/RPGolScene/RPGolFieldManager.h>
 #include <Pack/RPSports/RPGolScene/RPGolMapObjMato.h>
 #include <Pack/RPSports/RPGolScene/RPGolResourceManager.h>
-
-// Extern Data
-extern "C" f32 lbl_804BF940;
-f32 lbl_804A92C0[4];
-extern "C" const f32 lbl_804C4920;
 
 // Extern Functions
 extern "C" void fn_802904BC(void* pObj);
@@ -40,17 +35,6 @@ struct Unk802B7E8C {
     virtual void VF_0x38();  // at 0x38
     virtual void VF_0x3C();  // at 0x3C
 };
-
-// Extern Functions
-extern "C" nw4r::math::VEC3* fn_80296E30(nw4r::math::VEC3* pOut,
-                                        const nw4r::math::VEC3* pA,
-                                        const nw4r::math::VEC3* pB);
-extern "C" f32 fn_8029605C(const nw4r::math::VEC3* pIn,
-                          nw4r::math::VEC3* pOut);
-
-// Extern Data
-extern "C" const u32 lbl_8038EEF8[];
-extern "C" const char* lbl_803C81D8[];
 
 // Extern Functions
 
@@ -118,7 +102,7 @@ extern "C" void fn_802958B8(f32* pMtx, const nw4r::math::VEC3* pVec);
 extern "C" void fn_80295B24(f32* pMtx);
 
 // Extern Data
-extern "C" nw4r::math::VEC3 lbl_804A89E4;
+extern "C" RPGolArrayEntry12 lbl_804A89E4;
 
 // Extern Functions
 extern "C" void fn_802908E8(void* pObj, u16 model, const char* pName, int a4,
@@ -128,13 +112,6 @@ extern "C" void fn_802908E8(void* pObj, u16 model, const char* pName, int a4,
 const char* lbl_804BE8A8 = "G3D/glf_cup.brres";
 const char* lbl_804BE8AC = "glf_cup";
 extern "C" const char* lbl_804BE8B0;
-
-
-// Extern Functions
-extern "C" void fn_80290580(void* pObj);
-
-// Extern Data
-extern "C" const char* lbl_803C81D8[];
 
 // Object whose virtual function is called
 struct Unk802B7888Child {
@@ -153,8 +130,6 @@ struct Unk802B7888Child {
     virtual void VF_0x38(int, f32);
     virtual void VF_0x3C(f32);
 };
-
-// Extern Data
 
 // Object whose virtual functions are called
 struct Unk802B7888 {
@@ -222,36 +197,6 @@ struct Unk802B7AD0 {
     virtual void* VF_0x80(int, int);
 };
 
-
-// Extern Functions
-extern "C" void* fn_802AADEC(void* pObj, const char* pName, ...);
-extern "C" void fn_80290778(void* pObj, u8* pArg2, u32 arg3, u16 model,
-                            void* pName, int a6, int a7, int a8, int a9,
-                            int a10);
-extern "C" void fn_80290588(void* pObj, u16 model, int a3, void* pName,
-                            int a5);
-extern "C" void fn_802A6504(f32* pOut, void* pArg, const f32* pIn);
-
-// Extern Data
-extern "C" const char* lbl_804BE8A0;
-extern "C" const s8 lbl_804C4900[4];
-extern "C" const char lbl_8038EF38[];
-extern "C" void* lbl_804BF918;
-extern "C" const u8 lbl_804C3F78;
-extern "C" const u8 lbl_804C3F79;
-extern "C" const u8 lbl_804C3F7C;
-
-
-// Extern Functions
-extern "C" nw4r::math::VEC3* fn_80296E30(nw4r::math::VEC3* pOut,
-                                        const nw4r::math::VEC3* pA,
-                                        const nw4r::math::VEC3* pB);
-extern "C" f32 fn_8029605C(const nw4r::math::VEC3* pIn, nw4r::math::VEC3* pOut);
-
-// Extern Data
-extern "C" const u32 lbl_8038EEF8[];
-
-
 // Extern Functions
 extern "C" void fn_802B7458(RPGolFieldPair* pObj);
 
@@ -271,7 +216,6 @@ extern "C" void fn_802A5E2C(RPGolClub7E88* pObj);
 
 // Extern Data
 extern "C" RPGolClub7E88* lbl_804BF908;
-extern "C" const f32 lbl_804C44B0;
 
 /**
  * @brief Constructor
@@ -306,17 +250,22 @@ extern "C" u8* fn_802B81A0(u8* pObj, const char* pName,
 /**
  * @brief Constructor
  */
+// TODO(fork): 98.65% layout/types: the basis array sits at 0x78 where retail's
+// is at 0x48 (declaration order), so the r1 offsets after it differ; every
+// instruction otherwise matches.
 extern "C" u8* fn_802B7FEC(RPSysEffect* pEffect, const char* pName, f32 scale,
                           const nw4r::math::VEC3* pPos,
                           const nw4r::math::VEC3* pUp) {
-    new (pEffect) RPSysEffect(pName, 0, 0);
+    __ct__11RPSysEffectFPCcUlUl(pEffect, pName, 0, 0);
     *(u32*)pEffect = (u32)lbl_803C82C8;
     pEffect->create();
-    nw4r::math::VEC3 tmp[4] = {lbl_804A89E4, *pUp, lbl_804A89E4, *pPos};
+    nw4r::math::VEC3 rows[3] = {lbl_804A89E4.mPos, *pUp, lbl_804A89E4.mPos};
+    nw4r::math::VEC3 tmp[4] = {rows[0], rows[1], rows[2], *pPos};
     fn_80295B24(&tmp[0].x);
-    tmp[3].x -= scale * pUp->x;
-    tmp[3].y -= scale * pUp->y;
-    tmp[3].z -= scale * pUp->z;
+    f32 negScale = -scale;
+    tmp[3].x += pUp->x * negScale;
+    tmp[3].y += pUp->y * negScale;
+    tmp[3].z += pUp->z * negScale;
     nw4r::math::MTX34 mtx(tmp[0].x, tmp[1].x, tmp[2].x, tmp[3].x,
                          tmp[0].y, tmp[1].y, tmp[2].y, tmp[3].y,
                          tmp[0].z, tmp[1].z, tmp[2].z, tmp[3].z);
@@ -599,7 +548,13 @@ extern "C" void fn_802B7770(u8* pObj, u32 type, f32 frame) {
     }
     Unk802B7888Child** ppChild = (Unk802B7888Child**)pSub;
 
-    f32 f = 0.75f * frame + 0.25f;
+    f32 f;
+    if (type == 5) {
+        f = 0.75f * frame + 0.25f;
+    } else {
+        f = 0.1f * frame + 0.9f;
+    }
+    f = 0.75f * frame + 0.25f;
     if (f > 1.0f) {
         f = 1.0f;
     }
@@ -673,7 +628,7 @@ extern "C" void fn_802B7458(RPGolFieldPair* pObj) {
     nw4r::math::VEC2 v2;
     RPGolClub7E88* pKCol = lbl_804BF908;
     fn_802A39E0(&v2, pObj->mpUnk4C);
-    fn_802A5324(pKCol, &v2.x, lbl_804C44B0);
+    fn_802A5324(pKCol, &v2.x, 0.01f);
 
     while (fn_802A431C(pKCol)) {
         fn_802A4194(pKCol);
@@ -688,18 +643,20 @@ extern "C" void fn_802B7458(RPGolFieldPair* pObj) {
         fn_802A402C((u8*)vec, pKCol);
         pObj->mpUnk4C->y = vec[1];
 
-        nw4r::math::MTX33 mtx = *(nw4r::math::MTX33*)pObj->mUnk50.mpUnk48;
+        nw4r::math::VEC3* pSrc = (nw4r::math::VEC3*)pObj->mUnk50.mpUnk48;
+        nw4r::math::VEC3 rows[3] = {pSrc[0], pSrc[1], pSrc[2]};
         nw4r::math::VEC3* pAxis = (nw4r::math::VEC3*)fn_802A3F94(pKCol);
-        mtx._10 = pAxis->x;
-        mtx._11 = pAxis->y;
-        mtx._12 = pAxis->z;
-        fn_80295B24(&mtx.a[0]);
-        mtx._10 = 0.0f;
-        mtx._11 = 1.0f;
-        mtx._12 = 0.0f;
+        rows[1].x = pAxis->x;
+        rows[1].y = pAxis->y;
+        rows[1].z = pAxis->z;
+        fn_80295B24(&rows[0].x);
+        rows[1].x = 0.0f;
+        rows[1].y = 1.0f;
+        rows[1].z = 0.0f;
+        f32* pMtx = &rows[0].x;
         f32* pDst = pObj->mUnk50.mpUnk48;
         for (int j = 0; j < 9; j++) {
-            pDst[j] = mtx.a[j];
+            pDst[j] = pMtx[j];
         }
 
         pObj->mUnkA0 = 1;
@@ -727,6 +684,56 @@ extern "C" f32 fn_802B7448() {
     return 1.5f;
 }
 
+// Extern Data
+extern "C" f32 lbl_804BF940;
+f32 lbl_804A92C0[4];
+
+// Extern Functions
+
+// Extern Functions
+extern "C" nw4r::math::VEC3* fn_80296E30(nw4r::math::VEC3* pOut,
+                                        const nw4r::math::VEC3* pA,
+                                        const nw4r::math::VEC3* pB);
+extern "C" f32 fn_8029605C(const nw4r::math::VEC3* pIn,
+                          nw4r::math::VEC3* pOut);
+
+// Extern Data
+extern "C" const u32 lbl_8038EEF8[];
+extern "C" const char* lbl_803C81D8[];
+
+// Extern Functions
+extern "C" void fn_80290580(void* pObj);
+
+// Extern Data
+extern "C" const char* lbl_803C81D8[];
+
+// Extern Functions
+extern "C" void* fn_802AADEC(void* pObj, const char* pName, ...);
+extern "C" void fn_80290778(void* pObj, u8* pArg2, u32 arg3, u16 model,
+                            void* pName, int a6, int a7, int a8, int a9,
+                            int a10);
+extern "C" void fn_80290588(void* pObj, u16 model, int a3, void* pName,
+                            int a5);
+extern "C" void fn_802A6504(f32* pOut, void* pArg, const f32* pIn);
+
+// Extern Data
+extern "C" const char* lbl_804BE8A0;
+extern "C" const s8 lbl_804C4900[4];
+extern "C" const char lbl_8038EF38[];
+extern "C" void* lbl_804BF918;
+extern "C" const u8 lbl_804C3F78;
+extern "C" const u8 lbl_804C3F79;
+extern "C" const u8 lbl_804C3F7C;
+
+// Extern Functions
+extern "C" nw4r::math::VEC3* fn_80296E30(nw4r::math::VEC3* pOut,
+                                        const nw4r::math::VEC3* pA,
+                                        const nw4r::math::VEC3* pB);
+extern "C" f32 fn_8029605C(const nw4r::math::VEC3* pIn, nw4r::math::VEC3* pOut);
+
+// Extern Data
+extern "C" const u32 lbl_8038EEF8[];
+
 /**
  * @brief Initializes this unit's data
  */
@@ -735,7 +742,7 @@ extern "C" void fn_802B7414() {
     lbl_804A92C0[0] = 45.72f;
     lbl_804A92C0[1] = 137.16f;
     lbl_804A92C0[2] = 228.6f;
-    lbl_804A92C0[3] = lbl_804C4920;
+    lbl_804A92C0[3] = 320.04f;
 }
 
 /**
@@ -876,6 +883,8 @@ extern "C" nw4r::math::VEC3* fn_802B6F24(RPGolMapObjMato* pObj) {
  * @param frame Animation frame
  * @return Whether a ring was found
  */
+// TODO(fork): 98.57% registers: i and pEntry swap r6/r7 in the found loop
+// (retail keeps pEntry in r6, i in r7); every instruction otherwise matches.
 extern "C" BOOL fn_802B6C40(RPGolMapObjMato* pObj, const nw4r::math::VEC3* pIn,
                             nw4r::math::VEC3* pOut, f32* pOutDist,
                             u32* pOutType, nw4r::math::VEC3* pOutPos,
@@ -900,14 +909,15 @@ extern "C" BOOL fn_802B6C40(RPGolMapObjMato* pObj, const nw4r::math::VEC3* pIn,
         *pOutPos = pos;
     }
 
+    BOOL found = FALSE;
     f32 height = lbl_804BF940 * scaleY + frame - pos.y;
     if (height < 0.0f) {
         return FALSE;
     }
 
-    f32 radius = nw4r::math::FSqrt(pos.x * pos.x + pos.z * pos.z);
+    nw4r::math::VEC2 v(pos.x, pos.z);
+    f32 radius = nw4r::math::VEC2Len(&v);
 
-    BOOL found = FALSE;
     for (int i = 0; i < 4; i++) {
         const u32* pEntry = &lbl_8038EEF8[pObj->mModelNum * 4];
         if (pEntry[i] == 0) {

@@ -123,7 +123,7 @@ struct BsbBDC8Obj {
     u8 pad_00[0x4];     // at 0x0
     BsbAnimSrc* pAnim;  // at 0x4
     u8 pad_08[0x44];    // at 0x8
-    u8* field_4C;       // at 0x4C
+    s32 field_4C;       // at 0x4C
     s32 field_50;       // at 0x50
     s32 field_54;       // at 0x54
     u8 pad_58[0x20];    // at 0x58
@@ -182,7 +182,7 @@ extern "C" s32 fn_802685B0(MotionObj* pObj, RPBsbField* pField);
 extern "C" void fn_80254AD0(const void* pOut, const void* pData);
 extern s32 lbl_804BE2D8;
 extern "C" void* fn_80254340(void* pObj);
-extern "C" void fn_8026A7CC(void* pOut, void* pObj, u8* pVec);
+extern "C" void fn_8026A7CC(void* pOut, void* pObj, const u8* pVec);
 extern "C" void fn_8025FF4C(void* pObj);
 extern "C" void fn_8026AA3C(void* pObj);
 extern "C" void fn_8026AD3C(Unk803C5F58* pObj, f32 f);
@@ -199,18 +199,28 @@ extern "C" char lbl_803980A8[];
 extern "C" char lbl_8039808C[];
 extern u8 lbl_803C5FB8[];
 extern u8 lbl_803C6090[];
-extern u8 lbl_803C60A8[];
 extern "C" void* fn_801F8E7C(void* pObj, s32 arg);
 extern "C" s32 fn_801F8DB4();
-extern const f32 lbl_804BE2F8;
-extern const f32 lbl_804BE2FC;
 extern const f32 lbl_804BE304;
 extern "C" void fn_8026C834(void* pObj, u8 arg, s32 count);
 extern "C" void fn_8025A244(void* pObj, f32 f);
 struct Unk803C5F58;
 extern "C" void fn_8026D358(Unk803C5F58* pObj, f32* pWeight) DECOMP_DONT_INLINE;
 extern "C" void fn_8026A350(BsbBallMove* pOut, void*, const BsbState* pState);
-extern "C" void fn_8026A19C(void* pOut, void*, u8* pIn, f32);
+extern "C" void fn_8026A19C(void* pOut, void*, const u8* pIn, f32);
+
+//! Hands the ball's movement to the object's field and releases it
+static inline void BsbHandOver(Unk803C5F58* pObj, const BsbMtxFlat* pMtx) {
+    RPBsbField* pField = pObj->mpUnk14;
+
+    fn_80253EB4(pField);
+    fn_80253BBC(pField);
+    fn_80253D34(pField, pMtx);
+
+    Unk80260314Obj* pObj08 = pObj->mpUnk08;
+    pObj08->mpUnk54 = (Unk80260314Model*)pField;
+    fn_802699BC(pObj08, pObj->mUnk26);
+}
 
 // Tuning values
 f32 lbl_804BE240 = -0.7f;
@@ -355,6 +365,10 @@ struct BsbBallMove {
     }
 };
 
+static inline f32 BsbRandomRange(f32 low, f32 high) {
+    return low + fn_801BEB1C(high - low);
+}
+
 static f32 BsbInterp(const f32* pRow, f32 t) {
     s32 i = (s32)t;
     s32 j = i;
@@ -428,11 +442,6 @@ struct Unk8026DFB0 {
     u8 unk25; // at 0x25
     u8 unk26; // at 0x26
 };
-
-// Data used by the scene update functions below
-
-s32 lbl_804BE2F0 = 3;
-s32 lbl_804BE2F4 = 10;
 
 // Functions called by the scene update functions below
 
@@ -1030,7 +1039,7 @@ extern "C" void fn_8026D358(Unk803C5F58* pObj, f32* pWeight) {
  * @param arg Swing input
  * @return Blend value
  */
-// TODO(fork): 98.93% registers: the random-value block's FPR allocation and fadds operand order differ.
+// TODO(fork): 99.87% operand order: retail adds the random value to the product, ours the reverse.
 extern "C" f32 fn_8026D0DC(Unk803C5F58* pObj, f32 arg) {
     Unk80282BC8Arg* pArg = pObj->mpUnk04;
     f32 result = 0.0f;
@@ -1048,10 +1057,11 @@ extern "C" f32 fn_8026D0DC(Unk803C5F58* pObj, f32 arg) {
         }
 
         f32 rand = fn_801BEB1C(0.1f);
+        f32 high = lbl_804BE244;
         f32 value = 0.1f * (f32)index + lbl_804BE240 + rand;
 
-        if (value > lbl_804BE244) {
-            value = lbl_804BE244;
+        if (value > high) {
+            value = high;
         } else if (value < lbl_804BE240) {
             value = lbl_804BE240;
         }
@@ -1080,10 +1090,11 @@ extern "C" f32 fn_8026D0DC(Unk803C5F58* pObj, f32 arg) {
         }
 
         f32 rand = fn_801BEB1C(0.1f);
+        f32 high = lbl_804BE244;
         result = 0.1f * (f32)index + lbl_804BE240 + rand;
 
-        if (result > lbl_804BE244) {
-            result = lbl_804BE244;
+        if (result > high) {
+            result = high;
         } else if (result < lbl_804BE240) {
             result = lbl_804BE240;
         }
@@ -1096,7 +1107,8 @@ extern "C" f32 fn_8026D0DC(Unk803C5F58* pObj, f32 arg) {
         break;
     }
     case 1:
-        result = (lbl_804BE260 - lbl_804BE25C) * fn_801BEB1C(1.0f) + lbl_804BE25C;
+        result = fn_801BEB1C(1.0f);
+        result = result * (lbl_804BE260 - lbl_804BE25C) + lbl_804BE25C;
         break;
     case 3:
         result = 0.2f;
@@ -1478,21 +1490,12 @@ extern "C" void fn_8026C834(void* pObj, u8 arg1, s32 arg2) {
 
     mtx = tmp;
 
-    u8* p14 = *(u8**)(pSelf + 0x14);
-
-    fn_80253EB4(p14);
-    fn_80253BBC(p14);
-    fn_80253D34(p14, (f32*)&mtx);
-
-    u8* p8 = *(u8**)(pSelf + 0x8);
-    *(u8**)(p8 + 0x54) = p14;
-    fn_802699BC(p8, *(u8*)(pSelf + 0x26));
+    BsbHandOver((Unk803C5F58*)pObj, &mtx);
 }
 
 extern "C" void fn_8026C63C(Unk803C5F58* pObj, f32 f) {
     BsbMtxOut mtx;
     BsbMtxOut out;
-    void* handle;
     f32 zero = 0.0f;
     f32 negOne = -1.0f;
 
@@ -1549,20 +1552,13 @@ extern "C" void fn_8026C63C(Unk803C5F58* pObj, f32 f) {
     mtx.mtx.m[15] = out.mtx.m[15];
     mtx.w = out.w;
 
-    handle = pObj->mpUnk14;
-    fn_80253EB4(handle);
-    fn_80253BBC(handle);
-    fn_80253D34(handle, &mtx);
-    Unk80260314Obj* pObj08 = pObj->mpUnk08;
-    pObj08->mpUnk54 = (Unk80260314Model*)handle;
-    fn_802699BC(pObj08, pObj->mUnk26);
+    BsbHandOver(pObj, (BsbMtxFlat*)&mtx);
 }
 
 // TODO(fork): 99.75% scheduling: the -1.0f store to mtx.mtx.m[15] is emitted before mtx[2]; mwcc hoists it
 extern "C" void fn_8026C4DC(u8* pObj) {
     BsbMtxOut mtx;
     BsbMtxOut out;
-    void* handle;
 
     mtx.mtx.m[2] = 0.0f;
     mtx.mtx.m[1] = 0.0f;
@@ -1600,13 +1596,7 @@ extern "C" void fn_8026C4DC(u8* pObj) {
     mtx.mtx.m[15] = out.mtx.m[15];
     mtx.w = out.w;
 
-    handle = *(void**)(pObj + 0x14);
-    fn_80253EB4(handle);
-    fn_80253BBC(handle);
-    fn_80253D34(handle, &mtx);
-    u8* pField = *(u8**)(pObj + 0x8);
-    *(void**)(pField + 0x54) = handle;
-    fn_802699BC(pField, *(u8*)(pObj + 0x26));
+    BsbHandOver((Unk803C5F58*)pObj, (BsbMtxFlat*)&mtx);
 }
 
 extern "C" s32 fn_8026C4D4(void) {
@@ -1752,6 +1742,15 @@ extern "C" s32 fn_8026BF88(Unk803C5F58* pObj, BsbState* pState) {
     return 0;
 }
 
+static inline f32 BsbWinRatio(const BsbBDC8Obj* pObj) {
+    s32 total = pObj->field_4C + pObj->field_50 + pObj->field_54;
+    f32 ratio = 1.0f;
+    if (total != 0) {
+        ratio = (f32)pObj->field_50 / (f32)total;
+    }
+    return ratio;
+}
+
 extern "C" bool fn_8026BDC8(BsbBDC8Obj* pObj, s32 arg1, BsbBDC8Arg2* arg2) {
     bool flag = (arg2->field_4 - 1) == 0;
     f32 f4 = pObj->pAnim->weight;
@@ -1776,12 +1775,7 @@ extern "C" bool fn_8026BDC8(BsbBDC8Obj* pObj, s32 arg1, BsbBDC8Arg2* arg2) {
 
     f32 f31;
     if (flag) {
-        u8* pEnd = pObj->field_4C + (pObj->field_54 + pObj->field_50);
-        f32 ratio = 1.0f;
-        if (pEnd != NULL) {
-            ratio = (f32)pObj->field_50 / (f32)(s32)pEnd;
-        }
-        f32 prod = ratio * (f3 * (0.5f + f5));
+        f32 prod = BsbWinRatio(pObj) * (f3 * (0.5f + f5));
         f31 = 100.0f * prod;
     } else if (arg1 != 0) {
         f31 = 50.0f * (1.0f - f3 * f5);
@@ -1794,7 +1788,12 @@ extern "C" bool fn_8026BDC8(BsbBDC8Obj* pObj, s32 arg1, BsbBDC8Arg2* arg2) {
     } else if (f31 < 0.0f) {
         f31 = 0.0f;
     }
-    return fn_801BEB1C(100.0f) < f31;
+    f32 roll = fn_801BEB1C(100.0f);
+    bool result = false;
+    if (roll < f31) {
+        result = true;
+    }
+    return result;
 }
 
 /**
@@ -1919,8 +1918,7 @@ extern "C" s32 fn_8026BA00(BsbBA9CObj* pObj) {
  * @param pCount Counter block
  * @param pState State of the step
  */
-// TODO(fork): 99.38% registers: only register colours of the middle block differ.
-extern "C" void fn_8026B900(BsbCountBlock* pCount, BsbState* pState) {
+extern "C" void fn_8026B900(BsbCountBlock* pCount, const BsbState* pState) {
     f32 value;
     s32 kind;
     s32 index;
@@ -1945,8 +1943,8 @@ extern "C" void fn_8026B900(BsbCountBlock* pCount, BsbState* pState) {
     } else {
         index = 5;
     }
-    kind = pState->mUnk04;
     pCount->mUnk4C[index]++;
+    kind = pState->mUnk04;
 
     switch (kind) {
     case 0:
@@ -2225,7 +2223,7 @@ extern "C" void fn_8026AD3C(Unk803C5F58* pObj, f32 f) {
     }
 }
 
-// TODO(fork): 98.39% registers: scratch register colours of the index and interpolation differ.
+// TODO(fork): 99.82% registers: the swing value and the curve fraction take each other's FPR.
 extern "C" void fn_8026AA3C(void* pObj) {
     u8* pSelf = (u8*)pObj;
     UnkAA3CInner* pInner = *(UnkAA3CInner**)(pSelf + 0x14);
@@ -2234,11 +2232,6 @@ extern "C" void fn_8026AA3C(void* pObj) {
     f32 f30;
     f32 f31;
     f32 f4;
-    f32 f5;
-    f32 f3;
-    f32 f2;
-    s32 j;
-    s32 i;
     f32 zero = 0.0f;
     f32 negOne = -1.0f;
 
@@ -2266,7 +2259,6 @@ extern "C" void fn_8026AA3C(void* pObj) {
     case 1:
         if (((UnkAA3C*)pObj)->v5C((void*)(pSelf + 0x18)) == 0) {
             f32 f0;
-            f32 x;
             f32 prod;
 
             fn_8026C1B4(pObj, pSelf + 0x18);
@@ -2278,25 +2270,16 @@ extern "C" void fn_8026AA3C(void* pObj) {
             }
             f30 = 0.0f;
             prod = f31 * lbl_804BE274;
-            f4 = f30 + fn_801BEB1C(prod - f30);
+            f4 = BsbRandomRange(f30, prod);
             f0 = 1.0f;
             switch (*(s32*)(pSelf + 0x1C)) {
             case 1:
                 *(BigA0*)arr = *(BigA0*)lbl_8038CDE8;
-                x = 4.0f * f31;
-                i = (s32)x;
-                j = i;
-                f5 = 0.0f;
-                if (i < 4) {
-                    j = i + 1;
-                    f5 = x - (f32)i;
-                }
-                f3 = arr[15 + i];
-                f2 = arr[15 + j];
-                f0 = 0.01f * (f5 * (f2 - f3) + f3) + 1.0f;
+                f32 x = 4.0f * f31;
+                f0 = 0.01f * BsbInterp(&arr[15], x) + 1.0f;
                 break;
             }
-            f4 = f4 * f0;
+            f4 *= f0;
             *(f32*)(pSelf + 0x18) = f4;
             fn_8026C0B4(pObj, pSelf + 0x18);
             fn_8026C3A0(pObj, pSelf + 0x18);
@@ -2322,35 +2305,22 @@ extern "C" void fn_8026AA3C(void* pObj) {
     }
 }
 
-// TODO(fork): 91.10% registers: prologue load scheduling and FPR allocation differ.
-extern "C" void fn_8026A7CC(void* pOut, void*, u8* pIn) {
+extern "C" void fn_8026A7CC(void* pOut, void*, const u8* pIn) {
     Mtx34 mtx;
     Vec dir;
     Vec axis;
     Vec jit;
     Vec tmp;
     Vec out;
-    f32 f31 = lbl_804BE268 * *(f32*)pIn + lbl_804BE264;
-    u8 rot = pIn[0xC];
-    u8 mirror = pIn[0xD];
-    u8 flag = pIn[0xE];
+    const BsbState* pState = (const BsbState*)pIn;
+    f32 f31 = lbl_804BE268 * pState->mUnk00 + lbl_804BE264;
+    u8 rot = pState->mUnk0C;
+    u8 mirror = pState->mUnk0D;
+    u8 flag = pState->mUnk0E;
 
-    Vec* pDir;
-    pDir = (Vec*)&sVec7584;
-    if (flag != 0) {
-        pDir = (Vec*)&sVec759C;
-    }
-    dir.x = pDir->x;
-    pDir = (Vec*)&sVec7584;
-    if (flag != 0) {
-        pDir = (Vec*)&sVec759C;
-    }
-    dir.y = pDir->y;
-    pDir = (Vec*)&sVec7584;
-    if (flag != 0) {
-        pDir = (Vec*)&sVec759C;
-    }
-    dir.z = pDir->z;
+    dir.x = ((flag != 0) ? sVec759C : sVec7584).x;
+    dir.y = ((flag != 0) ? sVec759C : sVec7584).y;
+    dir.z = ((flag != 0) ? sVec759C : sVec7584).z;
     dir.y = dir.y - lbl_804BE26C * *(f32*)pIn;
     axis = *(Vec*)&sVec75CC;
     if (mirror != 0) {
@@ -2474,62 +2444,44 @@ extern "C" void fn_8026A350(BsbBallMove* pOut, void*, const BsbState* pState) {
     pOut->unk0C = axis;
 }
 
-// TODO(fork): 95.63% scheduling: the top block load and store order differs.
-extern "C" void fn_8026A19C(void* pOut, void*, u8* pIn, f32) {
-    Vec off;
-    Vec v;
+extern "C" void fn_8026A19C(void* pOut_, void*, const u8* pIn, f32) {
+    BsbBallMove* pOut = (BsbBallMove*)pOut_;
+    const BsbState* pState = (const BsbState*)pIn;
+    Vec offset;
+    Vec dir;
     Vec axis;
     Vec tmp;
     Vec out;
-    u8 flag = pIn[0xE];
 
-    off.x = 0.0f;
-    off.y = 0.0f;
-    off.z = 0.0f;
-    v = *(Vec*)&sVec7584;
-    v.y = 0.0f;
-    u8 mirror = pIn[0xD];
-    f32 scale = 3.28f;
-    if (flag) {
-        fn_801BF1CC(&tmp, (Vec*)&sVec759C, (Vec*)&sVec7584);
-        off = tmp;
+    u8 flag = pState->mUnk0E;
+    f32 power = 3.28f;
+    u8 mirror = pState->mUnk0D;
+    offset.x = 0.0f;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    dir = *(Vec*)&sVec7584;
+    dir.y = 0.0f;
+    if (flag != 0) {
+        fn_801BF1CC(&tmp, &sVec759C, &sVec7584);
+        offset = tmp;
     }
-    v.x += off.x;
-    v.y += off.y;
-    v.z += off.z;
-    PSVECNormalize(&v, &v);
+    dir.x += offset.x;
+    dir.y += offset.y;
+    dir.z += offset.z;
+    PSVECNormalize(&dir, &dir);
+
     axis.x = 1.2f;
     axis.y = 0.0f;
     axis.z = -1.2f;
     if (mirror != 0) {
         axis.y *= -1.0f;
-        f32 t = v.x;
-        v.x = v.z;
-        v.z = t;
+        f32 x = dir.x;
+        dir.x = dir.z;
+        dir.z = x;
     }
-    f32 zero = 0.0f;
-    f32 negOne = -1.0f;
-    *(f32*)((u8*)pOut + 0x08) = zero;
-    *(f32*)((u8*)pOut + 0x3C) = negOne;
-    *(f32*)((u8*)pOut + 0x04) = zero;
-    *(f32*)((u8*)pOut + 0x00) = zero;
-    *(f32*)((u8*)pOut + 0x14) = zero;
-    *(f32*)((u8*)pOut + 0x10) = zero;
-    *(f32*)((u8*)pOut + 0x0C) = zero;
-    *(f32*)((u8*)pOut + 0x20) = zero;
-    *(f32*)((u8*)pOut + 0x1C) = zero;
-    *(f32*)((u8*)pOut + 0x18) = zero;
-    *(f32*)((u8*)pOut + 0x2C) = zero;
-    *(f32*)((u8*)pOut + 0x28) = zero;
-    *(f32*)((u8*)pOut + 0x24) = zero;
-    *(f32*)((u8*)pOut + 0x38) = zero;
-    *(f32*)((u8*)pOut + 0x34) = zero;
-    *(f32*)((u8*)pOut + 0x30) = zero;
-    fn_801BF32C(&out, &v, scale);
-    *(f32*)((u8*)pOut + 0x00) = out.x;
-    *(f32*)((u8*)pOut + 0x04) = out.y;
-    *(f32*)((u8*)pOut + 0x08) = out.z;
-    *(f32*)((u8*)pOut + 0x0C) = axis.x;
-    *(f32*)((u8*)pOut + 0x10) = axis.y;
-    *(f32*)((u8*)pOut + 0x14) = axis.z;
+
+    pOut->Clear();
+    fn_801BF32C(&out, &dir, power);
+    pOut->unk00 = out;
+    pOut->unk0C = axis;
 }

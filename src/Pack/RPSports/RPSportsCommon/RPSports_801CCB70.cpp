@@ -186,10 +186,11 @@ extern "C" void fn_801CD1D4(Unk801CCC00* pObj) {
  * @param pObj Object holding the layout
  * @param pArg Player/controller data
  */
-// TODO(fork): 90.92% registers: the audio block now uses the real
-// startSystemSeWithRemote inline; retail calls vtable slot 0xB4 where the
-// header's startSound gives 0xB8, and the saved-register roles are permuted.
-extern "C" void fn_801CCC18(Unk801CCC00* pObj, s32* pArg) {
+// TODO(fork): 99.78% registers: the loop and the audio address materialization
+// now match; left are the saved-register numbers of the two audio names
+// (r24/r25 here, r25/r26 retail), pAnim (r22 here, r25 retail) and the tail
+// message argument b (r23 here, r29 retail).
+extern "C" void fn_801CCC18(Unk801CCC00* pObj, const s32* pArg) {
     if ((pObj->state == 1 || pObj->state == 2) && pObj->field_74 == 0 &&
         (lbl_804BF6E8 == 1 || pArg[0xC] > 0x1E)) {
         u32 remote = 0;
@@ -208,10 +209,14 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, s32* pArg) {
             remote = 8;
         }
 
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(lbl_803839A8,
-                                                           remote);
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(
-            lbl_803839A8 + 0x15, remote);
+        {
+            const char* pName = lbl_803839A8;
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
+        }
+        {
+            const char* pName = lbl_803839A8 + 0x15;
+            RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
+        }
 
         pObj->field_74 = 1;
     }
@@ -300,14 +305,15 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, s32* pArg) {
 
     for (s32 i = 0; i < 4; i++) {
         bool active = false;
+        s32 old = fn_801F93C4(lbl_804BF740, pArg[0]);
 
         if (i == EGG::CoreControllerMgr::instance()
-                     ->getNthController(fn_801F93C4(lbl_804BF740, pArg[0]))
+                     ->getNthController(old)
                      ->getChannelID()) {
             active = true;
         }
 
-        s32 old = pObj->mAnmStates[i];
+        old = pObj->mAnmStates[i];
 
         if ((s32)active != old) {
             if (old >= 0) {
@@ -316,17 +322,17 @@ extern "C" void fn_801CCC18(Unk801CCC00* pObj, s32* pArg) {
                     pObj->pPanes[i], true);
             }
 
-            RPSysLytAnmObj* pAnm =
-                pObj->anmPairs[i].mpAnmObjs[active];
-            RPSysLayout::bindAnmObjToPane(pAnm, pObj->pPanes[i], true);
-            pAnm->restart();
+            RPSysLayout::bindAnmObjToPane(
+                pObj->anmPairs[i].mpAnmObjs[active], pObj->pPanes[i], true);
+            pObj->anmPairs[i].mpAnmObjs[active]->restart();
             pObj->mAnmStates[i] = active;
         }
     }
 
     bool visible = false;
-    s32 max = fn_801F9410(lbl_804BF740);
-    s32 cur = fn_801F9404(lbl_804BF740);
+    void* pSys = lbl_804BF740;
+    s32 max = fn_801F9410(pSys);
+    s32 cur = fn_801F9404(pSys);
     if (cur < max) {
         visible = true;
     }

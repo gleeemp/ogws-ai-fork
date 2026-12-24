@@ -17,13 +17,6 @@ void fn_80218D2C(void* pArg);
 // Extern Data
 extern u8 lbl_803C48D0[];
 extern u8 lbl_803C44D0[];
-extern const f32 lbl_804C29A0;
-extern const f32 lbl_804C29D0;
-extern const f32 lbl_804C29D4;
-extern const f32 lbl_804C29D8;
-extern const f32 lbl_804C29E0;
-extern const f32 lbl_804C29E4;
-extern const f32 lbl_804C29E8;
 extern f32 lbl_804A6078[18];
 extern Vec* lbl_804BDDF8;
 extern RPTnsSndMgr* lbl_804BF768;
@@ -76,7 +69,6 @@ struct UnkChainA {
     u8 pad_00[0x24]; // at 0x0
     void* p24;      // at 0x24
 };
-
 
 // TODO(fork): R13 kept, the destructor chain is inlined: retail's body calls the
 // RP_DEBUG_STUB_2 destructor directly with flag 0 after three null guards, but the
@@ -139,7 +131,7 @@ extern "C" void fn_8022F06C(Unk803C38F8* pObj) {
         pEntry->x = pObj->mPos.x;
         pEntry->y = pObj->mPos.y;
         pEntry->z = pObj->mPos.z;
-        pEntry->w = lbl_804C29E0;
+        pEntry->w = 0.0f;
         pEntry->state = 3;
     } while (--pEntry >= pObj->mTrail);
 
@@ -165,9 +157,9 @@ extern "C" void fn_8022F028(Unk803C38F8* pSelf, void* pArg) {
 
 extern "C" void fn_8022EFF0(Unk803C38F8* pSelf) {
     if (pSelf->mUnk2F8 <= 0) {
-        pSelf->mUnk2E8 = lbl_804C29E8;
+        pSelf->mUnk2E8 = 0.25f;
     } else {
-        pSelf->mUnk2E8 = lbl_804C29E0;
+        pSelf->mUnk2E8 = 0.0f;
     }
     pSelf->mUnk2E8 *= pSelf->mpSound->mUnk88;
 }
@@ -193,7 +185,7 @@ extern "C" void fn_8022EF28(Unk803C38F8* pObj) {
         pEntry->x = pos.x;
         pEntry->y = pos.y;
         pEntry->z = pos.z;
-        pEntry->w = lbl_804C29E0;
+        pEntry->w = 0.0f;
         pEntry->state = 3;
     } while (--pEntry >= pObj->mTrail);
 
@@ -206,7 +198,7 @@ extern "C" void fn_8022EF28(Unk803C38F8* pObj) {
     pObj->mpTrail = pObj->mTrail;
 
     nw4r::math::VEC3Scale((nw4r::math::VEC3*)&pObj->mUnk2DC,
-                          (nw4r::math::VEC3*)&pObj->mUnk2DC, lbl_804C29E4);
+                          (nw4r::math::VEC3*)&pObj->mUnk2DC, 0.3f);
 }
 
 extern "C" void fn_8022EF18(UnkVt8022EF18* pObj) {
@@ -214,10 +206,10 @@ extern "C" void fn_8022EF18(UnkVt8022EF18* pObj) {
 }
 
 extern "C" void fn_8022EEB4(void) {
-    f32 f0 = lbl_804C29D8;
-    f32 f1 = lbl_804C29D4;
-    f32 f2 = lbl_804C29A0;
-    f32 f3 = lbl_804C29D0;
+    f32 f0 = -25.0f;
+    f32 f1 = 125.0f;
+    f32 f2 = 0.0f;
+    f32 f3 = 25.0f;
 
     lbl_804A6078[0] = f3;
     lbl_804A6078[1] = f2;

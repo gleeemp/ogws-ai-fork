@@ -12,9 +12,6 @@
 #include <nw4r/math.h>
 #include <revolution/MTX.h>
 
-// Extern Data
-//! @brief Zero value
-extern f32 lbl_804C4814;
 //! @brief Model name
 extern const char* lbl_804BE888;
 //! @brief Model name
@@ -80,7 +77,7 @@ extern "C" s32 fn_802B5194(RPGolCameraB4F2C* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802B51B0(RPGolCameraB4F2C* pObj) {
-    f32 value = lbl_804C4814;
+    f32 value = 1.0f;
     pObj->mUnk4C = 0;
     pObj->mUnk50 = value;
 }
@@ -94,8 +91,10 @@ extern "C" void fn_802B51C4(RPGolCameraB4F2C* pObj) {
     pObj->mUnk4C = 0x28;
 }
 
-// TODO(fork): 97.58% registers: one reload of the config state in the mode test
-// and one tail branch differ.
+// TODO(fork): 97.58% registers: retail keeps the config pointer of the mode test
+// in r6 and the play flag in r5, so it reloads field_94 for the last compare;
+// MWCC colours both flags r0 here. Retail also reaches one shared store of 0.0f
+// from the mode flag and from the play test, where this body has two.
 /**
  * @brief Updates the camera interpolation from the current player and ball
  *
@@ -173,9 +172,9 @@ extern "C" void fn_802B51D0(RPGolCameraB4F2C* pObj, u32 arg) {
     pObj->mUnk4C = 0x29;
 }
 
-// TODO(fork): 98.36% registers: the config pointer stays in r4 instead of r5,
-// so the second mode test reuses it instead of reloading, and the clamped
-// timer is stored twice.
+// TODO(fork): 98.51% registers: same mode-test colouring as fn_802B51D0 (retail
+// keeps the config pointer in r5, so it reloads field_94 for the last compare),
+// and the clamped timer is stored twice where retail stores it once.
 /**
  * @brief Updates the camera every frame
  */
@@ -221,7 +220,7 @@ void RPGolCameraB4F2C::unk1C() {
 
             bool isNotZero = lbl_804BF8D0->mpCurrentPlayer->mUnk74 != 0.0f;
             if (!isNotZero && !fn_8029CB14()) {
-                mpSoundActor->unk54(
+                mpSoundActor->holdSound(
                     0x4c, 1 << lbl_804BF8D0->mpCurrentPlayer->mUnk84);
             }
         }
@@ -242,7 +241,8 @@ void RPGolCameraB4F2C::unk1C() {
     }
 
     f32 t = mUnk50;
-    f32 d = y - mUnk58;
+    f32 prev = mUnk58;
+    f32 d = y - prev;
     fn_802945F4(lbl_804BF870, y + (2.0f * t - 3.0f) * (t * (t * d)));
 }
 

@@ -1,12 +1,14 @@
 #include <Pack/RPSports/RPSportsCommon.h>
 #include <Pack/RPSports/RPSportsCommon/Unk80206A70.h>
+#include <Pack/RPSports/RPSportsCommon/Unk80206CA8Src.h>
 
 // Declarations of functions defined in other units
 extern "C" void fn_80206A30(void* pObj, int freeFlag);
 extern "C" void fn_80206AAC(void* pObj, int arg);
 extern "C" void fn_80206A70(void* pObj, int arg, int arg2);extern "C" void fn_80206AE8(Unk80206A70* pObj);
-extern "C" void fn_80206CA8(Unk80206A70* pOut, void* pSrc, s32 index);
-extern "C" s32 fn_80206670(Unk80206A70* pA, Unk80206A70* pB,
+extern "C" void fn_80206CA8(Unk80206A70* pOut, Unk80206CA8Src* pSrc,
+                            s32 index);
+extern "C" s32 fn_80206670(const Unk80206A70* pA, Unk80206A70* pB,
                            Unk80206A70* pOut);
 extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
                               u32 count);
@@ -15,34 +17,21 @@ extern "C" void __construct_array(void* pArray, void* pCtor, void* pDtor,
 extern "C" void* __register_global_object(void* pObj, void* pDtor,
                                           void* pPara);
 // Extern Data
-/**
- * @brief Key-frame table read by fn_80206CA8, 15 entries of 0xBC bytes
- *
- * TODO(fork): placeholder name; RPSportsLytReplay.cpp declares the same
- * object locally as Unk80206CA8Src with one entry, the size fn_802086DC
- * destroys here is five. It belongs in one header.
- */
-struct Unk80206CA8Src {
-    s32 field_0x0;          // at 0x0
-    s32 field_0x4;          // at 0x4
-    Unk80206A70 entries[5]; // at 0x8
-};
-
 extern "C" Unk80206CA8Src lbl_804A54FC[15];
 
 // 0xB4 byte head object, followed by the fifteen 0xBC byte groups
 extern "C" u8 lbl_804A5448[];
 
 /**
- * @brief Destroys the array at offset 0x8 and optionally frees the object
+ * @brief Destroys the entries of a key-frame group and optionally frees it
  *
- * @param pObj Object to destroy
+ * @param pObj Group to destroy
  * @param freeFlag Whether the object should be freed
  * @return Destroyed object
  */
-extern "C" void* fn_802086DC(void* pObj, int freeFlag) {
+extern "C" void* fn_802086DC(Unk80206CA8Src* pObj, int freeFlag) {
     if (pObj != NULL) {
-        __destroy_arr(static_cast<u8*>(pObj) + 0x8, (void*)fn_80206A30, 0x24, 5);
+        __destroy_arr(pObj->entries, (void*)fn_80206A30, 0x24, 5);
 
         if (freeFlag > 0) {
             ::operator delete(pObj);
@@ -846,8 +835,6 @@ extern "C" void fn_80206EEC(void) {
     __register_global_object((void*)(pGroups + 0xa48), (void*)fn_802086DC, (void*)(pGroups - 0xc));
 }
 
-// TODO(fork): 96.15% scheduling: the result init is scheduled before the first
-// key load where retail keeps it between the two.
 
 /**
  * @brief Looks up this entry in the key-frame table and builds its key
@@ -855,7 +842,7 @@ extern "C" void fn_80206EEC(void) {
  * @param pObj Entry with the key to look up
  * @return Index of the matching key-frame entry, or 4 when none matched
  */
-extern "C" s32 fn_80206E1C(Unk80206A70* pObj) {
+extern "C" s32 fn_80206E1C(const Unk80206A70* pObj) {
     s32 key0 = pObj->mKey.mUnk0;
     s32 key8 = pObj->mKey.mUnk8;
     s32 result = 4;

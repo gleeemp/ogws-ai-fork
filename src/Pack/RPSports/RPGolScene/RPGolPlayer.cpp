@@ -18,31 +18,6 @@
 #include <nw4r/snd.h>
 #include <nw4r/ut.h>
 
-
-
-
-//! @brief Dummy polymorphic view of a sound startable with float getters
-class IGolSoundStart {
-public:
-    virtual f32 V0();
-    virtual f32 V1();
-};
-
-
-//! @brief Object holding the golfer's sound handle list
-struct GolSoundHolder {
-    u8 pad_00[0x10];
-    u8 flag;                      // at 0x10
-    u8 pad_11[0x2B];
-    IGolSoundStart startable;    // at 0x3C
-    s32 count;                    // at 0x40
-    u8 pad_44[4];
-    void* entries[1];             // at 0x48
-};
-
-
-
-
 // Extern Functions
 extern "C" void* fn_801F9390(void* pMgr);
 extern "C" void* fn_802B18B4(void* pObj, void* pInfo);
@@ -61,7 +36,6 @@ extern "C" int fn_802A2710();
 extern "C" void fn_802B23C8(void* pObj);
 extern "C" void fn_802B1F78(void* pObj);
 extern "C" void fn_802B2350(void* pObj);
-extern "C" u32 getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(void* pThis, void* pArchive, u32 id);
 extern "C" void fn_8029FC08(RPGolPlayer* pThis, void* pOut);
 extern "C" void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg);
 extern "C" int fn_80297074(RPGolSimulateManagerObj* pObj);
@@ -91,18 +65,6 @@ extern "C" void fn_802A8E34(void* p, f32 value);
 extern "C" void fn_802A0040(RPGolPlayer* pThis, int idx);
 extern "C" void fn_802B134C(void* pObj);
 extern "C" void fn_802B1290(void* pObj);
-extern "C" void __destroy_arr(void* pArray, void* pDtor, u32 elemSize,
-                              u32 count);
-// TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1 where retail passes 0
-// (fn_802F42E4 100% -> 84.30%, fn_802CB95C 100% -> 84.96%), and `delete` passes 1.
-extern "C" void __dt__Q23EGG8DisposerFv(void* pObj, s32 freeFlag);
-// TODO(fork): mangled dtor kept: this unit passes its address to __destroy_arr, and a
-// destructor's address has no C++ spelling.
-extern "C" void __dt__Q34nw4r3snd11SoundHandleFv(void* pHandle);
-extern "C" void* GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(void* pPlayer);
-extern "C" void system_halt(char* pFile, int line, char* pMsg, ...);
-extern "C" u8 lbl_803C7DAC[];
-extern "C" u8 lbl_803C7DC0[];
 extern "C" void fn_802B4CB0(void* pObj);
 extern "C" int fn_802922B4(s32 id);
 extern "C" void* fn_802922C8(s32 id);
@@ -135,16 +97,11 @@ extern "C" f32 fn_802A3B84(f32 x);
 // Extern Data
 extern "C" {
 void* lbl_804BF740;
-// TODO(fork): mangled vtable kept: a class's vtable address has no C++ spelling outside the
-// class's own constructor.
-u8 __vt__19RPSndAudioActorBase[];
 float lbl_804C4230;
 float lbl_804C42B4;
 float lbl_804BF8C8;
 float lbl_804C4228;
 float lbl_804C4250;
-void* spSoundArchivePlayer__12RPSndUtility;
-void* spInstance__13RPSndAudioMgr;
 s32 lbl_804BF868;
 RPGolClub* lbl_804BF900;
 RPGolSimulateManager* lbl_804BF890;
@@ -429,34 +386,10 @@ void fn_802A0164(RPGolPlayer* pThis, int idx) {
     pThis->mUnk04[idx] = 2;
 }
 
-float fn_802A0F18() {
-    return lbl_804C4230;
-}
-
-float fn_802A0F20() {
-    return lbl_804C4230;
-}
-
-int fn_802A0F28() {
-    return 0;
-}
-
-float fn_802A0F30(RPGolPlayerSoundActor* pThis) {
-    return pThis->getVolume().getValue();
-}
-
-void fn_802A0F38(RPGolPlayerSoundActor* pThis, u32 time, float value) {
-    pThis->getVolume().moveValue(value, time);
-}
-
 void fn_802A21FC() {
     lbl_804BF8C8 = lbl_804C42B4;
 }
 
-float fn_802A2208(u8* pThis) {
-    float (*pfn)(RPGolPlayerSoundActor*) = fn_802A0F30;
-    return pfn((RPGolPlayerSoundActor*)((u8*)pThis - 0x3C));
-}
 
 void* fn_802A0CA8(RPGolPlayer* pThis) {
     return EGG::CoreControllerMgr::instance()->getNthController(pThis->mUnk84);
@@ -492,273 +425,6 @@ void fn_8029FFD8(RPGolPlayer* pThis) {
     }
 }
 
-void fn_802A0F40(RPGolPlayerSoundActor* pThis, s32 arg) {
-    for (s32 i = 0; i < pThis->mHandleCount; i++) {
-        if (pThis->mSoundHandles[i].IsAttachedSound()) {
-            pThis->mSoundHandles[i].Stop(arg);
-        }
-    }
-}
-
-void fn_802A1078(RPGolPlayerSoundActor* pThis, u32 id, s32 arg) {
-    for (s32 i = 0; i < pThis->mHandleCount; i++) {
-        if (pThis->mSoundHandles[i].IsAttachedSound() &&
-            pThis->mSoundHandles[i].GetId() == id) {
-            pThis->mSoundHandles[i].Stop(arg);
-        }
-    }
-}
-
-void fn_802A1108(RPGolPlayerSoundActor* pThis, u32 id, s32 arg) {
-    for (s32 i = 0; i < pThis->mHandleCount; i++) {
-        if (pThis->mSoundHandles[i].IsAttachedSound() &&
-            pThis->mSoundHandles[i].GetId() == id) {
-            pThis->mSoundHandles[i].Stop(arg);
-        }
-    }
-}
-
-
-//! @brief Finds the first free entry of the sound handle list
-static inline void** GolFindFreeEntry(GolSoundHolder* pObj) {
-    for (s32 i = 0; i < pObj->count; i++) {
-        if (pObj->entries[i] == NULL) {
-            return &pObj->entries[i];
-        }
-    }
-    return NULL;
-}
-
-//! @brief Starts the given sound in the first free handle and sets its remotes
-void* fn_802A1D30(RPGolPlayerSoundActor* pThis, u32 id, s32 arg) {
-    RPGolPlayerSoundActor* pObj = pThis;
-
-    if (pObj->isSilenced() != 0) {
-        return NULL;
-    }
-    void** pHandle = GolFindFreeEntry((GolSoundHolder*)pObj);
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->StartSound((nw4r::snd::SoundHandle*)pHandle, id);
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend((nw4r::snd::SoundHandle*)pHandle, arg, fA, fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Starts the given sound in the first free handle and sets its remotes
- *
- * @param pThis Golfer
- * @param id Sound id
- */
-void* fn_802A1F10(RPGolPlayerSoundActor* pThis, u32 id) {
-    RPGolPlayerSoundActor* pObj = pThis;
-
-    if (pObj->isSilenced() != 0) {
-        return NULL;
-    }
-    void** pHandle = GolFindFreeEntry((GolSoundHolder*)pObj);
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->StartSound((nw4r::snd::SoundHandle*)pHandle, id);
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend((nw4r::snd::SoundHandle*)pHandle, pThis->mRemoteFlag, fA, fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
-}
-
-/**
- * @brief Starts the given sound in the first free handle and sets its remotes
- *
- * @param pThis Golfer
- * @param id Sound id
- */
-void* fn_802A13A0(RPGolPlayerSoundActor* pThis, u32 id) {
-    RPGolPlayerSoundActor* pObj = pThis;
-
-    if (pObj->isSilenced() != 0) {
-        return NULL;
-    }
-    void** pHandle = GolFindFreeEntry((GolSoundHolder*)pObj);
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->PrepareSound((nw4r::snd::SoundHandle*)pHandle, id);
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                ((nw4r::snd::SoundHandle*)pHandle)->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend((nw4r::snd::SoundHandle*)pHandle, pThis->mRemoteFlag, fA, fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
-}
-
-
-
-/**
- * @brief Starts the sound in the handle at an index and sets its remotes
- *
- * @param pThis Golfer
- * @param id Sound id
- * @param index Handle index
- */
-void* fn_802A1198(RPGolPlayerSoundActor* pThis, u32 id, s32 index) {
-    RPGolPlayerSoundActor* pObj = pThis;
-
-    if (pObj->isSilenced() != 0) {
-        return NULL;
-    }
-    nw4r::snd::SoundHandle* pHandle;
-    if (index >= pObj->getHandleCount()) {
-        system_halt((char*)lbl_803C7DC0, 0x9F, (char*)lbl_803C7DAC);
-    }
-    if (index < pObj->getHandleCount()) {
-        pHandle = &pObj->mSoundHandles[index];
-        if (pHandle->IsAttachedSound()) {
-            pHandle->Stop(0);
-        }
-    } else {
-        pHandle = NULL;
-    }
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->PrepareSound(pHandle, id);
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
-            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
-            f32 fC = (f32)(param >> 24) / lbl_804C4234;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, pThis->mRemoteFlag, fA,
-                fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
-}
-
-void* fn_802A1B28(RPGolPlayerSoundActor* pThis, u32 id, s32 index) {
-    RPGolPlayerSoundActor* pObj = pThis;
-
-    if (pObj->isSilenced() != 0) {
-        return NULL;
-    }
-    nw4r::snd::SoundHandle* pHandle;
-    if (index >= pObj->getHandleCount()) {
-        system_halt((char*)lbl_803C7DC0, 0x9F, (char*)lbl_803C7DAC);
-    }
-    if (index < pObj->getHandleCount()) {
-        pHandle = &pObj->mSoundHandles[index];
-        if (pHandle->IsAttachedSound()) {
-            pHandle->Stop(0);
-        }
-    } else {
-        pHandle = NULL;
-    }
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->StartSound(pHandle, id);
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterVolume();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetVolume(value, 0);
-            }
-        }
-        if (pHandle != NULL) {
-            f32 value = lbl_804C4230 * pObj->getHandles().getOuterPitch();
-            nw4r::snd::detail::BasicSound* pSound =
-                pHandle->detail_GetAttachedSound();
-            if (pSound != NULL) {
-                pSound->SetPitch(value);
-            }
-        }
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
-            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
-            f32 fC = (f32)(param >> 24) / lbl_804C4234;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, pThis->mRemoteFlag, fA,
-                fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
-}
 
 s32 fn_8029EB80(RPGolPlayer* pThis, s32 dir) {
     if (dir != 0) {
@@ -775,114 +441,6 @@ s32 fn_8029EB80(RPGolPlayer* pThis, s32 dir) {
         pThis->mUnk74 = (f < lbl_804C4228) ? lbl_804C4228 : f;
     }
     return 1;
-}
-
-void fn_802A0FC8(RPGolPlayerSoundActor* pThis, char* pLabel, s32 arg) {
-    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(pLabel);
-    if (id != 0xFFFFFFFF) {
-        for (s32 i = 0; i < pThis->mHandleCount; i++) {
-            if (pThis->mSoundHandles[i].IsAttachedSound() &&
-                pThis->mSoundHandles[i].GetId() == id) {
-                pThis->mSoundHandles[i].Stop(arg);
-            }
-        }
-    }
-}
-
-void fn_802A0DB8(RPGolPlayerSoundActor* pThis) {
-    if (pThis->getVolume().update()) {
-        for (s32 i = 0; i < pThis->mHandleCount; i++) {
-            if (pThis->mSoundHandles[i].IsAttachedSound()) {
-                nw4r::snd::SeqSoundHandle seqHandle(&pThis->mSoundHandles[i]);
-                float volume = pThis->getVolume().getValue();
-                seqHandle.SetTrackVolume(0xFFFF, volume);
-            }
-        }
-    }
-}
-
-void fn_802A0E68(RPGolPlayerSoundActor* pThis) {
-    if (pThis->getVolume().update()) {
-        for (s32 i = 0; i < pThis->mHandleCount; i++) {
-            if (pThis->mSoundHandles[i].IsAttachedSound()) {
-                nw4r::snd::SeqSoundHandle seqHandle(&pThis->mSoundHandles[i]);
-                float volume = pThis->getVolume().getValue();
-                seqHandle.SetTrackVolume(0xFFFF, volume);
-            }
-        }
-    }
-}
-
-
-
-//! @brief Finds the handle slot holding a sound id
-static inline void** GolFindById(GolSoundHolder* pObj, u32 id) {
-    for (s32 i = 0; i < pObj->count; i++) {
-        if (pObj->entries[i] != NULL &&
-            (pObj->entries[i] != NULL ? *(u32*)((u8*)pObj->entries[i] + 0x78)
-                                      : (u32)-1) == id) {
-            return &pObj->entries[i];
-        }
-    }
-    return NULL;
-}
-
-nw4r::snd::SoundHandle* fn_8029E8DC(RPGolPlayerSoundActor* pThis, u32 id) {
-    nw4r::snd::SoundHandle* pSlot = (nw4r::snd::SoundHandle*)GolFindById((GolSoundHolder*)pThis, id);
-    if (pSlot == NULL) {
-        if (pThis->isSilenced()) {
-            return NULL;
-        }
-        pSlot = (nw4r::snd::SoundHandle*)GolFindFreeEntry((GolSoundHolder*)pThis);
-    }
-    if (pSlot != NULL) {
-        RPSndUtility::getPlayer()->HoldSound(pSlot, id);
-        u32 param = RPSndAudioMgr::instance()->getUserParam(
-            RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pSlot, pThis->mRemoteFlag,
-                fA, fC, fB);
-        }
-        return pSlot;
-    }
-    return NULL;
-}
-
-
-
-/**
- * @brief Starts a sound by id and sends its remote parameters
- *
- * @param pThis Golfer
- * @param id Sound id
- * @param arg Remote send argument
- * @return Handle slot, or NULL
- */
-extern "C" void* fn_8029EEE8(RPGolPlayerSoundActor* pThis, u32 id, u32 arg) {
-    RPGolPlayerSoundActor* pObj = pThis;
-    nw4r::snd::SoundHandle* pHandle = NULL;
-    pHandle = (nw4r::snd::SoundHandle*)GolFindById((GolSoundHolder*)pObj, id);
-    if (pHandle == NULL) {
-        if (pObj->isSilenced()) {
-            return NULL;
-        }
-        pHandle = (nw4r::snd::SoundHandle*)GolFindFreeEntry((GolSoundHolder*)pObj);
-    }
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / 127.0f;
-            f32 fB = (f32)((param >> 8) & 0x7F) / 127.0f;
-            f32 fC = (f32)(param >> 24) / 127.0f;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, arg, fA, fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
 }
 
 
@@ -996,8 +554,9 @@ void fn_8029F0A0(RPGolPlayer* pThis, s32 arg1, s32 arg2) {
  * @param pIn Direction of the aim
  * @param arg Whether to snap the pose instead of blending
  */
-// TODO(fork): 90.81% registers: the aim direction copy, the angle blend and
-// the basis rotation differ in FPR allocation and load/store order.
+// TODO(fork): 98.04% registers: the clamped angle and the delta hold f3 and f4
+// the other way round, lbl_804C4450 loads before the float arguments instead of
+// last, and the -1.0f FMADD takes its operands in the other order.
 void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
     RPGolClubItem* pItem = lbl_804BF900->mItems[lbl_804BF900->mIndex];
     f32 f30 = pItem->V10();
@@ -1020,21 +579,24 @@ void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
     nw4r::math::VEC2 neg;
     nw4r::math::VEC2 dir;
     f32 hitAngle;
+    nw4r::math::VEC2* pDir;
 
     if (pThis->mUnk80 != 0) {
-        dir.x = pThis->mUnk40[2];
-        dir.y = pThis->mUnk40[3];
+        pDir = (nw4r::math::VEC2*)&pThis->mUnk40[2];
     } else {
         fn_8029FBEC(&neg.x, &pThis->mUnk40[2]);
-        dir.x = neg.x;
-        dir.y = neg.y;
+        pDir = &neg;
     }
+    dir.x = pDir->x;
+    dir.y = pDir->y;
 
-    s32 found = fn_802A53BC(lbl_804BF908, (const f32*)pIn,
-                            (const f32*)&dir, lbl_804C4450, (f32*)&pos,
-                            (f32*)&normal, NULL, &hitAngle, f29,
-                            1.4835298f, -1.4835298f, 1.0f);
-    if (found == 0) {
+    BOOL found;
+    if (fn_802A53BC(lbl_804BF908, (const f32*)pIn, (const f32*)&dir,
+                    lbl_804C4450, (f32*)&pos, (f32*)&normal, NULL, &hitAngle,
+                    f29, 1.4835298f, -1.4835298f, 1.0f) != 0) {
+        found = TRUE;
+    } else {
+        found = FALSE;
         pos.x = pIn->x;
         pos.y = pIn->y;
         pos.z = pIn->z;
@@ -1050,20 +612,21 @@ void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
         f32 angle = fn_802A3B84((1.0f - fn_8029792C()) / f30);
         f32 limit = 1.5707964f - angle;
 
-        perp.x = -basis[0].z;
-        perp.y = basis[0].x;
+        f32 bz = -basis[0].z;
+        f32 bx = basis[0].x;
+        perp.x = bz;
+        perp.y = bx;
         axis.x = perp.x;
         axis.y = 0.0f;
         axis.z = perp.y;
         f32 yaw = fn_80295D74(&basis[2], &axis, &basis[0]);
         f32 aim = fn_80295D74(&basis[2], &diff, &basis[0]);
         f32 delta = aim - limit;
-        f32 range = lbl_804BF8C8;
         f32 clamped = f31 + (delta - yaw);
-        if (clamped < -range) {
-            clamped = -range;
-        } else if (clamped > range) {
-            clamped = range;
+        if (clamped < -lbl_804BF8C8) {
+            clamped = -lbl_804BF8C8;
+        } else if (clamped > lbl_804BF8C8) {
+            clamped = lbl_804BF8C8;
         }
         pThis->mUnkC0 = 57.29578f * clamped;
         f32 rest = f31 + (delta - clamped);
@@ -1074,9 +637,10 @@ void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
         axis2.y = 0.0f;
         axis2.z = perp2.y;
         f32 pitch = fn_80295D74(&basis[0], &axis2, &basis[2]);
+        f32 zero = 0.0f;
+        f32 rotZ = 40.743664f * (pitch + 0.5f * (zero - pitch));
         f32 rotX = 40.743664f * rest;
-        f32 rotZ = 40.743664f * (pitch + 0.5f * (0.0f - pitch));
-        nw4r::math::MTX34RotXYZFIdx(&rot, rotX, 0.0f, rotZ);
+        nw4r::math::MTX34RotXYZFIdx(&rot, rotX, zero, rotZ);
         fn_80295388((f32*)basis, (const f32*)&rot);
         fn_802955D0(&side[0], &normal, &basis[2]);
         fn_802959D0((f32*)mtxE, (const f32*)&side[0], (const f32*)basis);
@@ -1121,133 +685,6 @@ void fn_8029F788(RPGolPlayer* pThis, const nw4r::math::VEC3* pIn, s32 arg) {
         C_QUATSlerp(&pThis->mUnkB0, &qB, &pThis->mUnkB0, 0.3f);
         PSQUATNormalize(&pThis->mUnkB0, &pThis->mUnkB0);
     }
-}
-
-/**
- * @brief Holds the sound matching a label and sets its remotes
- *
- * @param pThis Golfer
- * @param pLabel Sound label
- * @param arg Remote send argument
- */
-void* fn_802A157C(u8* pThis, char* pLabel, u32 arg) {
-    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
-    void** pHandle = NULL;
-    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(pLabel);
-    if (id != (u32)-1) {
-        pHandle = GolFindById(pObj, id);
-        if (pHandle == NULL) {
-            if (pObj->flag) {
-                return NULL;
-            }
-            pHandle = GolFindFreeEntry(pObj);
-        }
-        if (pHandle != NULL) {
-            RPSndUtility::getPlayer()->HoldSound((nw4r::snd::SoundHandle*)pHandle, id);
-            id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(pLabel);
-            u32 param = 0;
-            if (id != (u32)-1) {
-                // TODO(fork): mangled getUserParam kept: every real-call spelling
-                // (instance(), typed locals) swaps the r29/r30 allocation of id/pMgr
-                // at the second ConvertLabel result (99.84%).
-                void* pMgr = spInstance__13RPSndAudioMgr;
-                void* pArchive =
-                    GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-                        spSoundArchivePlayer__12RPSndUtility);
-                param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-                    pMgr, pArchive, id);
-            }
-            if ((param & 0xFFFF0000) != 0) {
-                f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
-                f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
-                f32 fC = (f32)(param >> 24) / lbl_804C4234;
-                RPSndSpeakerMgr::instance()->setRemoteSend(
-                    (nw4r::snd::SoundHandle*)pHandle, arg, fA, fC, fB);
-            }
-            return pHandle;
-        }
-    }
-    return NULL;
-}
-
-
-/**
- * @brief Holds the sound matching a label and sets its remotes
- *
- * @param pThis Golfer
- * @param pLabel Sound label
- */
-void* fn_802A1778(u8* pThis, char* pLabel) {
-    GolSoundHolder* pObj = (GolSoundHolder*)pThis;
-    void* pMgr;
-    void** pHandle = NULL;
-    u32 id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(pLabel);
-    if (id != (u32)-1) {
-        pHandle = GolFindById(pObj, id);
-        if (pHandle == NULL) {
-            if (pObj->flag) {
-                return NULL;
-            }
-            pHandle = GolFindFreeEntry(pObj);
-        }
-        if (pHandle != NULL) {
-            RPSndUtility::getPlayer()->HoldSound((nw4r::snd::SoundHandle*)pHandle, id);
-            id = RPSndUtility::getPlayer()->GetSoundArchive().ConvertLabelStringToSoundId(pLabel);
-            u32 param = 0;
-            if (id != (u32)-1) {
-                // TODO(fork): mangled getUserParam kept: every real-call spelling
-                // swaps register allocation at the second ConvertLabel result.
-                pMgr = spInstance__13RPSndAudioMgr;
-                void* pArchive =
-                    GetSoundArchive__Q34nw4r3snd18SoundArchivePlayerCFv(
-                        spSoundArchivePlayer__12RPSndUtility);
-                param = getUserParam__13RPSndAudioMgrFRCQ34nw4r3snd12SoundArchiveUl(
-                    pMgr, pArchive, id);
-            }
-            if ((param & 0xFFFF0000) != 0) {
-                f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
-                f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
-                f32 fC = (f32)(param >> 24) / lbl_804C4234;
-                RPSndSpeakerMgr::instance()->setRemoteSend(
-                    (nw4r::snd::SoundHandle*)pHandle,
-                    ((RPGolPlayerSoundActor*)pThis)->mRemoteFlag, fA, fC, fB);
-            }
-            return pHandle;
-        }
-    }
-    return NULL;
-}
-
-
-/**
- * @brief Holds the given sound in the matching or first free handle and sets
- * its remotes
- *
- * @param pThis Golfer
- * @param id Sound id
- */
-void* fn_802A1970(RPGolPlayerSoundActor* pThis, u32 id) {
-    RPGolPlayerSoundActor* pObj = pThis;
-    nw4r::snd::SoundHandle* pHandle = NULL;
-    pHandle = (nw4r::snd::SoundHandle*)GolFindById((GolSoundHolder*)pObj, id);
-    if (pHandle == NULL) {
-        if (pObj->isSilenced()) {
-            return NULL;
-        }
-        pHandle = (nw4r::snd::SoundHandle*)GolFindFreeEntry((GolSoundHolder*)pObj);
-    }
-    if (pHandle != NULL) {
-        RPSndUtility::getPlayer()->HoldSound(pHandle, id);
-        u32 param = RPSndAudioMgr::instance()->getUserParam(RPSndUtility::getPlayer()->GetSoundArchive(), id);
-        if ((param & 0xFFFF0000) != 0) {
-            f32 fA = (f32)((param >> 16) & 0x7F) / lbl_804C4234;
-            f32 fB = (f32)((param >> 8) & 0x7F) / lbl_804C4234;
-            f32 fC = (f32)(param >> 24) / lbl_804C4234;
-            RPSndSpeakerMgr::instance()->setRemoteSend(pHandle, pThis->mRemoteFlag, fA, fC, fB);
-        }
-        return pHandle;
-    }
-    return NULL;
 }
 
 
@@ -1460,8 +897,10 @@ void fn_802A0320(RPGolPlayer* pThis, s32 arg1) {
     fn_802A0200(pThis, arg1);
 }
 
-// TODO(fork): 96.52% registers: the callee-saved registers, the two FMADD
-// operand FPRs and the final angle FPR differ from retail.
+// TODO(fork): 96.52% registers: retail keeps the club in r27, this in r28, the
+// out vector in r29 and lbl_804C4450 in r31; ours permutes them (this r27, out
+// r28, lbl_804C4450 r29, club r31). Declaration order, the flag types and the
+// direction pointer do not move it.
 void fn_8029FC08(RPGolPlayer* pThis, void* pOut) {
     nw4r::math::VEC3 vA;
     nw4r::math::VEC3 vB;
@@ -1568,67 +1007,34 @@ void fn_8029FC08(RPGolPlayer* pThis, void* pOut) {
 void fn_8029E7D0(RPGolPlayer* pThis) __attribute__((never_inline)) {
     switch (pThis->mUnk6C) {
     case 15:
-        pThis->mpUnkC4->unk4C(0x62);
+        pThis->mpUnkC4->holdSound((unsigned int)0x62);
         break;
     case 6:
     case 9:
-        pThis->mpUnkC4->unk4C(0x63);
+        pThis->mpUnkC4->holdSound((unsigned int)0x63);
         break;
     case 2:
         if (pThis->mUnk70 >= 3) {
-            pThis->mpUnkC4->unk4C(0x61);
+            pThis->mpUnkC4->holdSound((unsigned int)0x61);
             break;
         }
         // fallthrough
     default:
-        pThis->mpUnkC4->unk4C(0x64);
+        pThis->mpUnkC4->holdSound((unsigned int)0x64);
         break;
     }
 
     if (fn_8029D490()) {
-        pThis->mpUnkC4->unk4C(0x65);
+        pThis->mpUnkC4->holdSound((unsigned int)0x65);
     }
     if (fn_8029D464()) {
-        pThis->mpUnkC4->unk4C(0x66);
+        pThis->mpUnkC4->holdSound((unsigned int)0x66);
     }
 }
 
 
 }
 
-/**
- * @brief Destroys the golfer, releasing its sound handles and list entry
- */
-extern "C" RPGolPlayerSoundActor* fn_802A2148(RPGolPlayerSoundActor* pObj,
-                                                 s32 deleteFlag) {
-    if (pObj != NULL) {
-        if (pObj != NULL) {
-            if (pObj != NULL) {
-                if ((u8*)pObj + 0x3C != NULL) {
-                    pObj->mHandleCount = 0;
-                    pObj->unkC = 0;
-                    __destroy_arr(&pObj->mSoundHandles[0],
-                                  (void*)__dt__Q34nw4r3snd11SoundHandleFv, 4,
-                                  0xA);
-                }
-
-                if (pObj != NULL) {
-                    *(void**)pObj = __vt__19RPSndAudioActorBase;
-                    nw4r::ut::List_Remove(&RPSndAudioActorBase::getActorList(), pObj);
-                    // TODO(fork): mangled dtor kept: `p->~T()` passes freeFlag -1
-                    // where retail passes 0, and `delete` passes 1.
-                    __dt__Q23EGG8DisposerFv(pObj, 0);
-                }
-            }
-        }
-
-        if (deleteFlag > 0) {
-            ::operator delete(pObj);
-        }
-    }
-
-    return pObj;
-}
 
 /**
  * @brief Constructor
@@ -1723,8 +1129,8 @@ extern "C" void fn_8029ED2C(RPGolPlayer* pThis, s32 a, s32 b) {
         }
     }
     if (a != 0 || b != 0) {
-        pThis->mpUnkC4->unk54(0xB5, GolRemoteMask());
-        pThis->mpUnkC4->unk54(0xB6, GolRemoteMask());
+        pThis->mpUnkC4->holdSound((u32)0xB5, GolRemoteMask());
+        pThis->mpUnkC4->holdSound((u32)0xB6, GolRemoteMask());
     }
 }
 

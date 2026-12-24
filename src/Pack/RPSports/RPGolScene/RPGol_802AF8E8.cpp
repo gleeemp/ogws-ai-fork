@@ -3,7 +3,6 @@
 
 // Declarations of data defined in other units
 extern "C" void* lbl_804BF8D0;
-extern "C" f32 lbl_804C4560;
 
 //! Object reached through the game's management data
 struct Gol802AF8E8Ex {
@@ -26,12 +25,7 @@ extern "C" void fn_802A7B24(void* pObj, int arg);
 
 // Extern Data (curve constants and tables)
 extern "C" f32 lbl_804C44A8;
-extern "C" f32 lbl_804C44AC;
-extern "C" f32 lbl_804C4570;
-extern "C" f32 lbl_804C4574;
 extern "C" f32 lbl_804C4578;
-extern "C" f32 lbl_804C457C;
-extern "C" f32 lbl_804C4598;
 extern "C" const f32 lbl_804C4644;
 extern "C" const f32 lbl_804C4390;
 extern "C" f32 lbl_804BE880;
@@ -102,7 +96,7 @@ extern "C" void fn_802AFC5C(void* p1, void* p2, void*, void* p3, void* p4, f32 v
     fn_802A7A64(p1, p2, p3, p4,
                 fn_802A3CF4(0.64f,
                             value > 1.0f ? 1.0f : value),
-                0.01f, 1.28f, lbl_804C4598, 0.0f);
+                0.01f, 1.28f, 43.0f, 0.0f);
 }
 
 /**
@@ -151,7 +145,7 @@ extern "C" f32 fn_802AFB80(f32 a, f32 b) {
     f32 result;
     f32 hi;
     f32 range;
-    f32 t = (b > lbl_804C44AC ? lbl_804C44AC : b) - a;
+    f32 t = (b > 1.25f ? 1.25f : b) - a;
 
     if (t <= lbl_804C4578) {
         return lbl_804C4578;
@@ -161,24 +155,24 @@ extern "C" f32 fn_802AFB80(f32 a, f32 b) {
         f32 denom = lbl_804C44A8 - lbl_804C4578;
 
         if (lbl_804C4578 == denom) {
-            result = lbl_804C4574;
+            result = 0.2f;
         } else {
-            result = lbl_804C4574 + lbl_804C457C * (t - lbl_804C4578) / denom;
+            result = 0.2f + 0.8f * (t - lbl_804C4578) / denom;
         }
     } else {
-        range = lbl_804C4560;
+        range = 1.0f;
         range -= lbl_804C44A8;
         hi = lbl_804BE880;
 
         if (lbl_804C4578 == range) {
-            result = lbl_804C4560;
+            result = 1.0f;
         } else {
-            result = lbl_804C4560 + (hi - lbl_804C4560) * (t - lbl_804C44A8) / range;
+            result = 1.0f + (hi - 1.0f) * (t - lbl_804C44A8) / range;
         }
     }
 
-    if (result < lbl_804C4574) {
-        return lbl_804C4574;
+    if (result < 0.2f) {
+        return 0.2f;
     }
     return result;
 }

@@ -3,6 +3,7 @@
 #include <Pack/RPSports/RPBoxScene/RPBoxLytEx.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_802C7924.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_802F5A68.h>
+#include <Pack/RPSports/RPBoxScene/RPBoxBallUtl.h>
 #include <Pack/RPSports/RPBoxScene/RPBox_803001EC.h>
 #include <Pack/RPUtility/RPUtlDohMath.h>
 
@@ -39,7 +40,6 @@ extern "C" f32 VEC3_ZERO__12RPUtlDohMath[];
 extern "C" f32 lbl_80390D48[3];
 extern "C" f32 lbl_80390D54[3];
 extern "C" u8* lbl_80390D60[];
-extern "C" u8 lbl_80390D74[];
 extern "C" u8 lbl_803C9878[];
 
 extern "C" u32 lbl_804BDC28;
@@ -52,7 +52,6 @@ extern "C" f32 lbl_804BDC34;
  *
  * @param pObj Object
  */
-// TODO(fork): 99.80% registers: the final mUnk08 * value lands in f2, retail keeps it in f0.
 extern "C" void fn_802F5818(Unk802F5A68Msg* pObj) {
     Unk804BF958_Mgr* pMgr = lbl_804BF958;
 
@@ -102,8 +101,7 @@ extern "C" void fn_802F5818(Unk802F5A68Msg* pObj) {
     }
     }
 
-    f32 next = pObj->mUnk08 * value;
-    pObj->mUnk00 = pObj->mUnk04 * (1.0f - value) + next;
+    pObj->mUnk00 = Lerp(pObj->mUnk04, pObj->mUnk08, value);
     fn_802F59A0(pObj->mUnk00);
 }
 
@@ -301,23 +299,25 @@ static inline void SetColumn(nw4r::math::MTX34& rMtx, int column,
 }
 
 // fabricated
-static inline void ApplyHandState(Unk802C9A24Obj* pHand,
-                                  Unk80311040Block* pBlock) {
-    if (pHand->unk88 != 0) {
-        pBlock->unk14 = pHand->unk8C;
-        pBlock->unk10 = pHand->unk88;
-        pBlock->unkC |= 8;
-        if (pHand->unk88 == 1) {
-            pBlock->unkC |= 0x20;
-        } else if (pHand->unk88 == 2) {
-            pBlock->unkC |= 0x40;
-        } else if (pHand->unk88 == 3) {
-            pBlock->unkC |= 0x80;
+static inline void ApplyHandState(Unk80311040Owner* pObj, int i) {
+    if (pObj->unk18[i]->unk88 != 0) {
+        (&pObj->unk24)[i].unk14 = pObj->unk18[i]->unk8C;
+        (&pObj->unk24)[i].unk10 = pObj->unk18[i]->unk88;
+        (&pObj->unk24)[i].unkC |= 8;
+        if (pObj->unk18[i]->unk88 == 1) {
+            (&pObj->unk24)[i].unkC |= 0x20;
+        } else if (pObj->unk18[i]->unk88 == 2) {
+            (&pObj->unk24)[i].unkC |= 0x40;
+        } else if (pObj->unk18[i]->unk88 == 3) {
+            (&pObj->unk24)[i].unkC |= 0x80;
         }
     }
 }
 
-// TODO(fork): 95.97% registers: the length and filter FPRs swap and the hand-state tail reloads differ.
+// TODO(fork): 99.75% registers: three register-only regions left. The ternary result of
+// FSqrt lands in f0 instead of f1, and the clamp's value/limit pair swaps f0 with f2;
+// declaration order, const locals, literals, a member form and a reference helper all
+// leave the assignment unchanged, and flagsweep finds no compiler or flag set better.
 extern "C" void fn_802F5D84(Unk80311040Owner* pObj) __attribute__((never_inline));
 extern "C" void fn_802F5D84(Unk80311040Owner* pObj) {
     s32 index = fn_802F5AB0(pObj);
@@ -395,8 +395,9 @@ extern "C" void fn_802F5D84(Unk80311040Owner* pObj) {
                                        handPos[i].y * handPos[i].y +
                                        handPos[i].z * handPos[i].z);
         f32 len = handLen[i];
+        f32 diff = nw4r::math::FAbs(len - 1.0f);
 
-        if (len > 0.0f && nw4r::math::FAbs(len - 1.0f) <= 2.0f) {
+        if (len > 0.0f && diff <= 2.0f) {
             f32 inv = 1.0f / handLen[i];
             nw4r::math::VEC3 vec;
             vec.x = handPos[i].x * inv;
@@ -462,8 +463,9 @@ extern "C" void fn_802F5D84(Unk80311040Owner* pObj) {
     }
 
     if (pObj->unk20 == 0) {
-        ApplyHandState(pObj->unk18[0], &pObj->unk24);
-        ApplyHandState(pObj->unk18[1], &pObj->unk3C);
+        for (int i = 0; i < 2; i++) {
+            ApplyHandState(pObj, i);
+        }
     }
 
     f32 minValue = 0.0f;
@@ -494,8 +496,13 @@ extern "C" void fn_802F5D84(Unk80311040Owner* pObj) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.62% registers: pStatus sits in r11 where retail uses r10; the rest matches
 extern "C" void fn_802F65E8(Unk80311040Owner* pObj) {
-    switch (pObj->unk14) {
+    switch (pObj->GetUnk14()) {
+    case 1:
+    case 2:
+    case 3:
+        break;
     case 0: {
         int index = fn_802F5AB0(pObj);
 

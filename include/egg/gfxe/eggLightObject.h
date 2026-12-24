@@ -4,6 +4,7 @@
 
 #include <egg/core.h>
 #include <egg/math.h>
+#include <egg/prim.h>
 
 #include <revolution/GX.h>
 
@@ -111,6 +112,14 @@ public:
         SetPos(rPos);
         SetAt(rAt);
         CalcDirDist();
+    }
+
+    void SetDir(const nw4r::math::VEC3& rDir) {
+        EGG_ASSERT_LINE(559, VEC3Len(&rDir) > 0.f);
+        mDir.x = rDir.x;
+        mDir.y = rDir.y;
+        mDir.z = rDir.z;
+        CalcAt();
     }
 
 private:

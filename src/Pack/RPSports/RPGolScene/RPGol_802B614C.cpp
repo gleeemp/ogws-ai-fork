@@ -3,6 +3,8 @@
 
 #include <Pack/types_pack.h>
 
+#include <Pack/RPSports/RPGolScene/RPGolVec2.h>
+
 #include <Pack/RPUtility/RPUtlViewClipper.h>
 
 using nw4r::math::VEC2;
@@ -20,7 +22,7 @@ extern "C" f32 fn_802A38E0(VEC2* pVec);
 
 // Extern Data
 extern "C" f32 lbl_804A89CC[];
-extern "C" f32 lbl_804BF8D8[2];
+extern RPGolVec2 lbl_804BF8D8;
 
 // Extern Data
 extern "C" VEC3 lbl_804A8BB8;
@@ -91,7 +93,7 @@ extern "C" BOOL fn_802B66C4(const void* a, const void* b, f32 f1, f32 f2, f32 f3
         if (pOutPoint != NULL || pOutDist != NULL) {
             f32 len = fn_802A38E0(&v);
             if (0.0f == len) {
-                v = *(VEC2*)lbl_804BF8D8;
+                v = lbl_804BF8D8;
             }
             radius -= len;
             if (pOutPoint != NULL) {

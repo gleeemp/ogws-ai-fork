@@ -40,170 +40,33 @@ struct Unk80259124 {
 };
 
 /**
- * @brief Updates and calculates the model of the object
- *
- * @param pObj Object
- * @param value Frame delta forwarded to the shot parameter object
+ * @brief Does nothing
  */
-extern "C" void fn_802590E0(Unk80260314Obj* pObj, f32 value) {
-    RPGrpModel* pModel = pObj->mpKokeshi->GetBodyModel();
+extern "C" void fn_802597F0() {}
 
-    fn_8026EB8C(pObj->mpUnk48, value);
-    pModel->UpdateFrame();
-    pModel->Calc();
+/**
+ * @brief Creates the model data of the object
+ */
+extern "C" void fn_802597B0() {
+    void* pData = fn_801C15D4(lbl_804BF698, lbl_804BDEF0, 0);
+
+    RPGrpModelResManager::GetCurrent()->CreateData(
+        (RPGrpModelResManager::Type)0xC, pData, 0);
 }
 
 /**
- * @brief Copies the data into the object at offset 0x64
+ * @brief Forwards the call to the model
  *
  * @param pObj Object
- * @param pSrc Source data
+ * @param arg0 First argument
+ * @param arg1 Second argument
+ * @param arg2 Third argument
  */
-extern "C" void fn_80259124(Unk80260314Obj* pObj, Unk80259124* pSrc) {
-    *(Unk80259124*)pObj->mpUnk64 = *pSrc;
-}
+extern "C" void fn_80259784(Unk80260314Obj* pObj, u32 arg0, u32 arg1, u16 arg2) {
+    RPGrpModelAnm* pAnm = pObj->mpKokeshi->GetBodyModel()->GetModelAnm();
 
-/**
- * @brief Sets the transform of the model
- *
- * @param pObj Object
- * @param pScale Scale
- * @param pMtx Local matrix
- */
-extern "C" void fn_80259164(Unk80260314Obj* pObj, const f32* pScale,
-                            const nw4r::math::MTX34* pMtx) {
-    RPGrpModel* pModel = pObj->mpKokeshi->GetBodyModel();
-    nw4r::g3d::ScnObj* pScnObj = pModel->GetScnObj();
-
-    if (pScnObj != NULL) {
-        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, pMtx);
-    }
-
-    pModel->SetBaseScale(pScale[0], pScale[1], pScale[2]);
-}
-
-/**
- * @brief Sets the value and the shift mask
- *
- * @param pObj Object
- * @param value Value
- * @param shift Shift amount
- */
-extern "C" void fn_802591CC(Unk80260314Obj* pObj, u32 value, s32 shift) {
-    pObj->mUnk104 = value;
-
-    if (shift < 0) {
-        pObj->mUnk108 = 0;
-    } else {
-        pObj->mUnk108 = 1 << shift;
-    }
-}
-
-/**
- * @brief Updates the flag from the sound state
- *
- * @param pObj Object
- */
-extern "C" void fn_802591F4(Unk80260314Obj* pObj) {
-    void* pEntry = fn_801F8E7C(lbl_804BF730->mpUnk90, pObj->mUnk38);
-
-    if (fn_801F8DC4(pEntry) == 0) {
-        pObj->mUnkF5 = 0;
-    } else {
-        pObj->mUnkF5 = 1;
-    }
-}
-
-/**
- * @brief Updates the flag from the sound state
- *
- * @param pObj Object
- */
-extern "C" void fn_8025924C(Unk80260314Obj* pObj) {
-    void* pEntry = fn_801F8E7C(lbl_804BF730->mpUnk90, pObj->mUnk38);
-
-    if (fn_801F8DD4(pEntry) == 0) {
-        pObj->mUnkF5 = 0;
-    } else {
-        pObj->mUnkF5 = 1;
-    }
-}
-
-/**
- * @brief Selects the kokeshi location of the object
- *
- * @param pObj Object
- * @param pInfo Generation info output
- */
-extern "C" void fn_802592A4(Unk80260314Obj* pObj, RPSysKokeshiGenInfo* pInfo) {
-    Unk804BF730DB* pSoundDB = lbl_804BF730->mpUnk90;
-    RPSysMiddleDB* pMiddleDB = pSoundDB->mpMiddleDB;
-    u8 playerNo = pObj->mUnk104;
-
-    pInfo->SetViewNo(pObj->mUnkF7);
-
-    if (pObj->mUnk34 == 0) {
-        pInfo->SetPlayerNo(playerNo);
-        pInfo->SetGenType(RPSysKokeshiManager::GenType_Player);
-        return;
-    }
-
-    RPSysKokeshiLocation location;
-    if (pObj->mUnk30 == 1 &&
-        RPSysKokeshiManager::GetOfficialDBValidNum() != 0) {
-        location.SetDataSource(RFLDataSource_Official);
-        pInfo->SetGenType(RPSysKokeshiManager::GenType_Friend);
-        pInfo->SetLocation(location);
-        return;
-    }
-
-    void* pEntry = fn_801F8E7C(pSoundDB, pObj->mUnk38);
-    u32 value = fn_801F8DEC(pEntry);
-    pObj->mUnk3C = value;
-    pMiddleDB->SetCurrentIndex(value);
-    location.SetDataSource(RFLDataSource_Middle);
-    location.SetMiddleDB(pMiddleDB);
-    pInfo->SetGenType(RPSysKokeshiManager::GenType_Friend);
-    pInfo->SetLocation(location);
-}
-
-/**
- * @brief Gets the kokeshi generation info of the object
- *
- * @param pObj Object
- */
-extern "C" void* fn_802593C8(Unk80260314Obj* pObj) {
-    Unk804BF730DB* pSoundDB = lbl_804BF730->mpUnk90;
-    RPSysKokeshiGenInfo info = pObj->mpKokeshi->GetGenInfo();
-
-    if (info.GetLocation().GetDataSource() == RFLDataSource_Middle) {
-        void* pEntry = fn_801F8E7C(pSoundDB, pObj->mUnk38);
-        return fn_801F8D70(pEntry);
-    }
-
-    return pObj->mpKokeshi->GetAdditionalInfo();
-}
-
-/**
- * @brief Tests the kokeshi generation info of the object
- *
- * @param pObj Object
- */
-extern "C" int fn_80259538(Unk80260314Obj* pObj) {
-    RPSysKokeshiGenInfo info = pObj->mpKokeshi->GetGenInfo();
-    if (info.GetLocation().GetDataSource() == RFLDataSource_Official) {
-        return 1;
-    }
-    return 0;
-}
-
-/**
- * @brief Marks the object as ready
- *
- * @param pObj Object
- */
-extern "C" void fn_8025967C(Unk80260314Obj* pObj) {
-    pObj->mUnk154 = 1;
+    pAnm->RegistFromResFile(
+        RPGrpModelAnm::Anm_Chr, (u16)arg0, arg2, (const char*)arg1, 0);
 }
 
 // TODO(fork): 90.38% scheduling: instruction set and size match retail (63 instructions, 0xFC bytes); only
@@ -253,31 +116,168 @@ extern "C" void fn_80259688(Unk80260314Obj* pObj) {
 }
 
 /**
- * @brief Forwards the call to the model
+ * @brief Marks the object as ready
  *
  * @param pObj Object
- * @param arg0 First argument
- * @param arg1 Second argument
- * @param arg2 Third argument
  */
-extern "C" void fn_80259784(Unk80260314Obj* pObj, u32 arg0, u32 arg1, u16 arg2) {
-    RPGrpModelAnm* pAnm = pObj->mpKokeshi->GetBodyModel()->GetModelAnm();
-
-    pAnm->RegistFromResFile(
-        RPGrpModelAnm::Anm_Chr, (u16)arg0, arg2, (const char*)arg1, 0);
+extern "C" void fn_8025967C(Unk80260314Obj* pObj) {
+    pObj->mUnk154 = 1;
 }
 
 /**
- * @brief Creates the model data of the object
+ * @brief Tests the kokeshi generation info of the object
+ *
+ * @param pObj Object
  */
-extern "C" void fn_802597B0() {
-    void* pData = fn_801C15D4(lbl_804BF698, lbl_804BDEF0, 0);
-
-    RPGrpModelResManager::GetCurrent()->CreateData(
-        (RPGrpModelResManager::Type)0xC, pData, 0);
+extern "C" int fn_80259538(Unk80260314Obj* pObj) {
+    RPSysKokeshiGenInfo info = pObj->mpKokeshi->GetGenInfo();
+    if (info.GetLocation().GetDataSource() == RFLDataSource_Official) {
+        return 1;
+    }
+    return 0;
 }
 
 /**
- * @brief Does nothing
+ * @brief Gets the kokeshi generation info of the object
+ *
+ * @param pObj Object
  */
-extern "C" void fn_802597F0() {}
+extern "C" void* fn_802593C8(Unk80260314Obj* pObj) {
+    Unk804BF730DB* pSoundDB = lbl_804BF730->mpUnk90;
+    RPSysKokeshiGenInfo info = pObj->mpKokeshi->GetGenInfo();
+
+    if (info.GetLocation().GetDataSource() == RFLDataSource_Middle) {
+        void* pEntry = fn_801F8E7C(pSoundDB, pObj->mUnk38);
+        return fn_801F8D70(pEntry);
+    }
+
+    return pObj->mpKokeshi->GetAdditionalInfo();
+}
+
+/**
+ * @brief Selects the kokeshi location of the object
+ *
+ * @param pObj Object
+ * @param pInfo Generation info output
+ */
+extern "C" void fn_802592A4(Unk80260314Obj* pObj, RPSysKokeshiGenInfo* pInfo) {
+    Unk804BF730DB* pSoundDB = lbl_804BF730->mpUnk90;
+    RPSysMiddleDB* pMiddleDB = pSoundDB->mpMiddleDB;
+    u8 playerNo = pObj->mUnk104;
+
+    pInfo->SetViewNo(pObj->mUnkF7);
+
+    if (pObj->mUnk34 == 0) {
+        pInfo->SetPlayerNo(playerNo);
+        pInfo->SetGenType(RPSysKokeshiManager::GenType_Player);
+        return;
+    }
+
+    RPSysKokeshiLocation location;
+    if (pObj->mUnk30 == 1 &&
+        RPSysKokeshiManager::GetOfficialDBValidNum() != 0) {
+        location.SetDataSource(RFLDataSource_Official);
+        pInfo->SetGenType(RPSysKokeshiManager::GenType_Friend);
+        pInfo->SetLocation(location);
+        return;
+    }
+
+    void* pEntry = fn_801F8E7C(pSoundDB, pObj->mUnk38);
+    u32 value = fn_801F8DEC(pEntry);
+    pObj->mUnk3C = value;
+    pMiddleDB->SetCurrentIndex(value);
+    location.SetDataSource(RFLDataSource_Middle);
+    location.SetMiddleDB(pMiddleDB);
+    pInfo->SetGenType(RPSysKokeshiManager::GenType_Friend);
+    pInfo->SetLocation(location);
+}
+
+/**
+ * @brief Updates the flag from the sound state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_8025924C(Unk80260314Obj* pObj) {
+    void* pEntry = fn_801F8E7C(lbl_804BF730->mpUnk90, pObj->mUnk38);
+
+    if (fn_801F8DD4(pEntry) == 0) {
+        pObj->mUnkF5 = 0;
+    } else {
+        pObj->mUnkF5 = 1;
+    }
+}
+
+/**
+ * @brief Updates the flag from the sound state
+ *
+ * @param pObj Object
+ */
+extern "C" void fn_802591F4(Unk80260314Obj* pObj) {
+    void* pEntry = fn_801F8E7C(lbl_804BF730->mpUnk90, pObj->mUnk38);
+
+    if (fn_801F8DC4(pEntry) == 0) {
+        pObj->mUnkF5 = 0;
+    } else {
+        pObj->mUnkF5 = 1;
+    }
+}
+
+/**
+ * @brief Sets the value and the shift mask
+ *
+ * @param pObj Object
+ * @param value Value
+ * @param shift Shift amount
+ */
+extern "C" void fn_802591CC(Unk80260314Obj* pObj, u32 value, s32 shift) {
+    pObj->mUnk104 = value;
+
+    if (shift < 0) {
+        pObj->mUnk108 = 0;
+    } else {
+        pObj->mUnk108 = 1 << shift;
+    }
+}
+
+/**
+ * @brief Sets the transform of the model
+ *
+ * @param pObj Object
+ * @param pScale Scale
+ * @param pMtx Local matrix
+ */
+extern "C" void fn_80259164(Unk80260314Obj* pObj, const f32* pScale,
+                            const nw4r::math::MTX34* pMtx) {
+    RPGrpModel* pModel = pObj->mpKokeshi->GetBodyModel();
+    nw4r::g3d::ScnObj* pScnObj = pModel->GetScnObj();
+
+    if (pScnObj != NULL) {
+        pScnObj->SetMtx(nw4r::g3d::ScnObj::MTX_LOCAL, pMtx);
+    }
+
+    pModel->SetBaseScale(pScale[0], pScale[1], pScale[2]);
+}
+
+/**
+ * @brief Copies the data into the object at offset 0x64
+ *
+ * @param pObj Object
+ * @param pSrc Source data
+ */
+extern "C" void fn_80259124(Unk80260314Obj* pObj, const Unk80259124* pSrc) {
+    *(Unk80259124*)pObj->mpUnk64 = *pSrc;
+}
+
+/**
+ * @brief Updates and calculates the model of the object
+ *
+ * @param pObj Object
+ * @param value Frame delta forwarded to the shot parameter object
+ */
+extern "C" void fn_802590E0(Unk80260314Obj* pObj, f32 value) {
+    RPGrpModel* pModel = pObj->mpKokeshi->GetBodyModel();
+
+    fn_8026EB8C(pObj->mpUnk48, value);
+    pModel->UpdateFrame();
+    pModel->Calc();
+}

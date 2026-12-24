@@ -753,7 +753,7 @@ check50:
 
 extern "C" s32 fn_8032E4B4(Unk8032E43C* pObj) __attribute__((never_inline));
 extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline));
-extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj);
+extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj) __attribute__((never_inline));
 
 /**
  * @brief View of the pin setter object held at offset 0x18 of the scene
@@ -1152,7 +1152,7 @@ extern "C" void fn_8032C39C(Bowling::Unk8032EA58* pObj) {
                 10) {
                 PlayBowSceneSound(0x2F);
                 ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)
-                    ->startSound((u32)0x54);
+                    ->startSound(0x54u);
                 pObj->view_0x34.field_0x56 = 1;
             }
         }
@@ -1162,7 +1162,7 @@ extern "C" void fn_8032C39C(Bowling::Unk8032EA58* pObj) {
         if (pObj->view_0x00.pLaneManager->pLanes[0]
                 ->throwContext.flag_0xD1 != 0) {
             ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)
-                ->startSound((u32)0x37);
+                ->startSound(0x37u);
             pObj->view_0x34.field_0x57 = 1;
             pObj->view_0x34.field_0x38 = 1;
         }
@@ -1477,7 +1477,7 @@ extern "C" void fn_8032C39C(Bowling::Unk8032EA58* pObj) {
                 PlayBowSceneSound(0x30);
             }
             ((RPBowBallSndObject*)pObj->view_0x34.pUnk_0x34)
-                ->startSound((u32)0x55);
+                ->startSound(0x55u);
         } else {
             s32 newStanding =
                 CountFlags(((Unk8032E2C4*)pObj->view_0x00.pUnk_0x14)->mPinStatusCopy.pinBits,
@@ -1519,12 +1519,9 @@ extern "C" s32 fn_8032E4B4(Unk8032E43C* pObj) __attribute__((never_inline)) {
 }
 
 /**
- * @brief Counts the flags that are not set
- *
- * @param pObj Set
+ * @brief Counts the entries whose bit is set
  */
-extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline));
-extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline)) {
+static inline s32 CountSetBits(const Unk8032E43C* pObj) {
     s32 count = 0;
 
     for (s32 i = 0; i < pObj->mCount; i++) {
@@ -1533,48 +1530,38 @@ extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline)) {
         }
     }
 
-    return pObj->mCount - count;
+    return count;
 }
 
 /**
- * @brief Tells whether the entry the object points at holds any flag
+ * @brief Counts the flags that are not set
  *
- * @param pObj Object
+ * @param pObj Set
  */
-extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj) {
-    if (pObj->mUnk08 == pObj->mUnk18) {
-        s32 mode = pObj->mUnk0C;
+extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline));
+extern "C" s32 fn_8032E43C(Unk8032E43C* pObj) __attribute__((never_inline)) {
+    return pObj->mCount - CountSetBits(pObj);
+}
 
-        if (mode == 0) {
+/**
+ * @brief Tells whether the entry the selector points at holds any flag
+ *
+ * @param pObj Selector
+ */
+static inline s32 IsLaneActive(const Unk8032E2C4* pObj) {
+    if (pObj->mUnk08 == pObj->mUnk18) {
+        if (pObj->mUnk0C == 0) {
             return 0;
         }
 
-        if (mode == 1) {
-            Unk8032E2C4Entry* pEntry = &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
-
-            s32 count = 0;
-            for (s32 i = 0; i < pEntry->mSetA.mCount; i++) {
-                if (pEntry->mSetA.mBits[i / 30] & (1 << (i % 30))) {
-                    count++;
-                }
-            }
-
-            if (count == 0) {
+        if (pObj->mUnk0C == 1) {
+            if (CountSetBits(&pObj[pObj->mUnk10].mEntries[pObj->mUnk08].mSetA) == 0) {
                 return 0;
             }
         }
 
-        if (mode == 2) {
-            Unk8032E2C4Entry* pEntry = &pObj[pObj->mUnk10].mEntries[pObj->mUnk08];
-
-            s32 count = 0;
-            for (s32 i = 0; i < pEntry->mSetB.mCount; i++) {
-                if (pEntry->mSetB.mBits[i / 30] & (1 << (i % 30))) {
-                    count++;
-                }
-            }
-
-            if (count == 0) {
+        if (pObj->mUnk0C == 2) {
+            if (CountSetBits(&pObj[pObj->mUnk10].mEntries[pObj->mUnk08].mSetB) == 0) {
                 return 0;
             }
         }
@@ -1586,12 +1573,24 @@ extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj) {
 }
 
 /**
+ * @brief Tells whether the entry the object points at holds any flag
+ *
+ * @param pObj Object
+ */
+extern "C" s32 fn_8032E2C4(Unk8032E2C4* pObj) __attribute__((never_inline)) {
+    return IsLaneActive(pObj);
+}
+
+/**
  * @brief Advances the demo skip state of the object and plays its skip sound
  *
  * @param pObj Scene object
  */
-// TODO(fork): 94.33% registers: the inline set check's loop temporaries and
-// the sound-cue block use different callee-saved registers.
+// TODO(fork): 99.09% registers: the tail ladder's selector takes r6 where retail
+// keeps it in r5, and because of that our `>` comparison's operands land in the
+// register the 9 is built in, so the equality test below reloads both fields
+// while retail reuses the comparison it just made. Naming the set (as the
+// CountSetBits sites above do) fixed the count loop's base/index/count rotation.
 extern "C" void fn_8032BA7C(Unk8032B6B4* pObj) {
     if (pObj->mUnk40 == 0) {
         Unk8032E528State* pState = pObj->mpState;
@@ -1628,8 +1627,11 @@ extern "C" void fn_8032BA7C(Unk8032B6B4* pObj) {
     if (pObj->mpLane->pLanes[0]->throwContext.flag_0xF9 != 0) {
         if (pObj->mUnk40 != 0 && pObj->mUnk64 == 0) {
             if (pObj->mpSel->vf14()) {
-                u8 value = pObj->mUnk71;
-                Unk8032E528Flags* pFlags = pObj->mpFlags;
+                Unk8032E528Flags* pFlags;
+                u8 value;
+
+                value = pObj->mUnk71;
+                pFlags = pObj->mpFlags;
 
                 pFlags->mBytes[0x1F] = 1;
                 pFlags->mBytes[0x2D] = value;
@@ -1643,8 +1645,9 @@ extern "C" void fn_8032BA7C(Unk8032B6B4* pObj) {
     if (Bowling::fn_80324B10(pObj->mpLane->pLanes[0]) != 0) {
         pObj->mUnk44++;
 
-        if (CountFlags(pObj->mpSel->mSet.mBits,
-                       pObj->mpSel->mSet.mCount) == 0) {
+        Unk8032E43C* pSet = &pObj->mpSel->mSet;
+
+        if (CountSetBits(pSet) == 0) {
             if (pObj->mUnk44 == 1) {
                 lbl_804BF9E9 = 0;
                 Bowling::LaneContext* pLane = pObj->mpLane->pLanes[0];
@@ -1697,10 +1700,13 @@ extern "C" void fn_8032BA7C(Unk8032B6B4* pObj) {
     }
 
     if (fn_80347AC4(pObj->mpPad) != 0) {
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(
-            lbl_80392B58, fn_80347B0C(pObj->mpPad));
-        RPSndAudioMgr::instance()->startSystemSeWithRemote(
-            lbl_80392B58 + 0x23, fn_80347B0C(pObj->mpPad));
+        u32 remote = fn_80347B0C(pObj->mpPad);
+        const char* pName = lbl_80392B58;
+
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
+        remote = fn_80347B0C(pObj->mpPad);
+        pName = lbl_80392B58 + 0x23;
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
         pObj->mpFlags->mUnk30 = 0;
         flag = true;
     }
@@ -1718,53 +1724,7 @@ extern "C" void fn_8032BA7C(Unk8032B6B4* pObj) {
         pObj->mUnk3C = 9;
         pObj->mUnk40 = -1;
     } else {
-        s32 active;
-
-        if (pSel->mUnk08 == pSel->mUnk18) {
-            s32 mode = pSel->mUnk0C;
-
-            if (mode == 0) {
-                active = 0;
-                goto laneStateReady;
-            }
-
-            if (mode == 1) {
-                Unk8032E2C4Entry* pEntry =
-                    &pSel[pSel->mUnk10].mEntries[pSel->mUnk08];
-                s32 count = 0;
-                for (s32 i = 0; i < pEntry->mSetA.mCount; i++) {
-                    if (pEntry->mSetA.mBits[i / 30] & (1 << (i % 30))) {
-                        count++;
-                    }
-                }
-                if (count == 0) {
-                    active = 0;
-                    goto laneStateReady;
-                }
-            }
-
-            if (mode == 2) {
-                Unk8032E2C4Entry* pEntry =
-                    &pSel[pSel->mUnk10].mEntries[pSel->mUnk08];
-                s32 count = 0;
-                for (s32 i = 0; i < pEntry->mSetB.mCount; i++) {
-                    if (pEntry->mSetB.mBits[i / 30] & (1 << (i % 30))) {
-                        count++;
-                    }
-                }
-                if (count == 0) {
-                    active = 0;
-                    goto laneStateReady;
-                }
-            }
-
-            active = 1;
-        } else {
-            active = pSel->mUnk0C == 1;
-        }
-
-    laneStateReady:
-        if (active) {
+        if (IsLaneActive(pSel)) {
             pObj->mUnk3C = 2;
             pObj->mUnk40 = -1;
         } else {
@@ -1999,9 +1959,10 @@ extern "C" void fn_8032B3AC(Unk8032ADD8* pObj) {
  * @param idx Lane index
  * @param value Running score
  */
-// TODO(fork): 99.01% registers: mCount and the lane base still take r10/r11
-// the other way round, and the walking entry pointer is copied two slots
-// later than retail's.
+// TODO(fork): 99.01% registers: mCount and the lane base still take r10/r11 the
+// other way round, and the walking entry pointer is copied two slots later than
+// retail's. Both come out the same whatever their declaration order, the
+// pointer spelling or the loop bound's source, so this is allocation, not source.
 extern "C" f32 fn_8032AFE4(Unk8032AFE4* pObj, u32 idx, f32 value) {
     s32 count = pObj->mCount;
     Unk8032AFE4Lane* pLane = (Unk8032AFE4Lane*)((u8*)pObj + idx * 0x344);
@@ -2045,6 +2006,9 @@ extern "C" f32 fn_8032AFE4(Unk8032AFE4* pObj, u32 idx, f32 value) {
  *
  * @param pObj Object
  */
+// TODO(fork): 99.88% registers: the closing multiply-add writes into the
+// literal's register where retail reuses the addend's; operand order, named
+// locals and compound assignment all compile back to ours.
 extern "C" void fn_8032AE9C(Unk8032ADD8* pObj) {
     Unk8032ADD8FlagSet* pSet = &pObj->mSet;
     s32 count = 0;

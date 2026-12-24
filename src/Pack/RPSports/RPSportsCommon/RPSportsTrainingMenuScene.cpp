@@ -139,16 +139,19 @@ extern "C" void fn_801FE454(void* pObj);
 extern "C" s32 fn_801FEEA0(void* pObj);
 extern "C" s32 fn_801FEEB4(void* pObj);
 extern "C" void fn_801FEF64(void* pObj);
-extern "C" void fn_801FEE6C(void* pObj, void* pPos);
+// The two cursor setters take the position by value: retail copies the caller's
+// vector into an argument slot and passes its address. Their own unit
+// (RPSports_801FD328.cpp) declares the parameter as a pointer; both forms read
+// the copy through r4, so the pair agrees here.
+extern "C" void fn_801FEE6C(void* pObj, nw4r::math::VEC2 pos);
 extern "C" void fn_801FD730(void* pObj, s32 value);
-extern "C" void fn_801FD8E0(void* pObj, void* pPos);
+extern "C" void fn_801FD8E0(void* pObj, nw4r::math::VEC2 pos);
 extern "C" void fn_801FD6E8(void* pObj);
 extern "C" void fn_801FD3C8(void* pObj);
 extern "C" s32 fn_801FD71C(void* pObj);
 extern "C" s32 fn_801FD708(void* pObj);
 extern "C" void fn_801FEEC8(void* pObj);
 
-extern const f32 lbl_804C1F80;
 extern "C" const u8 lbl_80387648[];
 
 /**
@@ -156,9 +159,10 @@ extern "C" const u8 lbl_80387648[];
  *
  * @param pObj Training menu scene
  */
-// TODO(fork): 80.11% registers: case 6 still differs in register allocation and the
-// stack frame (0x50 here, 0x70 retail); the jump table is an external symbol, so 100%
-// cannot come from C alone.
+// TODO(fork): 96.44% layout: the two cursor vectors are copied into the argument
+// area the way retail does it, but MWCC puts those copies below the named locals
+// where retail has them above, so every stack offset in cases 5 and 6 differs;
+// case 6 also keeps t in r28 and rem in r30, retail the other way round.
 extern "C" void fn_801EC034(RPSportsTrainingMenuScene* pObj) {
     switch (pObj->mState) {
     case 0:
@@ -205,18 +209,17 @@ extern "C" void fn_801EC034(RPSportsTrainingMenuScene* pObj) {
         } else {
             s32 t = pObj->mTimer - 1;
             s32 d = pObj->mUnk50 / 16;
+            s32 rem = 16 - t;
             pObj->mTimer = t;
 
-            f32 a = (f32)(d * -(16 - t));
-            nw4r::math::VEC2 posA(a, lbl_804C1F80);
-            fn_801FEE6C(pObj->mpTrainingMenu, &posA);
+            nw4r::math::VEC2 from((f32)(d * -rem), 0.0f);
+            fn_801FEE6C(pObj->mpTrainingMenu, from);
 
-            f32 b = (f32)(d * (16 - (16 - t)));
+            nw4r::math::VEC2 to((f32)(d * (16 - rem)), 0.0f);
             if (t <= 0) {
-                b = lbl_804C1F80;
+                to.x = 0.0f;
             }
-            nw4r::math::VEC2 posB(b, lbl_804C1F80);
-            fn_801FD8E0(pObj->mp68, &posB);
+            fn_801FD8E0(pObj->mp68, to);
         }
         break;
     }
@@ -230,16 +233,14 @@ extern "C" void fn_801EC034(RPSportsTrainingMenuScene* pObj) {
             s32 rem = 16 - t;
             pObj->mTimer = t;
 
-            f32 a = (f32)(d * rem);
-            nw4r::math::VEC2 posA(a, lbl_804C1F80);
-            fn_801FD8E0(pObj->mp68, &posA);
+            nw4r::math::VEC2 from((f32)(d * rem), 0.0f);
+            fn_801FD8E0(pObj->mp68, from);
 
-            f32 b = (f32)(d * (rem - 16));
+            nw4r::math::VEC2 to((f32)(d * (rem - 16)), 0.0f);
             if (t <= 0) {
-                b = lbl_804C1F80;
+                to.x = 0.0f;
             }
-            nw4r::math::VEC2 posB(b, lbl_804C1F80);
-            fn_801FEE6C(pObj->mpTrainingMenu, &posB);
+            fn_801FEE6C(pObj->mpTrainingMenu, to);
         }
         break;
     }
@@ -449,9 +450,7 @@ extern "C" u16 sTVModeWidths__Q23EGG6Screen;
  *
  * @param pObj Training menu scene
  */
-// TODO(fork): 99.34% registers: the audio manager and the sound name are
-// swapped (pAudio in r30, pName in r29; retail r29/r30); the two words at 0x44
-// and 0x48 are still raw offsets.
+// TODO(fork): the two words at 0x44 and 0x48 are still raw offsets.
 extern "C" void fn_801EC510(RPSportsTrainingMenuScene* pObj) {
     ((RPSysLytMenuFrameIface*)pObj->mpMenuFrame)->v0C();
     pObj->mpTrainingMenu->v10();
@@ -468,22 +467,5 @@ extern "C" void fn_801EC510(RPSportsTrainingMenuScene* pObj) {
     fn_801D5888(pObj->mp64);
     fn_801EA890(pObj->mp70);
 
-    const char* pName = lbl_803876FC + 0x14B;
-    RPSndAudioMgr* pAudio = RPSndAudioMgr::instance();
-    u32 id = pAudio->changeNameToIdRP(pName);
-    if (pAudio->getStreamHandle()->detail_GetAttachedSound() != NULL &&
-        id == pAudio->getStreamSoundId()) {
-        return;
-    }
-    if (pAudio->isFanfareDisabled()) {
-        return;
-    }
-    nw4r::snd::detail::BasicSound* pSound =
-        pAudio->getStreamHandle()->detail_GetAttachedSound();
-    if (pSound != NULL) {
-        pSound->Stop(0);
-    }
-    pAudio->resetStreamTick();
-    pAudio->startSound(pAudio->getStreamHandle(),
-                       pAudio->changeNameToIdRP(pName));
+    RPSndAudioMgr::instance()->startStream(lbl_803876FC + 0x14B);
 }

@@ -17,7 +17,6 @@ extern "C" void fn_801C8A08(void* pCursor, void* pBounding);
 
 // Declarations of data defined in other units
 extern "C" RPSysCursorDrawMgr* spInstance__18RPSysCursorDrawMgr;
-extern "C" const char lbl_80387E38[]; // "SE_TR_Common_Sports_Cursol"
 
 // Declarations of data defined in this unit
 extern char lbl_803C29A0[]; // Virtual function table
@@ -232,7 +231,7 @@ extern "C" void fn_801F18FC(Unk801F18FC* pObj, const EGG::Vector2f*,
         }
 
         if (acted != 0) {
-            const char* pName = lbl_80387E38;
+            const char* pName = "SE_TR_Common_Sports_Cursol";
             RP_GET_INSTANCE(RPSndAudioMgr)->startSystemSe(pName);
         }
     }

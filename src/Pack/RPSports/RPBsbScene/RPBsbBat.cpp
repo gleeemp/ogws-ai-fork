@@ -23,12 +23,6 @@ struct UnkBat {
 // Extern Data
 extern f32 lbl_804BDEF4;
 extern f32 lbl_804BDF04;
-extern f32 lbl_804C3408;
-extern f32 lbl_804C340C;
-extern f32 lbl_804C3410;
-extern f32 lbl_804C3414;
-extern f32 lbl_804C3418;
-extern f32 lbl_804C341C;
 extern f32 lbl_804BDEF8;
 extern f32 lbl_804BDEFC;
 extern f32 lbl_804BDF00;
@@ -69,8 +63,8 @@ extern "C" void fn_80258D64(UnkBat* pObj, const nw4r::math::MTX34* pA,
 
     nw4r::math::VEC3 tmp;
     tmp.x = lbl_804BDEF4;
-    tmp.y = lbl_804C3418;
-    tmp.z = lbl_804C3418;
+    tmp.y = 0.0f;
+    tmp.z = 0.0f;
 
     nw4r::math::VEC3 dir;
     nw4r::math::VEC3 cross;
@@ -87,7 +81,7 @@ extern "C" void fn_80258D64(UnkBat* pObj, const nw4r::math::MTX34* pA,
     nw4r::math::VEC3 d2;
     nw4r::math::VEC3 d3;
 
-    bool shortDir = dir.LenSq() <= lbl_804C341C;
+    bool shortDir = dir.LenSq() <= 1.1920929e-07f;
     if (shortDir) {
         dir.x = v1.x;
         dir.y = v1.y;
@@ -168,8 +162,8 @@ extern "C" void fn_80258D64(UnkBat* pObj, const nw4r::math::MTX34* pA,
  */
 extern "C" void fn_80258CF8(UnkBat* pObj, f32 f1) {
     if (pObj->field_0x124) {
-        f32 max = lbl_804C3408;
-        f32 limit = lbl_804C3410;
+        f32 max = 1.0f;
+        f32 limit = 0.999f;
         f32 cur = pObj->field_0x128;
         f1 = f1 * ((max - cur) * lbl_804BDF04) + cur;
         pObj->field_0x128 = f1;
@@ -177,12 +171,12 @@ extern "C" void fn_80258CF8(UnkBat* pObj, f32 f1) {
             pObj->field_0x128 = max;
         }
     } else {
-        f32 limit = lbl_804C3414;
+        f32 limit = 0.001f;
         f32 cur = pObj->field_0x128;
         f1 = f1 * (-cur * lbl_804BDF04) + cur;
         pObj->field_0x128 = f1;
         if (f1 < limit) {
-            pObj->field_0x128 = lbl_804C3418;
+            pObj->field_0x128 = 0.0f;
         }
     }
 }
@@ -201,9 +195,9 @@ extern "C" void fn_80258BE4(UnkBat* pObj, nw4r::math::MTX34* pOut) {
     if (pObj->field_0xF5) {
         nw4r::math::VEC3 vec;
         fn_801BEC2C(&vec, &headMtx, 2);
-        vec.x *= lbl_804C340C;
-        vec.y *= lbl_804C340C;
-        vec.z *= lbl_804C340C;
+        vec.x *= -1.0f;
+        vec.y *= -1.0f;
+        vec.z *= -1.0f;
         headMtx.m[0][2] = vec.x;
         headMtx.m[1][2] = vec.y;
         headMtx.m[2][2] = vec.z;
@@ -245,9 +239,9 @@ extern "C" void fn_80258AC4(UnkBat* pObj, nw4r::math::MTX34* pMtxIn,
     if (pObj->field_0xF5) {
         nw4r::math::VEC3 vec;
         fn_801BEC2C(&vec, &headMtx, 2);
-        vec.x *= lbl_804C340C;
-        vec.y *= lbl_804C340C;
-        vec.z *= lbl_804C340C;
+        vec.x *= -1.0f;
+        vec.y *= -1.0f;
+        vec.z *= -1.0f;
         headMtx.m[0][2] = vec.x;
         headMtx.m[1][2] = vec.y;
         headMtx.m[2][2] = vec.z;

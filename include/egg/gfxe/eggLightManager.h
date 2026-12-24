@@ -74,6 +74,11 @@ public:
         return m_ppLightSet;
     }
 
+    // fabricated: one ambient color without GetAmbientSet's assert
+    GXColor& GetAmbColor(int idx) const {
+        return m_pAmbientSet[idx].color;
+    }
+
     u16 GetNum() const {
         return m_numLight;
     }

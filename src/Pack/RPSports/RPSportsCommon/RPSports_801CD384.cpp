@@ -21,7 +21,9 @@ struct Unk801CD384Entry {
  */
 struct Unk801CD384 {
     // total size: 0xF8
-    u8 pad_00[0xC];                // offset 0x0, size 0xC
+    u8 pad_00[0x4];                // offset 0x0, size 0x4
+    u8 field_0x4;                  // offset 0x4, size 0x1
+    u8 pad_05[0x7];                // offset 0x5, size 0x7
     RPSysLayout* pLayout;          // offset 0xC, size 0x4
     RPSysLytAnmObj* pInAnm;        // offset 0x10, size 0x4
     RPSysLytAnmObj* pOutAnm;       // offset 0x14, size 0x4
@@ -63,9 +65,15 @@ struct Unk801CD39CArg {
 };
 
 extern "C" s32 lbl_804BF6E8;
-extern "C" void* lbl_804BF708;
+//! Object the layout reads the player's record id from
+struct Unk804BF708 {
+    u8 unk00[0xAC]; // at 0x0
+    s32 field_AC;   // at 0xAC
+};
+
+extern "C" Unk804BF708* lbl_804BF708;
 extern "C" void* lbl_804BF740;
-extern "C" char lbl_804BDC38[];
+extern "C" const wchar_t lbl_804BDC38[4];
 extern "C" s32 lbl_80383AC0[];
 
 extern "C" s32 fn_801F9390(void* pObj, s32 index);
@@ -81,12 +89,14 @@ extern "C" s32 fn_801F8534(void* pObj);
  * @param pObj Layout object
  * @param pArg Player data
  */
-// TODO(fork): 95.85% registers: the sort loop now uses mtctr/bdnz like retail
-// (a `for` over 0x80 tries, not a manual do-while); the remaining diff is the
-// kept dead tries counter and r23/r24-role allocation across the function.
+// TODO(fork): 99.47% registers: every instruction matches retail's sequence and
+// only the numbering differs. Ours keeps the sort mode in r6 and the rank of
+// the lower entry in r8, where retail has r8 and r6; the entry pointer and the
+// walk over the rank table keep r31/r30 where retail has r30/r31. Declaring the
+// pair earlier only moved the rest of the region, so the residue is colouring.
 extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
     if ((pObj->field_0xF4 == 0 || pObj->field_0xF4 == 3) &&
-        *(u8*)((u8*)pObj + 0x4) != 0) {
+        pObj->field_0x4 != 0) {
         pObj->pLayout->unbindAllAnmObj();
         pObj->pLayout->bindAnmObj(pObj->pInAnm);
         pObj->pInAnm->restart();
@@ -94,7 +104,7 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
     }
 
     if ((pObj->field_0xF4 == 1 || pObj->field_0xF4 == 2) &&
-        *(u8*)((u8*)pObj + 0x4) == 0) {
+        pObj->field_0x4 == 0) {
         pObj->pLayout->unbindAllAnmObj();
         pObj->pLayout->bindAnmObj(pObj->pOutAnm);
         pObj->pOutAnm->restart();
@@ -114,9 +124,11 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
         pObj->mEntries[i].mpBgPanes[5]->SetVisible(false);
     }
 
-    bool flag = false;
-    if (lbl_804BF6E8 != 0 && pArg->field_1C == 0) {
-        flag = true;
+    BOOL flag;
+    if (lbl_804BF6E8 == 0 || pArg->field_1C != 0) {
+        flag = FALSE;
+    } else {
+        flag = TRUE;
     }
 
     s32 table[4];
@@ -125,14 +137,16 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
         table[k] = *pSrc++;
     }
 
+    s32 b, a;
+
     if (flag) {
-        for (s32 tries = 0; tries < 0x80; tries++) {
+        for (s32 tries = 0; tries < 0x100; tries++) {
             bool swapped = false;
 
             for (s32 j = 0; j < pArg->field_4 - 1; j++) {
                 if (lbl_804BF6E8 == 1) {
-                    s32 b = table[j + 1];
-                    s32 a = table[j];
+                    b = table[j + 1];
+                    a = table[j];
 
                     if (pArg->field_20[a] > pArg->field_20[b]) {
                         table[j] = b;
@@ -153,7 +167,7 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
 
     for (s32 i = 0; i < pArg->field_4; i++) {
         s32 index = table[i];
-        Unk801CD384Entry* pEntry = &pObj->mEntries[pArg->field_4 - i - 1];
+        s32 row = pArg->field_4 - i - 1;
 
         void* pCtl = (void*)fn_801F9390(lbl_804BF740, index);
 
@@ -168,7 +182,7 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
             RPSysStringUtility::GetStringHalfSizeNumber(0, bufB, 0x20, false);
         } else {
             RPSysStringUtility::GetStringHalfSizeNumber(
-                (s8)fn_801F7DE4(pCtl, *(s32*)((u8*)lbl_804BF708 + 0xAC)), bufA,
+                (s8)fn_801F7DE4(pCtl, lbl_804BF708->field_AC), bufA,
                 0x20, true);
             RPSysStringUtility::GetStringHalfSizeNumber(
                 (s32)fn_801F8360(pCtl, 0), bufB, 0x20, false);
@@ -180,14 +194,16 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
             pad = true;
         }
         if (lbl_804BF6E8 == 1 &&
-            (s8)fn_801F7DE4(pCtl, *(s32*)((u8*)lbl_804BF708 + 0xAC)) == 0x63) {
+            (s8)fn_801F7DE4(pCtl, lbl_804BF708->field_AC) == 0x63) {
             pad = true;
         }
+
+        Unk801CD384Entry* pEntry = &pObj->mEntries[row];
 
         pEntry->mpBgPanes[5]->SetVisible(true);
 
         if (pad && !flag) {
-            pEntry->mpNameTexts[1]->setText((const wchar_t*)lbl_804BDC38, 0);
+            pEntry->mpNameTexts[1]->setText(lbl_804BDC38, 0);
         } else {
             pEntry->mpNameTexts[1]->setText(bufA, 0);
         }
@@ -231,7 +247,8 @@ extern "C" void fn_801CD39C(Unk801CD384* pObj, Unk801CD39CArg* pArg) {
         }
     }
 
-    pObj->mEntries[pArg->field_4 - 1].mpBgPanes[0]->SetVisible(true);
+    s32 last = pArg->field_4 - 1;
+    pObj->mEntries[last].mpBgPanes[0]->SetVisible(true);
     pObj->pLayout->calc();
 }
 

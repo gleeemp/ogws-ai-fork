@@ -17,7 +17,7 @@ class RPGolMapObjBase;
 /**
  * @brief Mii golfer the player drives at +0x28 (0x100 bytes)
  *
- * Layout evidence: fn_802B18B4 (RPGolAvatar.cpp) builds it for a
+ * Layout evidence: the constructor (RPGolAvatar.cpp) builds it for a
  * `::operator new(0x100)` block, gives it the three vtables of lbl_803C80C8
  * (its own at +0x0, an RPSysKokeshi at +0x4 and a third polymorphic base at
  * +0xB8), then fills +0xBC, +0xC0 and +0xC4 with fn_80290A48, the constructor
@@ -32,6 +32,13 @@ class RPGolPlayerModel : public RPGolStubHead,
                           public RPSysKokeshi,
                           public IRPGrpModelCallback {
 public:
+    /**
+     * @brief Constructor
+     *
+     * @param pGenInfo Mii generation parameters
+     */
+    RPGolPlayerModel(const RPSysKokeshiGenInfo* pGenInfo);
+
     /**
      * @brief Destructor
      */

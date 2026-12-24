@@ -1,5 +1,6 @@
 #ifndef RP_TNS_SCENE_8023E50C_H
 #define RP_TNS_SCENE_8023E50C_H
+#include <Pack/RPSports/RPTnsScene/RPTnsObjectPool.h>
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSports/RPTnsScene/RPTns_802281FC.h>
@@ -14,7 +15,6 @@
 
 // The manager's objects and node lists, declared in RPTns_8023D650.h.
 class Unk8023D650Item;
-class Unk8023D650List;
 
 /**
  * @brief Three rows of a 3x3 matrix, as the copies in this unit move them
@@ -39,6 +39,11 @@ struct Unk8023E50CMtx {
  * the match has finished) and the pointer at 0x28 as well.
  */
 struct Unk804BF768 {
+    //! Gets the object at 0x18
+    void* GetUnk18() const {
+        return mpUnk18;
+    }
+
     char unk00[0x10 - 0x0];  // at 0x0
     s32 mUnk10;              // at 0x10
     void* mpUnk14;           // at 0x14
@@ -76,6 +81,7 @@ struct Unk8023E50CTarget {
  */
 class Unk803C4AC0 : public Unk803C42A8 {
 public:
+    Unk803C4AC0();
     virtual ~Unk803C4AC0(); // at 0x8
     virtual void unk0C();   // at 0xC
     virtual void unk10();   // at 0x10
@@ -105,16 +111,13 @@ public:
  * fn_8023E038 and the two node lists at 0xC with fn_8023D874, then calls
  * fn_8023D778; its constructor is defined in RPTns_8023D650.h.
  */
-class Unk803C4A40 : public RP_DEBUG_STUB_2 {
+class Unk803C4A40 : public RP_DEBUG_STUB_2,
+                    public RPTnsObjectPoolBase<Unk8023D650Item> {
 public:
     Unk803C4A40();
 
 public:
     virtual ~Unk803C4A40(); // at 0x8
-
-    Unk8023D650Item** mpObject;     // at 0x4 (ten objects)
-    s32 mNumObject;                 // at 0x8 (ten)
-    Unk8023D650List* mpNodeList[2]; // at 0xC
 };
 
 /**
@@ -127,23 +130,18 @@ public:
  */
 class Unk803C4A4C : public Unk803C4668 {
 public:
+    /**
+     * @brief Constructor
+     */
+    Unk803C4A4C();
+
     virtual ~Unk803C4A4C(); // at 0x8
 
     Unk803C4A40* mpManager; // at 0x8
+    nw4r::math::VEC3 mPos;  // at 0xC (where the last item was placed)
+    f32 mUnk18;             // at 0x18
 };
 
-/**
- * @brief The vptr of Unk803C4A4C, carried as data
- *
- * TODO(fork): the object's class has no constructor symbol in the binary (its
- * base's is fn_80232A34, another unit's free function), so a real constructor
- * cannot store its vtable; RPTns_8023D650 writes the word at 0x0 through this
- * view instead, as the header of RPTns_8022C4A4 does for its Unk803C4438.
- */
-class Unk803C4A4CData {
-public:
-    void** mpVtbl; // at 0x0 (lbl_803C4A4C)
-};
 
 //! @}
 

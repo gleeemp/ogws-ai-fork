@@ -7,6 +7,9 @@
 
 #include <revolution/GX.h>
 
+// Forward declarations
+class RPSysLytResAccessor;
+
 namespace EGG {
 class Archive;
 }
@@ -25,16 +28,23 @@ struct Unk801C3574 {
     nw4r::math::VEC3 mUnkC0;    // at 0xC0
 };
 
+/**
+ * @brief Base of the layout screens: it owns the resource accessor
+ */
 class RPUtlLytBase {
-
 public:
-    virtual void create(EGG::Archive* pArchive); // at 0x8
+    RPUtlLytBase();
+
+    virtual void create(EGG::Archive* pArchive) = 0; // at 0x8
     virtual void reset();                        // at 0xC
     virtual void calc();                         // at 0x10
     virtual void draw();                         // at 0x14
     virtual void vfn_18();                       // at 0x18
 
     static void beginDrawLine(u32 color, u32 num, u8 width);
+
+public:
+    RPSysLytResAccessor* mpAccessor; // at 0x4
 };
 
 #endif

@@ -1,58 +1,26 @@
 #include <Pack/RPUtility.h>
 
+#include <Pack/RPUtility/RPUtlLytBase.h>
+
 #include <Pack/RPGraphics/RPGrpModel.h>
+
 #include <Pack/RPGraphics/RPGrpModelMaterial.h>
+
 #include <Pack/RPKernel/RPSysLytResAccessor.h>
+
 #include <Pack/RPKernel/RPSysTextWriter.h>
+
 #include <Pack/RPSystem/RPSysResourceManager.h>
 
 #include <egg/gfxe.h>
+
 #include <egg/math.h>
 
 #include <nw4r/math.h>
 
 #include <revolution/GX.h>
 
-// Declarations of data defined in this unit
-extern "C" void* lbl_803C1988[8];
-extern "C" const f32 lbl_804C1B30;
-extern "C" const f32 lbl_804C1B34;
-extern "C" const f32 lbl_804C1B38;
-extern "C" const f32 lbl_804C1B3C;
 extern "C" const f32 lbl_804C1B50;
-extern "C" const f32 lbl_804C1B54;
-
-// Declarations of functions defined in other units
-extern "C" void fn_801C4704(void* pObj);
-
-/**
- * @brief Layout entry used by the functions below
- */
-struct Unk801C3374_Entry {
-    u8 pad_0x00[0x05]; // at 0x00
-    u8 mU8_05;        // at 0x05
-    u16 mU16_06;      // at 0x06
-    s16 mS16_08;      // at 0x08
-    u8 pad_0x0A[0x0A]; // at 0x0A
-    f32 mF32_14;      // at 0x14
-};
-
-/**
- * @brief Object operated on by the functions below
- */
-struct Unk801C3374 {
-    u8 pad_0x00[0x08];            // at 0x00
-    u32 mIndex08;                // at 0x08
-    u8 mFlag0C;                  // at 0x0C
-    u8 mFlag0D;                  // at 0x0D
-    u8 pad_0x0E[0x9C - 0x0E];     // at 0x0E
-    Unk801C3374_Entry* mpEntries9C[2]; // at 0x9C
-    Unk801C3374_Entry* mpEntriesA4[2]; // at 0xA4
-    u8 mFlagAC;                  // at 0xAC
-    u8 mFlagAD;                  // at 0xAD
-    u8 pad_0xAE[0xB0 - 0xAE];     // at 0xAE
-    void* mpObjB0;               // at 0xB0
-};
 
 /**
  * @brief Draws one line of a rectangle outline (inlined into fn_801C3D40)
@@ -78,17 +46,17 @@ static inline void drawRectLine(u8 a, u8 r, u8 g, u8 b, u8 width, f32 x1,
     nw4r::math::MTX34 ident;
 
     ident._00 = lbl_804C1B50;
-    ident._01 = lbl_804C1B54;
-    ident._02 = lbl_804C1B54;
-    ident._03 = lbl_804C1B54;
-    ident._10 = lbl_804C1B54;
+    ident._01 = 0.0f;
+    ident._02 = 0.0f;
+    ident._03 = 0.0f;
+    ident._10 = 0.0f;
     ident._11 = lbl_804C1B50;
-    ident._12 = lbl_804C1B54;
-    ident._13 = lbl_804C1B54;
-    ident._20 = lbl_804C1B54;
-    ident._21 = lbl_804C1B54;
+    ident._12 = 0.0f;
+    ident._13 = 0.0f;
+    ident._20 = 0.0f;
+    ident._21 = 0.0f;
     ident._22 = lbl_804C1B50;
-    ident._23 = lbl_804C1B54;
+    ident._23 = 0.0f;
 
     GXLoadPosMtxImm(ident, GX_PNMTX0);
     EGG::DrawGX::BeginDrawLine(EGG::DrawGX::COLORCHAN_COLOR,
@@ -97,10 +65,10 @@ static inline void drawRectLine(u8 a, u8 r, u8 g, u8 b, u8 width, f32 x1,
     nw4r::math::VEC3 points[2];
     points[0].x = x1;
     points[0].y = y1;
-    points[0].z = lbl_804C1B54;
+    points[0].z = 0.0f;
     points[1].x = x2;
     points[1].y = y2;
-    points[1].z = lbl_804C1B54;
+    points[1].z = 0.0f;
 
     EGG::DrawGX::DrawLine(points, 2, lineColor, width);
 }
@@ -108,48 +76,41 @@ static inline void drawRectLine(u8 a, u8 r, u8 g, u8 b, u8 width, f32 x1,
 /**
  * @brief Does nothing
  */
-extern "C" void fn_801C40C0() {}
+void RPUtlLytBase::draw() {}
 
 /**
  * @brief Builds an identity position matrix
  */
 static void makeIdentMtx(nw4r::math::MTX34* pMtx) {
     pMtx->_00 = lbl_804C1B50;
-    pMtx->_01 = lbl_804C1B54;
-    pMtx->_02 = lbl_804C1B54;
-    pMtx->_03 = lbl_804C1B54;
-    pMtx->_10 = lbl_804C1B54;
+    pMtx->_01 = 0.0f;
+    pMtx->_02 = 0.0f;
+    pMtx->_03 = 0.0f;
+    pMtx->_10 = 0.0f;
     pMtx->_11 = lbl_804C1B50;
-    pMtx->_12 = lbl_804C1B54;
-    pMtx->_13 = lbl_804C1B54;
-    pMtx->_20 = lbl_804C1B54;
-    pMtx->_21 = lbl_804C1B54;
+    pMtx->_12 = 0.0f;
+    pMtx->_13 = 0.0f;
+    pMtx->_20 = 0.0f;
+    pMtx->_21 = 0.0f;
     pMtx->_22 = lbl_804C1B50;
-    pMtx->_23 = lbl_804C1B54;
+    pMtx->_23 = 0.0f;
 }
 
 /**
  * @brief Does nothing
  */
-extern "C" void fn_801C40BC() {}
+void RPUtlLytBase::calc() {}
 
 /**
  * @brief Does nothing
  */
-extern "C" void fn_801C40B8() {}
+void RPUtlLytBase::reset() {}
 
 /**
- * @brief Constructor: sets the vtable and creates the layout resource accessor
- *
- * TODO(fork): R4 kept. The accessor at 0x4 is a member of this class, but declaring it here moves every member
- * of the derived Unk8027B300 down four bytes (RPBsbResults.cpp, whose fn_8027B300 and fn_8027B75C encode those
- * offsets); it goes in with that unit's rewrite. The vtable store stays hand-written: this constructor's symbol
- * has no name to let the compiler emit one.
+ * @brief Constructor
  */
-extern "C" void* fn_801C4074(void* pObj) {
-    *(void**)pObj = lbl_803C1988;
-    *(void**)((u8*)pObj + 0x4) = RPSysLytResAccessor::create(NULL);
-    return pObj;
+RPUtlLytBase::RPUtlLytBase() {
+    mpAccessor = RPSysLytResAccessor::create(NULL);
 }
 
 /**
@@ -328,6 +289,15 @@ void RPUtlLytBase::beginDrawLine(u32 color, u32 num, u8 width) {
 extern "C" void fn_801C39E4() {}
 
 /**
+ * @brief Writes the specified position to the GX FIFO
+ */
+extern "C" void fn_801C39CC(f32 x, f32 y) {
+    WGPIPE.f = x;
+    WGPIPE.f = y;
+    WGPIPE.f = 0.0f;
+}
+
+/**
  * @brief Sets up the text writer and prints the specified string
  */
 extern "C" void fn_801C38B8(const char* pFormat, u32 color, int flag, f32 x,
@@ -355,15 +325,6 @@ extern "C" void fn_801C38B8(const char* pFormat, u32 color, int flag, f32 x,
         pWriter->SetDrawFlag(drawFlag);
         pWriter->End();
     }
-}
-
-/**
- * @brief Writes the specified position to the GX FIFO
- */
-extern "C" void fn_801C39CC(f32 x, f32 y) {
-    WGPIPE.f = x;
-    WGPIPE.f = y;
-    WGPIPE.f = 0.0f;
 }
 
 /**
@@ -398,81 +359,36 @@ extern "C" void fn_801C37EC(RPGrpModel* pModel, u16 idx, u8 colorIdx,
 /**
  * @brief Builds the four culling directions and their camera-space copies
  */
-// TODO(fork): 72.76% scheduling: the load and pointer-increment order differs
+// TODO(fork): 99.59% registers: nearZ, width and height land in a rotated set of
+// FPRs (f1/f7/f3 against f7/f3/f1); declaration reorders do not move them
 extern "C" void fn_801C3574(Unk801C3574* pObj, const EGG::Frustum* pFrustum,
                             const RPGrpCamera* pCamera) {
-    f32 aspect = (f32)EGG::Screen::GetSizeXMax() /
-                 (f32)EGG::Screen::GetSizeYMax();
+    f32 width = (f32)EGG::Screen::GetSizeXMax();
+    f32 height = (f32)EGG::Screen::GetSizeYMax();
+    f32 aspect = width / height;
     f32 nearZ = pFrustum->GetNearZ();
     f32 tanFovy = pFrustum->GetTanFovy();
-    f32 ny = nearZ * tanFovy * 1.0f;
+    f32 ny = nearZ * tanFovy * lbl_804C1B50;
     f32 nx = ny * aspect;
 
-    nw4r::math::VEC3 v[12];
+    nw4r::math::VEC3 v[4];
+    v[0] = nw4r::math::VEC3(-nx, 0.0f, -nearZ);
+    v[1] = nw4r::math::VEC3(0.0f, ny, -nearZ);
+    v[2] = nw4r::math::VEC3(nx, 0.0f, -nearZ);
+    v[3] = nw4r::math::VEC3(0.0f, -ny, -nearZ);
 
-    v[4].x = 0.0f;
-    v[4].y = -ny;
-    v[4].z = -nearZ;
-    v[5].x = nx;
-    v[5].y = 0.0f;
-    v[5].z = -nearZ;
-    v[6].x = 0.0f;
-    v[6].y = ny;
-    v[6].z = -nearZ;
-    v[7].x = -nx;
-    v[7].y = 0.0f;
-    v[7].z = -nearZ;
-
-    v[8].x = -nx;
-    v[8].y = 0.0f;
-    v[8].z = -nearZ;
-    v[9].x = 0.0f;
-    v[9].y = ny;
-    v[9].z = -nearZ;
-    v[10].x = nx;
-    v[10].y = 0.0f;
-    v[10].z = -nearZ;
-    v[11].x = 0.0f;
-    v[11].y = -ny;
-    v[11].z = -nearZ;
-
-    nw4r::math::VEC3* pVec = &v[8];
     for (int i = 0; i < 4; i++) {
-        nw4r::math::VEC3Normalize(pVec, pVec);
-        pObj->mUnk00[i] = *pVec;
+        nw4r::math::VEC3Normalize(&v[i], &v[i]);
+        pObj->mUnk00[i] = v[i];
         nw4r::math::VEC3TransformNormal(&pObj->mUnk30[i],
                                         &pCamera->mWorldMtx,
                                         &pObj->mUnk00[i]);
-        pVec++;
     }
 
-    v[3].x = -v[8].z;
-    v[3].y = 0.0f;
-    v[3].z = v[8].x;
-    pObj->mUnk60[0].x = v[3].x;
-    pObj->mUnk60[0].y = v[3].y;
-    pObj->mUnk60[0].z = v[3].z;
-
-    v[2].x = 0.0f;
-    v[2].y = v[9].z;
-    v[2].z = -v[9].y;
-    pObj->mUnk60[1].x = v[2].x;
-    pObj->mUnk60[1].y = v[2].y;
-    pObj->mUnk60[1].z = v[2].z;
-
-    v[1].x = v[10].z;
-    v[1].y = 0.0f;
-    v[1].z = -v[10].x;
-    pObj->mUnk60[2].x = v[1].x;
-    pObj->mUnk60[2].y = v[1].y;
-    pObj->mUnk60[2].z = v[1].z;
-
-    v[0].x = 0.0f;
-    v[0].y = -v[11].z;
-    v[0].z = v[11].y;
-    pObj->mUnk60[3].x = v[0].x;
-    pObj->mUnk60[3].y = v[0].y;
-    pObj->mUnk60[3].z = v[0].z;
+    pObj->mUnk60[0] = nw4r::math::VEC3(-v[0].z, 0.0f, v[0].x);
+    pObj->mUnk60[1] = nw4r::math::VEC3(0.0f, v[1].z, -v[1].y);
+    pObj->mUnk60[2] = nw4r::math::VEC3(v[2].z, 0.0f, -v[2].x);
+    pObj->mUnk60[3] = nw4r::math::VEC3(0.0f, -v[3].z, v[3].y);
 
     for (int i = 0; i < 4; i++) {
         nw4r::math::VEC3Normalize(&pObj->mUnk60[i], &pObj->mUnk60[i]);
@@ -487,8 +403,7 @@ extern "C" void fn_801C3574(Unk801C3574* pObj, const EGG::Frustum* pFrustum,
 /**
  * @brief Tests whether the specified point is within the tracked volume
  */
-// TODO(fork): 95.04% scheduling: only the load/subtract order before the plane tests differs
-extern "C" bool fn_801C3490(Unk801C3574* pObj,
+extern "C" bool fn_801C3490(const Unk801C3574* pObj,
                            const nw4r::math::VEC3* pPoint, f32 radius) {
     nw4r::math::VEC3 vec = *pPoint - pObj->mUnkC0;
 
@@ -506,100 +421,4 @@ extern "C" bool fn_801C3490(Unk801C3574* pObj,
 /**
  * @brief Does nothing
  */
-extern "C" void fn_801C348C() {}
-
-/**
- * @brief Selects an entry
- */
-extern "C" void fn_801C33F0(Unk801C3374* pObj, u32 index) {
-    if (pObj->mFlag0C != 0) {
-        return;
-    }
-
-    pObj->mIndex08 = index;
-    pObj->mFlag0C = 1;
-    pObj->mFlag0D = 0;
-
-    Unk801C3374_Entry* pEntry = pObj->mpEntries9C[index];
-    pEntry->mF32_14 = (f32)pEntry->mS16_08;
-    pEntry->mU8_05 = 0;
-    pEntry->mU16_06 = 1;
-    pObj->mpEntries9C[pObj->mIndex08]->mF32_14 = 0.0f;
-
-    if (pObj->mpObjB0 != NULL) {
-        fn_801C4704(pObj->mpObjB0);
-    }
-}
-
-/**
- * @brief Prepares the current entry
- */
-extern "C" void fn_801C3374(Unk801C3374* pObj) {
-    if (pObj->mFlagAC != 0) {
-        return;
-    }
-
-    Unk801C3374_Entry* pEntry = pObj->mpEntriesA4[pObj->mIndex08];
-    pEntry->mF32_14 = (f32)pEntry->mS16_08;
-    pEntry->mU8_05 = 0;
-    pEntry->mU16_06 = 1;
-    pObj->mpEntriesA4[pObj->mIndex08]->mF32_14 = 0.0f;
-    pObj->mFlagAC = 1;
-    pObj->mFlagAD = 0;
-}
-
-/**
- * @brief Applies the specified easing function to a normalized value
- */
-extern "C" f32 fn_801C32BC(int type, f32 value) {
-    if (value < lbl_804C1B30) {
-        value = lbl_804C1B30;
-    }
-    if (value > lbl_804C1B34) {
-        value = lbl_804C1B34;
-    }
-
-    switch (type) {
-    case 0:
-        return value;
-    case 1:
-        value = EGG::Math<f32>::sin(value * lbl_804C1B3C * lbl_804C1B38);
-        break;
-    case 2:
-        value = value * value;
-        break;
-    case 3:
-        value = EGG::Math<f32>::sqrt(value);
-        break;
-    case 4:
-        value = lbl_804C1B38 *
-                (lbl_804C1B34 - EGG::Math<f32>::cos(value * lbl_804C1B3C));
-        break;
-    default:
-        value = lbl_804C1B30;
-        break;
-    }
-
-    return value;
-}
-
-/**
- * @brief Adds the second vector to the first
- */
-extern "C" EGG::Vector3f fn_801C32B4(const EGG::Vector3f* pVec) {
-    return pVec[0] + pVec[1];
-}
-
-/**
- * @brief Multiplies the specified vector by the specified matrix
- */
-extern "C" void fn_801C3250(nw4r::math::VEC3* pOut, const nw4r::math::MTX34* pMtx,
-                           const nw4r::math::VEC3* pVec) {
-    f32 x = pMtx->_00 * pVec->x + pMtx->_01 * pVec->y + pMtx->_02 * pVec->z;
-    f32 y = pMtx->_10 * pVec->x + pMtx->_11 * pVec->y + pMtx->_12 * pVec->z;
-    f32 z = pMtx->_20 * pVec->x + pMtx->_21 * pVec->y + pMtx->_22 * pVec->z;
-
-    pOut->x = x;
-    pOut->y = y;
-    pOut->z = z;
-}
+void RPUtlLytBase::vfn_18() {}

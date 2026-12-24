@@ -10,7 +10,7 @@ extern u8* spInstance__17RPSysProjectLocal;
 extern u8* spInstance__13RPSndAudioMgr;
 
 // Extern Functions
-extern "C" void fn_802AB30C(void);
+extern "C" void fn_802AB30C(void* pObj);
 extern "C" void fn_802AC2A0(void* pObj);
 extern "C" s32 fn_802AB2D4(void* pObj);
 extern "C" s32 fn_802AB2B8(void* pObj);
@@ -41,7 +41,7 @@ struct VtObj {
 };
 
 extern "C" void fn_8029D2C4(void* a, s32 index, void* b, void* c);
-extern "C" void fn_802977C8();
+extern "C" void fn_802977C8(void* pCtx);
 extern "C" void fn_8029D238(void* a, u32 b, u32 c);
 extern "C" void fn_802937C8(void* pObj);
 extern "C" void fn_802A0674(void* pObj, u32 a, u32 b);
@@ -55,8 +55,6 @@ extern u8* lbl_804BF8C4;
 extern u8* lbl_804BF890;
 extern u8* lbl_804BF868;
 extern u8* lbl_804BF850;
-extern const f32 lbl_804C4A40;
-
 
 /**
  * @brief Updates the golf scene's shot state
@@ -64,7 +62,7 @@ extern const f32 lbl_804C4A40;
  * @param pObj Object
  */
 extern "C" void fn_802BC6FC(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB230(pObj, 10, 0) != 0) {
         return;
@@ -78,7 +76,7 @@ extern "C" void fn_802BC6FC(void* pObj) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[5]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState5);
 }
 
 /**
@@ -87,7 +85,7 @@ extern "C" void fn_802BC6FC(void* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802BD9F8(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB230(pObj, 10, 0) != 0) {
         return;
@@ -101,7 +99,7 @@ extern "C" void fn_802BD9F8(void* pObj) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[6]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState6);
 }
 
 /**
@@ -144,7 +142,7 @@ extern "C" void fn_802BDE24(u8* pDst, u8* pBase, s32 index) {
  * @param pObj Object
  */
 extern "C" void fn_802BC7D0(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_8028EBCC();
@@ -165,7 +163,7 @@ extern "C" void fn_802BC7D0(void* pObj) {
             }
 
             if (fn_802AB198(pObj, fn_802AB138(pObj) == 0, 0) == 0) {
-                fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[3]);
+                fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState3);
             }
         }
     }
@@ -177,7 +175,7 @@ extern "C" void fn_802BC7D0(void* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802BDACC(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_8028EBCC();
@@ -198,7 +196,7 @@ extern "C" void fn_802BDACC(void* pObj) {
             }
 
             if (fn_802AB198(pObj, fn_802AB138(pObj) == 0, 0) == 0) {
-                fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[3]);
+                fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState3);
             }
         }
     }
@@ -207,17 +205,17 @@ extern "C" void fn_802BDACC(void* pObj) {
 /**
  * @brief Updates the golf object at 0x10
  */
-extern "C" void fn_802BC7A0(void) {
-    fn_802AB30C();
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[3]);
+extern "C" void fn_802BC7A0(void* pObj) {
+    fn_802AB30C(pObj);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState3);
 }
 
 /**
  * @brief Updates the golf object at 0xC
  */
-extern "C" void fn_802BDA9C(void) {
-    fn_802AB30C();
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[3]);
+extern "C" void fn_802BDA9C(void* pObj) {
+    fn_802AB30C(pObj);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState3);
 }
 
 //! Loads the ten hole numbers and pars of the second state group
@@ -234,7 +232,7 @@ static inline void SetFirstHole10() {
     RPGolWind10* pBase = ((RPGolWindManager*)lbl_804BF920)->mpGroup10;
     RPGolWindCtx* pCtx = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
     if (pCtx->m5C != 0) {
-        fn_802977C8();
+        fn_802977C8(pCtx);
     }
 
     u32 index = pBase->mIndex;
@@ -247,12 +245,12 @@ static inline void SetFirstHole10() {
  * @param pObj Object
  */
 extern "C" void fn_802BC904(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         LoadHoles10();
         RPGolWind10* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup10;
-        f32 zero = lbl_804C4A40;
+        f32 zero = -99999.0f;
         for (s32 i = 0; i < 10; i++) {
             pState->mEntries[i] = zero;
         }
@@ -268,10 +266,10 @@ extern "C" void fn_802BC904(void* pObj) {
 
     switch (((RPGolWindMode*)lbl_804BF8C4)->m94) {
     case 4:
-        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[1]);
+        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState1);
         break;
     case 7:
-        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[2]);
+        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState2);
         break;
     }
 }
@@ -283,15 +281,13 @@ extern "C" u8 fn_801F7FE4(void* pEntry);
 extern "C" void fn_802AAF88(void* pObj, s32 arg1, s32 arg2, s32 arg3);
 extern u8* lbl_804BF740;
 
-// TODO(fork): 97.92% registers: total and arg swap r30/r31 (retail keeps total in
-// r30 and arg in r31), and mE4 is kept from the score load where retail reloads it.
 /**
  * @brief Updates the golf scene's score state
  *
  * @param pObj Object
  */
 extern "C" void fn_802BCD80(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB230(pObj, 0x3C, 0) != 0) {
         return;
@@ -306,11 +302,12 @@ extern "C" void fn_802BCD80(void* pObj) {
     }
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
+        s32 total;
         RPGolWindGroup0C* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup0C;
 
         s32 score = pState->mE4 * 0x5A + pState->mEC * 0xA;
         s32 range = 0x32 - (((RPGolWind8D0*)lbl_804BF8D0)->m348 << 2);
-        s32 total = score + (range < 0 ? 0 : range);
+        total = score + (range < 0 ? 0 : range);
 
         if (total < 0) {
             total = 0;
@@ -318,7 +315,7 @@ extern "C" void fn_802BCD80(void* pObj) {
             total = 0x3E8;
         }
 
-        s32 arg = pState->mE4;
+        s32 arg = pState->GetE4();
         s32 playerIndex = ((RPGolPlayerManager*)lbl_804BF8D0)->mpCurrentPlayer -
                           ((RPGolPlayerManager*)lbl_804BF8D0)->mPlayers;
         bool isMedal = fn_801F7FE4(fn_801F9390(lbl_804BF740, playerIndex)) == 4;
@@ -340,7 +337,7 @@ extern "C" void fn_802BCD80(void* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802BD0F8(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_8029F0A0(((RPGolWind8D0*)lbl_804BF8D0)->mp334, 0, 0);
@@ -350,7 +347,7 @@ extern "C" void fn_802BD0F8(void* pObj) {
         fn_802BABE8(lbl_804BF948, 2, 0);
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[10]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState10);
 }
 
 /**
@@ -387,13 +384,13 @@ extern "C" u32 fn_802AB2F4(void* pObj);
 extern "C" s32 fn_802AB078(void* pObj);
 extern "C" void fn_802BB608(void* pObj);
 extern "C" void fn_802BBACC(void* pObj);
-extern "C" s32 fn_802BAACC(void* pObj, s32 arg1);
+extern "C" bool fn_802BAACC(void* pObj, s32 arg1);
 extern "C" s32 fn_801F4FA8(void* pObj, u32 index);
 extern "C" void fn_802AC0E4(s32 arg);
 extern "C" void fn_80290F98(void* pObj, s32 arg1, s32 arg2);
 extern "C" f32 fn_802BB8E4(void* pObj, s32 arg1);
 extern "C" void* fn_8028ED90();
-extern "C" void fn_802B51C4();
+extern "C" void fn_802B51C4(void* pCamera);
 extern "C" void fn_8029E62C(void* pObj, int flag);
 extern "C" void fn_802A2620(void* pObj);
 extern "C" void fn_802ABD50();
@@ -421,7 +418,7 @@ public:
  * @param pObj Object
  */
 extern "C" void fn_802BC45C(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_802AB144(pObj);
@@ -438,7 +435,7 @@ extern "C" void fn_802BC45C(void* pObj) {
         u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
         u8* pState = *(u8**)(lbl_804BF920 + 0x10);
         if (*(u8*)(pCtx + 0x5C) != 0) {
-            fn_802977C8();
+            fn_802977C8(pCtx);
         }
 
         u32 index = *(u32*)(pState + 0xCC);
@@ -449,21 +446,7 @@ extern "C" void fn_802BC45C(void* pObj) {
         fn_802A0674(((RPGolWind8D0*)lbl_804BF8D0)->mp334, 0, 0);
         fn_8028E2EC(lbl_804BF850, 0);
 
-        u8* pSnd = spInstance__13RPSndAudioMgr;
-        u8* pHandle = *(u8**)(pSnd + 0x924);
-        if (pHandle == NULL ||
-            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6C) {
-            if (*(u8*)(pSnd + 0x970) == 0) {
-                u8* pCurrent = *(u8**)(pSnd + 0x924);
-                if (pCurrent != NULL) {
-                    ((RPSndAudioMgrSlots*)pCurrent)->V04(0);
-                }
-
-                *(u32*)(pSnd + 0x940) = OSGetTick();
-                *(u32*)(pSnd + 0x944) = 0;
-                ((RPSndAudioMgrSlots*)pSnd)->V44((u8*)pSnd + 0x924, 0x6C);
-            }
-        }
+        RPSndAudioMgr::instance()->startStreamUnsigned(0x6C);
     }
 
     if (fn_802AB198(pObj, fn_802AB138(pObj) == 0, 0) != 0) {
@@ -473,36 +456,25 @@ extern "C" void fn_802BC45C(void* pObj) {
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         u8* pState = *(u8**)(lbl_804BF920 + 0x10);
         s32 index = *(s32*)(pState + 0xCC) + 1;
-        ((RPGolWind948*)lbl_804BF948)->mpSound->m70 = index;
-        fn_802BABE8(lbl_804BF948, 7, 1);
+        RPGolWind948* pWind = (RPGolWind948*)lbl_804BF948;
+        pWind->mpSound->m70 = index;
+        fn_802BABE8(pWind, 7, 1);
 
-        u8* pSnd = spInstance__13RPSndAudioMgr;
-        if (*(u8*)(pSnd + 0x970) != 0) {
-            u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
-                *(void**)(pSnd + 0x100), 0x57);
-            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
-                goto skip;
-            }
-        }
-
-        ((RPSndAudioMgrSlots*)pSnd)->V44((u8*)pSnd + 0x928, 0x57);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x57);
     }
 
-skip:
-    if (fn_802AB198(pObj, fn_802BAACC(lbl_804BF948, 7) == 0, 0) != 0) {
+    bool playing = fn_802BAACC(lbl_804BF948, 7);
+    if (fn_802AB198(pObj, !playing, 0) != 0) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[5]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState5);
 }
 
 // Extern Data
 extern u8* spInstance__17RPSysProjectLocal;
 extern u8* spInstance__13RPSndAudioMgr;
 extern u8* lbl_804BF730;
-extern const f32 lbl_804C4A38;
-extern const f32 lbl_804C4A3C;
-extern const f32 lbl_804C4A44;
 
 /**
  * @brief Initializes the golf shot state
@@ -512,7 +484,7 @@ extern const f32 lbl_804C4A44;
 // TODO(fork): 98.74% registers: only a li 4, 0 / lfs schedule swap and the flag's register (r29 vs retail
 // r30) differ; the constants are literals and the code is otherwise instruction-identical.
 extern "C" void fn_802BC1B4(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_802AC0E4(*(u32*)(*(u8**)(lbl_804BF920 + 0x10) + 0xCC) == 0);
@@ -559,8 +531,7 @@ extern "C" void fn_802BC1B4(void* pObj) {
 
         *(u8*)(lbl_804BF868 + 0x6C) = 1;
         *(u8*)(lbl_804BF868 + 0x88) = 1;
-        fn_8028ED90();
-        fn_802B51C4();
+        fn_802B51C4(fn_8028ED90());
 
         ((RPGolWind8D0*)lbl_804BF8D0)->m344 = 1;
         u8* pMgr = lbl_804BF8D0;
@@ -606,59 +577,61 @@ extern "C" void fn_802BC1B4(void* pObj) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[6]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState6);
 }
 
+// TODO(fork): 99.64% registers: the float temp for the 0.0f clamp sits in f3
+// where retail uses f2, and one global load uses r3/r4 swapped.
 /**
  * @brief Updates the golf shot's distance state
  *
  * @param pObj Object
  */
 extern "C" void fn_802BBEB4(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
-        u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
-        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
+        RPGolWindCtx* pCtx = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
+        RPGolWind10* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup10;
 
         if (fn_80297124(pCtx) != 0) {
-            *(f32*)(pState + 0xA4 + *(u32*)(pState + 0xCC) * 4) = lbl_804C4A38;
+            pState->mEntries[pState->mIndex] = -9999.0f;
         } else if (fn_80297088(pCtx) == 0) {
-            *(f32*)(pState + 0xA4 + *(u32*)(pState + 0xCC) * 4) = lbl_804C4A44;
+            pState->mEntries[pState->mIndex] = 9999.0f;
         } else {
             struct Vec2 {
                 f32 x;
                 f32 z;
             } v;
 
-            u8* pSelf = *(u8**)(*(u8**)(lbl_804BF890 + 0x6B4) + 0x4C);
-            u8* pTarget = (u8*)fn_80292294(lbl_804BF868);
-            v.z = *(f32*)(pSelf + 0x8) - *(f32*)(pTarget + 0x8);
-            v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pTarget + 0x0);
+            RPGolWindVec3* pSelf =
+                ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx->mpUnk4C;
+            RPGolWindVec3* pTarget = (RPGolWindVec3*)fn_80292294(lbl_804BF868);
+            v.z = pSelf->z - pTarget->z;
+            v.x = pSelf->x - pTarget->x;
 
             f32 sq = v.x * v.x + v.z * v.z;
             f32 dist =
-                sq <= lbl_804C4A3C ? lbl_804C4A3C : sq * nw4r::math::FrSqrt(sq);
+                sq <= 0.0f ? 0.0f : sq * nw4r::math::FrSqrt(sq);
 
             if (*(s32*)(spInstance__17RPSysProjectLocal + 8) != 1) {
                 dist = (f32)(s32)dist;
             }
 
-            *(f32*)(pState + 0xA4 + *(u32*)(pState + 0xCC) * 4) = dist;
+            pState->mEntries[pState->mIndex] = dist;
         }
     }
 
-    u8* pState2 = *(u8**)(lbl_804BF920 + 0x10);
-    s32 same = lbl_804C4A38 ==
-               *(f32*)(pState2 + 0xA4 + *(u32*)(pState2 + 0xCC) * 4);
+    RPGolWind10* pState2 = ((RPGolWindManager*)lbl_804BF920)->mpGroup10;
+    s32 same = -9999.0f == pState2->mEntries[pState2->mIndex];
 
     if (fn_802AB230(pObj, 0x2D, same) != 0) {
         return;
     }
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
-        fn_802BB608(*(u8**)(lbl_804BF920 + 0x10));
-        fn_802BBACC(*(u8**)(lbl_804BF920 + 0x10));
+        fn_802BB608(((RPGolWindManager*)lbl_804BF920)->mpGroup10);
+        fn_802BBACC(((RPGolWindManager*)lbl_804BF920)->mpGroup10);
     }
 
     fn_802AB2F4(pObj);
@@ -672,87 +645,66 @@ extern "C" void fn_802BBEB4(void* pObj) {
         fn_802BABE8(lbl_804BF948, 9, 0);
     }
 
-    s32 flag = 0;
-    if (fn_802BAACC(lbl_804BF948, 9) == 0 ||
-        fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 9) == 0 ||
-        fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 0xB) == 0) {
-        flag = 1;
-    }
+    s32 flag = fn_802BAACC(lbl_804BF948, 9) == 0 ||
+               fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 9) == 0 ||
+               fn_801F4FA8(*(u8**)(lbl_804BF730 + 0x6C), 0xB) == 0;
 
     if (fn_802AB198(pObj, flag, 0) != 0) {
         return;
     }
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
-        u8* pState = *(u8**)(lbl_804BF920 + 0x10);
-        s32 index = *(s32*)(pState + 0xCC) + 1;
-        *(s32*)(pState + 0xCC) = index;
+        RPGolWind10* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup10;
+        s32 index = pState->mIndex + 1;
+        pState->mIndex = index;
 
         if (index >= 10) {
-            fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[7]);
+            fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState7);
         } else {
-            fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mStates[4]);
+            fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup10->mState4);
         }
     }
 }
 
 extern "C" void fn_801F5014(void* pObj, s32 arg1, s32 arg2, f32 value1, f32 value2, s32 arg3);
 extern "C" void fn_802BB458(void* pObj, f32 value);
-extern const f32 lbl_804C4A80;
 
-/**
- * @brief Plays a golf sound unless the current BGM entry is already loaded
- *
- * @param pSnd Sound manager
- * @param id Sound label id
- */
-static void PlayGolfSe(u8* pSnd, u32 id) {
-    if (*(u8*)(pSnd + 0x970) != 0) {
-        u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
-            *(void**)(pSnd + 0x100), id);
-        if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
-            return;
-        }
-    }
-
-    ((RPSndAudioMgrSlots*)pSnd)->V44((u8*)pSnd + 0x928, id);
-}
-
-// TODO(fork): 95.37% registers: pObj and the sound manager swap r29/r30, and the
-// m7C select stores twice where retail merges it into one store.
+// TODO(fork): registers: retail copies the zero stored in m80 into the m7C
+// select, ours loads it again.
 /**
  * @brief Updates the golf sound state
  *
  * @param pObj Object
  */
-extern "C" void fn_802BCA94(void* pObj) {
-    if (lbl_804C4A80 == *(f32*)((u8*)pObj + 0xE0)) {
-        fn_801F5014(*(u8**)(lbl_804BF730 + 0x6C), 0, 0xA, lbl_804C4A80,
-                    lbl_804C4A80, 0);
+extern "C" void fn_802BCA94(RPGolWindGroup0C* pObj) {
+    if (0.0f == pObj->mE0) {
+        fn_801F5014(*(u8**)(lbl_804BF730 + 0x6C), 0, 0xA, 0.0f,
+                    0.0f, 0);
 
-        PlayGolfSe(spInstance__13RPSndAudioMgr, 0x54);
-        PlayGolfSe(spInstance__13RPSndAudioMgr, 0x80);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x54);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x80);
     } else {
         RPGolWindSound* pState = ((RPGolWind948*)lbl_804BF948)->mpSound;
 
-        PlayGolfSe(spInstance__13RPSndAudioMgr, 0x3E);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x3E);
 
-        if (*(s32*)((u8*)pObj + 0xEC) > 0) {
+        if (pObj->mEC > 0) {
             pState->m78 = 1;
-            PlayGolfSe(spInstance__13RPSndAudioMgr, 0x87);
+            RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x87);
         } else {
             pState->m78 = 0;
         }
 
         s32 result = fn_80297088(*(u8**)(lbl_804BF890 + 0x6B4));
-        fn_802BB458(pState, *(f32*)((u8*)pObj + 0xE0));
+        fn_802BB458(pState, pObj->mE0);
 
         pState->m68 = result;
         pState->m80 = 0;
-        pState->m7C = 7;
+        s32 state = 7;
         if (result != 0) {
-            pState->m7C = 0;
+            state = 0;
         }
+        pState->m7C = state;
 
         fn_802BABE8(lbl_804BF948, 9, 1);
     }
@@ -764,7 +716,7 @@ extern "C" void fn_802BCA94(void* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802BCF28(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_802AB144(pObj);
@@ -781,7 +733,7 @@ extern "C" void fn_802BCF28(void* pObj) {
         RPGolWindCtx* pCtx = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
         RPGolWindGroup0C* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup0C;
         if (pCtx->m5C != 0) {
-            fn_802977C8();
+            fn_802977C8(pCtx);
         }
 
         u32 index = pState->mE4;
@@ -814,7 +766,7 @@ extern "C" void fn_802BCF28(void* pObj) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[6]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState6);
 }
 
 /**
@@ -823,7 +775,7 @@ extern "C" void fn_802BCF28(void* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802BD198(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_8029F0A0(((RPGolWind8D0*)lbl_804BF8D0)->mp334, 0, 0);
@@ -832,7 +784,7 @@ extern "C" void fn_802BD198(void* pObj) {
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_802BABE8(lbl_804BF948, 2, 0);
         fn_802BABE8(lbl_804BF948, 0xC, 1);
-        PlayGolfSe(spInstance__13RPSndAudioMgr, 0x8C);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x8C);
     }
 
     if (fn_802AB230(pObj, 0x78, 0) != 0) {
@@ -848,7 +800,7 @@ extern "C" void fn_802BD198(void* pObj) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[10]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState10);
 }
 
 /**
@@ -857,14 +809,14 @@ extern "C" void fn_802BD198(void* pObj) {
  * @param pObj Object
  */
 extern "C" void fn_802BD320(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         u8* pSelf;
         RPGolWindGroup0C* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup0C;
 
         if (fn_80297124(*(u8**)(lbl_804BF890 + 0x6B4)) != 0) {
-            pState->mE0 = lbl_804C4A80;
+            pState->mE0 = 0.0f;
         } else {
             pSelf = *(u8**)(*(u8**)(lbl_804BF890 + 0x6B4) + 0x4C);
             u8* pTarget = (u8*)fn_80292294(lbl_804BF868);
@@ -875,12 +827,12 @@ extern "C" void fn_802BD320(void* pObj) {
             v.x = *(f32*)(pSelf + 0x0) - *(f32*)(pTarget + 0x0);
 
             f32 sq = v.x * v.x + v.y * v.y;
-            f32 dist = sq <= lbl_804C4A80 ? lbl_804C4A80 : sq * nw4r::math::FrSqrt(sq);
+            f32 dist = sq <= 0.0f ? 0.0f : sq * nw4r::math::FrSqrt(sq);
 
             pState->mE0 = dist;
         }
 
-        if (lbl_804C4A80 == pState->mE0) {
+        if (0.0f == pState->mE0) {
             pState->mE4 += 1;
         } else {
             pState->mEC -= 1;
@@ -911,13 +863,13 @@ extern "C" void fn_802BD320(void* pObj) {
         RPGolWindGroup0C* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup0C;
 
         if (pState->mE4 >= 10) {
-            fn_802AC2A0(&pState->mStates[9]);
+            fn_802AC2A0(&pState->mState9);
         } else if (pState->mEC == 0) {
-            fn_802AC2A0(&pState->mStates[8]);
-        } else if (lbl_804C4A80 == pState->mE0) {
-            fn_802AC2A0(&pState->mStates[4]);
+            fn_802AC2A0(&pState->mState8);
+        } else if (0.0f == pState->mE0) {
+            fn_802AC2A0(&pState->mState4);
         } else {
-            fn_802AC2A0(&pState->mStates[5]);
+            fn_802AC2A0(&pState->mState5);
         }
     }
 }
@@ -936,7 +888,7 @@ static inline void SetFirstHole0C() {
     RPGolWindGroup0C* pBase = ((RPGolWindManager*)lbl_804BF920)->mpGroup0C;
     RPGolWindCtx* pCtx = ((RPGolWindCtxHolder*)lbl_804BF890)->mpCtx;
     if (pCtx->m5C != 0) {
-        fn_802977C8();
+        fn_802977C8(pCtx);
     }
 
     u32 index = pBase->mE4;
@@ -949,12 +901,12 @@ static inline void SetFirstHole0C() {
  * @param pObj Object
  */
 extern "C" void fn_802BDC00(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         LoadHoles0C();
         RPGolWindGroup0C* pState = ((RPGolWindManager*)lbl_804BF920)->mpGroup0C;
-        pState->mE0 = lbl_804C4A80;
+        pState->mE0 = 0.0f;
         pState->mE4 = 0;
         pState->mE8 = 0;
         pState->mEC = 5;
@@ -967,10 +919,10 @@ extern "C" void fn_802BDC00(void* pObj) {
 
     switch (((RPGolWindMode*)lbl_804BF8C4)->m94) {
     case 3:
-        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[1]);
+        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState1);
         break;
     case 6:
-        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[2]);
+        fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState2);
         break;
     }
 }
@@ -992,7 +944,7 @@ static inline s32 IsBallReady() {
  * @param pObj Object
  */
 extern "C" void fn_802BD56C(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_802AC0E4(((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mE4 == 0 &&
@@ -1040,7 +992,7 @@ extern "C" void fn_802BD56C(void* pObj) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[7]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState7);
 }
 
 /**
@@ -1048,9 +1000,8 @@ extern "C" void fn_802BD56C(void* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 97.02% registers: instruction-identical except register allocation in the third block and one cntlzw/srwi schedule swap (same residue as template fn_802BC45C).
 extern "C" void fn_802BD758(void* pObj) {
-    fn_802AB30C();
+    fn_802AB30C(pObj);
 
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         fn_802AB144(pObj);
@@ -1067,7 +1018,7 @@ extern "C" void fn_802BD758(void* pObj) {
         u8* pCtx = *(u8**)(lbl_804BF890 + 0x6B4);
         u8* pState = *(u8**)(lbl_804BF920 + 0xC);
         if (*(u8*)(pCtx + 0x5C) != 0) {
-            fn_802977C8();
+            fn_802977C8(pCtx);
         }
 
         u32 index = *(u32*)(pState + 0xE4);
@@ -1078,21 +1029,7 @@ extern "C" void fn_802BD758(void* pObj) {
         fn_802A0674(((RPGolWind8D0*)lbl_804BF8D0)->mp334, 0, 1);
         fn_8028E2EC(lbl_804BF850, 0);
 
-        u8* pSnd = spInstance__13RPSndAudioMgr;
-        u8* pHandle = *(u8**)(pSnd + 0x924);
-        if (pHandle == NULL ||
-            (pHandle != NULL ? *(u32*)(pHandle + 0x78) : 0xFFFFFFFF) != 0x6D) {
-            if (*(u8*)(pSnd + 0x970) == 0) {
-                u8* pCurrent = *(u8**)(pSnd + 0x924);
-                if (pCurrent != NULL) {
-                    ((RPSndAudioMgrSlots*)pCurrent)->V04(0);
-                }
-
-                *(u32*)(pSnd + 0x940) = OSGetTick();
-                *(u32*)(pSnd + 0x944) = 0;
-                ((RPSndAudioMgrSlots*)pSnd)->V44((u8*)pSnd + 0x924, 0x6D);
-            }
-        }
+        RPSndAudioMgr::instance()->startStreamUnsigned(0x6D);
     }
 
     if (fn_802AB198(pObj, fn_802AB138(pObj) == 0, 0) != 0) {
@@ -1102,25 +1039,17 @@ extern "C" void fn_802BD758(void* pObj) {
     if (fn_802AB2D4(pObj) != 0 && fn_802AB2B8(pObj) != 0) {
         u8* pState = *(u8**)(lbl_804BF920 + 0xC);
         s32 index = *(s32*)(pState + 0xE4) + 1;
-        ((RPGolWind948*)lbl_804BF948)->mpSound->m70 = index;
-        fn_802BABE8(lbl_804BF948, 7, 1);
+        RPGolWind948* pWind = (RPGolWind948*)lbl_804BF948;
+        pWind->mpSound->m70 = index;
+        fn_802BABE8(pWind, 7, 1);
 
-        u8* pSnd = spInstance__13RPSndAudioMgr;
-        if (*(u8*)(pSnd + 0x970) != 0) {
-            u8* pName = (u8*)GetSoundLabelString__Q34nw4r3snd12SoundArchiveCFUl(
-                *(void**)(pSnd + 0x100), 0x57);
-            if (pName[7] == 'B' && pName[8] == 'G' && pName[9] == 'M') {
-                goto skip;
-            }
-        }
-
-        ((RPSndAudioMgrSlots*)pSnd)->V44((u8*)pSnd + 0x928, 0x57);
+        RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x57);
     }
 
-skip:
-    if (fn_802AB198(pObj, fn_802BAACC(lbl_804BF948, 7) == 0, 0) != 0) {
+    bool playing = fn_802BAACC(lbl_804BF948, 7);
+    if (fn_802AB198(pObj, !playing, 0) != 0) {
         return;
     }
 
-    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mStates[6]);
+    fn_802AC2A0(&((RPGolWindManager*)lbl_804BF920)->mpGroup0C->mState6);
 }

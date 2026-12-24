@@ -15,10 +15,6 @@
 // Extern Data
 f32 lbl_804BF950;
 f32 lbl_804BF954;
-extern const f32 lbl_804C4B00;
-extern const f32 lbl_804C4B04;
-extern const f32 lbl_804C4B08;
-extern const f32 lbl_804C4B38;
 
 extern "C" RPGolWind8D0* lbl_804BF8D0;
 extern "C" RPGolEntryHolder* lbl_804BF740;
@@ -49,7 +45,6 @@ extern "C" void fn_802C2494(void*) DECOMP_DONT_INLINE;
 extern "C" void fn_801F813C(u8*, s32);
 extern "C" void fn_802C23BC(void*);
 extern "C" void fn_801EE840(void*);
-
 
 // Extern Functions used by fn_802C2604
 extern "C" void fn_802BABE8(RPGolWind948*, s32, s32);
@@ -124,11 +119,10 @@ extern "C" void fn_802BB458(void*, f32);
 extern "C" f32 fn_80296FEC(void*);
 extern "C" s32 fn_8029E690(void*);
 extern "C" s32 fn_802AB078(void*);
-extern const f32 lbl_804C4AE8;
 
 extern "C" void fn_8029B29C(void*);
-extern "C" void fn_8028ED90(void);
-extern "C" void fn_802B51C4(void);
+extern "C" void* fn_8028ED90();
+extern "C" void fn_802B51C4(void* pCamera);
 extern "C" void fn_802A2250(void*);
 extern "C" s32 fn_802AB2F4(void*);
 extern "C" void fn_802C16A4(void*);
@@ -148,28 +142,12 @@ extern "C" void fn_8028EC84(void*);
 extern "C" s32 fn_8028ED30(void*);
 extern "C" u32 OSGetTick();
 
-extern "C" void fn_802C442C(EGG::Vector3f* pOut, const EGG::Vector3f* pA,
-                           const EGG::Vector3f* pB) {
-    nw4r::math::VEC3Lerp(pOut, pA, pB, lbl_804C4B38);
-}
-
-/**
- * @brief Sets an object's field and clears its float
- *
- * @param pObj Object
- * @param value Value stored in the object
- */
-extern "C" void fn_802C441C(RPGolCameraObj* pObj, void* value) {
-    pObj->m78 = value;
-    pObj->m7C = lbl_804C4B08;
-}
-
 /**
  * @brief Initializes two global floats
  */
 extern "C" void fn_802C4408(void) {
-    lbl_804BF950 = lbl_804C4B00;
-    lbl_804BF954 = lbl_804C4B04;
+    lbl_804BF950 = 548.64f;
+    lbl_804BF954 = 914.4f;
 }
 
 extern "C" s32 fn_802C4348(RPGolClubState* pThis) {
@@ -228,7 +206,7 @@ extern "C" void fn_802C425C(RPGolBitStream* pStream) {
         fn_8028E2EC(lbl_804BF850, 0);
     }
 
-    fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[1]);
+    fn_802AC2A0(&lbl_804BF920->mpGroup08->mState1);
 }
 
 /**
@@ -318,7 +296,7 @@ extern "C" void fn_802C3FC4(void* pThis) {
         return;
     }
 
-    fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[2]);
+    fn_802AC2A0(&lbl_804BF920->mpGroup08->mState2);
 }
 
 extern "C" void fn_802C3E4C(RPGolBitStream* pStream) {
@@ -353,7 +331,7 @@ extern "C" void fn_802C3E4C(RPGolBitStream* pStream) {
         }
     }
 
-    fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[3]);
+    fn_802AC2A0(&lbl_804BF920->mpGroup08->mState3);
 }
 
 /**
@@ -380,8 +358,7 @@ extern "C" void fn_802C3AB0(RPGolBitStream* pStream) {
         pWind->mpSound->m38 = 0;
         lbl_804BF868->m6C = 1;
         lbl_804BF868->m88 = 1;
-        fn_8028ED90();
-        fn_802B51C4();
+        fn_802B51C4(fn_8028ED90());
         lbl_804BF8D0->m344 = 1;
         fn_802A2250(lbl_804BF8D0);
     }
@@ -469,9 +446,9 @@ extern "C" void fn_802C3AB0(RPGolBitStream* pStream) {
     }
 
     if (lbl_804BF8D0->mp334->m24 == 2) {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[4]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState4);
     } else {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[5]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState5);
     }
 }
 
@@ -534,7 +511,7 @@ extern "C" void fn_802C3724(RPGolBitStream* pStream) {
 
     if (fn_802AB2D4(pStream) != 0 && fn_802AB2B8(pStream) != 0) {
         if (fn_802A25EC(lbl_804BF8D0) != 0) {
-            fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[8]);
+            fn_802AC2A0(&lbl_804BF920->mpGroup08->mState8);
         }
     }
 
@@ -542,7 +519,7 @@ extern "C" void fn_802C3724(RPGolBitStream* pStream) {
         return;
     }
 
-    fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[7]);
+    fn_802AC2A0(&lbl_804BF920->mpGroup08->mState7);
 }
 
 /**
@@ -591,7 +568,7 @@ extern "C" void fn_802C3394(RPGolBitStream* pStream) {
         }
 
         if (active == 0 && b - a <= -1) {
-            if (f < lbl_804C4AE8) {
+            if (f < 30.0f) {
                 RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x82);
             } else if (fn_80297088(lbl_804BF890->mpCtx) != 0) {
                 RPSndAudioMgr::instance()->startSystemSe((unsigned int)0x7F);
@@ -615,9 +592,9 @@ extern "C" void fn_802C3394(RPGolBitStream* pStream) {
     }
 
     if (fn_8029E690(lbl_804BF8D0->mp334) != 0) {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[6]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState6);
     } else {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[7]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState7);
     }
 }
 
@@ -655,9 +632,9 @@ extern "C" void fn_802C3240(RPGolBitStream* pStream) {
     }
 
     if (fn_802A25EC(lbl_804BF8D0) != 0) {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[8]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState8);
     } else {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[7]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState7);
     }
 }
 
@@ -687,7 +664,7 @@ extern "C" void fn_802C3148(RPGolBitStream* pStream) {
         return;
     }
 
-    fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[2]);
+    fn_802AC2A0(&lbl_804BF920->mpGroup08->mState2);
 }
 
 extern "C" void fn_802C3060(RPGolBitStream* pStream) {
@@ -695,7 +672,7 @@ extern "C" void fn_802C3060(RPGolBitStream* pStream) {
 
     if (fn_802AB2D4(pStream) != 0 && fn_802AB2B8(pStream) != 0 &&
         fn_8029CFF0((u8*)lbl_804BF8C4) == 0) {
-        fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[9]);
+        fn_802AC2A0(&lbl_804BF920->mpGroup08->mState9);
     }
 
     if (fn_802AB198(pStream, fn_802ABD08() < 0x102, 0) != 0) {
@@ -771,7 +748,7 @@ extern "C" void fn_802C2E08(RPGolBitStream* pStream) {
         return;
     }
 
-    fn_802AC2A0(&lbl_804BF920->mpGroup08->mStates[10]);
+    fn_802AC2A0(&lbl_804BF920->mpGroup08->mState10);
 }
 
 /**

@@ -1,4 +1,7 @@
 #include <Pack/types_pack.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80234488.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_802356E4.h>
+#include <Pack/RPSports/RPTnsScene/RPTns_80244D94.h>
 
 #include <macros.h>
 
@@ -19,9 +22,9 @@ extern "C" BOOL fn_80234128(void* pObj, s32 arg);
 extern "C" BOOL fn_802341BC(void* pObj, s32 arg);
 
 // Extern Data
-extern "C" u8* lbl_804BF740;
-extern "C" u8* lbl_804BF768;
-extern "C" u8* lbl_804BF770;
+extern "C" void* lbl_804BF740;
+extern "C" Unk80244BF768* lbl_804BF768;
+extern Unk802356E4At770* lbl_804BF770;
 extern "C" void* lbl_803C39D8[];
 extern u8* lbl_804BDDD0;
 
@@ -89,30 +92,32 @@ extern "C" void fn_802390B0(Unk802390B0* pObj) {
 /**
  * @brief Sets up the tennis scene's player animations and camera mode
  */
-extern "C" void fn_80238FB4(void) {
-    u8* pObj = lbl_804BF768;
-    u8* pOther = lbl_804BF770;
+// TODO(fork): 99.21% registers: pContext/pPlayers sit in r30/r28 where retail has r28/r30, and the loop
+// counter follows pContext; the rest of the instruction stream is retail's.
+void Unk803C4930::unk0C() {
+    Unk80244BF768* pContext = lbl_804BF768;
+    Unk802356E4At770* pSystem = lbl_804BF770;
+    Unk80244D94Player** pPlayers = pContext->GetPlayers();
+    int count = fn_801F93FC(lbl_804BF740);
 
-    void* pAnim = *(void**)(pObj + 0x18);
-    s32 count = fn_801F93FC(lbl_804BF740);
-
-    if (fn_802341BC(*(void**)(pObj + 0x24), 0x6A)) {
-        fn_80231E30(*(void**)(pObj + 0x14), 0);
+    if (fn_802341BC(lbl_804BF768->mpMgr, 0x6A)) {
+        fn_80231E30(pContext->mpUnk14, NULL);
 
         lbl_804BDDD0 = (u8*)&lbl_803C39D8[3];
 
-        fn_80220C80(pAnim, 0, count + 1, 1, 3);
+        fn_80220C80(pPlayers, 0, count + 1, 1, 3);
 
-        for (s32 i = 3; i >= 1; i--) {
-            fn_80220B9C(pAnim, i, 0);
-        }
+        s32 i = 3;
+        do {
+            fn_80220B9C(pPlayers, i, 0);
+        } while (--i >= 1);
 
-        fn_80220A2C(pAnim, 4);
+        fn_80220A2C(pPlayers, 4);
     }
 
-    if (*(s32*)(pOther + 0x1C) != 0) {
-        fn_80234128(*(void**)(lbl_804BF768 + 0x24), 5);
+    if (pSystem->mUnk1C != 0) {
+        fn_80234128(lbl_804BF768->mpMgr, 5);
     } else {
-        fn_80234128(*(void**)(lbl_804BF768 + 0x24), 3);
+        fn_80234128(lbl_804BF768->mpMgr, 3);
     }
 }

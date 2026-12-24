@@ -1,12 +1,12 @@
 #include <Pack/RPSports/RPBsbScene/RPBsbAreaHit.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbGame.h>
 
 #include <nw4r/math.h>
 
 // Extern Functions
-extern "C" void __ptmf_scall(void* pThis, void* pPmf);
 extern "C" void fn_801C48F4(RPBsbAreaHit* pObj, void* pAction);
 extern "C" void fn_801C4900(RPBsbAreaHit* pObj, void* pAction);
-extern "C" void fn_801BFD48(RPBsbAreaHitChecker* pChecker, u32 arg1, u32 arg2);
+extern "C" void fn_801BFD48(Unk803C17F8* pNode, u32 arg1, u32 arg2);
 extern "C" s32 fn_801F8470();
 extern "C" void fn_801F8750(void* pObj);
 extern "C" void fn_801F9390(void* pMgr, int arg);
@@ -36,10 +36,7 @@ extern "C" void fn_802717CC(RPBsbAreaHit* pObj, void* pTarget);
 extern "C" void fn_802718C8(RPBsbAreaHit* pObj, f32 arg);
 extern "C" void fn_802718EC(RPBsbAreaHit* pObj, void* pField);
 extern "C" void fn_80271ADC(RPBsbAreaHit* pObj);
-extern "C" void fn_80272884(RPBsbAreaHit* pObj);
 extern "C" void fn_80278AF4(void* pObj, int arg);
-extern "C" void fn_802728FC(RPBsbAreaHit* pObj);
-extern "C" void fn_80272D30(void* pObj, int arg);
 extern "C" s32 fn_80273E2C(void* pObj);
 extern "C" void fn_802817A4(RPBsbAreaHit* pObj, s32 index)
     __attribute__((never_inline));
@@ -48,11 +45,6 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
 extern "C" void fn_80281DA0(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
                             u32 arg2);
 extern "C" void fn_80281F7C(RPBsbAreaHit* pObj);
-extern "C" void fn_80283E98(RPBsbAreaHitChecker* pChecker);
-extern "C" void fn_80283EA4(RPBsbAreaHitChecker* pChecker, s32 arg1,
-                            s32 arg2);
-extern "C" void fn_80283EAC(RPBsbAreaHitChecker* pChecker, s32 arg);
-extern "C" void fn_80283EB4(RPBsbAreaHitChecker* pChecker);
 
 // Extern Data
 extern s32 lbl_804BE598;
@@ -69,9 +61,7 @@ extern f32 lbl_804BE604;
 extern f32 lbl_804BE608;
 extern f32 lbl_804BF830;
 extern f32 lbl_804BF838;
-extern RPBsbAreaHitManager* lbl_804BF730;
 extern void* lbl_804BF740;
-extern f64 lbl_804C3D08;
 
 extern "C" void fn_802817A0() {}
 
@@ -104,27 +94,6 @@ extern "C" void fn_80281770() {
     lbl_804BF830 = (f32)lbl_804BE598;
 }
 
-struct RPSportsInner {
-    virtual void v0();
-};
-
-struct RPSportsOuter {
-    u8 pad_0[0x4];
-    RPSportsInner* mpObj;          // at 0x4
-    void (RPSportsInner::*mpPmf)(); // at 0x8
-    void (RPSportsInner::*mpPmf2)(); // at 0x14
-};
-
-//! @brief Calls the member function pointer at offset 0x8
-extern "C" void fn_80281710(RPSportsOuter* pObj) {
-    (pObj->mpObj->*pObj->mpPmf)();
-}
-
-//! @brief Calls the member function pointer at offset 0x14
-extern "C" void fn_80281740(RPSportsOuter* pObj) {
-    (pObj->mpObj->*pObj->mpPmf2)();
-}
-
 //! @brief Resets the object's hit state
 extern "C" void fn_80282894(RPBsbAreaHit* pObj) {
     pObj->mUnkFC = 0;
@@ -146,17 +115,9 @@ extern "C" void fn_802824D0(RPBsbAreaHit* pObj) {
     pObj->mpUnk27C[1]->mUnk38 = 1;
 }
 
-//! @brief Destroys the object and frees it when requested
-extern "C" void* fn_802816D0(void* pObj, int size) {
-    if (pObj != NULL && size > 0) {
-        ::operator delete(pObj);
-    }
-    return pObj;
-}
-
 //! @brief Updates the area hit object
 extern "C" void fn_80282910(RPBsbAreaHit* pObj) {
-    fn_80283EB4(pObj->mpUnk204);
+    pObj->mpUnk204->start();
     pObj->mpField->VF_14();
 }
 
@@ -169,7 +130,7 @@ extern "C" void fn_80282954(RPBsbAreaHit* pObj) {
 //! @brief Advances the timer and tells the hit checker about the remaining time
 extern "C" void fn_802825F8(RPBsbAreaHit* pObj) {
     s32 count = ++pObj->mUnk254;
-    fn_80283EAC(pObj->mpUnk204, lbl_804BE5F0 - count);
+    pObj->mpUnk204->playBall(lbl_804BE5F0 - count);
     pObj->mUnk260 = 0;
 }
 
@@ -189,22 +150,16 @@ extern "C" void fn_80282644(RPBsbAreaHit* pObj) {
     }
 }
 
-//! @brief Destroys the object and frees it when requested
-extern "C" void* fn_802813CC(void* pObj, int size) {
-    if (pObj != NULL) {
-        fn_80272D30(pObj, 0);
-        if (size > 0) {
-            ::operator delete(pObj);
-        }
-    }
-    return pObj;
-}
+/**
+ * @brief Destructor
+ */
+RPBsbGameRangeBoard::~RPBsbGameRangeBoard() {}
 
 //! @brief Resets the hit state and releases the checker
 extern "C" void fn_80282124(RPBsbAreaHit* pObj) {
     pObj->mUnkFC = 0;
     pObj->mUnkF8 = 0.0f;
-    fn_80283E98(pObj->mpUnk204);
+    pObj->mpUnk204->finish();
     pObj->mUnk261 = 0;
     pObj->mpUnk27C[0]->mUnk38 = 0;
     pObj->mpUnk27C[1]->mUnk38 = 0;
@@ -212,10 +167,10 @@ extern "C" void fn_80282124(RPBsbAreaHit* pObj) {
 
 //! @brief Releases the three hit checkers
 extern "C" void fn_80282A10(RPBsbAreaHit* pObj) {
-    fn_80272884(pObj);
-    pObj->mpUnk204->unk24();
-    pObj->mpUnk208->unk24();
-    pObj->mpUnk20C->unk24();
+    ((RPBsbGame*)pObj)->RPBsbGame::VF_0x48();
+    pObj->mpUnk204->VF_0x24();
+    pObj->mpUnk208->VF_0x24();
+    pObj->mpUnk20C->VF_0x24();
 }
 
 //! @brief Registers the hit region with the sports manager
@@ -253,7 +208,7 @@ extern "C" void fn_80282B2C(RPBsbAreaHit* pObj, f32 arg) {
 
 //! @brief Releases the hit effects and the five hit regions
 extern "C" void fn_80282A8C(RPBsbAreaHit* pObj) {
-    fn_802728FC(pObj);
+    ((RPBsbGame*)pObj)->RPBsbGame::VF_0x28();
     pObj->mpUnk11C->unk34();
     pObj->mpUnk120->unk34();
     fn_80268750(pObj->mpUnk118);
@@ -266,7 +221,7 @@ extern "C" void fn_80282A8C(RPBsbAreaHit* pObj) {
 //! @brief Initializes the hit checkers and clears the hit state
 extern "C" void fn_80281F7C(RPBsbAreaHit* pObj) {
     fn_80271ADC(pObj);
-    pObj->mpUnk20C->unk14();
+    pObj->mpUnk20C->reset();
     fn_801BFD48(pObj->mpUnk20C, 0x3FFE, 0);
     fn_802717CC(pObj, pObj->mpUnk11C);
     fn_8027169C(pObj, pObj->mpUnk120);
@@ -368,7 +323,7 @@ extern "C" void fn_80282274(RPBsbAreaHit* pObj) {
     } else {
         fn_80281DA0(pObj, &pObj->mUnk264, pObj->mUnk258);
     }
-    fn_80283EA4(pObj->mpUnk204, lbl_804BE5F0 - pObj->mUnk254, pObj->mUnk25C);
+    pObj->mpUnk204->setResult(lbl_804BE5F0 - pObj->mUnk254, pObj->mUnk25C);
     switch (pObj->mUnk25C) {
     case 3:
         fn_80270F58(pObj, 0x2C);
@@ -485,8 +440,6 @@ extern "C" void fn_802817A4(RPBsbAreaHit* pObj, s32 index)
     SetRegionEffect(pObj->mpUnk27C[3], lbl_804BE610);
     SetRegionEffect(pObj->mpUnk27C[4], lbl_804BE614);
 }
-
-
 
 // New Functions
 extern nw4r::math::VEC3 lbl_8038D6F0;
@@ -696,108 +649,16 @@ extern "C" void fn_80281A88(RPBsbAreaHit* pObj, nw4r::math::VEC3* pPos,
 }
 
 // Extern Functions
-extern "C" void fn_80272D70(void* pObj);
 
 // Extern Data
-extern u8 lbl_803C6E80[];
-extern u8 lbl_803C6F34[];
-extern f32 lbl_804C3D10;
 
-typedef void (RPBsbAreaHit::*RPBsbAreaHitCallbackFn)();
-
-extern u8 lbl_803C6E20[];
-extern RPBsbAreaHitCallbackFn __ptmf_null;
-
-// fabricated: callback block of the area hit
-struct RPBsbAreaHitCallback {
-    void* mpVTable;                    // at 0x0
-    RPBsbAreaHit* mpTarget;            // at 0x4
-    RPBsbAreaHitCallbackFn mpCallback; // at 0x8
-    RPBsbAreaHitCallbackFn mpUpdate;   // at 0x14
-};
-
-// fabricated: bundles the two member function pointers a callback block gets
-struct RPBsbCallbackPair {
-    RPBsbAreaHitCallbackFn mpUpdate;
-    RPBsbAreaHitCallbackFn mpCallback;
-};
-
-//! @brief Constructs the area hit object
-// TODO(fork): 81.33% registers: the callback-table base and the object are in
-// retail's registers, but the scratch registers that hold the two vtable
-// addresses differ and the pmf pair stores are scheduled later than retail's.
-extern "C" void fn_80281424(RPBsbAreaHit* pObj) {
-    RPBsbAreaHitCallbackFn* pPmfs =
-        (RPBsbAreaHitCallbackFn*)lbl_803C6E20;
-    fn_80272D70(pObj);
-    *(void**)((u8*)pObj + 0x28) = lbl_803C6E80;
-
-    RPBsbAreaHitCallback* pCallback0 =
-        (RPBsbAreaHitCallback*)((u8*)pObj + 0x144);
-    RPBsbAreaHitCallback* pCallback1 =
-        (RPBsbAreaHitCallback*)((u8*)pObj + 0x164);
-    RPBsbAreaHitCallback* pCallback2 =
-        (RPBsbAreaHitCallback*)((u8*)pObj + 0x184);
-    RPBsbAreaHitCallback* pCallback3 =
-        (RPBsbAreaHitCallback*)((u8*)pObj + 0x1A4);
-
-    pCallback0->mpVTable = lbl_803C6F34;
-    pCallback0->mpTarget = NULL;
-    pCallback0->mpCallback = __ptmf_null;
-    pCallback0->mpUpdate = __ptmf_null;
-
-    pCallback1->mpVTable = lbl_803C6F34;
-    pCallback1->mpTarget = NULL;
-    pCallback1->mpCallback = __ptmf_null;
-    pCallback1->mpUpdate = __ptmf_null;
-
-    pCallback2->mpVTable = lbl_803C6F34;
-    pCallback2->mpTarget = NULL;
-    pCallback2->mpCallback = __ptmf_null;
-    pCallback2->mpUpdate = __ptmf_null;
-
-    pCallback3->mpVTable = lbl_803C6F34;
-    pCallback3->mpTarget = NULL;
-    pCallback3->mpCallback = __ptmf_null;
-    pCallback3->mpUpdate = __ptmf_null;
-
-    *(u32*)((u8*)pObj + 0x1C4) = 0;
-    *(u32*)((u8*)pObj + 0x1C8) = 0;
-    *(u32*)((u8*)pObj + 0x1D0) = 0;
-    *(u32*)((u8*)pObj + 0x1D4) = 0;
-    *(s32*)((u8*)pObj + 0x1E0) = -1;
-    *(f32*)((u8*)pObj + 0x1E4) = lbl_804C3D10;
-
-    {
-        RPBsbCallbackPair pair;
-        pair.mpUpdate = pPmfs[0];
-        pair.mpCallback = pPmfs[1];
-        pCallback0->mpTarget = pObj;
-        pCallback0->mpCallback = pair.mpCallback;
-        pCallback0->mpUpdate = pair.mpUpdate;
-    }
-    {
-        RPBsbCallbackPair pair;
-        pair.mpUpdate = pPmfs[2];
-        pair.mpCallback = pPmfs[3];
-        pCallback1->mpTarget = pObj;
-        pCallback1->mpCallback = pair.mpCallback;
-        pCallback1->mpUpdate = pair.mpUpdate;
-    }
-    {
-        RPBsbCallbackPair pair;
-        pair.mpUpdate = pPmfs[4];
-        pair.mpCallback = pPmfs[5];
-        pCallback2->mpTarget = pObj;
-        pCallback2->mpCallback = pair.mpCallback;
-        pCallback2->mpUpdate = pair.mpUpdate;
-    }
-    {
-        RPBsbCallbackPair pair;
-        pair.mpUpdate = pPmfs[6];
-        pair.mpCallback = pPmfs[7];
-        pCallback3->mpTarget = pObj;
-        pCallback3->mpCallback = pair.mpCallback;
-        pCallback3->mpUpdate = pair.mpUpdate;
-    }
+/**
+ * @brief Constructor
+ */
+RPBsbGameRangeBoard::RPBsbGameRangeBoard()
+    : mUnk1C4(0), mUnk1C8(0), mUnk1D0(0), mUnk1D4(0), mUnk1E0(-1), mUnk1E4(0.0f) {
+    mState6.set(this, &RPBsbGameRangeBoard::VF_0x94, &RPBsbGameRangeBoard::VF_0x98);
+    mState7.set(this, &RPBsbGameRangeBoard::VF_0x9C, &RPBsbGameRangeBoard::VF_0xA0);
+    mState8.set(this, &RPBsbGameRangeBoard::VF_0xA4, &RPBsbGameRangeBoard::VF_0xA8);
+    mState9.set(this, &RPBsbGameRangeBoard::VF_0xAC, &RPBsbGameRangeBoard::VF_0xB0);
 }

@@ -167,19 +167,27 @@ extern "C" void fn_801AE1B4(RPGrpModelManager* pManager, u8 index, void* p1,
     pManager->mpModelScenes[index] = pScene;
 }
 
-// TODO(fork): 99.33% register choice in the second scene loop; the permuter found no better form
+/**
+ * @brief Calculates the view of every scene
+ *
+ * @param pManager Model manager
+ */
+// fabricated
+static inline void CalcView(RPGrpModelManager* pManager) {
+    for (int i = 0; i < RPGrpModelManager::MAX_SCENE; i++) {
+        RPGrpModelScene* pScene = pManager->mpModelScenes[i];
+        if (pScene != NULL) {
+            pScene->CalcView();
+        }
+    }
+}
+
 extern "C" void fn_801AE070(RPGrpModelManager* pManager) {
     if (pManager->mIsPause) {
         return;
     }
 
-    RPGrpModelScene** ppScene = pManager->mpModelScenes;
-    for (int i = 0; i < RPGrpModelManager::MAX_SCENE; i++) {
-        RPGrpModelScene* pScene = ppScene[i];
-        if (pScene != NULL) {
-            pScene->CalcView();
-        }
-    }
+    CalcView(pManager);
 
     if (spEntryTail__10RPGrpModel != NULL) {
         *(void**)((u8*)spEntryTail__10RPGrpModel + 0x14) = NULL;

@@ -279,12 +279,11 @@ extern "C" void fn_8035143C(Unk8035170C* pObj) {
  * @param pObj Object
  * @param pArg Settings object
  */
-// TODO(fork): 95.46% scheduling: the prologue loads 0xC44 and 0xC1C after the
-// register saves where retail loads them first, the mask loop keeps the mask
-// base in r5 and pObj in r3 where retail uses r3 and r4, and the SetTranslate
-// float-pair stores go in the opposite order.
-extern "C" void fn_80351444(Unk8035170C* pObj, Unk80351444Arg* pArg) {
-    int i;
+// TODO(fork): 99.45% registers: the mask loop keeps the mask base in r4 and
+// pObj in r3 where retail uses r3 and r4 (everything else matches).
+extern "C" void fn_80351444(Unk8035170C* pObj,
+                            const Unk80351444Arg* pArg) {
+
     int r31 = pArg->mUnkC1C;
     s32 animFrame;
 
@@ -313,7 +312,7 @@ extern "C" void fn_80351444(Unk8035170C* pObj, Unk80351444Arg* pArg) {
 
     const u32* pMask = pArg->mMask;
 
-    for (i = 0; i < 10; i++) {
+    for (int i = 0; i < 10; i++) {
         if ((pMask[i / 30] & (1 << (i % 30))) != 0) {
             pObj->mPanes[i]->SetVisible(true);
         } else {
@@ -324,7 +323,9 @@ extern "C" void fn_80351444(Unk8035170C* pObj, Unk80351444Arg* pArg) {
     f32* pTable = lbl_803CAB88 + (sTVMode__Q23EGG6Screen != 0) * 4;
     nw4r::lyt::Pane* pPane = pObj->mpPane;
 
-    pPane->SetTranslate(nw4r::math::VEC2(pTable[r31 * 2 + 1], pTable[r31 * 2]));
+    f32 x = pTable[r31 * 2];
+    f32 y = pTable[r31 * 2 + 1];
+    pPane->SetTranslate(nw4r::math::VEC2(x, y));
 
     pObj->mpLayout->calc();
 }
@@ -413,7 +414,7 @@ extern "C" void fn_80351828(Unk8035170C* pObj) {
  * @param pObj Object
  * @param pArg Settings object
  */
-// TODO(fork): 99.71% registers: the 0x5B mask loop keeps the mask base in r5
+// TODO(fork): 99.71% registers: the 0x5B mask loop keeps the mask base in r4
 // and pObj in r3 where retail uses r3 and r4, and the dead VEC2 temporaries at
 // the end load and store f1/f0 in the opposite order.
 extern "C" void fn_80351830(Unk80351B70* pObj, Unk80351444Arg* pArg) {
@@ -584,6 +585,10 @@ extern "C" void fn_80350F78(Unk80350F78* pObj) {
  * @param pAccessor Layout resource accessor
  * @param arg3 Value stored in the object state
  */
+// TODO(fork): 98.81% registers: the nested-loop pointers are one callee-saved
+// register apart from retail (pGroup r24 against r28, the entry walker r25
+// against r26, the text box walker r26 against r25, the m-loop walker r27
+// against r24); the code and the offsets agree.
 extern "C" void fn_80350FF4(Unk80350F78* pObj, RPSysLytResAccessor* pAccessor,
                             s32 arg3) {
     char buf[0x40];

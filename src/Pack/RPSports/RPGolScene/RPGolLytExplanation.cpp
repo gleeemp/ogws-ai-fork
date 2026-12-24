@@ -6,7 +6,6 @@
 struct Unk802C6D14;
 
 // Extern Data
-extern const char lbl_8038F9D0[];    // Resource names
 
 /**
  * @brief Per-shot animation set created by this unit
@@ -54,30 +53,30 @@ struct Unk802C69A0 {
  */
 extern "C" void fn_802C6CDC(Unk802C6974* pObj,
                             RPSysLytResAccessor* pAccessor) {
-    pObj->pLayout = RPSysLayout::create(NULL, pAccessor, lbl_8038F9D0 + 0x0);
+    pObj->pLayout = RPSysLayout::create(NULL, pAccessor, "glfExplanation_00.brlyt");
 
     for (int i = 0; i < 2; i++) {
         pObj->entries[i].pAnm[0] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F9D0 + 0x18);
+            NULL, pAccessor, "glfExplanation_00_in_00.brlan");
         pObj->entries[i].pAnm[1] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F9D0 + 0x36);
+            NULL, pAccessor, "glfExplanation_00_out_00.brlan");
         pObj->entries[i].pAnm[2] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F9D0 + 0x55);
+            NULL, pAccessor, "glfExplanation_00_expSwing_00.brlan");
         pObj->entries[i].pAnm[3] = pObj->pLayout->createAnmObj(
-            NULL, pAccessor, lbl_8038F9D0 + 0x79);
+            NULL, pAccessor, "glfExplanation_00_expShot_00.brlan");
     }
 
-    pObj->entries[0].pPaneText = pObj->pLayout->findPane(lbl_8038F9D0 + 0x9C);
-    pObj->entries[1].pPaneText = pObj->pLayout->findPane(lbl_8038F9D0 + 0xA5);
-    pObj->entries[0].pPaneRoot = pObj->pLayout->findPane(lbl_8038F9D0 + 0xAE);
-    pObj->entries[1].pPaneRoot = pObj->pLayout->findPane(lbl_8038F9D0 + 0xB7);
+    pObj->entries[0].pPaneText = pObj->pLayout->findPane("N_exp_01");
+    pObj->entries[1].pPaneText = pObj->pLayout->findPane("N_exp_00");
+    pObj->entries[0].pPaneRoot = pObj->pLayout->findPane("P_exp_01");
+    pObj->entries[1].pPaneRoot = pObj->pLayout->findPane("P_exp_00");
 
     pObj->pAnmLoopIn = pObj->pLayout->createAnmObj(NULL, pAccessor,
-                                                   lbl_8038F9D0 + 0x18);
+                                                   "glfExplanation_00_in_00.brlan");
     pObj->pAnmLoopOut = pObj->pLayout->createAnmObj(NULL, pAccessor,
-                                                    lbl_8038F9D0 + 0x36);
+                                                    "glfExplanation_00_out_00.brlan");
 
-    pObj->pPaneExpDelete = pObj->pLayout->findPane(lbl_8038F9D0 + 0xC0);
+    pObj->pPaneExpDelete = pObj->pLayout->findPane("N_glfExp_00");
 
     pObj->field_0x10 = NULL;
 }
@@ -95,16 +94,13 @@ extern "C" void fn_802C6C90(Unk802C6974* pObj) {
     pObj->entries[1].field_0x18 = -1;
 }
 
-// TODO(fork): 98.7306% registers: the element reload after bind lands in r3
-// where retail uses r4, so the index re-read is scheduled after the stores
-// instead of before the frame conversion.
 /**
  * @brief Updates the animations of the explanation
  *
  * @param pObj Object
  * @param pObj2 Object driving the explanation
  */
-extern "C" void fn_802C698C(Unk802C6974* pObj, Unk802C69A0* pObj2) {
+extern "C" void fn_802C698C(Unk802C6974* pObj, const Unk802C69A0* pObj2) {
     if ((pObj->field_0x10 == 0 || pObj->field_0x10 == 3) &&
         pObj->field_0x04 != 0) {
         pObj->pLayout->unbindAllAnmObj();

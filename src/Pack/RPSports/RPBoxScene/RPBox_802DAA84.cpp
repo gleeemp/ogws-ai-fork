@@ -8,9 +8,6 @@ extern "C" void fn_802DFFE4(void* pObj, void* pArg);
 
 // Extern Data
 extern "C" f32 lbl_804BDC30;
-extern "C" f32 lbl_804C4E14;
-extern "C" f32 lbl_804C4E18;
-extern "C" f32 lbl_804C4E40;
 extern "C" f32 lbl_8038FC08[21];
 extern "C" f32 lbl_8038FC5C[21];
 
@@ -166,7 +163,7 @@ extern "C" s32 fn_802D98BC(Unk802DAA84* pObj, s32 id);
 extern "C" void fn_80305BE8(void* pObj, s32 a, f32 b);
 extern "C" void fn_80306BD4(void* pObj);
 extern "C" void fn_80305A50(void* pObj);
-extern "C" void fn_802DD00C();
+extern "C" void fn_802DD00C(Unk802DAA84* pObj);
 extern "C" void fn_80305900(void* pObj, f32 value);
 extern "C" void* lbl_804BF958;
 
@@ -205,11 +202,11 @@ extern "C" void fn_801C0FF4(void* pArg, void* pData, f32 value);
  * @return Wrapped angle
  */
 static inline f32 WrapAngle(f32 value) {
-    while (value > lbl_804C4E14) {
-        value -= lbl_804C4E18;
+    while (value > 1.0f) {
+        value -= 2.0f;
     }
-    while (value < lbl_804C4E40) {
-        value += lbl_804C4E18;
+    while (value < -1.0f) {
+        value += 2.0f;
     }
     return value;
 }
@@ -288,10 +285,11 @@ extern "C" void fn_802DC1C4(Unk802DAA84* pObj) {
  * @param flag Whether the paired effects are checked
  */
 extern "C" void fn_802DBEE8(u8* pX, u8* pY, s32 flag) {
+    s32 i;
     Unk802DAA84Obj* pE0 = *(Unk802DAA84Obj**)(pY + 0xE0);
-    s32 i = 0;
 
-    do {
+
+    for (i = 0; i < 2; i++) {
         Unk802DAA84Obj* pObj = *(Unk802DAA84Obj**)(pX + i * 4 + 0xE8);
 
         if (pObj->vf13() != 0) {
@@ -397,8 +395,8 @@ extern "C" void fn_802DBEE8(u8* pX, u8* pY, s32 flag) {
                         0.0f);
         }
 
-        i++;
-    } while (i < 2);
+
+    }
 }
 
 /**
@@ -597,7 +595,7 @@ extern "C" void fn_802DB700(Unk802DAA84* pObj) {
             pObj->mUnk78 = 6;
             pObj->mUnk74 = 6;
             pObj->mUnk70 = 2;
-            fn_802DD00C();
+            fn_802DD00C(pObj);
             return;
         }
         {
@@ -743,6 +741,9 @@ extern "C" void fn_802DB700(Unk802DAA84* pObj) {
  *
  * @param pObj Scene object
  */
+// TODO(fork): 98.30% registers: the 0x74/0x7C loads, the blend's float
+// registers and case 12's 0.0f register still differ; the blend's instruction
+// order needs the two-statement `blend +=` form, which scores one lower.
 extern "C" void fn_802DB098(Unk802DAA84* pObj) {
     f32 step = lbl_804BDC30;
     s32 flag = 1;
@@ -817,17 +818,17 @@ extern "C" void fn_802DB098(Unk802DAA84* pObj) {
         }
         f32 blend = pObj->mUnk1FC * (1.0f - pInput->unk1C) + pObj->mUnk200 * pInput->unk1C;
         f32 limit = pObj->mUnk204 * blend;
-        if (timer <= (f32)pObj->mUnk3E0 * blend) {
+        if (timer >= (f32)pObj->mUnk3E0 * blend) {
             if (pObj->mUnk94 == 1 || pObj->mUnk94 == 6) {
                 pObj->mUnk98 = 5;
             }
         }
-        if (timer <= (f32)pObj->mUnk3E0 * limit) {
+        if (timer >= (f32)pObj->mUnk3E0 * limit) {
             if (pObj->mUnk94 == 1) {
                 pObj->mUnk98 = 6;
             }
         }
-        if (timer <= (f32)pObj->mUnk3E0) {
+        if (timer >= (f32)pObj->mUnk3E0) {
             if (pObj->mUnk80 == 0xA) {
                 pObj->mUnk78 = 0xA;
                 break;
@@ -862,12 +863,12 @@ extern "C" void fn_802DB098(Unk802DAA84* pObj) {
             pData->unk174 = 3;
         }
         if (fn_802D98BC(pObj, 0x0C)) {
-            Unk802DB098Data* pData = (Unk802DB098Data*)pObj->mpUnkC4;
             pObj->mUnk98 = 5;
             fn_80300268(pObj->mpUnkF0[0], 1);
             fn_80300268(pObj->mpUnkF0[1], 1);
             pObj->mUnk78 = 1;
             fn_80305A50(pObj->mpUnkD8);
+            Unk802DB098Data* pData = (Unk802DB098Data*)pObj->mpUnkC4;
             pData->unk25C = 1.0f;
             pData->unk174 = 0;
         }
@@ -888,12 +889,16 @@ extern "C" void fn_802DB098(Unk802DAA84* pObj) {
         }
         ResetAnim((Unk802DB098Anim*)pObj->mpUnkF8, 6);
         break;
-    case 12:
-        if (timer != 0.0f && ((Unk802DB098Float*)pObj->mpUnk100)->unk68 == 0.0f) {
-            break;
+    case 12: {
+        if (timer != 0.0f) {
+            bool isZero = ((Unk802DB098Float*)pObj->mpUnk100)->unk68 == 0.0f;
+            if (!isZero) {
+                break;
+            }
         }
         ResetAnim((Unk802DB098Anim*)pObj->mpUnkF8, 7);
         break;
+    }
     case 13:
         if (timer != 0.0f) {
             break;

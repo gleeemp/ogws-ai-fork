@@ -1,5 +1,6 @@
 #ifndef RP_SPORTS_TNS_80242828_H
 #define RP_SPORTS_TNS_80242828_H
+#include <Pack/RPSports/RPTnsScene/RPTnsObjectPool.h>
 #include <Pack/types_pack.h>
 
 #include <Pack/RPSports/RPTnsScene/RPTns_8023F968.h>
@@ -68,7 +69,7 @@ public:
     u32 mUnk24;             // at 0x24
     //! Bit 0 tested and cleared by fn_80242828; set to 4 by fn_80242A50
     u32 mFlags; // at 0x28
-    void* mpUnk2C; // at 0x2C
+    RPTnsObjectPool<Unk803C4C68>* mpPool; // at 0x2C
     s32 mUnk30;    // at 0x30
     nw4r::math::VEC3* mpUnk34; // at 0x34
 };

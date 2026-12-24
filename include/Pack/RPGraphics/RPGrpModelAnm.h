@@ -77,7 +77,8 @@ protected:
 public:
     virtual void Configure(); // at 0x8
 
-    virtual void Regist(Anm anm, u16 idx, RPGrpHandle handle) = 0; // at 0xC
+    virtual void Regist(Anm anm, u16 idx, RPGrpHandle handle,
+                        u32 arg3 = 0) = 0; // at 0xC
 
     virtual void RegistFromResFile(Anm anm, u16 idx, RPGrpHandle handle,
                                    const char* pName,

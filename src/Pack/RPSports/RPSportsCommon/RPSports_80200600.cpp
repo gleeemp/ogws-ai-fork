@@ -86,10 +86,10 @@ struct Unk80200600 {
     Unk80200600Entry* mpEntries[4];          // at 0x70
     s32 mCount;                              // at 0x80
     s32 mIndex;                              // at 0x84
+
+    Unk80200600Entry* getEntry(s32 i) { return mpEntries[i]; }
 };
 
-// TODO(fork): 93.58% registers: pObj, the loop induction pointer and the loop
-// counter take rotated callee-saved registers (r31/r30/r29 instead of r29/r31/r30).
 /**
  * @brief Resets the cursor entries and restarts the cursor animation
  *
@@ -100,7 +100,7 @@ extern "C" void fn_80200A88(Unk80200600* pObj) {
 
     s32 i = 3;
     do {
-        Unk80200600Entry* pEntry = pObj->mpEntries[i];
+        Unk80200600Entry* pEntry = pObj->getEntry(i);
         pEntry->mpLayout->unbindAllAnmObj();
 
         if (pEntry->mUnk3C == 0) {
@@ -132,10 +132,8 @@ extern "C" void fn_80200A88(Unk80200600* pObj) {
     pObj->mIndex = 0x3C;
 }
 
-// TODO(fork): 97.36% scheduling: the instruction stream matches modulo
-// register allocation; the remaining differences are block scheduling in the
-// tail binds and final loop, the stack slots of the two loop vectors, and the
-// FrameCtrl::restart magic-double reloc (local @ label vs lbl_804C2198).
+// TODO(fork): 99.62% registers: the callee-saved rotation of the first loop
+// and middle block and the stack slots of the two loop vectors remain.
 /**
  * @brief Advances the cursor object one frame
  *
@@ -151,8 +149,8 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
             pObj->mpAnmObjs[0]->mFrameCtrl.mUpdateRate = 1.0f;
         } else if (pObj->mpAnmObjs[0]->isFinished()) {
             if ((pObj->mFlags & 4) == 0) {
-                f32 fifty = 50.0f;
                 f32 zero = 0.0f;
+                f32 fifty = 50.0f;
                 s32 i = pObj->mCount - 1;
                 do {
                     Unk80200600Entry* pEntry = pObj->mpEntries[i];
@@ -191,8 +189,8 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
             pObj->mFlags &= ~6;
             RPSysLytAnmObj* pAnmObj = pObj->mpAnmObjs[0];
             pAnmObj->play((s16)(pAnmObj->getFrameMax() - 1.0f));
-            pAnmObj->mFrameCtrl.mPlayMode = 1;
-            pAnmObj->mFrameCtrl.mUpdateRate = -1.0f;
+            pObj->mpAnmObjs[0]->mFrameCtrl.mPlayMode = 1;
+            pObj->mpAnmObjs[0]->mFrameCtrl.mUpdateRate = -1.0f;
         } else if (pObj->mpAnmObjs[0]->isFinished()) {
             if ((pObj->mFlags & 4) == 0) {
                 s32 i = pObj->mCount - 1;
@@ -216,8 +214,8 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
     fn_801F18FC(pObj, &cursorPos, 1);
     pObj->mpLayout->calc();
 
-    u8 alpha = ((Unk80200600Pane*)pObj->mpPanes[0])->mGlbAlpha;
     s32 i = pObj->mCount - 1;
+    u8 alpha = ((Unk80200600Pane*)pObj->mpPanes[0])->mGlbAlpha;
     do {
         Unk80200600Pane* pPane50 = pObj->mpPanes50[i];
         Unk80200600Entry* pEntry = pObj->mpEntries[i];
@@ -229,9 +227,10 @@ extern "C" void fn_80200600(Unk80200600* pObj) {
                       (f32)sTVModeWidths__Q23EGG6Screen[1];
         }
 
-        pEntry->mpPane->mTranslate.x = pos2.x;
-        pEntry->mpPane->mTranslate.y = pos2.y;
-        pEntry->mpPane->mTranslate.z = pos2.z;
+        Unk80200600Pane* pPane = pEntry->mpPane;
+        pPane->mTranslate.x = pos2.x;
+        pPane->mTranslate.y = pos2.y;
+        pPane->mTranslate.z = pos2.z;
         pEntry->mpPane->mAlpha = alpha;
         pEntry->mpLayout->calc();
     } while (--i >= 0);

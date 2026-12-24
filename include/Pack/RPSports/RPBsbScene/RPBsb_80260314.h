@@ -1,5 +1,6 @@
 #ifndef RP_BSB_80260314_H
 #define RP_BSB_80260314_H
+#include <Pack/RPUtility/RPUtlObject.h>
 #include <Pack/types_pack.h>
 
 #include <Pack/RPKernel/RPSysEffectBase.h>
@@ -74,20 +75,22 @@ struct Unk80260314Model {
 };
 
 /**
- * @brief View of the utility objects reached at 0x64 and 0x250, which carry a key or
- * state word at 0xC and are linked into the utility object list by their key
+ * @brief Node that starts an effect after a delay
+ *
+ * TODO(fork): placeholder name; no symbol in the binary names the class. The
+ * object at 0x64 is read through this class too, for its key only.
  */
-struct Unk80260314UtlObj {
-    // TODO(fork): the constructor is out of line (fn_8026029C) and stores the
-    // vtable lbl_803C5BE8; it is not decompiled yet.
+class Unk80260314UtlObj : public Unk803C17F8 {
+public:
     Unk80260314UtlObj(RPSysEffect* pEffect);
 
-    char unk00[0xC - 0x00];              // at 0x0
-    s32 mUnk0C;                          // at 0xC
-    u32 mUnk10;                          // at 0x10
-    u32 mUnk14;                          // at 0x14
-    f32 mUnk18;                          // at 0x18
-    RPSysEffect* mpUnk1C;                // at 0x1C
+    virtual ~Unk80260314UtlObj(); // at 0x8
+    //! Counts the delay down, starts the effect and leaves the list
+    virtual int calc(); // at 0x18
+
+    u32 mUnk14;           // at 0x14 (0 waiting, 1 starting)
+    f32 mUnk18;           // at 0x18 (frames left)
+    RPSysEffect* mpUnk1C; // at 0x1C
 };
 
 /**
@@ -103,6 +106,16 @@ struct Unk80260314UtlObj {
  * offsets it reads.
  */
 struct Unk80260314Obj {
+    //! Gets the value at mUnk3E4
+    f32 GetUnk3E4() const {
+        return mUnk3E4;
+    }
+
+    //! Gets the value at mUnk3DC
+    f32 GetUnk3DC() const {
+        return mUnk3DC;
+    }
+
     char unk00[0x28]; // at 0x0
 
     virtual void VF_0x8();          // at 0x8

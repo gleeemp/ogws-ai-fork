@@ -12,7 +12,6 @@
 extern "C" void __dt__15RP_DEBUG_STUB_1Fv(RP_DEBUG_STUB_1* pObj, int freeFlag);
 
 // Data left in the retail binary, not yet reproduced from source
-extern const f32 lbl_804C6440; // Joint matrix element
 
 //! Number of joints in one ball path
 #define JOINT_NUM 0x5B
@@ -202,7 +201,7 @@ extern "C" void fn_8033FE5C(Unk803CA7C0* pThis, s32 index,
  * @param start First joint to clear
  */
 extern "C" void fn_8033FD0C(Unk803CA7C0* pThis, s32 start) {
-    f32 value = lbl_804C6440;
+    f32 value = 0.0f;
 
     for (s32 i = start; i < JOINT_NUM; i++) {
         pThis->mJoints[i].mMtxs[0] = nw4r::math::MTX34(

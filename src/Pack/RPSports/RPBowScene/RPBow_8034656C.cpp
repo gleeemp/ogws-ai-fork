@@ -1,5 +1,4 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
-#include <Pack/RPKernel.h>
 
 /**
  * @brief Entry of the lane path table read by the movement functions
@@ -10,93 +9,95 @@ struct Entry0x24 {
 };
 
 // Declarations of data defined in other units
-extern f32 lbl_80393168[]; // 6 floats
 extern f32 lbl_803CA898[]; // 6 floats
 extern Entry0x24 lbl_804BD150[];
 extern nw4r::math::VEC3 lbl_804BD228[];
 
-/**
- * @brief Unused stub
- */
-extern "C" void fn_80346E5C() {}
+//! Lane offsets, one per lane
+const f32 lbl_80393168[] = {-16.0f, 17.23f, -33.6f, 33.7f, -49.89f, 51.29f};
 
 /**
- * @brief Initializes the lane tables
+ * @brief Fills the lane tables when the unit is loaded
  */
-extern "C" void fn_80346C18() {
-    lbl_804BD150[0].v[0].x = -11.8f;
-    lbl_804BD150[0].v[0].y = 0.0f;
-    lbl_804BD150[0].v[0].z = 53.0f;
-    lbl_804BD150[0].v[1].x = -15.0f;
-    lbl_804BD150[0].v[1].y = -1.0f;
-    lbl_804BD150[0].v[1].z = 63.0f;
-    lbl_804BD150[0].v[2].x = -19.0f;
-    lbl_804BD150[0].v[2].y = -1.0f;
-    lbl_804BD150[0].v[2].z = 72.0f;
-    lbl_804BD150[1].v[0].x = 22.0f;
-    lbl_804BD150[1].v[0].y = 0.0f;
-    lbl_804BD150[1].v[0].z = 53.0f;
-    lbl_804BD150[1].v[1].x = 19.0f;
-    lbl_804BD150[1].v[1].y = -1.0f;
-    lbl_804BD150[1].v[1].z = 63.0f;
-    lbl_804BD150[1].v[2].x = 16.0f;
-    lbl_804BD150[1].v[2].y = -1.0f;
-    lbl_804BD150[1].v[2].z = 72.0f;
-    lbl_804BD150[2].v[0].x = -38.0f;
-    lbl_804BD150[2].v[0].y = 0.0f;
-    lbl_804BD150[2].v[0].z = 53.0f;
-    lbl_804BD150[2].v[1].x = -35.0f;
-    lbl_804BD150[2].v[1].y = -1.0f;
-    lbl_804BD150[2].v[1].z = 63.0f;
-    lbl_804BD150[2].v[2].x = -31.0f;
-    lbl_804BD150[2].v[2].y = -1.0f;
-    lbl_804BD150[2].v[2].z = 72.0f;
-    lbl_804BD150[3].v[0].x = 29.0f;
-    lbl_804BD150[3].v[0].y = 0.0f;
-    lbl_804BD150[3].v[0].z = 53.0f;
-    lbl_804BD150[3].v[1].x = 32.0f;
-    lbl_804BD150[3].v[1].y = -1.0f;
-    lbl_804BD150[3].v[1].z = 63.0f;
-    lbl_804BD150[3].v[2].x = 36.0f;
-    lbl_804BD150[3].v[2].y = -1.0f;
-    lbl_804BD150[3].v[2].z = 72.0f;
-    lbl_804BD150[4].v[0].x = -45.3f;
-    lbl_804BD150[4].v[0].y = 0.0f;
-    lbl_804BD150[4].v[0].z = 53.0f;
-    lbl_804BD150[4].v[1].x = -48.0f;
-    lbl_804BD150[4].v[1].y = -1.0f;
-    lbl_804BD150[4].v[1].z = 63.0f;
-    lbl_804BD150[4].v[2].x = -52.0f;
-    lbl_804BD150[4].v[2].y = -1.0f;
-    lbl_804BD150[4].v[2].z = 72.0f;
-    lbl_804BD150[5].v[0].x = 55.7f;
-    lbl_804BD150[5].v[0].y = 0.0f;
-    lbl_804BD150[5].v[0].z = 53.0f;
-    lbl_804BD150[5].v[1].x = 52.0f;
-    lbl_804BD150[5].v[1].y = -1.0f;
-    lbl_804BD150[5].v[1].z = 63.0f;
-    lbl_804BD150[5].v[2].x = 49.0f;
-    lbl_804BD150[5].v[2].y = -1.0f;
-    lbl_804BD150[5].v[2].z = 72.0f;
-    lbl_804BD228[0].x = -21.0f;
-    lbl_804BD228[0].y = 0.0f;
-    lbl_804BD228[0].z = 40.0f;
-    lbl_804BD228[1].x = 12.0f;
-    lbl_804BD228[1].y = 0.0f;
-    lbl_804BD228[1].z = 40.0f;
-    lbl_804BD228[2].x = -29.0f;
-    lbl_804BD228[2].y = 0.0f;
-    lbl_804BD228[2].z = 40.0f;
-    lbl_804BD228[3].x = 38.0f;
-    lbl_804BD228[3].y = 0.0f;
-    lbl_804BD228[3].z = 40.0f;
-    lbl_804BD228[4].x = -55.0f;
-    lbl_804BD228[4].y = 0.0f;
-    lbl_804BD228[4].z = 40.0f;
-    lbl_804BD228[5].x = 47.0f;
-    lbl_804BD228[5].y = 0.0f;
-    lbl_804BD228[5].z = 40.0f;
-}
+struct LaneTables {
+    LaneTables() {
+        lbl_804BD150[0].v[0].x = -11.8f;
+        lbl_804BD150[0].v[0].y = 0.0f;
+        lbl_804BD150[0].v[0].z = 53.0f;
+        lbl_804BD150[0].v[1].x = -15.0f;
+        lbl_804BD150[0].v[1].y = -1.0f;
+        lbl_804BD150[0].v[1].z = 63.0f;
+        lbl_804BD150[0].v[2].x = -19.0f;
+        lbl_804BD150[0].v[2].y = -1.0f;
+        lbl_804BD150[0].v[2].z = 72.0f;
+        lbl_804BD150[1].v[0].x = 22.0f;
+        lbl_804BD150[1].v[0].y = 0.0f;
+        lbl_804BD150[1].v[0].z = 53.0f;
+        lbl_804BD150[1].v[1].x = 19.0f;
+        lbl_804BD150[1].v[1].y = -1.0f;
+        lbl_804BD150[1].v[1].z = 63.0f;
+        lbl_804BD150[1].v[2].x = 16.0f;
+        lbl_804BD150[1].v[2].y = -1.0f;
+        lbl_804BD150[1].v[2].z = 72.0f;
+        lbl_804BD150[2].v[0].x = -38.0f;
+        lbl_804BD150[2].v[0].y = 0.0f;
+        lbl_804BD150[2].v[0].z = 53.0f;
+        lbl_804BD150[2].v[1].x = -35.0f;
+        lbl_804BD150[2].v[1].y = -1.0f;
+        lbl_804BD150[2].v[1].z = 63.0f;
+        lbl_804BD150[2].v[2].x = -31.0f;
+        lbl_804BD150[2].v[2].y = -1.0f;
+        lbl_804BD150[2].v[2].z = 72.0f;
+        lbl_804BD150[3].v[0].x = 29.0f;
+        lbl_804BD150[3].v[0].y = 0.0f;
+        lbl_804BD150[3].v[0].z = 53.0f;
+        lbl_804BD150[3].v[1].x = 32.0f;
+        lbl_804BD150[3].v[1].y = -1.0f;
+        lbl_804BD150[3].v[1].z = 63.0f;
+        lbl_804BD150[3].v[2].x = 36.0f;
+        lbl_804BD150[3].v[2].y = -1.0f;
+        lbl_804BD150[3].v[2].z = 72.0f;
+        lbl_804BD150[4].v[0].x = -45.3f;
+        lbl_804BD150[4].v[0].y = 0.0f;
+        lbl_804BD150[4].v[0].z = 53.0f;
+        lbl_804BD150[4].v[1].x = -48.0f;
+        lbl_804BD150[4].v[1].y = -1.0f;
+        lbl_804BD150[4].v[1].z = 63.0f;
+        lbl_804BD150[4].v[2].x = -52.0f;
+        lbl_804BD150[4].v[2].y = -1.0f;
+        lbl_804BD150[4].v[2].z = 72.0f;
+        lbl_804BD150[5].v[0].x = 55.7f;
+        lbl_804BD150[5].v[0].y = 0.0f;
+        lbl_804BD150[5].v[0].z = 53.0f;
+        lbl_804BD150[5].v[1].x = 52.0f;
+        lbl_804BD150[5].v[1].y = -1.0f;
+        lbl_804BD150[5].v[1].z = 63.0f;
+        lbl_804BD150[5].v[2].x = 49.0f;
+        lbl_804BD150[5].v[2].y = -1.0f;
+        lbl_804BD150[5].v[2].z = 72.0f;
+        lbl_804BD228[0].x = -21.0f;
+        lbl_804BD228[0].y = 0.0f;
+        lbl_804BD228[0].z = 40.0f;
+        lbl_804BD228[1].x = 12.0f;
+        lbl_804BD228[1].y = 0.0f;
+        lbl_804BD228[1].z = 40.0f;
+        lbl_804BD228[2].x = -29.0f;
+        lbl_804BD228[2].y = 0.0f;
+        lbl_804BD228[2].z = 40.0f;
+        lbl_804BD228[3].x = 38.0f;
+        lbl_804BD228[3].y = 0.0f;
+        lbl_804BD228[3].z = 40.0f;
+        lbl_804BD228[4].x = -55.0f;
+        lbl_804BD228[4].y = 0.0f;
+        lbl_804BD228[4].z = 40.0f;
+        lbl_804BD228[5].x = 47.0f;
+        lbl_804BD228[5].y = 0.0f;
+        lbl_804BD228[5].z = 40.0f;
+    }
+};
+
+//! The linker drops the object and keeps its initialiser
+static LaneTables sLaneTables;
 
 /**
  * @brief Averages the three vectors of a lane table entry
@@ -124,8 +125,28 @@ extern "C" void fn_80346B98(Bowling::NpcMovementState* pState, u32 laneIdx,
     pState->npcIdx = npcIdx;
 }
 
-// TODO(fork): 99.7% scheduling: every instruction and register agrees; only
-// the stack slots of the compiler temporaries are ordered differently.
+/**
+ * @brief Gets the entry point of the state's seat, relative to its lane
+ *
+ * @param pState Movement state
+ */
+// fabricated
+static inline nw4r::math::VEC3 GetLaneEntryPos(const Bowling::NpcMovementState* pState) {
+    return lbl_804BD150[pState->laneIdx].v[pState->npcIdx] -
+           nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
+}
+
+/**
+ * @brief Gets the middle point of the state's lane, relative to that lane
+ *
+ * @param pState Movement state
+ */
+// fabricated
+static inline nw4r::math::VEC3 GetLaneMidPos(const Bowling::NpcMovementState* pState) {
+    return lbl_804BD228[pState->laneIdx] -
+           nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
+}
+
 /**
  * @brief Eases the position of a state from its entry point to a maximum
  *
@@ -139,12 +160,8 @@ extern "C" void fn_80346B98(Bowling::NpcMovementState* pState, u32 laneIdx,
 extern "C" void fn_803468FC(nw4r::math::VEC3* pOut,
                            Bowling::NpcMovementState* pState, f32 frame,
                            f32 z, u8* pFlag, f32* pT) {
-    nw4r::math::VEC3 vEntry =
-        lbl_804BD150[pState->laneIdx].v[pState->npcIdx] -
-        nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
-    nw4r::math::VEC3 vMid =
-        lbl_804BD228[pState->laneIdx] -
-        nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
+    nw4r::math::VEC3 vEntry = GetLaneEntryPos(pState);
+    nw4r::math::VEC3 vMid = GetLaneMidPos(pState);
     nw4r::math::VEC3 vMax(0.0f, 0.0f, 24.0f);
 
     pState->isMovementComplete = 0;
@@ -159,7 +176,7 @@ extern "C" void fn_803468FC(nw4r::math::VEC3* pOut,
         *pOut = vMid;
     } else if (frame < 270.0f) {
         f32 t = (frame - 140.0f) / 130.0f;
-        *pOut = vMid + (vMax - vMid) * t;
+        *pOut = (vMax - vMid) * t + vMid;
     } else {
         *pOut = vMax;
         pState->isMovementComplete = 1;
@@ -184,8 +201,6 @@ extern "C" void fn_803468FC(nw4r::math::VEC3* pOut,
     pOut->x += lbl_80393168[pState->laneIdx];
 }
 
-// TODO(fork): 99.6% scheduling: every instruction and register agrees; only
-// the stack slots of the compiler temporaries are ordered differently.
 /**
  * @brief Eases the return position of a state and reports its phase
  *
@@ -199,9 +214,7 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
                            Bowling::NpcMovementState* pState, f32 a, f32 b,
                            u8* pFlag) {
     nw4r::math::VEC3 start = pState->returnStartPos;
-    nw4r::math::VEC3 delta =
-        lbl_804BD228[pState->laneIdx] -
-        nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
+    nw4r::math::VEC3 delta = GetLaneMidPos(pState);
     nw4r::math::VEC3 vMax(0.0f, 0.0f, 24.0f);
 
     pState->isMovementComplete = 0;
@@ -216,7 +229,7 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
         *pOut = delta;
     } else if (a < 250.0f) {
         f32 t = (a - 130.0f) / 120.0f;
-        *pOut = delta + (vMax - delta) * t;
+        *pOut = (vMax - delta) * t + delta;
     } else {
         *pOut = vMax;
         pState->isMovementComplete = 1;
@@ -231,8 +244,6 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
     pOut->x += lbl_80393168[pState->laneIdx];
 }
 
-// TODO(fork): 63.23% scheduling: the index load and the array address are
-// scheduled differently; the instruction set is identical.
 /**
  * @brief Stores a position offset by a lane table entry
  *
@@ -241,13 +252,10 @@ extern "C" void fn_803466E4(nw4r::math::VEC3* pOut,
  */
 extern "C" void fn_803466B0(Bowling::NpcMovementState* pState,
                            const nw4r::math::VEC3* pPos) {
-    pState->returnStartPos.x = pPos->x - lbl_80393168[pState->laneIdx];
-    pState->returnStartPos.y = pPos->y;
-    pState->returnStartPos.z = pPos->z;
+    pState->returnStartPos = *pPos;
+    pState->returnStartPos.x -= lbl_80393168[pState->laneIdx];
 }
 
-// TODO(fork): 77.9% layout/types: the retail stack frame is 0x70, this body
-// gives 0x50; extra temporaries are missing, the instruction shapes match.
 /**
  * @brief Eases a position between the origin and the target of a state
  *
@@ -257,20 +265,16 @@ extern "C" void fn_803466B0(Bowling::NpcMovementState* pState,
  */
 extern "C" void fn_8034656C(nw4r::math::VEC3* pOut,
                            Bowling::NpcMovementState* pState, f32 frame) {
+    nw4r::math::VEC3 vMax(0.0f, 0.0f, 20.0f);
     f32 t = frame / 3.0f / 60.0f;
-    nw4r::math::VEC3& rOrigin =
-        lbl_804BD150[pState->laneIdx].v[pState->npcIdx];
-
     pState->isMovementComplete = 0;
-    *pOut = rOrigin -
-            nw4r::math::VEC3(lbl_80393168[pState->laneIdx], 0.0f, 0.0f);
+    *pOut = GetLaneEntryPos(pState);
 
     if (t > 1.0f) {
         t = 1.0f;
         pState->isMovementComplete = 1;
     }
 
-    const nw4r::math::VEC3& rStart = pState->returnStartPos;
-    *pOut = rStart + (*pOut - rStart) * t;
+    *pOut = (*pOut - pState->returnStartPos) * t + pState->returnStartPos;
     pOut->x += lbl_80393168[pState->laneIdx];
 }

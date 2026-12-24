@@ -1,218 +1,11 @@
 #include <egg/core.h>
 #include <types.h>
 
-#include <Pack/RPSports/RPBsbScene/RPBsbMotion.h>
-#include <Pack/RPSports/RPBsbScene/RPBsb_80260314.h>
 #include <Pack/RPUtility/RPUtlVec3.h>
-#include <Pack/RPUtility/RPUtlObject.h>
 
 // Extern Functions
 extern "C" void* fn_8025EB90(void* pObj, int freeFlag);
 extern "C" void* fn_8025A4D4(void* pObj, int freeFlag);
-extern "C" Unk80259C14* fn_8025A428(Unk80259C14* pObj);
-extern "C" void fn_80259C14(Unk80259C14* pObj, EGG::CoreController* pController,
-                           int count);
-extern "C" void fn_8025A270(Unk80259C14* pObj);
-extern "C" void fn_80257470(Vec* pDst, int unused, int index);
-extern "C" f32 fn_802734E0(RPBsbSoundObject* pObj, s32 arg4, s32 arg5,
-                          f32 farg);
-extern "C" void* fn_801BFE4C(void* pObj);
-extern "C" void fn_801BFD20(void* pObj);
-
-// Extern Data
-extern u32 lbl_803C5AB0[];
-extern u32 lbl_803C5BE8[];
-extern f32 lbl_804C3664;
-
-/**
- * @brief Starts the animation at the object at offset 0x5C
- */
-extern "C" void fn_80260300(Unk80260314Obj* pObj) {
-    f32 value = lbl_804C3664;
-    fn_802734E0(pObj->mpSound5C, 9, 0, value);
-}
-
-/**
- * @brief Copies a vector from the object at offset 0x58
- */
-extern "C" void fn_802602F8(Vec* pDst, Unk80260314Obj* pObj, int index) {
-    fn_80257470(pDst, pObj->mUnk58, index);
-}
-
-/**
- * @brief Constructor
- */
-extern "C" Unk80260314UtlObj* fn_8026029C(Unk80260314UtlObj* pObj,
-                                         RPSysEffect* pEffect) {
-    fn_801BFE4C(pObj);
-
-    *(void**)pObj = lbl_803C5BE8;
-    pObj->mUnk14 = 0;
-    pObj->mUnk18 = 0.0f;
-    pObj->mpUnk1C = pEffect;
-    return pObj;
-}
-
-/**
- * @brief Object of this unit that extends the node
- *
- * TODO(fork): placeholder name, taken from the destructor's address.
- */
-class Unk80260244 : public Unk803C17F8 {
-public:
-    virtual ~Unk80260244(); // at 0x8
-};
-
-/**
- * @brief Destructor
- */
-Unk80260244::~Unk80260244() {}
-
-/**
- * @brief Advances the state machine by one frame
- */
-extern "C" int fn_802601B0(Unk80260314UtlObj* pObj) {
-    switch (pObj->mUnk14) {
-    case 0:
-        if (pObj->mUnk18 < 0.0f) {
-            pObj->mUnk18 = 0.0f;
-            pObj->mUnk14++;
-        }
-        break;
-    case 1:
-        pObj->mpUnk1C->create();
-        fn_801BFD20(pObj);
-        break;
-    }
-
-    pObj->mUnk18 -= 1.0f;
-    return 0;
-}
-
-/**
- * @brief Constructor
- */
-extern "C" MotionObj* fn_80260150(MotionObj* pObj) {
-    pObj->mChannel = 0;
-    *(void**)pObj = lbl_803C5AB0;
-    pObj->mpUnk08 = NULL;
-    pObj->mUnk0C = 0;
-
-    Unk80259C14* pAlloc = (Unk80259C14*)::operator new(0x44);
-    if (pAlloc != NULL) {
-        pAlloc = fn_8025A428(pAlloc);
-    }
-
-    pObj->mpUnk08 = pAlloc;
-    return pObj;
-}
-
-/**
- * @brief Destroys and optionally frees the specified object
- *
- * @param pObj Object to destroy
- * @param freeFlag Whether the object should be freed
- * @return Destroyed object
- */
-extern "C" MotionObj* fn_80260110(MotionObj* pObj, int freeFlag) {
-    if (pObj != NULL && freeFlag > 0) {
-        ::operator delete(pObj);
-    }
-
-    return pObj;
-}
-
-/**
- * @brief Releases the object at offset 0x8 and clears the field at 0xC
- */
-extern "C" void fn_802600D8(MotionObj* pObj) {
-    fn_8025A270(pObj->mpUnk08);
-    pObj->mUnk0C = 0;
-}
-
-/**
- * @brief Updates the read length and the assigned controller
- */
-extern "C" void fn_80260084(MotionObj* pObj) {
-    EGG::CoreController* pController =
-        EGG::CoreControllerMgr::instance()->getNthController(pObj->mChannel);
-
-    int readLength = pController->getReadLength();
-    pObj->mUnk0C = readLength;
-
-    if (pObj->mpUnk08 != NULL) {
-        fn_80259C14(pObj->mpUnk08, pController, readLength);
-    }
-}
-
-/**
- * @brief Returns the hold state of the controller of this object
- */
-extern "C" u32 fn_80260054(MotionObj* pObj) {
-    return EGG::CoreControllerMgr::instance()
-        ->getNthController(pObj->mChannel)
-        ->getCoreStatus()
-        ->getHold();
-}
-
-/**
- * @brief Returns the trigger state of the controller of this object
- */
-extern "C" u32 fn_80260024(MotionObj* pObj) {
-    return EGG::CoreControllerMgr::instance()
-        ->getNthController(pObj->mChannel)
-        ->getCoreStatus()
-        ->getTrigger();
-}
-
-/**
- * @brief Reads an acceleration vector from the controller of this object
- *
- * @param pDst Destination vector
- * @param pObj Object holding the controller channel
- * @param index Status index, or 0 for the current status
- */
-extern "C" void fn_8025FF94(Vec* pDst, MotionObj* pObj, int index) {
-    if (index == 0) {
-        EGG::CoreController* pController =
-            EGG::CoreControllerMgr::instance()->getNthController(pObj->mChannel);
-        EGG::CoreStatus* pStatus = pController->getCoreStatus();
-        f32 x;
-        f32 y;
-        f32 z;
-        z = pStatus->acc.z;
-        y = pStatus->acc.y;
-        x = pStatus->acc.x;
-        pDst->x = x;
-        pDst->y = y;
-        pDst->z = z;
-    } else {
-        EGG::CoreController* pController =
-            EGG::CoreControllerMgr::instance()->getNthController(pObj->mChannel);
-        EGG::CoreStatus* pStatus = pController->getCoreStatus(index);
-        f32 x;
-        f32 y;
-        f32 z;
-        z = pStatus->acc.z;
-        y = pStatus->acc.y;
-        x = pStatus->acc.x;
-        pDst->x = x;
-        pDst->y = y;
-        pDst->z = z;
-    }
-}
-
-/**
- * @brief Starts a power frame rumble on the controller of this object
- *
- * @param pObj Object holding the controller channel
- * @param frame Number of frames
- */
-extern "C" void fn_8025FF4C(MotionObj* pObj, int frame) {
-    EGG::CoreControllerMgr::instance()
-        ->getNthController(pObj->mChannel)
-        ->startPowerFrameRumble(1.0f, frame, false);
-}
 
 /**
  * @brief Thunk to the destructor at a negative offset
@@ -240,6 +33,39 @@ extern f32 lbl_804BDFBC;
 extern f32 lbl_804BDFEC;
 extern f32 lbl_804BDFF0;
 
+// TODO(fork): 91.09% scheduling: the initializer these globals generate clears the six leading bat poses
+// as one ascending 0x120-byte block, where retail clears each 0x30 matrix on its own, descending. A 12-float
+// MTX34 list, six separate statics and one initializer with the rest defaulted all merge into that block
+// here, and no compiler version does otherwise (flagsweep, 2026-12-23 and 2026-12-24). The .bss holes
+// (0x90, 0x60, 0x30) and the first words of the .sdata2 pool belong to the original file's other functions,
+// which sit in neighbouring units; reproducing the holes is worth 0.06 points (measured with pads) and the
+// frame (0x1c0 against 0x1a0) follows the same pool.
+// What has been ruled out: the six zero poses as value-initialized elements drop the block to
+// 79.56% because a static that is already zero needs no stores; a shared zero-pose constant the array copies
+// makes the whole table fold to static data and the initializer disappears; and compiling the unit without
+// instruction scheduling drops the function to 27.22%, so the order comes from the scheduler and not from a
+// spelling. Retail's zero block is a reversed per-matrix fill (0x2c down to 0x00, matrices ascending, the
+// first element of the first matrix coming last), which neither constructor of this header produces.
+// Also ruled out: splitting the table at the 6/9 border, where retail's zero block is exactly six
+// whole matrices, into two arrays scores 90.30%. A scan of every unit's listing finds this function's block
+// the only run of float stores that descends: 263 other runs of eight or more ascend, the engine's chained
+// zero assignments (`_03 = _02 = _01 = _00 = 0.0f`) among them, so no source idiom in the tree writes a
+// zero fill downwards.
+// Also ruled out: the leading six are not a different element type. Their store
+// order (0x2c down to 0x04, then 0x00, per 0x30 block, blocks ascending) is the reverse of the 12-argument
+// construction's ascending order, but a probe shows `makeZero` itself also stores ascending (_00 first), so the
+// reversal is the scheduler's per-element grouping and not makeZero. A `ZeroPose() { makeZero(); }` element
+// constructor, also spelled `inline`, keeps the constructor out of line and drops the function to 77.74%, and
+// the six as EGG::Matrix34f with an inlined makeZero drop it to 75.61%. Moving this table's declaration to the
+// end of the file costs ten points (81.05%), and to the top of the file objdiff loses the pair, so its place
+// among the vectors is the best of the three.
+// Also ruled out: the same 180 values as a flat `f32 sPoses[15][12]` list, which needs no element
+// constructor, folds the whole table into static data and drops the function to 23.64%; the elements therefore
+// have to keep their constructor.
+// Explicit descending member assignments in an inline zero-pose helper do reproduce the descending
+// per-matrix clear and raise the score to 91.22%, but the nine-pose constant load/spill schedule stays 48
+// instructions off (three fewer stack spill pairs, shifted float registers), and writing the members backwards
+// is not plausible source, so the table keeps the 12-argument construction at 91.09%.
 // Static vectors of the unit
 static RPUtlVec3 sVec69B4(0.0f, 0.0f, 0.0f);
 static RPUtlVec3 sVec69CC(0.875f, 0.0f, 0.25f);

@@ -1,5 +1,4 @@
 #include <Pack/RPSports/RPBowScene/bowling.h>
-#include <Pack/RPKernel.h>
 #include <Pack/RPUtility/RPUtlRandom.h>
 
 namespace Bowling {
@@ -12,6 +11,14 @@ namespace Bowling {
  * @param pPosition Position the throw is aimed from
  * @param pPinStatus Status of the pins on the lane
  */
+// TODO(fork): 98.84% registers. Everything structural agrees: the frame, the saved set, the three
+// inlined GetPinWorldMatrix copies, the rotation matrix through MTX34's twelve-argument constructor,
+// both standing-pin counts, the three draws and their order. 12 of the 16 differing instructions are
+// the float numbering of the draw block (retail puts the three constants in f9/f10/f11 and the second
+// draw's remainder in f8): dropping the named fRnd local from RPUtlRandom::getRandF32 closes them, but
+// that form loses seven matched functions in five other units, so the shared inline stays as it is and
+// this is the allocator's wall. The other 4 are one half-vector load that the direction subtract
+// schedules above the pair store.
 void CalculateNpcThrowVelocity(nw4r::math::VEC3* pVelocity,
                                const RPBowNpcManager* pNpcManager,
                                const nw4r::math::VEC3* pPosition,
@@ -23,101 +30,23 @@ void CalculateNpcThrowVelocity(nw4r::math::VEC3* pVelocity,
         }
     }
 
-    nw4r::math::MTX34 mtxA;
-    nw4r::math::MTX34 mtxB;
-    nw4r::math::MTX34 mtxC;
-
-    nw4r::math::MTX34 identA;
-    nw4r::math::MTX34 identB;
-    nw4r::math::MTX34 identC;
-
-    if (pinIdx >= pNpcManager->mpLaneContext->pinCount) {
-        PSMTXIdentity(identA);
-        mtxA = identA;
-    } else {
-        PinPhysicsBody* pPin =
-            pNpcManager->mpLaneContext->pPinManager->pPinBodies[pinIdx];
-
-        mtxA.m[0][0] = pPin->basisX.x;
-        mtxA.m[0][1] = pPin->basisY.x;
-        mtxA.m[0][2] = pPin->basisZ.x;
-        mtxA.m[0][3] = pPin->position.x;
-        mtxA.m[1][0] = pPin->basisX.y;
-        mtxA.m[1][1] = pPin->basisY.y;
-        mtxA.m[1][2] = pPin->basisZ.y;
-        mtxA.m[1][3] = pPin->position.y;
-        mtxA.m[2][0] = pPin->basisX.z;
-        mtxA.m[2][1] = pPin->basisY.z;
-        mtxA.m[2][2] = pPin->basisZ.z;
-        mtxA.m[2][3] = pPin->position.z;
-    }
-
-    if (pinIdx >= pNpcManager->mpLaneContext->pinCount) {
-        PSMTXIdentity(identB);
-        mtxB = identB;
-    } else {
-        PinPhysicsBody* pPin =
-            pNpcManager->mpLaneContext->pPinManager->pPinBodies[pinIdx];
-
-        mtxB.m[0][0] = pPin->basisX.x;
-        mtxB.m[0][1] = pPin->basisY.x;
-        mtxB.m[0][2] = pPin->basisZ.x;
-        mtxB.m[0][3] = pPin->position.x;
-        mtxB.m[1][0] = pPin->basisX.y;
-        mtxB.m[1][1] = pPin->basisY.y;
-        mtxB.m[1][2] = pPin->basisZ.y;
-        mtxB.m[1][3] = pPin->position.y;
-        mtxB.m[2][0] = pPin->basisX.z;
-        mtxB.m[2][1] = pPin->basisY.z;
-        mtxB.m[2][2] = pPin->basisZ.z;
-        mtxB.m[2][3] = pPin->position.z;
-    }
-
-    if (pinIdx >= pNpcManager->mpLaneContext->pinCount) {
-        PSMTXIdentity(identC);
-        mtxC = identC;
-    } else {
-        PinPhysicsBody* pPin =
-            pNpcManager->mpLaneContext->pPinManager->pPinBodies[pinIdx];
-
-        mtxC.m[0][0] = pPin->basisX.x;
-        mtxC.m[0][1] = pPin->basisY.x;
-        mtxC.m[0][2] = pPin->basisZ.x;
-        mtxC.m[0][3] = pPin->position.x;
-        mtxC.m[1][0] = pPin->basisX.y;
-        mtxC.m[1][1] = pPin->basisY.y;
-        mtxC.m[1][2] = pPin->basisZ.y;
-        mtxC.m[1][3] = pPin->position.y;
-        mtxC.m[2][0] = pPin->basisX.z;
-        mtxC.m[2][1] = pPin->basisY.z;
-        mtxC.m[2][2] = pPin->basisZ.z;
-        mtxC.m[2][3] = pPin->position.z;
-    }
+    nw4r::math::VEC3 pinPos(
+        pNpcManager->mpLaneContext->GetPinWorldMatrix(pinIdx).m[0][3],
+        pNpcManager->mpLaneContext->GetPinWorldMatrix(pinIdx).m[1][3],
+        pNpcManager->mpLaneContext->GetPinWorldMatrix(pinIdx).m[2][3]);
 
     nw4r::math::VEC3 dir;
-    dir.x = mtxA.m[0][3] - pPosition->x;
-    dir.y = mtxB.m[1][3] - pPosition->y;
+    nw4r::math::VEC3Sub(&dir, &pinPos, pPosition);
     dir.y = 0.0f;
-    dir.z = mtxC.m[2][3] - pPosition->z;
     PSVECNormalize((Vec*)&dir, (Vec*)&dir);
 
     nw4r::math::VEC3 up(0.0f, 1.0f, 0.0f);
     nw4r::math::VEC3 cross;
     PSVECCrossProduct((Vec*)&dir, (Vec*)&up, (Vec*)&cross);
 
-    nw4r::math::MTX34 rotMtx;
-    rotMtx.m[0][0] = cross.x;
-    rotMtx.m[0][1] = up.x;
-    rotMtx.m[0][2] = dir.x;
-    rotMtx.m[0][3] = 0.0f;
-    rotMtx.m[1][0] = cross.y;
-    rotMtx.m[1][1] = up.y;
-    rotMtx.m[1][2] = dir.y;
-    rotMtx.m[1][3] = 0.0f;
-    rotMtx.m[2][0] = cross.z;
-    rotMtx.m[2][1] = up.z;
-    rotMtx.m[2][2] = dir.z;
-    rotMtx.m[2][3] = 0.0f;
+    nw4r::math::MTX34 rotMtx(cross.x, up.x, dir.x, 0.0f,
+                             cross.y, up.y, dir.y, 0.0f,
+                             cross.z, up.z, dir.z, 0.0f);
 
     f32 speed = 0.05f;
     if (pPinStatus->GetStandingPinCount() == 10) {
@@ -127,14 +56,10 @@ void CalculateNpcThrowVelocity(nw4r::math::VEC3* pVelocity,
         speed = 0.08f;
     }
 
-    f32 rnd1 = RPUtlRandom::getF32();
-    f32 rnd2 = RPUtlRandom::getF32();
-    f32 rnd3 = RPUtlRandom::getF32();
-
     nw4r::math::VEC3 vel;
-    vel.x = speed * (1.0f - 2.0f * rnd3);
-    vel.y = 0.5f * rnd2 + 1.130258f;
-    vel.z = 3.0f * rnd1 + 5.029318f;
+    vel.z = 3.0f * RPUtlRandom::getF32() + 5.029318f;
+    vel.y = 0.5f * RPUtlRandom::getF32() + 1.130258f;
+    vel.x = speed * (2.0f * RPUtlRandom::getF32() - 1.0f);
 
     VEC3TransformNormal(pVelocity, &rotMtx, &vel);
 }

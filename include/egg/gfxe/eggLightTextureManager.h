@@ -84,6 +84,7 @@ public:
 
 private:
     enum {
+        cFlag_2 = 1 << 2,
         cFlag_ClearWorkSpace = 1 << 3,
         cFlag_4 = 1 << 4,
         cFlag_5 = 1 << 5,

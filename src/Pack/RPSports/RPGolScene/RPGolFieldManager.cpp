@@ -66,7 +66,6 @@ extern "C" void fn_80294184(void* pObj);
 extern "C" BOOL fn_8029256C(RPGolFieldManager* pObj);
 extern "C" void fn_8029D960(RPGolConfig* pObj, s32 idx, s32 value);
 
-
 //! Global pointers
 RPGolFieldManager* lbl_804BF868;
 f32 lbl_804BF86C;
@@ -77,18 +76,7 @@ extern RPGolDrawManager* lbl_804BF870;
 extern u8* lbl_804BF860;
 
 //! Small-data constants
-extern const f32 lbl_804C3F6C;
-extern const f32 lbl_804C3F04;
-extern const f32 lbl_804C3F08;
-extern const f32 lbl_804C3F0C;
-extern const f32 lbl_804C3F10;
-extern const f32 lbl_804C3F14;
-extern const f32 lbl_804C3F18;
-extern const f32 lbl_804C3F1C;
 const f32 lbl_8038E2B0[3] = {45.0f, 45.0f, 45.0f};
-extern const f32 lbl_804C3F28;
-extern const f32 lbl_804C3F20;
-extern const f32 lbl_804C3F00;
 extern u8 lbl_804C3ED8;
 
 /**
@@ -161,14 +149,12 @@ extern "C" void fn_8029126C(RPGolFieldManager* pObj) {
     }
 }
 
-
 extern "C" void fn_802A39BC(nw4r::math::VEC2* pOut, const Vec* pFrom,
                             const Vec* pTo);
 extern "C" void* fn_80292294(RPGolFieldManager* pObj);
 extern "C" void fn_80295520(const void* pMtx, const void* pVec, Mtx mOut);
 extern u32 lbl_804BE818;
 extern "C" f32 fn_802A38E0(nw4r::math::VEC2* pVec);
-extern const f32 lbl_804C3F38;
 
 /**
  * @brief Sets up the light matrix of the two shadow materials
@@ -189,21 +175,21 @@ extern "C" void fn_802914E4(RPGolFieldManager* pObj) {
         Vec cross;
         Vec v1;
         Vec v2;
-        C_MTXLightOrtho(mtx, t, -t, t, -t, lbl_804C3F28, lbl_804C3F28,
-                        lbl_804C3F38, lbl_804C3F38);
+        C_MTXLightOrtho(mtx, t, -t, t, -t, 1.0f, 1.0f,
+                        0.75f, 0.75f);
 
         fn_802A39BC(&dir, (const Vec*)((u8*)lbl_804BF8D0->mpUnk334 + 0x54),
                     (const Vec*)fn_80292294(pObj));
-        if (fn_802A38E0(&dir) == lbl_804C3F00) {
+        if (fn_802A38E0(&dir) == 0.0f) {
             return;
         }
 
         v1.x = dir.x;
-        v1.y = lbl_804C3F00;
+        v1.y = 0.0f;
         v1.z = dir.y;
-        v2.x = lbl_804C3F00;
-        v2.y = lbl_804C3F28;
-        v2.z = lbl_804C3F00;
+        v2.x = 0.0f;
+        v2.y = 1.0f;
+        v2.z = 0.0f;
         PSVECCrossProduct(&v1, &v2, &cross);
 
         fn_80295520(&cross, (const Vec*)fn_80292294(pObj), lightMtx);
@@ -232,7 +218,7 @@ extern "C" void* fn_802922EC(RPGolFieldManager* pObj) {
  * @brief Writes a small-data constant to a global
  */
 extern "C" void fn_80294178() {
-    lbl_804BF86C = lbl_804C3F6C;
+    lbl_804BF86C = 18.288f;
 }
 
 /**
@@ -376,8 +362,6 @@ extern "C" void fn_802922F8(RPGolFieldManager* pObj) {
     }
 }
 
-
-
 /**
  * @brief Returns the current 0x54-sized map entry's field at 0x4C
  */
@@ -453,8 +437,6 @@ extern "C" void fn_80294008() {
     lbl_804BF868 = new RPGolFieldManager();
 }
 
-
-
 /**
  * @brief Tears down the global object
  */
@@ -507,9 +489,9 @@ extern "C" void fn_80291720(s32 index, RPGrpModel* pModel, BOOL useMaterial) {
     if (fn_8029D970()) {
         RPGrpShadowTexture* pShadow = lbl_804BF868->mpShadows[index];
         if (useMaterial) {
-            pShadow->AddModelUseMaterial(pModel, lbl_804C3F28);
+            pShadow->AddModelUseMaterial(pModel, 1.0f);
         } else {
-            pShadow->AddModel(pModel, lbl_804C3F28);
+            pShadow->AddModel(pModel, 1.0f);
         }
     }
 }
@@ -523,10 +505,6 @@ extern "C" void fn_802917A0(RPGolFieldManager* pObj) {
     }
 }
 
-
-
-
-
 /**
  * @brief Scales the shadow texture's density at the given index
  */
@@ -536,8 +514,6 @@ extern "C" void fn_80291694(s32 index, f32 value) {
         pShadow->UNK_0x72[0] = (u8)(*(&lbl_804C3ED8 + 3) * value);
     }
 }
-
-
 
 /**
  * @brief Finds a matching entry, stopping at an entry that returns 1
@@ -583,7 +559,7 @@ extern "C" s32 fn_80290FAC(RPGolFieldManager* pObj, const void* pPoint, f32 radi
 extern "C" void fn_802936A0(RPGolFieldManager* pObj, u32 arg) {
     if (arg == 0) {
         pObj->mUnk7C = 0;
-        pObj->mUnk80 = lbl_804C3F00;
+        pObj->mUnk80 = 0.0f;
     }
     fn_802AE234(pObj->mpSelectedPin);
     for (s32 i = 0; i < pObj->mUnk1C; i++) {
@@ -627,13 +603,11 @@ static inline BOOL KeepSmaller(f32 value, f32* pMin) {
     return FALSE;
 }
 
-
-
 /**
  * @brief Finds the closest element and returns its point
  */
 extern "C" void* fn_80291060(RPGolFieldManager* pObj, const Vec* pPoint) {
-    f32 minDist = lbl_804C3F20;
+    f32 minDist = 3.4028235e+38f;
     s32 best = 0;
     for (s32 i = 0; i < pObj->mUnk30; i++) {
         f32 dist = PSVECSquareDistance(
@@ -660,8 +634,6 @@ extern "C" BOOL fn_80291118(RPGolFieldManager* pObj, void* a, void* b, void* c, 
     }
     return FALSE;
 }
-
-
 
 /**
  * @brief Calls the update handler of every 0xEC-sized entry with the given argument
@@ -781,9 +753,9 @@ extern "C" void fn_80290DB0(RPGolFieldManager* pObj) {
 
     for (s32 i = 0; i < 3; i++) {
         f32 f = -lbl_8038E2B0[i];
-        if (lbl_804C3F00 != f) {
+        if (0.0f != f) {
             Vec v;
-            fn_802A3758(&v2, &v, lbl_804C3F04 * f);
+            fn_802A3758(&v2, &v, 0.017453292f * f);
             u8* p = (u8*)pObj->mpShadows[i];
             *(f32*)(p + 0x78) = v.x;
             *(f32*)(p + 0x7C) = v.y;
@@ -796,20 +768,20 @@ extern "C" void fn_80290DB0(RPGolFieldManager* pObj) {
         }
     }
 
-    pObj->mUnk5C.x = lbl_804C3F00;
+    pObj->mUnk5C.x = 0.0f;
     u8* p38 = (u8*)pObj->mpUnk38;
-    pObj->mUnk5C.y = lbl_804C3F00;
-    f32 a = lbl_804C3F08;
-    pObj->mUnk5C.z = lbl_804C3F00;
-    f32 b = lbl_804C3F0C;
+    pObj->mUnk5C.y = 0.0f;
+    f32 a = 3000.0f;
+    pObj->mUnk5C.z = 0.0f;
+    f32 b = 1500.0f;
     s32 cfg = lbl_804BF8C4->field_98;
     if (cfg == 8) {
-        a = lbl_804C3F10;
-        b = lbl_804C3F14;
+        a = 2500.0f;
+        b = 1050.0f;
     }
     if (cfg == 9) {
-        a = lbl_804C3F18;
-        b = lbl_804C3F1C;
+        a = 1000.0f;
+        b = 2000.0f;
     }
     a = -a;
 
@@ -838,10 +810,6 @@ extern UnkRows lbl_804A89E4;
 extern UnkRows lbl_804A89B4;
 extern UnkRows lbl_804A89CC;
 extern u32 lbl_804BE818;
-extern const f32 lbl_804C3F3C;
-extern const f32 lbl_804C3F40;
-extern const f32 lbl_804C3F44;
-extern const f32 lbl_804C3F48;
 
 //! Base of the model-manager sub-object called through its vtable
 struct Base802937C8 {
@@ -882,9 +850,9 @@ public:
  *
  * @param pObj Object
  */
-// TODO(fork): 99.70% registers: pObj and pMat land swapped against retail's
-// r31/r29, and two of the three rows loads keep lwz+addi where retail fuses
-// lwzu.
+// TODO(fork): registers: only the mProj/rows/mLght stack slots differ; retail
+// puts mLight below rows while the VEC3 initializer that fuses the rows loads
+// into lwzu has to follow the C_MTXLightOrtho call.
 extern "C" void fn_802937C8(RPGolFieldManager* pObj) {
     s32 entry = lbl_804BF8C4->field_144[lbl_804BF8C4->field_BC]
                                     [lbl_804BF8C4->field_C0];
@@ -897,15 +865,14 @@ extern "C" void fn_802937C8(RPGolFieldManager* pObj) {
 
     fn_802B7670((u8*)pObj->mpUnk54, pPin->mpUnk4C);
     if (fn_8029D970()) {
-        RPGrpModel* pModel = pObj->mpUnk70->mpModel;
         RPGrpModelMaterial* pMat =
-            pModel->GetMaterial((const char*)lbl_804BE818);
+            pObj->mpUnk70->mpModel->GetMaterial((const char*)lbl_804BE818);
 
-        f32 f = lbl_804C3F3C * fn_802B7450() / lbl_804C3F40;
+        f32 f = 32.5f * fn_802B7450() / 1.5f;
         Mtx mProj;
         Mtx mLight;
-        C_MTXLightOrtho(mLight, f, -f, f, -f, lbl_804C3F28, lbl_804C3F28,
-                        lbl_804C3F44, lbl_804C3F48);
+        C_MTXLightOrtho(mLight, f, -f, f, -f, 1.0f, 1.0f,
+                        0.05f, 0.95f);
 
         nw4r::math::VEC3 rows[3] = {*(nw4r::math::VEC3*)&lbl_804A89E4,
                                    *(nw4r::math::VEC3*)&lbl_804A89B4,
@@ -926,8 +893,6 @@ extern "C" void fn_802C6F64(void* pObj);
 extern "C" void fn_802B8920(void* pObj);
 extern u8 lbl_804C3EDC;
 extern const f32 lbl_804C3F24;
-extern const f32 lbl_804C3F2C;
-extern const f32 lbl_804C3F30;
 
 /**
  * @brief Updates the field entry colors and the field state
@@ -944,13 +909,13 @@ extern "C" void fn_80292C7C(void* pObj) {
     if (fn_8029D970()) {
         if (*(u8*)(p + 0x7C) != 0) {
             f32 v = *(f32*)(p + 0x80) + lbl_804C3F24;
-            *(f32*)(p + 0x80) = (v > lbl_804C3F28) ? lbl_804C3F28 : v;
+            *(f32*)(p + 0x80) = (v > 1.0f) ? 1.0f : v;
         } else {
             f32 v = *(f32*)(p + 0x80) - lbl_804C3F24;
-            *(f32*)(p + 0x80) = (v < lbl_804C3F00) ? lbl_804C3F00 : v;
+            *(f32*)(p + 0x80) = (v < 0.0f) ? 0.0f : v;
         }
 
-        f32 k = lbl_804C3F2C;
+        f32 k = 255.0f;
         f32 scale = *(f32*)(p + 0x80);
         s32 c[3];
         for (s32 i = 0; i < 3; i++) {
@@ -1010,8 +975,8 @@ extern "C" void fn_802C71A4(void* pObj);
  *
  * @param pObj Object
  */
-// TODO(fork): 99.76% registers: pObj and the loop counter are swapped against
-// retail's r31/r30; the projection block has the same rotation as fn_802937C8.
+// TODO(fork): 99.91% layout/types: every register and instruction matches; the
+// projection block's three stack locals still sit in other slots than retail's.
 extern "C" void fn_80293978(RPGolFieldManager* pObj) {
     for (s32 i = 0; i < pObj->mUnk48; i++) {
         fn_80296F50(&pObj->mpTees[i]);
@@ -1028,15 +993,14 @@ extern "C" void fn_80293978(RPGolFieldManager* pObj) {
 
     fn_802B7670((u8*)pObj->mpUnk54, pPin->mpUnk4C);
     if (fn_8029D970()) {
-        RPGrpModel* pModel = pObj->mpUnk70->mpModel;
         RPGrpModelMaterial* pMat =
-            pModel->GetMaterial((const char*)lbl_804BE818);
+            pObj->mpUnk70->mpModel->GetMaterial((const char*)lbl_804BE818);
 
-        f32 f = lbl_804C3F3C * fn_802B7450() / lbl_804C3F40;
+        f32 f = 32.5f * fn_802B7450() / 1.5f;
         Mtx mProj;
         Mtx mLight;
-        C_MTXLightOrtho(mLight, f, -f, f, -f, lbl_804C3F28, lbl_804C3F28,
-                        lbl_804C3F44, lbl_804C3F48);
+        C_MTXLightOrtho(mLight, f, -f, f, -f, 1.0f, 1.0f,
+                        0.05f, 0.95f);
 
         nw4r::math::VEC3 rows[3] = {*(nw4r::math::VEC3*)&lbl_804A89E4,
                                    *(nw4r::math::VEC3*)&lbl_804A89B4,
@@ -1048,7 +1012,7 @@ extern "C" void fn_80293978(RPGolFieldManager* pObj) {
     }
 
     pObj->mUnk7C = false;
-    pObj->mUnk80 = lbl_804C3F00;
+    pObj->mUnk80 = 0.0f;
     for (s32 i = 0; i < 10; i++) {
         fn_802C71A4((u8*)pObj->mpMatoPins + i * 0x70);
     }
@@ -1081,16 +1045,18 @@ extern "C" void fn_802C7234(void* pObj);
 extern "C" void* fn_801BF658(void* pChunk, u16 field4, void* pHeap);
 extern void* lbl_804BF908;
 extern void* sCurrentHeap__Q23EGG4Heap;
-extern const f32 lbl_804C3F60;
-extern const f32 lbl_804C3F64;
-extern const f32 lbl_804C3F68;
 extern u8* spCurrent__20RPGrpModelResManager;
 extern char lbl_8038E2BC[];
 extern u8* lbl_804BF918;
 extern u8 lbl_804C3F74;
-extern char* lbl_804BE81C;
-extern char* lbl_804BE820;
-extern char* lbl_804BE824;
+const char* lbl_803C77F8[3] = {
+    "projection_1",
+    "projection_2",
+    "projection_3",
+};
+const char* lbl_804BE81C = "Environment/scene_Light.plight";
+const char* lbl_804BE820 = "Environment/scene_Lm.plmap";
+const char* lbl_804BE824 = "Environment/scene_Bloom.pblm";
 
 /**
  * @brief Counts the field's map entries into their buckets
@@ -1266,35 +1232,18 @@ extern "C" void fn_802946C4(void* pObj, s32 index, RPGrpShadowTexture* pTex);
 extern "C" void fn_80290028(void* pObj, s32 count, void* pData);
 extern u16 lbl_804C3EE0[4];
 extern u8 lbl_804C3EE8[8];
-extern char* lbl_803C77F8[];
-extern const u32 lbl_804C3EF0;
-extern const u32 lbl_804C3EF4;
-extern const u32 lbl_804C3EF8;
-extern const u32 lbl_804C3EFC;
-
-//! Writes one shadow texture's density and filter constants
-static inline void SetShadowTextureParams(u8* pTex, u8 density) {
-    *(u8*)(pTex + 0x72) = density;
-
-    u32 w0 = lbl_804C3EF0;
-    u32 w1 = lbl_804C3EF4;
-    *(f32*)(pTex + 0xEC) = *(f32*)&w0;
-    *(u8*)(pTex + 0xF0) = *(u8*)&w1;
-
-    u32 w2 = lbl_804C3EF8;
-    u32 w3 = lbl_804C3EFC;
-    *(f32*)(pTex + 0xF4) = *(f32*)&w2;
-    *(u8*)(pTex + 0xF8) = *(u8*)&w3;
-}
+extern u32 lbl_804C3EF0;
+extern u32 lbl_804C3EF4;
+extern u32 lbl_804C3EF8;
+extern u32 lbl_804C3EFC;
 
 /**
  * @brief Creates the field's shadow textures
  *
  * @param pObj Object
  */
-// TODO(fork): 76.20% scheduling: retail reloads the texture pointer before
-// each parameter pair and keeps the constant loads after the density store;
-// ours caches the pointer in one register and interleaves the pairs.
+// TODO(fork): 99.86% scheduling: only the order of the loop's `li`
+// initialisers differs (retail loads the counter before the colour pointer).
 extern "C" void fn_80292068(RPGolFieldManager* pObj) {
     u8* p = (u8*)pObj;
 
@@ -1302,7 +1251,7 @@ extern "C" void fn_80292068(RPGolFieldManager* pObj) {
         RPGrpShadowTexture** pTexs = (RPGrpShadowTexture**)(p + 4);
         u16* pColor = lbl_804C3EE0;
         u8* pFlag = lbl_804C3EE8;
-        char** ppName = lbl_803C77F8;
+        const char** ppName = lbl_803C77F8;
         for (s32 i = 0; i < 3; i++) {
             *pTexs = new RPGrpShadowTexture(*pColor, 1, 0x80);
             (*pTexs)->InitList();
@@ -1324,9 +1273,52 @@ extern "C" void fn_80292068(RPGolFieldManager* pObj) {
             fn_80290028(*(void**)(p + 0x70), 3, &lbl_804C3ED8);
 
             u8 density = *(&lbl_804C3ED8 + 3);
-            SetShadowTextureParams((u8*)pObj->mpShadows[0], density);
-            SetShadowTextureParams((u8*)pObj->mpShadows[1], density);
-            SetShadowTextureParams((u8*)pObj->mpShadows[2], density);
+            u32 words[4];
+            pObj->mpShadows[0]->BYTE_0x72 = density;
+            words[0] = lbl_804C3EF0;
+            words[1] = lbl_804C3EF4;
+            {
+                RPGrpShadowTexture* pTex = pObj->mpShadows[0];
+                pTex->mBlurParam[0].radius = *(f32*)&words[0];
+                pTex->mBlurParam[0].alpha = *(u8*)&words[1];
+            }
+            words[2] = lbl_804C3EF8;
+            words[3] = lbl_804C3EFC;
+            {
+                RPGrpShadowTexture* pTex = pObj->mpShadows[0];
+                pTex->mBlurParam[1].radius = *(f32*)&words[2];
+                pTex->mBlurParam[1].alpha = *(u8*)&words[3];
+            }
+            pObj->mpShadows[1]->BYTE_0x72 = density;
+            words[0] = lbl_804C3EF0;
+            words[1] = lbl_804C3EF4;
+            {
+                RPGrpShadowTexture* pTex = pObj->mpShadows[1];
+                pTex->mBlurParam[0].radius = *(f32*)&words[0];
+                pTex->mBlurParam[0].alpha = *(u8*)&words[1];
+            }
+            words[2] = lbl_804C3EF8;
+            words[3] = lbl_804C3EFC;
+            {
+                RPGrpShadowTexture* pTex = pObj->mpShadows[1];
+                pTex->mBlurParam[1].radius = *(f32*)&words[2];
+                pTex->mBlurParam[1].alpha = *(u8*)&words[3];
+            }
+            pObj->mpShadows[2]->BYTE_0x72 = density;
+            words[0] = lbl_804C3EF0;
+            words[1] = lbl_804C3EF4;
+            {
+                RPGrpShadowTexture* pTex = pObj->mpShadows[2];
+                pTex->mBlurParam[0].radius = *(f32*)&words[0];
+                pTex->mBlurParam[0].alpha = *(u8*)&words[1];
+            }
+            words[2] = lbl_804C3EF8;
+            words[3] = lbl_804C3EFC;
+            {
+                RPGrpShadowTexture* pTex = pObj->mpShadows[2];
+                pTex->mBlurParam[1].radius = *(f32*)&words[2];
+                pTex->mBlurParam[1].alpha = *(u8*)&words[3];
+            }
         }
 
         fn_80290DB0(pObj);
@@ -1334,14 +1326,40 @@ extern "C" void fn_80292068(RPGolFieldManager* pObj) {
 }
 
 /**
+ * @brief Builds a world matrix from a translation and a rotation basis
+ *
+ * @param pDst Destination of the transposed matrix
+ * @param pos Translation of the basis
+ * @param rot Rotation basis
+ */
+// fabricated: both structures are copied onto the caller's frame before the
+// body reads them, so the arguments are taken by value and the result is
+// written in place
+static inline void SetFieldMtx(nw4r::math::MTX34* pDst,
+                               nw4r::math::_VEC3 pos, nw4r::math::MTX33 rot) {
+    pDst->_00 = rot._00;
+    pDst->_01 = rot._10;
+    pDst->_02 = rot._20;
+    pDst->_03 = pos.x;
+    pDst->_10 = rot._01;
+    pDst->_11 = rot._11;
+    pDst->_12 = rot._21;
+    pDst->_13 = pos.y;
+    pDst->_20 = rot._02;
+    pDst->_21 = rot._12;
+    pDst->_22 = rot._22;
+    pDst->_23 = pos.z;
+}
+
+/**
  * @brief Draws and updates the field's render objects and effects
  *
  * @param pObj Object
  */
-// TODO(fork): 88.37% layout/types: retail builds the effect matrix through a
-// 48-byte temporary copy (MTX33 plus VEC3) at 0x58 and a 0xe0 frame; ours
-// builds mtxT directly from rot and the translation fields, so the stack
-// layout and the matrix-copy block differ.
+// TODO(fork): 99.39% registers: the instruction sequence and the 0xe0 frame
+// agree; retail keeps the matrix at 0x28 with its copy of the basis and the
+// translation above it at 0x58, ours has the two the other way round, and
+// retail holds the scene pointer in r27 across the tail where we reload it.
 extern "C" void fn_802926EC(void* pObj) {
     RPGolFieldManager* p = (RPGolFieldManager*)pObj;
 
@@ -1351,9 +1369,10 @@ extern "C" void fn_802926EC(void* pObj) {
     if (pCam->mUnk48 == 0) {
         fovScale = 1.0f;
     } else {
-        f32 v54 = pCam->mUnk54;
-        f32 v58 = pCam->mUnk58;
-        f32 v50 = pCam->mUnk50;
+        f32 v54, v58, v50;
+        v58 = pCam->mUnk58;
+        v54 = pCam->mUnk54;
+        v50 = pCam->mUnk50;
         fovScale = ((((2.0f * v50) - 3.0f) * (v50 * (v50 * (v54 - v58)))) +
                     v54) /
                    v58;
@@ -1379,20 +1398,8 @@ extern "C" void fn_802926EC(void* pObj) {
 
     nw4r::math::MTX33 rot;
     fn_80295994(rot.a, lbl_804BF8D0->mpUnk334->mUnk40);
-
     nw4r::math::MTX34 mtxT;
-    mtxT._00 = rot._00;
-    mtxT._01 = rot._10;
-    mtxT._02 = rot._20;
-    mtxT._03 = lbl_804BF8D0->mpUnk334->mUnk54;
-    mtxT._10 = rot._01;
-    mtxT._11 = rot._11;
-    mtxT._12 = rot._21;
-    mtxT._13 = lbl_804BF8D0->mpUnk334->mUnk58;
-    mtxT._20 = rot._02;
-    mtxT._21 = rot._12;
-    mtxT._22 = rot._22;
-    mtxT._23 = lbl_804BF8D0->mpUnk334->mUnk5C;
+    SetFieldMtx(&mtxT, lbl_804BF8D0->mpUnk334->mPos, rot);
 
     if (!IsPausedMode() && IsRemoteSoundState()) {
         nw4r::math::VEC2 vec21(2.1f, 2.1f);
@@ -1443,10 +1450,16 @@ extern "C" void fn_802926EC(void* pObj) {
  *
  * @param pObj Object
  */
-// TODO(fork): 87.85% scheduling: the string base and the course/suffix offsets
-// are reloaded before each fn_8029D978 call in retail, while ours keeps pBase
-// in one callee-saved register across the blocks; the remaining differences
-// are the CALLEE-saved register rotation and the string setup scheduling.
+// TODO(fork): 87.85% registers: retail saves r26-r31, reloads the string base in every
+// name section and keeps the offset pointer in a callee-saved register across the
+// language lookup (addi r26, base, N before the call, then mr r6, r26). This body keeps
+// one base pointer live for the whole function, so it needs a seventh saved register
+// (frame 0x50) and recomputes every offset instead. Measured: a base local per section
+// (an earlier body) merges back into that one live base and scores 87.64; the name build
+// as an inline helper costs 167 differing instructions against 125; the offset
+// assigned after the lookup, declared at its use or passed without a local all compile
+// to the same allocation. Three GetData temporaries also sit 4-8 bytes from retail's
+// stack slots.
 extern "C" void fn_80293008(void* pObj) {
     RPGolFieldManager* p = (RPGolFieldManager*)pObj;
     RPGrpModelResManager* pModelRes = RPGrpModelResManager::GetCurrent();

@@ -36,7 +36,6 @@ extern "C" void fn_801AF454(RPGrpRenderer* pRenderer);
 // Extern Functions
 extern "C" void fn_801D59B8(RP_DEBUG_STUB_1* pObj, int arg);
 extern "C" void fn_801EA90C(RP_DEBUG_STUB_1* pObj, EGG::Archive* pArchive);
-extern "C" char lbl_803884D0[];
 
 /**
  * @brief Virtual object behind the menu frame
@@ -146,11 +145,11 @@ extern "C" void fn_801F6BEC(RPSportsMainScene* pObj) {
 
     RPSysLytResAccessor* pAccessor = RPSysLytResAccessor::create(NULL);
 
-    void* pFile = RPSysResourceManager::GetFileFromArchive(pLocal, lbl_803884D0,
+    void* pFile = RPSysResourceManager::GetFileFromArchive(pLocal, "menuCommon.arc",
                                                            NULL);
     pAccessor->mountArchive(pFile, NULL);
 
-    pObj->mpLayout = RPSysLayout::create(NULL, pAccessor, lbl_803884D0 + 0xF);
+    pObj->mpLayout = RPSysLayout::create(NULL, pAccessor, "menuBg_00.brlyt");
 }
 
 /**

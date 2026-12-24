@@ -92,7 +92,6 @@ struct UnkGolModeObj {
 
 // Extern Data
 extern "C" UnkGolModeObj* lbl_804BF708;
-extern "C" const char lbl_8038EAE0[];
 
 /**
  * @brief Draws the course select scene while it is idle
@@ -190,44 +189,44 @@ extern "C" void fn_802AF4C0(UnkCourseSelect* pObj) {
     void* pArchive =
         RPSysResourceManager::LoadGameLocalArchive();
 
-    fn_801C4034(pArchive, lbl_8038EAE0, pObj->pAccessor50);
+    fn_801C4034(pArchive, "golf.arc", pObj->pAccessor50);
 
-    pObj->pLayout4C = RPSysLayout::create(NULL, pObj->pAccessor50, lbl_8038EAE0 + 0x9);
-    pObj->pAnm54 = pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, lbl_8038EAE0 + 0x22);
-    pObj->pAnm58 = pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, lbl_8038EAE0 + 0x41);
-    pObj->pPane60 = pObj->pLayout4C->findPane(lbl_8038EAE0 + 0x60);
+    pObj->pLayout4C = RPSysLayout::create(NULL, pObj->pAccessor50, "glfSelectCourse_00.brlyt");
+    pObj->pAnm54 = pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, "glfSelectCourse_00_in_00.brlan");
+    pObj->pAnm58 = pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, "glfSelectCourse_00_BG_00.brlan");
+    pObj->pPane60 = pObj->pLayout4C->findPane("N_BG_00");
 
     UnkCourseSelectEntry* pEntry = pObj->entries;
     for (int i = 0; i < 4; i++) {
         pEntry->pAnm08 =
-            pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, lbl_8038EAE0 + 0x68);
+            pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, "glfSelectCourse_00_active_00.brlan");
         pEntry->pAnm0C =
-            pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, lbl_8038EAE0 + 0x8B);
+            pObj->pLayout4C->createAnmObj(NULL, pObj->pAccessor50, "glfSelectCourse_00_push_00.brlan");
 
-        sprintf(name, lbl_8038EAE0 + 0xAC, i);
+        sprintf(name, "B_coButton_%02d", i);
         pEntry->pBounding10 = pObj->pLayout4C->findBounding(name);
 
-        sprintf(name, lbl_8038EAE0 + 0xBC, i);
+        sprintf(name, "P_coButton_%02d", i);
         pEntry->pPane14 = pObj->pLayout4C->findPane(name);
 
         pEntry++;
     }
 
-    void* pMessageRes = RPSysResourceManager::GetMessageResource(lbl_8038EAE0 + 0xCC);
+    void* pMessageRes = RPSysResourceManager::GetMessageResource("sports_message.bmg");
     RPSysMessage* pMessage = new RPSysMessage(pMessageRes, NULL);
 
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0xDF)->setMessage(pMessage, 0x5A3C, 0, 0);
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0xE9)->setMessage(pMessage, 0x5A3C, 0, 0);
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0xF3)->setMessage(pMessage, 0x5A3D, 0, 0);
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0xFF)->setMessage(pMessage, 0x5A3F, 0, 0);
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0x10B)->setMessage(pMessage, 0x5A40, 0, 0);
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0x117)->setMessage(pMessage, 0x5A41, 0, 0);
-    pObj->pLayout4C->findTextBox(lbl_8038EAE0 + 0x123)->setMessage(pMessage, 0x5A3E, 0, 0);
+    pObj->pLayout4C->findTextBox("T_seCo_00")->setMessage(pMessage, 0x5A3C, 0, 0);
+    pObj->pLayout4C->findTextBox("T_seCo_01")->setMessage(pMessage, 0x5A3C, 0, 0);
+    pObj->pLayout4C->findTextBox("T_course_00")->setMessage(pMessage, 0x5A3D, 0, 0);
+    pObj->pLayout4C->findTextBox("T_course_01")->setMessage(pMessage, 0x5A3F, 0, 0);
+    pObj->pLayout4C->findTextBox("T_course_02")->setMessage(pMessage, 0x5A40, 0, 0);
+    pObj->pLayout4C->findTextBox("T_course_03")->setMessage(pMessage, 0x5A41, 0, 0);
+    pObj->pLayout4C->findTextBox("T_3hole_00")->setMessage(pMessage, 0x5A3E, 0, 0);
 
     pObj->pObjD0->create(RPSysResourceManager::instance()->mpStaticLocalArchive);
     pObj->pObjD4->create(pArchive);
 
-    RPSndAudioMgr::instance()->attachArchive(lbl_8038EAE0 + 0x12E, false, NULL);
+    RPSndAudioMgr::instance()->attachArchive("rp_Gol_sound.brsar", false, NULL);
     RPSndAudioMgr::instance()->loadGroup(0u);
 }
 

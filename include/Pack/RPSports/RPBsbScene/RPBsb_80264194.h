@@ -2,15 +2,26 @@
 #define RP_BSB_80264194_H
 #include <Pack/types_pack.h>
 
-// Forward declarations
-struct RPBsbField;
-struct Unk80260314Obj;
+#include <Pack/RPSports/RPBsbScene/RPBsb_80260314.h>
+#include <Pack/RPSports/RPBsbScene/RPBsbField.h>
+
+//! @addtogroup rp_bsb
+//! @{
 
 /**
- * @brief Object managed by RPBsb_80264194.cpp
+ * @brief The nine fielders and how they follow the ball (0xE0 bytes)
+ *
+ * TODO(fork): placeholder names; no symbol in the binary names the class.
  */
-struct Unk80264194 {
-    void* mpVtbl;                 // at 0x0
+class RPBsbFielders {
+public:
+    RPBsbFielders();
+
+    virtual ~RPBsbFielders();  // at 0x8
+    virtual void calc(f32 f1); // at 0xC
+    virtual void draw();       // at 0x10
+
+public:
     s32 mState;                   // at 0x4
     s32 m08;                      // at 0x8
     s32 mIndex;                   // at 0xC
@@ -33,6 +44,9 @@ struct Unk80264194 {
     f32 mD0;                      // at 0xD0
     f32 mD4;                      // at 0xD4
     f32 mD8;                      // at 0xD8
+    u8 mUnkDC[0xE0 - 0xDC];
 };
+
+//! @}
 
 #endif

@@ -36,12 +36,6 @@ RPSysEffect* lbl_804BF930;
 RPSysEffect* lbl_804BF934;
 extern u8 lbl_804BF938;
 
-extern const f32 lbl_804C4694;
-extern const f32 lbl_804C4698;
-extern const f32 lbl_804C46C4;
-extern const f32 lbl_804C4724;
-extern const f32 lbl_804C480C;
-extern const f32 lbl_804C47C4;
 extern void fn_802B4474(RPGolPowerBar* pPowerBar, EGG::CoreStatus* pStatus);
 extern s32 fn_802B3BA0(RPGolPowerBar* pPowerBar, EGG::CoreStatus* pStatus,
                        f32* pOut);
@@ -69,7 +63,6 @@ extern nw4r::math::VEC3* fn_80292294(RPGolFieldManager* pField);
 extern RPGolFieldManager* lbl_804BF868;
 extern RPGolConfig* lbl_804BF8C4;
 extern f32 lbl_804BE880;
-extern const f32 lbl_804C44AC;
 
 extern f32 fn_802A7CD8(void* pObj, u16 arg, f32 value);
 extern f32 fn_802A8110(void* pObj, u16 arg, f32 value);
@@ -305,9 +298,9 @@ extern "C" void fn_802B4CB0() {
         RPSysCoreController* pController =
             fn_802A0CA8(&lbl_804BF8D0->mPlayers[i]);
 
-        pController->setExAccParam(1, lbl_804C46C4, lbl_804C480C);
-        pController->setExAccParam(2, lbl_804C46C4, lbl_804C4724);
-        pController->setExAccParam(3, lbl_804C46C4, lbl_804C4698);
+        pController->setExAccParam(1, 0.1f, 0.044f);
+        pController->setExAccParam(2, 0.1f, 0.05f);
+        pController->setExAccParam(3, 0.1f, 1.0f);
     }
 }
 
@@ -361,58 +354,58 @@ extern "C" void fn_802B4AAC(RPGolPowerBar* pPowerBar, u8 arg) {
     fn_802B4A14(pPowerBar);
 
     pPowerBar->field_0x1A4 = 0;
-    pPowerBar->mSwing.mSpeed = lbl_804C4694;
-    pPowerBar->mSwing.mBackward = lbl_804C4694;
-    pPowerBar->mSwing.mForward = lbl_804C4694;
-    pPowerBar->mSwing.mSide = lbl_804C4694;
-    pPowerBar->mSwing.mDepth = lbl_804C4694;
-    pPowerBar->field_0xC0 = lbl_804C4694;
-    pPowerBar->field_0xC4 = lbl_804C4694;
-    pPowerBar->mUnkC8.x = lbl_804C4694;
-    pPowerBar->mUnkC8.y = lbl_804C4694;
-    pPowerBar->mUnkC8.z = lbl_804C4694;
-    pPowerBar->field_0xD4 = lbl_804C4694;
-    pPowerBar->field_0xD8 = lbl_804C4694;
-    pPowerBar->field_0xDC = lbl_804C4694;
-    pPowerBar->mUnkE0.x = lbl_804C4694;
-    pPowerBar->mUnkE0.y = lbl_804C4694;
-    pPowerBar->mUnkE0.z = lbl_804C4694;
-    pPowerBar->field_0x194 = lbl_804C4694;
-    pPowerBar->field_0x198 = lbl_804C4694;
+    pPowerBar->mSwing.mSpeed = 0.0f;
+    pPowerBar->mSwing.mBackward = 0.0f;
+    pPowerBar->mSwing.mForward = 0.0f;
+    pPowerBar->mSwing.mSide = 0.0f;
+    pPowerBar->mSwing.mDepth = 0.0f;
+    pPowerBar->field_0xC0 = 0.0f;
+    pPowerBar->field_0xC4 = 0.0f;
+    pPowerBar->mUnkC8.x = 0.0f;
+    pPowerBar->mUnkC8.y = 0.0f;
+    pPowerBar->mUnkC8.z = 0.0f;
+    pPowerBar->field_0xD4 = 0.0f;
+    pPowerBar->field_0xD8 = 0.0f;
+    pPowerBar->field_0xDC = 0.0f;
+    pPowerBar->mUnkE0.x = 0.0f;
+    pPowerBar->mUnkE0.y = 0.0f;
+    pPowerBar->mUnkE0.z = 0.0f;
+    pPowerBar->field_0x194 = 0.0f;
+    pPowerBar->field_0x198 = 0.0f;
 
     fn_802B499C(pPowerBar);
 
     for (u16 i = 0; i < 8; i++) {
         sPanels[i].mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_TexPat,
-                                                    0, lbl_804C4694);
+                                                    0, 0.0f);
     }
 
     pPowerBar->field_0x40 = 0;
-    pPowerBar->field_0xC0 = lbl_804C4694;
-    pPowerBar->field_0x04 = lbl_804C4694;
+    pPowerBar->field_0xC0 = 0.0f;
+    pPowerBar->field_0x04 = 0.0f;
 }
 
 /**
  * @brief Clears the power bar's transient state
  */
 extern "C" void fn_802B4A14(RPGolPowerBar* pPowerBar) {
-    pPowerBar->mRatios.Fill(nw4r::math::VEC2(lbl_804C4694, lbl_804C4694));
-    pPowerBar->field_0x08 = lbl_804C4694;
-    pPowerBar->field_0x0C = lbl_804C4694;
-    pPowerBar->field_0x18 = lbl_804C4694;
-    pPowerBar->field_0x1C = lbl_804C4694;
-    pPowerBar->field_0x20 = lbl_804C4694;
-    pPowerBar->field_0x24 = lbl_804C4694;
-    pPowerBar->field_0x28 = lbl_804C4694;
-    pPowerBar->field_0x2C = lbl_804C4694;
-    pPowerBar->field_0x30 = lbl_804C4694;
-    pPowerBar->field_0x34 = lbl_804C4694;
-    pPowerBar->field_0x3C = lbl_804C4694;
-    pPowerBar->field_0x38 = lbl_804C4694;
+    pPowerBar->mRatios.Fill(nw4r::math::VEC2(0.0f, 0.0f));
+    pPowerBar->field_0x08 = 0.0f;
+    pPowerBar->field_0x0C = 0.0f;
+    pPowerBar->field_0x18 = 0.0f;
+    pPowerBar->field_0x1C = 0.0f;
+    pPowerBar->field_0x20 = 0.0f;
+    pPowerBar->field_0x24 = 0.0f;
+    pPowerBar->field_0x28 = 0.0f;
+    pPowerBar->field_0x2C = 0.0f;
+    pPowerBar->field_0x30 = 0.0f;
+    pPowerBar->field_0x34 = 0.0f;
+    pPowerBar->field_0x3C = 0.0f;
+    pPowerBar->field_0x38 = 0.0f;
     pPowerBar->field_0x8C = 0;
     pPowerBar->field_0x90 = 0;
     pPowerBar->field_0x94 = 0;
-    pPowerBar->field_0x98 = lbl_804C4694;
+    pPowerBar->field_0x98 = 0.0f;
 }
 
 /**
@@ -420,32 +413,32 @@ extern "C" void fn_802B4A14(RPGolPowerBar* pPowerBar) {
  */
 extern "C" void fn_802B499C(RPGolPowerBar* pPowerBar) {
     pPowerBar->field_0x190 = 0;
-    pPowerBar->field_0x1A0 = lbl_804C4694;
-    pPowerBar->field_0x19C = lbl_804C4694;
-    pPowerBar->field_0x1A8 = lbl_804C4694;
+    pPowerBar->field_0x1A0 = 0.0f;
+    pPowerBar->field_0x19C = 0.0f;
+    pPowerBar->field_0x1A8 = 0.0f;
     pPowerBar->field_0x1BC = 0;
-    pPowerBar->field_0x1AC = lbl_804C4694;
-    pPowerBar->field_0x1B0 = lbl_804C4694;
-    pPowerBar->field_0x1B4 = lbl_804C4694;
-    pPowerBar->field_0x1B8 = lbl_804C4694;
-    pPowerBar->field_0xEC = lbl_804C4694;
-    pPowerBar->field_0xF0 = lbl_804C4694;
-    pPowerBar->field_0xF4 = lbl_804C4694;
-    pPowerBar->field_0x104 = lbl_804C4694;
+    pPowerBar->field_0x1AC = 0.0f;
+    pPowerBar->field_0x1B0 = 0.0f;
+    pPowerBar->field_0x1B4 = 0.0f;
+    pPowerBar->field_0x1B8 = 0.0f;
+    pPowerBar->field_0xEC = 0.0f;
+    pPowerBar->field_0xF0 = 0.0f;
+    pPowerBar->field_0xF4 = 0.0f;
+    pPowerBar->field_0x104 = 0.0f;
     pPowerBar->field_0x188 = 0;
     pPowerBar->field_0x18C = 0;
-    pPowerBar->field_0xFC = lbl_804C4694;
-    pPowerBar->field_0x100 = lbl_804C4694;
-    pPowerBar->field_0x14 = lbl_804C4698;
-    pPowerBar->field_0xF8 = lbl_804C4694;
-    pPowerBar->field_0x10 = lbl_804C4694;
+    pPowerBar->field_0xFC = 0.0f;
+    pPowerBar->field_0x100 = 0.0f;
+    pPowerBar->field_0x14 = 1.0f;
+    pPowerBar->field_0xF8 = 0.0f;
+    pPowerBar->field_0x10 = 0.0f;
 
     if (lbl_804BF900->mIndex != 3) {
         return;
     }
 
-    pPowerBar->field_0x194 = lbl_804C4694;
-    pPowerBar->field_0x198 = lbl_804C4694;
+    pPowerBar->field_0x194 = 0.0f;
+    pPowerBar->field_0x198 = 0.0f;
 }
 
 /**
@@ -453,7 +446,7 @@ extern "C" void fn_802B499C(RPGolPowerBar* pPowerBar) {
  */
 extern "C" void fn_802B4988(RPGolPowerBar* pPowerBar) {
     pPowerBar->field_0x40 = 1;
-    pPowerBar->field_0x1B8 = lbl_804C4694;
+    pPowerBar->field_0x1B8 = 0.0f;
 }
 
 /**
@@ -484,8 +477,8 @@ extern "C" s32 fn_802B4794(RPGolPowerBar* pPowerBar, RPSysCoreController* pCtrl,
             pPowerBar->field_0x1C = pStatus2->acc_value;
         }
 
-        pPowerBar->field_0x20 *= lbl_804C47C4;
-        pPowerBar->field_0x24 *= lbl_804C47C4;
+        pPowerBar->field_0x20 *= 0.992f;
+        pPowerBar->field_0x24 *= 0.992f;
         pPowerBar->field_0x20 += pStatus2->acc_speed;
         pPowerBar->field_0x24 += pStatus2->acc_speed;
         if (pPowerBar->field_0x20 > pPowerBar->field_0x28) {
@@ -910,7 +903,7 @@ extern "C" s32 fn_802B2F90(RPGolPowerBar* pPowerBar, f32* pOut) {
         pPowerBar->field_0x18C++;
 
         f32 power = fn_802B2A40(pPowerBar, 0);
-        s32 limit = FrameLimit(75.0f, 100.0f, lbl_804C44AC, 1.0f, power);
+        s32 limit = FrameLimit(75.0f, 100.0f, 1.25f, 1.0f, power);
         if (pPowerBar->field_0x18C > limit) {
             done = true;
         }
@@ -1161,35 +1154,35 @@ extern "C" void fn_802B2644(RPGolPowerBar* pPowerBar) {
     fn_802B4A14(pPowerBar);
 
     pPowerBar->field_0x1A4 = 0;
-    pPowerBar->mSwing.mSpeed = lbl_804C4694;
-    pPowerBar->mSwing.mBackward = lbl_804C4694;
-    pPowerBar->mSwing.mForward = lbl_804C4694;
-    pPowerBar->mSwing.mSide = lbl_804C4694;
-    pPowerBar->mSwing.mDepth = lbl_804C4694;
-    pPowerBar->field_0xC0 = lbl_804C4694;
-    pPowerBar->field_0xC4 = lbl_804C4694;
-    pPowerBar->mUnkC8.x = lbl_804C4694;
-    pPowerBar->mUnkC8.y = lbl_804C4694;
-    pPowerBar->mUnkC8.z = lbl_804C4694;
-    pPowerBar->field_0xD4 = lbl_804C4694;
-    pPowerBar->field_0xD8 = lbl_804C4694;
-    pPowerBar->field_0xDC = lbl_804C4694;
-    pPowerBar->mUnkE0.x = lbl_804C4694;
-    pPowerBar->mUnkE0.y = lbl_804C4694;
-    pPowerBar->mUnkE0.z = lbl_804C4694;
-    pPowerBar->field_0x194 = lbl_804C4694;
-    pPowerBar->field_0x198 = lbl_804C4694;
+    pPowerBar->mSwing.mSpeed = 0.0f;
+    pPowerBar->mSwing.mBackward = 0.0f;
+    pPowerBar->mSwing.mForward = 0.0f;
+    pPowerBar->mSwing.mSide = 0.0f;
+    pPowerBar->mSwing.mDepth = 0.0f;
+    pPowerBar->field_0xC0 = 0.0f;
+    pPowerBar->field_0xC4 = 0.0f;
+    pPowerBar->mUnkC8.x = 0.0f;
+    pPowerBar->mUnkC8.y = 0.0f;
+    pPowerBar->mUnkC8.z = 0.0f;
+    pPowerBar->field_0xD4 = 0.0f;
+    pPowerBar->field_0xD8 = 0.0f;
+    pPowerBar->field_0xDC = 0.0f;
+    pPowerBar->mUnkE0.x = 0.0f;
+    pPowerBar->mUnkE0.y = 0.0f;
+    pPowerBar->mUnkE0.z = 0.0f;
+    pPowerBar->field_0x194 = 0.0f;
+    pPowerBar->field_0x198 = 0.0f;
 
     fn_802B499C(pPowerBar);
 
     for (u16 i = 0; i < 8; i++) {
         sPanels[i].mpModel->GetModelAnm()->SetFrame(RPGrpModelAnm::Anm_TexPat,
-                                                    0, lbl_804C4694);
+                                                    0, 0.0f);
     }
 
     pPowerBar->field_0x40 = 0;
-    pPowerBar->field_0xC0 = lbl_804C4694;
-    pPowerBar->field_0x04 = lbl_804C4694;
+    pPowerBar->field_0xC0 = 0.0f;
+    pPowerBar->field_0x04 = 0.0f;
 }
 
 /**

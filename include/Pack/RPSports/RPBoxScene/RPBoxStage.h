@@ -2,6 +2,7 @@
 #define RP_SPORTS_BOX_STAGE_H
 #include <Pack/types_pack.h>
 
+#include <Pack/RPGraphics/IRPGrpModelCallback.h>
 #include <Pack/RPKernel/RP_DEBUG_STUB_1.h>
 #include <Pack/RPSports/RPBoxScene/RPBoxState.h>
 
@@ -11,10 +12,8 @@
 //! @{
 
 // Forward declarations
-class IRPGrpModelCallback;
 class RPGrpCaptureTexture;
 class RPGrpModel;
-struct Unk802DEFBC_Obj;
 struct Unk802E5B24Obj;
 struct Unk80311040Owner;
 
@@ -28,10 +27,42 @@ struct Unk80311040Owner;
  */
 class RPBoxStageEntry {
 public:
+    RPBoxStageEntry();
+    ~RPBoxStageEntry();
+
     nw4r::math::VEC3 mPos;   // at 0x0
     nw4r::math::VEC3 mUnk0C; // at 0xC
     nw4r::math::VEC3 mMin;   // at 0x18
     nw4r::math::VEC3 mMax;   // at 0x24
+
+    /**
+     * @brief Grows the bounding box with the position
+     *
+     * @param rPos Position to include
+     */
+    void Add(const nw4r::math::VEC3& rPos) {
+        f32 x = rPos.x;
+        f32 y = rPos.y;
+        f32 z = rPos.z;
+
+        if (x < mMin.x) {
+            mMin.x = x;
+        } else if (x > mMax.x) {
+            mMax.x = x;
+        }
+
+        if (y < mMin.y) {
+            mMin.y = y;
+        } else if (y > mMax.y) {
+            mMax.y = y;
+        }
+
+        if (z < mMin.z) {
+            mMin.z = z;
+        } else if (z > mMax.z) {
+            mMax.z = z;
+        }
+    }
 };
 
 /**
@@ -39,13 +70,24 @@ public:
  *
  * TODO(fork): placeholder name; the class is not named in symbols.txt.
  */
-class RPBoxStagePair {
+class RPBoxStagePair : public IRPGrpModelCallback {
 public:
-    char unk0[0x4];        // at 0x0
-    u8 unk4;               // at 0x4
-    char unk5[0x8 - 0x5];   // at 0x5
-    RPGrpModel* mp8;       // at 0x8
-    RPGrpModel* mpC;       // at 0xC
+    /**
+     * @brief Constructor
+     *
+     * @param index Rope index
+     */
+    RPBoxStagePair(u8 index) DECOMP_DONT_INLINE;
+
+    /**
+     * @brief Destructor
+     */
+    virtual ~RPBoxStagePair(); // at 0x8
+
+    virtual void EditWorldMtx(RPGrpModel* pModel); // at 0x14
+
+    u8 mIndex;                   // at 0x4
+    RPGrpModel* mpModels[2];     // at 0x8
     RPBoxStageEntry mEntries[9]; // at 0x10
     nw4r::math::VEC3 mAxisX;     // at 0x1C0
     nw4r::math::VEC3 mAxisZ;     // at 0x1CC
@@ -98,8 +140,7 @@ public:
     char unk4[0xC - 0x4];                   // at 0x4
     u16 mFlags;                             // at 0xC
     char unkE[0x18 - 0xE];                  // at 0xE
-    RPGrpModel* mpModels[7];                // at 0x18
-    char unk34[0x38 - 0x34];                // at 0x34
+    RPGrpModel* mpModels[8];                // at 0x18
     RPBoxStagePair* mpPair[4];              // at 0x38
     char unk48[0x4C - 0x48];                // at 0x48
     nw4r::math::VEC3 mCorners[4];           // at 0x4C
@@ -130,7 +171,7 @@ public:
     char unk4[0x18 - 0x4];                   // at 0x4
     RPGrpModel* mpModels[7];                 // at 0x18
     RPGrpModel* mpExtraModel;                // at 0x34
-    Unk802DEFBC_Obj* mpPair[4];              // at 0x38
+    RPBoxStagePair* mpPair[4];              // at 0x38
     u16 mHandles[2];                         // at 0x48
     char unk4C[0x88 - 0x4C];                 // at 0x4C
     u32 mMode;                               // at 0x88

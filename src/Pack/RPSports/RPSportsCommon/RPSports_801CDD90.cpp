@@ -78,6 +78,27 @@ extern "C" Unk801CDD90* fn_801CE528(Unk801CDD90* pObj) {
 extern "C" void fn_801CE524() {}
 
 /**
+ * @brief Finds the first slot holding the given key
+ *
+ * @param pObj Unknown object
+ * @param key Slot key
+ * @return Slot index, or -1
+ */
+// fabricated
+static inline s32 FindEntry(const Unk801CDD90* pObj, s32 key) {
+    s32 index = -1;
+
+    for (s32 i = 0; i < 100; i++) {
+        if (pObj->entries[i].field_0x0 == key && pObj->entries[i].pUnk_0x4 != NULL) {
+            index = i;
+            break;
+        }
+    }
+
+    return index;
+}
+
+/**
  * @brief Stores a key and its value in the first empty slot
  *
  * @param pObj Unknown object
@@ -107,14 +128,7 @@ extern "C" void fn_801CE404(Unk801CDD90* pObj, u32 key, void* pValue) {
  * @param arg2 Second argument
  */
 extern "C" s32 fn_801CE31C(Unk801CDD90* pObj, s32 key, s32 arg1, s32 arg2) {
-    s32 index = -1;
-
-    for (s32 i = 0; i < 100; i++) {
-        if (pObj->entries[i].field_0x0 == key && pObj->entries[i].pUnk_0x4 != NULL) {
-            index = i;
-            break;
-        }
-    }
+    s32 index = FindEntry(pObj, key);
 
     return fn_801CB58C(pObj->entries[index].pUnk_0x4, arg1, arg2);
 }
@@ -159,14 +173,7 @@ extern "C" void fn_801CE228(Unk801CDD90* pObj, s32 arg) {
  * @param key Slot key
  */
 extern "C" s32 fn_801CE134(Unk801CDD90* pObj, s32 key) {
-    s32 index = -1;
-
-    for (s32 i = 0; i < 100; i++) {
-        if (pObj->entries[i].field_0x0 == key && pObj->entries[i].pUnk_0x4 != NULL) {
-            index = i;
-            break;
-        }
-    }
+    s32 index = FindEntry(pObj, key);
 
     if (index == -1) {
         return 0;
@@ -182,14 +189,7 @@ extern "C" s32 fn_801CE134(Unk801CDD90* pObj, s32 key) {
  * @param key Slot key
  */
 extern "C" s32 fn_801CE040(Unk801CDD90* pObj, s32 key) {
-    s32 index = -1;
-
-    for (s32 i = 0; i < 100; i++) {
-        if (pObj->entries[i].field_0x0 == key && pObj->entries[i].pUnk_0x4 != NULL) {
-            index = i;
-            break;
-        }
-    }
+    s32 index = FindEntry(pObj, key);
 
     if (index == -1) {
         return 0;

@@ -18,28 +18,6 @@ RPSysTagParm::RPSysTagParm(RPSysTagParameters* pParent, TagType pTag)
     pParent->add(this);
 }
 
-/**
- * @brief Gets the parameter's tag name
- */
-TagType RPSysTagParm::getTag() {
-    return mpTag;
-}
-
-/**
- * @brief Accesses the next parameter
- */
-RPSysTagParm* RPSysTagParm::getNext() {
-    return mpNext;
-}
-/**
- * @brief Sets the next parameter
- *
- * @param pNext Next parameter
- */
-void RPSysTagParm::setNext(RPSysTagParm* pNext) {
-    mpNext = pNext;
-}
-
 /******************************************************************************
  *
  * RPSysPrimTagParm<int>
@@ -123,15 +101,16 @@ RPSysTagParameters::RPSysTagParameters(TagType pName)
     : mpName(pName), mpParameters(NULL) {}
 
 /**
- * @brief Appends a new child parameter to this group
- *
- * @param pChild Child parameter
+ * @brief Reads the parameter's value; a plain tag parameter holds none
  */
-void RPSysTagParameters::add(RPSysTagParm* pChild) {
-    if (mpParameters != NULL) {
-        pChild->setNext(mpParameters);
-        mpParameters = pChild;
-    } else {
-        mpParameters = pChild;
-    }
-}
+void RPSysTagParm::read(EGG::Stream&) {}
+
+/**
+ * @brief Writes the parameter's value; a plain tag parameter holds none
+ */
+void RPSysTagParm::write(EGG::Stream&) {}
+
+/**
+ * @brief Prints the parameter's value
+ */
+void RPSysTagParm::dump() {}

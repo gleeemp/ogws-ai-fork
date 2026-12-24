@@ -29,14 +29,21 @@ public:
     /**
      * @brief Destructor
      */
-    virtual ~Unk803C4DE8(); // at 0x8
+    virtual ~Unk803C4DE8() {} // at 0x8
+
+    Unk803C4DE8();
+
+    virtual void v0(); // at 0xC
+    virtual void v1(); // at 0x10
+    virtual void v3(); // at 0x18
+    virtual void v4(); // at 0x1C
 
 public:
     RPSysLayout* mpLayout;         // at 0x8
     RPSysLytAnmObj* mpAnmObj[2];   // at 0xC
     nw4r::lyt::Pane* mpPane[3];    // at 0x14
     RPSysLytTextBox* mpTextBox[2]; // at 0x20
-    u32 mState;                   // at 0x28
+    u32 mFlags;                   // at 0x28
     s32 mCount;                   // at 0x2C
 };
 

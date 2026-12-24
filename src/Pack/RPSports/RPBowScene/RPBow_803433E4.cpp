@@ -29,7 +29,10 @@ extern "C" void fn_80329088(Bowling::PhysicsBody* pBody, f32 interactionRadius,
                             f32 angularDamping);
 extern "C" s32 fn_801F54FC(void* pObj);
 extern "C" s32 fn_801F54B8(void* pObj);
-extern "C" void fn_80342E9C(void* pObj);
+namespace Bowling {
+struct Unk80342E9C;
+extern "C" void fn_80342E9C(Unk80342E9C* p);
+} // namespace Bowling
 extern "C" void fn_80342D00(Bowling::LaneContext* pLane);
 extern "C" void fn_8032AE9C(void* pObj);
 extern "C" void fn_80206AE8(nw4r::math::MTX34* pMtx);
@@ -139,6 +142,16 @@ struct Unk803433E4 {
     s32 field_1C804;   // at 0x1C804
     u8 field_1C808;    // at 0x1C808
     u8 field_1C809;    // at 0x1C809
+
+    /**
+     * @brief Gets one of the scene's balls
+     *
+     * @param i Ball number
+     */
+    // fabricated
+    Bowling::RPBowActiveBall* getBall(s32 i) {
+        return p08->entities.balls[i];
+    }
 };
 
 //! @brief Small object reached from Unk803433E4::p04
@@ -211,6 +224,31 @@ struct BowUnkState {
     u8 field_340;       // at 0x340
     u8 pad_341[0x348 - 0x341];
     u8 field_348;       // at 0x348
+
+    /**
+     * @brief Changes to a state and restarts it, unless it is already the current one
+     *
+     * @param state State number
+     */
+    // fabricated
+    void setState(s32 state) {
+        if (field_328 != state) {
+            field_328 = state;
+            field_32C = -1;
+            field_334 = 0;
+        }
+    }
+
+    /**
+     * @brief Changes to state 7 and stores its flag
+     *
+     * @param flag Flag
+     */
+    // fabricated
+    void setState7(s32 flag) {
+        setState(7);
+        field_33C = flag;
+    }
 };
 
 //! @brief One entry of BowUnkSel's pin result queue
@@ -390,9 +428,22 @@ extern "C" void fn_803449B8(Unk803433E4* pObj, u32 stateID,
 }
 
 //! @brief Tests whether a lane state is one of the player's throw states
-static inline bool IsBowPlayerTurn(BowUnkState* pState) {
+static inline BOOL IsBowPlayerTurn(BowUnkState* pState) {
     s32 state = pState->field_328;
-    return (state >= 3 && state <= 6) || (state >= 10 && state <= 17);
+    if (state >= 3 && state <= 6) {
+        return 1;
+    }
+    if (state >= 10 && state <= 17) {
+        return 1;
+    }
+    return 0;
+}
+
+//! @brief Reads the standing flag of one of the lane's pins
+static inline u8 IsBowPinActive(Bowling::LaneContext* pLane, s32 pin) {
+    return pin >= pLane->pinCount
+               ? 0
+               : pLane->pPinManager->pPinBodies[pin]->isActive;
 }
 
 /**
@@ -401,11 +452,15 @@ static inline bool IsBowPlayerTurn(BowUnkState* pState) {
  * @param pObj Object to update
  * @return Whether the state machine reached state 9
  */
-// TODO(fork): 89.16% registers: the frame matches, but the pin-loop guard is
-// simplified (retail tests the pin twice), the switch case bodies allocate
-// registers differently and pResultMtx lands in a different saved register.
+// TODO(fork): 92.55% registers: retail's 904 instructions against our 888, and
+// the allocation is shifted - retail keeps `this` in r30 and gives r31 to the
+// `this + 0x20000` base and then pResultMtx, which moves almost every operand
+// by a register. The helper shapes now match (IsBowPlayerTurn as a BOOL inline
+// with two `return 1`, the turnFlag block as if/else). What is left: the
+// laneOffsets base (retail's displacement is +0x40 from r1+0x1E0, ours 0x1E8
+// with an indexed load), the pin loop's pinCount and pEntry reloads, and the
+// 16 instructions below retail's count around the pin and blur loops.
 extern "C" bool fn_80344A6C(Unk803433E4* pObj) {
-    nw4r::math::MTX34* pResultMtx;
     Bowling::RPBowObstacleManager* pObsMgr = pObj->p24;
     u8 refreshFlag = pObsMgr->field_14;
     pObsMgr->field_14 = 0;
@@ -472,7 +527,7 @@ extern "C" bool fn_80344A6C(Unk803433E4* pObj) {
             break;
         }
         case 4:
-            fn_80342E9C(pObj);
+            Bowling::fn_80342E9C(reinterpret_cast<Bowling::Unk80342E9C*>(pObj));
             break;
         case 7: {
             if (pObj->field_1C7D8 == 0) {
@@ -556,9 +611,9 @@ extern "C" bool fn_80344A6C(Unk803433E4* pObj) {
 
     if (pObj->field_1C7D4 <= 6) {
         if (pObj->field_1C7EC != 0) {
-            pObj->p1C7D0->holdSound(0x3C);
+            pObj->p1C7D0->holdSound((unsigned int)0x3C);
         } else {
-            pObj->p1C7D0->holdSound(0x3A);
+            pObj->p1C7D0->holdSound((unsigned int)0x3A);
         }
     }
 
@@ -594,39 +649,42 @@ extern "C" bool fn_80344A6C(Unk803433E4* pObj) {
     nw4r::math::VEC3 offset(pObj->field_1C7E8, 0.0f, 0.0f);
     nw4r::math::VEC3 vec;
     fn_8031FCB4(&vec, pObj->p0C);
+    BowUnkState* p10 = pObj->p10;
     nw4r::math::VEC3 diff = vec - offset;
-    pObj->p10->field_17C = diff.x;
-    pObj->p10->field_180 = diff.y;
-    pObj->p10->field_184 = diff.z;
+    p10->field_17C = diff.x;
+    p10->field_180 = diff.y;
+    p10->field_184 = diff.z;
 
     nw4r::math::VEC3 pos(pObj->p1C->throwContext.ballMtx._03,
                          pObj->p1C->throwContext.ballMtx._13,
                          pObj->p1C->throwContext.ballMtx._23);
-    pObj->p10->field_188 = pos.x;
-    pObj->p10->field_18C = pos.y;
-    pObj->p10->field_190 = pos.z;
+    p10->field_188 = pos.x;
+    p10->field_18C = pos.y;
+    p10->field_190 = pos.z;
     fn_8031B3F4(pObj->p10);
 
     s32 turnFlag;
-    if (IsBowPlayerTurn(pObj->p10)) {
-        turnFlag = pObj->field_1C7E8 >= 0.1f ? 2 : 0;
+    BOOL isPlayerTurn = IsBowPlayerTurn(pObj->p10);
+    if (isPlayerTurn != 0) {
+        if (pObj->field_1C7E8 < 0.1f) {
+            turnFlag = 0;
+        } else {
+            turnFlag = 2;
+        }
     } else {
         turnFlag = -1;
     }
     pObj->p08->entities.unkPtr_0x04->field_0x48 = turnFlag;
 
-    pResultMtx = Bowling::fn_80316A48((Bowling::SomeUnkManager0*)pObj->p08,
-                                      pObj->p10->field_178, (int)pObj->p10);
-
     s32 validCount = 0;
     s32 managerIndex = 0;
+    nw4r::math::MTX34* pResultMtx = Bowling::fn_80316A48((Bowling::SomeUnkManager0*)pObj->p08,
+                                      pObj->p10->field_178, (int)pObj->p10);
+
     for (s32 i = 0; i < 10; i++) {
-        u8 active = i < pObj->p1C->pinCount
-                        ? pObj->p1C->pPinManager->pPinBodies[i]->isActive
-                        : 0;
-        if (active != 0) {
+        if (IsBowPinActive(pObj->p1C, i) != 0) {
             void* pEntry = pObj->p08->entities.unkPtrs_0x14[managerIndex];
-            if (managerIndex < 7) {
+            if (IsBowPinActive(pObj->p1C, i) != 0 && managerIndex < 7) {
                 nw4r::math::MTX34 mtx = pObj->p1C->GetPinWorldMatrix(i);
                 bool isTurn = IsBowPlayerTurn(pObj->p10);
                 pObj->p1C->VF_0x14();
@@ -775,8 +833,11 @@ static inline void StopBowStreamSound(int frames) {
     }
 }
 
-// TODO(fork): 95.69% registers: the guide field store order and the final
-// status/queue block allocate registers differently from retail.
+// TODO(fork): 98.31% scheduling: the guide block reads the pin body's single
+// flag and its 0x50C byte before the two lane angles, and the guide vector
+// write is posted in retail's order; what is left is the register map of the
+// pin-queue block and one exit block placed a block later, which moves the
+// early `b` that skips the reset arm.
 /**
  * @brief Updates the bowling lane state machine
  *
@@ -785,11 +846,7 @@ static inline void StopBowStreamSound(int frames) {
 extern "C" void fn_803433E4(Unk803433E4* pObj) {
     if (pObj->field_1C7D8 == 0) {
         BowUnkState* p10 = pObj->p10;
-        if (p10->field_328 != 3) {
-            p10->field_328 = 3;
-            p10->field_32C = -1;
-            p10->field_334 = 0;
-        }
+        p10->setState(3);
 
         fn_80347C9C(pObj->p28, fn_801F93FC(lbl_804BF740));
         s32 idx = fn_801F93FC(lbl_804BF740);
@@ -797,12 +854,14 @@ extern "C" void fn_803433E4(Unk803433E4* pObj) {
                     pObj->field_1C7E0[idx], pObj->field_1C7E8);
 
         Unk18* p18 = (Unk18*)pObj->p18;
-        p18->field_4F0 = pObj->field_1C7F0 + pObj->field_1C7E8;
-        p18->field_4EC = pObj->field_1C7F4;
+        f32 limit = pObj->field_1C7F0 + pObj->field_1C7E8;
+        f32 aim = pObj->field_1C7F4;
+        p18->field_4F0 = limit;
+        p18->field_4EC = aim;
 
         s32 flag = GetBowUnkSelFlag(pObj->p14);
-        fn_80344650(pObj, flag,
-                    pObj->field_1C7E0[fn_801F93FC(lbl_804BF740)], 0);
+        s32 dir = fn_801F93FC(lbl_804BF740);
+        fn_80344650(pObj, flag, pObj->field_1C7E0[dir], 0);
 
         if (pObj->field_1C7E4 != 0) {
             BowUnkFlags* p04 = pObj->p04;
@@ -838,7 +897,7 @@ extern "C" void fn_803433E4(Unk803433E4* pObj) {
         p04 = pObj->p04;
         p04->field_03 = 1;
         p04->field_22 = 0;
-        pObj->p28->field_08 = 0;
+        pObj->p28->field_08 = 1;
         pObj->field_1C7E4 = 0;
 
         StopBowWaveSound();
@@ -874,11 +933,7 @@ extern "C" void fn_803433E4(Unk803433E4* pObj) {
     fn_8032212C(pObj->p18);
     if (((Unk18*)pObj->p18)->field_4F8 != 0) {
         BowUnkState* p10 = pObj->p10;
-        if (p10->field_328 != 4) {
-            p10->field_328 = 4;
-            p10->field_32C = -1;
-            p10->field_334 = 0;
-        }
+        p10->setState(4);
         BowUnkFlags* p04 = pObj->p04;
         p04->field_21 = 0;
         p04->field_25 = 0;
@@ -902,11 +957,7 @@ extern "C" void fn_803433E4(Unk803433E4* pObj) {
 
         if (((Unk18*)pObj->p18)->field_4FA != 0) {
             BowUnkState* p10 = pObj->p10;
-            if (p10->field_328 != 5) {
-                p10->field_328 = 5;
-                p10->field_32C = -1;
-                p10->field_334 = 0;
-            }
+            p10->setState(5);
             p10->field_348 = 0;
             pObj->field_1C7D4 = 3;
             pObj->field_1C7D8 = -1;
@@ -931,11 +982,16 @@ extern "C" void fn_803433E4(Unk803433E4* pObj) {
     }
 
     p18 = (Unk18*)pObj->p18;
-    pGuide->mStartX = p18->field_4F0;
-    pGuide->mAngle = p18->field_4EC;
-    pGuide->mActiveModelIndex = p18->field_4F4 != 1;
-    pGuide->unk_0x5C = p18->field_50C;
-    pGuide->mLimitCenter = pObj->field_1C7E8;
+    f32 limit = pObj->field_1C7E8;
+    bool single = p18->field_4F4 == 1;
+    u8 unk5C = p18->field_50C;
+    f32 angle = p18->field_4EC;
+    f32 startX = p18->field_4F0;
+    pGuide->mStartX = startX;
+    pGuide->mAngle = angle;
+    pGuide->mActiveModelIndex = !single;
+    pGuide->unk_0x5C = unk5C;
+    pGuide->mLimitCenter = limit;
     pGuide->mLimitWidth = 6.8f;
 
     s32 flag = 0;
@@ -1015,9 +1071,9 @@ after_direction:
 
         LaneView* pLane = (LaneView*)pObj->p1C;
         f32 v[3];
-        v[0] = pLane->field_1F08;
-        v[1] = pLane->field_1F18;
         v[2] = pLane->field_1F28;
+        v[1] = pLane->field_1F18;
+        v[0] = pLane->field_1F08;
         pObj->field_1C7EE = v[2] > -180.0f;
         if (pObj->p14->field_B1 != 0) {
             pObj->field_1C7EE = 0;
@@ -1042,7 +1098,6 @@ after_direction:
         BowUnkSel* p14 = pObj->p14;
         BowPinQueueEntry* pQueue = &p14->queue[p14->field_08];
         statusCopy = status;
-
         s32 count = statusCopy.GetStandingPinCount();
         s32 r0 = 0;
         if (count == 0) {
@@ -1104,14 +1159,7 @@ extern "C" void fn_80343F84(Unk803433E4* pObj) {
 
         pObj->p14->field_D0 = GetBowUnkSelFlag(pObj->p14);
 
-        s32 flag = GetBowUnkSelFlag(pObj->p14);
-        BowUnkState* p10 = pObj->p10;
-        if (p10->field_328 != 7) {
-            p10->field_328 = 7;
-            p10->field_32C = -1;
-            p10->field_334 = 0;
-        }
-        p10->field_33C = flag;
+        pObj->p10->setState7(GetBowUnkSelFlag(pObj->p14));
 
         BowUnkFlags* p04 = pObj->p04;
         p04->field_14 = 1;
@@ -1127,7 +1175,7 @@ extern "C" void fn_80343F84(Unk803433E4* pObj) {
         fn_80347C9C(pObj->p28, fn_801F93FC(lbl_804BF740));
         pObj->p0C->field_0x08 = fn_801F93FC(lbl_804BF740);
 
-        Bowling::RPBowActiveBall* pBall = pObj->p08->entities.balls[0];
+        Bowling::RPBowActiveBall* pBall = pObj->getBall(0);
         s32 idx2 = fn_801F93FC(lbl_804BF740);
         pBall->index = pObj->p28->entries[idx2];
 
@@ -1177,8 +1225,14 @@ static inline UnkF30Entry* GetBowLaneData(Unk803433E4* pObj) {
     return (UnkF30Entry*)((u8*)pObj + pObj->p14->field_D0 * 0xF30);
 }
 
-// TODO(fork): 97.43% registers: the pin-count reload and the second loop's
-// induction increments are ordered differently from retail.
+// TODO(fork): 97.79% scheduling: every operation matches; what is left is 13
+// slots over the two loops. Retail anchors each induction walker on the object,
+// (pObj + i * stride) + laneOffset, where ours anchors it on the lane base,
+// (pObj + laneOffset) + i * stride, and retail increments the two walkers at
+// their last use inside the store run where ours increments them before the
+// loop branch. Writing the object copy before the matrix read, reading the
+// matrix through a reference, naming the pin body pointer or taking the lane
+// pointer once per iteration moves 70 or more slots elsewhere.
 /**
  * @brief Copies active pin and obstacle transforms into the current lane's data
  *
@@ -1235,8 +1289,13 @@ extern "C" void fn_8034588C(Unk803433E4* pObj) {
     }
 }
 
-// TODO(fork): 94.05% registers: lane pointer induction and stack slots of the
-// pin/obstacle matrices differ from retail.
+// TODO(fork): 96.70% registers: retail keeps the lane base plus its matrix
+// arrays at 0x30 and 0xC1C as two extra induction pointers (three pointers
+// stepping by 0xF30, _savegpr_21) and stores through them at offset 0, where we
+// fold the field offset into the store and need only the lane base
+// (_savegpr_23). Taking the two tables as source pointers reaches retail's
+// instruction shape but MWCC still folds them into the loop body, and the score
+// drops to 95.86%.
 /**
  * @brief Refreshes the pin and obstacle matrices for each lane
  *
@@ -1257,12 +1316,10 @@ extern "C" void fn_80345D88(Unk803433E4* pObj, u32 arg) {
         pLaneData->field_0C18 = 0;
 
         for (s32 pin = 0; pin < 10; pin++) {
-            u8 active = pin < pObj->p1C->pinCount
-                            ? pObj->p1C->pPinManager->pPinBodies[pin]->isActive
-                            : 0;
+            u8 active = IsBowPinActive(pObj->p1C, pin);
             if (active != 0) {
-                nw4r::math::MTX34 mtx = pObj->p1C->GetPinWorldMatrix(pin);
-                pLaneData->field_0030[pLaneData->field_0C18] = mtx;
+                pLaneData->field_0030[pLaneData->field_0C18] =
+                    pObj->p1C->GetPinWorldMatrix(pin);
                 pLaneData->field_0C18++;
             }
         }
@@ -1302,11 +1359,7 @@ extern "C" void fn_80344400(Unk803433E4* pObj) {
         pObj->p14->field_D0 = GetBowUnkSelFlag(pObj->p14);
 
         BowUnkState* p10 = pObj->p10;
-        if (p10->field_328 != 2) {
-            p10->field_328 = 2;
-            p10->field_32C = -1;
-            p10->field_334 = 0;
-        }
+        p10->setState(2);
 
         fn_8031FDC4(pObj->p0C, 0, 1);
         pObj->p1C->throwContext.throwState = 0;
@@ -1346,9 +1399,12 @@ extern "C" void fn_80344400(Unk803433E4* pObj) {
     pObj->p1C->throwContext.ballMtx = local;
 }
 
-// TODO(fork): 99.72% other: pScale is materialized as addi pLaneData+0xF1C
-// with a 0-offset load where retail folds the field into 0xF1C(base) behind
-// a base mr; every other instruction and register matches.
+// TODO(fork): 99.72% other: taking the scale array as a f32* makes us form
+// pLaneData + 0xF1C (addi, then a 0-offset load) where retail keeps the lane
+// base in the register and folds the member into the 0xF1C load. Reading it as
+// field_0F1C[n] gives retail's folded walker exactly, but it moves the entry
+// pointer from r28 to r27, 36 differing slots against these 2, so the pointer
+// form is kept; no single spelling gives both.
 /**
  * @brief Rebuilds the obstacle set, pin status and mesh pose for a lane
  *
@@ -1540,3 +1596,240 @@ extern "C" void fn_803460FC(Unk803433E4* pObj, s32, u8 arg2, u8* pPinBytes,
 
     pObj->field_1C7E4 = 1;
 }
+
+namespace Bowling {
+
+/**
+ * @brief Flags object reached from Unk80342E9C::p04
+ */
+struct Unk80342E9CFlags {
+    char unk00[0x7];         // at 0x00
+    u8 field_07;             // at 0x07
+    char unk08[0x17 - 0x08];  // at 0x08
+    u8 field_17;             // at 0x17
+    char unk18[0x19 - 0x18];  // at 0x18
+    u8 field_19;             // at 0x19
+    u8 field_1A;             // at 0x1A
+    char unk1B[0x22 - 0x1B];  // at 0x1B
+    u8 field_22;             // at 0x22
+};
+
+/**
+ * @brief Animation state object reached from Unk80342E9C::p10
+ */
+struct Unk80342E9CState {
+    char unk00[0x328];        // at 0x00
+    s32 field_328;           // at 0x328
+    s32 field_32C;           // at 0x32C
+    char unk330[0x334 - 0x330]; // at 0x330
+    u8 field_334;            // at 0x334
+};
+
+/**
+ * @brief Selection object reached from Unk80342E9C::p14
+ */
+struct Unk80342E9CSelect {
+    char unk00[0xAC];        // at 0x00
+    u8 unk_AC;               // at 0xAC
+    u8 unk_AD;               // at 0xAD
+    char unkAE[0xAF - 0xAE];  // at 0xAE
+    u8 unk_AF;               // at 0xAF
+    u8 unk_B0;               // at 0xB0
+    char unkB1[0xD0 - 0xB1];  // at 0xB1
+    u32 field_D0;            // at 0xD0
+};
+
+/**
+ * @brief Object fn_80342E9C updates
+ *
+ * The same object the scene state machine in RPBow_803433E4.cpp drives; only the
+ * members this function touches are modeled here.
+ */
+struct Unk80342E9C {
+    char unk00[0x4];             // at 0x00
+    Unk80342E9CFlags* p04;       // at 0x04
+    char unk08[0x8];             // at 0x08
+    Unk80342E9CState* p10;      // at 0x10
+    Unk80342E9CSelect* p14;     // at 0x14
+    char unk18[0x4];             // at 0x18
+    LaneContext* p1C;            // at 0x1C
+    char unk20[0x4];             // at 0x20
+    RPBowObstacleManager* p24;   // at 0x24
+    void* p28;                   // at 0x28
+    char unk2C[0x1C7D4 - 0x2C];   // at 0x2C
+    s32 field_1C7D4;             // at 0x1C7D4
+    s32 field_1C7D8;             // at 0x1C7D8
+    u8 field_1C7DC;              // at 0x1C7DC
+    char unk1C7DD[0x1C7EC - 0x1C7DD]; // at 0x1C7DD
+    u8 field_1C7EC;              // at 0x1C7EC
+    u8 field_1C7ED;              // at 0x1C7ED
+    u8 field_1C7EE;              // at 0x1C7EE
+    char unk1C7EF[0x1C808 - 0x1C7EF]; // at 0x1C7EF
+    u8 field_1C808;              // at 0x1C808
+};
+
+/**
+ * @brief Updates the lane's pin state machine, obstacle checks and sound
+ *
+ * @param p Object the scene state machine drives
+ */
+// TODO(fork): 99.59% registers: the sound block's inlined manager calls emit the
+// right instructions but rotate r27-r31 against retail (manager, id, name, remote).
+extern "C" void fn_80342E9C(Unk80342E9C* p) {
+    u8* q;
+    int flag;
+
+    if (p->field_1C7D8 == 0) {
+        if (p->field_1C7EE == 0) {
+            LaneContext* pLane = p->p1C;
+            pLane->throwContext.flag_0xAC = 1;
+            pLane->throwContext.flag_0x58 = 0;
+            pLane->throwContext.field_0x104 = 0;
+        }
+        q = (u8*)p->p04;
+        q[7] = 1;
+        q[0x22] = 0;
+        p->field_1C808 = 0;
+    }
+
+    ResetPinSetterState(p->p1C, 0);
+    flag = 0;
+
+    if (p->field_1C7EE != 0) {
+        if (p->field_1C7D8 == 0) {
+            q = (u8*)p->p04;
+            q[0x1A] = 1;
+            q[0x22] = 0;
+        }
+        if (p->field_1C7D8 > 0xB4) {
+            flag = 1;
+        }
+        goto L_803431C0;
+    } else if (p->p14->unk_AF != 0) {
+        if (p->field_1C7D8 == 0) {
+            if (p->field_1C7EC == 0) {
+                Unk80342E9CState* pState = p->p10;
+                if (pState->field_328 != 0x11) {
+                    pState->field_328 = 0x11;
+                    pState->field_32C = -1;
+                    pState->field_334 = 0;
+                }
+            } else {
+                Unk80342E9CState* pState = p->p10;
+                if (pState->field_328 != 0x10) {
+                    pState->field_328 = 0x10;
+                    pState->field_32C = -1;
+                    pState->field_334 = 0;
+                }
+            }
+            LaneContext* pLane = p->p1C;
+            pLane->throwContext.flag_0xAC = 1;
+            pLane->throwContext.flag_0x58 = 0;
+            pLane->throwContext.field_0x104 = 0;
+        } else if (p->p1C->throwContext.flag_0xF9 != 0) {
+            q = (u8*)p->p04;
+            q[0x17] = 1;
+            q[0x22] = 0;
+        }
+    } else if (p->field_1C7D8 == 0) {
+        if (p->field_1C7EC == 0) {
+            Unk80342E9CState* pState = p->p10;
+            if (pState->field_328 != 0x11) {
+                pState->field_328 = 0x11;
+                pState->field_32C = -1;
+                pState->field_334 = 0;
+            }
+        } else {
+            Unk80342E9CState* pState = p->p10;
+            if (pState->field_328 != 0x10) {
+                pState->field_328 = 0x10;
+                pState->field_32C = -1;
+                pState->field_334 = 0;
+            }
+        }
+        LaneContext* pLane = p->p1C;
+        pLane->throwContext.flag_0xAC = 1;
+        pLane->throwContext.flag_0x58 = 0;
+        pLane->throwContext.field_0x104 = 0;
+        q = (u8*)p->p04;
+        q[0x1A] = 1;
+        q[0x22] = 0;
+    }
+
+L_803430AC:
+    if (fn_80324B10(p->p1C) != 0 && p->field_1C7D8 > 0x78) {
+        flag = 1;
+    }
+
+    nw4r::math::VEC3 vec(p->p1C->throwContext.ballMtx.m[0][3],
+                         p->p1C->throwContext.ballMtx.m[1][3],
+                         p->p1C->throwContext.ballMtx.m[2][3]);
+    int r29 = p->p24->CheckObstacleCollision(p->p14->field_D0, &vec);
+    p->p1C->throwContext.flag_0xD0 = (u8)r29;
+
+    if (p->field_1C808 != 0 && r29 == 0) {
+        if (p->p14->unk_AF != 0) {
+            nw4r::math::VEC3 vec2(p->p1C->throwContext.ballMtx.m[0][3],
+                                  p->p1C->throwContext.ballMtx.m[1][3],
+                                  p->p1C->throwContext.ballMtx.m[2][3]);
+            if (p->p24->CheckObstaclePassed(p->p14->field_D0, &vec2) != 0) {
+                q = (u8*)p->p04;
+                q[0x17] = 1;
+                q[0x22] = 0;
+            }
+        }
+    }
+
+    if (p->field_1C808 == 0 && r29 != 0) {
+        p->p1C->pBallSound->startSound(0u, 0);
+    }
+    p->field_1C808 = (u8)r29;
+
+L_803431C0:
+    if (p->field_1C7DC != 0) {
+        flag = 0;
+    }
+
+    if (p->field_1C7D8 > 5 && fn_80347AC4(p->p28) != 0) {
+        u32 remote = fn_80347B0C(p->p28);
+        const char* pName = (const char*)lbl_803930E8;
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
+        remote = fn_80347B0C(p->p28);
+        pName = (const char*)(lbl_803930E8 + 0x23);
+        RPSndAudioMgr::instance()->startSystemSeWithRemote(pName, remote);
+        flag = 1;
+    }
+
+    if (flag != 0) {
+        if (p->p14->unk_AC != 0) {
+            if (p->p14->unk_B0 != 0) {
+                p->field_1C7D4 = 5;
+                p->field_1C7D8 = -1;
+            } else {
+                p->field_1C7D4 = 6;
+                p->field_1C7D8 = -1;
+            }
+        } else if (p->p14->unk_AD != 0) {
+            p->field_1C7D4 = 1;
+            p->field_1C7D8 = -1;
+        } else {
+            p->field_1C7D4 = 2;
+            p->field_1C7D8 = -1;
+        }
+        q = (u8*)p->p04;
+        q[7] = 0;
+        q[0x22] = 0;
+        q = (u8*)p->p04;
+        q[0x19] = 0;
+        q[0x22] = 0;
+        q = (u8*)p->p04;
+        q[0x17] = 0;
+        q[0x22] = 0;
+        q = (u8*)p->p04;
+        q[0x1A] = 0;
+        q[0x22] = 0;
+        p->field_1C7ED = 0;
+    }
+}
+
+} // namespace Bowling

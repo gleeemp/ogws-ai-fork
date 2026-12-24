@@ -41,8 +41,9 @@ public:
  * @brief Object the field clouds allocate (0xC bytes): the object above with
  * their own slots and flag
  *
- * RPBsbFieldCloud.cpp allocates 0xC bytes, runs Unk803C1870's constructor on
- * them, stores its own vtable and clears the flag at 0x8. The slots of that
+ * Its constructor runs Unk803C1870's, stores its own vtable and clears the
+ * flag at 0x8 (RPBsbFieldCloud.cpp inlines it in `new RPUtlModelDebugObj()`).
+ * The slots of that
  * vtable (lbl_803C54B8) are fn_8025654C at 0xC, fn_802564FC at 0x10,
  * fn_802564F8 at 0x14, fn_802564F4 at 0x18 and fn_802564B4 at 0x1C, which
  * RPBsbFieldScore.cpp calls.
@@ -52,8 +53,9 @@ public:
  */
 class RPUtlModelDebugObj : public Unk803C1870 {
 public:
-    virtual void unk0C(); // at 0xC
-    virtual void unk10(); // at 0x10
+    RPUtlModelDebugObj() : mUnk8(false) {}
+    virtual void unk0C(const char* pName, const char* pModelName); // at 0xC
+    virtual void unk10(const char* pName, const char* pModelName); // at 0x10
     virtual void unk14(); // at 0x14
     virtual void unk18(); // at 0x18
     virtual void unk1C(); // at 0x1C
